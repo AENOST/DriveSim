@@ -2,6 +2,24 @@
 
 Items I could not settle from the information gathered. Each has a **default assumption** so work can proceed; change the assumption and the spec updates.
 
+## Decisions (2026-12-02, Kirill)
+
+| Q | Decision |
+|---|---|
+| Q1 | Placeholder area weights accepted as an *approximation*; refine if better data is found |
+| Q2 / Q3 | Support image questions and flag/skip/navigate. The mock test must be **similar to** the real one, not identical |
+| Q4 | **Open** – Kirill asked for a plain-language explanation; to be decided at Phase 2.3 (see chat; default: one LLM provider, small monthly budget cap) |
+| Q5 | Premium first; ads only on mobile, non-personalised – **accepted** |
+| Q17 | English docs kept. **New requirement:** in-app **language setting** (see §Language requirement below) |
+
+## Language requirement (new, replaces the Q16/Q17 defaults)
+
+- A **Settings → Language** screen switches the **entire app** (UI, questions, answers, explanations, feedback, sign names, notifications) to the chosen language.
+- Languages: **Svenska** and **English** at launch; **العربية (Arabic)** and **Українська (Ukrainian)** are the first additions (Kirill's earlier choice). The picker is data-driven, so more languages need no code change.
+- Arabic requires **RTL layout**; scene graphics must not contain embedded text.
+- Swedish stays the authoritative language for legal terms; translations carry a `reviewed` flag and fall back to Swedish/English with a small notice if a string is missing.
+- Choice is stored locally and in `profile.locale` (synced across web and mobile), defaulting to the device language.
+
 | # | Question | Default assumption | Needed by |
 |---|---|---|---|
 | Q1 | What is the **exact area weighting** of the real test? (Trafikverket names the 5 areas but the weights I used in the blueprint are placeholders.) | Configurable blueprint; start with the placeholder weights, document as *approximation* | Phase 1.3 |

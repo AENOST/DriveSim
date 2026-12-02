@@ -23,6 +23,7 @@ Assumption: one developer, > 10 h/week (~ 500 h/year). Estimates are rough and m
 | 1.5 | Auth (email/Apple/Google), guest→account migration, progress sync |
 | 1.6 | Report-an-error flow + `flagged` handling |
 | 1.7 | Privacy policy, consent UI, export/delete endpoints |
+| 1.8 | **Settings → Language** picker + i18n framework (resource files, fallback, RTL-ready layout); sv + en complete |
 
 **Release 0.2 "Provläge beta"** – web, invite-only.
 
@@ -47,7 +48,7 @@ Assumption: one developer, > 10 h/week (~ 500 h/year). Estimates are rough and m
 | 3.1 | Entitlements, Stripe web checkout, paywall rules |
 | 3.2 | Ads (consent-gated) – decide web vs mobile only (Q5) |
 | 3.3 | Security pass: ZAP baseline, abuse-case tests, incident runbook |
-| 3.4 | Accessibility audit (axe + manual), i18n pass (en complete; extension hooks for new languages) |
+| 3.4 | Accessibility audit (axe + manual); add **Arabic (RTL)** and **Ukrainian** with native review |
 | 3.5 | Analytics (opt-in), Sentry, uptime checks |
 
 **Release 1.0 – web launch.**

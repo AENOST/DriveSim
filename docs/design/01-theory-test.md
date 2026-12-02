@@ -219,6 +219,10 @@ After submit:
 - Offline: service worker + IndexedDB for downloaded exam bundles and queued responses.
 - Accessibility: keyboard flow (1–4, N/P, F to flag), large-text, high-contrast scene palette.
 
+### 9.1 Language
+
+The exam, review and explanations render in the language chosen in Settings (ADR-0006). Variants are language-neutral specs rendered per language; the answer key never depends on wording. A translation parity validator runs in CI.
+
 ## 10. Testing strategy
 
 - Unit: rating math, blueprint sampler (property-based: counts, no-dup-facts, area quotas).
