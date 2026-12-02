@@ -1,0 +1,231 @@
+[
+  {
+    "id": "q.personliga.001",
+    "area": "personliga",
+    "topic": "trotthet",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Du är så trött att du har svårt att hålla ögonen öppna. Får du köra bil?",
+      "en": "You are so tired that you struggle to keep your eyes open. May you drive?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Nej, fordon får inte föras av den som på grund av uttröttning inte kan köra betryggande.",
+          "en": "No, a vehicle may not be driven by someone who cannot drive safely because of tiredness."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Ja, om du öppnar fönstret.",
+          "en": "Yes, if you open the window."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Ja, om du kör långsammare än tillåten hastighet.",
+          "en": "Yes, if you drive below the speed limit."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Den som på grund av sjukdom, uttröttning, alkohol eller andra skäl inte kan föra fordonet betryggande får inte köra.",
+      "en": "Anyone who cannot drive safely because of illness, tiredness, alcohol or other reasons may not drive."
+    },
+    "fact_ids": [
+      "rf.personliga.trotthet.ej-fora"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.002",
+    "area": "personliga",
+    "topic": "mobil",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Får du hålla en mobiltelefon i handen medan du kör?",
+      "en": "May you hold a mobile phone in your hand while driving?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Ja, om du kör under 30 km/h.",
+          "en": "Yes, if you drive below 30 km/h."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Nej, föraren får inte använda telefonen så att den hålls i handen.",
+          "en": "No, the driver may not use the phone in a way that involves holding it."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Ja, vid korta samtal.",
+          "en": "Yes, for short calls."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Föraren får inte använda mobiltelefon på ett sätt som innebär att den hålls i handen.",
+      "en": "The driver may not use a mobile phone in a way that involves holding it in the hand."
+    },
+    "fact_ids": [
+      "rf.personliga.mobil.ej-halla"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.003",
+    "area": "personliga",
+    "topic": "mobil",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "När får föraren använda mobiltelefon eller annan utrustning (utan att hålla den i handen)?",
+      "en": "When may the driver use a phone or other equipment (without holding it)?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Alltid, så länge man inte håller i den.",
+          "en": "Always, as long as it is not held."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Endast när fordonet står stilla.",
+          "en": "Only when the vehicle is stationary."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Endast om det inte inverkar menligt på förandet av fordonet.",
+          "en": "Only if it does not adversely affect driving the vehicle."
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "Bara på motorväg.",
+          "en": "Only on a motorway."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Utrustning får användas endast om det inte inverkar menligt på förandet.",
+      "en": "Equipment may be used only if it does not adversely affect driving."
+    },
+    "fact_ids": [
+      "rf.personliga.mobil.ej-menligt"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.004",
+    "area": "personliga",
+    "topic": "alkohol-droger",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Från vilken alkoholhalt i blodet räknas det som rattfylleri?",
+      "en": "From what blood alcohol level does drink-driving apply?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "0,5 promille",
+          "en": "0.5 per mille"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "0,1 promille",
+          "en": "0.1 per mille"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "0,2 promille",
+          "en": "0.2 per mille"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "1,0 promille",
+          "en": "1.0 per mille"
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Rattfylleri föreligger vid minst 0,2 promille i blodet under eller efter färden.",
+      "en": "Drink-driving applies from 0.2 per mille in the blood during or after the journey."
+    },
+    "fact_ids": [
+      "rf.personliga.alkohol-droger.rattfylleri-0-2"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.005",
+    "area": "personliga",
+    "topic": "alkohol-droger",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Vilken halt i utandningsluften motsvarar gränsen för rattfylleri?",
+      "en": "Which exhaled-air value corresponds to the drink-driving limit?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "0,50 milligram per liter",
+          "en": "0.50 mg per litre"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "0,02 milligram per liter",
+          "en": "0.02 mg per litre"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "0,10 milligram per liter",
+          "en": "0.10 mg per litre"
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Gränsen är 0,10 mg alkohol per liter utandningsluft.",
+      "en": "The limit is 0.10 mg alcohol per litre of exhaled air."
+    },
+    "fact_ids": [
+      "rf.personliga.alkohol-droger.rattfylleri-0-2"
+    ],
+    "review": "pending"
+  }
+]

@@ -1,0 +1,560 @@
+[
+  {
+    "id": "q.fordon.001",
+    "area": "fordon",
+    "topic": "dack",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Vilket är minsta tillåtna mönsterdjup för däck vid sommarväglag?",
+      "en": "What is the minimum legal tread depth for tyres in summer road conditions?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "0,8 millimeter",
+          "en": "0.8 mm"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "1,6 millimeter",
+          "en": "1.6 mm"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "3 millimeter",
+          "en": "3 mm"
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Vid sommarväglag ska däcken ha ett mönsterdjup på minst 1,6 mm.",
+      "en": "In summer conditions tyres must have a tread depth of at least 1.6 mm."
+    },
+    "fact_ids": [
+      "rf.fordon.dack.sommar-1-6"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.002",
+    "area": "fordon",
+    "topic": "dack",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Vilket mönsterdjup krävs som minst på vinterdäck på en personbil?",
+      "en": "What minimum tread depth is required on winter tyres on a car?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "1,6 millimeter",
+          "en": "1.6 mm"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "5 millimeter",
+          "en": "5 mm"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "3 millimeter",
+          "en": "3 mm"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "8 millimeter",
+          "en": "8 mm"
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Vinterdäck på personbil ska ha minst 3 mm mönsterdjup.",
+      "en": "Winter tyres on a car must have at least 3 mm tread depth."
+    },
+    "fact_ids": [
+      "rf.fordon.dack.vinter-3mm"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.003",
+    "area": "fordon",
+    "topic": "dack",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Det är den 15 januari och vägen är täckt av snö. Vad gäller för din personbil?",
+      "en": "It is 15 January and the road is covered in snow. What applies to your car?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Sommardäck med 1,6 mm mönsterdjup räcker.",
+          "en": "Summer tyres with 1.6 mm tread are enough."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Bilen måste ha vinterdäck.",
+          "en": "The car must have winter tyres."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Det finns inga särskilda krav på däcken.",
+          "en": "There are no special tyre requirements."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Mellan 1 december och 31 mars krävs vinterdäck på personbil vid vinterväglag.",
+      "en": "Between 1 December and 31 March a car needs winter tyres in winter road conditions."
+    },
+    "fact_ids": [
+      "rf.fordon.dack.vinter-period"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.004",
+    "area": "fordon",
+    "topic": "dack",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "När anses vinterväglag råda?",
+      "en": "When are winter road conditions considered to exist?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Först när hela vägen är täckt av snö.",
+          "en": "Only when the whole road is covered in snow."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "När det finns snö, is, snömodd eller frost på någon del av vägen.",
+          "en": "When there is snow, ice, slush or frost on any part of the road."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "När lufttemperaturen är under noll grader.",
+          "en": "When the air temperature is below zero."
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "Bara när det snöar.",
+          "en": "Only while it is snowing."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Vinterväglag räknas som snö, is, snömodd eller frost på någon del av vägen, oavsett lufttemperatur.",
+      "en": "Winter conditions are snow, ice, slush or frost on any part of the road, regardless of air temperature."
+    },
+    "fact_ids": [
+      "rf.fordon.dack.vintervaglag-def"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.005",
+    "area": "fordon",
+    "topic": "dack",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Under vilken period får dubbdäck normalt användas?",
+      "en": "During which period may studded tyres normally be used?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "1 oktober – 15 april",
+          "en": "1 October – 15 April"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "1 november – 31 mars",
+          "en": "1 November – 31 March"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "1 december – 31 mars",
+          "en": "1 December – 31 March"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "15 september – 30 april",
+          "en": "15 September – 30 April"
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Dubbdäck får användas 1 oktober–15 april, och även under annan tid om det är eller befaras bli vinterväglag.",
+      "en": "Studded tyres may be used 1 October–15 April, and at other times if winter conditions exist or are expected."
+    },
+    "fact_ids": [
+      "rf.fordon.dack.dubbdack-tillatna"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.006",
+    "area": "fordon",
+    "topic": "dack",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Det är den 10 maj, vägen är torr och det är varmt. Får du köra med dubbdäck?",
+      "en": "It is 10 May, the road is dry and it is warm. May you drive on studded tyres?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Ja, dubbdäck får användas hela året.",
+          "en": "Yes, studded tyres may be used all year."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Ja, om mönsterdjupet är minst 3 mm.",
+          "en": "Yes, if the tread depth is at least 3 mm."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Nej, dubbdäck är förbjudna 16 april–30 september om det inte är eller väntas bli vinterväglag.",
+          "en": "No, studded tyres are prohibited 16 April–30 September unless winter conditions exist or are expected."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Utan vinterväglag får dubbdäck inte användas mellan 16 april och 30 september.",
+      "en": "Without winter conditions studded tyres may not be used between 16 April and 30 September."
+    },
+    "fact_ids": [
+      "rf.fordon.dack.dubbdack-forbjudna"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.007",
+    "area": "fordon",
+    "topic": "dack",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Din personbil har dubbdäck och du drar en släpvagn i vinterväglag i januari. Vad gäller för släpvagnen?",
+      "en": "Your car has studded tyres and you tow a trailer in winter conditions in January. What applies to the trailer?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Släpvagnen får ha sommardäck.",
+          "en": "The trailer may have summer tyres."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Släpvagnen ska ha vinterdäck utan dubb.",
+          "en": "The trailer must have studless winter tyres."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Det finns inga krav på släpvagnens däck.",
+          "en": "There are no requirements for the trailer tyres."
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "Släpvagnen ska också ha dubbdäck.",
+          "en": "The trailer must also have studded tyres."
+        }
+      }
+    ],
+    "correct": "d",
+    "explanation": {
+      "sv": "Om bilen har dubbdäck ska släpet också ha dubbdäck vid vinterväglag 1 december–31 mars.",
+      "en": "If the car has studded tyres the trailer must too in winter conditions 1 December–31 March."
+    },
+    "fact_ids": [
+      "rf.fordon.dack.slap"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.008",
+    "area": "fordon",
+    "topic": "dack",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Hur ska dubbfria vinterdäck vara märkta?",
+      "en": "How must studless winter tyres be marked?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Med symbolen solen",
+          "en": "With a sun symbol"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Med symbolen alptopp/snöflinga",
+          "en": "With the alpine-peak/snowflake symbol"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Med texten \"ECO\"",
+          "en": "With the text \"ECO\""
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Dubbfria vinterdäck ska vara märkta med symbolen alptopp/snöflinga.",
+      "en": "Studless winter tyres must carry the alpine-peak/snowflake symbol."
+    },
+    "fact_ids": [
+      "rf.fordon.dack.markning"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.009",
+    "area": "fordon",
+    "topic": "dack",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Vilket mönsterdjup ska däcken på tunga lastbilar och bussar ha mellan 10 november och 10 april?",
+      "en": "What tread depth must the tyres of heavy lorries and buses have between 10 November and 10 April?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Minst 1,6 millimeter",
+          "en": "At least 1.6 mm"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Minst 3 millimeter",
+          "en": "At least 3 mm"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Minst 5 millimeter",
+          "en": "At least 5 mm"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "Minst 8 millimeter",
+          "en": "At least 8 mm"
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Samtliga däck på tunga lastbilar och tunga bussar ska ha minst 5 mm mellan 10 november och 10 april.",
+      "en": "All tyres on heavy lorries and buses need at least 5 mm from 10 November to 10 April."
+    },
+    "fact_ids": [
+      "rf.fordon.dack.tunga-5mm"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.010",
+    "area": "fordon",
+    "topic": "besiktning",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "När ska en ny personbil senast kontrollbesiktas första gången?",
+      "en": "When must a new car at the latest have its first inspection?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Senast 12 månader efter första registreringen",
+          "en": "No later than 12 months after first registration"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Senast 36 månader efter den månad då den först togs i trafik",
+          "en": "No later than 36 months after the month it was first put into service"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Senast 24 månader efter inköpet",
+          "en": "No later than 24 months after purchase"
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Första kontrollbesiktningen sker senast 36 månader efter den månad bilen först togs i trafik.",
+      "en": "The first inspection is due no later than 36 months after the month the car was first put into service."
+    },
+    "fact_ids": [
+      "rf.fordon.besiktning.forsta-36"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.011",
+    "area": "fordon",
+    "topic": "besiktning",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Hur lång tid får det som mest gå mellan första och andra kontrollbesiktningen?",
+      "en": "What is the maximum time between the first and the second inspection?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "12 månader",
+          "en": "12 months"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "36 månader",
+          "en": "36 months"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "24 månader efter månaden för den första besiktningen",
+          "en": "24 months after the month of the first inspection"
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Den andra besiktningen ska ske senast 24 månader efter den månad då den första utfördes.",
+      "en": "The second inspection must take place no later than 24 months after the month of the first."
+    },
+    "fact_ids": [
+      "rf.fordon.besiktning.andra-24"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.012",
+    "area": "fordon",
+    "topic": "besiktning",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Efter den andra kontrollbesiktningen ska en personbil besiktas igen senast:",
+      "en": "After the second inspection a car must be inspected again at the latest:"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "14 månader efter månaden för föregående besiktning",
+          "en": "14 months after the month of the previous inspection"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "24 månader efter föregående besiktning",
+          "en": "24 months after the previous inspection"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "36 månader efter föregående besiktning",
+          "en": "36 months after the previous inspection"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "8 månader efter föregående besiktning",
+          "en": "8 months after the previous inspection"
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Därefter gäller 14 månader efter den månad då föregående besiktning gjordes.",
+      "en": "After that, 14 months after the month of the previous inspection."
+    },
+    "fact_ids": [
+      "rf.fordon.besiktning.darefter-14"
+    ],
+    "review": "pending"
+  }
+]

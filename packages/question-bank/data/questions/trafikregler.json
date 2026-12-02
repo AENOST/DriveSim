@@ -1,0 +1,1549 @@
+[
+  {
+    "id": "q.trafikregler.001",
+    "area": "trafikregler",
+    "topic": "foretrade",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Du och en annan bil närmar er en korsning utan skyltar. Den andra kommer från höger. Vad gäller?",
+      "en": "You and another car approach a junction with no signs. The other car comes from the right. What applies?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Du ska väja för bilen från höger.",
+          "en": "You must give way to the car from the right."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Bilen från höger ska väja för dig.",
+          "en": "The car from the right must give way to you."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Den som kommer först kör först.",
+          "en": "Whoever arrives first goes first."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Utan skyltar väjer du för fordon som närmar sig från höger (högerregeln).",
+      "en": "Without signs you give way to vehicles approaching from the right."
+    },
+    "fact_ids": [
+      "rf.trafikregler.foretrade.hogerregel"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafikregler.002",
+    "area": "trafikregler",
+    "topic": "foretrade",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Vad gäller för alla trafikanter för att undvika olyckor?",
+      "en": "What applies to all road users in order to avoid accidents?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Endast förare behöver visa hänsyn.",
+          "en": "Only drivers need to show consideration."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Den som har företräde behöver inte visa hänsyn.",
+          "en": "Whoever has priority need not show consideration."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "De ska iaktta den omsorg och varsamhet som krävs.",
+          "en": "They must show the care and caution required."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Alla trafikanter ska visa den omsorg och varsamhet som krävs för att undvika olyckor.",
+      "en": "All road users must show the care and caution needed to avoid accidents."
+    },
+    "fact_ids": [
+      "rf.trafikregler.foretrade.omsorg"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafikregler.003",
+    "area": "trafikregler",
+    "topic": "foretrade",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Hur ska du visa att du tänker väja när du har väjningsplikt?",
+      "en": "How must you show you intend to give way when you must give way?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Genom att blinka med helljuset.",
+          "en": "By flashing the main beam."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Genom att köra fram och titta.",
+          "en": "By driving forward and looking."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Genom att tuta.",
+          "en": "By sounding the horn."
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "Genom att i god tid sänka hastigheten eller stanna.",
+          "en": "By slowing down or stopping in good time."
+        }
+      }
+    ],
+    "correct": "d",
+    "explanation": {
+      "sv": "Den som ska väja ska tydligt visa det genom att i god tid sänka hastigheten eller stanna.",
+      "en": "Whoever must give way must clearly show it by slowing down or stopping in good time."
+    },
+    "fact_ids": [
+      "rf.trafikregler.foretrade.visa-vajning"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafikregler.004",
+    "area": "trafikregler",
+    "topic": "foretrade",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Var ska du stanna vid ett stoppmärke?",
+      "en": "Where must you stop at a stop sign?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Först när du ser korsande trafik.",
+          "en": "Only when you see crossing traffic."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Vid stopplinjen, eller om den saknas, strax före den korsande vägen.",
+          "en": "At the stop line, or if there is none, immediately before the crossing road."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Mitt i korsningen.",
+          "en": "In the middle of the junction."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Den med stopplikt ska stanna vid stopplinjen eller omedelbart före den korsande vägen.",
+      "en": "Whoever must stop does so at the stop line or immediately before the crossing road."
+    },
+    "fact_ids": [
+      "rf.trafikregler.foretrade.stopplikt"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafikregler.005",
+    "area": "trafikregler",
+    "topic": "foretrade",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Ett utryckningsfordon med blåljus kommer bakifrån och du måste lämna fri väg. Vad gör du?",
+      "en": "An emergency vehicle with blue lights approaches from behind and you must make way. What do you do?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Jag lämnar fri väg och stannar om det är nödvändigt.",
+          "en": "I make way and stop if necessary."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Jag ökar hastigheten för att komma undan.",
+          "en": "I speed up to get out of the way."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Jag fortsätter som vanligt.",
+          "en": "I carry on as usual."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Den som ska lämna fri väg ska stanna om det är nödvändigt.",
+      "en": "Whoever must make way must stop if necessary."
+    },
+    "fact_ids": [
+      "rf.trafikregler.foretrade.fri-vag"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafikregler.006",
+    "area": "trafikregler",
+    "topic": "cirkulationsplats",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Du ska köra in i en cirkulationsplats. Mot vem har du väjningsplikt?",
+      "en": "You are about to enter a roundabout. Whom must you give way to?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Bara mot fordon från höger utanför rondellen",
+          "en": "Only vehicles from the right outside the roundabout"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Mot varje fordon som redan är i cirkulationen",
+          "en": "Every vehicle already in the roundabout"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Mot ingen, du har företräde när du kommer in",
+          "en": "No one, you have priority when entering"
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Den som kör in har väjningsplikt mot varje fordon som redan befinner sig i cirkulationen.",
+      "en": "Entering drivers must give way to every vehicle already in the roundabout."
+    },
+    "fact_ids": [
+      "rf.trafikregler.cirkulationsplats.vajningsplikt"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafikregler.007",
+    "area": "trafikregler",
+    "topic": "cirkulationsplats",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "I vilken riktning kör man runt en cirkulationsplats?",
+      "en": "In which direction do you drive around a roundabout?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Medsols",
+          "en": "Clockwise"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Valfri riktning",
+          "en": "Either direction"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Motsols",
+          "en": "Counter-clockwise"
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Fordon ska köras motsols runt rondellen.",
+      "en": "Vehicles are driven counter-clockwise."
+    },
+    "fact_ids": [
+      "rf.trafikregler.cirkulationsplats.motsols"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafikregler.008",
+    "area": "trafikregler",
+    "topic": "cirkulationsplats",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Får du stanna eller parkera i en cirkulationsplats?",
+      "en": "May you stop or park in a roundabout?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Ja, vid kanten",
+          "en": "Yes, at the edge"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Nej",
+          "en": "No"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Ja, i högst två minuter",
+          "en": "Yes, for no more than two minutes"
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Man får inte stanna eller parkera i en cirkulationsplats.",
+      "en": "You must not stop or park in a roundabout."
+    },
+    "fact_ids": [
+      "rf.trafikregler.cirkulationsplats.ej-parkera"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafikregler.009",
+    "area": "trafikregler",
+    "topic": "vagmarken",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Vad betyder vägmärket Väjningsplikt (B1)?",
+      "en": "What does the Give Way sign (B1) mean?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Jag måste alltid stanna helt.",
+          "en": "I must always stop completely."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Jag har företräde i korsningen.",
+          "en": "I have priority in the junction."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Jag har väjningsplikt mot fordon på den korsande vägen.",
+          "en": "I must give way to vehicles on the crossing road."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "B1 betyder väjningsplikt mot fordon på den korsande vägen.",
+      "en": "B1 means you must give way to vehicles on the crossing road."
+    },
+    "fact_ids": [
+      "rf.trafikregler.vagmarken.b1-vajningsplikt"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafikregler.010",
+    "area": "trafikregler",
+    "topic": "vagmarken",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Vilken av följande är en grupp av vägmärken?",
+      "en": "Which of the following is a group of road signs?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Hastighetsmärken",
+          "en": "Speed signs"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Trafikantmärken",
+          "en": "Road-user signs"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Förbudsmärken",
+          "en": "Prohibitory signs"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "Nödmärken",
+          "en": "Emergency signs"
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Vägmärken delas in i varnings-, väjningsplikts-, förbuds-, påbuds-, anvisnings- och lokaliseringsmärken.",
+      "en": "Signs are divided into warning, give-way, prohibitory, mandatory, informatory and location signs."
+    },
+    "fact_ids": [
+      "rf.trafikregler.vagmarken.indelning"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafikregler.011",
+    "area": "trafikregler",
+    "topic": "overgangsstalle",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "En fotgängare är på väg ut på ett obevakat övergångsställe. Vad gör du?",
+      "en": "A pedestrian is about to step onto an unsupervised crossing. What do you do?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Jag tutar så att fotgängaren väntar.",
+          "en": "I sound the horn so the pedestrian waits."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Jag kör förbi snabbt.",
+          "en": "I drive past quickly."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Jag väjer för fotgängaren.",
+          "en": "I give way to the pedestrian."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Vid obevakat övergångsställe ska du väja för gående som gått ut eller just ska gå ut.",
+      "en": "At an unsupervised crossing you give way to pedestrians who have stepped or are about to step out."
+    },
+    "fact_ids": [
+      "rf.trafikregler.overgangsstalle.obevakat"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafikregler.012",
+    "area": "trafikregler",
+    "topic": "overgangsstalle",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Du närmar dig en obevakad cykelpassage. Vad ska du göra?",
+      "en": "You approach an unsupervised cycle crossing. What must you do?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Anpassa hastigheten så att cyklister inte utsätts för fara.",
+          "en": "Adapt your speed so cyclists are not endangered."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Behålla hastigheten, cyklisterna ska vänta.",
+          "en": "Keep your speed, cyclists must wait."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Alltid stanna helt.",
+          "en": "Always stop completely."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Föraren ska anpassa hastigheten så att det inte uppstår fara för cyklande.",
+      "en": "The driver must adapt speed so cyclists are not endangered."
+    },
+    "fact_ids": [
+      "rf.trafikregler.overgangsstalle.cykelpassage"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafikregler.013",
+    "area": "trafikregler",
+    "topic": "hastighetsgranser",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Vilken är högsta tillåtna hastighet inom tättbebyggt område om inget annat anges?",
+      "en": "What is the maximum speed in a built-up area if nothing else is stated?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "50 km/h",
+          "en": "50 km/h"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "30 km/h",
+          "en": "30 km/h"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "60 km/h",
+          "en": "60 km/h"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "40 km/h",
+          "en": "40 km/h"
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Inom tättbebyggt område är högsta hastighet 50 km/h om inte annat föreskrivs.",
+      "en": "In built-up areas the maximum speed is 50 km/h unless otherwise prescribed."
+    },
+    "fact_ids": [
+      "rf.trafikregler.hastighetsgranser.tattbebyggt"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafikregler.014",
+    "area": "trafikregler",
+    "topic": "hastighetsgranser",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Vilken är högsta tillåtna hastighet utanför tättbebyggt område om inget annat anges?",
+      "en": "What is the maximum speed outside built-up areas if nothing else is stated?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "70 km/h",
+          "en": "70 km/h"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "50 km/h",
+          "en": "50 km/h"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "90 km/h",
+          "en": "90 km/h"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "110 km/h",
+          "en": "110 km/h"
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Utom tättbebyggt område är högsta hastighet 70 km/h om inte annat föreskrivs.",
+      "en": "Outside built-up areas the maximum speed is 70 km/h unless otherwise prescribed."
+    },
+    "fact_ids": [
+      "rf.trafikregler.hastighetsgranser.utom-tattbebyggt"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafikregler.015",
+    "area": "trafikregler",
+    "topic": "hastighetsgranser",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Vilka hastighetsgränser kan Trafikverket föreskriva på vägar utöver 50 och 70 km/h?",
+      "en": "Which speed limits can the Transport Administration set on roads in addition to 50 and 70 km/h?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "60, 75 eller 85 km/h",
+          "en": "60, 75 or 85 km/h"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "80, 90, 100 eller 110 km/h",
+          "en": "80, 90, 100 or 110 km/h"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Endast 80 och 120 km/h",
+          "en": "Only 80 and 120 km/h"
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Trafikverket får föreskriva 80, 90, 100 eller 110 km/h.",
+      "en": "The Transport Administration may set 80, 90, 100 or 110 km/h."
+    },
+    "fact_ids": [
+      "rf.trafikregler.hastighetsgranser.80-110"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafikregler.016",
+    "area": "trafikregler",
+    "topic": "hastighetsgranser",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Skylten tillåter 70 km/h men det är tät dimma. Vad gäller?",
+      "en": "The sign allows 70 km/h but there is dense fog. What applies?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Jag får alltid köra 70 km/h.",
+          "en": "I may always drive 70 km/h."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Jag ska köra exakt 50 km/h.",
+          "en": "I must drive exactly 50 km/h."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Jag ska anpassa hastigheten till vad trafiksäkerheten kräver.",
+          "en": "I must adapt my speed to what road safety requires."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Hastigheten ska anpassas till trafiksäkerheten även om skylten tillåter mer.",
+      "en": "Speed must be adapted to road safety even if the sign allows more."
+    },
+    "fact_ids": [
+      "rf.trafikregler.hastighetsgranser.anpassa"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafikregler.017",
+    "area": "trafikregler",
+    "topic": "motorvag",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Vilken är högsta tillåtna hastighet på motorväg om Trafikverket inte beslutat annat?",
+      "en": "What is the maximum speed on a motorway unless the Transport Administration decides otherwise?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "90 km/h",
+          "en": "90 km/h"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "100 km/h",
+          "en": "100 km/h"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "110 km/h",
+          "en": "110 km/h"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "120 km/h",
+          "en": "120 km/h"
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "På motorväg får man inte köra fortare än 110 km/h om inte 120 km/h föreskrivits.",
+      "en": "On a motorway you may not exceed 110 km/h unless 120 km/h has been prescribed."
+    },
+    "fact_ids": [
+      "rf.trafikregler.motorvag.max-110"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafikregler.018",
+    "area": "trafikregler",
+    "topic": "motorvag",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Du kör fel på motorväg. Får du vända eller backa?",
+      "en": "You are going the wrong way on a motorway. May you turn around or reverse?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Ja, om det inte kommer några bilar.",
+          "en": "Yes, if no cars are coming."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Ja, på vägrenen.",
+          "en": "Yes, on the hard shoulder."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Nej, på motorväg får man inte vända eller backa.",
+          "en": "No, you may not turn or reverse on a motorway."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "På motorväg får fordon inte vändas eller backas.",
+      "en": "Vehicles may not be turned around or reversed on a motorway."
+    },
+    "fact_ids": [
+      "rf.trafikregler.motorvag.ej-vanda"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafikregler.019",
+    "area": "trafikregler",
+    "topic": "motorvag",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Var får du stanna eller parkera på en motorväg?",
+      "en": "Where may you stop or park on a motorway?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Endast på parkeringsplatser och rastplatser",
+          "en": "Only at parking areas and rest areas"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "På vägrenen om det är bråttom",
+          "en": "On the hard shoulder if in a hurry"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Överallt där det är bred vägren",
+          "en": "Anywhere with a wide hard shoulder"
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "På motorväg får man stanna eller parkera bara på parkerings- eller rastplatser.",
+      "en": "On a motorway you may stop or park only at parking or rest areas."
+    },
+    "fact_ids": [
+      "rf.trafikregler.motorvag.ej-stanna"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafikregler.020",
+    "area": "trafikregler",
+    "topic": "motorvag",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Hur får du köra in på en motorväg?",
+      "en": "How may you enter a motorway?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Från vilken korsande väg som helst",
+          "en": "From any crossing road"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Via vägrenen",
+          "en": "Via the hard shoulder"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Vid vägens början eller via en påfartsväg",
+          "en": "At its start or via a slip road"
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Fordon får föras in på motorväg endast vid vägens början eller på en påfartsväg.",
+      "en": "Vehicles may enter a motorway only at its start or via a slip road."
+    },
+    "fact_ids": [
+      "rf.trafikregler.motorvag.infart"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafikregler.021",
+    "area": "trafikregler",
+    "topic": "omkorning",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Åt vilket håll ska du som huvudregel köra om?",
+      "en": "On which side must you as a rule overtake?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Till vänster",
+          "en": "On the left"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Till höger",
+          "en": "On the right"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Valfritt håll",
+          "en": "Either side"
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Omkörning ska som huvudregel ske till vänster.",
+      "en": "Overtaking is as a rule done on the left."
+    },
+    "fact_ids": [
+      "rf.trafikregler.omkorning.vanster"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafikregler.022",
+    "area": "trafikregler",
+    "topic": "omkorning",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Vad gäller för en heldragen linje eller ett spärrområde?",
+      "en": "What applies to a solid line or a blocked area?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "De är bara vägledande.",
+          "en": "They are only advisory."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Inget hjul får köras på eller över dem, med vissa undantag.",
+          "en": "No wheel may be driven on or across them, with certain exceptions."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Man får köra över om ingen kommer.",
+          "en": "You may cross if nobody is coming."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Ett fordon får inte med något hjul köras på spärrområde eller över heldragen linje, med vissa undantag.",
+      "en": "No wheel may go onto a blocked area or across a solid line, with certain exceptions."
+    },
+    "fact_ids": [
+      "rf.trafikregler.omkorning.sparromrade"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafikregler.023",
+    "area": "trafikregler",
+    "topic": "omkorning",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "När får du vända eller backa på en vanlig väg?",
+      "en": "When may you turn around or reverse on an ordinary road?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Endast om det kan ske utan fara eller hinder för andra",
+          "en": "Only if it can be done without danger or obstruction to others"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Alltid, om du blinkar",
+          "en": "Always, if you signal"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Aldrig",
+          "en": "Never"
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Man får vända eller backa bara om det sker utan fara eller hinder för andra trafikanter.",
+      "en": "You may turn or reverse only without danger or obstruction to other road users."
+    },
+    "fact_ids": [
+      "rf.trafikregler.omkorning.vanda-backa"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafikregler.024",
+    "area": "trafikregler",
+    "topic": "belysning",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Vilket ljus ska du som regel använda när du kör motordrivet fordon på väg?",
+      "en": "Which lights must you as a rule use when driving a motor vehicle on a road?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Helljus",
+          "en": "Main beam"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Halvljus",
+          "en": "Dipped headlights"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Endast parkeringsljus",
+          "en": "Only parking lights"
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Vid färd på väg med motordrivet fordon ska halvljus användas, om inte annat följer av reglerna.",
+      "en": "Dipped headlights must be used when driving a motor vehicle on a road unless the rules say otherwise."
+    },
+    "fact_ids": [
+      "rf.trafikregler.belysning.halvljus"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafikregler.025",
+    "area": "trafikregler",
+    "topic": "parkering",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "På vilken sida av vägen får du som huvudregel stanna och parkera?",
+      "en": "On which side of the road may you as a rule stop and park?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "På vänstra sidan i färdriktningen",
+          "en": "On the left in the direction of travel"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "På valfri sida",
+          "en": "On either side"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "På högra sidan i färdriktningen",
+          "en": "On the right-hand side in the direction of travel"
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Som huvudregel stannas och parkeras fordon på högra sidan i färdriktningen.",
+      "en": "As a rule vehicles stop or park on the right in the direction of travel."
+    },
+    "fact_ids": [
+      "rf.trafikregler.parkering.hoger-sida"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafikregler.026",
+    "area": "trafikregler",
+    "topic": "parkering",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Hur nära före ett övergångsställe får du inte stanna eller parkera?",
+      "en": "How close before a pedestrian crossing may you not stop or park?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Närmare än 10 meter",
+          "en": "Closer than 10 metres"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Närmare än 3 meter",
+          "en": "Closer than 3 metres"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Närmare än 5 meter",
+          "en": "Closer than 5 metres"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "Närmare än 20 meter",
+          "en": "Closer than 20 metres"
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Man får inte stanna eller parkera på ett övergångsställe eller inom tio meter före det.",
+      "en": "You must not stop or park on a crossing or within ten metres before it."
+    },
+    "fact_ids": [
+      "rf.trafikregler.parkering.overgangsstalle-10m"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafikregler.027",
+    "area": "trafikregler",
+    "topic": "parkering",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Hur nära en korsande körbanas ytterkant får du inte stanna eller parkera i en korsning?",
+      "en": "How close to the nearest edge of the crossing carriageway may you not stop or park at a junction?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Närmare än 2 meter",
+          "en": "Closer than 2 metres"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Närmare än 5 meter",
+          "en": "Closer than 5 metres"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Närmare än 10 meter",
+          "en": "Closer than 10 metres"
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Stopp och parkering är förbjudet i korsning och inom tio meter från korsande körbanas närmaste ytterkant.",
+      "en": "Stopping and parking is prohibited in a junction and within ten metres of the crossing carriageway."
+    },
+    "fact_ids": [
+      "rf.trafikregler.parkering.korsning-10m"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafikregler.028",
+    "area": "trafikregler",
+    "topic": "parkering",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Får du parkera inom tio meter före en korsande cykelbana?",
+      "en": "May you park within ten metres before a crossing cycle path?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Nej",
+          "en": "No"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Ja, om cykelbanan är tom",
+          "en": "Yes, if the cycle path is empty"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Ja, om du står kvar i bilen",
+          "en": "Yes, if you stay in the car"
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Man får inte stanna eller parkera på eller inom tio meter före en korsande cykelbana eller gångbana.",
+      "en": "You must not stop or park on or within ten metres before a crossing cycle path or footpath."
+    },
+    "fact_ids": [
+      "rf.trafikregler.parkering.cykelbana-10m"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafikregler.029",
+    "area": "trafikregler",
+    "topic": "parkering",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Får du stanna eller parkera i en tunnel?",
+      "en": "May you stop or park in a tunnel?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Ja, vid kanten",
+          "en": "Yes, at the edge"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Ja, med varningsblinkers",
+          "en": "Yes, with hazard lights"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Nej, inte i vägport eller tunnel",
+          "en": "No, not in an underpass or tunnel"
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Man får inte stanna eller parkera i en vägport eller tunnel.",
+      "en": "You must not stop or park in an underpass or tunnel."
+    },
+    "fact_ids": [
+      "rf.trafikregler.parkering.tunnel"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafikregler.030",
+    "area": "trafikregler",
+    "topic": "parkering",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Var får du inte stanna eller parkera?",
+      "en": "Where must you not stop or park?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "På eller nära ett backkrön, eller i en kurva med skymd sikt",
+          "en": "On or near a hill crest, or in a bend with blocked visibility"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "På en rak väg med god sikt",
+          "en": "On a straight road with good visibility"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "På högra sidan av en landsväg",
+          "en": "On the right side of a country road"
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Man får inte stanna eller parkera på eller nära backkrön, eller i eller nära kurva där sikten är skymd.",
+      "en": "You must not stop or park on or near a hill crest, or in or near a bend with blocked sight."
+    },
+    "fact_ids": [
+      "rf.trafikregler.parkering.backkron-kurva"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafikregler.031",
+    "area": "trafikregler",
+    "topic": "parkering",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Du vill parkera längs en heldragen linje mellan körfält. Vad gäller?",
+      "en": "You want to park alongside a solid line between lanes. What applies?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Det är alltid tillåtet.",
+          "en": "It is always allowed."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Det är förbjudet om avståndet mellan fordonet och linjen är mindre än tre meter.",
+          "en": "It is prohibited if the distance between vehicle and line is less than three metres."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Det är förbjudet om avståndet är mindre än en meter.",
+          "en": "It is prohibited if the distance is less than one metre."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Stopp och parkering längs heldragen linje är förbjudet om avståndet understiger tre meter.",
+      "en": "Stopping and parking along a solid line is prohibited if the distance is under three metres."
+    },
+    "fact_ids": [
+      "rf.trafikregler.parkering.heldragen-linje"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafikregler.032",
+    "area": "trafikregler",
+    "topic": "parkering",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Får du stanna eller parkera i ett cykelfält?",
+      "en": "May you stop or park in a cycle lane?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Nej",
+          "en": "No"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Ja, kortare stunder",
+          "en": "Yes, for short periods"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Ja, om du lämnar plats för cyklister",
+          "en": "Yes, if you leave room for cyclists"
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Man får inte stanna eller parkera i ett cykelfält.",
+      "en": "You must not stop or park in a cycle lane."
+    },
+    "fact_ids": [
+      "rf.trafikregler.parkering.cykelfalt"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafikregler.033",
+    "area": "trafikregler",
+    "topic": "olycka",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Du är inblandad i en trafikolycka där någon är skadad. Vad ska du göra?",
+      "en": "You are involved in a traffic accident where someone is injured. What must you do?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Köra vidare och ringa senare.",
+          "en": "Drive on and call later."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Stanna kvar och hjälpa de skadade så gott du kan.",
+          "en": "Stay and help the injured as far as you are able."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Bara lämna dina uppgifter och åka.",
+          "en": "Just leave your details and go."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Den som varit inblandad ska stanna kvar och i mån av förmåga hjälpa skadade.",
+      "en": "Anyone involved must stay at the scene and help the injured as far as able."
+    },
+    "fact_ids": [
+      "rf.trafikregler.olycka.stanna-hjalpa"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafikregler.034",
+    "area": "trafikregler",
+    "topic": "olycka",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Vid en olycka där någon skadats mer än obetydligt ska:",
+      "en": "After an accident where someone has been injured more than slightly:"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "ingen behöver underrättas.",
+          "en": "nobody needs to be notified."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "polisen underrättas först efter en vecka.",
+          "en": "the police be notified after a week."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "polisen underrättas snarast möjligt.",
+          "en": "the police be notified as soon as possible."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Har någon skadats och skadan inte är obetydlig ska polisen underrättas snarast möjligt.",
+      "en": "If someone is injured and the injury is not minor, the police must be notified as soon as possible."
+    },
+    "fact_ids": [
+      "rf.trafikregler.olycka.polis"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafikregler.035",
+    "area": "trafikregler",
+    "topic": "olycka",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Efter en olycka står din bil så att den kan vara farlig eller hindra trafiken. Vad gör du?",
+      "en": "After an accident your car stands where it may endanger or obstruct traffic. What do you do?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Jag låter den stå tills polisen kommer.",
+          "en": "I leave it until the police arrive."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Jag flyttar den omedelbart till en lämplig plats.",
+          "en": "I move it immediately to a suitable place."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Jag lämnar bilen och går.",
+          "en": "I leave the car and walk away."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Ett fordon som kan vara till fara eller hinder ska omedelbart flyttas till lämplig plats.",
+      "en": "A vehicle that may endanger or obstruct traffic must be moved immediately to a suitable place."
+    },
+    "fact_ids": [
+      "rf.trafikregler.olycka.flytta-fordon"
+    ],
+    "review": "pending"
+  }
+]
