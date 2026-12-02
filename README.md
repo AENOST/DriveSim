@@ -61,6 +61,7 @@ tests/validate.js           content sanity checks
 docs/design/                architecture & design specification, ADRs
 docs/screenshots/           images used in this README
 .github/                    CI (tests, secret scan, CodeQL) and Dependabot
+backend/supabase/           database schema, row-level security and tests
 ```
 
 Plain HTML, CSS and JavaScript. No framework, no dependencies.

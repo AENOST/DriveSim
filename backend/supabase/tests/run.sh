@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Applies the test bootstrap + all migrations to a fresh database and runs the RLS tests.
+# Needs a reachable Postgres 15+ (PGHOST/PGPORT/PGUSER/PGPASSWORD from the environment).
+#   local:  PGHOST=/tmp PGPORT=54329 PGUSER=postgres bash backend/supabase/tests/run.sh
+set -euo pipefail
+cd "$(dirname "$0")/.."
+DB="${DRIVESIM_TEST_DB:-drivesim_test}"
+P="psql -v ON_ERROR_STOP=1 -X -q"
+$P -d postgres -c "drop database if exists $DB" -c "create database $DB"
+$P -d "$DB" -f tests/00_bootstrap.sql
+for f in migrations/*.sql; do echo "migration: $f"; $P -d "$DB" -f "$f"; done
+$P -d "$DB" -f tests/10_rls.sql 2>&1 | sed -e 's/^psql:[^ ]* //' -e 's/^NOTICE:  //'
