@@ -1,0 +1,12 @@
+# Architecture Decision Records
+
+Status of all ADRs: **Proposed** until Kirill approves the design spec.
+
+- [0001 – Monorepo and incremental web stack](0001-monorepo-and-web-stack.md)
+- [0002 – Hybrid question engine with offline AI and human review](0002-hybrid-question-engine.md)
+- [0003 – Managed backend: Supabase](0003-supabase-backend.md)
+- [0004 – Unity with data-driven scenario tracks](0004-unity-scenario-tracks.md)
+- [0005 – Elo/IRT-style skill model plus spaced repetition](0005-adaptive-model.md)
+- [0006 – Language-agnostic content model](0006-i18n-content-model.md)
+- [0007 – Single source of truth: versioned rule catalog](0007-rule-catalog.md)
+- [0008 – Freemium with privacy by design](0008-privacy-and-monetization.md)
