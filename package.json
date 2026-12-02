@@ -1,0 +1,12 @@
+{
+  "name": "drivesim",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Interactive learning game for Swedish traffic rules (monorepo root)",
+  "scripts": {
+    "test": "node tests/validate.js",
+    "serve": "python3 -m http.server 8000 --directory apps/web"
+  },
+  "engines": { "node": ">=18" },
+  "license": "UNLICENSED"
+}

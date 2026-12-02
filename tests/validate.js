@@ -1,7 +1,7 @@
 /* Content sanity checks for DriveSim.  Run:  node tests/validate.js  */
 'use strict';
 const assert = require('assert');
-const D = require('../js/data.js');
+const D = require('../apps/web/js/data.js');
 
 let n = 0;
 const ok = (cond, msg) => { assert.ok(cond, msg); n++; };
