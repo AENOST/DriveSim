@@ -131,7 +131,7 @@ create table entitlement (
 - `item.spec` containing answer keys is **never** selectable by `anon`/`authenticated`; clients read a **view** `item_public` (no key) or receive rendered variants from Edge Functions. Keys are only handled by `service_role` functions.
 - `response.correct` and `exam_attempt.score` are written **only** by the scoring function (clients have no `insert/update` on these columns).
 - Reviewer role via custom claim; `review_log` writable only by reviewers.
-- RLS has automated tests (pgTAP) – part of CI.
+- RLS has automated tests – part of CI. Implemented as plain SQL assertions (`backend/supabase/tests/`) that run against any Postgres 16, so no Supabase CLI/Docker is needed; pgTAP can be adopted later.
 
 ## 4. API surface (v1)
 
