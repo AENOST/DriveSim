@@ -1,0 +1,172 @@
+/* packages/core checks.  Run:  node tests/core.js  */
+'use strict';
+const assert = require('assert');
+const core = require('../packages/core/src/index.js');
+const Bank = require('../packages/question-bank/src/index.js');
+const items = Bank.load();
+const { PROVLAGE, BLIXT, AREAS, assemble, overlap, score, secondsLeft, rating, srs, practice, readiness, rng, shuffle } = core;
+let n = 0;
+const ok = (c, m) => { assert.ok(c, m); n++; };
+const eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
+
+// ---- blueprints
+eq(core.check(PROVLAGE), [], 'PROVLAGE consistent');
+eq(core.check(BLIXT), [], 'BLIXT consistent');
+eq([PROVLAGE.total, PROVLAGE.pass, PROVLAGE.minutes], [65, 52, 50], 'official numbers');
+eq([BLIXT.total, BLIXT.minutes, BLIXT.pass], [10, 8, 8], 'Blixtprov 10 q / 8 min / pass 8');
+eq(core.scale(PROVLAGE, 12, 9, 'tmp').pass, 10, 'scaled pass mark rounds UP (9.6 → 10), never easier than the real ratio');
+for (let t = 1; t <= 70; t++) {
+  const w = core.apportion({ a: 14, b: 8, c: 18, d: 24, e: 6 }, t);
+  eq(Object.values(w).reduce((s, x) => s + x, 0), t, `apportion sums to ${t}`);
+}
+
+// ---- rng
+{
+  const a = rng('x'), b = rng('x'), c = rng('y');
+  const A = [a(), a(), a()], B = [b(), b(), b()], C = [c(), c(), c()];
+  eq(A, B, 'same seed same stream'); ok(JSON.stringify(A) !== JSON.stringify(C), 'different seed differs');
+  const r = rng(1); for (let i = 0; i < 1000; i++) { const v = r(); ok(v >= 0 && v < 1, 'in [0,1)'); }
+  const arr = [1, 2, 3, 4, 5, 6, 7, 8]; const sh = shuffle(arr, rng(7));
+  eq(sh.slice().sort(), arr, 'shuffle is a permutation'); eq(arr, [1, 2, 3, 4, 5, 6, 7, 8], 'shuffle does not mutate');
+}
+
+// ---- exam assembly on the real bank
+const byId = new Map(items.map(q => [q.id, q]));
+const e1 = assemble({ items, blueprint: PROVLAGE, seed: 'a' });
+eq(assemble({ items, blueprint: PROVLAGE, seed: 'a' }), e1, 'deterministic per seed');
+eq(e1.itemIds.length, 65, 'Provläge has 65 questions');
+eq(new Set(e1.itemIds).size, 65, 'no duplicate items');
+{
+  const facts = e1.itemIds.flatMap(id => byId.get(id).fact_ids);
+  eq(new Set(facts).size, facts.length, 'no two questions share a rule fact');
+  ok(e1.warnings.length > 0, 'small bank is reported, not hidden');
+  ok(e1.warnings.some(w => /overlap heavily/.test(w)), 'overlap warning present');
+  e1.itemIds.forEach(id => { const o = e1.optionOrder[id]; eq(o.slice().sort(), byId.get(id).options.map(x => x.id).sort(), 'option order is a permutation'); });
+  ok(!JSON.stringify(e1).includes('"correct"'), 'assembled exam never contains the key');
+}
+{
+  const seeds = ['s1', 's2', 's3', 's4', 's5', 's6'];
+  const exams = seeds.map(s => assemble({ items, blueprint: PROVLAGE, seed: s }));
+  ok(new Set(exams.map(e => e.itemIds.join())).size === seeds.length, 'different seeds ⇒ different exams');
+  ok(exams.some(e => e.itemIds.join() !== exams[0].itemIds.join()), 'order varies');
+  ok(overlap(exams[0], exams[0]) === 1, 'overlap(self)=1');
+}
+// Synthetic bigger bank: quotas must be met exactly when supply allows.
+{
+  const big = [];
+  AREAS.forEach(a => { for (let i = 0; i < 60; i++) big.push({ id: `q.${a}.${i}`, area: a, topic: 'x', difficulty: (i % 3) + 1, fact_ids: [`rf.${a}.t.f${i}`], options: [{ id: 'a' }, { id: 'b' }, { id: 'c' }] }); });
+  const e = assemble({ items: big, blueprint: PROVLAGE, seed: 1 });
+  const cnt = {}; e.itemIds.forEach(id => { const a = id.split('.')[1]; cnt[a] = (cnt[a] || 0) + 1; });
+  eq(cnt, PROVLAGE.areas, 'area quotas exact with enough supply'); eq(e.warnings, [], 'no warnings with a big bank');
+  eq(e.shortfall, 0, 'no shortfall');
+  // difficulty mix is approximately honoured (average over many seeds)
+  const tot = { 1: 0, 2: 0, 3: 0 }; let N = 0;
+  for (let s = 0; s < 40; s++) assemble({ items: big, blueprint: PROVLAGE, seed: s }).itemIds.forEach(id => { tot[(Number(id.split('.')[2]) % 3) + 1]++; N++; });
+  ok(Math.abs(tot[2] / N - 0.5) < 0.06 && Math.abs(tot[1] / N - 0.25) < 0.06, `difficulty mix off: ${JSON.stringify(tot)}`);
+  // exposure lowers the chance of repeats
+  const seenIds = e.itemIds; const exposure = {}; seenIds.forEach(i => { exposure[i] = 3; });
+  const avgNoExp = [], avgExp = [];
+  for (let s = 100; s < 130; s++) {
+    avgNoExp.push(overlap(e, assemble({ items: big, blueprint: PROVLAGE, seed: s })));
+    avgExp.push(overlap(e, assemble({ items: big, blueprint: PROVLAGE, seed: s, exposure })));
+  }
+  const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+  ok(mean(avgExp) < mean(avgNoExp), 'exposure weighting reduces overlap with the previous exam');
+  // two items on the same fact are never both chosen
+  const clash = big.slice(0, 120).map((q, i) => Object.assign({}, q, { fact_ids: [`rf.shared.${i % 40}`] }));
+  const ec = assemble({ items: clash, blueprint: core.scale(PROVLAGE, 10, 8, 'tmp'), seed: 3 });
+  const fx = ec.itemIds.map(id => clash.find(q => q.id === id).fact_ids[0]);
+  eq(new Set(fx).size, fx.length, 'fact-level dedupe holds under heavy clashes');
+}
+// Shortfall is redistributed (the real bank has areas smaller than their quota).
+{
+  const counts = {}; e1.itemIds.forEach(id => { const a = byId.get(id).area; counts[a] = (counts[a] || 0) + 1; });
+  ok(counts.trafikregler > PROVLAGE.areas.trafikregler, 'shortfall pushed into the biggest area');
+  ok(AREAS.every(a => counts[a] >= 1), 'every area still represented');
+}
+// Blixt
+eq(assemble({ items, blueprint: BLIXT, seed: 'b' }).itemIds.length, 10, 'Blixtprov has 10 questions');
+
+// ---- scoring
+{
+  const ids = e1.itemIds; const keys = {}; ids.forEach(i => { keys[i] = byId.get(i).correct; });
+  const mk = k => { const a = {}; ids.forEach((i, ix) => { a[i] = ix < k ? keys[i] : (keys[i] === 'a' ? 'b' : 'a'); }); return a; };
+  const areaOf = id => byId.get(id).area;
+  const s52 = score({ blueprint: PROVLAGE, itemIds: ids, answers: mk(52), keys, areaOf });
+  const s51 = score({ blueprint: PROVLAGE, itemIds: ids, answers: mk(51), keys, areaOf });
+  ok(s52.pass && s52.correct === 52, '52/65 passes'); ok(!s51.pass && s51.correct === 51, '51/65 fails');
+  eq(Object.values(s52.byArea).reduce((s, x) => s + x.total, 0), 65, 'area totals add up');
+  const blank = score({ blueprint: PROVLAGE, itemIds: ids, answers: {}, keys, areaOf });
+  eq([blank.correct, blank.unanswered, blank.pass], [0, 65, false], 'unanswered counts as wrong');
+  eq(score({ blueprint: PROVLAGE, itemIds: ids, answers: mk(65), keys, areaOf }).percent, 100, '100 %');
+  eq(secondsLeft(PROVLAGE, 0, 0), 3000, '50 min at start'); eq(secondsLeft(PROVLAGE, 0, 3000 * 1000), 0, 'zero at end');
+  eq(secondsLeft(PROVLAGE, 0, 9e9), 0, 'never negative');
+}
+
+// ---- rating
+{
+  eq(rating.probCorrect(0, 0), 0.5, 'P=0.5 when θ=b');
+  ok(rating.probCorrect(2, 0) > rating.probCorrect(1, 0), 'P rises with θ');
+  ok(rating.probCorrect(0, 1) < rating.probCorrect(0, -1), 'P falls with difficulty');
+  ok(rating.kFor(0) > rating.kFor(10) && rating.kFor(10) > rating.kFor(100), 'K decays with attempts');
+  ok(Math.abs(rating.kFor(0) - rating.K_MAX) < 1e-9 && rating.kFor(1000) - rating.K_MIN < 1e-6, 'K bounds 0.8 → 0.15');
+  ok(rating.update(0, 0, true, 0) > 0 && rating.update(0, 0, false, 0) < 0, 'right raises, wrong lowers');
+  ok(rating.update(0, 1, true, 3) > rating.update(0, -1, true, 3), 'beating a hard item gains more');
+  ok(rating.update(0, -1, false, 3) < rating.update(0, 1, false, 3), 'missing an easy item costs more');
+  let th = 0; for (let i = 0; i < 500; i++) th = rating.update(th, 0, true, 50);
+  ok(th <= 6, 'θ is clamped');
+  // Convergence: a learner with true p=0.8 on a b=0 item ends near θ=ln(4)≈1.39
+  const r = rng('conv'); let t2 = 0;
+  for (let i = 0; i < 4000; i++) t2 = rating.update(t2, 0, r() < 0.8, 100);
+  ok(Math.abs(t2 - Math.log(4)) < 0.45, `θ converges near ln 4 (got ${t2.toFixed(2)})`);
+  const s0 = rating.emptyState(); const s1 = rating.applyAnswer(s0, items[0], true);
+  eq(s0, { thetas: {}, attempts: {} }, 'applyAnswer does not mutate'); ok(s1.thetas[items[0].topic] > 0 && s1.attempts[items[0].topic] === 1, 'applyAnswer updates topic');
+}
+
+// ---- spaced repetition
+{
+  const now = 1e12; let s = srs.newState(now);
+  ok(srs.isDue(s, now), 'new fact is due');
+  s = srs.review(s, true, now); eq(s.interval, 1, '1st success → 1 day');
+  s = srs.review(s, true, now); eq(s.interval, 3, '2nd success → 3 days');
+  s = srs.review(s, true, now); ok(s.interval >= 7, '3rd success grows ≥ 7 days'); ok(!srs.isDue(s, now), 'not due after success');
+  const w = srs.review(s, false, now); eq([w.interval, w.reps], [0, 0], 'miss resets'); ok(w.due - now === srs.RETRY_MS, 'miss returns within the session');
+  ok(w.ease < s.ease && w.ease >= 1.3, 'miss lowers ease, floor 1.3');
+  let e = srs.newState(now); for (let i = 0; i < 50; i++) e = srs.review(srs.review(e, true, now), false, now);
+  ok(e.ease >= 1.3, 'ease never below floor');
+}
+
+// ---- adaptive practice
+{
+  const now = 1e12;
+  const weakTopic = 'dack', thetas = {}; items.forEach(q => { thetas[q.topic] = q.topic === weakTopic ? -3 : 2; });
+  const picked = practice.pick({ items, thetas, srs: {}, now, n: 10, seed: 'p', explore: 0 });
+  eq(picked.length, 10, 'picks n'); eq(new Set(picked).size, 10, 'no duplicates');
+  ok(picked.filter(id => byId.get(id).topic === weakTopic).length >= 6, 'weak topic dominates');
+  eq(practice.pick({ items, thetas, srs: {}, now, n: 10, seed: 'p', explore: 0 }), picked, 'deterministic per seed');
+  // due facts come first
+  const target = items.find(q => q.topic !== weakTopic);
+  const due = {}; due[target.fact_ids[0]] = { ease: 2.5, interval: 0, reps: 0, due: now - 1000 };
+  ok(practice.pick({ items, thetas, srs: due, now, n: 5, seed: 'd', explore: 0 }).includes(target.id), 'due fact is scheduled');
+  const facts = picked.flatMap(id => byId.get(id).fact_ids); eq(new Set(facts).size, facts.length, 'no two on same fact');
+  eq(practice.pick({ items, thetas, srs: {}, now, n: 500, seed: 'x' }).length <= items.length, true, 'n larger than bank is safe');
+}
+
+// ---- readiness
+{
+  const thetasAt = v => { const t = {}; items.forEach(q => { t[q.topic] = v; }); return t; };
+  const lo = readiness({ items, blueprint: PROVLAGE, thetas: thetasAt(-4), trials: 300, seed: 1 });
+  const mid = readiness({ items, blueprint: PROVLAGE, thetas: thetasAt(1.5), trials: 300, seed: 1 });
+  const hi = readiness({ items, blueprint: PROVLAGE, thetas: thetasAt(6), trials: 300, seed: 1 });
+  ok(lo.probability < 0.01, `very weak learner ~0 (got ${lo.probability})`);
+  ok(hi.probability > 0.5, `very strong learner likely passes (got ${hi.probability})`);
+  ok(lo.expectedScore < mid.expectedScore && mid.expectedScore < hi.expectedScore, 'expected score rises with θ');
+  ok(lo.probability <= mid.probability && mid.probability <= hi.probability, 'readiness monotone in θ');
+  eq(readiness({ items, blueprint: PROVLAGE, thetas: thetasAt(1), trials: 100, seed: 5 }), readiness({ items, blueprint: PROVLAGE, thetas: thetasAt(1), trials: 100, seed: 5 }), 'deterministic');
+  // boundary: pass == total means "all correct"; a strong learner must still be able to reach it
+  const allRight = readiness({ items, blueprint: { id: 'tmp', total: 10, pass: 10, minutes: 8, areas: BLIXT.areas }, thetas: thetasAt(6), trials: 300, seed: 2 });
+  ok(allRight.probability > 0.5, `score == pass counts as a pass in readiness (got ${allRight.probability})`);
+  ok(hi.standardError >= 0 && hi.trials === 300, 'reports Monte-Carlo error and trials');
+}
+
+console.log(`✔ core OK – ${n} assertions (exam assembly, scoring, rating, spaced repetition, practice picker, readiness)`);
