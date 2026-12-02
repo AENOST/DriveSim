@@ -33,9 +33,9 @@ Assumption: one developer, > 10 h/week (~ 500 h/year). Estimates are rough and m
 |---|---|
 | 2.1 | Skill model (θ per topic) + readiness score |
 | 2.2 | **Svagpunktsträning** + spaced repetition |
-| 2.3 | `tools/contentgen`: AI batch drafting + validators + review CLI |
-| 2.4 | Grow bank to ≥ 1 500 live items (review throughput is the bottleneck) |
-| 2.5 | Nightly calibration job + content-health dashboard |
+| 2.3 | Content validators for the fixed bank (schema, sources, duplicates, sv/en parity) – *no AI pipeline* |
+| 2.4 | Write & source-check the bank: first 100, then **200 questions** (area quotas covered) |
+| 2.5 | Simple content-health stats (report-an-error counts, % correct per question) |
 | 2.6 | **Blixtprov** |
 | 2.7 | Offline (service worker + signed bundles) |
 

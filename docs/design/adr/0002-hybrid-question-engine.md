@@ -1,6 +1,6 @@
 # ADR-0002: Hybrid question engine with offline AI and human review
 
-- **Status:** Proposed (pending review)
+- **Status:** Superseded in part by [ADR-0009](0009-fixed-curated-question-bank.md) – AI pipeline deferred
 - **Date:** 2026-12-02
 - **Deciders:** Kirill
 

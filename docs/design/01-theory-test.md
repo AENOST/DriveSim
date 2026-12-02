@@ -1,5 +1,7 @@
 # 01 – Theory Test System
 
+> **Revision 2026-12-02 (ADR-0009):** the question bank is a **fixed, hand-written set of ~200 questions bundled in the app**. §4.3–4.5 (AI drafting, blind-solve validators, review UI), §7.1 nightly calibration and *pilot* questions are **deferred**. Provläge = **65 questions, pass at 52, 50 min**, drawn at random with area quotas. Everything else (scene generator + oracle, modes, feedback, spaced repetition, readiness) stands. Template/scene generation remains the cheap way to add variety.
+
 ## 1. Reference: what the real test looks like
 
 Source: Trafikverket, *Kunskapsprov B* (see sources at the end). Verified facts used as the **realism target**:

@@ -8,7 +8,7 @@ Items I could not settle from the information gathered. Each has a **default ass
 |---|---|
 | Q1 | Placeholder area weights accepted as an *approximation*; refine if better data is found |
 | Q2 / Q3 | Support image questions and flag/skip/navigate. The mock test must be **similar to** the real one, not identical |
-| Q4 | **Open** – Kirill asked for a plain-language explanation; to be decided at Phase 2.3 (see chat; default: one LLM provider, small monthly budget cap) |
+| Q4 | **Resolved:** no AI generation. Fixed bank of ~200 curated questions (ADR-0009). Q12 (review throughput) is now just "who writes/checks the 200" |
 | Q5 | Premium first; ads only on mobile, non-personalised – **accepted** |
 | Q17 | English docs kept. **New requirement:** in-app **language setting** (see §Language requirement below) |
 

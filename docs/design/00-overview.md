@@ -20,7 +20,7 @@ One account, one skill model, one content pipeline – shared by web and mobile.
 
 **Goals**
 - G1. A mock test that *feels* like Trafikverket's kunskapsprov (format, timing, pressure, scoring) using only **original** content.
-- G2. Two tests are practically never identical (content variation, not just shuffling).
+- G2. Tests are *similar to* the real one and varied: random draw from a bank, shuffled options, generated scenes (not identical each time; see ADR-0009).
 - G3. Every question has a **verifiable correct answer traceable to a source** (law, regulation, handbook).
 - G4. Adaptive training: the app knows each learner's weak areas and acts on it.
 - G5. A 3D game can be added later **without rewriting** the rules, content, accounts or analytics.
@@ -38,7 +38,7 @@ One account, one skill model, one content pipeline – shared by web and mobile.
 
 | # | Decision | ADR |
 |---|---|---|
-| 1 | Hybrid content engine: parametric templates + offline AI batch + automated validation + human review. No live AI in exams | [0002](adr/0002-hybrid-question-engine.md) |
+| 1 | **Fixed curated bank of ~200 hand-written questions bundled in the app** + generated junction/sign scenes. AI generation deferred | [0009](adr/0009-fixed-curated-question-bank.md) (supersedes part of [0002](adr/0002-hybrid-question-engine.md)) |
 | 2 | Managed backend: Supabase (Postgres, Auth, Storage, Edge Functions, RLS) | [0003](adr/0003-supabase-backend.md) |
 | 3 | 3D engine: Unity (C#), scenario-track architecture | [0004](adr/0004-unity-scenario-tracks.md) |
 | 4 | Skill model: Elo/IRT-style rating per topic + spaced repetition | [0005](adr/0005-adaptive-model.md) |
@@ -86,7 +86,7 @@ One account, one skill model, one content pipeline – shared by web and mobile.
 |---|---|
 | Correctness | 0 known wrong answer keys in published content; every key has ≥1 source reference |
 | Realism | Provläge matches official parameters (70 q, 50 min, pass 52/65, 5 uncounted) |
-| Variety | ≥ 99 % of mock tests share < 15 % of questions with a learner's last 3 tests (once pool is seeded) |
+| Variety | Bank ≥ 200 questions; two consecutive mock tests share ≲ 35 % of questions on average |
 | Offline | Web and mobile can run a downloaded exam without network; sync later |
 | Performance | Exam start < 1.5 s on mid-range phone; question render < 100 ms |
 | Security | OWASP ASVS L1 for API; RLS on every table; no secrets in clients |
