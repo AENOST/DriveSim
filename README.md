@@ -34,31 +34,33 @@ Swedish and English. No install, no build step, no accounts.
 
 ## Run it
 
-Open `index.html` in a browser. That's it.
+Open `apps/web/index.html` in a browser. That's it.
 
 Or serve it locally:
 
 ```bash
-python3 -m http.server 8000   # then open http://localhost:8000
+python3 -m http.server 8000 --directory apps/web   # then open http://localhost:8000
 ```
 
 ## Put it online (GitHub Pages)
 
 Repo → **Settings → Pages → Build and deployment → Deploy from a branch → `main` / `(root)` → Save.**
-After about a minute the game is live at `https://<your-user>.github.io/DriveSim/`.
+After about a minute the game is live at `https://<your-user>.github.io/DriveSim/` (the root `index.html` redirects to `apps/web/`).
 
 ---
 
 ## How it works
 
 ```
-index.html         page shell
-css/style.css      look and feel
-js/data.js         ALL content: junctions, questions, signs, UI text  ← edit here to add rules
-js/board.js        SVG junction / road / sign drawing + the animation
-js/app.js          game flow, scoring, progress, Swedish/English switch
-tests/validate.js  content sanity checks
-docs/screenshots/  images used in this README
+apps/web/index.html         page shell
+apps/web/css/style.css      look and feel
+apps/web/js/data.js         ALL content: junctions, questions, signs, UI text  ← edit here to add rules
+apps/web/js/board.js        SVG junction / road / sign drawing + the animation
+apps/web/js/app.js          game flow, scoring, progress, Swedish/English switch
+tests/validate.js           content sanity checks
+docs/design/                architecture & design specification, ADRs
+docs/screenshots/           images used in this README
+.github/                    CI (tests, secret scan, CodeQL) and Dependabot
 ```
 
 Plain HTML, CSS and JavaScript. No framework, no dependencies.
@@ -66,14 +68,14 @@ Plain HTML, CSS and JavaScript. No framework, no dependencies.
 ### Check the content
 
 ```bash
-node tests/validate.js
+node tests/validate.js   # or: npm test
 ```
 
 Verifies that every junction has a real answer, the passing order starts with that answer, every road arm exists, the right-hand-rule chains add up, and every question and sign has both Swedish **and** English text.
 
 ### Add a junction
 
-Add an object to `SCENARIOS` in `js/data.js`:
+Add an object to `SCENARIOS` in `apps/web/js/data.js`:
 
 ```js
 { id: 'h7', topic: 'hogerregel', arms: 'NESW',
@@ -90,7 +92,7 @@ Then run `node tests/validate.js`.
 
 ### Add a quiz question
 
-Add to `QUESTIONS` in `js/data.js`: a topic, the question, 3–4 options (each in `sv` and `en`), the index of the correct one, an explanation and a source. Answer order is shuffled in-game.
+Add to `QUESTIONS` in `apps/web/js/data.js`: a topic, the question, 3–4 options (each in `sv` and `en`), the index of the correct one, an explanation and a source. Answer order is shuffled in-game.
 
 ---
 
