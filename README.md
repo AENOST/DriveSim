@@ -1,17 +1,36 @@
 # DriveSim 🚦
 
-An interactive game for learning **Swedish traffic rules** (*trafikregler*).
-Swedish and English, no install, no build step.
+**Lär dig svenska trafikregler – genom att spela.**
+*Learn Swedish traffic rules – by playing.*
 
-## Play modes
+An interactive learning game for the Swedish rules of the road (*trafikregler*).
+Swedish and English. No install, no build step, no accounts.
+
+**▶ Play it:** <https://aenost.github.io/DriveSim/> *(live once GitHub Pages is switched on, see below)*
+
+<p>
+  <img src="docs/screenshots/home.png" alt="DriveSim start screen" width="32%">
+  <img src="docs/screenshots/junction.png" alt="Intersection Challenge: three cars at a junction with the correct passing order" width="32%">
+  <img src="docs/screenshots/quiz.png" alt="Rule Quiz with instant feedback" width="32%">
+</p>
+
+---
+
+## What's in it
 
 | Mode | What you do |
 |---|---|
-| **Korsningsutmaningen** (Intersection Challenge) | Look at a junction from above. Who goes first? Then watch the correct order play out. |
-| **Regelquiz** (Rule Quiz) | Quick questions: alcohol limit, winter tyres, parking distances, phone, crossings… |
-| **Vägmärken** (Road Signs) | What does this sign mean? |
+| 🚦 **Korsningsutmaningen** *(Intersection Challenge)* | Look at a junction from above. Who may go first? Then watch the correct order play out. 14 junctions. |
+| ❓ **Regelquiz** *(Rule Quiz)* | Quick questions on alcohol limits, winter tyres, parking distances, phone use, crossings, emergency vehicles. 26 questions. |
+| 🛑 **Vägmärken** *(Road Signs)* | What does this sign mean? 10 signs. |
 
-Points, streaks, levels and a "practise more on" list are saved in your browser (`localStorage`).
+**Topics covered:** högerregeln · väjningsplikt & STOP · huvudled · traffic lights · pedestrian & cycle crossings · roundabouts · speed · alcohol · tyres · stopping & parking · phone in the car · emergency vehicles · police signals.
+
+**Game feel:** rounds of 8–10, instant feedback with the rule explained and its source, points and streaks, levels, and a "practise more on" list built from your mistakes. Progress is saved in your own browser (`localStorage`), nothing leaves your device.
+
+**Keyboard:** press `1`–`4` to answer, `Enter` for next.
+
+---
 
 ## Run it
 
@@ -25,30 +44,34 @@ python3 -m http.server 8000   # then open http://localhost:8000
 
 ## Put it online (GitHub Pages)
 
-Repo → **Settings → Pages → Deploy from a branch → `main` / root**.
-The game then lives at `https://<your-user>.github.io/DriveSim/`.
+Repo → **Settings → Pages → Build and deployment → Deploy from a branch → `main` / `(root)` → Save.**
+After about a minute the game is live at `https://<your-user>.github.io/DriveSim/`.
 
-## Check the content
+---
+
+## How it works
+
+```
+index.html         page shell
+css/style.css      look and feel
+js/data.js         ALL content: junctions, questions, signs, UI text  ← edit here to add rules
+js/board.js        SVG junction / road / sign drawing + the animation
+js/app.js          game flow, scoring, progress, Swedish/English switch
+tests/validate.js  content sanity checks
+docs/screenshots/  images used in this README
+```
+
+Plain HTML, CSS and JavaScript. No framework, no dependencies.
+
+### Check the content
 
 ```bash
 node tests/validate.js
 ```
 
-Checks every junction (answer is a real car, passing order starts with the answer, arms exist),
-re-derives the right-hand-rule chains, and makes sure every question and sign has Swedish **and** English text.
+Verifies that every junction has a real answer, the passing order starts with that answer, every road arm exists, the right-hand-rule chains add up, and every question and sign has both Swedish **and** English text.
 
-## Project layout
-
-```
-index.html        page shell
-css/style.css     look and feel
-js/data.js        ALL content: junctions, questions, signs, UI text (edit here to add rules)
-js/board.js       SVG junction/road/sign drawing + animation
-js/app.js         game flow, scoring, progress, language switch
-tests/validate.js content sanity checks
-```
-
-### Adding a junction
+### Add a junction
 
 Add an object to `SCENARIOS` in `js/data.js`:
 
@@ -59,16 +82,39 @@ Add an object to `SCENARIOS` in `js/data.js`:
   exp: T('Svensk förklaring…', 'English explanation…'), src: 'Transportstyrelsen' }
 ```
 
-`from` is the arm a car enters from (`N`, `E`, `S`, `W`), `dir` is `straight`, `left` or `right`.
-Optional: `signs: { E: 'yield' }` (`yield` / `stop` / `main`), `lights: { S: 'green' }`, `zebra: ['S']`.
+- `from`: the arm a car enters from (`N`, `E`, `S`, `W`). You always start at the bottom (`S`).
+- `dir`: `straight`, `left` or `right`.
+- Optional: `signs: { E: 'yield' }` (`yield` / `stop` / `main`), `lights: { S: 'green' }`, `zebra: ['S']`.
+
 Then run `node tests/validate.js`.
+
+### Add a quiz question
+
+Add to `QUESTIONS` in `js/data.js`: a topic, the question, 3–4 options (each in `sv` and `en`), the index of the correct one, an explanation and a source. Answer order is shuffled in-game.
+
+---
+
+## Roadmap
+
+- [ ] 🚗 **Driving mode**: steer a car with the keyboard, keep to speed limits, stop for crossings
+- [ ] More junctions (more signs, cycle crossings, 2+1 roads, merging)
+- [ ] ⏱ Timed mock theory test (*teoriprov*-style)
+- [ ] More road signs (warning signs, mandatory signs)
+- [ ] Installable on phone (PWA, works offline)
+
+Ideas welcome. Open an issue.
+
+---
 
 ## Sources
 
-Rules are taken from official Swedish sources:
-[Transportstyrelsen](https://www.transportstyrelsen.se), [Polisen](https://polisen.se),
-[Trafikverket](https://www.trafikverket.se) and the *Trafikförordning (1998:1276)*.
-Each answer shows its source in the game.
+Rules are taken from official Swedish sources, and each answer in the game shows its source:
+[Transportstyrelsen](https://www.transportstyrelsen.se) ·
+[Polisen](https://polisen.se) ·
+[Trafikverket](https://www.trafikverket.se) ·
+*Trafikförordning (1998:1276)*.
 
 > **Disclaimer:** this is a practice game, not an official source.
-> Rules change – always check current rules with Transportstyrelsen.
+> Rules change. Always check current rules with Transportstyrelsen, and use an accredited driving school for your *körkort*.
+
+*Originally started as an experiment with Claude Code in VS Code.*
