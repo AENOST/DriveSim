@@ -94,6 +94,11 @@ Add to `QUESTIONS` in `js/data.js`: a topic, the question, 3–4 options (each i
 
 ---
 
+## Design & architecture
+
+The next phase (realistic theory test + future 3D driving simulator) is specified before implementation:
+see [`docs/design/`](docs/design/00-overview.md) – overview, theory-test system, 3D foundation, platform, threat model, roadmap, open questions and [ADRs](docs/design/adr/).
+
 ## Roadmap
 
 - [ ] 🚗 **Driving mode**: steer a car with the keyboard, keep to speed limits, stop for crossings
