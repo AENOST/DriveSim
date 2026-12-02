@@ -1,0 +1,206 @@
+[
+  {
+    "id": "rf.miljo.sparsam-korning.besparing",
+    "area": "miljo",
+    "topic": "sparsam-korning",
+    "statement": {
+      "sv": "Med sparsam körning kan bränsleanvändningen minska med omkring 4–10 procent.",
+      "en": "Eco-driving can reduce fuel use by roughly 4–10 per cent."
+    },
+    "source": {
+      "type": "Energimyndigheten",
+      "ref": "Kom längre som medveten bilist (sparsam körning i nio steg enligt Trafikverket)",
+      "url": "https://www.energimyndigheten.se/contentassets/9174f17706a9415390df8476191aafc9/kom-langre-som-medveten-bilist.pdf"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-02",
+      "method": "Authority web page (Transportstyrelsen/Trafikverket/Polisen) read 2026-12-02"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.miljo.sparsam-korning.lufttryck",
+    "area": "miljo",
+    "topic": "sparsam-korning",
+    "statement": {
+      "sv": "Rätt lufttryck i däcken bidrar till lägre bränsleförbrukning och lägre utsläpp.",
+      "en": "Correct tyre pressure helps lower fuel consumption and emissions."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Sparsam körning",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/miljo/klimat-och-energi/sparsam-korning/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-02",
+      "method": "Authority web page (Transportstyrelsen/Trafikverket/Polisen) read 2026-12-02"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.miljo.sparsam-korning.takracke",
+    "area": "miljo",
+    "topic": "sparsam-korning",
+    "statement": {
+      "sv": "Ta bort takräcke och takbox när de inte behövs, eftersom de ökar luftmotståndet och bränsleförbrukningen.",
+      "en": "Remove roof racks and roof boxes when not needed; they increase air resistance and fuel consumption."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Sparsam körning",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/miljo/klimat-och-energi/sparsam-korning/"
+    },
+    "also": [
+      {
+        "type": "Annat",
+        "ref": "STR EcoDriving lärarhandledning (källa: Trafikverket)",
+        "url": "https://www.str.se/globalassets/andra-sidor/kursmaterial/ecodriving/ed-lararhandledning-korsatt.pdf"
+      }
+    ],
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-02",
+      "method": "Authority web page (Transportstyrelsen/Trafikverket/Polisen) read 2026-12-02"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.miljo.sparsam-korning.hastighetsgranser",
+    "area": "miljo",
+    "topic": "sparsam-korning",
+    "statement": {
+      "sv": "Att hålla hastighetsgränserna är en del av sparsam körning.",
+      "en": "Keeping to the speed limits is part of eco-driving."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Sparsam körning",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/miljo/klimat-och-energi/sparsam-korning/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-02",
+      "method": "Authority web page (Transportstyrelsen/Trafikverket/Polisen) read 2026-12-02"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.miljo.sparsam-korning.framforhallning",
+    "area": "miljo",
+    "topic": "sparsam-korning",
+    "statement": {
+      "sv": "Kör med framförhållning för att undvika onödiga stopp och inbromsningar.",
+      "en": "Drive with anticipation to avoid unnecessary stops and braking."
+    },
+    "source": {
+      "type": "Energimyndigheten",
+      "ref": "Kom längre som medveten bilist (sparsam körning i nio steg enligt Trafikverket)",
+      "url": "https://www.energimyndigheten.se/contentassets/9174f17706a9415390df8476191aafc9/kom-langre-som-medveten-bilist.pdf"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-02",
+      "method": "Authority web page (Transportstyrelsen/Trafikverket/Polisen) read 2026-12-02"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.miljo.sparsam-korning.vaxla-upp",
+    "area": "miljo",
+    "topic": "sparsam-korning",
+    "statement": {
+      "sv": "Växla upp tidigt och kör på så hög växel som möjligt vid jämn hastighet för att spara bränsle.",
+      "en": "Change up early and drive in as high a gear as practical at steady speed to save fuel."
+    },
+    "source": {
+      "type": "Energimyndigheten",
+      "ref": "Kom längre som medveten bilist (sparsam körning i nio steg enligt Trafikverket)",
+      "url": "https://www.energimyndigheten.se/contentassets/9174f17706a9415390df8476191aafc9/kom-langre-som-medveten-bilist.pdf"
+    },
+    "confidence": "medium",
+    "verified": {
+      "date": "2026-12-02",
+      "method": "Step 2 of the nine eco-driving steps seen as a truncated excerpt"
+    },
+    "review": "pending",
+    "notes": "Verify full wording of the nine steps."
+  },
+  {
+    "id": "rf.miljo.sparsam-korning.tomgang",
+    "area": "miljo",
+    "topic": "sparsam-korning",
+    "statement": {
+      "sv": "Undvik tomgångskörning och varmkör inte motorn stillastående; kör hellre iväg direkt med lätt belastning.",
+      "en": "Avoid idling and do not warm the engine while stationary; set off straight away with light load."
+    },
+    "source": {
+      "type": "Annat",
+      "ref": "Volvo Cars – Ekonomisk körning",
+      "url": "https://www.volvocars.com/se/support/car/v40/article/e9abf49cbaa60eb8c0a801e801f7626d/"
+    },
+    "also": [
+      {
+        "type": "Annat",
+        "ref": "STR EcoDriving lärarhandledning (källa: Trafikverket)",
+        "url": "https://www.str.se/globalassets/andra-sidor/kursmaterial/ecodriving/ed-lararhandledning-korsatt.pdf"
+      }
+    ],
+    "confidence": "medium",
+    "verified": {
+      "date": "2026-12-02",
+      "method": "Secondary source (teaching material / manufacturer) – needs closer check"
+    },
+    "review": "pending",
+    "notes": "Replace with a Trafikverket primary source if possible."
+  },
+  {
+    "id": "rf.miljo.sparsam-korning.motorbroms",
+    "area": "miljo",
+    "topic": "sparsam-korning",
+    "statement": {
+      "sv": "Utnyttja motorbroms vid inbromsning där det kan ske utan risk för andra trafikanter.",
+      "en": "Use engine braking when slowing down where this can be done without risk to others."
+    },
+    "source": {
+      "type": "Annat",
+      "ref": "Volvo Cars – Ekonomisk körning",
+      "url": "https://www.volvocars.com/se/support/car/v40/article/e9abf49cbaa60eb8c0a801e801f7626d/"
+    },
+    "confidence": "medium",
+    "verified": {
+      "date": "2026-12-02",
+      "method": "Secondary source (teaching material / manufacturer) – needs closer check"
+    },
+    "review": "pending",
+    "notes": "Replace with a Trafikverket primary source if possible."
+  },
+  {
+    "id": "rf.miljo.sparsam-korning.last",
+    "area": "miljo",
+    "topic": "sparsam-korning",
+    "statement": {
+      "sv": "Onödig last i bilen ökar bränsleförbrukningen.",
+      "en": "Unnecessary load in the car increases fuel consumption."
+    },
+    "source": {
+      "type": "Annat",
+      "ref": "STR EcoDriving lärarhandledning (källa: Trafikverket)",
+      "url": "https://www.str.se/globalassets/andra-sidor/kursmaterial/ecodriving/ed-lararhandledning-korsatt.pdf"
+    },
+    "also": [
+      {
+        "type": "Annat",
+        "ref": "Volvo Cars – Ekonomisk körning",
+        "url": "https://www.volvocars.com/se/support/car/v40/article/e9abf49cbaa60eb8c0a801e801f7626d/"
+      }
+    ],
+    "confidence": "medium",
+    "verified": {
+      "date": "2026-12-02",
+      "method": "Secondary source (teaching material / manufacturer) – needs closer check"
+    },
+    "review": "pending"
+  }
+]

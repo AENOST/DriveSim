@@ -1,0 +1,330 @@
+[
+  {
+    "id": "rf.fordon.dack.sommar-1-6",
+    "area": "fordon",
+    "topic": "dack",
+    "statement": {
+      "sv": "Vid sommarväglag ska däcken ha ett mönsterdjup på minst 1,6 millimeter.",
+      "en": "In summer road conditions tyres must have a tread depth of at least 1.6 mm."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Däck",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/Fordon/Fordonsregler/dack?dismiss=global"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-02",
+      "method": "Authority web page (Transportstyrelsen/Trafikverket/Polisen) read 2026-12-02"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.dack.vinter-3mm",
+    "area": "fordon",
+    "topic": "dack",
+    "statement": {
+      "sv": "Vinterdäck på personbil och andra lätta fordon (högst 3,5 ton) ska ha ett mönsterdjup på minst 3 millimeter.",
+      "en": "Winter tyres on cars and other light vehicles (up to 3.5 tonnes) must have a tread depth of at least 3 mm."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Vinterdäck – minsta mönsterdjup",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/fordonsregler/dack/vinterdack/"
+    },
+    "also": [
+      {
+        "type": "Polisen",
+        "ref": "Krav på mönsterdjup för vinterdäck",
+        "url": "https://polisen.se/lagar-och-regler/trafik-och-fordon/vinter--och-sommardack/"
+      }
+    ],
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-02",
+      "method": "Authority web page (Transportstyrelsen/Trafikverket/Polisen) read 2026-12-02"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.dack.vinter-period",
+    "area": "fordon",
+    "topic": "dack",
+    "statement": {
+      "sv": "Mellan 1 december och 31 mars krävs vinterdäck på personbil om det är vinterväglag.",
+      "en": "Between 1 December and 31 March, a car must have winter tyres if there are winter road conditions."
+    },
+    "source": {
+      "type": "Polisen",
+      "ref": "Vinter- och sommardäck",
+      "url": "https://polisen.se/lagar-och-regler/trafik-och-fordon/vinter--och-sommardack/"
+    },
+    "also": [
+      {
+        "type": "Transportstyrelsen",
+        "ref": "Lathund: tillåtna däckkombinationer vid vinterväglag",
+        "url": "https://www.transportstyrelsen.se/globalassets/global/vag/fordon/lathund---tillatna-dackkombinationer-for-fordon-och-slap-vid-vintervaglag.pdf"
+      }
+    ],
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-02",
+      "method": "Authority web page (Transportstyrelsen/Trafikverket/Polisen) read 2026-12-02"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.dack.vintervaglag-def",
+    "area": "fordon",
+    "topic": "dack",
+    "statement": {
+      "sv": "Vinterväglag anses råda när det finns snö, is, snömodd eller frost på någon del av vägen.",
+      "en": "Winter road conditions are considered to exist when there is snow, ice, slush or frost on any part of the road."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Lathund: tillåtna däckkombinationer vid vinterväglag",
+      "url": "https://www.transportstyrelsen.se/globalassets/global/vag/fordon/lathund---tillatna-dackkombinationer-for-fordon-och-slap-vid-vintervaglag.pdf"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-02",
+      "method": "Authority web page (Transportstyrelsen/Trafikverket/Polisen) read 2026-12-02"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.dack.dubbdack-tillatna",
+    "area": "fordon",
+    "topic": "dack",
+    "statement": {
+      "sv": "Dubbdäck får användas mellan 1 oktober och 15 april, och även under annan tid om det är eller befaras bli vinterväglag.",
+      "en": "Studded tyres may be used from 1 October to 15 April, and at other times if winter conditions exist or are expected."
+    },
+    "source": {
+      "type": "Polisen",
+      "ref": "Vinter- och sommardäck",
+      "url": "https://polisen.se/lagar-och-regler/trafik-och-fordon/vinter--och-sommardack/"
+    },
+    "also": [
+      {
+        "type": "Transportstyrelsen",
+        "ref": "Lathund: tillåtna däckkombinationer vid vinterväglag",
+        "url": "https://www.transportstyrelsen.se/globalassets/global/vag/fordon/lathund---tillatna-dackkombinationer-for-fordon-och-slap-vid-vintervaglag.pdf"
+      }
+    ],
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-02",
+      "method": "Authority web page (Transportstyrelsen/Trafikverket/Polisen) read 2026-12-02"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.dack.dubbdack-forbjudna",
+    "area": "fordon",
+    "topic": "dack",
+    "statement": {
+      "sv": "Det är förbjudet att använda dubbdäck mellan 16 april och 30 september om det inte är eller förväntas bli vinterväglag.",
+      "en": "Studded tyres are prohibited from 16 April to 30 September unless winter conditions exist or are expected."
+    },
+    "source": {
+      "type": "Polisen",
+      "ref": "Vinter- och sommardäck",
+      "url": "https://polisen.se/lagar-och-regler/trafik-och-fordon/vinter--och-sommardack/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-02",
+      "method": "Authority web page (Transportstyrelsen/Trafikverket/Polisen) read 2026-12-02"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.dack.slap",
+    "area": "fordon",
+    "topic": "dack",
+    "statement": {
+      "sv": "Släpvagn som dras av personbil ska vid vinterväglag 1 december–31 mars ha vinterdäck, och om bilen har dubbdäck ska släpet också ha dubbdäck.",
+      "en": "A trailer towed by a car must have winter tyres in winter conditions from 1 December to 31 March, and if the car has studded tyres the trailer must too."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Vinterdäck på släpvagn",
+      "url": "https://transportstyrelsen.se/sv/vagtrafik/Fordon/Fordonsregler/dack/Vinterdack/"
+    },
+    "also": [
+      {
+        "type": "Transportstyrelsen",
+        "ref": "Lathund: tillåtna däckkombinationer vid vinterväglag",
+        "url": "https://www.transportstyrelsen.se/globalassets/global/vag/fordon/lathund---tillatna-dackkombinationer-for-fordon-och-slap-vid-vintervaglag.pdf"
+      }
+    ],
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-02",
+      "method": "Authority web page (Transportstyrelsen/Trafikverket/Polisen) read 2026-12-02"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.dack.markning",
+    "area": "fordon",
+    "topic": "dack",
+    "statement": {
+      "sv": "Dubbfria vinterdäck ska vara märkta med symbolen alptopp/snöflinga.",
+      "en": "Studless winter tyres must be marked with the alpine-peak/snowflake symbol."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Vinterdäck",
+      "url": "https://www.transportstyrelsen.se/sv/vinterdack"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-02",
+      "method": "Authority web page (Transportstyrelsen/Trafikverket/Polisen) read 2026-12-02"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.dack.tunga-5mm",
+    "area": "fordon",
+    "topic": "dack",
+    "statement": {
+      "sv": "Samtliga däck på tunga lastbilar och tunga bussar ska ha minst 5 millimeters mönsterdjup mellan 10 november och 10 april.",
+      "en": "All tyres on heavy lorries and buses must have at least 5 mm tread depth from 10 November to 10 April."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Vinterdäck",
+      "url": "https://www.transportstyrelsen.se/sv/vinterdack"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-02",
+      "method": "Authority web page (Transportstyrelsen/Trafikverket/Polisen) read 2026-12-02"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.besiktning.forsta-36",
+    "area": "fordon",
+    "topic": "besiktning",
+    "statement": {
+      "sv": "En personbil ska kontrollbesiktas första gången senast 36 månader efter den månad då den först togs i trafik.",
+      "en": "A car must have its first inspection no later than 36 months after the month it was first put into service."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Besiktningsregler – personbil och lastbil ≤ 3 500 kg",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/aga-kopa-eller-salja-fordon/fordonsbesiktning/besiktningsregler/personbil-och-lastbil-som-inte-overstiger-3500-kg-i-totalvikt"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-02",
+      "method": "Authority web page (Transportstyrelsen/Trafikverket/Polisen) read 2026-12-02"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.besiktning.andra-24",
+    "area": "fordon",
+    "topic": "besiktning",
+    "statement": {
+      "sv": "Andra kontrollbesiktningen ska ske senast 24 månader efter den månad då den första besiktningen utfördes.",
+      "en": "The second inspection must take place no later than 24 months after the month of the first inspection."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Besiktningsregler – personbil och lastbil ≤ 3 500 kg",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/aga-kopa-eller-salja-fordon/fordonsbesiktning/besiktningsregler/personbil-och-lastbil-som-inte-overstiger-3500-kg-i-totalvikt"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-02",
+      "method": "Authority web page (Transportstyrelsen/Trafikverket/Polisen) read 2026-12-02"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.besiktning.darefter-14",
+    "area": "fordon",
+    "topic": "besiktning",
+    "statement": {
+      "sv": "Därefter ska personbilen besiktas senast 14 månader efter den månad då föregående besiktning utfördes.",
+      "en": "After that the car must be inspected no later than 14 months after the month of the previous inspection."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Besiktningsregler – personbil och lastbil ≤ 3 500 kg",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/aga-kopa-eller-salja-fordon/fordonsbesiktning/besiktningsregler/personbil-och-lastbil-som-inte-overstiger-3500-kg-i-totalvikt"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-02",
+      "method": "Authority web page (Transportstyrelsen/Trafikverket/Polisen) read 2026-12-02"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.lastning.sikt",
+    "area": "fordon",
+    "topic": "lastning",
+    "statement": {
+      "sv": "Lasten får inte hindra förarens sikt eller förarens möjlighet att manövrera, och inte skymma körriktningsvisare, stopplyktor eller strålkastare.",
+      "en": "The load must not obstruct the driver's view or ability to manoeuvre, or hide indicators, brake lights or headlights."
+    },
+    "source": {
+      "type": "TrF",
+      "ref": "3 kap. 78 §",
+      "url": "https://lagen.nu/1998:1276"
+    },
+    "confidence": "medium",
+    "verified": {
+      "date": "2026-12-02",
+      "method": "Section located and paraphrase checked via lagen.nu text summary (not verbatim)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.lastning.fast",
+    "area": "fordon",
+    "topic": "lastning",
+    "statement": {
+      "sv": "Last ska vid behov vara fastgjord och övertäckt så att den inte faller av, dammar eller utgör fara.",
+      "en": "Loads must where needed be secured and covered so they do not fall off, create dust or pose a danger."
+    },
+    "source": {
+      "type": "TrF",
+      "ref": "3 kap. 80 §",
+      "url": "https://lagen.nu/1998:1276"
+    },
+    "confidence": "medium",
+    "verified": {
+      "date": "2026-12-02",
+      "method": "Section located and paraphrase checked via lagen.nu text summary (not verbatim)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.lastning.passagerare",
+    "area": "fordon",
+    "topic": "lastning",
+    "statement": {
+      "sv": "Antalet passagerare och deras placering får inte skapa fara.",
+      "en": "The number of passengers and their positions must not create danger."
+    },
+    "source": {
+      "type": "TrF",
+      "ref": "3 kap. 79 §",
+      "url": "https://lagen.nu/1998:1276"
+    },
+    "confidence": "medium",
+    "verified": {
+      "date": "2026-12-02",
+      "method": "Section located and paraphrase checked via lagen.nu text summary (not verbatim)"
+    },
+    "review": "pending"
+  }
+]

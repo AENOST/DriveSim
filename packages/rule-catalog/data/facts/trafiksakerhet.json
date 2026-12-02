@@ -1,0 +1,273 @@
+[
+  {
+    "id": "rf.trafiksakerhet.stoppstracka.avstand",
+    "area": "trafiksakerhet",
+    "topic": "stoppstracka",
+    "statement": {
+      "sv": "Avståndet till framförvarande fordon ska anpassas så att det inte finns risk för påkörning om det saktar in, och så att andras omkörning underlättas.",
+      "en": "The distance to the vehicle ahead must be adapted so there is no risk of a collision if it slows down, and so others can overtake easily."
+    },
+    "source": {
+      "type": "TrF",
+      "ref": "3 kap. 2 §",
+      "url": "https://lagen.nu/1998:1276"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-02",
+      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.stoppstracka.sammansatt",
+    "area": "trafiksakerhet",
+    "topic": "stoppstracka",
+    "statement": {
+      "sv": "Stoppsträckan är reaktionssträckan plus bromssträckan.",
+      "en": "Stopping distance is reaction distance plus braking distance."
+    },
+    "source": {
+      "type": "Trafikverket",
+      "ref": "Hastighet och stoppsträcka",
+      "url": "https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/hastighetsgranser-pa-vag/stoppstracka/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-02",
+      "method": "Authority web page (Transportstyrelsen/Trafikverket/Polisen) read 2026-12-02"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.stoppstracka.hogre-hastighet",
+    "area": "trafiksakerhet",
+    "topic": "stoppstracka",
+    "statement": {
+      "sv": "Ju högre hastighet, desto längre stoppsträcka, och desto svårare att upptäcka och reagera på hinder.",
+      "en": "The higher the speed, the longer the stopping distance, and the harder it is to notice and react to hazards."
+    },
+    "source": {
+      "type": "Trafikverket",
+      "ref": "Hastighet och stoppsträcka",
+      "url": "https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/hastighetsgranser-pa-vag/stoppstracka/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-02",
+      "method": "Authority web page (Transportstyrelsen/Trafikverket/Polisen) read 2026-12-02"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.stoppstracka.30kmh-17m",
+    "area": "trafiksakerhet",
+    "topic": "stoppstracka",
+    "statement": {
+      "sv": "Vid 30 km/h hinner man stanna för ett hinder som finns cirka 17 meter bort.",
+      "en": "At 30 km/h you can stop for an obstacle about 17 metres away."
+    },
+    "source": {
+      "type": "Trafikverket",
+      "ref": "Hastighet och stoppsträcka",
+      "url": "https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/hastighetsgranser-pa-vag/stoppstracka/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-02",
+      "method": "Authority web page (Transportstyrelsen/Trafikverket/Polisen) read 2026-12-02"
+    },
+    "review": "pending",
+    "notes": "Trafikverket figure for good conditions."
+  },
+  {
+    "id": "rf.trafiksakerhet.stoppstracka.broms-kvadrat",
+    "area": "trafiksakerhet",
+    "topic": "stoppstracka",
+    "statement": {
+      "sv": "Bromssträckan ökar med kvadraten på hastigheten: dubbleras hastigheten blir bromssträckan fyra gånger så lång.",
+      "en": "Braking distance grows with the square of speed: double the speed and the braking distance becomes four times as long."
+    },
+    "source": {
+      "type": "Annat",
+      "ref": "Teoricentralen – Stopping distance",
+      "url": "https://teoricentralen.se/en/stopping-distance"
+    },
+    "confidence": "medium",
+    "verified": {
+      "date": "2026-12-02",
+      "method": "Secondary source (teaching material / manufacturer) – needs closer check"
+    },
+    "review": "pending",
+    "notes": "Physics fact; also verify against a Trafikverket/course-book source."
+  },
+  {
+    "id": "rf.trafiksakerhet.stoppstracka.reaktion-proportionell",
+    "area": "trafiksakerhet",
+    "topic": "stoppstracka",
+    "statement": {
+      "sv": "Reaktionssträckan ökar proportionellt mot hastigheten: dubbel hastighet ger dubbel reaktionssträcka.",
+      "en": "Reaction distance grows in proportion to speed: double the speed gives double the reaction distance."
+    },
+    "source": {
+      "type": "Annat",
+      "ref": "Teoricentralen – Stopping distance",
+      "url": "https://teoricentralen.se/en/stopping-distance"
+    },
+    "confidence": "medium",
+    "verified": {
+      "date": "2026-12-02",
+      "method": "Secondary source (teaching material / manufacturer) – needs closer check"
+    },
+    "review": "pending",
+    "notes": "Follows from distance = speed × reaction time."
+  },
+  {
+    "id": "rf.trafiksakerhet.halka.svarthalka",
+    "area": "trafiksakerhet",
+    "topic": "halka",
+    "statement": {
+      "sv": "Blixthalka (svarthalka) är särskilt farlig eftersom den ofta inte syns.",
+      "en": "Black ice is especially dangerous because it is often invisible."
+    },
+    "source": {
+      "type": "Trafikverket",
+      "ref": "Risk för halt väglag – kör försiktigt (Dalarna 2026)",
+      "url": "https://www.trafikverket.se/om-oss/nyheter/lansnyheter/dalarna/2026/risk-for-halt-vaglag-i-dalarnas-lan--kor-forsiktigt/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-02",
+      "method": "Authority web page (Transportstyrelsen/Trafikverket/Polisen) read 2026-12-02"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.halka.plusgrader",
+    "area": "trafiksakerhet",
+    "topic": "halka",
+    "statement": {
+      "sv": "Det kan vara halt även vid plusgrader, till exempel när fukt på vägbanan fryser till is.",
+      "en": "Roads can be icy even above zero, for example when moisture on the road freezes."
+    },
+    "source": {
+      "type": "Trafikverket",
+      "ref": "På glid? Nej! Så jobbar vi mot halka (2025)",
+      "url": "https://www.trafikverket.se/om-oss/nyheter/lansnyheter/stockholm/2025/2025-11/pa-glid-nej-sa-jobbar-vi-mot-halka-i-stockholmstrakten/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-02",
+      "method": "Authority web page (Transportstyrelsen/Trafikverket/Polisen) read 2026-12-02"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.halka.skugga-vatten",
+    "area": "trafiksakerhet",
+    "topic": "halka",
+    "statement": {
+      "sv": "Skuggiga vägpartier och områden nära vattendrag är extra utsatta för halka.",
+      "en": "Shaded road sections and areas near watercourses are especially prone to ice."
+    },
+    "source": {
+      "type": "Trafikverket",
+      "ref": "Mörker och halka – se upp i både plus- och minusgrader (2026)",
+      "url": "https://www.trafikverket.se/om-oss/nyheter/lansnyheter/stockholm/20262/2026-11/halka-i-bade-plus-och-minusgrader/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-02",
+      "method": "Authority web page (Transportstyrelsen/Trafikverket/Polisen) read 2026-12-02"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.halka.kor-mjukt",
+    "area": "trafiksakerhet",
+    "topic": "halka",
+    "statement": {
+      "sv": "Vid halka ska man hålla extra avstånd och undvika häftiga inbromsningar, snabba accelerationer och plötsliga rattrörelser.",
+      "en": "On slippery roads keep extra distance and avoid harsh braking, rapid acceleration and sudden steering."
+    },
+    "source": {
+      "type": "Annat",
+      "ref": "Pressmeddelande: Nu kommer svarthalkan (TT)",
+      "url": "https://via.tt.se/pressmeddelande/4596671/nu-kommer-svarthalkan-forsta-halkan-ar-har?lang=sv"
+    },
+    "also": [
+      {
+        "type": "Trafikverket",
+        "ref": "Mörker och halka – se upp i både plus- och minusgrader (2026)",
+        "url": "https://www.trafikverket.se/om-oss/nyheter/lansnyheter/stockholm/20262/2026-11/halka-i-bade-plus-och-minusgrader/"
+      }
+    ],
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-02",
+      "method": "Authority web page (Transportstyrelsen/Trafikverket/Polisen) read 2026-12-02"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.bilbalte.alla",
+    "area": "trafiksakerhet",
+    "topic": "bilbalte",
+    "statement": {
+      "sv": "Alla som färdas i ett fordon med bilbälten ska använda en plats med bilbälte, om en sådan finns.",
+      "en": "Everyone travelling in a vehicle fitted with seat belts must use a seat with a belt, where one is available."
+    },
+    "source": {
+      "type": "TrF",
+      "ref": "4 kap. 10 §",
+      "url": "https://lagen.nu/1998:1276"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-02",
+      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.bilbalte.barn-135",
+    "area": "trafiksakerhet",
+    "topic": "bilbalte",
+    "statement": {
+      "sv": "Barn som är kortare än 135 centimeter ska använda bilbarnstol, bälteskudde eller annan särskild skyddsanordning för barn.",
+      "en": "Children shorter than 135 cm must use a child seat, booster cushion or other special child restraint."
+    },
+    "source": {
+      "type": "TrF",
+      "ref": "4 kap. 10 §",
+      "url": "https://lagen.nu/1998:1276"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-02",
+      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.bilbalte.under-3",
+    "area": "trafiksakerhet",
+    "topic": "bilbalte",
+    "statement": {
+      "sv": "Ett barn under tre år får inte färdas i ett fordon där det inte går att använda en särskild skyddsanordning för barn, med undantag för tillfällig färd i taxi.",
+      "en": "A child under three may not travel in a vehicle where a child restraint cannot be used, except for a short taxi journey."
+    },
+    "source": {
+      "type": "TrF",
+      "ref": "4 kap. 10 §",
+      "url": "https://lagen.nu/1998:1276"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-02",
+      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+    },
+    "review": "pending",
+    "notes": "Even in the taxi exception the child may not sit in the front seat."
+  }
+]
