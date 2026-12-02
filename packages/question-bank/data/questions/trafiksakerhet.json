@@ -1,0 +1,489 @@
+[
+  {
+    "id": "q.trafiksakerhet.001",
+    "area": "trafiksakerhet",
+    "topic": "stoppstracka",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Hur ska avståndet till fordonet framför anpassas?",
+      "en": "How must the distance to the vehicle ahead be adapted?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Till exakt två bilängder",
+          "en": "To exactly two car lengths"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Det behöver inte anpassas om du kör lugnt",
+          "en": "It need not be adapted if you drive calmly"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Så att det inte finns risk för påkörning om det saktar in",
+          "en": "So there is no risk of collision if it slows down"
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Avståndet ska anpassas så att påkörning inte riskeras om framförvarande saktar in.",
+      "en": "The distance must be adapted so there is no collision risk if the vehicle ahead slows."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.stoppstracka.avstand"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.002",
+    "area": "trafiksakerhet",
+    "topic": "stoppstracka",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Vad består stoppsträckan av?",
+      "en": "What does stopping distance consist of?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Reaktionssträcka plus bromssträcka",
+          "en": "Reaction distance plus braking distance"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Bara bromssträckan",
+          "en": "Braking distance only"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Bromssträcka minus reaktionssträcka",
+          "en": "Braking distance minus reaction distance"
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Stoppsträckan är reaktionssträckan plus bromssträckan.",
+      "en": "Stopping distance is reaction distance plus braking distance."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.stoppstracka.sammansatt"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.003",
+    "area": "trafiksakerhet",
+    "topic": "stoppstracka",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Hur påverkar högre hastighet stoppsträckan?",
+      "en": "How does higher speed affect stopping distance?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Stoppsträckan blir kortare.",
+          "en": "Stopping distance gets shorter."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Hastigheten påverkar inte stoppsträckan.",
+          "en": "Speed does not affect stopping distance."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Stoppsträckan blir längre.",
+          "en": "Stopping distance gets longer."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Ju högre hastighet, desto längre stoppsträcka.",
+      "en": "The higher the speed, the longer the stopping distance."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.stoppstracka.hogre-hastighet"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.004",
+    "area": "trafiksakerhet",
+    "topic": "stoppstracka",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Du kör 30 km/h. Ungefär hur långt bort kan ett hinder vara för att du ska hinna stanna?",
+      "en": "You drive at 30 km/h. About how far away can an obstacle be for you to stop in time?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Cirka 5 meter",
+          "en": "About 5 metres"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Cirka 40 meter",
+          "en": "About 40 metres"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Cirka 3 meter",
+          "en": "About 3 metres"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "Cirka 17 meter",
+          "en": "About 17 metres"
+        }
+      }
+    ],
+    "correct": "d",
+    "explanation": {
+      "sv": "Vid 30 km/h hinner man stanna för ett hinder cirka 17 meter bort.",
+      "en": "At 30 km/h you can stop for an obstacle about 17 metres away."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.stoppstracka.30kmh-17m"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.005",
+    "area": "trafiksakerhet",
+    "topic": "halka",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Varför är blixthalka (svarthalka) särskilt farlig?",
+      "en": "Why is black ice especially dangerous?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Den förekommer bara på motorväg.",
+          "en": "It occurs only on motorways."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Den syns ofta inte.",
+          "en": "It is often invisible."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Den finns bara vid kraftigt snöfall.",
+          "en": "It only occurs in heavy snowfall."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Blixthalka är extra farlig eftersom den ofta inte syns.",
+      "en": "Black ice is especially dangerous because it is often invisible."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.halka.svarthalka"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.006",
+    "area": "trafiksakerhet",
+    "topic": "halka",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Termometern visar +2 grader. Kan vägen ändå vara hal?",
+      "en": "The thermometer shows +2 °C. Can the road still be slippery?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Ja, till exempel när fukt på vägbanan fryser till is.",
+          "en": "Yes, for example when moisture on the road freezes to ice."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Nej, halka kräver minusgrader i luften.",
+          "en": "No, ice needs sub-zero air temperature."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Nej, om det inte regnar.",
+          "en": "No, unless it is raining."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Det kan vara halt även vid plusgrader.",
+      "en": "Roads can be icy even above zero."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.halka.plusgrader"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.007",
+    "area": "trafiksakerhet",
+    "topic": "halka",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Vilka vägavsnitt är särskilt utsatta för halka?",
+      "en": "Which road sections are especially prone to ice?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Vägar som ligger i solen",
+          "en": "Roads in direct sunlight"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Skuggiga partier och områden nära vattendrag",
+          "en": "Shaded sections and areas near watercourses"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Nyasfalterade motorvägar",
+          "en": "Newly paved motorways"
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Skuggiga vägpartier och områden nära vattendrag är extra utsatta.",
+      "en": "Shaded sections and areas near water are especially exposed."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.halka.skugga-vatten"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.008",
+    "area": "trafiksakerhet",
+    "topic": "halka",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Hur bör du köra när det är halt?",
+      "en": "How should you drive when the road is slippery?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Hålla kort avstånd för att se bättre",
+          "en": "Keep a short distance to see better"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Bromsa hårt för att kontrollera greppet",
+          "en": "Brake hard to test the grip"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Hålla extra avstånd och undvika häftiga inbromsningar, snabba accelerationer och plötsliga rattrörelser",
+          "en": "Keep extra distance and avoid harsh braking, rapid acceleration and sudden steering"
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Vid halka: extra avstånd och mjuka rörelser.",
+      "en": "In slippery conditions: extra distance and smooth movements."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.halka.kor-mjukt"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.009",
+    "area": "trafiksakerhet",
+    "topic": "bilbalte",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Vem ska använda bilbälte?",
+      "en": "Who must use a seat belt?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Bara föraren",
+          "en": "Only the driver"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Alla som färdas på en plats med bälte, om en sådan finns",
+          "en": "Everyone travelling in a seat with a belt, where one is available"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Bara de som sitter fram",
+          "en": "Only front-seat occupants"
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Alla i ett fordon med bilbälten ska använda en plats med bälte om en sådan finns.",
+      "en": "Everyone in a vehicle fitted with belts must use a belted seat if one is available."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.bilbalte.alla"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.010",
+    "area": "trafiksakerhet",
+    "topic": "bilbalte",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Vilken längd ska ett barn ha för att få åka utan särskild skyddsanordning (barnstol/bälteskudde)?",
+      "en": "How tall must a child be to travel without a special child restraint?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Minst 110 centimeter",
+          "en": "At least 110 cm"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Minst 150 centimeter",
+          "en": "At least 150 cm"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Minst 120 centimeter",
+          "en": "At least 120 cm"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "Minst 135 centimeter",
+          "en": "At least 135 cm"
+        }
+      }
+    ],
+    "correct": "d",
+    "explanation": {
+      "sv": "Barn kortare än 135 cm ska använda barnstol, bälteskudde eller annan skyddsanordning.",
+      "en": "Children shorter than 135 cm must use a child seat, booster or other restraint."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.bilbalte.barn-135"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.011",
+    "area": "trafiksakerhet",
+    "topic": "bilbalte",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Får ett barn under tre år åka i ett fordon där en särskild skyddsanordning inte kan användas?",
+      "en": "May a child under three travel in a vehicle where a child restraint cannot be used?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Nej, med undantag för tillfällig färd i taxi",
+          "en": "No, except for a short taxi journey"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Ja, om barnet sitter i knät på en vuxen",
+          "en": "Yes, if the child sits on an adult's lap"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Ja, om färden är kortare än en mil",
+          "en": "Yes, if the trip is under ten kilometres"
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Barn under tre år får inte färdas där skyddsanordning inte kan användas, utom tillfälligt i taxi.",
+      "en": "A child under three may not travel where a restraint cannot be used, except briefly in a taxi."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.bilbalte.under-3"
+    ],
+    "review": "pending"
+  }
+]

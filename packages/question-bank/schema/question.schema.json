@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AENOST/DriveSim/packages/question-bank/schema/question.schema.json",
+  "title": "DriveSim question item (teoriprov bank)",
+  "description": "One multiple-choice item, written in Swedish and English from verified rule facts. The correct answer is stored as an option id; the DB splits it into item_public (no key) and item_key (key + explanation).",
+  "type": "object",
+  "required": ["id", "area", "topic", "type", "difficulty", "stem", "options", "correct", "explanation", "fact_ids", "review"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^q\\.(fordon|miljo|trafiksakerhet|trafikregler|personliga)\\.[0-9]{3}$" },
+    "area": { "enum": ["fordon", "miljo", "trafiksakerhet", "trafikregler", "personliga"] },
+    "topic": { "type": "string", "description": "Must exist in the rule-catalog taxonomy for the area." },
+    "type": { "const": "mcq_single" },
+    "difficulty": { "enum": [1, 2, 3], "description": "Hand-set prior (1 easy … 3 hard); later calibrated from answer data." },
+    "stem": { "$ref": "#/$defs/text" },
+    "options": {
+      "type": "array", "minItems": 2, "maxItems": 4,
+      "items": {
+        "type": "object", "required": ["id", "text"], "additionalProperties": false,
+        "properties": { "id": { "enum": ["a", "b", "c", "d"] }, "text": { "$ref": "#/$defs/text" } },
+        "$comment": "Option text may be as short as 2 characters (\"No\"); stem/explanation need 3+."
+      }
+    },
+    "correct": { "enum": ["a", "b", "c", "d"], "description": "Exactly one option." },
+    "explanation": { "$ref": "#/$defs/text" },
+    "fact_ids": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^rf\\." } },
+    "review": { "enum": ["pending", "approved"] }
+  },
+  "$defs": {
+    "text": {
+      "type": "object", "required": ["sv", "en"], "additionalProperties": false,
+      "properties": { "sv": { "type": "string", "minLength": 3 }, "en": { "type": "string", "minLength": 3 } }
+    }
+  }
+}
