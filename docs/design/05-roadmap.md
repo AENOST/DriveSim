@@ -9,7 +9,7 @@ Assumption: one developer, > 10 h/week (~ 500 h/year). Estimates are rough and m
 | 0.1 | Monorepo restructure (`apps/web`, `packages/core`), no behaviour change | 522 checks still green, Pages deploy works |
 | 0.2 | CI: lint, tests, gitleaks, Dependabot, CodeQL | Required checks on `main` |
 | 0.3 | Rule catalog schema + first ~100 `RuleFact`s with sources | Validator passes, each fact has a source |
-| 0.4 | Supabase project (staging), migrations for core tables + RLS + RLS tests | ✅ **Migration + 53 RLS tests done** (mutation-tested; CI job added). Still to do by Kirill: create the Supabase project and apply the migration |
+| 0.4 | Supabase project (staging), migrations for core tables + RLS + pgTAP | RLS tests green in CI |
 | 0.5 | Threat model v1 + privacy notes reviewed | Docs merged |
 
 ## Phase 1 – Theory test MVP (6–8 weeks)
