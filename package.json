@@ -4,7 +4,7 @@
   "private": true,
   "description": "Interactive learning game for Swedish traffic rules (monorepo root)",
   "scripts": {
-    "test": "node tests/validate.js && node tests/catalog.js",
+    "test": "node tests/validate.js && node tests/catalog.js && node tests/questions.js",
     "serve": "python3 -m http.server 8000 --directory apps/web"
   },
   "engines": {

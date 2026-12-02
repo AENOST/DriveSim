@@ -1,0 +1,231 @@
+[
+  {
+    "id": "q.miljo.001",
+    "area": "miljo",
+    "topic": "sparsam-korning",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Hur mycket kan bränsleanvändningen ungefär minska med sparsam körning?",
+      "en": "Roughly how much can fuel use fall with eco-driving?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Omkring 40–50 procent",
+          "en": "About 40–50 per cent"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Mindre än 1 procent",
+          "en": "Less than 1 per cent"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Omkring 25–30 procent",
+          "en": "About 25–30 per cent"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "Omkring 4–10 procent",
+          "en": "About 4–10 per cent"
+        }
+      }
+    ],
+    "correct": "d",
+    "explanation": {
+      "sv": "Sparsam körning kan minska bränsleanvändningen med omkring 4–10 procent.",
+      "en": "Eco-driving can reduce fuel use by about 4–10 per cent."
+    },
+    "fact_ids": [
+      "rf.miljo.sparsam-korning.besparing"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.miljo.002",
+    "area": "miljo",
+    "topic": "sparsam-korning",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Vad gäller för däckens lufttryck för att köra miljövänligt?",
+      "en": "What applies to tyre pressure for environmentally friendly driving?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Rätt lufttryck ger lägre bränsleförbrukning och lägre utsläpp.",
+          "en": "Correct tyre pressure gives lower fuel consumption and lower emissions."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Lufttrycket påverkar inte bränsleförbrukningen.",
+          "en": "Tyre pressure does not affect fuel consumption."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Lufttrycket bör alltid vara så lågt som möjligt.",
+          "en": "Tyre pressure should always be as low as possible."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Rätt lufttryck bidrar till lägre bränsleförbrukning och lägre utsläpp.",
+      "en": "Correct tyre pressure helps reduce fuel consumption and emissions."
+    },
+    "fact_ids": [
+      "rf.miljo.sparsam-korning.lufttryck"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.miljo.003",
+    "area": "miljo",
+    "topic": "sparsam-korning",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Varför bör du ta bort takbox och takräcke när du inte behöver dem?",
+      "en": "Why should you remove a roof box and roof rack when you do not need them?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "De gör bilen lättare att styra.",
+          "en": "They make the car easier to steer."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "De minskar däckslitaget.",
+          "en": "They reduce tyre wear."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "De ökar luftmotståndet och därmed bränsleförbrukningen.",
+          "en": "They increase air resistance and therefore fuel consumption."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Takräcke och takbox ökar luftmotståndet och bränsleförbrukningen.",
+      "en": "Roof racks and boxes increase air resistance and fuel consumption."
+    },
+    "fact_ids": [
+      "rf.miljo.sparsam-korning.takracke"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.miljo.004",
+    "area": "miljo",
+    "topic": "sparsam-korning",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Vilket av följande hör till sparsam körning?",
+      "en": "Which of the following is part of eco-driving?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Att hålla hastighetsgränserna",
+          "en": "Keeping to the speed limits"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Att alltid köra så fort lagen tillåter",
+          "en": "Always driving as fast as the law allows"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Att köra med högt varvtal i låga växlar",
+          "en": "Driving at high revs in low gears"
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Att hålla hastighetsgränserna är en del av sparsam körning.",
+      "en": "Keeping to the speed limits is part of eco-driving."
+    },
+    "fact_ids": [
+      "rf.miljo.sparsam-korning.hastighetsgranser"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.miljo.005",
+    "area": "miljo",
+    "topic": "sparsam-korning",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Hur kör du med framförhållning för att spara bränsle?",
+      "en": "How does driving with anticipation save fuel?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Jag undviker onödiga stopp och inbromsningar.",
+          "en": "I avoid unnecessary stops and braking."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Jag bromsar sent och hårt.",
+          "en": "I brake late and hard."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Jag ligger tätt bakom bilen framför.",
+          "en": "I stay close behind the car ahead."
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "Jag accelererar kraftigt mellan korsningarna.",
+          "en": "I accelerate hard between junctions."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Framförhållning undviker onödiga stopp och inbromsningar, vilket sparar bränsle.",
+      "en": "Anticipation avoids unnecessary stops and braking, which saves fuel."
+    },
+    "fact_ids": [
+      "rf.miljo.sparsam-korning.framforhallning"
+    ],
+    "review": "pending"
+  }
+]
