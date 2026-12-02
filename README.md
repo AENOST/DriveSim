@@ -58,7 +58,9 @@ apps/web/js/data.js         ALL content: junctions, questions, signs, UI text  â
 apps/web/js/board.js        SVG junction / road / sign drawing + the animation
 apps/web/js/app.js          game flow, scoring, progress, Swedish/English switch
 tests/validate.js           content sanity checks
+packages/rule-catalog/      sourced traffic-rule facts (single source of truth)
 docs/design/                architecture & design specification, ADRs
+docs/review/                generated review checklists
 docs/screenshots/           images used in this README
 .github/                    CI (tests, secret scan, CodeQL) and Dependabot
 ```

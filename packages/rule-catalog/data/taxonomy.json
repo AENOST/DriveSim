@@ -1,0 +1,120 @@
+{
+  "areas": {
+    "fordon": {
+      "sv": "Fordonskännedom och manövrering",
+      "en": "Vehicle knowledge and manoeuvring"
+    },
+    "miljo": {
+      "sv": "Miljö",
+      "en": "Environment"
+    },
+    "trafiksakerhet": {
+      "sv": "Trafiksäkerhet",
+      "en": "Traffic safety"
+    },
+    "trafikregler": {
+      "sv": "Trafikregler",
+      "en": "Traffic rules"
+    },
+    "personliga": {
+      "sv": "Personliga förutsättningar",
+      "en": "Personal conditions"
+    }
+  },
+  "topics": {
+    "fordon": {
+      "dack": {
+        "sv": "Däck",
+        "en": "Tyres"
+      },
+      "besiktning": {
+        "sv": "Besiktning",
+        "en": "Vehicle inspection"
+      },
+      "lastning": {
+        "sv": "Last och passagerare",
+        "en": "Load and passengers"
+      }
+    },
+    "miljo": {
+      "sparsam-korning": {
+        "sv": "Sparsam körning",
+        "en": "Eco-driving"
+      }
+    },
+    "trafiksakerhet": {
+      "stoppstracka": {
+        "sv": "Hastighet och stoppsträcka",
+        "en": "Speed and stopping distance"
+      },
+      "halka": {
+        "sv": "Halka",
+        "en": "Slippery roads"
+      },
+      "bilbalte": {
+        "sv": "Bilbälte och barn",
+        "en": "Seat belts and children"
+      }
+    },
+    "trafikregler": {
+      "foretrade": {
+        "sv": "Företräde och väjningsplikt",
+        "en": "Priority and yielding"
+      },
+      "cirkulationsplats": {
+        "sv": "Cirkulationsplats",
+        "en": "Roundabouts"
+      },
+      "vagmarken": {
+        "sv": "Vägmärken",
+        "en": "Road signs"
+      },
+      "overgangsstalle": {
+        "sv": "Övergångsställe och cykelpassage",
+        "en": "Pedestrian and cycle crossings"
+      },
+      "hastighetsgranser": {
+        "sv": "Hastighetsgränser",
+        "en": "Speed limits"
+      },
+      "motorvag": {
+        "sv": "Motorväg",
+        "en": "Motorways"
+      },
+      "omkorning": {
+        "sv": "Omkörning och körfält",
+        "en": "Overtaking and lanes"
+      },
+      "parkering": {
+        "sv": "Stannande och parkering",
+        "en": "Stopping and parking"
+      },
+      "belysning": {
+        "sv": "Belysning",
+        "en": "Lighting"
+      },
+      "olycka": {
+        "sv": "Olycka",
+        "en": "Accidents"
+      },
+      "signalering": {
+        "sv": "Signalering och manövrer",
+        "en": "Signalling and manoeuvres"
+      }
+    },
+    "personliga": {
+      "alkohol-droger": {
+        "sv": "Alkohol och droger",
+        "en": "Alcohol and drugs"
+      },
+      "trotthet": {
+        "sv": "Trötthet och sjukdom",
+        "en": "Fatigue and illness"
+      },
+      "mobil": {
+        "sv": "Mobiltelefon",
+        "en": "Mobile phone"
+      }
+    }
+  }
+}

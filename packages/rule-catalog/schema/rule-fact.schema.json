@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AENOST/DriveSim/packages/rule-catalog/schema/rule-fact.schema.json",
+  "title": "RuleFact",
+  "description": "One atomic, sourced traffic-rule fact. Single source of truth for quiz items, explanations and (later) 3D scoring. See docs/design/adr/0007-rule-catalog.md",
+  "type": "object",
+  "required": ["id", "area", "topic", "statement", "source", "confidence", "verified", "review"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^rf\\.(fordon|miljo|trafiksakerhet|trafikregler|personliga)\\.[a-z0-9]+(-[a-z0-9]+)*\\.[a-z0-9]+(-[a-z0-9]+)*$" },
+    "area": { "enum": ["fordon", "miljo", "trafiksakerhet", "trafikregler", "personliga"], "description": "The five official areas of Trafikverket's kunskapsprov" },
+    "topic": { "type": "string", "description": "Must exist in data/taxonomy.json for the area" },
+    "statement": { "$ref": "#/$defs/i18n", "description": "One self-contained rule, in our own words" },
+    "source": { "$ref": "#/$defs/source", "description": "Primary source" },
+    "also": { "type": "array", "items": { "$ref": "#/$defs/source" }, "description": "Additional supporting sources" },
+    "confidence": { "enum": ["high", "medium"], "description": "high = wording checked against primary text; medium = from a summary/secondary source, needs a closer look" },
+    "verified": {
+      "type": "object", "required": ["date", "method"], "additionalProperties": false,
+      "properties": { "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }, "method": { "type": "string" } }
+    },
+    "review": { "enum": ["pending", "approved"], "description": "Human review status. Only 'approved' facts may be used in published questions." },
+    "notes": { "type": "string" }
+  },
+  "$defs": {
+    "i18n": {
+      "type": "object", "required": ["sv", "en"], "additionalProperties": { "type": "string", "minLength": 10 },
+      "properties": { "sv": { "type": "string", "minLength": 10, "maxLength": 400 }, "en": { "type": "string", "minLength": 10, "maxLength": 400 } }
+    },
+    "source": {
+      "type": "object", "required": ["type", "ref", "url"], "additionalProperties": false,
+      "properties": {
+        "type": { "enum": ["TrF", "VMF", "TSFS", "Lag", "Transportstyrelsen", "Trafikverket", "Polisen", "Energimyndigheten", "Riksdagen", "Annat"] },
+        "ref": { "type": "string", "minLength": 3, "description": "Section / page title, e.g. '3 kap. 18 §'" },
+        "url": { "type": "string", "pattern": "^https://" }
+      }
+    }
+  }
+}

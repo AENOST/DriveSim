@@ -1,0 +1,131 @@
+[
+  {
+    "id": "rf.personliga.trotthet.ej-fora",
+    "area": "personliga",
+    "topic": "trotthet",
+    "statement": {
+      "sv": "Fordon får inte föras av den som på grund av sjukdom, uttröttning, alkohol, andra stimulerande eller bedövande ämnen eller av andra skäl inte kan föra fordonet på ett betryggande sätt.",
+      "en": "A vehicle may not be driven by anyone who, because of illness, tiredness, alcohol, stimulants or sedatives or other reasons, cannot drive it safely."
+    },
+    "source": {
+      "type": "TrF",
+      "ref": "3 kap. 1 §",
+      "url": "https://lagen.nu/1998:1276"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-02",
+      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.personliga.mobil.ej-halla",
+    "area": "personliga",
+    "topic": "mobil",
+    "statement": {
+      "sv": "Föraren får inte använda mobiltelefon eller annan kommunikationsutrustning på ett sådant sätt att hen håller den i handen.",
+      "en": "The driver may not use a mobile phone or other communication equipment in a way that involves holding it in the hand."
+    },
+    "source": {
+      "type": "TrF",
+      "ref": "4 kap. 10 e §",
+      "url": "https://lagen.nu/1998:1276"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-02",
+      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.personliga.mobil.ej-menligt",
+    "area": "personliga",
+    "topic": "mobil",
+    "statement": {
+      "sv": "Föraren får använda mobiltelefon och annan utrustning endast om det inte inverkar menligt på förandet av fordonet.",
+      "en": "The driver may use a phone or other equipment only if it does not adversely affect driving."
+    },
+    "source": {
+      "type": "TrF",
+      "ref": "4 kap. 10 e §",
+      "url": "https://lagen.nu/1998:1276"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-02",
+      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.personliga.alkohol-droger.rattfylleri-0-2",
+    "area": "personliga",
+    "topic": "alkohol-droger",
+    "statement": {
+      "sv": "Rattfylleri föreligger vid minst 0,2 promille alkohol i blodet eller 0,10 mg per liter i utandningsluften under eller efter färden.",
+      "en": "Drink-driving applies from 0.2 per mille alcohol in the blood, or 0.10 mg per litre in exhaled air, during or after the journey."
+    },
+    "source": {
+      "type": "Lag",
+      "ref": "4 §",
+      "url": "https://lagen.nu/begrepp/Rattfylleri"
+    },
+    "also": [
+      {
+        "type": "Lag",
+        "ref": "4 § (lydelse enligt SFS 1999:217)",
+        "url": "https://rkrattsdb.gov.se/SFSdoc/99/990217.PDF"
+      }
+    ],
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-02",
+      "method": "Primary SFS text excerpt (SFS 1999:217) + lagen.nu legal concept page"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.personliga.alkohol-droger.grovt-1-0",
+    "area": "personliga",
+    "topic": "alkohol-droger",
+    "statement": {
+      "sv": "Gränsen för grovt rattfylleri går vid 1,0 promille alkohol i blodet.",
+      "en": "The limit for aggravated drink-driving is 1.0 per mille alcohol in the blood."
+    },
+    "source": {
+      "type": "Lag",
+      "ref": "4 a §",
+      "url": "https://data.riksdagen.se/dokument/GH0344.html"
+    },
+    "confidence": "medium",
+    "verified": {
+      "date": "2026-12-02",
+      "method": "Confirmed in Riksdag documents (limit lowered from 1.5 to 1.0); statute text itself not yet re-read"
+    },
+    "review": "pending",
+    "notes": "Verify against current wording of 4 a § lag (1951:649)."
+  },
+  {
+    "id": "rf.personliga.alkohol-droger.narkotika-nollgrans",
+    "area": "personliga",
+    "topic": "alkohol-droger",
+    "statement": {
+      "sv": "Det finns en nollgräns för narkotika i trafiken: att köra med narkotika i kroppen är straffbart.",
+      "en": "There is a zero limit for narcotics in traffic: driving with narcotics in the body is a criminal offence."
+    },
+    "source": {
+      "type": "Lag",
+      "ref": "4 §; prop. 1998/99:43",
+      "url": "https://www.riksdagen.se/sv/dokument-och-lagar/dokument/proposition/drograttfylleri-och-sjofylleri_gm0343/html/"
+    },
+    "confidence": "medium",
+    "verified": {
+      "date": "2026-12-02",
+      "method": "Proposition introducing the zero limit (prop. 1998/99:43); statute text not re-read"
+    },
+    "review": "pending",
+    "notes": "Verify wording and exceptions (e.g. prescribed medicines) against current 4 § lag (1951:649)."
+  }
+]

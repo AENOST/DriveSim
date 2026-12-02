@@ -1,0 +1,113 @@
+{
+  "_comment": "Links existing game content (apps/web/js/data.js) to verified rule facts. Every existing question must be either linked or listed under 'unlinked' with a reason, so nothing is forgotten. Enforced by tests/catalog.js.",
+  "questions": {
+    "alk1": [
+      "rf.personliga.alkohol-droger.rattfylleri-0-2"
+    ],
+    "alk2": [
+      "rf.personliga.alkohol-droger.grovt-1-0"
+    ],
+    "dack1": [
+      "rf.fordon.dack.vinter-period"
+    ],
+    "dack2": [
+      "rf.fordon.dack.vinter-3mm"
+    ],
+    "dack3": [
+      "rf.fordon.dack.dubbdack-tillatna"
+    ],
+    "dack4": [
+      "rf.fordon.dack.markning"
+    ],
+    "mob1": [
+      "rf.personliga.mobil.ej-halla",
+      "rf.personliga.mobil.ej-menligt"
+    ],
+    "mob2": [
+      "rf.personliga.mobil.ej-halla"
+    ],
+    "par1": [
+      "rf.trafikregler.parkering.korsning-10m"
+    ],
+    "par2": [
+      "rf.trafikregler.parkering.overgangsstalle-10m"
+    ],
+    "hr2": [
+      "rf.trafikregler.foretrade.hogerregel",
+      "rf.trafikregler.cirkulationsplats.vajningsplikt"
+    ],
+    "rb1": [
+      "rf.trafikregler.cirkulationsplats.motsols"
+    ],
+    "rb2": [
+      "rf.trafikregler.cirkulationsplats.vajningsplikt"
+    ],
+    "vp1": [
+      "rf.trafikregler.foretrade.visa-vajning"
+    ],
+    "ov1": [
+      "rf.trafikregler.overgangsstalle.obevakat"
+    ],
+    "ut1": [
+      "rf.trafikregler.foretrade.fri-vag"
+    ],
+    "hs1": [
+      "rf.trafikregler.hastighetsgranser.anpassa"
+    ]
+  },
+  "scenarios": {
+    "h1": [
+      "rf.trafikregler.foretrade.hogerregel"
+    ],
+    "h2": [
+      "rf.trafikregler.foretrade.hogerregel"
+    ],
+    "h3": [
+      "rf.trafikregler.foretrade.hogerregel"
+    ],
+    "h4": [
+      "rf.trafikregler.foretrade.hogerregel"
+    ],
+    "h5": [
+      "rf.trafikregler.foretrade.hogerregel"
+    ],
+    "h6": [
+      "rf.trafikregler.foretrade.hogerregel"
+    ],
+    "r1": [
+      "rf.trafikregler.cirkulationsplats.vajningsplikt"
+    ],
+    "r2": [
+      "rf.trafikregler.cirkulationsplats.vajningsplikt"
+    ],
+    "ped1": [
+      "rf.trafikregler.overgangsstalle.obevakat"
+    ]
+  },
+  "unlinked": {
+    "questions": {
+      "par3": "30 m from a level crossing – only seen in a summary of 3 kap. 55 §; needs a verbatim check and a catalog fact",
+      "par4": "Wheel on cycle path/footpath – only seen in a summary of 3 kap. 48 §; needs verbatim check and fact",
+      "hr1": "Right-hand rule on car parks – no primary text read yet",
+      "rb3": "Indicating when leaving a roundabout – cited source is 'Vi Bilägare' (not authoritative); find the primary rule (3 kap. 65 § / Transportstyrelsen)",
+      "gf1": "Gångfartsområde/gågata speed and yielding – primary text not read yet",
+      "ov2": "Cyclist riding across a normal crossing – relies on how TrF defines 'gående'; needs fact + definition source (1 kap.)",
+      "ov3": "Cycle crossing (cykelöverfart) give-way rule – catalog only covers 'cykelpassage: adapt speed'; need the exact section",
+      "sg1": "Traffic light vs. give-way sign priority – primary text not read yet",
+      "sg2": "Police signal overrides rules – seen only in an old consolidated version (2 kap.); re-check current text"
+    },
+    "scenarios": {
+      "s1": "Priority-road/yield scenarios: add facts for huvudled (B-sign) and väjningsplikt vid väjningspliktsmärke",
+      "s2": "see s1",
+      "s3": "stop-sign scenario: link to stopplikt once scenario-to-rule mapping is reviewed",
+      "s4": "left turn: needs a fact for 3 kap. 24–27 §§",
+      "sig1": "traffic-light scenario: needs a fact for traffic signals"
+    }
+  },
+  "flags": [
+    {
+      "id": "dack4",
+      "issue": "Question text says dubbfria vinterdäck must carry the alpine symbol 'since 1 December 2024'. Transportstyrelsen confirms the symbol requirement and a phased marking schedule (a table with periods up to 2028-11-30 and from 2028-12-01), but I could not confirm the 2024 date. Verify before keeping the date."
+    }
+  ]
+}
