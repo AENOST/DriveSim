@@ -1,0 +1,327 @@
+/* DriveSim – game flow, scoring, progress (localStorage), SV/EN switch. */
+(function () {
+  'use strict';
+  const D = window.DS, B = window.Board;
+  const app = document.getElementById('app');
+  const KEY = 'drivesim.v1';
+
+  /* ---------- state ---------- */
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+  const prog = Object.assign({ xp: 0, bestStreak: 0, best: {}, topics: {}, lang: 'sv' }, load());
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(prog)); } catch (e) { /* private mode etc. */ } }
+  let lang = prog.lang === 'en' ? 'en' : 'sv';
+  let run = null;       // current round
+  let board = null;     // current board controller
+
+  const t = o => (o && typeof o === 'object' && !Array.isArray(o)) ? (o[lang] || o.en) : o;
+  const ui = k => t(D.UI[k]);
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const MODES = {
+    cross: { n: 10, pool: () => D.SCENARIOS },
+    quiz: { n: 10, pool: () => D.QUESTIONS },
+    signs: { n: 8, pool: () => D.SIGNS }
+  };
+
+  /* ---------- header ---------- */
+  function header() {
+    document.documentElement.lang = lang;
+    document.getElementById('sub').textContent = ui('sub');
+    const b = document.getElementById('lang');
+    b.textContent = lang === 'sv' ? 'EN' : 'SV';
+    b.setAttribute('aria-label', lang === 'sv' ? 'Switch to English' : 'Byt till svenska');
+    document.getElementById('disclaimer').textContent = ui('disclaimer');
+  }
+  document.getElementById('lang').addEventListener('click', () => {
+    lang = lang === 'sv' ? 'en' : 'sv'; prog.lang = lang; save(); header();
+    if (!run) home(); else if (run.done) result(); else show(true);
+  });
+
+  /* ---------- home ---------- */
+  function home() {
+    if (board) { board.destroy(); board = null; }
+    run = null;
+    const lvl = Math.floor(prog.xp / 150) + 1, into = prog.xp % 150;
+    const weak = Object.entries(prog.topics).filter(([, v]) => v.t >= 3)
+      .map(([k, v]) => [k, v.c / v.t]).filter(([, p]) => p < 0.8).sort((a, b) => a[1] - b[1]).slice(0, 3);
+    app.innerHTML = `
+      <section class="hero">
+        <p class="tag">${ui('tag')}</p>
+        <div class="levelrow"><span class="lvl">${ui('level')} ${lvl}</span><span class="xp">${prog.xp} ${ui('xp')}</span></div>
+        <div class="bar"><i style="width:${(into / 150) * 100}%"></i></div>
+      </section>
+      <section class="modes">
+        ${Object.keys(D.UI.modes).map(k => {
+          const m = D.UI.modes[k], best = prog.best[k];
+          return `<button class="mode" data-mode="${k}">
+            <span class="icon" aria-hidden="true">${m.icon}</span>
+            <span class="mtxt"><strong>${t(m.name)}</strong><small>${t(m.desc)}</small></span>
+            <span class="mbest">${best !== undefined ? ui('best') + ' ' + best : ui('play') + ' →'}</span>
+          </button>`;
+        }).join('')}
+      </section>
+      ${weak.length ? `<section class="weak"><h3>${ui('weak')}</h3><ul>${weak.map(([k, p]) => `<li><span>${t(D.TOPICS[k])}</span><b>${Math.round(p * 100)}%</b></li>`).join('')}</ul></section>` : ''}
+      <p class="hint">${ui('keys')}</p>`;
+  }
+
+  /* ---------- run flow ---------- */
+  function start(mode) {
+    const m = MODES[mode];
+    const items = shuffle(m.pool()).slice(0, m.n);
+    items.forEach(it => { delete it._order; delete it._opts; });   // fresh answer order every round
+    run = { mode, items, i: 0, score: 0, correct: 0, streak: 0, bestStreak: 0, answered: false, missed: [], done: false, chosen: null };
+    show();
+  }
+
+  function frame(inner) {
+    const pct = (run.i / run.items.length) * 100;
+    return `<section class="run">
+      <div class="runbar">
+        <button class="ghost" data-act="home">← ${ui('menu')}</button>
+        <div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${run.items.length}" aria-valuenow="${run.i}"><i style="width:${pct}%"></i></div>
+        <div class="stats"><b>${run.score}</b> ${ui('pts')} · 🔥${run.streak}</div>
+      </div>${inner}</section>`;
+  }
+
+  function show(keepAnswer) {
+    if (board) { board.destroy(); board = null; }
+    const keep = keepAnswer && run.answered;
+    const item = run.items[run.i];
+    if (run.mode === 'cross') showScenario(item, keep);
+    else if (run.mode === 'quiz') showQuiz(item, keep);
+    else showSign(item, keep);
+  }
+
+  /* ----- Intersection Challenge ----- */
+  function actorLabel(id) {
+    if (id === 'YOU') return ui('you');
+    if (id === 'P') return ui('ped');
+    return ui('car') + ' ' + id;
+  }
+  function legendFor(s) {
+    const kinds = new Set(Object.values(s.signs || {}));
+    const parts = [];
+    ['main', 'yield', 'stop'].forEach(k => { if (kinds.has(k)) parts.push(t(D.UI.legend[k])); });
+    if (s.lights) parts.push(t(D.UI.legend.light));
+    if (!parts.length && !s.zebra && s.type !== 'round') parts.push(t(D.UI.legend.none));
+    return parts.join(' · ');
+  }
+  function showScenario(s, keep) {
+    app.innerHTML = frame(`
+      <div class="cols">
+        <div class="board-wrap"><div id="board"></div><p class="legend">${legendFor(s)}</p></div>
+        <div class="panel">
+          <p class="qnum">${ui('scenario')} ${run.i + 1}/${run.items.length}</p>
+          <h2>${ui('whoFirst')}</h2>
+          <div class="choices" id="choices"></div>
+          <div id="fb"></div>
+        </div>
+      </div>`);
+    board = B.render(document.getElementById('board'), s, { youLabel: t(D.UI.youShort), alt: ui('boardAlt'), onPick: id => answerScenario(id) });
+    const ids = ['YOU'].concat(board.ids.filter(i => i !== 'YOU'));
+    const box = document.getElementById('choices');
+    ids.forEach((id, n) => {
+      const b = document.createElement('button');
+      b.className = 'choice'; b.dataset.choice = id;
+      b.innerHTML = `<span class="dot" style="background:${{ YOU: '#2f7df6', A: '#e5484d', B: '#f5a524', C: '#30a46c', P: '#f76b15' }[id]}"></span><span class="ctext">${actorLabel(id)}</span><kbd>${n + 1}</kbd>`;
+      b.addEventListener('click', () => answerScenario(id));
+      box.appendChild(b);
+    });
+    if (keep) markScenario(s, run.chosen, false);
+  }
+  function markScenario(s, chosen, animate) {
+    const ok = chosen === s.answer;
+    document.querySelectorAll('.choice').forEach(b => {
+      b.disabled = true;
+      if (b.dataset.choice === s.answer) b.classList.add('ok');
+      else if (b.dataset.choice === chosen) b.classList.add('bad');
+    });
+    board.reveal(s.answer, chosen, s.order);
+    feedback(ok, s, true);
+    if (animate) board.play(s.order);
+  }
+  function answerScenario(id) {
+    if (!run || run.answered || run.mode !== 'cross') return;
+    const s = run.items[run.i];
+    run.answered = true; run.chosen = id;
+    grade(id === s.answer, s.topic);
+    markScenario(s, id, true);
+  }
+
+  /* ----- Rule Quiz ----- */
+  function showQuiz(q, keep) {
+    if (!q._order) q._order = shuffle(q.opts.map((_, i) => i));
+    app.innerHTML = frame(`
+      <div class="panel solo">
+        <p class="qnum">${ui('question')} ${run.i + 1}/${run.items.length} · ${t(D.TOPICS[q.topic])}</p>
+        <h2>${t(q.q)}</h2>
+        <div class="choices" id="choices"></div>
+        <div id="fb"></div>
+      </div>`);
+    const box = document.getElementById('choices');
+    q._order.forEach((oi, n) => {
+      const b = document.createElement('button');
+      b.className = 'choice'; b.dataset.choice = String(oi);
+      b.innerHTML = `<span class="ctext">${t(q.opts[oi])}</span><kbd>${n + 1}</kbd>`;
+      b.addEventListener('click', () => answerQuiz(oi));
+      box.appendChild(b);
+    });
+    if (keep) markQuiz(q, run.chosen);
+  }
+  function markQuiz(q, chosen) {
+    document.querySelectorAll('.choice').forEach(b => {
+      b.disabled = true;
+      if (Number(b.dataset.choice) === q.correct) b.classList.add('ok');
+      else if (Number(b.dataset.choice) === chosen) b.classList.add('bad');
+    });
+    feedback(chosen === q.correct, q, false);
+  }
+  function answerQuiz(oi) {
+    if (!run || run.answered || run.mode !== 'quiz') return;
+    const q = run.items[run.i];
+    run.answered = true; run.chosen = oi;
+    grade(oi === q.correct, q.topic);
+    markQuiz(q, oi);
+  }
+
+  /* ----- Road signs ----- */
+  function showSign(sg, keep) {
+    if (!sg._opts) {
+      const others = shuffle(D.SIGNS.filter(x => x.id !== sg.id)).slice(0, 3);
+      sg._opts = shuffle([sg].concat(others)).map(x => x.id);
+    }
+    app.innerHTML = frame(`
+      <div class="cols">
+        <div class="board-wrap"><div id="signbox" class="signbox"></div></div>
+        <div class="panel">
+          <p class="qnum">${ui('sign')} ${run.i + 1}/${run.items.length}</p>
+          <h2>${ui('signQ')}</h2>
+          <div class="choices" id="choices"></div>
+          <div id="fb"></div>
+        </div>
+      </div>`);
+    B.drawSign(document.getElementById('signbox'), sg.id);
+    const box = document.getElementById('choices');
+    sg._opts.forEach((id, n) => {
+      const m = D.SIGNS.find(x => x.id === id);
+      const b = document.createElement('button');
+      b.className = 'choice'; b.dataset.choice = id;
+      b.innerHTML = `<span class="ctext">${t(m.meaning)}</span><kbd>${n + 1}</kbd>`;
+      b.addEventListener('click', () => answerSign(id));
+      box.appendChild(b);
+    });
+    if (keep) markSign(sg, run.chosen);
+  }
+  function markSign(sg, chosen) {
+    document.querySelectorAll('.choice').forEach(b => {
+      b.disabled = true;
+      if (b.dataset.choice === sg.id) b.classList.add('ok');
+      else if (b.dataset.choice === chosen) b.classList.add('bad');
+    });
+    feedback(chosen === sg.id, sg, false);
+  }
+  function answerSign(id) {
+    if (!run || run.answered || run.mode !== 'signs') return;
+    const sg = run.items[run.i];
+    run.answered = true; run.chosen = id;
+    grade(id === sg.id, sg.topic);
+    markSign(sg, id);
+  }
+
+  /* ---------- shared: grading + feedback ---------- */
+  function grade(ok, topic) {
+    if (ok) {
+      run.streak++; run.bestStreak = Math.max(run.bestStreak, run.streak);
+      run.score += 10 + Math.min(run.streak - 1, 5) * 2; run.correct++;
+    } else { run.streak = 0; run.missed.push(topic); }
+    const tp = prog.topics[topic] || (prog.topics[topic] = { c: 0, t: 0 });
+    tp.t++; if (ok) tp.c++;
+    save();
+    const st = app.querySelector('.stats');
+    if (st) st.innerHTML = `<b>${run.score}</b> ${ui('pts')} · 🔥${run.streak}`;
+  }
+  function feedback(ok, item, canReplay) {
+    const last = run.i === run.items.length - 1;
+    const idx = Math.floor(Math.random() * 3);
+    const msg = (ok ? D.UI.ok : D.UI.bad)[idx];
+    document.getElementById('fb').innerHTML = `
+      <div class="fb ${ok ? 'ok' : 'bad'}" role="status">
+        <h3>${t(msg)}</h3>
+        <p>${t(item.exp)}</p>
+        <small>${ui('source')}: ${item.src}</small>
+        <div class="fbrow">
+          ${canReplay ? `<button class="ghost" data-act="replay">${ui('replay')}</button>` : '<span></span>'}
+          <button class="primary" data-act="next">${last ? ui('finish') : ui('next')} →</button>
+        </div>
+      </div>`;
+    const nb = document.querySelector('[data-act="next"]');
+    if (nb) nb.focus({ preventScroll: true });
+  }
+
+  function next() {
+    if (!run || !run.answered) return;
+    run.i++; run.answered = false; run.chosen = null;
+    if (run.i >= run.items.length) { finish(); return; }
+    show();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ---------- result ---------- */
+  function finish() {
+    run.done = true;
+    prog.xp += run.score;
+    prog.best[run.mode] = Math.max(prog.best[run.mode] || 0, run.score);
+    prog.bestStreak = Math.max(prog.bestStreak, run.bestStreak);
+    save();
+    result();
+  }
+  function result() {
+    if (board) { board.destroy(); board = null; }
+    const pct = Math.round((run.correct / run.items.length) * 100);
+    const rank = D.RANKS.find(r => pct >= r.min);
+    const missed = Array.from(new Set(run.missed));
+    app.innerHTML = `
+      <section class="result">
+        <p class="qnum">${ui('result')}</p>
+        <div class="ring" style="--p:${pct}"><span>${run.correct}/${run.items.length}</span><small>${ui('correct')}</small></div>
+        <h2>${t(rank.t)}</h2>
+        <div class="kpis">
+          <div><b>+${run.score}</b><small>${ui('earned')}</small></div>
+          <div><b>${run.bestStreak}</b><small>${ui('bestStreak')}</small></div>
+          <div><b>${prog.xp}</b><small>${ui('xp')}</small></div>
+        </div>
+        ${missed.length ? `<div class="weak"><h3>${ui('missed')}</h3><ul>${missed.map(k => `<li><span>${t(D.TOPICS[k])}</span></li>`).join('')}</ul></div>` : ''}
+        <div class="actions">
+          <button class="primary" data-mode="${run.mode}">${ui('again')}</button>
+          <button class="ghost" data-act="home">${ui('back')}</button>
+        </div>
+      </section>`;
+  }
+
+  /* ---------- events ---------- */
+  app.addEventListener('click', e => {
+    const m = e.target.closest('[data-mode]');
+    if (m) { start(m.dataset.mode); return; }
+    const a = e.target.closest('[data-act]');
+    if (!a) return;
+    if (a.dataset.act === 'home') home();
+    else if (a.dataset.act === 'next') next();
+    else if (a.dataset.act === 'replay' && board) { board.reset(); board.play(run.items[run.i].order); }
+  });
+
+  document.addEventListener('keydown', e => {
+    if (!run || run.done) return;
+    if (e.target.closest && e.target.closest('.actor')) return;       // let the SVG handle Enter/Space
+    if (!run.answered && /^[1-9]$/.test(e.key)) {
+      const btns = document.querySelectorAll('.choice');
+      const b = btns[Number(e.key) - 1];
+      if (b) b.click();
+    } else if (run.answered && (e.key === 'Enter' || e.key === ' ')) {
+      if (e.target.tagName === 'BUTTON') return;                      // button handles its own activation
+      e.preventDefault(); next();
+    }
+  });
+
+  header();
+  home();
+})();
