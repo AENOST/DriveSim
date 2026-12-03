@@ -429,5 +429,239 @@
       "method": "Authority web page text read via web search 2026-12-03"
     },
     "review": "pending"
+  },
+  {
+    "id": "rf.personliga.handledare.alder",
+    "area": "personliga",
+    "topic": "handledare",
+    "statement": {
+      "sv": "För att bli handledare vid privat övningskörning krävs att man har fyllt 24 år.",
+      "en": "To be a supervisor for private practice driving you must be at least 24 years old."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Introduktionsutbildningen tas bort – det här behöver du ha koll på (2026)",
+      "url": "https://www.transportstyrelsen.se/sv/om-oss/pressrum/nyhetsarkiv/2026/introduktionsutbildningen-tas-bort--det-har-behover-du-ha-koll-pa/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.personliga.handledare.korkort",
+    "area": "personliga",
+    "topic": "handledare",
+    "statement": {
+      "sv": "Handledaren ska ha ett giltigt körkort för fordonet.",
+      "en": "The supervisor must hold a valid driving licence for the vehicle."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Introduktionsutbildningen tas bort – det här behöver du ha koll på (2026)",
+      "url": "https://www.transportstyrelsen.se/sv/om-oss/pressrum/nyhetsarkiv/2026/introduktionsutbildningen-tas-bort--det-har-behover-du-ha-koll-pa/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.personliga.handledare.fem-av-tio",
+    "area": "personliga",
+    "topic": "handledare",
+    "statement": {
+      "sv": "Handledaren ska ha haft körkortet i minst fem av de senaste tio åren.",
+      "en": "The supervisor must have held the licence for at least five of the last ten years."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Introduktionsutbildningen tas bort – det här behöver du ha koll på (2026)",
+      "url": "https://www.transportstyrelsen.se/sv/om-oss/pressrum/nyhetsarkiv/2026/introduktionsutbildningen-tas-bort--det-har-behover-du-ha-koll-pa/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.personliga.handledare.godkand",
+    "area": "personliga",
+    "topic": "handledare",
+    "statement": {
+      "sv": "Handledaren ska vara godkänd av Transportstyrelsen som handledare för den specifika eleven.",
+      "en": "The supervisor must be approved by Transportstyrelsen as supervisor for the specific learner."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Introduktionsutbildningen tas bort – det här behöver du ha koll på (2026)",
+      "url": "https://www.transportstyrelsen.se/sv/om-oss/pressrum/nyhetsarkiv/2026/introduktionsutbildningen-tas-bort--det-har-behover-du-ha-koll-pa/"
+    },
+    "also": [
+      {
+        "type": "Transportstyrelsen",
+        "ref": "Handledare",
+        "url": "https://transportstyrelsen.se/sv/vagtrafik/korkort/handledare/"
+      }
+    ],
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.personliga.handledare.elev",
+    "area": "personliga",
+    "topic": "handledare",
+    "statement": {
+      "sv": "Vid privat övningskörning för behörighet B ska eleven ha fyllt 16 år och ha ett giltigt körkortstillstånd.",
+      "en": "For private practice driving for category B the learner must be at least 16 and hold a valid driving-licence permit."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Introduktionsutbildningen tas bort – det här behöver du ha koll på (2026)",
+      "url": "https://www.transportstyrelsen.se/sv/om-oss/pressrum/nyhetsarkiv/2026/introduktionsutbildningen-tas-bort--det-har-behover-du-ha-koll-pa/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.personliga.handledare.introduktion-slopad",
+    "area": "personliga",
+    "topic": "handledare",
+    "statement": {
+      "sv": "Sedan 1 augusti 2026 krävs ingen introduktionsutbildning för handledare och elever vid privat övningskörning för behörighet B, men övriga krav gäller fortfarande.",
+      "en": "Since 1 August 2026 no introductory course is required for supervisors and learners in private practice driving for category B, but the other requirements still apply."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Introduktionsutbildningen tas bort – det här behöver du ha koll på (2026)",
+      "url": "https://www.transportstyrelsen.se/sv/om-oss/pressrum/nyhetsarkiv/2026/introduktionsutbildningen-tas-bort--det-har-behover-du-ha-koll-pa/"
+    },
+    "also": [
+      {
+        "type": "Riksdagen",
+        "ref": "Proposition 2025/26:127 Slopat krav på introduktionsutbildning för övningskörning",
+        "url": "https://data.riksdagen.se/dokument/HD03127"
+      }
+    ],
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.personliga.handledare.olovlig",
+    "area": "personliga",
+    "topic": "handledare",
+    "statement": {
+      "sv": "Eleven får bara övningsköra privat om handledaren är godkänd av Transportstyrelsen; annars räknas det som olovlig körning.",
+      "en": "The learner may only practise privately if the supervisor is approved by Transportstyrelsen; otherwise it counts as unlicensed driving."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Måste handledare och elev gå utbildning vid samma tillfälle",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/korkort/handledare/handledarskap/maste-handledare-och-elev-ga-utbildning-vid-samma-tillfalle"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.personliga.handledare.olovlig-foljder",
+    "area": "personliga",
+    "topic": "handledare",
+    "statement": {
+      "sv": "Förutom böter kan olovlig körning påverka elevens möjlighet att ta körkort, eftersom körkortstillståndet kan komma att återkallas.",
+      "en": "Besides fines, unlicensed driving can affect the learner's chance of getting a licence, since the permit may be revoked."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Måste handledare och elev gå utbildning vid samma tillfälle",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/korkort/handledare/handledarskap/maste-handledare-och-elev-ga-utbildning-vid-samma-tillfalle"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.personliga.handledare.betalt",
+    "area": "personliga",
+    "topic": "handledare",
+    "statement": {
+      "sv": "Om en handledare tar betalt för privat övningskörning kan verksamheten betraktas som en trafikskola, och enligt lag krävs tillstånd från Transportstyrelsen för att driva trafikskola.",
+      "en": "If a supervisor charges for private practice driving, the activity may be regarded as a driving school, which by law requires a permit from Transportstyrelsen."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Handledare",
+      "url": "https://transportstyrelsen.se/sv/vagtrafik/korkort/handledare/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.personliga.handledare.forare",
+    "area": "personliga",
+    "topic": "handledare",
+    "statement": {
+      "sv": "Handledaren räknas som förare vid övningskörningen och ansvarar för körningen.",
+      "en": "The supervisor counts as the driver during practice driving and is responsible for the driving."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Råd till handledaren vid privat övningskörning (2026-08-01)",
+      "url": "https://www.transportstyrelsen.se/globalassets/global/publikationer-och-rapporter/vag/korkort/rad_till_handledaren_a5_2026-08-01.pdf"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.personliga.handledare.ansokan",
+    "area": "personliga",
+    "topic": "handledare",
+    "statement": {
+      "sv": "Den som ska handleda behöver skicka in en ansökan till Transportstyrelsen och bli godkänd som handledare.",
+      "en": "Anyone who is going to supervise must send an application to Transportstyrelsen and be approved as a supervisor."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Introduktionsutbildningen tas bort – det här behöver du ha koll på (2026)",
+      "url": "https://www.transportstyrelsen.se/sv/om-oss/pressrum/nyhetsarkiv/2026/introduktionsutbildningen-tas-bort--det-har-behover-du-ha-koll-pa/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
   }
 ]

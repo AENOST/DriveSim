@@ -628,5 +628,578 @@
       "rf.miljo.buller.bostadsbebyggelse"
     ],
     "review": "pending"
+  },
+  {
+    "id": "q.miljo.015",
+    "area": "miljo",
+    "topic": "sparsam-korning",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Hur mycket ökar bränsleförbrukningen ungefär för varje 10 km/h högre hastighet över 70–75 km/h?",
+      "en": "Roughly how much does fuel consumption rise for every 10 km/h above 70–75 km/h?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Med 0,5–1,0 deciliter per mil.",
+          "en": "By 0.5–1.0 decilitres per 10 km."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Med 0,05–0,1 deciliter per mil.",
+          "en": "By 0.05–0.1 decilitres per 10 km."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Med 5–10 deciliter per mil.",
+          "en": "By 5–10 decilitres per 10 km."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Varje 10 km/h över 70–75 km/h ger 0,5–1,0 dl mer per mil.",
+      "en": "Each 10 km/h above 70–75 km/h adds 0.5–1.0 dl per 10 km."
+    },
+    "fact_ids": [
+      "rf.miljo.sparsam-korning.hastighet-dl"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.miljo.016",
+    "area": "miljo",
+    "topic": "sparsam-korning",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Var prövas miljö och sparsam körning?",
+      "en": "Where are environment and eco-driving tested?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Bara i kunskapsprovet.",
+          "en": "Only in the theory test."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Bara i körprovet.",
+          "en": "Only in the driving test."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "I både kunskapsprovet och körprovet.",
+          "en": "In both the theory test and the driving test."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Miljö och sparsam körning prövas i både kunskaps- och körprov.",
+      "en": "Environment and eco-driving are tested in both the theory and driving tests."
+    },
+    "fact_ids": [
+      "rf.miljo.sparsam-korning.forarprov"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.miljo.017",
+    "area": "miljo",
+    "topic": "sparsam-korning",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Hur mycket av bränslet sparar energimärkning av däck enligt Energimyndigheten?",
+      "en": "How much fuel do energy-labelled tyres save, according to the Swedish Energy Agency?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "5 procent.",
+          "en": "5 percent."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "1 procent.",
+          "en": "1 percent."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "25 procent.",
+          "en": "25 percent."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Energimärkning av däck sparar 5 procent av bränslet.",
+      "en": "Energy-labelled tyres save 5 percent of fuel."
+    },
+    "fact_ids": [
+      "rf.miljo.sparsam-korning.dack-5"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.miljo.018",
+    "area": "miljo",
+    "topic": "sparsam-korning",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Hur mycket bränsle kan sparsam körning i genomsnitt spara enligt Trafikverket?",
+      "en": "How much fuel can eco-driving save on average, according to the Swedish Transport Administration?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "1 procent.",
+          "en": "1 percent."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "25 procent.",
+          "en": "25 percent."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "7 procent.",
+          "en": "7 percent."
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "40 procent.",
+          "en": "40 percent."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Sparsam körning kan i genomsnitt spara 7 procent av bränslet.",
+      "en": "Eco-driving can save 7 percent of fuel on average."
+    },
+    "fact_ids": [
+      "rf.miljo.sparsam-korning.snitt-7"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.miljo.019",
+    "area": "miljo",
+    "topic": "sparsam-korning",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Hur bör du enligt Energimyndigheten accelerera för att spara energi?",
+      "en": "According to the Swedish Energy Agency, how should you accelerate to save energy?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Raskt upp till den hastighet du tänker hålla, och växla upp tidigt.",
+          "en": "Briskly up to the speed you intend to keep, changing up early."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Så långsamt som möjligt i lägsta växel.",
+          "en": "As slowly as possible in the lowest gear."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Med full gas upp till maxhastighet.",
+          "en": "At full throttle up to top speed."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Accelerera raskt upp till önskad hastighet, växla upp tidigt och kör på hög växel.",
+      "en": "Accelerate briskly to the desired speed, change up early and use a high gear."
+    },
+    "fact_ids": [
+      "rf.miljo.sparsam-korning.accelerera"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.miljo.020",
+    "area": "miljo",
+    "topic": "sparsam-korning",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Vad kan du göra vid växling för att spara energi?",
+      "en": "What can you do when changing gear to save energy?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Alltid växla en växel i taget.",
+          "en": "Always change one gear at a time."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Hoppa över en växel, till exempel direkt från trean till femman.",
+          "en": "Skip a gear, for example straight from third to fifth."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Växla ned före varje kurva.",
+          "en": "Change down before every bend."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Att hoppa över en växel kan spara energi.",
+      "en": "Skipping a gear can save energy."
+    },
+    "fact_ids": [
+      "rf.miljo.sparsam-korning.hoppa-vaxel"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.miljo.021",
+    "area": "miljo",
+    "topic": "klimat",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Hur stor del av Sveriges utsläpp av växthusgaser svarar inrikes transporter för, enligt Naturvårdsverket?",
+      "en": "What share of Sweden greenhouse gas emissions do domestic transport account for, according to Naturvårdsverket?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Ungefär en tiondel.",
+          "en": "About a tenth."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Mer än hälften.",
+          "en": "More than half."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "En dryg tredjedel.",
+          "en": "A little over a third."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Inrikes transporter svarar för en dryg tredjedel av utsläppen.",
+      "en": "Domestic transport accounts for just over a third of emissions."
+    },
+    "fact_ids": [
+      "rf.miljo.klimat.transport-tredjedel"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.miljo.022",
+    "area": "miljo",
+    "topic": "klimat",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Vilken fordonsgrupp dominerar utsläppen av växthusgaser från vägtrafiken?",
+      "en": "Which vehicle group dominates greenhouse gas emissions from road traffic?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Bussar.",
+          "en": "Buses."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Personbilar.",
+          "en": "Passenger cars."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Motorcyklar och mopeder.",
+          "en": "Motorcycles and mopeds."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Från vägtrafiken dominerar utsläppen från personbilar.",
+      "en": "From road traffic, emissions from passenger cars dominate."
+    },
+    "fact_ids": [
+      "rf.miljo.klimat.vagtrafik-personbilar"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.miljo.023",
+    "area": "miljo",
+    "topic": "luft",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Vilka fordon bidrar mest till vägtransporternas utsläpp av kväveoxider?",
+      "en": "Which vehicles contribute most to road transport emissions of nitrogen oxides?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Motorcyklar och mopeder.",
+          "en": "Motorcycles and mopeds."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Bussar och A-traktorer.",
+          "en": "Buses and A-tractors."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Cyklar med elmotor.",
+          "en": "Electric bicycles."
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "Personbilar och tunga lastbilar.",
+          "en": "Passenger cars and heavy lorries."
+        }
+      }
+    ],
+    "correct": "d",
+    "explanation": {
+      "sv": "Personbilar och tunga lastbilar bidrar mest till kväveoxidutsläppen.",
+      "en": "Passenger cars and heavy lorries contribute most to nitrogen oxide emissions."
+    },
+    "fact_ids": [
+      "rf.miljo.luft.kvaveoxider"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.miljo.024",
+    "area": "miljo",
+    "topic": "luft",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Vad gäller för dieselbilars utsläpp jämfört med bensinbilars enligt Naturvårdsverket?",
+      "en": "How do diesel car emissions compare with petrol cars, according to Naturvårdsverket?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Högre utsläpp av kväveoxider men lägre utsläpp av koldioxid.",
+          "en": "Higher nitrogen oxide emissions but lower carbon dioxide emissions."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Lägre kväveoxider men högre koldioxid.",
+          "en": "Lower nitrogen oxides but higher carbon dioxide."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Högre utsläpp av båda.",
+          "en": "Higher emissions of both."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Dieselbilar är mer klimatvänliga men sämre för luftkvaliteten.",
+      "en": "Diesel cars are better for the climate but worse for air quality."
+    },
+    "fact_ids": [
+      "rf.miljo.luft.diesel"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.miljo.025",
+    "area": "miljo",
+    "topic": "luft",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Vad står vägslitage från dubbdäck för i miljöer där partikelhalterna är som högst?",
+      "en": "What do road wear from studded tyres account for in environments where particle levels are highest?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "En försumbar andel.",
+          "en": "A negligible share."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Bara en liten del, mest kommer från avgaser.",
+          "en": "Only a small part, most comes from exhaust."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "En dominerande andel av partiklarna.",
+          "en": "A dominant share of the particles."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Dubbdäcksslitage står för en dominerande andel av partiklarna där halterna är högst.",
+      "en": "Studded-tyre wear accounts for a dominant share of particles where levels are highest."
+    },
+    "fact_ids": [
+      "rf.miljo.luft.dubbdack-partiklar"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.miljo.026",
+    "area": "miljo",
+    "topic": "luft",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Varför är partiklar i storleksgruppen PM10 ett hälsoproblem?",
+      "en": "Why are particles in the PM10 size range a health problem?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "De är så små att de kan ta sig ner i lungorna när man andas in.",
+          "en": "They are small enough to reach the lungs when inhaled."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "De är för stora för att andas in men skadar ögonen.",
+          "en": "They are too big to inhale but damage the eyes."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "De bildas bara i elbilars batterier.",
+          "en": "They only form in electric car batteries."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "PM10 är tillräckligt litet för att nå lungorna.",
+      "en": "PM10 is small enough to reach the lungs."
+    },
+    "fact_ids": [
+      "rf.miljo.luft.pm10-lungor"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.miljo.027",
+    "area": "miljo",
+    "topic": "luft",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Vad är syftet med förbudet mot dubbdäck 16 april–30 september?",
+      "en": "What is the purpose of the ban on studded tyres from 16 April to 30 September?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Att förbättra bilens bränsleekonomi.",
+          "en": "To improve the car fuel economy."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Att minska påverkan på luftkvaliteten och minska vägslitaget.",
+          "en": "To reduce the effect on air quality and reduce road wear."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Att minska olyckor i regn.",
+          "en": "To reduce accidents in rain."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Förbudet ska minska dubbdäckens negativa påverkan på luftkvaliteten och vägslitaget.",
+      "en": "The ban aims to reduce the negative effect of studded tyres on air quality and road wear."
+    },
+    "fact_ids": [
+      "rf.miljo.luft.dubbdack-syfte"
+    ],
+    "review": "pending"
   }
 ]
