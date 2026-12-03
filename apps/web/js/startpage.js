@@ -21,20 +21,32 @@
     return cache.value;
   }
 
-  /** Top strip: the greeting and whether progress is only in this browser. */
+  /** God morgon / Hej / God kväll, by the clock on this device. */
+  function greetWord(hour) {
+    if (hour >= 5 && hour < 10) return S('greetMorning');
+    if (hour >= 17 && hour < 23) return S('greetEvening');
+    return S('greetDay');
+  }
+
+  /** Top strip: the greeting, and whether progress is only in this browser. */
   function accountStrip() {
     const name = ctx.displayName();
     const sync = ctx.sync;
-    const greet = name ? `${S('greet')}, ${esc(name)}!` : S('greetAnon');
+    const hello = greetWord(new Date().getHours());
+    const greet = name ? `${hello}, ${esc(name)}!` : `${hello}!`;
+    const signedIn = sync.configured() && sync.signedIn();
     let state;
-    if (sync.configured() && sync.signedIn()) {
+    if (signedIn) {
       const last = sync.lastSync();
       state = `<span class="dot-ok" aria-hidden="true">●</span> ${esc(sync.session().user.email || '')} · ${last ? S('syncedAt') + ' ' + new Date(last).toLocaleDateString(ctx.lang()) : S('notSynced')}`;
     } else {
       state = `${S('guest')}${sync.configured() ? ` <button class="linkbtn" data-start="account">${S('guestCta')}</button>` : ''}`;
     }
+    // Signed in but nameless: the account can carry a name to every device, so it is worth one nudge.
+    const nudge = signedIn && !name ? `<p class="hint"><button class="linkbtn" data-start="account">${S('nameNudge')}</button></p>` : '';
+    const follows = signedIn && name ? `<p class="hint tiny">${S('nameFromAccount')}</p>` : '';
     return `<section class="acctstrip">
-      <div><p class="greet">${greet}</p><p class="hint">${state}</p></div>
+      <div><p class="greet">${greet}</p><p class="hint">${state}</p>${nudge}${follows}</div>
       <button class="ghost small" data-start="account">${S('account')}</button>
     </section>`;
   }
