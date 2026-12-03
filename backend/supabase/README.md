@@ -16,7 +16,7 @@ Every table has RLS enabled. Clients (`anon`, `authenticated`) get the minimum g
 
 ## Learner-state sync
 
-`learner_state` + `put_learner()` / `delete_learner()` (migration `20261203000001`, [ADR-0010](../../docs/design/adr/0010-learner-state-sync.md)). The client can only *read* its own row; every write is validated by the function. To enable accounts in the web app, create a Supabase project, apply the migrations, put the project URL and **anon** key into `apps/web/js/config.js`, and change the Magic Link e-mail template to contain `{{ .Token }}` (details in the ADR).
+`learner_state` + `put_learner()` / `delete_learner()` (migration `20261203000001`, [ADR-0010](../../docs/design/adr/0010-learner-state-sync.md)). The client can only *read* its own row; every write is validated by the function. To enable accounts in the web app, create a Supabase project, apply the migrations, put the project URL and **anon** key into `apps/web/js/config.js`, set the Site URL under Auth → URL configuration. Sign-in works with the default e-mail template (a sign-in link); a code needs custom SMTP and `{{ .Token }}` in the templates (details in the ADR).
 
 ## Run the tests locally
 

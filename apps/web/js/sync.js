@@ -2,8 +2,9 @@
  * GoTrue (auth) and PostgREST endpoints. Offline-first: the app works without an account; syncing only ever
  * MERGES (DSCore.learner.merge), so a failed or partial sync can never lose local progress.
  *
- * Sign-in is an e-mail one-time CODE (no passwords, no redirects). The Supabase e-mail template must contain
- * {{ .Token }} (see docs/design/adr/0010-learner-state-sync.md).
+ * Sign-in is passwordless by e-mail: the default Supabase template mails a sign-in LINK that returns to the app with
+ * the session in the URL fragment (link()); if the project's template contains {{ .Token }} (needs custom SMTP) the
+ * mail carries a one-time CODE instead (verify()). See docs/design/adr/0010-learner-state-sync.md.
  * The anon key is public by design (it only identifies the project; row level security does the protecting).
  * Works as a plain <script> (window.DSSync) and under Node (tests/sync.js, with injected fetch/storage). */
 (function (root) {
@@ -11,6 +12,8 @@
 
   const AUTH_KEY = 'drivesim.auth.v1';
   const SYNC_KEY = 'drivesim.sync.v1';
+  const PENDING_KEY = 'drivesim.pending.v1';          // which e-mail this browser asked a link for (login-CSRF guard)
+  const PENDING_MAX_MS = 60 * 60 * 1000;
   const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,255}\.[^\s@]{2,}$/;
   const CODE_RE = /^\d{6,10}$/;
   const REFRESH_MARGIN_S = 60;
@@ -102,15 +105,44 @@
       signedIn: () => !!session(),
       lastSync: () => { const s = read(SYNC_KEY); return s && typeof s.at === 'number' ? s.at : null; },
 
-      /** Step 1: e-mail a one-time code. */
-      async start(email) {
+      /** Step 1: e-mail a sign-in link (or code, depending on the project's template). `redirectTo` = where the link returns to. */
+      async start(email, opts) {
         if (!ok) return { ok: false, error: 'not_configured' };
         email = String(email || '').trim().toLowerCase();
         if (!EMAIL_RE.test(email)) return { ok: false, error: 'bad_email' };
+        const to = opts && typeof opts.redirectTo === 'string' && /^https?:\/\//.test(opts.redirectTo) ? opts.redirectTo : '';
         try {
-          const r = await call('POST', '/auth/v1/otp', { email, create_user: true });
-          return r.status === 200 ? { ok: true } : { ok: false, error: errorOf(r) };
+          const r = await call('POST', '/auth/v1/otp' + (to ? '?redirect_to=' + encodeURIComponent(to) : ''), { email, create_user: true });
+          if (r.status !== 200) return { ok: false, error: errorOf(r) };
+          write(PENDING_KEY, { email, at: clock() });
+          return { ok: true };
         } catch (e) { return { ok: false, error: 'network' }; }
+      },
+
+      /**
+       * Step 2 (link flow): inspect the URL fragment the sign-in link returned with. Nothing is stored here.
+       * → {status:'none'}                          not a sign-in return, do nothing
+       * → {status:'error', error}                  expired/used link, or the token is not genuine (checked with GET /auth/v1/user)
+       * → {status:'ready', email, trusted, accept} `trusted` = this browser asked for exactly this e-mail within the last hour;
+       *                                            otherwise the UI must ask before calling accept() (someone could send
+       *                                            you a link for THEIR account, so your progress would sync into it).
+       */
+      async link(hash) {
+        const p = new URLSearchParams(String(hash || '').replace(/^#/, ''));
+        if (p.has('error') && (p.has('error_code') || p.has('error_description'))) return { status: 'error', error: 'link_expired' };
+        const at = p.get('access_token'), rt = p.get('refresh_token');
+        if (!at || !rt) return { status: 'none' };
+        if (!ok) return { status: 'error', error: 'not_configured' };
+        try {
+          const r = await call('GET', '/auth/v1/user', undefined, at);
+          if (r.status !== 200 || !r.body || typeof r.body.id !== 'string') return { status: 'error', error: 'link_expired' };
+          const email = String(r.body.email || '');
+          const exp = Number(p.get('expires_at')) || Math.floor(clock() / 1000) + (Number(p.get('expires_in')) || 3600);
+          const sess = { access_token: at, refresh_token: rt, expires_at: exp, user: { id: r.body.id, email } };
+          const pend = read(PENDING_KEY);
+          const trusted = !!(pend && typeof pend.email === 'string' && typeof pend.at === 'number' && clock() - pend.at <= PENDING_MAX_MS && pend.email === email.toLowerCase());
+          return { status: 'ready', email, trusted, accept: () => { write(AUTH_KEY, sess); drop(PENDING_KEY); return sess.user; } };
+        } catch (e) { return { status: 'error', error: 'network' }; }
       },
 
       /** Step 2: exchange the code for a session. */

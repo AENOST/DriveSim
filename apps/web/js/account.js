@@ -1,10 +1,12 @@
 /* DriveSim – "Account and sync" panel in Settings. UI only: all network/auth logic lives in js/sync.js.
- * State machine: signed out (email) → code sent (code) → signed in (sync / sign out / delete synced copy). */
+ * State machine: signed out (email) → link sent (code) → [confirm, if the link was not requested here] → signed in
+ * (sync / sign out / delete synced copy). The default mail holds a sign-in link; a code field stays for projects whose
+ * template carries {{ .Token }}. */
 (function (root) {
   'use strict';
   const D = root.DS;
   let ctx = null;
-  const st = { step: 'email', email: '', busy: '', msg: '', msgKind: '', confirmDelete: false };
+  const st = { step: 'email', email: '', busy: '', msg: '', msgKind: '', confirmDelete: false, link: null };
 
   const ac = k => ctx.t(D.UI.acct[k]);
   const errText = code => ctx.t(D.UI.acct.err[code] || D.UI.acct.err.server);
@@ -29,13 +31,19 @@
           ? `<div class="confirm" role="alertdialog" aria-labelledby="delt"><h3 id="delt">${ac('deleteRemote')}</h3><p>${ac('deleteConfirm')}</p>
                <button class="primary" data-acct="delete-yes">${ac('deleteYes')}</button><button class="ghost" data-acct="delete-no">${ac('deleteNo')}</button></div>`
           : `<button class="ghost" data-acct="delete">${ac('deleteRemote')}</button>`}`;
+    } else if (st.step === 'confirm' && st.link) {
+      body = `<div class="confirm" role="alertdialog" aria-labelledby="lnkt"><h3 id="lnkt">${ac('confirmTitle')}</h3>
+          <p>${ac('confirmText')} <b>${esc(st.link.email)}</b>?</p><p class="hint">${ac('confirmNote')}</p>
+          <button class="primary" data-acct="link-yes">${ac('confirmYes')}</button><button class="ghost" data-acct="link-no">${ac('confirmNo')}</button></div>`;
     } else if (st.step === 'code') {
       body = `<p>${ac('codeSent')} <b>${esc(st.email)}</b></p>
+        <p class="hint">${ac('openLink')}</p>
+        <details><summary>${ac('codeInstead')}</summary>
         <form data-acct-form="verify" class="acctform">
           <label for="acctCode">${ac('code')}</label>
           <input id="acctCode" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="10" required>
           <button class="primary small" type="submit"${st.busy ? ' disabled' : ''}>${ac('signIn')}</button>
-        </form>
+        </form></details>
         <button class="ghost" data-acct="other">${ac('useOther')}</button>`;
     } else {
       body = `<p class="hint">${ac('intro')}</p>
@@ -60,6 +68,8 @@
   async function onAction(act) {
     const S = ctx.sync;
     if (act === 'other') { st.step = 'email'; say(''); ctx.redraw(); return; }
+    if (act === 'link-no') { st.link = null; st.step = 'email'; say(''); ctx.redraw(); return; }
+    if (act === 'link-yes') { const l = st.link; st.link = null; st.step = 'email'; if (l) await finishLink(l); return; }
     if (act === 'signout') { await S.signOut(); st.step = 'email'; st.confirmDelete = false; say(''); ctx.redraw(); return; }
     if (act === 'delete') { st.confirmDelete = true; say(''); ctx.redraw(); return; }
     if (act === 'delete-no') { st.confirmDelete = false; ctx.redraw(); return; }
@@ -72,11 +82,28 @@
     if (act === 'sync') { const r = await ctx.syncNow(true); if (r.ok) say(ac('synced'), 'ok'); else say(errText(r.error), 'bad'); ctx.redraw(); }
   }
 
+  /** Store the session from a sign-in link, then do the first sync (guest → account: a merge, nothing is replaced). */
+  async function finishLink(l) {
+    l.accept(); say('');
+    const s = await ctx.syncNow(true);
+    if (s.ok) say(ac('synced'), 'ok'); else say(errText(s.error), 'bad');
+    ctx.openSettings();
+  }
+
+  /** Called once at start-up with location.hash (already removed from the address bar by the caller). */
+  async function handleLink(hash) {
+    const r = await ctx.sync.link(hash);
+    if (r.status === 'none') return;
+    if (r.status === 'error') { say(errText(r.error), 'bad'); ctx.openSettings(); return; }
+    if (r.trusted) { await finishLink(r); return; }
+    st.link = r; st.step = 'confirm'; say(''); ctx.openSettings();
+  }
+
   async function onSubmit(form) {
     const S = ctx.sync, data = new FormData(form);
     if (form.dataset.acctForm === 'start') {
       st.email = String(data.get('email') || '').trim();
-      const r = await run('start', () => S.start(st.email));
+      const r = await run('start', () => S.start(st.email, { redirectTo: location.origin + location.pathname }));
       if (r.ok) { st.step = 'code'; say(''); } else say(errText(r.error), 'bad');
       ctx.redraw();
       const f = document.getElementById(r.ok ? 'acctCode' : 'acctEmail'); if (f) f.focus();
@@ -96,5 +123,5 @@
     ctx.app.addEventListener('submit', e => { const f = e.target.closest('[data-acct-form]'); if (f) { e.preventDefault(); onSubmit(f); } });
   }
 
-  root.DSAccount = { init, html };
+  root.DSAccount = { init, html, handleLink };
 })(typeof window !== 'undefined' ? window : globalThis);

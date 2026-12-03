@@ -10,7 +10,7 @@ Svagpunktsträning and Blixtprov keep a learner model (skill θ per topic, space
 ## Decision
 - A separate table **`learner_state`**: one JSON document per user, `rev` for optimistic concurrency. Clients can `select` their own row and nothing else; there are no write grants.
 - All writes go through **`put_learner(state, expected_rev)`**, a `SECURITY DEFINER` function that only ever uses `auth.uid()`, validates the whole document (known keys, types, ranges, ≤ 5 000 seen items, ≤ 3 000 facts, ≤ 200 topics, ≤ 200 kB) and raises `40001` on a stale revision. `delete_learner()` removes the caller's row.
-- The client (**`apps/web/js/sync.js`**) uses plain `fetch` against GoTrue and PostgREST: **no third-party script** is loaded, so there is no SDK supply-chain risk and the strict CSP stays tight. Sign-in is an **e-mail one-time code** (no passwords to store or leak, no redirect handling).
+- The client (**`apps/web/js/sync.js`**) uses plain `fetch` against GoTrue and PostgREST: **no third-party script** is loaded, so there is no SDK supply-chain risk and the strict CSP stays tight. Sign-in is passwordless by e-mail. **Default (works on the free plan with Supabase's built-in mail): a sign-in link** that returns to the app with the session in the URL fragment (`link()`), which is removed from the address bar at once. A link is only accepted without a question if this browser asked for that exact e-mail within the last hour; otherwise the user must confirm (otherwise someone could mail you a link for *their* account and your progress would sync into it). Every returned token is checked against `GET /auth/v1/user` first. **Optional (needs custom SMTP, because Supabase locks the templates without it): a 6-digit code** via `{{ .Token }}` in the templates (`verify()`).
 - Sync is **pull → merge → push**, never replace. `DSCore.learner.merge` is pure and tested: per topic the side with more answers wins (θ is not additively mergeable), per fact the later review wins, seen items are unioned, `answered` takes the maximum. Merging is commutative and idempotent, so guest→account migration is just the first sync and a failed sync can never lose local progress.
 - The relational `skill` / `fact_schedule` tables stay untouched; a server-side projection can be added when server-scored practice exists.
 
@@ -26,9 +26,10 @@ Svagpunktsträning and Blixtprov keep a learner model (skill θ per topic, space
 ## Setup (once per Supabase project)
 1. Create an EU-region project. `supabase db push` (or paste the migrations) applies both migrations.
 2. Auth → Providers → Email: enable, keep "confirm email" as you like.
-3. Auth → Email templates → **Magic Link**: replace the link with `{{ .Token }}` so the mail contains the 6-digit code.
-4. Put the project URL and the **anon** key in `apps/web/js/config.js` (both are public by design). Never the `service_role` key.
+3. Auth → URL configuration: **Site URL** = the address the app is served from (e.g. `https://aenost.github.io/DriveSim/`). The link returns there.
+   Optional, only with custom SMTP: Auth → Email templates → **Magic link** *and* **Confirm sign up** → put `{{ .Token }}` in both to mail a code instead of a link.
+4. Put the project URL and the **publishable (anon)** key in `apps/web/js/config.js` (both are public by design). Never the `service_role` key.
 5. Auth → URL configuration and CSP: if you use a custom domain, add it to `connect-src` in `apps/web/index.html`.
 
 ## Alternatives considered
-Writing `skill`/`fact_schedule` rows directly (needs seeded facts and uuid items, couples practice to the server engine); Supabase JS SDK from a CDN (extra third-party code in the page); last-writer-wins on the whole document (loses the other device's progress); magic-link redirects (more moving parts than a code).
+Writing `skill`/`fact_schedule` rows directly (needs seeded facts and uuid items, couples practice to the server engine); Supabase JS SDK from a CDN (extra third-party code in the page); last-writer-wins on the whole document (loses the other device's progress); magic-link redirects were first rejected as more moving parts than a code, then adopted as the default once it turned out the code needs custom SMTP.

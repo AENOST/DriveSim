@@ -23,7 +23,8 @@ function backend() {
   B.fetch = async (url, init) => {
     if (B.down) throw new TypeError('network down');
     const body = init.body ? JSON.parse(init.body) : undefined;
-    const path = url.slice(BASE.length);
+    const fullPath = url.slice(BASE.length);
+    const path = fullPath.startsWith('/auth/v1/otp') ? '/auth/v1/otp' : fullPath;
     const h = init.headers || {};
     B.log.push({ url, method: init.method, headers: h, body });
     const res = (status, json) => ({ status, json: async () => { if (json === undefined) throw new Error('empty'); return json; } });
@@ -31,6 +32,7 @@ function backend() {
     if (path === '/auth/v1/otp') return /@/.test(body.email) ? (B.rateLimited ? res(429, { error_code: 'over_email_send_rate_limit' }) : res(200, {})) : res(422, { msg: 'bad' });
     if (path === '/auth/v1/verify') return B.codes[body.token] === body.email ? res(200, mint('user-1')) : res(403, { error_code: 'otp_expired', msg: 'Token has expired or is invalid' });
     if (path.startsWith('/auth/v1/token?grant_type=refresh_token')) return B.refresh[body.refresh_token] ? res(200, mint(B.refresh[body.refresh_token])) : res(400, { error_code: 'refresh_token_not_found' });
+    if (path === '/auth/v1/user') { const u = B.tokens[(h.Authorization || '').slice(7)]; return u ? res(200, { id: u, email: 'u@example.test' }) : res(401, { message: 'JWT invalid' }); }
     if (path === '/auth/v1/logout') { delete B.tokens[(h.Authorization || '').slice(7)]; return res(204); }
     const uid = B.tokens[(h.Authorization || '').slice(7)];
     if (!uid) return res(401, { message: 'JWT invalid' });
@@ -131,6 +133,34 @@ const signIn = async d => { const a = await d.api.start('u@example.test'); const
   r = await F.sync(); eq(r.error, 'network', 'offline → network error'); eq(JSON.stringify(F.get()), snap, 'local data untouched when offline'); B.down = false;
   eq((await device(B).api.start('u@example.test')).ok, true, 'works again when back online');
 
+  // ---- sign-in link (default mail template): the session comes back in the URL fragment
+  {
+    const Lk = device(B, mem()); B.log.length = 0;
+    eq((await Lk.api.start('u@example.test', { redirectTo: 'https://aenost.github.io/DriveSim/' })).ok, true, 'link request accepted');
+    ok(B.log[0].url.endsWith('/auth/v1/otp?redirect_to=' + encodeURIComponent('https://aenost.github.io/DriveSim/')), 'the return address is sent as redirect_to');
+    eq((await Lk.api.start('u@example.test', { redirectTo: 'javascript:alert(1)' })).ok, true, 'a non-http(s) return address is ignored'); ok(B.log[1].url.endsWith('/auth/v1/otp'), '… and not sent');
+    const frag = 'access_token=' + 'at-link&refresh_token=rt-link&expires_in=3600&token_type=bearer&type=magiclink';
+    B.tokens['at-link'] = 'user-1'; B.refresh['rt-link'] = 'user-1';
+    eq((await Lk.api.link('')).status, 'none', 'empty fragment is not a sign-in return');
+    eq((await Lk.api.link('#section-2')).status, 'none', 'unrelated fragment is ignored');
+    eq((await Lk.api.link('#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired')).error, 'link_expired', 'an expired link is reported');
+    ok(!Lk.api.signedIn(), 'nothing is stored by inspecting a link');
+    const r1 = await Lk.api.link('#' + frag);
+    eq(r1.status, 'ready', 'a genuine link is ready'); eq(r1.email, 'u@example.test', 'with the verified e-mail'); eq(r1.trusted, true, 'trusted: this browser asked for that e-mail');
+    ok(!Lk.api.signedIn(), 'still nothing stored until accept()'); r1.accept();
+    ok(Lk.api.signedIn() && Lk.api.session().user.id === 'user-1', 'accept() stores the session');
+    eq((await Lk.sync()).ok, true, 'and the session works for sync');
+    eq((await Lk.api.link('#access_token=forged&refresh_token=x')).error, 'link_expired', 'a forged token fails the server check');
+    // login-CSRF guard: a link for an account this browser never asked for needs confirmation
+    const Other = device(B, mem()); const r2 = await Other.api.link('#' + frag);
+    eq(r2.status, 'ready', 'link without a pending request is readable'); eq(r2.trusted, false, 'but NOT trusted (the UI must ask first)');
+    ok(!Other.api.signedIn(), 'and nothing is stored');
+    const stale = device(B, mem()); await stale.api.start('someone-else@example.test'); eq((await stale.api.link('#' + frag)).trusted, false, 'a pending request for a different e-mail is not trusted');
+    const old = device(B, mem()); await old.api.start('u@example.test'); B.clock += 61 * 60 * 1000; eq((await old.api.link('#' + frag)).trusted, false, 'a pending request older than an hour is not trusted');
+    B.clock -= 61 * 60 * 1000;
+    B.down = true; eq((await device(B, mem()).api.link('#' + frag)).error, 'network', 'offline while checking the link → network'); B.down = false;
+  }
+
   // ---- token refresh / revocation
   const T = device(B, mem(), answered(topics[0], 2, 1e13)); await signIn(T);
   B.clock += (3600 + 10) * 1000;                                   // access token expired
@@ -157,5 +187,5 @@ const signIn = async d => { const a = await d.api.start('u@example.test'); const
   ok(B.log.filter(x => /\/auth\/v1\/(otp|verify)$/.test(x.url)).every(x => !x.headers.Authorization), 'sign-in requests carry no bearer token');
   ok(!JSON.stringify(B.log.map(x => x.body)).includes('anon-key-for-tests'), 'the key is never sent in a body');
 
-  console.log(`✔ sync client OK – ${n} assertions (config guard, e-mail code sign-in, merge-sync, conflicts, offline, refresh, sign-out, delete)`);
+  console.log(`✔ sync client OK – ${n} assertions (config guard, e-mail code + sign-in link, merge-sync, conflicts, offline, refresh, sign-out, delete)`);
 })().catch(e => { console.error(e); process.exit(1); });
