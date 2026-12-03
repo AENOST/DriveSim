@@ -771,5 +771,148 @@
       "rf.personliga.sjukdom.epilepsi-tung"
     ],
     "review": "pending"
+  },
+  {
+    "id": "q.personliga.018",
+    "area": "personliga",
+    "topic": "provotid",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Hur lång är prövotiden för ett nytt B-körkort?",
+      "en": "How long is the probationary period for a new category B licence?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Två år",
+          "en": "Two years"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Ett år",
+          "en": "One year"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Tre år",
+          "en": "Three years"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "Fem år",
+          "en": "Five years"
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Den som tar behörighet B får en prövotid på två år.",
+      "en": "Anyone taking category B gets a two-year probationary period."
+    },
+    "fact_ids": [
+      "rf.personliga.provotid.tva-ar"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.019",
+    "area": "personliga",
+    "topic": "provotid",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Hur lång är prövotiden för AM-körkort (moped klass I) sedan 1 juni 2024?",
+      "en": "How long is the probationary period for an AM licence (class I moped) since 1 June 2024?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Två år",
+          "en": "Two years"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Sex månader",
+          "en": "Six months"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Ingen prövotid",
+          "en": "No probationary period"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "Ett år",
+          "en": "One year"
+        }
+      }
+    ],
+    "correct": "d",
+    "explanation": {
+      "sv": "Sedan 1 juni 2024 gäller en prövotid på ett år för behörighet AM.",
+      "en": "Since 1 June 2024 a one-year probationary period applies to category AM."
+    },
+    "fact_ids": [
+      "rf.personliga.provotid.am-ett-ar"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.020",
+    "area": "personliga",
+    "topic": "provotid",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Du har AM-körkort och tar nu B. Kan du räkna av prövotiden från AM?",
+      "en": "You hold an AM licence and are now taking B. Can you count the AM probationary period?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Ja, helt och hållet.",
+          "en": "Yes, in full."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Ja, men bara halva tiden.",
+          "en": "Yes, but only half."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Nej, prövotiden för AM kan inte tillgodoräknas.",
+          "en": "No, the AM probationary period cannot be credited."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "När man tar körkort för en ny behörighet kan man inte tillgodoräkna prövotiden för AM.",
+      "en": "When taking a licence for a new category the AM probationary period cannot be credited."
+    },
+    "fact_ids": [
+      "rf.personliga.provotid.am-ej-tillgodo"
+    ],
+    "review": "pending"
   }
 ]

@@ -396,5 +396,365 @@
       "method": "Authority web page (Transportstyrelsen) read 2026-12-03"
     },
     "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.avstand.anpassa",
+    "area": "trafiksakerhet",
+    "topic": "avstand",
+    "statement": {
+      "sv": "Avståndet till ett framförvarande fordon ska anpassas så att det inte finns risk för påkörning om det saktar in eller stannar.",
+      "en": "The distance to the vehicle ahead must be adapted so there is no risk of a collision if it slows down or stops."
+    },
+    "source": {
+      "type": "TrF",
+      "ref": "3 kap. 2 §",
+      "url": "https://lagen.nu/1998:1276"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.avstand.omkorning",
+    "area": "trafiksakerhet",
+    "topic": "avstand",
+    "statement": {
+      "sv": "Avståndet till ett framförvarande fordon ska också anpassas så att andra trafikanters omkörning underlättas.",
+      "en": "The distance to the vehicle ahead must also be adapted so that other road users can overtake more easily."
+    },
+    "source": {
+      "type": "TrF",
+      "ref": "3 kap. 2 §",
+      "url": "https://lagen.nu/1998:1276"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.anpassa-hastighet.trafiksakerhet",
+    "area": "trafiksakerhet",
+    "topic": "anpassa-hastighet",
+    "statement": {
+      "sv": "Ett fordons hastighet ska anpassas till vad trafiksäkerheten kräver, med hänsyn till bland annat väg-, väderleks- och siktförhållanden, fordonets skick och belastning.",
+      "en": "A vehicle's speed must be adapted to what traffic safety requires, taking into account road, weather and visibility conditions, the vehicle's condition and load."
+    },
+    "source": {
+      "type": "TrF",
+      "ref": "3 kap. 14 §",
+      "url": "https://lagen.nu/1998:1276"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.anpassa-hastighet.overblick",
+    "area": "trafiksakerhet",
+    "topic": "anpassa-hastighet",
+    "statement": {
+      "sv": "Hastigheten får aldrig vara högre än att föraren behåller kontrollen över fordonet och kan stanna på den del av vägen som går att överblicka och framför varje hinder som går att förutse.",
+      "en": "Speed must never be higher than lets the driver keep control and stop on the part of the road that can be seen and before any foreseeable obstacle."
+    },
+    "source": {
+      "type": "TrF",
+      "ref": "3 kap. 14 §",
+      "url": "https://lagen.nu/1998:1276"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.anpassa-hastighet.overgangsstalle",
+    "area": "trafiksakerhet",
+    "topic": "anpassa-hastighet",
+    "statement": {
+      "sv": "Föraren ska hålla en med hänsyn till omständigheterna tillräckligt låg hastighet vid övergångsställen och andra platser där gående korsar vägen.",
+      "en": "The driver must keep a speed low enough for the circumstances at pedestrian crossings and other places where pedestrians cross the road."
+    },
+    "source": {
+      "type": "TrF",
+      "ref": "3 kap. 15 §",
+      "url": "https://lagen.nu/1998:1276"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.anpassa-hastighet.skarp-kurva",
+    "area": "trafiksakerhet",
+    "topic": "anpassa-hastighet",
+    "statement": {
+      "sv": "Föraren ska hålla en med hänsyn till omständigheterna tillräckligt låg hastighet i skarpa kurvor.",
+      "en": "The driver must keep a speed low enough for the circumstances in sharp bends."
+    },
+    "source": {
+      "type": "TrF",
+      "ref": "3 kap. 15 §",
+      "url": "https://lagen.nu/1998:1276"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.anpassa-hastighet.backkron",
+    "area": "trafiksakerhet",
+    "topic": "anpassa-hastighet",
+    "statement": {
+      "sv": "Föraren ska hålla en med hänsyn till omständigheterna tillräckligt låg hastighet vid backkrön och andra ställen där sikten är skymd.",
+      "en": "The driver must keep a speed low enough for the circumstances at hill crests and other places where visibility is obscured."
+    },
+    "source": {
+      "type": "TrF",
+      "ref": "3 kap. 15 §",
+      "url": "https://lagen.nu/1998:1276"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.anpassa-hastighet.blandning",
+    "area": "trafiksakerhet",
+    "topic": "anpassa-hastighet",
+    "statement": {
+      "sv": "Föraren ska hålla en med hänsyn till omständigheterna tillräckligt låg hastighet vid risk för bländning.",
+      "en": "The driver must keep a speed low enough for the circumstances when there is a risk of dazzle."
+    },
+    "source": {
+      "type": "TrF",
+      "ref": "3 kap. 15 §",
+      "url": "https://lagen.nu/1998:1276"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.anpassa-hastighet.halka",
+    "area": "trafiksakerhet",
+    "topic": "anpassa-hastighet",
+    "statement": {
+      "sv": "Föraren ska hålla en med hänsyn till omständigheterna tillräckligt låg hastighet vid halt väglag.",
+      "en": "The driver must keep a speed low enough for the circumstances on slippery roads."
+    },
+    "source": {
+      "type": "TrF",
+      "ref": "3 kap. 15 §",
+      "url": "https://lagen.nu/1998:1276"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.anpassa-hastighet.stannad-buss",
+    "area": "trafiksakerhet",
+    "topic": "anpassa-hastighet",
+    "statement": {
+      "sv": "Föraren ska hålla en tillräckligt låg hastighet när fordonet närmar sig en spårvagn, en buss eller en skolskjuts som stannats för passagerarnas på- eller avstigning.",
+      "en": "The driver must keep a sufficiently low speed when approaching a tram, bus or school transport that has stopped for passengers to board or alight."
+    },
+    "source": {
+      "type": "TrF",
+      "ref": "3 kap. 15 §",
+      "url": "https://lagen.nu/1998:1276"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.anpassa-hastighet.barn",
+    "area": "trafiksakerhet",
+    "topic": "anpassa-hastighet",
+    "statement": {
+      "sv": "Föraren ska hålla en tillräckligt låg hastighet när fordonet närmar sig barn som uppehåller sig på eller bredvid vägen.",
+      "en": "The driver must keep a sufficiently low speed when approaching children who are on or beside the road."
+    },
+    "source": {
+      "type": "TrF",
+      "ref": "3 kap. 15 §",
+      "url": "https://lagen.nu/1998:1276"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.anpassa-hastighet.kreatur",
+    "area": "trafiksakerhet",
+    "topic": "anpassa-hastighet",
+    "statement": {
+      "sv": "Föraren ska hålla en tillräckligt låg hastighet när fordonet närmar sig kreatur på vägen.",
+      "en": "The driver must keep a sufficiently low speed when approaching livestock on the road."
+    },
+    "source": {
+      "type": "TrF",
+      "ref": "3 kap. 15 §",
+      "url": "https://lagen.nu/1998:1276"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.anpassa-hastighet.vagarbete",
+    "area": "trafiksakerhet",
+    "topic": "anpassa-hastighet",
+    "statement": {
+      "sv": "Föraren ska hålla en tillräckligt låg hastighet där vägarbete pågår.",
+      "en": "The driver must keep a sufficiently low speed where road works are in progress."
+    },
+    "source": {
+      "type": "TrF",
+      "ref": "3 kap. 15 §",
+      "url": "https://lagen.nu/1998:1276"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.anpassa-hastighet.olycksplats",
+    "area": "trafiksakerhet",
+    "topic": "anpassa-hastighet",
+    "statement": {
+      "sv": "Föraren ska hålla en tillräckligt låg hastighet förbi en olycksplats.",
+      "en": "The driver must keep a sufficiently low speed when passing the scene of an accident."
+    },
+    "source": {
+      "type": "TrF",
+      "ref": "3 kap. 15 §",
+      "url": "https://lagen.nu/1998:1276"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.anpassa-hastighet.smutsstank",
+    "area": "trafiksakerhet",
+    "topic": "anpassa-hastighet",
+    "statement": {
+      "sv": "Föraren ska hålla en tillräckligt låg hastighet vid smutsigt väglag där det finns risk att någon annan trafikant utsätts för smutsstänk.",
+      "en": "The driver must keep a sufficiently low speed on dirty roads where another road user risks being splashed."
+    },
+    "source": {
+      "type": "TrF",
+      "ref": "3 kap. 15 §",
+      "url": "https://lagen.nu/1998:1276"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.bilbalte.undantag-stilla",
+    "area": "trafiksakerhet",
+    "topic": "bilbalte",
+    "statement": {
+      "sv": "Bilbältet behöver inte användas när fordonet inte är i rörelse.",
+      "en": "The seat belt need not be worn when the vehicle is not moving."
+    },
+    "source": {
+      "type": "TrF",
+      "ref": "4 kap. 10 d §",
+      "url": "https://lagen.nu/1998:1276"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.bilbalte.undantag-backning",
+    "area": "trafiksakerhet",
+    "topic": "bilbalte",
+    "statement": {
+      "sv": "Bilbältet behöver inte användas vid backning.",
+      "en": "The seat belt need not be worn when reversing."
+    },
+    "source": {
+      "type": "TrF",
+      "ref": "4 kap. 10 d §",
+      "url": "https://lagen.nu/1998:1276"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.bilbalte.undantag-parkeringsplats",
+    "area": "trafiksakerhet",
+    "topic": "bilbalte",
+    "statement": {
+      "sv": "Bilbältet behöver inte användas vid färd inom parkeringsplats, parkeringshus, bensinstations- eller verkstadsområde eller liknande områden.",
+      "en": "The seat belt need not be worn when driving within car parks, multi-storey car parks, petrol-station or workshop areas or similar areas."
+    },
+    "source": {
+      "type": "TrF",
+      "ref": "4 kap. 10 d §",
+      "url": "https://lagen.nu/1998:1276"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+    },
+    "review": "pending"
   }
 ]

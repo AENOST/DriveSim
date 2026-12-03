@@ -750,5 +750,736 @@
       "rf.trafiksakerhet.bilbalte.rullstol"
     ],
     "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.018",
+    "area": "trafiksakerhet",
+    "topic": "avstand",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Hur ska avståndet till fordonet framför dig anpassas?",
+      "en": "How must the distance to the vehicle ahead of you be adapted?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Alltid till minst 50 meter.",
+          "en": "Always to at least 50 metres."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Så att det inte finns risk för påkörning om det saktar in eller stannar.",
+          "en": "So there is no risk of a collision if it slows down or stops."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Så att du kan se dess registreringsskylt.",
+          "en": "So that you can read its number plate."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Avståndet ska anpassas så att det inte finns risk för påkörning om fordonet framför saktar in eller stannar.",
+      "en": "The distance must be adapted so there is no risk of collision if the vehicle ahead slows or stops."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.avstand.anpassa"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.019",
+    "area": "trafiksakerhet",
+    "topic": "avstand",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Utöver risken för påkörning: vad ska du också ta hänsyn till när du väljer avstånd till fordonet framför?",
+      "en": "Besides the risk of collision, what else must you consider when choosing your distance to the vehicle ahead?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Att andra trafikanters omkörning underlättas.",
+          "en": "That other road users can overtake more easily."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Att du kan använda helljus.",
+          "en": "That you can use high beam."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Att avståndet är detsamma oavsett hastighet.",
+          "en": "That the distance is the same regardless of speed."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Avståndet ska också anpassas så att andra trafikanters omkörning underlättas.",
+      "en": "The distance must also be adapted so that other road users can overtake more easily."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.avstand.omkorning"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.020",
+    "area": "trafiksakerhet",
+    "topic": "anpassa-hastighet",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Vad ska hastigheten anpassas till?",
+      "en": "What must your speed be adapted to?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Bara den skyltade hastigheten.",
+          "en": "Only the posted speed limit."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Vad trafiksäkerheten kräver, med hänsyn till bland annat väg, väder, sikt och fordonets belastning.",
+          "en": "What traffic safety requires, considering road, weather, visibility and the vehicle's load."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Bara vägens skick.",
+          "en": "Only the condition of the road."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Hastigheten ska anpassas till vad trafiksäkerheten kräver.",
+      "en": "Speed must be adapted to what traffic safety requires."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.anpassa-hastighet.trafiksakerhet"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.021",
+    "area": "trafiksakerhet",
+    "topic": "anpassa-hastighet",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Hur snabbt får du som mest köra i förhållande till vad du kan överblicka av vägen?",
+      "en": "How fast may you drive at most in relation to what you can see of the road?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Så fort som skylten tillåter, oavsett sikt.",
+          "en": "As fast as the sign allows, regardless of visibility."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Det räcker att du kan stanna inom 20 meter.",
+          "en": "It is enough that you can stop within 20 metres."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Du måste kunna stanna på den del av vägen du kan överblicka och framför förutsebara hinder.",
+          "en": "You must be able to stop on the part of the road you can see and before any foreseeable obstacle."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Hastigheten får aldrig vara högre än att föraren kan stanna på den överblickbara delen av vägen och framför förutsebara hinder.",
+      "en": "Speed must never exceed what lets the driver stop on the visible part of the road and before foreseeable obstacles."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.anpassa-hastighet.overblick"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.022",
+    "area": "trafiksakerhet",
+    "topic": "anpassa-hastighet",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Vilken hastighet ska du hålla vid ett övergångsställe?",
+      "en": "What speed must you keep at a pedestrian crossing?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Alltid den skyltade hastigheten.",
+          "en": "Always the posted speed."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "En med hänsyn till omständigheterna tillräckligt låg hastighet.",
+          "en": "A speed low enough for the circumstances."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Alltid 30 km/h.",
+          "en": "Always 30 km/h."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Vid övergångsställen ska hastigheten vara tillräckligt låg med hänsyn till omständigheterna.",
+      "en": "At pedestrian crossings the speed must be low enough for the circumstances."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.anpassa-hastighet.overgangsstalle"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.023",
+    "area": "trafiksakerhet",
+    "topic": "anpassa-hastighet",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Du närmar dig en skarp kurva. Vad gäller för hastigheten?",
+      "en": "You approach a sharp bend. What applies to your speed?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Du får hålla skyltad hastighet, den är redan anpassad för kurvan.",
+          "en": "You may keep the posted speed; it is already adapted to the bend."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Du ska öka farten för att stabilisera bilen.",
+          "en": "You should speed up to stabilise the car."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Den ska vara tillräckligt låg med hänsyn till omständigheterna.",
+          "en": "It must be low enough for the circumstances."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "I skarpa kurvor ska föraren hålla en tillräckligt låg hastighet.",
+      "en": "In sharp bends the driver must keep a sufficiently low speed."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.anpassa-hastighet.skarp-kurva"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.024",
+    "area": "trafiksakerhet",
+    "topic": "anpassa-hastighet",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Lågt solljus gör att du blir bländad. Vad ska du göra?",
+      "en": "Low sun dazzles you. What should you do?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Hålla en tillräckligt låg hastighet.",
+          "en": "Keep a sufficiently low speed."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Köra som vanligt tills du ser bättre.",
+          "en": "Drive as normal until you can see better."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Öka farten för att snabbt komma ur bländningen.",
+          "en": "Speed up to get out of the glare quickly."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Vid risk för bländning ska hastigheten vara tillräckligt låg.",
+      "en": "When there is a risk of dazzle the speed must be low enough."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.anpassa-hastighet.blandning"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.025",
+    "area": "trafiksakerhet",
+    "topic": "anpassa-hastighet",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Vägen är hal och den skyltade hastigheten är 90 km/h. Vad gäller?",
+      "en": "The road is slippery and the posted speed is 90 km/h. What applies?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Du får köra 90 eftersom det är tillåtet.",
+          "en": "You may drive 90 because it is allowed."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Du ska alltid köra exakt 70 km/h.",
+          "en": "You must always drive exactly 70 km/h."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Du ska hålla en tillräckligt låg hastighet, även om det blir under 90.",
+          "en": "You must keep a sufficiently low speed, even if it is below 90."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Vid halt väglag ska hastigheten vara tillräckligt låg med hänsyn till omständigheterna.",
+      "en": "On slippery roads the speed must be low enough for the circumstances."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.anpassa-hastighet.halka"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.026",
+    "area": "trafiksakerhet",
+    "topic": "anpassa-hastighet",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "En skolbuss står stilla och barn stiger av. Hur ska du närma dig?",
+      "en": "A school bus is stopped and children are getting off. How should you approach?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Med tillräckligt låg hastighet.",
+          "en": "At a sufficiently low speed."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Med vanlig fart, bussen står ju stilla.",
+          "en": "At normal speed; the bus is stationary."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Med ljudsignal så att barnen skyndar sig.",
+          "en": "Sounding the horn so the children hurry."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Föraren ska hålla en tillräckligt låg hastighet när fordonet närmar sig en buss som stannat för på- eller avstigning.",
+      "en": "The driver must keep a low enough speed when approaching a bus stopped for boarding or alighting."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.anpassa-hastighet.stannad-buss"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.027",
+    "area": "trafiksakerhet",
+    "topic": "anpassa-hastighet",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Du ser barn som leker bredvid vägen. Vad gör du?",
+      "en": "You see children playing beside the road. What do you do?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Håller samma hastighet men tutar.",
+          "en": "Keep your speed but sound the horn."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Sänker hastigheten till en tillräckligt låg nivå.",
+          "en": "Reduce your speed to a sufficiently low level."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Ökar farten för att snabbt passera.",
+          "en": "Speed up to pass quickly."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "När fordonet närmar sig barn på eller bredvid vägen ska hastigheten vara tillräckligt låg.",
+      "en": "When approaching children on or beside the road the speed must be low enough."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.anpassa-hastighet.barn"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.028",
+    "area": "trafiksakerhet",
+    "topic": "anpassa-hastighet",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Du kommer över en kulle och ser kor på vägen. Vad ska du göra?",
+      "en": "You come over a hill and see cows on the road. What should you do?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Hålla en tillräckligt låg hastighet.",
+          "en": "Keep a sufficiently low speed."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Tuta och köra vidare i samma fart.",
+          "en": "Sound the horn and carry on at the same speed."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Köra förbi så fort som möjligt.",
+          "en": "Drive past as fast as possible."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "När fordonet närmar sig kreatur på vägen ska hastigheten vara tillräckligt låg.",
+      "en": "When approaching livestock on the road the speed must be low enough."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.anpassa-hastighet.kreatur"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.029",
+    "area": "trafiksakerhet",
+    "topic": "anpassa-hastighet",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Vad gäller för hastigheten där vägarbete pågår?",
+      "en": "What applies to speed where road works are in progress?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Bara skyltad hastighet gäller.",
+          "en": "Only the posted speed applies."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Den ska vara tillräckligt låg med hänsyn till omständigheterna.",
+          "en": "It must be low enough for the circumstances."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Du får köra som vanligt om inga arbetare syns.",
+          "en": "You may drive as usual if no workers are visible."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Där vägarbete pågår ska föraren hålla en tillräckligt låg hastighet.",
+      "en": "Where road works are in progress the driver must keep a sufficiently low speed."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.anpassa-hastighet.vagarbete"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.030",
+    "area": "trafiksakerhet",
+    "topic": "anpassa-hastighet",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Hur ska du köra förbi en olycksplats?",
+      "en": "How should you drive past the scene of an accident?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Du ska alltid stanna och titta.",
+          "en": "You must always stop and look."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Så fort som möjligt, för att inte hindra.",
+          "en": "As fast as possible, so as not to obstruct."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Med tillräckligt låg hastighet.",
+          "en": "At a sufficiently low speed."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Förbi en olycksplats ska föraren hålla en tillräckligt låg hastighet.",
+      "en": "Past an accident scene the driver must keep a sufficiently low speed."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.anpassa-hastighet.olycksplats"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.031",
+    "area": "trafiksakerhet",
+    "topic": "anpassa-hastighet",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Vägen är lerig och en cyklist färdas vid vägkanten. Vad ska du tänka på?",
+      "en": "The road is muddy and a cyclist is at the roadside. What should you think of?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Det är cyklistens ansvar att hålla undan.",
+          "en": "It is the cyclist's responsibility to keep clear."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Hålla så låg hastighet att ingen utsätts för smutsstänk.",
+          "en": "Keep a speed low enough that nobody is splashed with dirt."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Inget särskilt, smutsstänk regleras inte.",
+          "en": "Nothing in particular; splashing is not regulated."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Vid smutsigt väglag ska hastigheten vara så låg att ingen annan trafikant utsätts för smutsstänk.",
+      "en": "On dirty roads speed must be low enough that no other road user is splashed."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.anpassa-hastighet.smutsstank"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.032",
+    "area": "trafiksakerhet",
+    "topic": "bilbalte",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Behöver du använda bilbälte medan bilen står stilla?",
+      "en": "Do you need to use the seat belt while the car is stationary?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Ja, alltid.",
+          "en": "Yes, always."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Ja, men bara på motorväg.",
+          "en": "Yes, but only on motorways."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Nej, bältet behöver inte användas när fordonet inte är i rörelse.",
+          "en": "No, the belt need not be used when the vehicle is not moving."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Bilbältet behöver inte användas när fordonet inte är i rörelse.",
+      "en": "The seat belt need not be used when the vehicle is not moving."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.bilbalte.undantag-stilla"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.033",
+    "area": "trafiksakerhet",
+    "topic": "bilbalte",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Behöver du använda bilbälte när du backar?",
+      "en": "Do you need to wear your seat belt when reversing?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Nej, vid backning behöver bältet inte användas.",
+          "en": "No, the belt need not be used when reversing."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Ja, alltid.",
+          "en": "Yes, always."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Ja, om du backar längre än 20 meter.",
+          "en": "Yes, if you reverse more than 20 metres."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Bilbältet behöver inte användas vid backning.",
+      "en": "The seat belt need not be used when reversing."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.bilbalte.undantag-backning"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.034",
+    "area": "trafiksakerhet",
+    "topic": "bilbalte",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Behöver du använda bilbälte när du kör inom en parkeringsplats eller ett bensinstationsområde?",
+      "en": "Do you need to wear a seat belt when driving within a car park or a petrol-station area?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Ja, det gäller överallt.",
+          "en": "Yes, it applies everywhere."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Ja, men bara om du kör fortare än 10 km/h.",
+          "en": "Yes, but only if you drive faster than 10 km/h."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Nej, vid färd inom sådana områden behöver bältet inte användas.",
+          "en": "No, the belt need not be used when driving within such areas."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Bältet behöver inte användas vid färd inom parkeringsplats, p-hus, bensinstations- eller verkstadsområde eller liknande.",
+      "en": "The belt need not be used within car parks, petrol-station or workshop areas or similar."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.bilbalte.undantag-parkeringsplats"
+    ],
+    "review": "pending"
   }
 ]

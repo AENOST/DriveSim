@@ -426,5 +426,268 @@
       "method": "Primary text read via lagen.nu (verbatim excerpts)"
     },
     "review": "pending"
+  },
+  {
+    "id": "rf.fordon.forsakring.obligatorisk",
+    "area": "fordon",
+    "topic": "forsakring",
+    "statement": {
+      "sv": "Alla motordrivna fordon som används i trafik ska vara trafikförsäkrade.",
+      "en": "All motor vehicles used in traffic must have third-party traffic insurance."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Trafikförsäkring",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/trafikforsakring/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via web search 2026-12-03"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.forsakring.agare",
+    "area": "fordon",
+    "topic": "forsakring",
+    "statement": {
+      "sv": "Det är fordonets registrerade ägare som ska teckna trafikförsäkring, från den dag fordonet tas i trafik eller omedelbart om det redan är i trafik.",
+      "en": "The registered owner must take out traffic insurance, from the day the vehicle is put into traffic or immediately if it is already in traffic."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "När ska du teckna en trafikförsäkring",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/Fordon/Trafikforsakring/Nar-ska-du-teckna-en-trafikforsakring"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via web search 2026-12-03"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.forsakring.avstalld",
+    "area": "fordon",
+    "topic": "forsakring",
+    "statement": {
+      "sv": "Om fordonet är avställt behöver man inte teckna trafikförsäkring.",
+      "en": "If the vehicle is deregistered from traffic (avställt) you do not need traffic insurance."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "När ska du teckna en trafikförsäkring",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/Fordon/Trafikforsakring/Nar-ska-du-teckna-en-trafikforsakring"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via web search 2026-12-03"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.forsakring.egna-skador",
+    "area": "fordon",
+    "topic": "forsakring",
+    "statement": {
+      "sv": "Trafikförsäkringen ersätter inte skador på det egna fordonet.",
+      "en": "Traffic insurance does not compensate damage to your own vehicle."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Trafikförsäkring",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/trafikforsakring/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via web search 2026-12-03"
+    },
+    "review": "pending",
+    "notes": "TS: \"Observera att du inte får ersättning för – skador på det egna fordonet\"."
+  },
+  {
+    "id": "rf.fordon.forsakring.ej-automatiskt",
+    "area": "fordon",
+    "topic": "forsakring",
+    "statement": {
+      "sv": "Ett fordon blir inte automatiskt avställt om det får körförbud, till exempel på grund av utebliven besiktning; man måste själv ställa av det.",
+      "en": "A vehicle is not automatically deregistered if it gets a driving ban, for example for a missed inspection; you must do it yourself."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Ställa av ditt fordon",
+      "url": "https://www.transportstyrelsen.se/avstallning/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via web search 2026-12-03"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.forsakring.avstalld-bogsera",
+    "area": "fordon",
+    "topic": "forsakring",
+    "statement": {
+      "sv": "Ett avställt fordon får inte bogseras.",
+      "en": "A deregistered vehicle must not be towed."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Ställa av ditt fordon",
+      "url": "https://www.transportstyrelsen.se/avstallning/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via web search 2026-12-03"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.lastning.totalvikt",
+    "area": "fordon",
+    "topic": "lastning",
+    "statement": {
+      "sv": "Vid färd får totalvikten för ett motordrivet fordon eller för ett därtill kopplat fordon inte överskridas.",
+      "en": "When driving, the total weight of a motor vehicle or a vehicle coupled to it must not be exceeded."
+    },
+    "source": {
+      "type": "TrF",
+      "ref": "4 kap. 4 §",
+      "url": "https://lagen.nu/1998:1276"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.lastning.lossa-delar",
+    "area": "fordon",
+    "topic": "lastning",
+    "statement": {
+      "sv": "Vid färd på väg får inte kedjor, rep, presenningar eller andra anordningar som håller fast eller skyddar lasten hänga lösa utanför fordonet eller släpa på marken.",
+      "en": "On the road, chains, ropes, tarpaulins or other devices that secure or protect the load must not hang loose outside the vehicle or drag on the ground."
+    },
+    "source": {
+      "type": "TrF",
+      "ref": "3 kap. 81 §",
+      "url": "https://lagen.nu/1998:1276"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.lastning.utskjutande",
+    "area": "fordon",
+    "topic": "lastning",
+    "statement": {
+      "sv": "Lastens yttersta del ska vara tydligt utmärkt när lasten skjuter ut framför fordonet eller mer än en meter bakom fordonet.",
+      "en": "The outermost part of a load must be clearly marked when it projects in front of the vehicle or more than one metre behind it."
+    },
+    "source": {
+      "type": "TrF",
+      "ref": "3 kap. 82 §",
+      "url": "https://lagen.nu/1998:1276"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.lastning.utskjutande-mork",
+    "area": "fordon",
+    "topic": "lastning",
+    "statement": {
+      "sv": "I mörker, skymning och gryning ska utskjutande last märkas ut framtill med en lykta som visar vitt ljus och vita reflexer och baktill med en lykta som visar rött ljus och röda reflexer.",
+      "en": "In darkness, dusk and dawn, a projecting load must be marked at the front with a white light and white reflectors and at the rear with a red light and red reflectors."
+    },
+    "source": {
+      "type": "TrF",
+      "ref": "3 kap. 82 §",
+      "url": "https://lagen.nu/1998:1276"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.lastning.sidled",
+    "area": "fordon",
+    "topic": "lastning",
+    "statement": {
+      "sv": "Last som i sidled skjuter ut mer än 20 centimeter utanför fordonet, eller är mer än 260 centimeter bred, ska vid färd på väg vara tydligt utmärkt.",
+      "en": "A load that projects more than 20 cm sideways beyond the vehicle, or is more than 260 cm wide, must be clearly marked when driven on the road."
+    },
+    "source": {
+      "type": "TrF",
+      "ref": "3 kap. 83 §",
+      "url": "https://lagen.nu/1998:1276"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+    },
+    "review": "pending",
+    "notes": "No marking needed if the projecting parts are clearly visible to others anyway."
+  },
+  {
+    "id": "rf.fordon.koppling.max-antal",
+    "area": "fordon",
+    "topic": "koppling",
+    "statement": {
+      "sv": "Ett motordrivet fordon får som huvudregel inte dra fler än ett fordon som inte är inrättat för koppling, eller två fordon som är inrättade för koppling till dragfordonet.",
+      "en": "A motor vehicle may as a main rule tow no more than one vehicle not built for coupling, or two vehicles built for coupling to it."
+    },
+    "source": {
+      "type": "TrF",
+      "ref": "4 kap. 2 §",
+      "url": "https://lagen.nu/1998:1276"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+    },
+    "review": "pending",
+    "notes": "Exceptions exist for combinations where all towed vehicles can be braked effectively."
+  },
+  {
+    "id": "rf.fordon.koppling.max-slapvikt",
+    "area": "fordon",
+    "topic": "koppling",
+    "statement": {
+      "sv": "Om en viss maximal släpvagnsvikt gäller för ett motordrivet fordon får den sammanlagda vikten av dragna släpvagnar inte överstiga den.",
+      "en": "If a maximum trailer weight applies to a motor vehicle, the combined weight of the trailers towed must not exceed it."
+    },
+    "source": {
+      "type": "TrF",
+      "ref": "4 kap. 3 §",
+      "url": "https://lagen.nu/1998:1276"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+    },
+    "review": "pending"
   }
 ]

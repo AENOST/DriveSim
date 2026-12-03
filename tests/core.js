@@ -39,8 +39,10 @@ eq(new Set(e1.itemIds).size, 65, 'no duplicate items');
 {
   const facts = e1.itemIds.flatMap(id => byId.get(id).fact_ids);
   eq(new Set(facts).size, facts.length, 'no two questions share a rule fact');
-  ok(e1.warnings.length > 0, 'small bank is reported, not hidden');
-  ok(e1.warnings.some(w => /overlap heavily/.test(w)), 'overlap warning present');
+  // a bank that is large enough (>= 3x exam length) must not warn about overlap; a small one must
+  eq(e1.warnings.filter(w => /overlap heavily/.test(w)).length, items.length < 195 ? 1 : 0, 'overlap warning matches bank size');
+  const small = assemble({ items: items.filter((_, i) => i % 2 === 0), blueprint: PROVLAGE, seed: 'a' });
+  ok(small.warnings.some(w => /overlap heavily/.test(w)), 'small bank is reported, not hidden');
   e1.itemIds.forEach(id => { const o = e1.optionOrder[id]; eq(o.slice().sort(), byId.get(id).options.map(x => x.id).sort(), 'option order is a permutation'); });
   ok(!JSON.stringify(e1).includes('"correct"'), 'assembled exam never contains the key');
 }
