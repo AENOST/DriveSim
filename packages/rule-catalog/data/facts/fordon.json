@@ -326,5 +326,105 @@
       "method": "Section located and paraphrase checked via lagen.nu text summary (not verbatim)"
     },
     "review": "pending"
+  },
+  {
+    "id": "rf.fordon.lastning.pa-avstigning",
+    "area": "fordon",
+    "topic": "lastning",
+    "statement": {
+      "sv": "När ett fordon är i rörelse får på- eller avstigning inte ske.",
+      "en": "Boarding or alighting is not allowed while a vehicle is moving."
+    },
+    "source": {
+      "type": "TrF",
+      "ref": "3 kap. 3 §",
+      "url": "https://lagen.nu/1998:1276"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.lastning.antal-passagerare",
+    "area": "fordon",
+    "topic": "lastning",
+    "statement": {
+      "sv": "I en bil får inte fler passagerare tas med än den är registrerad för.",
+      "en": "A car must not carry more passengers than it is registered for."
+    },
+    "source": {
+      "type": "TrF",
+      "ref": "4 kap. 6 §",
+      "url": "https://lagen.nu/1998:1276"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.lastning.passagerarplats",
+    "area": "fordon",
+    "topic": "lastning",
+    "statement": {
+      "sv": "Passagerare ska färdas på en plats som är avsedd för passagerare.",
+      "en": "Passengers must travel in a place intended for passengers."
+    },
+    "source": {
+      "type": "TrF",
+      "ref": "4 kap. 6 §",
+      "url": "https://lagen.nu/1998:1276"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.koppling.tillfredsstallande",
+    "area": "fordon",
+    "topic": "koppling",
+    "statement": {
+      "sv": "Fordon som dras av ett annat fordon ska vara kopplade på ett från trafiksäkerhetssynpunkt tillfredsställande sätt.",
+      "en": "A vehicle towed by another must be coupled in a way that is satisfactory from a traffic-safety point of view."
+    },
+    "source": {
+      "type": "TrF",
+      "ref": "4 kap. 5 §",
+      "url": "https://lagen.nu/1998:1276"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.koppling.utmarkt-2m",
+    "area": "fordon",
+    "topic": "koppling",
+    "statement": {
+      "sv": "Kopplingsanordningen ska vara tydligt utmärkt om det dragna fordonet inte är inrättat för koppling till dragfordonet och avståndet mellan fordonen överstiger 2,0 meter.",
+      "en": "The coupling must be clearly marked if the towed vehicle is not built for coupling to the towing vehicle and the distance between the vehicles exceeds 2.0 metres."
+    },
+    "source": {
+      "type": "TrF",
+      "ref": "4 kap. 5 §",
+      "url": "https://lagen.nu/1998:1276"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+    },
+    "review": "pending"
   }
 ]

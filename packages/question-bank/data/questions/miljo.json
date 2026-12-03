@@ -227,5 +227,406 @@
       "rf.miljo.sparsam-korning.framforhallning"
     ],
     "review": "pending"
+  },
+  {
+    "id": "q.miljo.006",
+    "area": "miljo",
+    "topic": "miljozon",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Vem kan besluta om att införa en miljözon?",
+      "en": "Who can decide to introduce an environmental zone?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Polisen.",
+          "en": "The police."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Kommunen.",
+          "en": "The municipality."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Trafikverket.",
+          "en": "The Swedish Transport Administration."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Kommuner kan besluta om miljözoner klass 1, 2 eller 3.",
+      "en": "Municipalities can decide on environmental zones of class 1, 2 or 3."
+    },
+    "fact_ids": [
+      "rf.miljo.miljozon.kommun"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.miljo.007",
+    "area": "miljo",
+    "topic": "miljozon",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Vilka fordon gäller miljözon klass 1?",
+      "en": "Which vehicles does environmental zone class 1 apply to?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Tunga lastbilar och tunga bussar.",
+          "en": "Heavy trucks and heavy buses."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Personbilar.",
+          "en": "Cars."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Mopeder och motorcyklar.",
+          "en": "Mopeds and motorcycles."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Miljözon klass 1 gäller tunga lastbilar och tunga bussar.",
+      "en": "Environmental zone class 1 applies to heavy trucks and buses."
+    },
+    "fact_ids": [
+      "rf.miljo.miljozon.klass1"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.miljo.008",
+    "area": "miljo",
+    "topic": "miljozon",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Hur länge från första registreringen får en tung lastbil som grundregel köra i miljözon klass 1?",
+      "en": "As a basic rule, for how long from first registration may a heavy truck drive in a class 1 environmental zone?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Tre år",
+          "en": "Three years"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Tio år",
+          "en": "Ten years"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Tjugo år",
+          "en": "Twenty years"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "Sex år, innevarande år oräknat",
+          "en": "Six years, the current year not counted"
+        }
+      }
+    ],
+    "correct": "d",
+    "explanation": {
+      "sv": "Grundregeln är sex år från första registrering, innevarande år oräknat.",
+      "en": "The basic rule is six years from first registration, the current year not counted."
+    },
+    "fact_ids": [
+      "rf.miljo.miljozon.klass1"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.miljo.009",
+    "area": "miljo",
+    "topic": "miljozon",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Vilka fordon omfattas av miljözon klass 2?",
+      "en": "Which vehicles are covered by environmental zone class 2?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Endast tunga lastbilar.",
+          "en": "Only heavy trucks."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Endast motorcyklar.",
+          "en": "Only motorcycles."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Personbilar, lätta bussar och lätta lastbilar.",
+          "en": "Cars, light buses and light trucks."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Miljözon klass 2 omfattar personbilar, lätta bussar och lätta lastbilar.",
+      "en": "Environmental zone class 2 covers cars, light buses and light trucks."
+    },
+    "fact_ids": [
+      "rf.miljo.miljozon.klass2-omfattar"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.miljo.010",
+    "area": "miljo",
+    "topic": "miljozon",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Vilken euroklass krävs som lägst för en bensinbil i miljözon klass 2?",
+      "en": "What is the minimum Euro class for a petrol car in a class 2 environmental zone?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Euro 3",
+          "en": "Euro 3"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Euro 5",
+          "en": "Euro 5"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Euro 4",
+          "en": "Euro 4"
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "En bil med gnisttänd motor, till exempel bensin, måste uppfylla Euro 5 eller Euro 6.",
+      "en": "A car with a spark-ignition engine, such as petrol, must meet Euro 5 or Euro 6."
+    },
+    "fact_ids": [
+      "rf.miljo.miljozon.klass2-bensin"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.miljo.011",
+    "area": "miljo",
+    "topic": "miljozon",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Vilken euroklass krävs för en dieselbil i miljözon klass 2?",
+      "en": "What Euro class is required for a diesel car in a class 2 environmental zone?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Euro 3",
+          "en": "Euro 3"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Euro 6",
+          "en": "Euro 6"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Euro 4",
+          "en": "Euro 4"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "Euro 5",
+          "en": "Euro 5"
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Dieselbilar måste uppfylla Euro 6 i miljözon klass 2.",
+      "en": "Diesel cars must meet Euro 6 in a class 2 environmental zone."
+    },
+    "fact_ids": [
+      "rf.miljo.miljozon.klass2-diesel"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.miljo.012",
+    "area": "miljo",
+    "topic": "miljozon",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Vilken miljözonsklass ställer högst krav?",
+      "en": "Which environmental zone class sets the highest requirements?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Klass 3",
+          "en": "Class 3"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Klass 1",
+          "en": "Class 1"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Klass 2",
+          "en": "Class 2"
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Miljözon klass 3 ställer högst krav.",
+      "en": "Environmental zone class 3 sets the highest requirements."
+    },
+    "fact_ids": [
+      "rf.miljo.miljozon.klass3"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.miljo.013",
+    "area": "miljo",
+    "topic": "buller",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Vad säger trafikförordningen om buller från ett fordon?",
+      "en": "What does the Road Traffic Ordinance say about noise from a vehicle?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Buller är tillåtet så länge det är dagtid.",
+          "en": "Noise is allowed as long as it is daytime."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Buller regleras bara för motorcyklar.",
+          "en": "Noise is regulated only for motorcycles."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Föraren ska behandla fordonet så att det inte bullrar onödigt mycket.",
+          "en": "The driver must handle the vehicle so that it does not make unnecessary noise."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Föraren ska behandla fordonet så att det inte bullrar onödigt mycket.",
+      "en": "The driver must handle the vehicle so that it does not make unnecessary noise."
+    },
+    "fact_ids": [
+      "rf.miljo.buller.onodigt-buller"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.miljo.014",
+    "area": "miljo",
+    "topic": "buller",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Du kör fram och tillbaka med högt motorljud på en bostadsgata utan något syfte. Vad gäller?",
+      "en": "You drive back and forth with loud engine noise on a residential street for no reason. What applies?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Det är förbjudet, onödig och störande körning får inte ske vid bostadsbebyggelse.",
+          "en": "It is prohibited; unnecessary and disturbing driving is not allowed near housing."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Det är tillåtet på dagtid.",
+          "en": "It is allowed in the daytime."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Det är tillåtet om du håller hastighetsgränsen.",
+          "en": "It is allowed if you keep to the speed limit."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Onödig och störande körning får inte ske vid bostadsbebyggelse.",
+      "en": "Unnecessary and disturbing driving is not allowed near housing."
+    },
+    "fact_ids": [
+      "rf.miljo.buller.bostadsbebyggelse"
+    ],
+    "review": "pending"
   }
 ]

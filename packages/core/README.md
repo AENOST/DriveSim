@@ -19,7 +19,7 @@ const exam = core.assemble({ items, blueprint: core.PROVLAGE, seed: attemptId })
 ```
 
 ## Known limits (be honest about them in the CV and the UI)
-- With the current 68-item bank an exam uses almost the whole bank, so two exams overlap heavily (`warnings` says so). Variety needs the 100–200 item bank (ADR-0009) and later the scene generator.
+- With the current 169-item bank an exam uses about 38% of the bank, so two exams still overlap noticeably (`warnings` says so until the bank holds 3× the exam length, i.e. 195 items). More variety needs a bigger bank (ADR-0009) and later the scene generator.
 - Item difficulty `b` is a hand-set prior (−1/0/+1); it is not calibrated from data yet.
 - Readiness is only as good as θ and `b`. `standardError` is Monte-Carlo error, **not** model uncertainty – do not present the number as a guarantee.
 - The SM-2 variant is simplified (no FSRS, no per-learner fitting).
