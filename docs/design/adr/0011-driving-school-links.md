@@ -1,0 +1,80 @@
+# ADR-0011: Linking a learner to a driving school
+
+- **Status:** Proposed – design only, nothing implemented
+- **Date:** 2026-12-03
+- **Deciders:** Kirill
+
+## Context
+A driving school ("trafikskola") should be able to follow its students' progress in the app and adapt the
+teaching to it. That is useful, and it is the first feature where one person's learning data is shown to
+somebody else — so the design has to be settled before any code is written, not after.
+
+Two things make this harder than it looks:
+
+1. **The learner state is one opaque JSON document** (ADR-0010). If a school were given read access to that row,
+   every field added to the document later would silently become visible to the school as well. Consent would
+   then mean "whatever we store about you, forever".
+2. **Many learners are 16–17.** A feature that shares a minor's performance with a commercial third party needs
+   more care than a toggle.
+
+## Decision
+
+### Consent belongs to the learner, per school, and is revocable
+A school can never attach itself to a learner. The school generates a **single-use, time-limited invite code**;
+the learner enters it in the app and confirms a screen that lists, in plain words, exactly what the school will
+see. Access is stored as a row the learner owns and can delete at any time.
+
+### Share an enumerated projection, never the document
+The school reads a **`learner_shared` view built field by field**, not `learner_state`. Adding a field to the
+learner document must require a deliberate change here before any school can see it. First version:
+
+| Shared | Not shared |
+|---|---|
+| Display name (ADR: the name rules exist partly for this) | E-mail address |
+| Readiness estimate and per-area mastery | Individual answers, question by question |
+| Number of answers, days active, last active date | Timestamps of every session |
+| Which rule facts are due for repetition | Anything from the 3D game until it is designed too |
+
+### Tables
+```
+org            (id, name, org_no, created_at)
+org_member     (org_id, user_id, role: owner|teacher)        -- school staff
+learner_link   (learner_id, org_id, scope, consented_at, revoked_at, invited_by)
+org_invite     (code_hash, org_id, expires_at, used_at, created_by)
+```
+`learner_link` is the only thing that grants visibility, and only while `revoked_at is null`.
+
+### Enforcement in the database, not in the UI
+Staff get **no table grants** on learner data. Reads go through a `security definer` function that checks
+`org_member` and a live `learner_link`, exactly as `put_learner()` already does for the learner's own writes.
+The invite code is stored **hashed**, is long and random, and is rate-limited per account: an eight-character
+code with no rate limit is a few hours of guessing away from someone else's progress.
+
+### Every read is logged and visible to the learner
+Each access writes to `audit_log` with the staff user, the learner and the time. The learner can see who looked
+and when, and revoke on the spot. Revocation is immediate, but the consent text must say plainly that a school
+may already have written down what it saw — anything else would be a promise the system cannot keep.
+
+## Consequences
++ The school gets what it actually needs: where a student stands and what to work on next.
++ The learner can see and undo the sharing; the blast radius of a compromised school account is one school's
+  linked learners, and it is logged.
++ The projection makes future privacy regressions a deliberate act rather than an accident.
+- Noticeably more work than a "share my progress" toggle: invites, roles, a staff interface, an audit view.
+- A second user type (staff) means a second authorisation model to keep correct and tested.
+
+## Open questions, to settle before implementation
+- **Minors.** If a 16-year-old can consent on their own here, and under which legal basis. This decides whether
+  the feature can ship at all in its simple form.
+- **Controller roles under GDPR.** The school is probably a separate controller for what it exports; that needs
+  a data-processing agreement and a privacy notice that says so. Not a question to answer in code.
+- **Staff account security.** MFA for school accounts should likely be required, not offered.
+- Whether a teacher may see a student's 3D runs later, which is far more revealing than quiz answers.
+
+## Alternatives considered
+- **A read-only share link.** Trivial to build, impossible to revoke once forwarded, and invisible to the learner.
+- **Learner exports a PDF/CSV and sends it.** No live view and no ongoing consent problem; a reasonable
+  stop-gap, and worth shipping first if the link feature slips.
+- **The school gets a full delegated login.** Far too much access, and it destroys the audit trail.
+- **Granting schools `select` on `learner_state` with an RLS policy.** Simple, and exactly the mistake this ADR
+  exists to avoid: it shares the document, not a decision about what to share.

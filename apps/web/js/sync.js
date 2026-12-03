@@ -159,6 +159,36 @@
         } catch (e) { return { ok: false, error: 'network' }; }
       },
 
+      /** The display name stored on the account. {ok:true, displayName: string|null} when signed in. */
+      async profile() {
+        if (!ok) return { ok: false, error: 'not_configured' };
+        try {
+          const tk = await token(); if (!tk) return { ok: false, error: 'signed_out' };
+          const r = await call('GET', '/rest/v1/profile?select=display_name', undefined, tk);
+          if (r.status !== 200 || !Array.isArray(r.body)) return { ok: false, error: r.status === 401 || r.status === 403 ? 'signed_out' : 'server' };
+          const row = r.body[0];
+          return { ok: true, displayName: row && typeof row.display_name === 'string' ? row.display_name : null };
+        } catch (e) { return { ok: false, error: 'network' }; }
+      },
+
+      /**
+       * Store the display name on the account (null clears it). The caller validates first for a quick message,
+       * but the database checks again and may refuse: that comes back as invalid_name, never as a silent success.
+       */
+      async setDisplayName(name) {
+        if (!ok) return { ok: false, error: 'not_configured' };
+        if (name !== null && typeof name !== 'string') return { ok: false, error: 'invalid_name' };
+        try {
+          const tk = await token(); if (!tk) return { ok: false, error: 'signed_out' };
+          const r = await call('PATCH', '/rest/v1/profile?select=display_name', { display_name: name }, tk);
+          if (r.status >= 200 && r.status < 300) return { ok: true };
+          if (r.status === 401 || r.status === 403) return { ok: false, error: 'signed_out' };
+          const code = String((r.body && r.body.code) || '');
+          if (code === '23514' || code === '23502' || r.status === 400) return { ok: false, error: 'invalid_name' };
+          return { ok: false, error: 'server' };
+        } catch (e) { return { ok: false, error: 'network' }; }
+      },
+
       /** Sign out. Local progress is kept; only the tokens are removed (and revoked on the server, best effort). */
       async signOut() {
         const s = session(); drop(AUTH_KEY); drop(SYNC_KEY);

@@ -469,10 +469,137 @@
     module.exports = { MIN_ANSWERS_FOR_READINESS, MIN_TOPIC_ANSWERS, emptyLearner, sanitize, merge, record, nextSession, weakTopics, dueCount, readinessOf };
     
   };
+  defs['./progress.js'] = function (module, exports, require) {
+    /* "How far am I from the licence?" – the numbers behind the start page.
+     *
+     * Per area: the expected share of that area's questions the learner would get right, from the same 1PL model
+     * the practice picker uses (rating.js), averaged over every item in the area. An area the learner has barely
+     * touched reports attempts 0, and the UI must say "not enough data" rather than show a confident bar: with no
+     * answers every theta is still the 0 prior, so the number would describe the model, not the person. */
+    const { probCorrect, itemB } = require('./rating.js');
+    
+    /** Stages on the way to the test. `from` is the pass probability at which the stage starts. */
+    const STAGES = [
+      { id: 'start', from: 0 },
+      { id: 'learning', from: 0.25 },
+      { id: 'closing', from: 0.55 },
+      { id: 'almost', from: 0.75 },
+      { id: 'ready', from: 0.9 }
+    ];
+    
+    /** @returns {{id: string, index: number, count: number}} the stage for a pass probability. */
+    function stageFor(probability) {
+      let i = 0;
+      for (let k = 0; k < STAGES.length; k++) if (probability >= STAGES[k].from) i = k;
+      return { id: STAGES[i].id, index: i, count: STAGES.length };
+    }
+    
+    /**
+     * Per-area breakdown over the whole bank.
+     * @param {object} learner  {thetas, attempts} (core/learner.js)
+     * @param {Array}  items    the question bank
+     * @param {number} minAttempts  answers needed in an area before its estimate is shown (default 5)
+     * @returns {Array<{area, p, attempts, items, enough}>} ordered by the area order in the bank
+     */
+    function areaBreakdown(learner, items, minAttempts) {
+      const need = minAttempts === undefined ? 5 : minAttempts;
+      const thetas = (learner && learner.thetas) || {};
+      const attempts = (learner && learner.attempts) || {};
+      const topicsOf = new Map();                 // area -> Set(topic), to add up attempts per area
+      const acc = new Map();                      // area -> {sum, n}
+      const order = [];
+      for (const q of items) {
+        if (!acc.has(q.area)) { acc.set(q.area, { sum: 0, n: 0 }); topicsOf.set(q.area, new Set()); order.push(q.area); }
+        const a = acc.get(q.area);
+        a.sum += probCorrect(thetas[q.topic] || 0, itemB(q));
+        a.n++;
+        topicsOf.get(q.area).add(q.topic);
+      }
+      return order.map(area => {
+        const a = acc.get(area);
+        let tried = 0;
+        topicsOf.get(area).forEach(topic => { tried += attempts[topic] || 0; });
+        return { area, p: a.n ? a.sum / a.n : 0, attempts: tried, items: a.n, enough: tried >= need };
+      });
+    }
+    
+    /** The areas worth practising next: the weakest ones that have enough data, worst first. */
+    function weakestAreas(breakdown, limit) {
+      return breakdown.filter(b => b.enough).sort((x, y) => x.p - y.p).slice(0, limit === undefined ? 3 : limit);
+    }
+    
+    module.exports = { areaBreakdown, weakestAreas, stageFor, STAGES };
+    
+  };
+  defs['./profile.js'] = function (module, exports, require) {
+    /* Display name ("what do you want to be called"). Rules live here so the web client, the tests and the SQL
+     * constraint in backend/supabase/migrations/20261203000003_display_name.sql all say the same thing.
+     *
+     * The client check is CONVENIENCE, not security: anyone can POST straight to PostgREST with their own token
+     * and skip it. The database constraint is what actually holds, and it is tested in backend/supabase/tests. */
+    
+    const MIN = 2, MAX = 30, MAX_DOTS = 2;
+    
+    /* Characters that must never reach storage, whatever they look like on screen:
+     *   C0/C1 control, DEL                        – terminal and log injection
+     *   U+200B-200F, U+2060, U+FEFF               – zero-width: two "different" names that render identically
+     *   U+202A-202E, U+2066-2069                  – bidi overrides: text that displays right-to-left and can fake a name
+     *   U+00AD soft hyphen, U+180E, U+2800        – invisible or blank-rendering
+     *   U+034F combining grapheme joiner          – invisible
+     * This is about impersonation and spoofing. XSS is handled where it belongs: escaping on output. */
+    const HIDDEN_RE = /[\u0000-\u001F\u007F-\u009F­͏᠎​-‏⁠⁦-⁩‪-‮⠀﻿]/u;
+    
+    /** Letters (any script, so Åsa, Ødegård, Нина and عمر all work), digits, space, hyphen, apostrophe, period. */
+    const ALLOWED_RE = /^[\p{L}\p{M}\p{N} '’.\-]+$/u;
+    const LETTER_RE = /\p{L}/u;
+    
+    /* Names that would let someone pose as the app, an authority or a staff member. Whole-word match after
+     * stripping anything that is not a letter, so "Admin", "a d m i n" and "-ADMIN-" are all caught, while
+     * ordinary names that merely contain the letters (Adminah, Sune Modersson) are not. */
+    const RESERVED = [
+      'admin', 'admins', 'administrator', 'administratör', 'administrator', 'moderator', 'mod', 'support',
+      'drivesim', 'system', 'systemet', 'root', 'null', 'undefined', 'anonymous', 'anonym',
+      'trafikverket', 'transportstyrelsen', 'polisen', 'polis', 'trafikskola'
+    ];
+    
+    /* Real whitespace only. Deliberately NOT /\s/, which in JavaScript also matches U+FEFF: collapsing that into a
+     * space would quietly turn an invisible character into a valid name instead of refusing it. */
+    const SPACE_RE = /[ \t\n\r\f\v\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+/gu;
+    
+    /** Trim and collapse runs of whitespace, so " Kirill   K " and "Kirill K" cannot both exist. */
+    function normalizeDisplayName(raw) {
+      return String(raw === undefined || raw === null ? '' : raw).replace(SPACE_RE, ' ').trim();
+    }
+    
+    /**
+     * @param {string} raw
+     * @returns {{ok: true, value: string} | {ok: false, error: string}}
+     *   error: empty | too_short | too_long | hidden | charset | no_letter | dots | reserved
+     */
+    function validateDisplayName(raw) {
+      if (typeof raw !== 'string') return { ok: false, error: 'empty' };   // never coerce: ['Kirill'] is a caller bug
+      const value = normalizeDisplayName(raw);
+      const len = Array.from(value).length;                        // code points, so emoji-length names cannot sneak past
+      if (len === 0) return { ok: false, error: 'empty' };
+      if (HIDDEN_RE.test(value)) return { ok: false, error: 'hidden' };
+      if (len < MIN) return { ok: false, error: 'too_short' };
+      if (len > MAX) return { ok: false, error: 'too_long' };
+      if (!ALLOWED_RE.test(value)) return { ok: false, error: 'charset' };
+      if (!LETTER_RE.test(value)) return { ok: false, error: 'no_letter' };
+      if ((value.match(/\./gu) || []).length > MAX_DOTS) return { ok: false, error: 'dots' };
+      const letters = value.toLowerCase().replace(/[^\p{L}]/gu, '');
+      if (RESERVED.indexOf(letters) !== -1) return { ok: false, error: 'reserved' };
+      return { ok: true, value };
+    }
+    
+    module.exports = { validateDisplayName, normalizeDisplayName, MIN, MAX, MAX_DOTS, RESERVED, HIDDEN_RE };
+    
+  };
   defs['./index.js'] = function (module, exports, require) {
     module.exports = Object.assign({},
       require('./rng.js'), require('./blueprint.js'), require('./exam.js'), require('./scoring.js'),
-      { rating: require('./rating.js'), srs: require('./srs.js'), practice: require('./practice.js'), learner: require('./learner.js'), readiness: require('./readiness.js').readiness });
+      { rating: require('./rating.js'), srs: require('./srs.js'), practice: require('./practice.js'), learner: require('./learner.js'), readiness: require('./readiness.js').readiness,
+        progress: require('./progress.js'), profile: require('./profile.js') });
     
   };
   const cache = {};

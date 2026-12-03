@@ -22,6 +22,7 @@ Assumption: one developer, > 10 h/week (~ 500 h/year). Estimates are rough and m
 | 1.4 | **Provläge** UI: 70 q, timer, flag/skip, submit, per-area + per-question review |
 | 1.5 | Auth (email/Apple/Google), guest→account migration, progress sync – ✅ **e-mail code sign-in, guest→account merge and learner-state sync done** (ADR-0010; needs a Supabase project + `config.js` to go live; Apple/Google sign-in and full account deletion remain) |
 | 1.6 | Report-an-error flow + `flagged` handling |
+| 1.8 | Start page with licence readiness, display names (validated in the database), light/dark theme – ✅ **done** |
 | 1.7 | Privacy policy, consent UI, export/delete endpoints |
 
 **Release 0.2 "Provläge beta"** – web, invite-only.
@@ -49,6 +50,7 @@ Assumption: one developer, > 10 h/week (~ 500 h/year). Estimates are rough and m
 | 3.3 | Security pass: ZAP baseline, abuse-case tests, incident runbook |
 | 3.4 | Accessibility audit (axe + manual), i18n pass (en complete; extension hooks for new languages) |
 | 3.5 | Analytics (opt-in), Sentry, uptime checks |
+| 3.6 | Driving-school links – design only so far ([ADR-0011](adr/0011-driving-school-links.md)); blocked on the consent questions in that ADR |
 
 **Release 1.0 – web launch.**
 

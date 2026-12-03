@@ -5,13 +5,45 @@
 (function (root) {
   'use strict';
   const D = root.DS;
+  const NAME_KEY = 'drivesim.profile.v1';
   let ctx = null;
-  const st = { step: 'email', email: '', busy: '', msg: '', msgKind: '', confirmDelete: false, link: null };
+  const st = { step: 'email', email: '', busy: '', msg: '', msgKind: '', confirmDelete: false, link: null, editName: false, nameMsg: '' };
+
+  /* The display name lives in this browser so a guest can be greeted too, and on the account once signed in.
+   * The account copy wins on sign-in: it is the one that follows you between devices. */
+  function localName() {
+    try { const v = JSON.parse(localStorage.getItem(NAME_KEY)); return v && typeof v.name === 'string' ? v.name : null; } catch (e) { return null; }
+  }
+  function storeName(name) {
+    try { if (name === null) localStorage.removeItem(NAME_KEY); else localStorage.setItem(NAME_KEY, JSON.stringify({ name })); } catch (e) { /* private mode */ }
+    if (ctx && ctx.onProfileChange) ctx.onProfileChange();
+  }
 
   const ac = k => ctx.t(D.UI.acct[k]);
   const errText = code => ctx.t(D.UI.acct.err[code] || D.UI.acct.err.server);
+  const nameErrText = code => ctx.t(D.UI.acct.nameErr[code] || D.UI.acct.nameErr.invalid_name);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const say = (msg, kind) => { st.msg = msg; st.msgKind = kind || ''; };
+
+  /** Always offered: a guest can have a name too. After signing in we ask for one if the account has none. */
+  function nameBlock() {
+    const name = localName();
+    const asking = st.editName || !name;
+    const msg = st.nameMsg ? `<p class="acctmsg bad" role="status">${esc(st.nameMsg)}</p>` : '';
+    if (!asking) {
+      return `<div class="namebox"><p>${ac('nameLabel')}: <b>${esc(name)}</b></p>
+        <div class="acctrow"><button class="ghost small" data-acct="name-edit">${ac('nameChange')}</button>
+        <button class="ghost small" data-acct="name-clear">${ac('nameRemove')}</button></div>${msg}</div>`;
+    }
+    return `<div class="namebox">
+      <form data-acct-form="name" class="acctform">
+        <label for="acctName">${ac('nameAsk')}</label>
+        <input id="acctName" name="name" type="text" autocomplete="nickname" maxlength="60" value="${esc(name || '')}">
+        <button class="primary small" type="submit"${st.busy ? ' disabled' : ''}>${ac('nameSave')}</button>
+        ${st.editName ? `<button class="ghost small" type="button" data-acct="name-cancel">${ac('nameSkip')}</button>` : ''}
+      </form>
+      <p class="hint">${ac('nameHint')}</p>${msg}</div>`;
+  }
 
   function html() {
     const S = ctx.sync;
@@ -54,7 +86,7 @@
         </form>
         <p class="hint">${ac('privacy')}</p>`;
     }
-    return `<section class="account" aria-labelledby="accthead"><h3 id="accthead">${ac('title')}</h3>${body}
+    return `<section class="account" aria-labelledby="accthead"><h3 id="accthead">${ac('title')}</h3>${nameBlock()}${body}
       <p class="acctmsg ${st.msgKind}" role="status">${st.msg}</p></section>`;
   }
 
@@ -68,9 +100,12 @@
   async function onAction(act) {
     const S = ctx.sync;
     if (act === 'other') { st.step = 'email'; say(''); ctx.redraw(); return; }
+    if (act === 'name-edit') { st.editName = true; st.nameMsg = ''; ctx.redraw(); const f = document.getElementById('acctName'); if (f) f.focus(); return; }
+    if (act === 'name-cancel') { st.editName = false; st.nameMsg = ''; ctx.redraw(); return; }
+    if (act === 'name-clear') { await saveName(null); return; }
     if (act === 'link-no') { st.link = null; st.step = 'email'; say(''); ctx.redraw(); return; }
     if (act === 'link-yes') { const l = st.link; st.link = null; st.step = 'email'; if (l) await finishLink(l); return; }
-    if (act === 'signout') { await S.signOut(); st.step = 'email'; st.confirmDelete = false; say(''); ctx.redraw(); return; }
+    if (act === 'signout') { await S.signOut(); st.step = 'email'; st.confirmDelete = false; st.editName = false; st.nameMsg = ''; say(''); ctx.redraw(); return; }
     if (act === 'delete') { st.confirmDelete = true; say(''); ctx.redraw(); return; }
     if (act === 'delete-no') { st.confirmDelete = false; ctx.redraw(); return; }
     if (act === 'delete-yes') {
@@ -85,6 +120,7 @@
   /** Store the session from a sign-in link, then do the first sync (guest → account: a merge, nothing is replaced). */
   async function finishLink(l) {
     l.accept(); say('');
+    await pullProfile();
     const s = await ctx.syncNow(true);
     if (s.ok) say(ac('synced'), 'ok'); else say(errText(s.error), 'bad');
     ctx.openSettings();
@@ -99,8 +135,49 @@
     st.link = r; st.step = 'confirm'; say(''); ctx.openSettings();
   }
 
+  /**
+   * Validate here for an immediate, specific message, then store. When signed in the database validates again
+   * and can still refuse - in that case the local copy is rolled back, so the two never drift apart.
+   */
+  async function saveName(raw) {
+    const S = ctx.sync;
+    let value = null;
+    if (raw !== null) {
+      const v = root.DSCore.profile.validateDisplayName(raw);
+      if (!v.ok) { st.nameMsg = nameErrText(v.error); ctx.redraw(); const f = document.getElementById('acctName'); if (f) f.focus(); return false; }
+      value = v.value;
+    }
+    const previous = localName();
+    storeName(value);
+    st.editName = false; st.nameMsg = '';
+    if (S.configured() && S.signedIn()) {
+      const r = await S.setDisplayName(value);
+      if (!r.ok) {
+        storeName(previous);                                  // the server is the authority on what may be stored
+        st.nameMsg = r.error === 'invalid_name' ? nameErrText('invalid_name') : errText(r.error);
+        st.editName = true;
+        ctx.redraw();
+        return false;
+      }
+    }
+    say(ctx.t(D.UI.acct[value === null ? 'nameRemoved' : 'nameSaved']), 'ok');
+    ctx.redraw();
+    return true;
+  }
+
+  /** After signing in: the account's name wins; if it has none, offer this browser's name to it. */
+  async function pullProfile() {
+    const S = ctx.sync;
+    const r = await S.profile();
+    if (!r.ok) return;
+    if (r.displayName) { storeName(r.displayName); st.editName = false; return; }
+    const local = localName();
+    if (local) { const w = await S.setDisplayName(local); if (!w.ok) storeName(null); }
+  }
+
   async function onSubmit(form) {
     const S = ctx.sync, data = new FormData(form);
+    if (form.dataset.acctForm === 'name') { await saveName(String(data.get('name') || '')); return; }
     if (form.dataset.acctForm === 'start') {
       st.email = String(data.get('email') || '').trim();
       const r = await run('start', () => S.start(st.email, { redirectTo: location.origin + location.pathname }));
@@ -111,6 +188,7 @@
       const r = await run('verify', () => S.verify(st.email, String(data.get('code') || '')));
       if (!r.ok) { say(errText(r.error), 'bad'); ctx.redraw(); const f = document.getElementById('acctCode'); if (f) f.focus(); return; }
       st.step = 'email'; say('');
+      await pullProfile();
       const s = await ctx.syncNow(true);                         // first sync = guest → account migration (a merge, nothing is replaced)
       if (s.ok) say(ac('synced'), 'ok'); else say(errText(s.error), 'bad');
       ctx.redraw();
@@ -123,5 +201,5 @@
     ctx.app.addEventListener('submit', e => { const f = e.target.closest('[data-acct-form]'); if (f) { e.preventDefault(); onSubmit(f); } });
   }
 
-  root.DSAccount = { init, html, handleLink };
+  root.DSAccount = { init, html, handleLink, displayName: localName };
 })(typeof window !== 'undefined' ? window : globalThis);

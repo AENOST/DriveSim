@@ -507,6 +507,31 @@
       toMenu: T('Till menyn', 'Back to menu'),
       practiceOnly: T('Övning och ingen garanti för det riktiga provet.', 'Practice only, no guarantee for the real test.')
     },
+    theme: {
+      title: T('Utseende', 'Appearance'),
+      hint: T('Välj ljust eller mörkt. "Följ systemet" byter när din telefon eller dator byter.', 'Choose light or dark. "Follow the system" switches when your phone or computer does.'),
+      system: T('Följ systemet', 'Follow the system'), light: T('Ljust', 'Light'), dark: T('Mörkt', 'Dark')
+    },
+    start: {
+      greet: T('Hej', 'Hi'), greetAnon: T('Hej!', 'Hi!'),
+      guest: T('Framstegen sparas bara i den här webbläsaren.', 'Your progress is saved only in this browser.'),
+      guestCta: T('Logga in för att spara dem', 'Sign in to keep them'),
+      syncedAt: T('Synkat', 'Synced'), notSynced: T('Inte synkad ännu', 'Not synced yet'),
+      account: T('Konto', 'Account'),
+      journey: T('Din väg till körkortet', 'Your road to the licence'),
+      chance: T('Uppskattad chans att klara Provläge', 'Estimated chance of passing the practice test'),
+      locked: T('Svara på fler frågor, så visas din chans här.', 'Answer a few more questions and your chance appears here.'),
+      lockedLeft: T('frågor kvar', 'questions to go'),
+      note: T('Grov uppskattning från dina svar i appen. Den säger inget om det riktiga provet.', 'A rough estimate from your answers in this app. It says nothing about the real test.'),
+      areasTitle: T('Provets fem områden', 'The five areas of the test'),
+      areaLocked: T('för lite data', 'not enough data'),
+      answers: T('svar', 'answers'),
+      nextUp: T('Svagast just nu', 'Weakest right now'),
+      stages: {
+        start: T('Nyss börjat', 'Just started'), learning: T('På gång', 'Getting there'),
+        closing: T('Halvvägs', 'Halfway'), almost: T('Nästan klar', 'Nearly ready'), ready: T('Redo för provet', 'Ready for the test')
+      }
+    },
     acct: {
       title: T('Konto och synk', 'Account and sync'),
       off: T('Konto och synk är inte påslaget i den här versionen. Dina framsteg sparas bara i den här webbläsaren.', 'Account and sync are not enabled in this version. Your progress is saved only in this browser.'),
@@ -523,6 +548,24 @@
       confirmYes: T('Ja, logga in', 'Yes, sign in'), confirmNo: T('Nej, avbryt', 'No, cancel'),
       signIn: T('Logga in', 'Sign in'), useOther: T('Använd en annan e-postadress', 'Use a different email address'),
       signedInAs: T('Inloggad som', 'Signed in as'),
+      nameAsk: T('Vad vill du bli kallad?', 'What would you like to be called?'),
+      nameLabel: T('Namn', 'Name'),
+      nameHint: T('Visas bara för dig i appen. 2–30 tecken: bokstäver, siffror, mellanslag, bindestreck, apostrof och punkt.', 'Shown only to you in the app. 2–30 characters: letters, digits, spaces, hyphens, apostrophes and periods.'),
+      nameSave: T('Spara namn', 'Save name'), nameSkip: T('Hoppa över', 'Skip'),
+      nameChange: T('Byt namn', 'Change name'), nameRemove: T('Ta bort namnet', 'Remove name'),
+      nameSaved: T('Namnet är sparat.', 'Your name is saved.'),
+      nameRemoved: T('Namnet är borttaget.', 'Your name has been removed.'),
+      nameErr: {
+        empty: T('Skriv ett namn.', 'Please enter a name.'),
+        too_short: T('Minst 2 tecken.', 'At least 2 characters.'),
+        too_long: T('Högst 30 tecken.', 'At most 30 characters.'),
+        charset: T('Bara bokstäver, siffror, mellanslag, bindestreck, apostrof och punkt.', 'Only letters, digits, spaces, hyphens, apostrophes and periods.'),
+        no_letter: T('Namnet måste innehålla minst en bokstav.', 'The name needs at least one letter.'),
+        dots: T('För många punkter.', 'Too many periods.'),
+        reserved: T('Det namnet är reserverat. Välj ett annat.', 'That name is reserved. Please pick another.'),
+        hidden: T('Namnet innehåller osynliga tecken. Ta bort dem.', 'The name contains invisible characters. Please remove them.'),
+        invalid_name: T('Servern godkände inte namnet.', 'The server did not accept that name.')
+      },
       syncNow: T('Synka nu', 'Sync now'), syncing: T('Synkar…', 'Syncing…'), synced: T('Synkat.', 'Synced.'),
       lastSync: T('Senast synkad', 'Last synced'), never: T('Inte synkad ännu.', 'Not synced yet.'),
       signOut: T('Logga ut', 'Sign out'), signOutNote: T('Dina framsteg stannar kvar i den här webbläsaren.', 'Your progress stays in this browser.'),
@@ -533,6 +576,7 @@
       err: {
         bad_email: T('Kontrollera e-postadressen.', 'Check the email address.'),
         invalid_code: T('Koden stämmer inte eller har gått ut.', 'The code is wrong or has expired.'),
+        invalid_name: T('Servern godkände inte namnet.', 'The server did not accept that name.'),
         link_expired: T('Inloggningslänken har gått ut eller redan använts. Be om en ny.', 'The sign-in link has expired or was already used. Request a new one.'),
         rate_limit: T('För många försök. Vänta en stund och försök igen.', 'Too many attempts. Wait a moment and try again.'),
         network: T('Ingen kontakt med servern. Dina framsteg är kvar och synkas senare.', 'Cannot reach the server. Your progress is kept and will sync later.'),

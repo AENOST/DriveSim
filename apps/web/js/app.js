@@ -1,7 +1,7 @@
 /* DriveSim – game flow, scoring, progress (localStorage), settings + language picker. */
 (function () {
   'use strict';
-  const D = window.DS, B = window.Board, I = window.I18N, X = window.DSExam, PR = window.DSPractice, AC = window.DSAccount;
+  const D = window.DS, B = window.Board, I = window.I18N, X = window.DSExam, PR = window.DSPractice, AC = window.DSAccount, ST = window.DSStart;
   const app = document.getElementById('app');
   const KEY = 'drivesim.v1';
 
@@ -60,6 +60,14 @@
           </button>`;
         }).join('')}
       </div>
+      <section class="themebox" aria-labelledby="themehead">
+        <h3 id="themehead">${t(D.UI.theme.title)}</h3>
+        <p class="hint">${t(D.UI.theme.hint)}</p>
+        <div class="themelist" role="radiogroup" aria-labelledby="themehead">
+          ${window.DSTheme.MODES.map(m => `<button type="button" class="themeopt" role="radio" aria-checked="${window.DSTheme.get() === m}" data-theme-set="${m}">
+            <span>${t(D.UI.theme[m])}</span>${window.DSTheme.get() === m ? `<span class="tick">✓ ${ui('selected')}</span>` : ''}</button>`).join('')}
+        </div>
+      </section>
       ${AC.html()}
     </section>`;
     const f = app.querySelector(`[data-lang="${focusCode || lang}"]`);
@@ -99,6 +107,7 @@
     const weak = Object.entries(prog.topics).filter(([, v]) => v.t >= 3)
       .map(([k, v]) => [k, v.c / v.t]).filter(([, p]) => p < 0.8).sort((a, b) => a[1] - b[1]).slice(0, 3);
     app.innerHTML = `
+      ${ST.html(PR.getLearner())}
       <section class="hero">
         <p class="tag">${ui('tag')}</p>
         <div class="levelrow"><span class="lvl">${ui('level')} ${lvl}</span><span class="xp">${prog.xp} ${ui('xp')}</span></div>
@@ -366,6 +375,8 @@
     if (m) { start(m.dataset.mode); return; }
     const l = e.target.closest('[data-lang]');
     if (l) { chooseLanguage(l.dataset.lang); return; }
+    const th = e.target.closest('[data-theme-set]');
+    if (th) { window.DSTheme.set(th.dataset.themeSet); settings(); const f = app.querySelector(`[data-theme-set="${th.dataset.themeSet}"]`); if (f) f.focus(); return; }
     const a = e.target.closest('[data-act]');
     if (!a) return;
     if (a.dataset.act === 'back-settings') rerender();
@@ -389,7 +400,8 @@
 
   X.init({ app, t, ex: k => t(D.UI.ex[k]), prog, save, lang: () => lang, home, inExam: () => area === 'exam', isSettings: () => inSettings });
   PR.init({ app, t, prog, save, lang: () => lang, home, active: () => area === 'weak' || area === 'blitz', isSettings: () => inSettings, onSessionDone: () => { syncNow(false); } });
-  AC.init({ app, t, sync: SY, lang: () => lang, inSettings: () => inSettings, redraw: () => { if (inSettings) settings(); }, syncNow, openSettings: () => settings() });
+  AC.init({ app, t, sync: SY, lang: () => lang, inSettings: () => inSettings, redraw: () => { if (inSettings) settings(); }, syncNow, openSettings: () => settings(), onProfileChange: () => { if (!inSettings && !area && !run) home(); } });
+  ST.init({ app, t, sync: SY, lang: () => lang, displayName: () => AC.displayName(), openSettings: () => settings() });
   // Returning from an e-mail sign-in link: the session sits in the URL fragment. Remove it from the address bar first.
   const returnHash = location.hash;
   if (/access_token=|error_code=/.test(returnHash)) history.replaceState(null, '', location.pathname + location.search);

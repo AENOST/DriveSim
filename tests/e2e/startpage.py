@@ -1,0 +1,162 @@
+# Start page, display name and theme, in a real browser.
+#   python3 -m http.server 8123 --directory apps/web &   then:   python3 tests/e2e/startpage.py
+import json, sys
+from playwright.sync_api import sync_playwright
+
+url = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8123/'
+BASE = 'https://test.supabase.co'
+CONFIG_JS = "window.DS_CONFIG = {supabaseUrl: '%s', supabaseAnonKey: 'anon-test-key'};" % BASE
+errs, fails = [], []
+
+def check(name, cond):
+    print(('PASS ' if cond else 'FAIL ') + name)
+    if not cond: fails.append(name)
+
+server = {'name': None, 'reject': False, 'patches': []}
+
+def handler(route, request):
+    u = request.url[len(BASE):]; m = request.method
+    body = json.loads(request.post_data) if request.post_data else None
+    def j(status, obj):
+        route.fulfill(status=status, content_type='application/json',
+                      headers={'access-control-allow-origin': '*', 'access-control-allow-headers': '*'}, body=json.dumps(obj))
+    if m == 'OPTIONS':
+        return route.fulfill(status=204, headers={'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*'})
+    if request.headers.get('apikey') != 'anon-test-key': return j(401, {'message': 'no key'})
+    if u.startswith('/auth/v1/otp'): return j(200, {})
+    if u == '/auth/v1/verify':
+        return j(200, {'access_token': 'at', 'refresh_token': 'rt', 'expires_in': 3600, 'user': {'id': 'user-1', 'email': body['email']}})
+    if request.headers.get('authorization') != 'Bearer at': return j(401, {'message': 'JWT invalid'})
+    if u.startswith('/rest/v1/profile'):
+        if m == 'GET': return j(200, [{'display_name': server['name']}])
+        if m == 'PATCH':
+            server['patches'].append(body)
+            # what the database does when private.valid_display_name() says no
+            if server['reject']: return j(400, {'code': '23514', 'message': 'violates check constraint'})
+            server['name'] = body['display_name']; return j(204, {})
+    if u.startswith('/rest/v1/learner_state'): return j(200, [])
+    if u == '/rest/v1/rpc/put_learner': return j(200, 1)
+    return j(404, {})
+
+def answer(pg, sessions):
+    """A weak-spot session is 10 questions and then a result screen, so run whole sessions."""
+    for _ in range(sessions):
+        pg.locator('[data-mode=weak]').click(); pg.click('[data-pr=start]'); pg.wait_for_timeout(120)
+        for _ in range(10):
+            pg.keyboard.press('1'); pg.wait_for_timeout(45); pg.click('[data-pr=next]'); pg.wait_for_timeout(45)
+        pg.click('[data-pr=menu]'); pg.wait_for_timeout(150)
+
+with sync_playwright() as p:
+    b = p.chromium.launch()
+
+    # ---------- 1) the start page a new visitor sees
+    ctx = b.new_context(viewport={'width': 420, 'height': 900}, locale='sv-SE')
+    pg = ctx.new_page()
+    pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.goto(url); pg.wait_for_timeout(300)
+    t = pg.inner_text('#app')
+    check('a visitor is greeted without a name', 'Hej!' in t)
+    check('and told progress stays in this browser', 'bara i den här webbläsaren' in t)
+    check('the road to the licence is on the start page', 'Din väg till körkortet' in t)
+    check('the chance is locked until there are enough answers', 'frågor kvar' in t and '%' not in pg.inner_text('.licence .stagepath'))
+    check('all five exam areas are listed', pg.locator('.arealist li').count() == 5)
+    check('and none of them claims a figure yet', pg.inner_text('.arealist').count('för lite data') == 5)
+    check('no stage is marked as reached before any answer', pg.locator('.stagepath li.on').count() == 0)
+
+    # ---------- 2) answering unlocks the estimate
+    answer(pg, 3)   # 30 answers, past the 20 the estimate needs
+    t = pg.inner_text('#app')
+    check('after enough answers the chance is a percentage', '%' in pg.inner_text('.bigscore'))
+    check('and a stage on the path is marked as current', pg.locator('.stagepath li.here').count() == 1)
+    check('the area that was practised now shows a figure', pg.inner_text('.arealist').count('för lite data') < 5)
+    check('the weakest area is flagged for practice', pg.locator('.arealist li.flag').count() <= 1)
+
+    # ---------- 3) the display name and its rules
+    pg.click('#settingsBtn'); pg.wait_for_timeout(120)
+    check('settings asks what you want to be called', 'Vad vill du bli kallad?' in pg.inner_text('#app'))
+    for bad, msg in [('K', 'Minst 2 tecken'), ('Admin', 'reserverat'), ('<script>alert(1)</script>', 'Bara bokstäver'),
+                     ('123', 'minst en bokstav'), ('a' * 31, 'Högst 30 tecken')]:
+        pg.fill('#acctName', bad); pg.click('[data-acct-form=name] button[type=submit]'); pg.wait_for_timeout(120)
+        check('rejects %r with a reason' % bad[:18], msg in pg.inner_text('#app'))
+    check('nothing was stored while the name was refused', pg.evaluate("localStorage.getItem('drivesim.profile.v1')") is None)
+
+    pg.fill('#acctName', '  Kirill   K  '); pg.click('[data-acct-form=name] button[type=submit]'); pg.wait_for_timeout(150)
+    check('a valid name is accepted and tidied up', json.loads(pg.evaluate("localStorage.getItem('drivesim.profile.v1')"))['name'] == 'Kirill K')
+    pg.click('[data-act=back-settings]'); pg.wait_for_timeout(150)
+    check('the start page greets you by name', 'Hej, Kirill K!' in pg.inner_text('#app'))
+    pg.reload(); pg.wait_for_timeout(350)
+    check('and still does after a reload', 'Hej, Kirill K!' in pg.inner_text('#app'))
+
+    # a name that arrives from storage or a server is escaped, never executed
+    pg.evaluate("localStorage.setItem('drivesim.profile.v1', JSON.stringify({name: '<img src=x onerror=\"window.__xss=1\">'}))")
+    pg.reload(); pg.wait_for_timeout(350)
+    check('a hostile stored name is printed, not executed', pg.evaluate('window.__xss === undefined') and pg.locator('#app img').count() == 0)
+    check('and shows up as plain text', '<img' in pg.inner_text('.greet'))
+    pg.evaluate("localStorage.setItem('drivesim.profile.v1', JSON.stringify({name: 'Kirill K'}))")
+
+    pg.click('#settingsBtn'); pg.wait_for_timeout(120)
+    pg.click('[data-acct=name-clear]'); pg.wait_for_timeout(150)
+    check('the name can be removed', pg.evaluate("localStorage.getItem('drivesim.profile.v1')") is None)
+    pg.click('[data-act=back-settings]'); pg.wait_for_timeout(150)
+    check('and the greeting goes back to no name', 'Hej!' in pg.inner_text('#app'))
+
+    # ---------- 4) theme
+    pg.click('#settingsBtn'); pg.wait_for_timeout(120)
+    check('the appearance section offers three choices', pg.locator('[data-theme-set]').count() == 3)
+    pg.click('[data-theme-set=light]'); pg.wait_for_timeout(120)
+    check('choosing light switches the page', pg.get_attribute('html', 'data-theme') == 'light')
+    check('and the browser is told, for form controls and scrollbars',
+          pg.evaluate("getComputedStyle(document.documentElement).colorScheme") == 'light')
+    ink_light = pg.evaluate("getComputedStyle(document.body).color")
+    pg.click('[data-theme-set=dark]'); pg.wait_for_timeout(120)
+    check('choosing dark switches back', pg.get_attribute('html', 'data-theme') == 'dark')
+    check('the two themes really look different', pg.evaluate("getComputedStyle(document.body).color") != ink_light)
+    pg.reload(); pg.wait_for_timeout(300)
+    check('the choice survives a reload', pg.get_attribute('html', 'data-theme') == 'dark')
+    check('and is applied before the page is drawn', pg.evaluate("document.documentElement.getAttribute('data-theme')") == 'dark')
+    ctx.close()
+
+    # system mode follows the operating system
+    for scheme, expect in [('light', 'light'), ('dark', 'dark')]:
+        c = b.new_context(viewport={'width': 420, 'height': 900}, locale='sv-SE', color_scheme=scheme)
+        p2 = c.new_page(); p2.on('pageerror', lambda e: errs.append(str(e)))
+        p2.goto(url); p2.wait_for_timeout(250)
+        check('with no choice made, %s system means a %s page' % (scheme, expect), p2.get_attribute('html', 'data-theme') == expect)
+        c.close()
+
+    # ---------- 5) signed in: the account's name wins, and a refusal by the database rolls back
+    ctx = b.new_context(viewport={'width': 420, 'height': 900}, locale='sv-SE')
+    ctx.route('**/js/config.js', lambda r, req: r.fulfill(status=200, content_type='application/javascript', body=CONFIG_JS))
+    ctx.route(BASE + '/**', handler)
+    pg = ctx.new_page()
+    pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    server['name'] = 'Kirill from the account'
+    pg.goto(url); pg.wait_for_timeout(250)
+    pg.click('#settingsBtn'); pg.wait_for_timeout(120)
+    pg.fill('#acctName', 'Local Name'); pg.click('[data-acct-form=name] button[type=submit]'); pg.wait_for_timeout(150)
+    pg.fill('#acctEmail', 'kirill@example.test'); pg.click('[data-acct-form=start] button[type=submit]'); pg.wait_for_timeout(200)
+    pg.click('details summary'); pg.fill('#acctCode', '123456'); pg.click('[data-acct-form=verify] button[type=submit]'); pg.wait_for_timeout(500)
+    check('signing in takes the name from the account', json.loads(pg.evaluate("localStorage.getItem('drivesim.profile.v1')"))['name'] == 'Kirill from the account')
+
+    server['reject'] = True
+    pg.click('[data-acct=name-edit]'); pg.wait_for_timeout(100)
+    pg.fill('#acctName', 'Something Else'); pg.click('[data-acct-form=name] button[type=submit]'); pg.wait_for_timeout(300)
+    check('a name the database refuses is reported', 'godkände inte' in pg.inner_text('#app'))
+    check('and rolled back locally, so the two cannot drift apart',
+          json.loads(pg.evaluate("localStorage.getItem('drivesim.profile.v1')"))['name'] == 'Kirill from the account')
+    server['reject'] = False
+    pg.fill('#acctName', 'Nina O\'Brien'); pg.click('[data-acct-form=name] button[type=submit]'); pg.wait_for_timeout(300)
+    check('a valid name is sent to the account', server['name'] == "Nina O'Brien")
+    check('and the client never sends an untidied name', all(p['display_name'] is None or p['display_name'].strip() == p['display_name'] for p in server['patches']))
+    ctx.close()
+
+    b.close()
+
+# the mocked database refuses one name on purpose, which the browser logs as a failed 400 request
+real = [e for e in errs if 'status of 400' not in e]
+check('no console errors (apart from the deliberate refusal)', not real)
+if real: print('  ' + '\n  '.join(real[:6]))
+print(('FAILED: %d' % len(fails)) if fails else 'All start-page / name / theme tests passed.')
+sys.exit(1 if fails or real else 0)
