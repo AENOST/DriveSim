@@ -1,0 +1,14 @@
+# Extends gitleaks' default rules; nothing is disabled globally.
+[extend]
+useDefault = true
+
+# Supabase "publishable" keys (sb_publishable_...) are meant to ship in client code: they only identify the project,
+# and row level security decides what a caller may do. gitleaks' generic-api-key rule cannot tell them apart from
+# a secret, so allow exactly this: that rule, that file, that key format (all three must match).
+# service_role / secret keys (sb_secret_..., JWTs with role=service_role) are NOT covered and still fail the scan.
+[[allowlists]]
+description = "Supabase publishable key in the web app's public config"
+condition = "AND"
+targetRules = ["generic-api-key"]
+paths = ['''apps/web/js/config\.js$''']
+regexes = ['''sb_publishable_[A-Za-z0-9_-]{20,}''']
