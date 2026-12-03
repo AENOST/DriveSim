@@ -78,10 +78,22 @@ eq(new Set(e1.itemIds).size, 65, 'no duplicate items');
   const fx = ec.itemIds.map(id => clash.find(q => q.id === id).fact_ids[0]);
   eq(new Set(fx).size, fx.length, 'fact-level dedupe holds under heavy clashes');
 }
-// Shortfall is redistributed (the real bank has areas smaller than their quota).
+// With the real bank every area can fill its quota (the bank was extended on purpose).
 {
   const counts = {}; e1.itemIds.forEach(id => { const a = byId.get(id).area; counts[a] = (counts[a] || 0) + 1; });
+  AREAS.forEach(a => ok(items.filter(q => q.area === a).length >= PROVLAGE.areas[a], `bank has enough items for the ${a} quota`));
+  eq(counts, PROVLAGE.areas, 'real bank meets the area blueprint exactly');
+  eq(e1.warnings.filter(w => /shortfall/i.test(w)), [], 'no quota-shortfall warnings with the real bank');
+}
+// Shortfall is redistributed when an area is too small (simulated by thinning one area).
+{
+  const thin = items.filter(q => q.area !== 'personliga' || q.id <= 'q.personliga.002');
+  const et = assemble({ items: thin, blueprint: PROVLAGE, seed: 'thin' });
+  const counts = {}; et.itemIds.forEach(id => { const a = thin.find(q => q.id === id).area; counts[a] = (counts[a] || 0) + 1; });
+  eq(et.itemIds.length, 65, 'exam still has 65 questions after redistribution');
+  ok(counts.personliga <= 2, 'thin area cannot exceed its supply');
   ok(counts.trafikregler > PROVLAGE.areas.trafikregler, 'shortfall pushed into the biggest area');
+  ok(et.warnings.some(w => /shortfall/i.test(w)), 'shortfall is reported, not silent');
   ok(AREAS.every(a => counts[a] >= 1), 'every area still represented');
 }
 // Blixt

@@ -556,5 +556,220 @@
       "rf.fordon.besiktning.darefter-14"
     ],
     "review": "pending"
+  },
+  {
+    "id": "q.fordon.013",
+    "area": "fordon",
+    "topic": "lastning",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Får en passagerare stiga av medan bilen rullar långsamt?",
+      "en": "May a passenger get out while the car is rolling slowly?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Ja, om farten är under 10 km/h.",
+          "en": "Yes, if the speed is below 10 km/h."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Nej, på- och avstigning får inte ske när fordonet är i rörelse.",
+          "en": "No, boarding and alighting is not allowed while the vehicle is moving."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Ja, på parkeringsplatser.",
+          "en": "Yes, in car parks."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "När ett fordon är i rörelse får på- eller avstigning inte ske.",
+      "en": "Boarding or alighting is not allowed while a vehicle is moving."
+    },
+    "fact_ids": [
+      "rf.fordon.lastning.pa-avstigning"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.014",
+    "area": "fordon",
+    "topic": "lastning",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Din bil är registrerad för fem personer och ni är sex. Får du ta med alla?",
+      "en": "Your car is registered for five people and there are six of you. May you take everyone?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Ja, om sträckan är kort.",
+          "en": "Yes, if the distance is short."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Ja, om en av passagerarna är barn.",
+          "en": "Yes, if one passenger is a child."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Nej, fler passagerare än bilen är registrerad för får inte tas med.",
+          "en": "No, you must not carry more passengers than the car is registered for."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "I en bil får inte fler passagerare tas med än den är registrerad för.",
+      "en": "A car must not carry more passengers than it is registered for."
+    },
+    "fact_ids": [
+      "rf.fordon.lastning.antal-passagerare"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.015",
+    "area": "fordon",
+    "topic": "lastning",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Får en passagerare sitta i bagageutrymmet på en personbil?",
+      "en": "May a passenger sit in the boot of a car?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Nej, passagerare ska färdas på en plats som är avsedd för passagerare.",
+          "en": "No, passengers must travel in a place intended for passengers."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Ja, på korta sträckor.",
+          "en": "Yes, on short journeys."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Ja, om passageraren håller i sig.",
+          "en": "Yes, if the passenger holds on."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Passagerare ska färdas på en plats som är avsedd för passagerare.",
+      "en": "Passengers must travel in a place intended for passengers."
+    },
+    "fact_ids": [
+      "rf.fordon.lastning.passagerarplats"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.016",
+    "area": "fordon",
+    "topic": "koppling",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Vilket krav gäller för koppling mellan ett dragfordon och ett fordon som dras?",
+      "en": "What requirement applies to the coupling between a towing vehicle and a towed vehicle?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Kopplingen måste alltid vara en stång.",
+          "en": "The coupling must always be a rigid bar."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Kopplingen måste vara minst fem meter lång.",
+          "en": "The coupling must be at least five metres long."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Kopplingen ska vara tillfredsställande ur trafiksäkerhetssynpunkt.",
+          "en": "The coupling must be satisfactory from a traffic-safety point of view."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Dragna fordon ska vara kopplade på ett från trafiksäkerhetssynpunkt tillfredsställande sätt.",
+      "en": "Towed vehicles must be coupled in a way that is satisfactory from a traffic-safety point of view."
+    },
+    "fact_ids": [
+      "rf.fordon.koppling.tillfredsstallande"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.017",
+    "area": "fordon",
+    "topic": "koppling",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Du bogserar en bil med rep och avståndet mellan bilarna är tre meter. Det bogserade fordonet är inte byggt för koppling. Vad krävs?",
+      "en": "You tow a car with a rope and the distance between the cars is three metres. The towed vehicle is not built for coupling. What is required?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Att kopplingen är tydligt utmärkt.",
+          "en": "That the coupling is clearly marked."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Inget särskilt, eftersom bogseringen är kort.",
+          "en": "Nothing special, since the tow is short."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Att du kör högst 10 km/h.",
+          "en": "That you drive at most 10 km/h."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Kopplingsanordningen ska vara tydligt utmärkt om avståndet mellan fordonen överstiger 2,0 meter och det dragna fordonet inte är inrättat för koppling.",
+      "en": "The coupling must be clearly marked if the gap exceeds 2.0 metres and the towed vehicle is not built for coupling."
+    },
+    "fact_ids": [
+      "rf.fordon.koppling.utmarkt-2m"
+    ],
+    "review": "pending"
   }
 ]

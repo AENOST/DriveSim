@@ -485,5 +485,270 @@
       "rf.trafiksakerhet.bilbalte.under-3"
     ],
     "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.012",
+    "area": "trafiksakerhet",
+    "topic": "bilbalte",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Vem ska se till att passagerare under 15 år använder bilbälte eller annan skyddsanordning?",
+      "en": "Who must make sure passengers under 15 use a seat belt or other restraint?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Endast barnets föräldrar.",
+          "en": "Only the child's parents."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Föraren, tillsammans med annan ombordpersonal, ledsagare och gruppledare.",
+          "en": "The driver, together with other crew, escorts and group leaders."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Passageraren själv, från tio års ålder.",
+          "en": "The passenger themself, from the age of ten."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Föraren, annan ombordpersonal, ledsagare och ledare för en grupp ska se till att passagerare under femton år använder bälte eller skyddsanordning.",
+      "en": "The driver, other crew, escorts and group leaders must ensure passengers under fifteen use a belt or restraint."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.bilbalte.ansvar-under-15"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.013",
+    "area": "trafiksakerhet",
+    "topic": "bilbalte",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Ett 5-årigt barn, 110 cm långt, ska åka en kort tillfällig sträcka och ingen barnstol finns. Vad gäller?",
+      "en": "A 5-year-old, 110 cm tall, will travel a short occasional distance and no child seat is available. What applies?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Barnet får åka utan skyddsanordning, men inte i framsätet.",
+          "en": "The child may travel without a restraint, but not in the front seat."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Barnet får sitta fram med vanligt bälte.",
+          "en": "The child may sit in front with the ordinary belt."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Barnet får inte åka alls.",
+          "en": "The child may not travel at all."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Barn som är tre år eller äldre och kortare än 135 cm får vid tillfälliga transporter på korta sträckor åka utan skyddsanordning, men inte i framsätet.",
+      "en": "Children three or older and under 135 cm may travel short, occasional journeys without a restraint, but not in the front seat."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.bilbalte.tillfallig-transport"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.014",
+    "area": "trafiksakerhet",
+    "topic": "bilbalte",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Du är 10 år och åker i en buss där det finns bilbälten. Vad gäller för dig?",
+      "en": "You are 10 and travel in a bus fitted with seat belts. What applies to you?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Bälte behövs bara på motorväg.",
+          "en": "A belt is only needed on motorways."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Du ska sitta på en plats med bälte om en sådan finns och använda bältet.",
+          "en": "You must sit in a belted seat if one is available and use the belt."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Bälte behövs bara om du sitter längst fram.",
+          "en": "A belt is only needed if you sit at the front."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Alla busspassagerare över tre år ska sitta på en plats med bilbälte om en sådan är tillgänglig och använda bältet.",
+      "en": "All bus passengers over three must sit in a belted seat if available and use the belt."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.bilbalte.buss-over-3"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.015",
+    "area": "trafiksakerhet",
+    "topic": "bilbalte",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Vad gäller för bältesplikt för passagerare på en lokalbuss i tättbebyggt område?",
+      "en": "What applies to seat-belt use for passengers on a local bus in a built-up area?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Alla måste sitta med bälte.",
+          "en": "Everyone must sit with a belt."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Endast barn får åka utan bälte.",
+          "en": "Only children may travel without a belt."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Passagerarna får använda en annan plats än en plats med bilbälte.",
+          "en": "Passengers may use a seat without a seat belt."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Vid lokala transporter i tättbebyggda områden får busspassagerare använda en plats utan bilbälte.",
+      "en": "On local transport in built-up areas bus passengers may use a seat without a belt."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.bilbalte.buss-lokal"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.016",
+    "area": "trafiksakerhet",
+    "topic": "bilbalte",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "En tung buss har inte bältesplats åt alla passagerare över tre år. Hur fort får den högst framföras?",
+      "en": "A heavy bus does not have belted seats for all passengers over three. What is its maximum speed?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "100 km/h",
+          "en": "100 km/h"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "80 km/h",
+          "en": "80 km/h"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "90 km/h",
+          "en": "90 km/h"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "70 km/h",
+          "en": "70 km/h"
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "En tung buss får framföras i 100 km/h endast om alla passagerare över tre år har bältesplats, annars i högst 90 km/h.",
+      "en": "A heavy bus may do 100 km/h only if all passengers over three have belted seats; otherwise 90 km/h at most."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.bilbalte.tung-buss-hastighet"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.017",
+    "area": "trafiksakerhet",
+    "topic": "bilbalte",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Hur ska en person som åker sittande i rullstol färdas i bilen?",
+      "en": "How must a person who travels seated in a wheelchair ride in the vehicle?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Utan bälte, eftersom rullstolen är fastsatt.",
+          "en": "Without a belt, since the wheelchair is secured."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "På valfri plats, bältet är frivilligt.",
+          "en": "In any seat; the belt is optional."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "På rullstolsplats och med bilbälte om sådant finns.",
+          "en": "In a wheelchair space and with a seat belt if there is one."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Den som åker sittande i rullstol ska sitta på rullstolsplats och använda bilbälte om det finns.",
+      "en": "A person seated in a wheelchair must be in a wheelchair space and use the seat belt if there is one."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.bilbalte.rullstol"
+    ],
+    "review": "pending"
   }
 ]

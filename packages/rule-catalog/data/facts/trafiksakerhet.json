@@ -269,5 +269,132 @@
     },
     "review": "pending",
     "notes": "Even in the taxi exception the child may not sit in the front seat."
+  },
+  {
+    "id": "rf.trafiksakerhet.bilbalte.ansvar-under-15",
+    "area": "trafiksakerhet",
+    "topic": "bilbalte",
+    "statement": {
+      "sv": "Föraren, annan ombordpersonal, ledsagare och ledare för en grupp ska se till att passagerare under femton år använder bilbälte eller annan särskild skyddsanordning.",
+      "en": "The driver, other crew, escorts and group leaders must make sure passengers under fifteen use a seat belt or other special restraint."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Bältesregler",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/trafikregler-och-vagmarken/trafikregler/i-fordonet/baltesregler/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page (Transportstyrelsen) read 2026-12-03"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.bilbalte.tillfallig-transport",
+    "area": "trafiksakerhet",
+    "topic": "bilbalte",
+    "statement": {
+      "sv": "Barn som är tre år eller äldre och kortare än 135 cm får vid tillfälliga transporter under korta sträckor åka utan särskild skyddsanordning, men inte i framsätet.",
+      "en": "Children aged three or older and shorter than 135 cm may travel without a special restraint on short, occasional journeys, but not in the front seat."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Bältesregler",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/trafikregler-och-vagmarken/trafikregler/i-fordonet/baltesregler/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page (Transportstyrelsen) read 2026-12-03"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.bilbalte.buss-over-3",
+    "area": "trafiksakerhet",
+    "topic": "bilbalte",
+    "statement": {
+      "sv": "Alla busspassagerare som är äldre än tre år ska sitta på en plats med bilbälte om en sådan plats är tillgänglig, och använda bältet.",
+      "en": "All bus passengers older than three must sit in a seat with a belt, if available, and use it."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Bältesregler",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/trafikregler-och-vagmarken/trafikregler/i-fordonet/baltesregler/"
+    },
+    "also": [
+      {
+        "type": "TrF",
+        "ref": "4 kap. 10 a §",
+        "url": "https://lagen.nu/1998:1276"
+      }
+    ],
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page (Transportstyrelsen) read 2026-12-03"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.bilbalte.buss-lokal",
+    "area": "trafiksakerhet",
+    "topic": "bilbalte",
+    "statement": {
+      "sv": "Vid lokala transporter i tättbebyggda områden får busspassagerare använda en annan plats än en plats med bilbälte.",
+      "en": "On local transport in built-up areas, bus passengers may use a place without a seat belt."
+    },
+    "source": {
+      "type": "TrF",
+      "ref": "4 kap. 10 a §",
+      "url": "https://lagen.nu/1998:1276"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.bilbalte.tung-buss-hastighet",
+    "area": "trafiksakerhet",
+    "topic": "bilbalte",
+    "statement": {
+      "sv": "En tung buss får framföras i 100 km/h endast om alla passagerare äldre än tre år har tillgång till en plats med bilbälte, annars i högst 90 km/h.",
+      "en": "A heavy bus may be driven at 100 km/h only if all passengers over three have access to a belted seat; otherwise at most 90 km/h."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Bältesregler",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/trafikregler-och-vagmarken/trafikregler/i-fordonet/baltesregler/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page (Transportstyrelsen) read 2026-12-03"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.bilbalte.rullstol",
+    "area": "trafiksakerhet",
+    "topic": "bilbalte",
+    "statement": {
+      "sv": "Den som åker sittande i rullstol ska sitta på rullstolsplats och använda bilbälte om det finns.",
+      "en": "A person travelling seated in a wheelchair must be in a wheelchair space and use the seat belt if there is one."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Bältesregler",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/trafikregler-och-vagmarken/trafikregler/i-fordonet/baltesregler/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page (Transportstyrelsen) read 2026-12-03"
+    },
+    "review": "pending"
   }
 ]

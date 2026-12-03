@@ -34,12 +34,24 @@
       "lastning": {
         "sv": "Last och passagerare",
         "en": "Load and passengers"
+      },
+      "koppling": {
+        "sv": "Koppling och bogsering",
+        "en": "Coupling and towing"
       }
     },
     "miljo": {
       "sparsam-korning": {
         "sv": "Sparsam körning",
         "en": "Eco-driving"
+      },
+      "miljozon": {
+        "sv": "Miljözoner",
+        "en": "Environmental zones"
+      },
+      "buller": {
+        "sv": "Buller och störande körning",
+        "en": "Noise and disturbing driving"
       }
     },
     "trafiksakerhet": {
@@ -100,6 +112,30 @@
       "signalering": {
         "sv": "Signalering och manövrer",
         "en": "Signalling and manoeuvres"
+      },
+      "polis": {
+        "sv": "Polisens anvisningar och kontroll",
+        "en": "Police directions and checks"
+      },
+      "jarnvag": {
+        "sv": "Järnvägskorsning",
+        "en": "Railway crossings"
+      },
+      "korfalt": {
+        "sv": "Körfält och körbana",
+        "en": "Lanes and carriageway"
+      },
+      "svangning": {
+        "sv": "Svängning och korsning",
+        "en": "Turning and junctions"
+      },
+      "mote": {
+        "sv": "Möte",
+        "en": "Meeting traffic"
+      },
+      "cykel": {
+        "sv": "Cykel och moped",
+        "en": "Bicycles and mopeds"
       }
     },
     "personliga": {
@@ -114,6 +150,18 @@
       "mobil": {
         "sv": "Mobiltelefon",
         "en": "Mobile phone"
+      },
+      "lakemedel": {
+        "sv": "Läkemedel och körning",
+        "en": "Medicines and driving"
+      },
+      "syn": {
+        "sv": "Synkrav",
+        "en": "Vision requirements"
+      },
+      "sjukdom": {
+        "sv": "Sjukdom och läkarintyg",
+        "en": "Illness and medical certificates"
       }
     }
   }

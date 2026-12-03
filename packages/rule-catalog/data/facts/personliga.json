@@ -127,5 +127,247 @@
     },
     "review": "pending",
     "notes": "Verify wording and exceptions (e.g. prescribed medicines) against current 4 § lag (1951:649)."
+  },
+  {
+    "id": "rf.personliga.lakemedel.narkotikaklassat",
+    "area": "personliga",
+    "topic": "lakemedel",
+    "statement": {
+      "sv": "Det är förbjudet att köra med ett narkotikaklassat ämne i blodet, men förbudet gäller inte läkemedel som används av medicinska skäl enligt läkarens ordination.",
+      "en": "It is prohibited to drive with a narcotic-classified substance in the blood, but not if it is a medicine used for medical reasons as prescribed by a doctor."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Trafikfarliga läkemedel",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/korkort/har-korkort/villkor-och-medicinska-krav/trafikfarliga-lakemedel/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page (Transportstyrelsen) read 2026-12-03"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.personliga.lakemedel.trafikfarlig",
+    "area": "personliga",
+    "topic": "lakemedel",
+    "statement": {
+      "sv": "Den som är påverkad av ett läkemedel, även ett som inte är narkotikaklassat, så att man kör trafikfarligt kan dömas för rattfylleri eller grovt rattfylleri.",
+      "en": "A driver who is so affected by a medicine, even one that is not narcotic-classified, that they drive dangerously can be convicted of drunk or aggravated drunk driving."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Trafikfarliga läkemedel",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/korkort/har-korkort/villkor-och-medicinska-krav/trafikfarliga-lakemedel/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page (Transportstyrelsen) read 2026-12-03"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.personliga.lakemedel.egna",
+    "area": "personliga",
+    "topic": "lakemedel",
+    "statement": {
+      "sv": "Använd bara dina egna läkemedel och bara enligt den ordination som läkaren har givit.",
+      "en": "Use only your own medicines and only as prescribed by the doctor."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Trafikfarliga läkemedel",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/korkort/har-korkort/villkor-och-medicinska-krav/trafikfarliga-lakemedel/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page (Transportstyrelsen) read 2026-12-03"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.personliga.lakemedel.kor-inte",
+    "area": "personliga",
+    "topic": "lakemedel",
+    "statement": {
+      "sv": "Kör inte om du känner dig påverkad av läkemedel eller om andra anser att du är påverkad.",
+      "en": "Do not drive if you feel affected by a medicine or if others think you are affected."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Trafikfarliga läkemedel",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/korkort/har-korkort/villkor-och-medicinska-krav/trafikfarliga-lakemedel/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page (Transportstyrelsen) read 2026-12-03"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.personliga.lakemedel.avbryt-ej",
+    "area": "personliga",
+    "topic": "lakemedel",
+    "statement": {
+      "sv": "Avbryt inte en läkemedelsbehandling utan att först tala med din läkare.",
+      "en": "Do not stop a course of medication without first talking to your doctor."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Trafikfarliga läkemedel",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/korkort/har-korkort/villkor-och-medicinska-krav/trafikfarliga-lakemedel/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page (Transportstyrelsen) read 2026-12-03"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.personliga.syn.binokulart",
+    "area": "personliga",
+    "topic": "syn",
+    "statement": {
+      "sv": "Som grundkrav för körkort krävs minst 0,5 i synskärpa när man ser med båda ögonen.",
+      "en": "As the standard requirement for a driving licence, visual acuity of at least 0.5 is required with both eyes."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Medicinska krav för körkort",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/korkort/ta-korkort/medicinska-krav/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page (Transportstyrelsen) read 2026-12-03"
+    },
+    "review": "pending",
+    "notes": "Page states this as the standard requirement; heavier categories are stricter."
+  },
+  {
+    "id": "rf.personliga.syn.lastbil-buss",
+    "area": "personliga",
+    "topic": "syn",
+    "statement": {
+      "sv": "För körkort för lastbil eller buss krävs minst 0,8 i synskärpa i det bästa ögat och minst 0,1 i det sämre ögat.",
+      "en": "For a truck or bus licence, visual acuity of at least 0.8 in the better eye and at least 0.1 in the worse eye is required."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Medicinska krav för körkort",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/korkort/ta-korkort/medicinska-krav/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page (Transportstyrelsen) read 2026-12-03"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.personliga.sjukdom.lakarintyg",
+    "area": "personliga",
+    "topic": "sjukdom",
+    "statement": {
+      "sv": "Transportstyrelsen kan kräva att man skickar in ett särskilt läkarintyg om man har en sjukdom eller om det finns annan orsak till en medicinsk utredning.",
+      "en": "The Transport Agency may require a special medical certificate if you have an illness or there is another reason for a medical investigation."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Medicinska krav för körkort",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/korkort/ta-korkort/medicinska-krav/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page (Transportstyrelsen) read 2026-12-03"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.personliga.sjukdom.diabetes-lakemedel",
+    "area": "personliga",
+    "topic": "sjukdom",
+    "statement": {
+      "sv": "Den som har diabetes och använder läkemedel för det behöver skicka in ett läkarintyg.",
+      "en": "A person with diabetes who uses medication for it must submit a medical certificate."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Medicinska krav för körkort",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/korkort/ta-korkort/medicinska-krav/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page (Transportstyrelsen) read 2026-12-03"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.personliga.sjukdom.diabetes-kost",
+    "area": "personliga",
+    "topic": "sjukdom",
+    "statement": {
+      "sv": "Den som med diabetes endast behandlas med kost behöver inget läkarintyg.",
+      "en": "A person with diabetes treated with diet only does not need a medical certificate."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Medicinska krav för körkort",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/korkort/ta-korkort/medicinska-krav/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page (Transportstyrelsen) read 2026-12-03"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.personliga.sjukdom.epilepsi",
+    "area": "personliga",
+    "topic": "sjukdom",
+    "statement": {
+      "sv": "Vid diagnosen epilepsi krävs oftast att man har varit anfallsfri det senaste året.",
+      "en": "With a diagnosis of epilepsy, you usually must have been seizure-free for the past year."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Medicinska krav för körkort",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/korkort/ta-korkort/medicinska-krav/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page (Transportstyrelsen) read 2026-12-03"
+    },
+    "review": "pending",
+    "notes": "\"oftast\" – the page gives the usual requirement, not an absolute rule."
+  },
+  {
+    "id": "rf.personliga.sjukdom.epilepsi-tung",
+    "area": "personliga",
+    "topic": "sjukdom",
+    "statement": {
+      "sv": "För körkort för lastbil eller buss får man inte ha haft något epilepsianfall under de senaste tio åren.",
+      "en": "For a truck or bus licence you must not have had any seizure in the past ten years."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Medicinska krav för körkort",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/korkort/ta-korkort/medicinska-krav/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page (Transportstyrelsen) read 2026-12-03"
+    },
+    "review": "pending"
   }
 ]

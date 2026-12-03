@@ -8,7 +8,7 @@ Assumption: one developer, > 10 h/week (~ 500 h/year). Estimates are rough and m
 |---|---|---|
 | 0.1 | Monorepo restructure (`apps/web`, `packages/core`), no behaviour change | 522 checks still green, Pages deploy works |
 | 0.2 | CI: lint, tests, gitleaks, Dependabot, CodeQL | Required checks on `main` |
-| 0.3 | Rule catalog schema + first ~100 `RuleFact`s with sources | ✅ **Schema + validator + 88 sourced facts done** (68 high / 20 medium confidence, all awaiting human review). Growth to ~100+ continues in Phase 1 |
+| 0.3 | Rule catalog schema + first ~100 `RuleFact`s with sources | ✅ **Schema + validator + 185 sourced facts done** (163 high / 22 medium confidence, all awaiting human review). Growth continues in Phase 1 |
 | 0.4 | Supabase project (staging), migrations for core tables + RLS + pgTAP | RLS tests green in CI |
 | 0.5 | Threat model v1 + privacy notes reviewed | Docs merged |
 

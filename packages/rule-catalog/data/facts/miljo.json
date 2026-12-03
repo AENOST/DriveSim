@@ -202,5 +202,179 @@
       "method": "Secondary source (teaching material / manufacturer) – needs closer check"
     },
     "review": "pending"
+  },
+  {
+    "id": "rf.miljo.miljozon.kommun",
+    "area": "miljo",
+    "topic": "miljozon",
+    "statement": {
+      "sv": "Kommuner kan besluta om att vissa fordon stängs ute från särskilt miljökänsliga områden, genom miljözon klass 1, 2 eller 3.",
+      "en": "Municipalities can decide to exclude certain vehicles from especially environmentally sensitive areas through environmental zones of class 1, 2 or 3."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Miljözoner",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/miljo/miljozoner/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page (Transportstyrelsen) text read via web search 2026-12-03"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.miljo.miljozon.klass1",
+    "area": "miljo",
+    "topic": "miljozon",
+    "statement": {
+      "sv": "Miljözon klass 1 gäller tunga lastbilar och tunga bussar, som får köra i zonen i sex år från första registrering, innevarande år oräknat.",
+      "en": "Environmental zone class 1 applies to heavy trucks and buses, which may drive in the zone for six years from first registration, the current year not counted."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Miljözoner",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/miljo/miljozoner/"
+    },
+    "also": [
+      {
+        "type": "Annat",
+        "ref": "Lokala styrmedel och åtgärder – miljözoner",
+        "url": "https://www.naturvardsverket.se/amnesomraden/luft/styrmedel-och-atgarder/lokala-styrmedel-och-atgarder/"
+      }
+    ],
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page (Transportstyrelsen) text read via web search 2026-12-03"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.miljo.miljozon.klass2-omfattar",
+    "area": "miljo",
+    "topic": "miljozon",
+    "statement": {
+      "sv": "Miljözon klass 2 omfattar personbilar, lätta bussar och lätta lastbilar.",
+      "en": "Environmental zone class 2 covers cars, light buses and light trucks."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Miljözoner",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/miljo/miljozoner/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page (Transportstyrelsen) text read via web search 2026-12-03"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.miljo.miljozon.klass2-bensin",
+    "area": "miljo",
+    "topic": "miljozon",
+    "statement": {
+      "sv": "För att få köra ett fordon med gnisttänd motor, till exempel bensinmotor, i miljözon klass 2 krävs minst Euro 5.",
+      "en": "To drive a vehicle with a spark-ignition engine, such as petrol, in a class 2 environmental zone it must meet Euro 5 or Euro 6."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Miljözoner",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/miljo/miljozoner/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page (Transportstyrelsen) text read via web search 2026-12-03"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.miljo.miljozon.klass2-diesel",
+    "area": "miljo",
+    "topic": "miljozon",
+    "statement": {
+      "sv": "För att få köra ett fordon med dieselmotor i miljözon klass 2 måste fordonet uppfylla Euro 6.",
+      "en": "To drive a diesel vehicle in a class 2 environmental zone it must meet Euro 6."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Miljözoner",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/miljo/miljozoner/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page (Transportstyrelsen) text read via web search 2026-12-03"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.miljo.miljozon.klass3",
+    "area": "miljo",
+    "topic": "miljozon",
+    "statement": {
+      "sv": "Miljözon klass 3 ställer högst krav och omfattar fordonen i både klass 1 och klass 2.",
+      "en": "Environmental zone class 3 sets the highest requirements and covers the vehicles of both class 1 and class 2."
+    },
+    "source": {
+      "type": "Annat",
+      "ref": "Lokala styrmedel och åtgärder – miljözoner",
+      "url": "https://www.naturvardsverket.se/amnesomraden/luft/styrmedel-och-atgarder/lokala-styrmedel-och-atgarder/"
+    },
+    "also": [
+      {
+        "type": "Transportstyrelsen",
+        "ref": "Miljözoner",
+        "url": "https://www.transportstyrelsen.se/sv/vagtrafik/miljo/miljozoner/"
+      }
+    ],
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page (Transportstyrelsen) text read via web search 2026-12-03"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.miljo.buller.onodigt-buller",
+    "area": "miljo",
+    "topic": "buller",
+    "statement": {
+      "sv": "Föraren ska behandla fordonet så att det inte bullrar onödigt mycket och i möjligaste mån se till att det inte släpper ut avgaser i sådan mängd att de orsakar olägenheter.",
+      "en": "The driver must handle the vehicle so that it does not make unnecessary noise and, as far as possible, does not emit exhaust in amounts that cause nuisance."
+    },
+    "source": {
+      "type": "TrF",
+      "ref": "4 kap. 7 §",
+      "url": "https://lagen.nu/1998:1276"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.miljo.buller.bostadsbebyggelse",
+    "area": "miljo",
+    "topic": "buller",
+    "statement": {
+      "sv": "Med ett motordrivet fordon får onödig och störande körning inte ske vid bostadsbebyggelse.",
+      "en": "Unnecessary and disturbing driving with a motor vehicle is not allowed near housing."
+    },
+    "source": {
+      "type": "TrF",
+      "ref": "4 kap. 8 §",
+      "url": "https://lagen.nu/1998:1276"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+    },
+    "review": "pending"
   }
 ]

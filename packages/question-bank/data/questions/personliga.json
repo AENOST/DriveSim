@@ -227,5 +227,549 @@
       "rf.personliga.alkohol-droger.rattfylleri-0-2"
     ],
     "review": "pending"
+  },
+  {
+    "id": "q.personliga.006",
+    "area": "personliga",
+    "topic": "lakemedel",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Gäller förbudet mot att köra med narkotikaklassat ämne i blodet även dig som tar ett läkemedel precis som läkaren har ordinerat?",
+      "en": "Does the ban on driving with a narcotic-classified substance in the blood also apply to you if you take a medicine exactly as your doctor prescribed?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Nej, förbudet gäller inte läkemedel som används av medicinska skäl enligt ordination.",
+          "en": "No, the ban does not apply to medicines used for medical reasons as prescribed."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Ja, förbudet gäller alltid, även ordinerade läkemedel.",
+          "en": "Yes, the ban always applies, even to prescribed medicines."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Ja, men bara om dosen är hög.",
+          "en": "Yes, but only if the dose is high."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Förbudet gäller inte om du använder narkotikaklassade läkemedel av medicinska skäl enligt läkarens ordination.",
+      "en": "The ban does not apply if you use narcotic-classified medicines for medical reasons as prescribed."
+    },
+    "fact_ids": [
+      "rf.personliga.lakemedel.narkotikaklassat"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.007",
+    "area": "personliga",
+    "topic": "lakemedel",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Ett läkemedel som inte är narkotikaklassat gör dig så påverkad att du kör trafikfarligt. Vad kan du dömas för?",
+      "en": "A medicine that is not narcotic-classified affects you so much that you drive dangerously. What can you be convicted of?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Ingenting, eftersom läkemedlet är lagligt.",
+          "en": "Nothing, since the medicine is legal."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Bara ordningsbot för för hög hastighet.",
+          "en": "Only a fine for speeding."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Rattfylleri eller grovt rattfylleri.",
+          "en": "Drunk driving or aggravated drunk driving."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Den som är påverkad av läkemedel så att hen kör trafikfarligt kan dömas för rattfylleri eller grovt rattfylleri.",
+      "en": "A driver affected by medicine so that they drive dangerously can be convicted of drunk or aggravated drunk driving."
+    },
+    "fact_ids": [
+      "rf.personliga.lakemedel.trafikfarlig"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.008",
+    "area": "personliga",
+    "topic": "lakemedel",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "En kompis erbjuder dig ett eget läkemedel mot huvudvärk innan du ska köra. Vad gäller?",
+      "en": "A friend offers you one of their own medicines for a headache before you drive. What applies?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Använd bara dina egna läkemedel och bara enligt din ordination.",
+          "en": "Use only your own medicines and only as prescribed to you."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Det går bra om det är samma sort som du brukar ta.",
+          "en": "It is fine if it is the same kind you usually take."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Det går bra om du tar en halv dos.",
+          "en": "It is fine if you take half a dose."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Använd bara dina egna läkemedel och bara enligt den ordination som läkaren givit.",
+      "en": "Use only your own medicines and only as prescribed by the doctor."
+    },
+    "fact_ids": [
+      "rf.personliga.lakemedel.egna"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.009",
+    "area": "personliga",
+    "topic": "lakemedel",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Dina vänner säger att du verkar påverkad av din medicin, men du själv känner dig bra. Ska du köra?",
+      "en": "Your friends say you seem affected by your medicine, but you feel fine. Should you drive?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Ja, du vet bäst själv hur du mår.",
+          "en": "Yes, you know best how you feel."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Nej, kör inte om andra anser att du är påverkad.",
+          "en": "No, do not drive if others think you are affected."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Ja, men bara korta sträckor.",
+          "en": "Yes, but only short distances."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Kör inte om du känner dig påverkad av läkemedel eller om andra anser att du är påverkad.",
+      "en": "Do not drive if you feel affected by medicine or if others think you are."
+    },
+    "fact_ids": [
+      "rf.personliga.lakemedel.kor-inte"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.010",
+    "area": "personliga",
+    "topic": "lakemedel",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Du tycker att din medicin gör dig trött. Vad bör du göra?",
+      "en": "You feel your medicine makes you tired. What should you do?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Tala med din läkare innan du avbryter behandlingen.",
+          "en": "Talk to your doctor before stopping the treatment."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Sluta ta medicinen direkt.",
+          "en": "Stop taking the medicine at once."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Halvera dosen på egen hand.",
+          "en": "Halve the dose on your own."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Avbryt inte en läkemedelsbehandling utan att först tala med din läkare.",
+      "en": "Do not stop a course of medication without first talking to your doctor."
+    },
+    "fact_ids": [
+      "rf.personliga.lakemedel.avbryt-ej"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.011",
+    "area": "personliga",
+    "topic": "syn",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Vilken synskärpa krävs som grundkrav för körkort när du ser med båda ögonen?",
+      "en": "What visual acuity is required as the basic requirement for a driving licence with both eyes?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Minst 0,1",
+          "en": "At least 0.1"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Minst 0,5",
+          "en": "At least 0.5"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Minst 0,8",
+          "en": "At least 0.8"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "Minst 1,0",
+          "en": "At least 1.0"
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Det krävs minst 0,5 i synskärpa när du ser med båda ögonen.",
+      "en": "At least 0.5 visual acuity is required with both eyes."
+    },
+    "fact_ids": [
+      "rf.personliga.syn.binokulart"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.012",
+    "area": "personliga",
+    "topic": "syn",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Vilken synskärpa krävs för körkort för lastbil eller buss?",
+      "en": "What visual acuity is required for a truck or bus licence?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Minst 0,8 i bästa ögat och 0,1 i det sämre",
+          "en": "At least 0.8 in the better eye and 0.1 in the worse"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Minst 0,5 i båda ögonen",
+          "en": "At least 0.5 in both eyes"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Minst 1,0 i båda ögonen",
+          "en": "At least 1.0 in both eyes"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "Minst 0,3 i bästa ögat",
+          "en": "At least 0.3 in the better eye"
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "För lastbil eller buss krävs minst 0,8 i bästa ögat och 0,1 i det sämre ögat.",
+      "en": "For a truck or bus at least 0.8 in the better eye and 0.1 in the worse eye is required."
+    },
+    "fact_ids": [
+      "rf.personliga.syn.lastbil-buss"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.013",
+    "area": "personliga",
+    "topic": "sjukdom",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Vad kan Transportstyrelsen kräva om du har en sjukdom som kan påverka din körförmåga?",
+      "en": "What can the Transport Agency require if you have an illness that may affect your ability to drive?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Att du tar ett nytt körkortsfoto.",
+          "en": "That you take a new licence photo."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Att du skickar in ett särskilt läkarintyg.",
+          "en": "That you submit a special medical certificate."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Att du lämnar ifrån dig fordonet direkt.",
+          "en": "That you hand over your vehicle immediately."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Transportstyrelsen kan kräva ett särskilt läkarintyg vid sjukdom eller annan orsak till medicinsk utredning.",
+      "en": "The agency can require a special medical certificate in case of illness or another reason for a medical investigation."
+    },
+    "fact_ids": [
+      "rf.personliga.sjukdom.lakarintyg"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.014",
+    "area": "personliga",
+    "topic": "sjukdom",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Du har diabetes och behandlas med läkemedel. Vad gäller för ditt körkort?",
+      "en": "You have diabetes treated with medication. What applies for your driving licence?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Inget särskilt, diabetes spelar ingen roll.",
+          "en": "Nothing special; diabetes does not matter."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Du får inte ha körkort alls.",
+          "en": "You may not hold a licence at all."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Du behöver skicka in ett läkarintyg.",
+          "en": "You must submit a medical certificate."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Den som har diabetes och använder läkemedel för det behöver skicka in ett läkarintyg.",
+      "en": "A person with diabetes using medication for it must submit a medical certificate."
+    },
+    "fact_ids": [
+      "rf.personliga.sjukdom.diabetes-lakemedel"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.015",
+    "area": "personliga",
+    "topic": "sjukdom",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Du har diabetes som behandlas enbart med kost. Behöver du skicka in läkarintyg?",
+      "en": "You have diabetes treated with diet only. Do you need to submit a medical certificate?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Nej.",
+          "en": "No."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Ja, alltid.",
+          "en": "Yes, always."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Ja, vart tredje år.",
+          "en": "Yes, every three years."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Den som med diabetes endast behandlas med kost behöver inget läkarintyg.",
+      "en": "A person with diabetes treated with diet only needs no medical certificate."
+    },
+    "fact_ids": [
+      "rf.personliga.sjukdom.diabetes-kost"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.016",
+    "area": "personliga",
+    "topic": "sjukdom",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Vid epilepsi: hur länge brukar man behöva ha varit anfallsfri?",
+      "en": "With epilepsy, how long must you usually have been seizure-free?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Det senaste halvåret",
+          "en": "The past six months"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "De senaste fem åren",
+          "en": "The past five years"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Det senaste året",
+          "en": "The past year"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "De senaste tio åren",
+          "en": "The past ten years"
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Vid epilepsi krävs oftast att man varit anfallsfri det senaste året.",
+      "en": "With epilepsy you usually must have been seizure-free for the past year."
+    },
+    "fact_ids": [
+      "rf.personliga.sjukdom.epilepsi"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.017",
+    "area": "personliga",
+    "topic": "sjukdom",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Hur länge får man inte ha haft något epilepsianfall för körkort för lastbil eller buss?",
+      "en": "For how long must you have had no epilepsy seizure for a truck or bus licence?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Det senaste året",
+          "en": "The past year"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "De senaste tio åren",
+          "en": "The past ten years"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "De senaste två åren",
+          "en": "The past two years"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "De senaste fem åren",
+          "en": "The past five years"
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "För lastbil eller buss får man inte ha haft något anfall under de senaste tio åren.",
+      "en": "For a truck or bus licence you must have had no seizure in the past ten years."
+    },
+    "fact_ids": [
+      "rf.personliga.sjukdom.epilepsi-tung"
+    ],
+    "review": "pending"
   }
 ]
