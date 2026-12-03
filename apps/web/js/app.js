@@ -389,8 +389,11 @@
 
   X.init({ app, t, ex: k => t(D.UI.ex[k]), prog, save, lang: () => lang, home, inExam: () => area === 'exam', isSettings: () => inSettings });
   PR.init({ app, t, prog, save, lang: () => lang, home, active: () => area === 'weak' || area === 'blitz', isSettings: () => inSettings, onSessionDone: () => { syncNow(false); } });
-  AC.init({ app, t, sync: SY, lang: () => lang, inSettings: () => inSettings, redraw: () => { if (inSettings) settings(); }, syncNow });
+  AC.init({ app, t, sync: SY, lang: () => lang, inSettings: () => inSettings, redraw: () => { if (inSettings) settings(); }, syncNow, openSettings: () => settings() });
+  // Returning from an e-mail sign-in link: the session sits in the URL fragment. Remove it from the address bar first.
+  const returnHash = location.hash;
+  if (/access_token=|error_code=/.test(returnHash)) history.replaceState(null, '', location.pathname + location.search);
   header();
   home();
-  syncNow(false);                                           // pick up progress from other devices (no-op when signed out)
+  if (/access_token=|error_code=/.test(returnHash)) AC.handleLink(returnHash); else syncNow(false);                                           // pick up progress from other devices (no-op when signed out)
 })();

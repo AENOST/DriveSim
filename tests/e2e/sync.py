@@ -9,20 +9,25 @@ def check(name, cond):
     print(('PASS ' if cond else 'FAIL ') + name)
     if not cond: fails.append(name)
 
-server = {'row': None, 'puts': [], 'signed_in': False}
+server = {'row': None, 'puts': [], 'signed_in': False, 'otp_urls': []}
+def enter_code(pg, c):
+    pg.click('details summary'); pg.fill('#acctCode', c); pg.click('.acctform button[type=submit]')
+
 def handler(route, request):
     u = request.url[len(BASE):]; m = request.method
     body = json.loads(request.post_data) if request.post_data else None
     def j(status, obj): route.fulfill(status=status, content_type='application/json', headers={'access-control-allow-origin': '*', 'access-control-allow-headers': '*'}, body=json.dumps(obj))
     if m == 'OPTIONS': return route.fulfill(status=204, headers={'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*'})
     if request.headers.get('apikey') != 'anon-test-key': return j(401, {'message': 'no key'})
-    if u == '/auth/v1/otp': return j(200, {})
+    if u.startswith('/auth/v1/otp'):
+        server['otp_urls'].append(u); return j(200, {})
     if u == '/auth/v1/verify':
         if body['token'] != '123456': return j(403, {'error_code': 'otp_expired', 'msg': 'Token has expired or is invalid'})
         server['signed_in'] = True
         return j(200, {'access_token': 'at', 'refresh_token': 'rt', 'expires_in': 3600, 'user': {'id': 'user-1', 'email': body['email']}})
     if u == '/auth/v1/logout': return route.fulfill(status=204, headers={'access-control-allow-origin': '*'})
     if request.headers.get('authorization') != 'Bearer at': return j(401, {'message': 'JWT invalid'})
+    if u == '/auth/v1/user': return j(200, {'id': 'user-1', 'email': 'kirill@example.test'})
     if u.startswith('/rest/v1/learner_state'): return j(200, [server['row']] if server['row'] else [])
     if u == '/rest/v1/rpc/put_learner':
         server['puts'].append(body)
@@ -74,10 +79,12 @@ with sync_playwright() as p:
     pg.fill('#acctEmail', 'not-an-email'); pg.press('#acctEmail', 'Enter'); pg.wait_for_timeout(150)
     check('an invalid e-mail address is rejected with a message', 'Kontrollera e-postadressen' in pg.inner_text('#app') or pg.evaluate("document.getElementById('acctEmail').validity.typeMismatch"))
     pg.fill('#acctEmail', 'kirill@example.test'); pg.click('.acctform button[type=submit]'); pg.wait_for_timeout(200)
-    check('after asking for a code, the code field appears', pg.locator('#acctCode').count() == 1 and 'kirill@example.test' in pg.inner_text('#app'))
-    pg.fill('#acctCode', '000000'); pg.click('.acctform button[type=submit]'); pg.wait_for_timeout(200)
+    check('after asking, the page says a sign-in link was sent and where to open it', 'inloggningslänk' in pg.inner_text('#app') and 'kirill@example.test' in pg.inner_text('#app') and 'den här enheten' in pg.inner_text('#app'))
+    check('the link request carries the app address as redirect_to', len(server['otp_urls']) == 1 and 'redirect_to=http' in server['otp_urls'][0])
+    check('a code field is still offered (for templates that carry a code)', pg.locator('#acctCode').count() == 1)
+    enter_code(pg, '000000'); pg.wait_for_timeout(200)
     check('a wrong code gives a clear error and no session', 'Koden stämmer inte' in pg.inner_text('#app') and not server['signed_in'])
-    pg.fill('#acctCode', '123456'); pg.click('.acctform button[type=submit]'); pg.wait_for_timeout(400)
+    enter_code(pg, '123456'); pg.wait_for_timeout(400)
     t = pg.inner_text('#app')
     check('signed in: shows the e-mail and a sync status', 'kirill@example.test' in t and 'Synkat' in t)
     check('first sync pushed the guest progress (guest → account)', len(server['puts']) == 1 and server['puts'][0]['p_state']['answered'] == 3 and server['puts'][0]['p_expected_rev'] == 0)
@@ -114,7 +121,7 @@ with sync_playwright() as p:
     check('sign out keeps local progress', json.loads(pg.evaluate("localStorage.getItem('drivesim.learner.v1')"))['answered'] == 40)
     check('sign out removed the stored session', pg.evaluate("localStorage.getItem('drivesim.auth.v1')") is None)
     pg.fill('#acctEmail', 'kirill@example.test'); pg.click('.acctform button[type=submit]'); pg.wait_for_timeout(200)
-    pg.fill('#acctCode', '123456'); pg.click('.acctform button[type=submit]'); pg.wait_for_timeout(400)
+    enter_code(pg, '123456'); pg.wait_for_timeout(400)
     pg.click('[data-acct=delete]'); pg.wait_for_timeout(100)
     check('deleting asks for confirmation first', pg.locator('[data-acct=delete-yes]').count() == 1 and server['row'] is not None)
     pg.click('[data-acct=delete-no]'); pg.wait_for_timeout(100)
@@ -130,6 +137,44 @@ with sync_playwright() as p:
     # language switch re-renders the panel
     pg.click('[data-lang=en]'); pg.wait_for_timeout(100)
     check('the panel follows the language', 'Account and sync' in pg.inner_text('#app'))
+
+    # ---------- 3) returning from the e-mail sign-in link
+    HASH = '#access_token=at&refresh_token=rt&expires_in=3600&token_type=bearer&type=magiclink'
+    def fresh():
+        c = b.new_context(viewport={'width': 420, 'height': 860}, locale='sv-SE')
+        c.route('**/js/config.js', lambda r, req: r.fulfill(status=200, content_type='application/javascript', body=CONFIG_JS))
+        c.route(BASE + '/**', handler)
+        p2 = c.new_page(); p2.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None); p2.on('pageerror', lambda e: errs.append(str(e)))
+        return c, p2
+    server['row'] = None; server['puts'] = []
+    # (a) the link was asked for in this browser → signed in without extra questions
+    c3, p3 = fresh(); p3.goto(url); p3.wait_for_timeout(200)
+    p3.click('#settingsBtn'); p3.fill('#acctEmail', 'kirill@example.test'); p3.click('.acctform button[type=submit]'); p3.wait_for_timeout(200)
+    p3.close(); p3 = c3.new_page(); p3.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)   # the mail opens the link in a new tab
+    p3.goto(url + HASH); p3.wait_for_timeout(700)
+    check('link: the tokens are removed from the address bar', 'access_token' not in p3.url and '#' not in p3.url)
+    check('link: a link requested in this browser signs in directly', 'kirill@example.test' in p3.inner_text('#app') and 'Inloggad som' in p3.inner_text('#app'))
+    check('link: session stored and first sync done', p3.evaluate("localStorage.getItem('drivesim.auth.v1')") is not None and len(server['puts']) == 1)
+    check('link: the pending marker is cleared', p3.evaluate("localStorage.getItem('drivesim.pending.v1')") is None)
+    c3.close()
+    # (b) link from another browser/device → must be confirmed (login-CSRF guard); "No" signs nothing in
+    c4, p4 = fresh(); p4.goto(url + HASH); p4.wait_for_timeout(700)
+    check('link: an unrequested link asks before signing in', p4.locator('[data-acct=link-yes]').count() == 1 and 'kirill@example.test' in p4.inner_text('#app'))
+    check('link: nothing is stored while the question is open', p4.evaluate("localStorage.getItem('drivesim.auth.v1')") is None)
+    p4.click('[data-acct=link-no]'); p4.wait_for_timeout(150)
+    check('link: declining keeps the user signed out', p4.evaluate("localStorage.getItem('drivesim.auth.v1')") is None and p4.locator('#acctEmail').count() == 1)
+    c4.close()
+    c5, p5 = fresh(); p5.goto(url + HASH); p5.wait_for_timeout(700); p5.click('[data-acct=link-yes]'); p5.wait_for_timeout(500)
+    check('link: accepting signs in', 'Inloggad som' in p5.inner_text('#app') and p5.evaluate("localStorage.getItem('drivesim.auth.v1')") is not None)
+    c5.close()
+    # (c) expired link
+    c6, p6 = fresh(); p6.goto(url + '#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired'); p6.wait_for_timeout(500)
+    check('link: an expired link gives a clear message and no session', 'gått ut' in p6.inner_text('#app') and p6.evaluate("localStorage.getItem('drivesim.auth.v1')") is None and '#' not in p6.url)
+    c6.close()
+    # (d) forged token
+    c7, p7 = fresh(); p7.goto(url + '#access_token=forged&refresh_token=x&expires_in=3600&token_type=bearer&type=magiclink'); p7.wait_for_timeout(500)
+    check('link: a forged token is rejected', p7.evaluate("localStorage.getItem('drivesim.auth.v1')") is None and 'gått ut' in p7.inner_text('#app'))
+    c7.close()
 
     csp = [e for e in errs if 'Content Security Policy' in e or 'Refused to' in e]
     check('the content security policy blocked nothing', not csp)
