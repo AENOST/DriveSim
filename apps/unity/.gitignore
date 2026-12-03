@@ -1,0 +1,15 @@
+# Unity + dotnet build output (regenerated on open/build; never committed)
+Library/
+Temp/
+Obj/
+obj/
+bin/
+Build/
+Builds/
+Logs/
+UserSettings/
+MemoryCaptures/
+*.csproj
+*.sln
+*.user
+!SimCore.Tests/SimCore.Tests.csproj

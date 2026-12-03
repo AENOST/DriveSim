@@ -56,7 +56,7 @@ Assumption: one developer, > 10 h/week (~ 500 h/year). Estimates are rough and m
 
 | # | Deliverable |
 |---|---|
-| 4.1 | Unity skeleton + CI builds (iOS/Android) |
+| 4.1 | Unity skeleton + CI builds (iOS/Android) – 🟡 **started early**: `packages/sim-contracts` (track + run-report schemas, sample track, fixtures), engine-free `SimCore` C# library with 53 assertions in CI, Unity project skeleton **not yet opened in the editor**. Remaining: a scene, art, input bindings, device builds |
 | 4.2 | Vehicle controller + road network loader + HUD |
 | 4.3 | Track player + **one** roundabout track with rules + scoring + `RunReport` upload |
 | 4.4 | Backend: `sim_run`, `/runs`, cross-link to quiz facts |

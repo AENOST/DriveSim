@@ -1,0 +1,70 @@
+/* 3D contracts: track + run-report shape, catalog links, and the fixtures the C# simulation must reproduce.
+ * Run: node tests/sim-contracts.js */
+'use strict';
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const S = require('../packages/sim-contracts/src/index.js');
+const C = require('../packages/rule-catalog/src/index.js');
+const { rng } = require('../packages/core/src/rng.js');
+
+let n = 0;
+const ok = (c, m) => { assert.ok(c, m); n++; };
+
+const cat = C.load();
+const list = Array.isArray(cat) ? cat : (cat.facts || Object.values(cat).flat());
+const facts = new Map(list.map(f => [f.id, f]));
+
+// ---- tracks
+const tracks = S.loadTracks();
+ok(tracks.length >= 1, 'at least one sample track');
+const ids = new Set();
+for (const { file, track } of tracks) {
+  const errs = S.validateTrack(track, facts);
+  ok(errs.length === 0, `${file}:\n  ` + errs.join('\n  '));
+  ok(file === track.id + '.json', `${file} is named after its id`);
+  ok(!ids.has(track.id), 'unique track ids'); ids.add(track.id);
+}
+
+// the validator really rejects broken tracks
+const good = JSON.parse(JSON.stringify(tracks[0].track));
+const bad = (mut, why) => { const t = JSON.parse(JSON.stringify(good)); mut(t); ok(S.validateTrack(t, facts).length > 0, 'rejects: ' + why); };
+bad(t => { t.learning_goals = ['rf.trafikregler.nope.nope']; }, 'unknown fact');
+bad(t => { t.rules[0].zone = 'nowhere'; }, 'rule with unknown zone');
+bad(t => { t.rules[1].to_lane = 'nowhere'; }, 'must_yield with unknown lane');
+bad(t => { t.rules[0].type = 'teleport'; }, 'unknown predicate');
+bad(t => { t.rules[0].severity = 'fatal'; }, 'bad severity');
+bad(t => { t.scoring.weights.eco = 0.5; }, 'weights not summing to 1');
+bad(t => { t.npcs[0].lane = 'nowhere'; }, 'npc on unknown lane');
+bad(t => { t.end.zone = 'nowhere'; }, 'end zone missing');
+bad(t => { t.conditions.friction = 0; }, 'zero friction');
+bad(t => { t.map.lanes.push({ id: 'approach', points: [[0, 0], [1, 1]], speed_limit_kmh: 30 }); }, 'duplicate lane');
+bad(t => { t.pass.min_score = 101; }, 'min_score out of range');
+const mediumId = list.find(f => f.confidence === 'medium');
+if (mediumId) bad(t => { t.learning_goals = [mediumId.id]; }, 'medium-confidence fact');
+
+// ---- run report
+const report = { schema: 'drivesim.run-report/1', track_id: good.id, track_version: 1, sim_version: 1, seed: 1, ticks: 100, duration_s: 2, finished: true, score: 80, axes: { rules: 90, risk: 80, smooth: 70, eco: 60 }, faults: [{ t: 1, rule: 'yield_entry', fact: 'rf.trafikregler.cirkulationsplats.vajningsplikt', severity: 'critical' }, { t: 1.5, rule: 'collision', severity: 'critical' }], passed: false, state_hash: '0123abcd' };
+ok(S.validateRunReport(report).length === 0, 'sample report is valid');
+const badR = mut => { const r = JSON.parse(JSON.stringify(report)); mut(r); return S.validateRunReport(r).length > 0; };
+ok(badR(r => { r.score = 101; }) && badR(r => { r.score = 80.5; }) && badR(r => { r.faults[0].severity = 'x'; }) && badR(r => { r.state_hash = 'XYZ'; }) && badR(r => { r.axes.eco = -1; }), 'invalid reports are rejected');
+
+// ---- fixtures the C# side must reproduce
+const rngFx = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'packages/sim-contracts/fixtures/rng.json'), 'utf8'));
+for (const c of rngFx.cases) { const r = rng(c.seed); c.values.forEach(v => ok(r() === v, `rng fixture seed ${c.seed} is current`)); }
+const stop = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'packages/sim-contracts/fixtures/stopping-distance.json'), 'utf8'));
+for (const c of stop.cases) {
+  const f = facts.get(c.fact);
+  ok(f && f.confidence === 'high', `stopping fixture ${c.kmh} km/h is backed by a high-confidence fact`);
+  ok(f.statement.en.includes(String(c.meters)) && f.statement.en.includes(String(c.kmh)), `fixture ${c.kmh} km/h / ${c.meters} m matches the catalog wording`);
+}
+
+// the Unity copies must not drift from the source of truth
+const unityDir = path.join(__dirname, '..', 'apps/unity/Assets/StreamingAssets/tracks');
+if (fs.existsSync(unityDir)) {
+  const copies = fs.readdirSync(unityDir).filter(f => f.endsWith('.json')).sort();
+  ok(copies.join() === tracks.map(t => t.file).join(), 'Unity has a copy of every track and no extras');
+  for (const f of copies) ok(fs.readFileSync(path.join(unityDir, f), 'utf8') === fs.readFileSync(path.join(S.TRACK_DIR, f), 'utf8'), `${f}: the Unity copy matches the source`);
+}
+
+console.log(`✔ sim contracts OK – ${tracks.length} track(s), run-report shape, rng + stopping fixtures (${n} assertions)`);

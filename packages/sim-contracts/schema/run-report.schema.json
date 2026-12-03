@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AENOST/DriveSim/packages/sim-contracts/schema/run-report.schema.json",
+  "title": "RunReport",
+  "description": "What a finished 3D run uploads (docs/design/02-3d-foundation.md sections 3.3 and 5). `report` is stored as jsonb in sim_run; `score` and `faults` map to the sim_run columns of the same name.",
+  "type": "object",
+  "required": ["schema", "track_id", "track_version", "sim_version", "seed", "ticks", "duration_s", "score", "axes", "faults", "passed", "state_hash"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "drivesim.run-report/1" },
+    "track_id": { "type": "string" },
+    "track_version": { "type": "integer", "minimum": 1 },
+    "sim_version": { "type": "integer", "minimum": 1 },
+    "seed": { "type": "integer", "minimum": 0 },
+    "ticks": { "type": "integer", "minimum": 0 },
+    "duration_s": { "type": "number", "minimum": 0 },
+    "finished": { "type": "boolean", "description": "true = reached the end zone, false = timed out" },
+    "score": { "type": "integer", "minimum": 0, "maximum": 100 },
+    "axes": { "type": "object", "required": ["rules", "risk", "smooth", "eco"], "description": "each 0-100" },
+    "faults": { "type": "array", "items": { "type": "object", "required": ["t", "rule", "severity"], "properties": { "t": { "type": "number" }, "rule": { "type": "string" }, "fact": { "type": "string", "description": "RuleFact id; absent for built-in faults such as collision" }, "severity": { "enum": ["minor", "major", "critical"] } } } },
+    "passed": { "type": "boolean" },
+    "state_hash": { "type": "string", "pattern": "^[0-9a-f]{8}$", "description": "FNV-1a over the quantised state of every tick; equal inputs must give equal hashes (replay / audit)" }
+  }
+}

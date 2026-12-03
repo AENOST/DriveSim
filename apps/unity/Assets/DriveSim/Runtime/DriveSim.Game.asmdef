@@ -1,0 +1,8 @@
+{
+  "name": "DriveSim.Game",
+  "rootNamespace": "DriveSim.Game",
+  "references": ["DriveSim.SimCore"],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "autoReferenced": true
+}

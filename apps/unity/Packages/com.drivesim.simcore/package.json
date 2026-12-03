@@ -1,0 +1,7 @@
+{
+  "name": "com.drivesim.simcore",
+  "displayName": "DriveSim SimCore",
+  "version": "0.1.0",
+  "unity": "2022.3",
+  "description": "Engine-free, deterministic driving simulation core: vehicle model, road geometry, rule predicates, scoring and replay. No UnityEngine references, so it is tested with plain dotnet (apps/unity/SimCore.Tests)."
+}

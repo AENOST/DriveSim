@@ -1,0 +1,104 @@
+'use strict';
+/* Contracts shared by the web side and the Unity/C# simulation (docs/design/02-3d-foundation.md).
+ * The JSON Schemas in ../schema document the shape; this file enforces it plus the cross-references
+ * (every rule/zone/lane exists, every referenced RuleFact exists in the catalog with confidence "high"). */
+const fs = require('fs');
+const path = require('path');
+
+const FAMILIES = ['junction', 'roundabout', 'motorway', 'urban', 'rural', 'parking', 'conditions', 'special', 'vru', 'eco', 'risk'];
+const SEVERITIES = ['minor', 'major', 'critical'];
+const PREDICATES = ['max_speed', 'must_yield', 'min_following_time'];
+const FACT_RE = /^rf\.[a-z]+\.[a-z0-9-]+\.[a-z0-9-]+$/;
+
+const isNum = x => typeof x === 'number' && Number.isFinite(x);
+const isPt = p => Array.isArray(p) && p.length === 2 && p.every(isNum);
+
+/** @returns {string[]} problems (empty = valid). `facts` = Map id → RuleFact from the catalog. */
+function validateTrack(t, facts) {
+  const e = [];
+  const need = (c, m) => { if (!c) e.push(m); };
+  if (!t || typeof t !== 'object') return ['track must be an object'];
+  need(t.schema === 'drivesim.track/1', 'schema must be drivesim.track/1');
+  need(/^track\.[a-z0-9]+(\.[a-z0-9]+)+$/.test(t.id || ''), 'bad track id');
+  need(Number.isInteger(t.version) && t.version >= 1, 'version must be an integer >= 1');
+  need(FAMILIES.includes(t.family), 'unknown family');
+  need(t.title && typeof t.title.sv === 'string' && typeof t.title.en === 'string', 'title needs sv and en');
+  const c = t.conditions || {};
+  need(['day', 'dusk', 'night'].includes(c.time) && ['clear', 'rain', 'fog', 'snow'].includes(c.weather) && isNum(c.friction) && c.friction > 0 && c.friction <= 1, 'bad conditions');
+
+  const checkFact = (id, where) => {
+    need(FACT_RE.test(id || ''), `${where}: bad fact id`);
+    if (facts) {
+      const f = facts.get(id);
+      need(!!f, `${where}: unknown fact ${id}`);
+      if (f) need(f.confidence === 'high', `${where}: fact ${id} is not high-confidence`);
+    }
+  };
+  need(Array.isArray(t.learning_goals) && t.learning_goals.length >= 1, 'learning_goals needs at least one fact');
+  (t.learning_goals || []).forEach(id => checkFact(id, 'learning_goals'));
+
+  const lanes = new Map(), zones = new Map(), cps = new Map();
+  const m = t.map || {};
+  (m.lanes || []).forEach(l => {
+    need(typeof l.id === 'string' && !lanes.has(l.id), `lane id missing or duplicate: ${l.id}`); lanes.set(l.id, l);
+    const poly = Array.isArray(l.points) && l.points.length >= 2 && l.points.every(isPt);
+    const ring = l.ring && isPt(l.ring.center) && isNum(l.ring.radius) && l.ring.radius > 0 && typeof l.ring.ccw === 'boolean';
+    need(!!poly !== !!ring, `lane ${l.id}: exactly one of points / ring`);
+    need(isNum(l.speed_limit_kmh) && l.speed_limit_kmh > 0, `lane ${l.id}: speed_limit_kmh`);
+  });
+  need(lanes.size >= 1, 'map needs lanes');
+  (m.zones || []).forEach(z => {
+    need(typeof z.id === 'string' && !zones.has(z.id), `zone id missing or duplicate: ${z.id}`); zones.set(z.id, z);
+    need((z.shape === 'rect' && isPt(z.min) && isPt(z.max) && z.min[0] < z.max[0] && z.min[1] < z.max[1]) || (z.shape === 'circle' && isPt(z.center) && isNum(z.radius) && z.radius > 0), `zone ${z.id}: bad geometry`);
+  });
+  (m.conflict_points || []).forEach(p => { need(typeof p.id === 'string' && isPt(p.pos), 'bad conflict point'); cps.set(p.id, p); });
+
+  need(t.ego && isPt(t.ego.pos) && isNum(t.ego.heading_deg) && isNum(t.ego.speed_kmh) && t.ego.speed_kmh >= 0, 'bad ego');
+  const npcIds = new Set();
+  (t.npcs || []).forEach(n => {
+    need(typeof n.id === 'string' && !npcIds.has(n.id), `npc id missing or duplicate: ${n.id}`); npcIds.add(n.id);
+    need(lanes.has(n.lane), `npc ${n.id}: unknown lane ${n.lane}`);
+    need(isNum(n.s0) && n.s0 >= 0 && isNum(n.speed_kmh) && n.speed_kmh >= 0 && isNum(n.spawn_t) && n.spawn_t >= 0, `npc ${n.id}: bad numbers`);
+  });
+  need(t.end && zones.has(t.end.zone) && isNum(t.end.timeout_s) && t.end.timeout_s > 0, 'end needs an existing zone and a timeout');
+
+  need(Array.isArray(t.rules) && t.rules.length >= 1, 'at least one rule');
+  const ruleIds = new Set();
+  (t.rules || []).forEach(r => {
+    need(typeof r.id === 'string' && !ruleIds.has(r.id), `rule id missing or duplicate: ${r.id}`); ruleIds.add(r.id);
+    need(PREDICATES.includes(r.type), `rule ${r.id}: unknown predicate ${r.type}`);
+    need(SEVERITIES.includes(r.severity), `rule ${r.id}: bad severity`);
+    checkFact(r.fact, `rule ${r.id}`);
+    if (r.type === 'max_speed') need(zones.has(r.zone) && isNum(r.kmh) && r.kmh > 0 && isNum(r.tolerance_kmh) && r.tolerance_kmh >= 0, `rule ${r.id}: max_speed needs zone, kmh, tolerance_kmh`);
+    if (r.type === 'must_yield') need(zones.has(r.zone) && cps.has(r.conflict_point) && lanes.has(r.to_lane) && isNum(r.min_gap_s) && r.min_gap_s > 0, `rule ${r.id}: must_yield needs zone, conflict_point, to_lane, min_gap_s`);
+    if (r.type === 'min_following_time') need(isNum(r.min_s) && r.min_s > 0, `rule ${r.id}: min_following_time needs min_s`);
+  });
+
+  const w = (t.scoring && t.scoring.weights) || {};
+  const keys = ['rules', 'risk', 'smooth', 'eco'];
+  need(keys.every(k => isNum(w[k]) && w[k] >= 0) && Math.abs(keys.reduce((s, k) => s + (w[k] || 0), 0) - 1) < 1e-9 && Object.keys(w).length === 4, 'scoring.weights: rules, risk, smooth, eco, >= 0, sum 1');
+  need(t.pass && Number.isInteger(t.pass.min_score) && t.pass.min_score >= 0 && t.pass.min_score <= 100 && typeof t.pass.no_critical_faults === 'boolean', 'bad pass criteria');
+  return e;
+}
+
+/** @returns {string[]} problems for an uploaded RunReport. */
+function validateRunReport(r) {
+  const e = [];
+  const need = (c, m) => { if (!c) e.push(m); };
+  if (!r || typeof r !== 'object') return ['report must be an object'];
+  need(r.schema === 'drivesim.run-report/1', 'schema');
+  need(typeof r.track_id === 'string' && Number.isInteger(r.track_version) && r.track_version >= 1, 'track id/version');
+  need(Number.isInteger(r.sim_version) && r.sim_version >= 1 && Number.isInteger(r.seed) && r.seed >= 0 && Number.isInteger(r.ticks) && r.ticks >= 0 && isNum(r.duration_s) && r.duration_s >= 0, 'sim fields');
+  need(Number.isInteger(r.score) && r.score >= 0 && r.score <= 100, 'score must be an integer 0-100 (sim_run.score check)');
+  const a = r.axes || {};
+  need(['rules', 'risk', 'smooth', 'eco'].every(k => isNum(a[k]) && a[k] >= 0 && a[k] <= 100), 'axes 0-100');
+  need(Array.isArray(r.faults) && r.faults.every(f => isNum(f.t) && typeof f.rule === 'string' && SEVERITIES.includes(f.severity) && (f.fact === undefined || FACT_RE.test(f.fact))), 'faults');
+  need(typeof r.passed === 'boolean', 'passed');
+  need(/^[0-9a-f]{8}$/.test(r.state_hash || ''), 'state_hash');
+  return e;
+}
+
+const TRACK_DIR = path.join(__dirname, '..', 'tracks');
+const loadTracks = () => fs.readdirSync(TRACK_DIR).filter(f => f.endsWith('.json')).sort().map(f => ({ file: f, track: JSON.parse(fs.readFileSync(path.join(TRACK_DIR, f), 'utf8')) }));
+
+module.exports = { validateTrack, validateRunReport, loadTracks, TRACK_DIR, FAMILIES, SEVERITIES, PREDICATES };
