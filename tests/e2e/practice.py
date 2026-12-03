@@ -18,7 +18,7 @@ with sync_playwright() as p:
     check('home lists Svagpunktsträning and Blixtprov', any('Svagpunktsträning' in m for m in modes) and any('Blixtprov' in m for m in modes))
 
     # ---------- Svagpunktsträning
-    pg.locator('[data-mode=weak]').click(); pg.wait_for_timeout(100)
+    pg.locator('.modes [data-mode=weak]').click(); pg.wait_for_timeout(100)
     t = pg.inner_text('#app')
     check('weak intro explains the mode and is honest that it is practice only', 'Tio frågor' in t and 'ingen garanti' in t)
     check('no readiness estimate before enough answers', 'tillräckligt många' in t and '0/20' in t)
@@ -39,7 +39,7 @@ with sync_playwright() as p:
     pg.reload(); pg.wait_for_timeout(300)
     saved = json.loads(pg.evaluate("localStorage.getItem('drivesim.learner.v1')"))
     check('answers survive a reload', saved['answered'] == 1)
-    pg.locator('[data-mode=weak]').click(); pg.wait_for_timeout(100)
+    pg.locator('.modes [data-mode=weak]').click(); pg.wait_for_timeout(100)
     pg.click('[data-pr=start]'); pg.wait_for_timeout(100)
     wrong_first = False
     for i in range(10):
@@ -61,7 +61,7 @@ with sync_playwright() as p:
     check('menu returns to home', pg.locator('.modes').count() == 1)
 
     # ---------- Blixtprov
-    pg.locator('[data-mode=blitz]').click(); pg.wait_for_timeout(100)
+    pg.locator('.modes [data-mode=blitz]').click(); pg.wait_for_timeout(100)
     t = pg.inner_text('#app')
     check('blitz intro states 10 questions and 8 minutes', '10 questions' in t and '8 minutes' in t)
     pg.click('[data-pr=start]'); pg.wait_for_timeout(100)
@@ -81,24 +81,24 @@ with sync_playwright() as p:
 
     # time running out: controlled clock, jump 9 minutes ahead
     pg.goto(url); pg.clock.install(); pg.wait_for_timeout(200)
-    pg.locator('[data-mode=blitz]').click(); pg.click('[data-pr=start]'); pg.wait_for_timeout(100)
+    pg.locator('.modes [data-mode=blitz]').click(); pg.click('[data-pr=start]'); pg.wait_for_timeout(100)
     pg.keyboard.press('1'); pg.clock.run_for(1000); pg.clock.run_for(9 * 60 * 1000); pg.wait_for_timeout(200)
     t = pg.inner_text('#app')
     check('time running out ends the blitz', pg.locator('.prresult').count() == 1 and ('Time is up' in t or 'Tiden är slut' in t))
     check('only the answered question counts', 'correct out of 10' in t or 'rätt av 10' in t)
     # leaving mid-blitz stops the clock without errors
     pg.goto(url); pg.wait_for_timeout(200)
-    pg.locator('[data-mode=blitz]').click(); pg.click('[data-pr=start]'); pg.wait_for_timeout(100)
+    pg.locator('.modes [data-mode=blitz]').click(); pg.click('[data-pr=start]'); pg.wait_for_timeout(100)
     pg.click('[data-pr=menu]'); pg.wait_for_timeout(1500)
     check('leaving mid-blitz returns to home and nothing crashes', pg.locator('.modes').count() == 1)
 
     # corrupt storage never breaks the app
     pg.evaluate("localStorage.setItem('drivesim.learner.v1', '{not json')")
     pg.goto(url); pg.wait_for_timeout(200)
-    pg.locator('[data-mode=weak]').click(); pg.wait_for_timeout(100)
+    pg.locator('.modes [data-mode=weak]').click(); pg.wait_for_timeout(100)
     check('corrupt learner storage falls back to an empty model', '0/20' in pg.inner_text('#app'))
     # the old games still work
-    pg.click('[data-pr=menu]'); pg.locator('[data-mode=quiz]').click(); pg.wait_for_timeout(100)
+    pg.click('[data-pr=menu]'); pg.locator('.modes [data-mode=quiz]').click(); pg.wait_for_timeout(100)
     check('Regelquiz still starts', pg.locator('.run').count() == 1)
     check('no console errors', not errs)
     if errs: print(errs[:5])

@@ -41,7 +41,7 @@ def handler(route, request):
 def answer(pg, sessions):
     """A weak-spot session is 10 questions and then a result screen, so run whole sessions."""
     for _ in range(sessions):
-        pg.locator('[data-mode=weak]').click(); pg.click('[data-pr=start]'); pg.wait_for_timeout(120)
+        pg.locator('.modes [data-mode=weak]').click(); pg.click('[data-pr=start]'); pg.wait_for_timeout(120)
         for _ in range(10):
             pg.keyboard.press('1'); pg.wait_for_timeout(45); pg.click('[data-pr=next]'); pg.wait_for_timeout(45)
         pg.click('[data-pr=menu]'); pg.wait_for_timeout(150)
@@ -59,15 +59,22 @@ with sync_playwright() as p:
     greetings = ('Hej!', 'God morgon!', 'God kväll!')
     check('a visitor is greeted without a name', any(g in t for g in greetings))
     check('and told progress stays in this browser', 'bara i den här webbläsaren' in t)
-    check('the road to the licence is on the start page', 'Din väg till körkortet' in t)
-    check('the chance is locked until there are enough answers', 'frågor kvar' in t and '%' not in pg.inner_text('.licence .stagepath'))
-    check('all five exam areas are listed', pg.locator('.arealist li').count() == 5)
-    check('and none of them claims a figure yet', pg.inner_text('.arealist').count('för lite data') == 5)
-    check('no stage is marked as reached before any answer', pg.locator('.stagepath li.on').count() == 0)
+    # a brand new visitor gets one way in, not a page of empty bars
+    check('a new visitor is offered a first round', pg.locator('.firstrun [data-mode=weak]').count() == 1)
+    check('and told what a round gives them', 'förklaringen' in pg.inner_text('.firstrun'))
+    check('no empty progress bars before any answer', pg.locator('.licence').count() == 0 and pg.locator('.arealist').count() == 0)
+    check('but the map is promised', 'visas här när du har svarat' in t)
+    check('the games are above the progress detail', pg.locator('.modes').bounding_box()['y'] < pg.locator('.about').bounding_box()['y'])
+    check('where the questions come from is on the page', 'faktaposter' in t and 'granskad av en människa' in t)
 
     # ---------- 2) answering unlocks the estimate
     answer(pg, 3)   # 30 answers, past the 20 the estimate needs
     t = pg.inner_text('#app')
+    check('the first-round card is gone once there is progress', pg.locator('.firstrun').count() == 0)
+    check('a one-line status sits above the games', pg.locator('.readypill').count() == 1
+          and pg.locator('.readypill').bounding_box()['y'] < pg.locator('.modes').bounding_box()['y'])
+    check('and the detail sits below them', pg.locator('.licence').bounding_box()['y'] > pg.locator('.modes').bounding_box()['y'])
+    check('all five exam areas are listed', pg.locator('.arealist li').count() == 5)
     check('after enough answers the chance is a percentage', '%' in pg.inner_text('.bigscore'))
     check('and a stage on the path is marked as current', pg.locator('.stagepath li.here').count() == 1)
     check('the area that was practised now shows a figure', pg.inner_text('.arealist').count('för lite data') < 5)
@@ -117,6 +124,19 @@ with sync_playwright() as p:
     check('the choice survives a reload', pg.get_attribute('html', 'data-theme') == 'dark')
     check('and is applied before the page is drawn', pg.evaluate("document.documentElement.getAttribute('data-theme')") == 'dark')
     ctx.close()
+
+    # the 1-4 shortcut is desktop-only: most learners practise on a phone
+    cph = b.new_context(viewport={'width': 390, 'height': 844}, locale='sv-SE', is_mobile=True, has_touch=True)
+    pph = cph.new_page(); pph.goto(url); pph.wait_for_timeout(300)
+    check('the keyboard tip is hidden on a touch device', pph.locator('.keyshint').count() == 1
+          and pph.evaluate("getComputedStyle(document.querySelector('.keyshint')).display") == 'none')
+    check('and every game card is big enough to tap', all(
+        box['height'] >= 44 for box in [pph.locator('.modes .mode').nth(i).bounding_box() for i in range(pph.locator('.modes .mode').count())]))
+    cph.close()
+    cde = b.new_context(viewport={'width': 1100, 'height': 900}, locale='sv-SE')
+    pde = cde.new_page(); pde.goto(url); pde.wait_for_timeout(300)
+    check('but shown with a mouse and keyboard', 'tryck 1' in pde.inner_text('#app'))
+    cde.close()
 
     # system mode follows the operating system
     for scheme, expect in [('light', 'light'), ('dark', 'dark')]:

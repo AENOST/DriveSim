@@ -297,3 +297,26 @@ kbd { font: 700 .75rem ui-monospace, monospace; color: var(--muted); border: 1px
 .hint.tiny { font-size: .78rem; }
 .account .hint:last-of-type { font-size: .78rem; }
 
+
+/* first run: one way in, and no empty bars to scroll past */
+.firstrun { background: var(--card); border: 1px solid var(--accentink); border-radius: var(--radius);
+  padding: 1.1rem clamp(1rem, 3vw, 1.4rem); margin-bottom: 1rem; }
+.firstrun h2 { margin: 0 0 .3rem; font-size: 1.2rem; }
+.firstrun p { margin: 0 0 .9rem; color: var(--muted); font-size: .92rem; }
+.firstrun .primary { width: 100%; }
+
+/* "how far am I" above the games; the detail stays below them */
+.readypill { display: flex; align-items: baseline; justify-content: space-between; gap: .8rem;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: .7rem 1rem; margin-bottom: 1rem; }
+.rp-stage { color: var(--muted); font-size: .9rem; }
+.readypill b { font-size: 1.3rem; color: var(--accentink); }
+
+.about { margin: 1.4rem 0 .4rem; }
+.about h3 { margin: 0 0 .3rem; font-size: .95rem; color: var(--muted); }
+.about p { text-align: start; margin: .25rem 0; }
+.about a { color: var(--accentink); }
+
+/* The 1–4 shortcut only exists on a keyboard. Hidden by default and shown only for a real mouse pointer:
+ * most learners are on a phone, and emulated mobile does not always report pointer: coarse. */
+.keyshint { display: none; }
+@media (hover: hover) and (pointer: fine) { .keyshint { display: block; } }

@@ -37,7 +37,7 @@ with sync_playwright() as p:
     check('choice persisted across reload', pg.evaluate('document.documentElement.lang') == 'en' and 'Rule Quiz' in pg.inner_text('#app'))
 
     # a round in progress survives a visit to Settings
-    pg.click('[data-mode=quiz]'); pg.wait_for_timeout(200)
+    pg.click('.modes [data-mode=quiz]'); pg.wait_for_timeout(200)
     q1 = pg.inner_text('.run h2')
     pg.click('#settingsBtn'); pg.wait_for_timeout(100)
     pg.keyboard.press('Enter'); pg.keyboard.press('1')            # must NOT advance/answer the hidden round
@@ -46,7 +46,7 @@ with sync_playwright() as p:
 
     # RTL mechanics (Arabic is not selectable yet, so force the document direction and check the board stays ltr)
     pg.evaluate("document.documentElement.dir='rtl'")
-    pg.click('[data-act=home]'); pg.click('[data-mode=cross]'); pg.wait_for_timeout(300)
+    pg.click('[data-act=home]'); pg.click('.modes [data-mode=cross]'); pg.wait_for_timeout(300)
     check('road board stays left-to-right under rtl', pg.evaluate("getComputedStyle(document.getElementById('board')).direction") == 'ltr')
     pg.evaluate("document.documentElement.dir='ltr'")
 
