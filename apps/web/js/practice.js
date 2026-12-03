@@ -1,0 +1,231 @@
+/* DriveSim – Svagpunktsträning (adaptive practice) and Blixtprov (short timed test).
+ * Both modes read and write ONE learner model (window.DSCore.learner, stored in localStorage): every answer updates
+ * the skill estimate of its topic and the spaced-repetition state of the rule facts it covers.
+ * Runs fully in the browser; the answer key is in the page, so this is practice, not a secure exam. */
+(function (root) {
+  'use strict';
+  const Core = root.DSCore, Bank = root.DSBank, D = root.DS;
+  const KEY = 'drivesim.learner.v1';
+  const L = Core.learner;
+  const byId = new Map(Bank.items.map(q => [q.id, q]));
+  const topicLabel = {};
+  Object.values(Bank.topics).forEach(area => Object.keys(area).forEach(t => { topicLabel[t] = area[t]; }));
+
+  const MODES = {
+    weak: { n: 10, minutes: 0 },
+    blitz: { n: Core.BLIXT.total, minutes: Core.BLIXT.minutes }
+  };
+
+  let ctx = null;
+  let kind = null;         // 'weak' | 'blitz'
+  let sess = null;         // { kind, seed, itemIds, i, answers, startedAt, endedAt, done, timeUp, view }
+  let learner = L.emptyLearner();
+  let tick = null, advance = null;
+  let estimate;            // cached readiness for the screen being shown (null = not enough data)
+
+  /* ---------- persistence ---------- */
+  function load() { try { return L.sanitize(JSON.parse(localStorage.getItem(KEY))); } catch (e) { return L.emptyLearner(); } }
+  function store() { try { localStorage.setItem(KEY, JSON.stringify(learner)); } catch (e) { /* storage unavailable */ } }
+
+  /* ---------- helpers ---------- */
+  const tx = o => ctx.t(o);
+  const P = k => tx(D.UI.pr[k]);
+  const q = () => byId.get(sess.itemIds[sess.i]);
+  const orderOf = id => Core.shuffle(byId.get(id).options.map(o => o.id), Core.rng(sess.seed + '|' + id));
+  const optText = (item, id) => tx(item.options.find(o => o.id === id).text);
+  const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  const secondsLeft = () => Math.max(0, MODES.blitz.minutes * 60 - Math.round((Date.now() - sess.startedAt) / 1000));
+  const topicName = t => (topicLabel[t] ? tx(topicLabel[t]) : t);
+  const isRight = id => sess.answers[id] === byId.get(id).correct;
+  const correctCount = () => sess.itemIds.filter(isRight).length;
+  const stats = () => L.readinessOf(learner, { items: Bank.items, blueprint: Core.PROVLAGE, trials: 300, seed: 'readiness-' + learner.answered });
+  const clearTimers = () => { if (tick) { clearInterval(tick); tick = null; } if (advance) { clearTimeout(advance); advance = null; } };
+
+  function readinessBlock(est) {
+    return `<section class="readiness"><h3>${P('readiness')}</h3>
+      ${est ? `<p class="bigscore"><b>${Math.round(est.probability * 100)}%</b></p>`
+            : `<p class="muted">${P('readinessLocked')} (${Math.min(learner.answered, L.MIN_ANSWERS_FOR_READINESS)}/${L.MIN_ANSWERS_FOR_READINESS})</p>`}
+      ${est ? `<p class="muted">${P('readinessNote')}</p>` : ''}</section>`;
+  }
+  function weakBlock() {
+    const w = L.weakTopics(learner, 3);
+    return `<section class="weak"><h3>${P('weakNow')}</h3>${w.length
+      ? `<ul>${w.map(x => `<li><span>${topicName(x.topic)}</span><b>${Math.round(x.p * 100)}%</b></li>`).join('')}</ul>`
+      : `<p class="muted">${P('noData')}</p>`}</section>`;
+  }
+
+  /* ---------- screens ---------- */
+  function intro() {
+    clearTimers(); sess = null; learner = load(); estimate = stats();
+    const due = L.dueCount(learner, Date.now());
+    const m = MODES[kind];
+    ctx.app.innerHTML = `<section class="exintro prmode">
+      <button class="ghost" data-pr="menu"><span class="arrow" aria-hidden="true">←</span> ${P('toMenu')}</button>
+      <h2>${kind === 'weak' ? '🎯 ' + P('weakTitle') : '⚡ ' + P('blitzTitle')}</h2>
+      <ul class="rules">${D.UI.pr[kind === 'weak' ? 'weakRules' : 'blitzRules'].map(r => `<li>${tx(r)}</li>`).join('')}</ul>
+      ${kind === 'weak' ? `<p class="note">${due} ${P('dueNow')}</p>` : ''}
+      <p class="note">${P('practiceOnly')}</p>
+      <button class="primary" data-pr="start">${P('start')} · ${m.n} ${P('questionsShort')}</button>
+      ${kind === 'weak' ? weakBlock() : ''}
+      ${readinessBlock(estimate)}
+    </section>`;
+  }
+
+  function begin() {
+    clearTimers(); learner = load();
+    const now = Date.now(), seed = kind + '-' + now + '-' + Math.floor(Math.random() * 1e9);
+    const itemIds = kind === 'weak'
+      ? L.nextSession(learner, Bank.items, { n: MODES.weak.n, seed, now })
+      : Core.assemble({ items: Bank.items, blueprint: Core.BLIXT, seed }).itemIds;
+    sess = { kind, seed, itemIds, i: 0, answers: {}, startedAt: now, done: false, timeUp: false, view: 'question' };
+    question();
+  }
+
+  function question() {
+    sess.view = 'question';
+    const item = q(), chosen = sess.answers[item.id], answered = chosen !== undefined;
+    const blitz = kind === 'blitz';
+    ctx.app.innerHTML = `<section class="exam prrun">
+      <div class="exbar">
+        <span class="exqn">${P('qOf')} ${sess.i + 1} ${P('of')} ${sess.itemIds.length} · ${topicName(item.topic)}</span>
+        ${blitz ? `<span class="extimer" id="extimer" aria-label="${P('timeLeft')}">⏱ ${fmt(secondsLeft())}</span>` : ''}
+      </div>
+      <div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${sess.itemIds.length}" aria-valuenow="${sess.i}"><i style="width:${(sess.i / sess.itemIds.length) * 100}%"></i></div>
+      <h2 class="exstem">${tx(item.stem)}</h2>
+      <div class="choices" role="radiogroup" aria-label="${tx(item.stem).replace(/"/g, '&quot;')}">
+        ${orderOf(item.id).map((id, n) => {
+          const cls = !answered ? '' : id === item.correct ? ' ok' : id === chosen ? ' bad' : '';
+          return `<button type="button" class="choice${cls}" role="radio" aria-checked="${chosen === id}" data-opt="${id}"${answered ? ' disabled' : ''}><span class="ctext">${optText(item, id)}</span><kbd>${n + 1}</kbd></button>`;
+        }).join('')}
+      </div>
+      ${answered ? feedback(item, chosen === item.correct) : ''}
+      <div class="exfoot"><button class="ghost" data-pr="menu">${P('toMenu')}</button></div>
+      <p id="exlive" class="sr" aria-live="polite"></p>
+    </section>`;
+    if (blitz) startTick();
+    const nb = ctx.app.querySelector('[data-pr="next"]'); if (nb) nb.focus({ preventScroll: true });
+  }
+
+  function feedback(item, ok) {
+    const last = sess.i === sess.itemIds.length - 1;
+    const msg = (ok ? D.UI.ok : D.UI.bad)[sess.i % 3];
+    const srcs = item.fact_ids.map(f => Bank.facts[f]).filter(Boolean);
+    if (kind === 'blitz') return `<div class="fb ${ok ? 'ok' : 'bad'} brief" role="status"><h3>${tx(msg)}</h3></div>`;
+    return `<div class="fb ${ok ? 'ok' : 'bad'}" role="status"><h3>${tx(msg)}</h3><p>${tx(item.explanation)}</p>
+      <small>${P('source')}: ${srcs.map(s => `<a href="${s.url}" target="_blank" rel="noopener noreferrer">${s.source}</a>`).join(' · ')}</small>
+      <div class="fbrow"><span></span><button class="primary" data-pr="next">${last ? P('seeResult') : P('next')} <span class="arrow-fwd" aria-hidden="true">→</span></button></div></div>`;
+  }
+
+  function answer(optId) {
+    if (!sess || sess.done || sess.view !== 'question') return;
+    const item = q();
+    if (sess.answers[item.id] !== undefined || !item.options.some(o => o.id === optId)) return;
+    sess.answers[item.id] = optId;
+    learner = L.record(learner, item, optId === item.correct, Date.now()); store();
+    question();
+    if (kind === 'blitz') advance = setTimeout(next, 900);
+  }
+
+  function next() {
+    if (advance) { clearTimeout(advance); advance = null; }
+    if (!sess || sess.done || sess.answers[q().id] === undefined) return;
+    if (sess.i >= sess.itemIds.length - 1) { finish(false); return; }
+    sess.i++; question();
+    root.scrollTo && root.scrollTo(0, 0);
+  }
+
+  function finish(timeUp) {
+    clearTimers();
+    sess.done = true; sess.timeUp = !!timeUp; sess.endedAt = Math.min(Date.now(), sess.startedAt + (MODES[kind].minutes ? MODES[kind].minutes * 60000 : Infinity));
+    const best = ctx.prog.best = ctx.prog.best || {};
+    best[kind] = Math.max(best[kind] || 0, correctCount());
+    ctx.save();
+    estimate = stats();
+    if (!ctx.isSettings()) result();
+  }
+
+  function result() {
+    sess.view = 'result';
+    const n = sess.itemIds.length, ok = correctCount(), blitz = kind === 'blitz';
+    const wrong = sess.itemIds.filter(id => !isRight(id)).map(id => byId.get(id));
+    const reached = ok >= Core.BLIXT.pass;
+    ctx.app.innerHTML = `<section class="result exresult prresult">
+      ${sess.timeUp ? `<p class="note">${P('timeUp')}</p>` : ''}
+      <h2 class="${blitz ? (reached ? 'pass' : 'fail') : ''}">${blitz ? (reached ? '✅ ' + P('blitzReached') : P('blitzMissed')) : P('weakDone')}</h2>
+      <p class="bigscore"><b>${ok}</b> ${P('scoreOf')} ${n} · ${Math.round((ok / n) * 100)}%</p>
+      ${blitz ? `<p class="muted">${P('passLevel')} ${Core.BLIXT.pass}/${n} · ${P('timeUsed')} ${fmt(Math.round((sess.endedAt - sess.startedAt) / 1000))}</p>` : ''}
+      ${weakBlock()}
+      ${readinessBlock(estimate)}
+      <section class="review"><h3>${P('review')}</h3>
+        ${wrong.length ? wrong.map(it => {
+          const mine = sess.answers[it.id];
+          const srcs = it.fact_ids.map(f => Bank.facts[f]).filter(Boolean);
+          return `<article class="rv"><h4>${tx(it.stem)}</h4>
+            <p class="bad">${P('yourAnswer')}: ${mine ? optText(it, mine) : '<i>' + P('noAnswer') + '</i>'}</p>
+            <p class="good">${P('correctAnswer')}: ${optText(it, it.correct)}</p>
+            <p>${tx(it.explanation)}</p>
+            <p class="src">${P('source')}: ${srcs.map(s => `<a href="${s.url}" target="_blank" rel="noopener noreferrer">${s.source}</a>`).join(' · ')}</p></article>`;
+        }).join('') : `<p>${P('allRight')}</p>`}
+      </section>
+      <p class="muted">${P('practiceOnly')}</p>
+      <div class="exfoot"><button class="primary" data-pr="start">${blitz ? P('blitzAgain') : P('again')}</button><button class="ghost" data-pr="menu">${P('toMenu')}</button></div>
+    </section>`;
+    root.scrollTo && root.scrollTo(0, 0);
+  }
+
+  /* ---------- clock (Blixtprov) ---------- */
+  function startTick() {
+    if (tick) clearInterval(tick);
+    tick = setInterval(() => {
+      if (!sess || sess.done) { clearTimers(); return; }
+      const s = secondsLeft();
+      const el = document.getElementById('extimer'); if (el) { el.textContent = '⏱ ' + fmt(s); el.classList.toggle('low', s <= 60); }
+      if (s <= 0) finish(true);
+    }, 1000);
+  }
+
+  /* ---------- wiring ---------- */
+  function render() {
+    if (!kind) return;
+    if (!sess) { intro(); return; }
+    if (sess.done) { result(); return; }
+    if (kind === 'blitz' && secondsLeft() <= 0) { finish(true); return; }
+    question();
+  }
+
+  function onClick(e) {
+    if (!ctx.active()) return;
+    const opt = e.target.closest('[data-opt]');
+    if (opt) { answer(opt.dataset.opt); return; }
+    const a = e.target.closest('[data-pr]'); if (!a) return;
+    switch (a.dataset.pr) {
+      case 'menu': ctx.home(); break;
+      case 'start': begin(); break;
+      case 'next': next(); break;
+    }
+  }
+
+  function onKey(e) {
+    if (!ctx.active() || ctx.isSettings() || !sess || sess.done || sess.view !== 'question') return;
+    const item = q(), answered = sess.answers[item.id] !== undefined;
+    if (!answered && /^[1-4]$/.test(e.key)) { const id = orderOf(item.id)[Number(e.key) - 1]; if (id) answer(id); }
+    else if (answered && kind === 'weak' && (e.key === 'Enter' || e.key === ' ')) {
+      if (e.target.tagName === 'BUTTON') return;      // a focused button handles its own activation
+      e.preventDefault(); next();
+    }
+  }
+
+  function init(c) {
+    ctx = c;
+    ctx.app.addEventListener('click', onClick);
+    document.addEventListener('keydown', onKey);
+  }
+  /** Open a mode ('weak' | 'blitz') on its intro screen. */
+  function open(k) { kind = k; sess = null; intro(); }
+  /** Leave to the menu: stop clocks. A session in progress is discarded; the learner model keeps every answer. */
+  function leave() { clearTimers(); kind = null; sess = null; }
+  /** Facts due for review right now (for the badge on the home screen). */
+  function dueNow() { return L.dueCount(load(), Date.now()); }
+
+  root.DSPractice = { init, open, render, leave, dueNow };
+})(typeof window !== 'undefined' ? window : globalThis);

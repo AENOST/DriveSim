@@ -389,6 +389,8 @@
     play: T('Spela', 'Play'),
     modes: {
       exam: { name: T('Provläge', 'Practice test'), desc: T('65 frågor · 50 minuter · godkänt 52. Som det riktiga teoriprovet.', '65 questions · 50 minutes · pass mark 52. Like the real theory test.'), icon: '🎓' },
+      weak: { name: T('Svagpunktsträning', 'Weak-spot training'), desc: T('Frågor som anpassas efter vad du behöver träna. Missade fakta kommer tillbaka.', 'Questions adapted to what you need to practise. Missed facts come back.'), icon: '🎯' },
+      blitz: { name: T('Blixtprov', 'Lightning test'), desc: T('10 frågor på 8 minuter. Snabbt, blandat, direkt svar.', '10 questions in 8 minutes. Fast, mixed, instant answer.'), icon: '⚡' },
       cross: { name: T('Korsningsutmaningen', 'Intersection Challenge'), desc: T('Titta på korsningen. Vem får köra först?', 'Look at the junction. Who goes first?'), icon: '🚦' },
       quiz: { name: T('Regelquiz', 'Rule Quiz'), desc: T('Fart, parkering, alkohol, däck, mobil…', 'Speed, parking, alcohol, tyres, phone…'), icon: '❓' },
       signs: { name: T('Vägmärken', 'Road Signs'), desc: T('Vad betyder skylten?', 'What does the sign mean?'), icon: '🛑' }
@@ -465,6 +467,45 @@
         fordon: T('Fordon', 'Vehicle'), miljo: T('Miljö', 'Environment'), trafiksakerhet: T('Trafiksäkerhet', 'Traffic safety'),
         trafikregler: T('Trafikregler', 'Traffic rules'), personliga: T('Personligt', 'Personal')
       }
+    },
+    pr: {
+      weakTitle: T('Svagpunktsträning', 'Weak-spot training'),
+      weakRules: [
+        T('Tio frågor åt gången, valda efter vad du behöver träna mest.', 'Ten questions at a time, picked for what you most need to practise.'),
+        T('Du får rätt svar och förklaring direkt efter varje fråga.', 'You get the right answer and an explanation right after each question.'),
+        T('Fakta du missar kommer tillbaka snart. Fakta du kan kommer tillbaka med längre mellanrum.', 'Facts you miss come back soon. Facts you know come back at longer intervals.'),
+        T('Dina framsteg sparas bara i den här webbläsaren.', 'Your progress is saved only in this browser.')
+      ],
+      blitzTitle: T('Blixtprov', 'Lightning test'),
+      blitzRules: [
+        T('10 frågor på 8 minuter, blandat från alla områden.', '10 questions in 8 minutes, mixed from all areas.'),
+        T('Du ser direkt om du svarade rätt och går vidare automatiskt.', 'You see at once whether you were right and move on automatically.'),
+        T('Frågor som är obesvarade när tiden är slut räknas som fel.', 'Questions still unanswered when time runs out count as wrong.'),
+        T('8 rätt av 10 motsvarar godkänt-nivån i Provläge (52 av 65). Rättningen med förklaringar kommer efteråt.', '8 of 10 matches the pass level of the practice test (52 of 65). Explanations come at the end.')
+      ],
+      start: T('Starta', 'Start'), questionsShort: T('frågor', 'questions'),
+      dueNow: T('fakta att repetera nu', 'facts to review now'),
+      dueBadge: T('att repetera', 'to review'),
+      weakNow: T('Dina svagaste områden just nu', 'Your weakest areas right now'),
+      noData: T('Svara på några frågor så börjar appen hitta dina svaga punkter.', 'Answer a few questions and the app will start finding your weak spots.'),
+      readiness: T('Uppskattad chans att klara Provläge', 'Estimated chance of passing the practice test'),
+      readinessNote: T('En grov uppskattning från dina svar i appen. Den är inte en prognos för det riktiga provet.', 'A rough estimate from your answers in this app. It is not a forecast for the real test.'),
+      readinessLocked: T('Visas när du har besvarat tillräckligt många frågor', 'Shown once you have answered enough questions'),
+      qOf: T('Fråga', 'Question'), of: T('av', 'of'),
+      next: T('Nästa', 'Next'), seeResult: T('Se resultat', 'See result'),
+      timeLeft: T('Tid kvar', 'Time left'),
+      timeUp: T('Tiden är slut. Obesvarade frågor räknas som fel.', 'Time is up. Unanswered questions count as wrong.'),
+      weakDone: T('Passet är klart', 'Session complete'),
+      blitzReached: T('Du nådde godkänt-nivån!', 'You reached the pass level!'),
+      blitzMissed: T('Inte på godkänt-nivå den här gången', 'Not at pass level this time'),
+      scoreOf: T('rätt av', 'correct out of'),
+      passLevel: T('Godkänt-nivå', 'Pass level'), timeUsed: T('Tid', 'Time'),
+      review: T('Frågor att repetera', 'Questions to review'), allRight: T('Inga fel – snyggt!', 'No mistakes – well done!'),
+      yourAnswer: T('Ditt svar', 'Your answer'), noAnswer: T('Obesvarad', 'Not answered'), correctAnswer: T('Rätt svar', 'Correct answer'),
+      source: T('Källa', 'Source'),
+      again: T('Träna igen', 'Train again'), blitzAgain: T('Nytt blixtprov', 'New lightning test'),
+      toMenu: T('Till menyn', 'Back to menu'),
+      practiceOnly: T('Övning och ingen garanti för det riktiga provet.', 'Practice only, no guarantee for the real test.')
     }
   };
 

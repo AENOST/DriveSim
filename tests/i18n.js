@@ -64,6 +64,14 @@ ok(exKeys.size > 25, 'found E() keys in exam.js');
 exKeys.forEach(k => ok(D.UI.ex[k] !== undefined, `exam.js uses E('${k}') but D.UI.ex.${k} does not exist`));
 Object.keys(require('../packages/rule-catalog/data/taxonomy.json').areas).forEach(a => ok(D.UI.ex.areas[a], `no UI label for area ${a}`));
 
+// practice.js uses P('key') -> D.UI.pr.key
+const prSrc = fs.readFileSync(path.join(__dirname, '..', 'apps', 'web', 'js', 'practice.js'), 'utf8');
+const prKeys = new Set(Array.from(prSrc.matchAll(/\bP\('([A-Za-z]+)'\)/g)).map(m => m[1]));
+Array.from(prSrc.matchAll(/D\.UI\.pr\[kind === 'weak' \? '(\w+)' : '(\w+)'\]/g)).forEach(m => { prKeys.add(m[1]); prKeys.add(m[2]); });
+ok(prKeys.size > 20, 'found P() keys in practice.js');
+prKeys.forEach(k => ok(D.UI.pr[k] !== undefined, `practice.js uses P('${k}') but D.UI.pr.${k} does not exist`));
+Object.keys(D.UI.modes).forEach(k => ok(D.UI.modes[k].icon && D.UI.modes[k].name && D.UI.modes[k].desc, `mode ${k} is incomplete`));
+
 // ---- app code only references UI strings that exist (catches typos before a user sees a blank label)
 const appSrc = fs.readFileSync(path.join(__dirname, '..', 'apps', 'web', 'js', 'app.js'), 'utf8');
 const used = new Set(Array.from(appSrc.matchAll(/\bui\('([A-Za-z]+)'\)/g)).map(m => m[1]));

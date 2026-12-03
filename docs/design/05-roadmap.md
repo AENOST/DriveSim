@@ -31,11 +31,11 @@ Assumption: one developer, > 10 h/week (~ 500 h/year). Estimates are rough and m
 | # | Deliverable |
 |---|---|
 | 2.1 | Skill model (θ per topic) + readiness score |
-| 2.2 | **Svagpunktsträning** + spaced repetition |
+| 2.2 | **Svagpunktsträning** + spaced repetition – ✅ done in the web app (`apps/web/js/practice.js` on `core/learner.js`; progress in localStorage, server sync follows with auth 1.5) |
 | 2.3 | `tools/contentgen`: AI batch drafting + validators + review CLI |
 | 2.4 | Grow bank to ≥ 1 500 live items (review throughput is the bottleneck) |
 | 2.5 | Nightly calibration job + content-health dashboard |
-| 2.6 | **Blixtprov** |
+| 2.6 | **Blixtprov** – ✅ done in the web app (10 q · 8 min, same learner model) |
 | 2.7 | Offline (service worker + signed bundles) |
 
 **Release 0.3 "Adaptive"** – public web beta.
