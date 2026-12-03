@@ -23,4 +23,4 @@ All items are `review: pending` – nothing has been checked by a human yet. Use
 Answer positions in `data/questions/*.json` were assigned by a deterministic generator; if you edit by hand, keep the spread (the test fails if one position holds > 50 % of the keys).
 
 ## Not in this package yet
-Image/scene questions (need the scene engine), question translations beyond sv/en, difficulty calibration from real answer data, and the target of 100–200+ items (169 now; ADR-0009).
+Image/scene questions (need the scene engine), question translations beyond sv/en, difficulty calibration from real answer data, and the target of 300 items (236 now; ADR-0009).

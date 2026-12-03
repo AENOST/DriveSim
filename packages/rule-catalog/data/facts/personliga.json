@@ -369,5 +369,65 @@
       "method": "Authority web page (Transportstyrelsen) read 2026-12-03"
     },
     "review": "pending"
+  },
+  {
+    "id": "rf.personliga.provotid.tva-ar",
+    "area": "personliga",
+    "topic": "provotid",
+    "statement": {
+      "sv": "Den som tar körkortsbehörighet A1, A2, A, B eller BE får en prövotid på två år.",
+      "en": "Anyone who takes licence category A1, A2, A, B or BE gets a probationary period of two years."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Nytt körkort efter återkallelse",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/korkort/forlorat-korkort/nytt-korkort-efter-aterkallelse/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via web search 2026-12-03"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.personliga.provotid.am-ett-ar",
+    "area": "personliga",
+    "topic": "provotid",
+    "statement": {
+      "sv": "Sedan den 1 juni 2024 gäller en prövotid på ett år för behörighet AM (moped klass I), räknat från dagen för godkänt förarprov.",
+      "en": "Since 1 June 2024 a one-year probationary period applies to category AM (class I moped), counted from the day of the passed driving test."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Prövotid för AM-körkort",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/korkort/ta-korkort/valj-behorighet/am-korkort-for-moped-klass-i/provotid-for-am-korkort/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via web search 2026-12-03"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.personliga.provotid.am-ej-tillgodo",
+    "area": "personliga",
+    "topic": "provotid",
+    "statement": {
+      "sv": "När man tar körkort för en ny behörighet kan man inte tillgodoräkna prövotiden för AM.",
+      "en": "When you take a licence for a new category you cannot count the AM probationary period towards it."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Prövotid för AM-körkort",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/korkort/ta-korkort/valj-behorighet/am-korkort-for-moped-klass-i/provotid-for-am-korkort/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via web search 2026-12-03"
+    },
+    "review": "pending"
   }
 ]

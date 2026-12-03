@@ -771,5 +771,564 @@
       "rf.fordon.koppling.utmarkt-2m"
     ],
     "review": "pending"
+  },
+  {
+    "id": "q.fordon.018",
+    "area": "fordon",
+    "topic": "forsakring",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Vilken försäkring måste alla motordrivna fordon i trafik ha?",
+      "en": "Which insurance must every motor vehicle in traffic have?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Trafikförsäkring.",
+          "en": "Third-party traffic insurance."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Helförsäkring.",
+          "en": "Comprehensive insurance."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Halvförsäkring.",
+          "en": "Part-comprehensive insurance."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Alla motordrivna fordon som används i trafik ska vara trafikförsäkrade.",
+      "en": "All motor vehicles used in traffic must have traffic insurance."
+    },
+    "fact_ids": [
+      "rf.fordon.forsakring.obligatorisk"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.019",
+    "area": "fordon",
+    "topic": "forsakring",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Vem ska teckna trafikförsäkringen för ett fordon?",
+      "en": "Who must take out traffic insurance for a vehicle?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Den som kör bilen för tillfället.",
+          "en": "Whoever is driving at the time."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Den som äger verkstaden.",
+          "en": "Whoever owns the workshop."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Fordonets registrerade ägare.",
+          "en": "The vehicle's registered owner."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Det är fordonets registrerade ägare som ska teckna trafikförsäkring.",
+      "en": "The registered owner must take out traffic insurance."
+    },
+    "fact_ids": [
+      "rf.fordon.forsakring.agare"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.020",
+    "area": "fordon",
+    "topic": "forsakring",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Din bil är avställd. Behöver den trafikförsäkring?",
+      "en": "Your car is deregistered from traffic. Does it need traffic insurance?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Nej, om fordonet är avställt behöver man inte teckna trafikförsäkring.",
+          "en": "No, if the vehicle is deregistered you need not have traffic insurance."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Ja, alltid.",
+          "en": "Yes, always."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Ja, men bara halva avgiften.",
+          "en": "Yes, but only half the premium."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Är fordonet avställt behöver man inte teckna trafikförsäkring.",
+      "en": "If the vehicle is deregistered, traffic insurance is not required."
+    },
+    "fact_ids": [
+      "rf.fordon.forsakring.avstalld"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.021",
+    "area": "fordon",
+    "topic": "forsakring",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Vad ersätter trafikförsäkringen inte?",
+      "en": "What does traffic insurance not compensate?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Sakskador på ett annat fordon som du orsakat.",
+          "en": "Property damage to another vehicle that you caused."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Skador på det egna fordonet.",
+          "en": "Damage to your own vehicle."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Skador på en lyktstolpe du kört in i.",
+          "en": "Damage to a lamp post you drove into."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Trafikförsäkringen ersätter inte skador på det egna fordonet.",
+      "en": "Traffic insurance does not cover damage to your own vehicle."
+    },
+    "fact_ids": [
+      "rf.fordon.forsakring.egna-skador"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.022",
+    "area": "fordon",
+    "topic": "forsakring",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Din bil har fått körförbud för missad besiktning. Är den då automatiskt avställd?",
+      "en": "Your car got a driving ban for a missed inspection. Is it then automatically deregistered?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Nej, du måste själv ställa av den.",
+          "en": "No, you must deregister it yourself."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Ja, körförbud leder till avställning.",
+          "en": "Yes, a driving ban leads to deregistration."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Ja, efter 30 dagar.",
+          "en": "Yes, after 30 days."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Ett fordon blir inte automatiskt avställt vid körförbud; ägaren måste själv ställa av det.",
+      "en": "A vehicle is not automatically deregistered on a driving ban; the owner must do it."
+    },
+    "fact_ids": [
+      "rf.fordon.forsakring.ej-automatiskt"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.023",
+    "area": "fordon",
+    "topic": "forsakring",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Får ett avställt fordon bogseras på väg?",
+      "en": "May a deregistered vehicle be towed on the road?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Ja, om bogseringen är kort.",
+          "en": "Yes, if the tow is short."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Nej.",
+          "en": "No."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Ja, om bogseringen sker på dagen.",
+          "en": "Yes, if the tow takes place in daytime."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Ett avställt fordon får inte bogseras.",
+      "en": "A deregistered vehicle must not be towed."
+    },
+    "fact_ids": [
+      "rf.fordon.forsakring.avstalld-bogsera"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.024",
+    "area": "fordon",
+    "topic": "lastning",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Får fordonets tillåtna totalvikt överskridas vid färd?",
+      "en": "May the vehicle's permitted total weight be exceeded when driving?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Ja, om sträckan är kort.",
+          "en": "Yes, if the distance is short."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Ja, om du kör sakta.",
+          "en": "Yes, if you drive slowly."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Nej.",
+          "en": "No."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Totalvikten för ett motordrivet fordon eller ett därtill kopplat fordon får inte överskridas vid färd.",
+      "en": "The total weight of a motor vehicle or a coupled vehicle must not be exceeded when driving."
+    },
+    "fact_ids": [
+      "rf.fordon.lastning.totalvikt"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.025",
+    "area": "fordon",
+    "topic": "lastning",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Du transporterar last under en presenning och ett rep hänger löst och släpar i marken. Vad gäller?",
+      "en": "You carry a load under a tarpaulin and a rope hangs loose and drags on the ground. What applies?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Det är tillåtet om repet är kort.",
+          "en": "It is allowed if the rope is short."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Det är inte tillåtet, fästanordningar får inte hänga löst eller släpa.",
+          "en": "It is not allowed; securing devices must not hang loose or drag."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Det är tillåtet på landsväg.",
+          "en": "It is allowed on country roads."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Kedjor, rep och presenningar får inte hänga löst utanför fordonet eller släpa på marken.",
+      "en": "Chains, ropes and tarpaulins must not hang loose outside the vehicle or drag on the ground."
+    },
+    "fact_ids": [
+      "rf.fordon.lastning.lossa-delar"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.026",
+    "area": "fordon",
+    "topic": "lastning",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Lasten på din bil sticker ut 1,5 meter bakom fordonet. Vad krävs?",
+      "en": "The load on your car projects 1.5 metres behind the vehicle. What is required?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Inget särskilt, om det är dagsljus.",
+          "en": "Nothing special in daylight."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Att du kör högst 30 km/h.",
+          "en": "That you drive at most 30 km/h."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Att lastens yttersta del är tydligt utmärkt.",
+          "en": "That the outermost part of the load is clearly marked."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Lastens yttersta del ska vara tydligt utmärkt när den skjuter ut mer än en meter bakom fordonet.",
+      "en": "The outermost part of a load must be clearly marked when it projects more than one metre behind."
+    },
+    "fact_ids": [
+      "rf.fordon.lastning.utskjutande"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.027",
+    "area": "fordon",
+    "topic": "lastning",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Samma last som sticker ut bakom bilen, men nu i mörker. Hur ska den märkas ut?",
+      "en": "The same load projecting behind the car, now in the dark. How must it be marked?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Framtill med vitt ljus och vita reflexer, baktill med rött ljus och röda reflexer.",
+          "en": "At the front with white light and white reflectors, at the rear with red light and red reflectors."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Med en röd flagga på lasten.",
+          "en": "With a red flag on the load."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Det räcker att bilens baklyktor är tända.",
+          "en": "It is enough that the car's rear lights are on."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "I mörker ska utskjutande last märkas med lykta och reflexer: vitt framtill, rött baktill.",
+      "en": "In the dark a projecting load must be marked with lamp and reflectors: white at the front, red at the rear."
+    },
+    "fact_ids": [
+      "rf.fordon.lastning.utskjutande-mork"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.028",
+    "area": "fordon",
+    "topic": "lastning",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Lasten sticker ut 30 centimeter i sidled utanför fordonet och syns inte tydligt för andra. Vad gäller?",
+      "en": "The load sticks out 30 cm sideways beyond the vehicle and is not clearly visible to others. What applies?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Inget krav, det är under en meter.",
+          "en": "No requirement, it is under a metre."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Du ska köra på vägrenen.",
+          "en": "You must drive on the hard shoulder."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Den ska vara tydligt utmärkt.",
+          "en": "It must be clearly marked."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Last som skjuter ut mer än 20 cm i sidled ska vara tydligt utmärkt om den inte tydligt syns för andra.",
+      "en": "A load projecting more than 20 cm sideways must be clearly marked unless it is clearly visible to others."
+    },
+    "fact_ids": [
+      "rf.fordon.lastning.sidled"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.029",
+    "area": "fordon",
+    "topic": "koppling",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Hur många fordon som inte är inrättade för koppling får en bil som huvudregel dra?",
+      "en": "As a main rule, how many vehicles not built for coupling may a car tow?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Ett.",
+          "en": "One."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Två.",
+          "en": "Two."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Tre.",
+          "en": "Three."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Ett motordrivet fordon får inte dra fler än ett fordon som inte är inrättat för koppling.",
+      "en": "A motor vehicle may not tow more than one vehicle not built for coupling."
+    },
+    "fact_ids": [
+      "rf.fordon.koppling.max-antal"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.030",
+    "area": "fordon",
+    "topic": "koppling",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Din bil har en angiven högsta släpvagnsvikt. Vad gäller?",
+      "en": "Your car has a stated maximum trailer weight. What applies?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Du får överskrida den på korta sträckor.",
+          "en": "You may exceed it on short stretches."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Den sammanlagda vikten av dragna släpvagnar får inte överstiga den.",
+          "en": "The combined weight of towed trailers must not exceed it."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Den gäller bara på motorväg.",
+          "en": "It applies only on motorways."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Den sammanlagda vikten av dragna släpvagnar får inte överstiga högsta tillåtna släpvagnsvikt.",
+      "en": "The combined weight of towed trailers must not exceed the maximum trailer weight."
+    },
+    "fact_ids": [
+      "rf.fordon.koppling.max-slapvikt"
+    ],
+    "review": "pending"
   }
 ]
