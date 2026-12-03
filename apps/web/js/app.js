@@ -1,19 +1,20 @@
-/* DriveSim – game flow, scoring, progress (localStorage), SV/EN switch. */
+/* DriveSim – game flow, scoring, progress (localStorage), settings + language picker. */
 (function () {
   'use strict';
-  const D = window.DS, B = window.Board;
+  const D = window.DS, B = window.Board, I = window.I18N;
   const app = document.getElementById('app');
   const KEY = 'drivesim.v1';
 
   /* ---------- state ---------- */
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
-  const prog = Object.assign({ xp: 0, bestStreak: 0, best: {}, topics: {}, lang: 'sv' }, load());
+  const prog = Object.assign({ xp: 0, bestStreak: 0, best: {}, topics: {} }, load());
   function save() { try { localStorage.setItem(KEY, JSON.stringify(prog)); } catch (e) { /* private mode etc. */ } }
-  let lang = prog.lang === 'en' ? 'en' : 'sv';
+  let lang = I.detect(prog.lang, navigator.languages || [navigator.language]);   // saved choice → browser language → Swedish
+  let inSettings = false;
   let run = null;       // current round
   let board = null;     // current board controller
 
-  const t = o => (o && typeof o === 'object' && !Array.isArray(o)) ? (o[lang] || o.en) : o;
+  const t = o => I.pick(o, lang);
   const ui = k => t(D.UI[k]);
   const pick = a => a[Math.floor(Math.random() * a.length)];
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -26,19 +27,54 @@
   /* ---------- header ---------- */
   function header() {
     document.documentElement.lang = lang;
+    document.documentElement.dir = I.dirOf(lang);          // 'rtl' languages flip the layout (the road board stays ltr)
     document.getElementById('sub').textContent = ui('sub');
-    const b = document.getElementById('lang');
-    b.textContent = lang === 'sv' ? 'EN' : 'SV';
-    b.setAttribute('aria-label', lang === 'sv' ? 'Switch to English' : 'Byt till svenska');
+    document.getElementById('settingsLabel').textContent = ui('settings');
+    document.getElementById('settingsBtn').setAttribute('aria-label', ui('settings'));
     document.getElementById('disclaimer').textContent = ui('disclaimer');
   }
-  document.getElementById('lang').addEventListener('click', () => {
-    lang = lang === 'sv' ? 'en' : 'sv'; prog.lang = lang; save(); header();
+
+  /** Show whatever the player was on (home, a round in progress, or its result). */
+  function rerender() {
+    inSettings = false;
     if (!run) home(); else if (run.done) result(); else show(true);
-  });
+  }
+
+  /* ---------- settings (language) ---------- */
+  function settings(focusCode) {
+    inSettings = true;
+    if (board) { board.destroy(); board = null; }          // a round in progress is kept; "back" resumes it
+    app.innerHTML = `<section class="settings">
+      <button class="ghost" data-act="back-settings">${arrow()} ${ui('back_settings')}</button>
+      <h2>${ui('settings')}</h2>
+      <h3 id="langhead">${ui('language')}</h3>
+      <p class="hint">${ui('languageHint')}</p>
+      <div class="langlist" role="radiogroup" aria-labelledby="langhead">
+        ${I.LANGUAGES.map(l => {
+          const on = l.code === lang, can = I.isAvailable(l.code);
+          return `<button type="button" class="langopt" role="radio" aria-checked="${on}" data-lang="${l.code}"${can ? '' : ' disabled'}>
+            <span><span lang="${l.code}" dir="${l.dir}">${l.name}</span>${l.code !== 'en' && l.code !== lang ? ` <small>· ${l.english}</small>` : ''}</span>
+            ${on ? `<span class="tick">✓ ${ui('selected')}</span>` : (can ? '' : `<small>${ui('comingSoon')}</small>`)}
+          </button>`;
+        }).join('')}
+      </div>
+    </section>`;
+    const f = app.querySelector(`[data-lang="${focusCode || lang}"]`);
+    if (f) f.focus();
+  }
+  /** Back/forward arrow that mirrors in right-to-left languages. */
+  const arrow = () => '<span class="arrow" aria-hidden="true">←</span>';
+
+  function chooseLanguage(code) {
+    if (!I.isAvailable(code) || code === lang) return;
+    lang = code; prog.lang = code; save(); header();
+    settings(code);
+  }
+  document.getElementById('settingsBtn').addEventListener('click', () => { if (!inSettings) settings(); });
 
   /* ---------- home ---------- */
   function home() {
+    inSettings = false;
     if (board) { board.destroy(); board = null; }
     run = null;
     const lvl = Math.floor(prog.xp / 150) + 1, into = prog.xp % 150;
@@ -56,7 +92,7 @@
           return `<button class="mode" data-mode="${k}">
             <span class="icon" aria-hidden="true">${m.icon}</span>
             <span class="mtxt"><strong>${t(m.name)}</strong><small>${t(m.desc)}</small></span>
-            <span class="mbest">${best !== undefined ? ui('best') + ' ' + best : ui('play') + ' →'}</span>
+            <span class="mbest">${best !== undefined ? ui('best') + ' ' + best : ui('play') + ' <span class="arrow-fwd" aria-hidden="true">→</span>'}</span>
           </button>`;
         }).join('')}
       </section>
@@ -66,6 +102,7 @@
 
   /* ---------- run flow ---------- */
   function start(mode) {
+    inSettings = false;
     const m = MODES[mode];
     const items = shuffle(m.pool()).slice(0, m.n);
     items.forEach(it => { delete it._order; delete it._opts; });   // fresh answer order every round
@@ -77,7 +114,7 @@
     const pct = (run.i / run.items.length) * 100;
     return `<section class="run">
       <div class="runbar">
-        <button class="ghost" data-act="home">← ${ui('menu')}</button>
+        <button class="ghost" data-act="home">${arrow()} ${ui('menu')}</button>
         <div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${run.items.length}" aria-valuenow="${run.i}"><i style="width:${pct}%"></i></div>
         <div class="stats"><b>${run.score}</b> ${ui('pts')} · 🔥${run.streak}</div>
       </div>${inner}</section>`;
@@ -251,7 +288,7 @@
         <small>${ui('source')}: ${item.src}</small>
         <div class="fbrow">
           ${canReplay ? `<button class="ghost" data-act="replay">${ui('replay')}</button>` : '<span></span>'}
-          <button class="primary" data-act="next">${last ? ui('finish') : ui('next')} →</button>
+          <button class="primary" data-act="next">${last ? ui('finish') : ui('next')} <span class="arrow-fwd" aria-hidden="true">→</span></button>
         </div>
       </div>`;
     const nb = document.querySelector('[data-act="next"]');
@@ -302,15 +339,18 @@
   app.addEventListener('click', e => {
     const m = e.target.closest('[data-mode]');
     if (m) { start(m.dataset.mode); return; }
+    const l = e.target.closest('[data-lang]');
+    if (l) { chooseLanguage(l.dataset.lang); return; }
     const a = e.target.closest('[data-act]');
     if (!a) return;
-    if (a.dataset.act === 'home') home();
+    if (a.dataset.act === 'back-settings') rerender();
+    else if (a.dataset.act === 'home') home();
     else if (a.dataset.act === 'next') next();
     else if (a.dataset.act === 'replay' && board) { board.reset(); board.play(run.items[run.i].order); }
   });
 
   document.addEventListener('keydown', e => {
-    if (!run || run.done) return;
+    if (!run || run.done || inSettings) return;
     if (e.target.closest && e.target.closest('.actor')) return;       // let the SVG handle Enter/Space
     if (!run.answered && /^[1-9]$/.test(e.key)) {
       const btns = document.querySelectorAll('.choice');

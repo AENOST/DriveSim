@@ -45,7 +45,7 @@ footer p { margin: 0 auto; max-width: 60ch; }
 .bar, .prog { height: 10px; background: #0b1117; border-radius: 99px; overflow: hidden; border: 1px solid var(--line); }
 .bar i, .prog i { display: block; height: 100%; background: linear-gradient(90deg, var(--blue2), var(--yellow)); border-radius: 99px; transition: width .4s ease; }
 .modes { display: grid; gap: .8rem; }
-.mode { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1rem; text-align: left; background: var(--card); border: 2px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.2rem; transition: transform .12s, border-color .12s, background .12s; }
+.mode { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1rem; text-align: start; background: var(--card); border: 2px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.2rem; transition: transform .12s, border-color .12s, background .12s; }
 .mode:hover { border-color: var(--yellow); background: var(--card2); transform: translateY(-2px); }
 .mode .icon { font-size: 2rem; width: 3.2rem; height: 3.2rem; display: grid; place-items: center; background: var(--blue); border-radius: 14px; }
 .mtxt strong { display: block; font-size: 1.15rem; }
@@ -84,7 +84,7 @@ footer p { margin: 0 auto; max-width: 60ch; }
 .qnum { margin: 0 0 .3rem; color: var(--muted); font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; }
 h2 { margin: 0 0 1rem; font-size: 1.35rem; line-height: 1.3; }
 .choices { display: grid; gap: .6rem; }
-.choice { display: flex; align-items: center; gap: .8rem; text-align: left; background: var(--card2); border: 2px solid var(--line); border-radius: 12px; padding: .8rem 1rem; transition: border-color .1s, background .1s; }
+.choice { display: flex; align-items: center; gap: .8rem; text-align: start; background: var(--card2); border: 2px solid var(--line); border-radius: 12px; padding: .8rem 1rem; transition: border-color .1s, background .1s; }
 .choice:not(:disabled):hover { border-color: var(--yellow); }
 .choice:disabled { cursor: default; color: var(--ink); }
 .choice .dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff; flex: none; }
@@ -117,7 +117,7 @@ kbd { font: 700 .75rem ui-monospace, monospace; color: var(--muted); border: 1px
 .kpis div { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: .7rem .3rem; }
 .kpis b { display: block; font-size: 1.4rem; color: var(--yellow); }
 .kpis small { color: var(--muted); }
-.result .weak { text-align: left; }
+.result .weak { text-align: start; }
 .actions { display: flex; gap: .8rem; justify-content: center; margin-top: 1.4rem; flex-wrap: wrap; }
 
 @media (max-width: 520px) {
@@ -128,3 +128,21 @@ kbd { font: 700 .75rem ui-monospace, monospace; color: var(--muted); border: 1px
   .prog { grid-column: 1 / -1; order: 3; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* ---- settings / language picker */
+.settings { max-width: 560px; margin: 0 auto; }
+.settings h2 { margin: .2rem 0 .3rem; }
+.settings .hint { text-align: start; margin: .2rem 0 1rem; }
+.langlist { display: grid; gap: .6rem; margin: 0 0 1.2rem; padding: 0; list-style: none; }
+.langopt { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; text-align: start; background: var(--card2); border: 2px solid var(--line); border-radius: 12px; padding: .8rem 1rem; font-size: 1.05rem; }
+.langopt:hover:not([disabled]) { border-color: var(--yellow); }
+.langopt[aria-checked="true"] { border-color: var(--yellow); background: var(--card); }
+.langopt[disabled] { opacity: .55; cursor: not-allowed; }
+.langopt small { color: var(--muted); }
+.langopt .tick { color: var(--yellow); font-weight: 800; }
+/* The road board shows real-world geometry (traffic keeps right) – it must never mirror in RTL languages. */
+#board { direction: ltr; }
+[dir="rtl"] .arrow, [dir="rtl"] .arrow-fwd { display: inline-block; transform: scaleX(-1); }
+/* Header settings button: icon only on narrow screens so the subtitle keeps its room (label stays for screen readers). */
+@media (max-width: 560px) { #settingsLabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .langbtn { padding: .55rem .75rem; font-size: 1.1rem; } }
+.langbtn { white-space: nowrap; flex-shrink: 0; }
