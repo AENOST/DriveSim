@@ -276,4 +276,55 @@ eq(assemble({ items, blueprint: BLIXT, seed: 'b' }).itemIds.length, 10, 'Blixtpr
   ok(hi.standardError >= 0 && hi.trials === 300, 'reports Monte-Carlo error and trials');
 }
 
-console.log(`✔ core OK – ${n} assertions (exam assembly, scoring, rating, spaced repetition, practice picker, readiness)`);
+// ---- display-name rules (mirrored by the CHECK constraint in backend/supabase/migrations/20261203000003)
+{
+  const { validateDisplayName: v, normalizeDisplayName: norm, RESERVED } = require('../packages/core/src/profile.js');
+  const good = ['Kirill', 'Åsa', "Nina O'Brien", 'Jean-Luc', 'Ali 7', 'Нина', 'J.R. Tolkien', 'Ødegård', 'عمر', 'Li', 'Ann-Marie Öberg'];
+  good.forEach(s => ok(v(s).ok, `accepts ${s}`));
+  eq(v('  Kirill   K  ').value, 'Kirill K', 'trims and collapses whitespace');
+  eq(v('Kirill	K').value, 'Kirill K', 'a tab counts as whitespace, not as a character');
+  const bad = {
+    '': 'empty', ' ': 'empty', 'K': 'too_short', [`${'a'.repeat(31)}`]: 'too_long',
+    '123': 'no_letter', '...': 'no_letter', '7 7': 'no_letter',
+    'me@example.com': 'charset', 'http://x.se': 'charset', '<script>': 'charset', 'a&b': 'charset', '🚗🚗': 'charset',
+    'www.example.com.se': 'dots',
+    'Admin': 'reserved', 'ADMIN': 'reserved', 'a d m i n': 'reserved', '-admin-': 'reserved', 'Admin7': 'reserved',
+    'DriveSim': 'reserved', 'Trafikverket': 'reserved', 'administratör': 'reserved',
+    'Kirill\u202eX': 'hidden', 'Kir\u200bill': 'hidden', 'Kirill\u00ad': 'hidden', 'Kirill\u0007': 'hidden', 'A\ufeffB': 'hidden'
+  };
+  Object.keys(bad).forEach(s => { const r = v(s); ok(!r.ok && r.error === bad[s], `rejects ${JSON.stringify(s)} as ${bad[s]} (got ${r.ok ? 'ok' : r.error})`); });
+  ok(!v(null).ok && !v(undefined).ok && !v({}).ok && !v(['Kirill']).ok, 'non-strings are rejected, never thrown on');
+  ok(norm(12) === '12' && !v(12).ok, 'normalize coerces for display, validate does not');
+  ok(RESERVED.every(w => !v(w).ok), 'every reserved word is refused');
+  ok(Array.from(v('Åsa Ödegård-Öberg').value).length <= 30, 'accented names are measured in code points');
+  ok(v('a'.repeat(30)).ok && !v('a'.repeat(31)).ok, 'the length limit is exactly 30');
+}
+
+// ---- licence progress (the start page)
+{
+  const { areaBreakdown, weakestAreas, stageFor, STAGES } = require('../packages/core/src/progress.js');
+  const empty = areaBreakdown({ thetas: {}, attempts: {} }, items);
+  eq(empty.length, new Set(items.map(q => q.area)).size, 'one row per area in the bank');
+  eq(empty.reduce((s, b) => s + b.items, 0), items.length, 'every question is counted exactly once');
+  ok(empty.every(b => !b.enough && b.attempts === 0), 'with no answers no area claims to have enough data');
+  ok(empty.every(b => b.p > 0 && b.p < 1), 'the prior gives a middling estimate, never 0 or 1');
+
+  const area0 = items[0].area;
+  const strong = { thetas: {}, attempts: {} };
+  items.filter(q => q.area === area0).forEach(q => { strong.thetas[q.topic] = 4; strong.attempts[q.topic] = 10; });
+  const b2 = areaBreakdown(strong, items);
+  const mine = b2.find(b => b.area === area0);
+  ok(mine.p > 0.9 && mine.enough, 'practising an area raises its estimate and unlocks it');
+  ok(b2.filter(b => b.area !== area0).every(b => !b.enough), 'and leaves the other areas untouched');
+  ok(weakestAreas(b2).every(b => b.enough), 'only areas with enough data are suggested for practice');
+  eq(weakestAreas(b2).length, 1, 'with one area tried, only that one can be suggested');
+  ok(weakestAreas(areaBreakdown({ thetas: {}, attempts: {} }, items)).length === 0, 'a new learner is given no weak areas');
+  eq(areaBreakdown(null, items).length, empty.length, 'a missing learner does not throw');
+
+  eq(stageFor(0).id, 'start', 'stage at 0'); eq(stageFor(1).id, 'ready', 'stage at 1');
+  ok(STAGES.every((s, i) => i === 0 || s.from > STAGES[i - 1].from), 'stages are ordered and do not overlap');
+  let prev = -1;
+  for (let p = 0; p <= 1.0001; p += 0.01) { const s = stageFor(p); ok(s.index >= prev, 'stage never goes backwards as readiness rises'); prev = s.index; }
+}
+
+console.log(`✔ core OK – ${n} assertions (exam assembly, scoring, rating, spaced repetition, practice picker, readiness, display names, licence progress)`);

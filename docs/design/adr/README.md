@@ -12,3 +12,4 @@ Status of all ADRs: **Proposed** until Kirill approves the design spec.
 - [0008 – Freemium with privacy by design](0008-privacy-and-monetization.md)
 - [0009 – A fixed, hand-written, source-checked question bank](0009-fixed-hand-written-question-bank.md)
 - [0010 – Learner-state sync as a validated JSON document](0010-learner-state-sync.md)
+- [0011 – Linking a learner to a driving school](0011-driving-school-links.md) *(design only)*

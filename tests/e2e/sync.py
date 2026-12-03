@@ -11,7 +11,7 @@ def check(name, cond):
 
 server = {'row': None, 'puts': [], 'signed_in': False, 'otp_urls': []}
 def enter_code(pg, c):
-    pg.click('details summary'); pg.fill('#acctCode', c); pg.click('.acctform button[type=submit]')
+    pg.click('details summary'); pg.fill('#acctCode', c); pg.click('[data-acct-form=verify] button[type=submit]')
 
 def handler(route, request):
     u = request.url[len(BASE):]; m = request.method
@@ -52,7 +52,7 @@ with sync_playwright() as p:
     pg.click('#settingsBtn'); pg.wait_for_timeout(100)
     t = pg.inner_text('#app')
     check('without config the panel says accounts are not enabled', 'Konto och synk' in t and 'inte påslaget' in t)
-    check('and offers no sign-in form', pg.locator('[data-acct-form]').count() == 0)
+    check('and offers no sign-in form', pg.locator('[data-acct-form=start]').count() == 0)
     pg.close()
 
     # ---------- 2) configured build
@@ -78,7 +78,7 @@ with sync_playwright() as p:
     check('privacy sentence says what is stored', 'inlärningsdata' in pg.inner_text('#app'))
     pg.fill('#acctEmail', 'not-an-email'); pg.press('#acctEmail', 'Enter'); pg.wait_for_timeout(150)
     check('an invalid e-mail address is rejected with a message', 'Kontrollera e-postadressen' in pg.inner_text('#app') or pg.evaluate("document.getElementById('acctEmail').validity.typeMismatch"))
-    pg.fill('#acctEmail', 'kirill@example.test'); pg.click('.acctform button[type=submit]'); pg.wait_for_timeout(200)
+    pg.fill('#acctEmail', 'kirill@example.test'); pg.click('[data-acct-form=start] button[type=submit]'); pg.wait_for_timeout(200)
     check('after asking, the page says a sign-in link was sent and where to open it', 'inloggningslänk' in pg.inner_text('#app') and 'kirill@example.test' in pg.inner_text('#app') and 'den här enheten' in pg.inner_text('#app'))
     check('the link request carries the app address as redirect_to', len(server['otp_urls']) == 1 and 'redirect_to=http' in server['otp_urls'][0])
     check('a code field is still offered (for templates that carry a code)', pg.locator('#acctCode').count() == 1)
@@ -120,7 +120,7 @@ with sync_playwright() as p:
     check('sign out shows the sign-in form again', pg.locator('#acctEmail').count() == 1)
     check('sign out keeps local progress', json.loads(pg.evaluate("localStorage.getItem('drivesim.learner.v1')"))['answered'] == 40)
     check('sign out removed the stored session', pg.evaluate("localStorage.getItem('drivesim.auth.v1')") is None)
-    pg.fill('#acctEmail', 'kirill@example.test'); pg.click('.acctform button[type=submit]'); pg.wait_for_timeout(200)
+    pg.fill('#acctEmail', 'kirill@example.test'); pg.click('[data-acct-form=start] button[type=submit]'); pg.wait_for_timeout(200)
     enter_code(pg, '123456'); pg.wait_for_timeout(400)
     pg.click('[data-acct=delete]'); pg.wait_for_timeout(100)
     check('deleting asks for confirmation first', pg.locator('[data-acct=delete-yes]').count() == 1 and server['row'] is not None)
@@ -149,7 +149,7 @@ with sync_playwright() as p:
     server['row'] = None; server['puts'] = []
     # (a) the link was asked for in this browser → signed in without extra questions
     c3, p3 = fresh(); p3.goto(url); p3.wait_for_timeout(200)
-    p3.click('#settingsBtn'); p3.fill('#acctEmail', 'kirill@example.test'); p3.click('.acctform button[type=submit]'); p3.wait_for_timeout(200)
+    p3.click('#settingsBtn'); p3.fill('#acctEmail', 'kirill@example.test'); p3.click('[data-acct-form=start] button[type=submit]'); p3.wait_for_timeout(200)
     p3.close(); p3 = c3.new_page(); p3.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)   # the mail opens the link in a new tab
     p3.goto(url + HASH); p3.wait_for_timeout(700)
     check('link: the tokens are removed from the address bar', 'access_token' not in p3.url and '#' not in p3.url)
