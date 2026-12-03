@@ -51,6 +51,39 @@
     </section>`;
   }
 
+  /** One line of "how far am I", so the answer is visible without scrolling past the games. */
+  function pill(learner) {
+    if (!learner.answered) return '';
+    const est = readiness(learner);
+    const stage = PG.stageFor(est ? est.probability : 0);
+    const label = ctx.t(D.UI.start.stages[stage.id]);
+    return `<section class="readypill">
+      <span class="rp-stage">${est ? label : S('chance')}</span>
+      <b>${est ? chance(est.probability) : Math.max(0, L.MIN_ANSWERS_FOR_READINESS - learner.answered) + ' ' + S('lockedLeft')}</b>
+    </section>`;
+  }
+
+  /** Nobody has answered anything yet: one clear way in, and no empty bars. */
+  function firstRun() {
+    return `<section class="firstrun">
+      <h2>${S('firstTitle')}</h2>
+      <p>${S('firstBody')}</p>
+      <button class="primary" data-mode="weak">${S('firstCta')}</button>
+    </section>`;
+  }
+
+  /** Where the questions come from, how old the check is, and what is still missing. */
+  function about() {
+    const m = (Bank.meta || {});
+    const fill = (k, vals) => String(S(k)).replace(/\{(\w)\}/g, (x, g) => vals[g]);
+    return `<section class="about">
+      <h3>${S('aboutTitle')}</h3>
+      <p class="hint tiny">${fill('aboutCounts', { q: m.questions, f: m.facts, s: m.sources })}</p>
+      <p class="hint tiny">${fill('aboutChecked', { d: m.checked })} ${S('aboutUnreviewed')}</p>
+      <p class="hint tiny"><a href="https://github.com/AENOST/DriveSim/issues/new?labels=question" target="_blank" rel="noopener noreferrer">${S('aboutReport')}</a></p>
+    </section>`;
+  }
+
   /** The road to the licence: the stage path, the estimate, and the five exam areas. */
   function licence(learner) {
     const est = readiness(learner);
@@ -89,7 +122,12 @@
     </section>`;
   }
 
-  function html(learner) { return accountStrip() + licence(learner); }
+  /** Above the games: who you are, and one line on how far you are. */
+  function top(learner) { return accountStrip() + (learner.answered ? pill(learner) : firstRun()); }
+  /** Below the games: the detail, or a promise of it. */
+  function bottom(learner) {
+    return (learner.answered ? licence(learner) : `<p class="hint">${S('firstAfter')}</p>`) + about();
+  }
 
   function init(c) {
     ctx = c;
@@ -99,5 +137,5 @@
     });
   }
 
-  root.DSStart = { init, html };
+  root.DSStart = { init, top, bottom };
 })(typeof window !== 'undefined' ? window : globalThis);
