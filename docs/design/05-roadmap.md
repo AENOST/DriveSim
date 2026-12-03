@@ -20,7 +20,7 @@ Assumption: one developer, > 10 h/week (~ 500 h/year). Estimates are rough and m
 | 1.2 | Template engine + ~25 templates → first ~600 variants-capable items |
 | 1.3 | Exam assembler (blueprint v1, fact-level dedupe) as Edge Function + local fallback |
 | 1.4 | **Provläge** UI: 70 q, timer, flag/skip, submit, per-area + per-question review |
-| 1.5 | Auth (email/Apple/Google), guest→account migration, progress sync |
+| 1.5 | Auth (email/Apple/Google), guest→account migration, progress sync – ✅ **e-mail code sign-in, guest→account merge and learner-state sync done** (ADR-0010; needs a Supabase project + `config.js` to go live; Apple/Google sign-in and full account deletion remain) |
 | 1.6 | Report-an-error flow + `flagged` handling |
 | 1.7 | Privacy policy, consent UI, export/delete endpoints |
 

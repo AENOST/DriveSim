@@ -9,4 +9,4 @@ P="psql -v ON_ERROR_STOP=1 -X -q"
 $P -d postgres -c "drop database if exists $DB" -c "create database $DB"
 $P -d "$DB" -f tests/00_bootstrap.sql
 for f in migrations/*.sql; do echo "migration: $f"; $P -d "$DB" -f "$f"; done
-$P -d "$DB" -f tests/10_rls.sql 2>&1 | sed -e 's/^psql:[^ ]* //' -e 's/^NOTICE:  //'
+for t in tests/10_rls.sql tests/20_learner_sync.sql; do $P -d "$DB" -f "$t" 2>&1 | sed -e 's/^psql:[^ ]* //' -e 's/^NOTICE:  //'; done

@@ -38,6 +38,8 @@ Boundaries: Client ⇄ API; API ⇄ DB; Pipeline ⇄ LLM provider; Repo ⇄ CI.
 | T-14 | **Mobile app tampering / reverse engineering** | No secrets in app; server authority; certificate pinning optional; jailbreak/root detection only informational; code obfuscation (IL2CPP) | Low–Med |
 | T-15 | **Privacy breach / non-compliance** (minors, tracking) | See §4 | Critical |
 | T-16 | **Admin/reviewer account compromise** | Mandatory MFA, least privilege role, separate reviewer project/claims, publish requires PR approval (2-person rule when team grows) | High |
+| T-17 | **Forged or abusive learner-state writes** (modified client, oversized documents, writing another user's row) | Writes only through `put_learner` (SECURITY DEFINER, uses `auth.uid()` only), strict validation of every field and size, optimistic revision check, no write grants on the table; the data affects only the user's own practice (never exam results or entitlements). Residual: no per-user rate limit yet | Low–Med |
+| T-18 | **Session token theft from `localStorage`** (XSS) | Strict CSP (no inline script, no third-party script), no `innerHTML` of untrusted data, short-lived access tokens + revocable refresh token, sign-out revokes server-side. Residual accepted for a practice tool | Medium |
 
 ## 4. Privacy & GDPR (summary; details in ADR-0008)
 

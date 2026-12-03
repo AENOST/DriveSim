@@ -506,6 +506,34 @@
       again: T('Träna igen', 'Train again'), blitzAgain: T('Nytt blixtprov', 'New lightning test'),
       toMenu: T('Till menyn', 'Back to menu'),
       practiceOnly: T('Övning och ingen garanti för det riktiga provet.', 'Practice only, no guarantee for the real test.')
+    },
+    acct: {
+      title: T('Konto och synk', 'Account and sync'),
+      off: T('Konto och synk är inte påslaget i den här versionen. Dina framsteg sparas bara i den här webbläsaren.', 'Account and sync are not enabled in this version. Your progress is saved only in this browser.'),
+      intro: T('Logga in med din e-post för att spara dina framsteg och använda dem på flera enheter. Inget lösenord: du får en engångskod.', 'Sign in with your email to save your progress and use it on several devices. No password: you get a one-time code.'),
+      privacy: T('Vi sparar din e-postadress och din inlärningsdata (svar, nivå per ämne och när fakta ska repeteras). Inget annat. Du kan ta bort den synkade datan här när som helst.', 'We store your email address and your learning data (answers, level per topic and when facts are due for review). Nothing else. You can delete the synced data here at any time.'),
+      email: T('E-postadress', 'Email address'), code: T('Kod', 'Code'),
+      sendCode: T('Skicka kod', 'Send code'), sending: T('Skickar…', 'Sending…'),
+      codeSent: T('Vi har skickat en kod till', 'We sent a code to'),
+      signIn: T('Logga in', 'Sign in'), useOther: T('Använd en annan e-postadress', 'Use a different email address'),
+      signedInAs: T('Inloggad som', 'Signed in as'),
+      syncNow: T('Synka nu', 'Sync now'), syncing: T('Synkar…', 'Syncing…'), synced: T('Synkat.', 'Synced.'),
+      lastSync: T('Senast synkad', 'Last synced'), never: T('Inte synkad ännu.', 'Not synced yet.'),
+      signOut: T('Logga ut', 'Sign out'), signOutNote: T('Dina framsteg stannar kvar i den här webbläsaren.', 'Your progress stays in this browser.'),
+      deleteRemote: T('Ta bort synkade data', 'Delete synced data'),
+      deleteConfirm: T('Ta bort den synkade kopian? Dina framsteg i den här webbläsaren påverkas inte.', 'Delete the synced copy? Your progress in this browser is not affected.'),
+      deleteYes: T('Ja, ta bort', 'Yes, delete'), deleteNo: T('Avbryt', 'Cancel'),
+      deleted: T('Den synkade kopian är borttagen.', 'The synced copy has been deleted.'),
+      err: {
+        bad_email: T('Kontrollera e-postadressen.', 'Check the email address.'),
+        invalid_code: T('Koden stämmer inte eller har gått ut.', 'The code is wrong or has expired.'),
+        rate_limit: T('För många försök. Vänta en stund och försök igen.', 'Too many attempts. Wait a moment and try again.'),
+        network: T('Ingen kontakt med servern. Dina framsteg är kvar och synkas senare.', 'Cannot reach the server. Your progress is kept and will sync later.'),
+        signed_out: T('Du är utloggad. Logga in igen.', 'You are signed out. Please sign in again.'),
+        conflict: T('Synken krockade med en annan enhet. Försök igen.', 'The sync collided with another device. Try again.'),
+        not_configured: T('Konto och synk är inte påslaget.', 'Account and sync are not enabled.'),
+        server: T('Något gick fel på servern. Försök igen senare.', 'Something went wrong on the server. Try again later.')
+      }
     }
   };
 

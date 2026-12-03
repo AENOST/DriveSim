@@ -72,6 +72,16 @@ ok(prKeys.size > 20, 'found P() keys in practice.js');
 prKeys.forEach(k => ok(D.UI.pr[k] !== undefined, `practice.js uses P('${k}') but D.UI.pr.${k} does not exist`));
 Object.keys(D.UI.modes).forEach(k => ok(D.UI.modes[k].icon && D.UI.modes[k].name && D.UI.modes[k].desc, `mode ${k} is incomplete`));
 
+// account.js uses ac('key') -> D.UI.acct.key, and error codes -> D.UI.acct.err.<code>
+const acSrc = fs.readFileSync(path.join(__dirname, '..', 'apps', 'web', 'js', 'account.js'), 'utf8');
+const acKeys = new Set(Array.from(acSrc.matchAll(/\bac\('([A-Za-z]+)'\)/g)).map(m => m[1]));
+ok(acKeys.size > 10, 'found ac() keys in account.js');
+acKeys.forEach(k => ok(D.UI.acct[k] !== undefined, `account.js uses ac('${k}') but D.UI.acct.${k} does not exist`));
+['bad_email', 'invalid_code', 'rate_limit', 'network', 'signed_out', 'conflict', 'not_configured', 'server'].forEach(k => ok(D.UI.acct.err[k], `no text for sync error "${k}"`));
+// every error code the sync client can return has a user-facing text
+const syncSrc = fs.readFileSync(path.join(__dirname, '..', 'apps', 'web', 'js', 'sync.js'), 'utf8');
+Array.from(syncSrc.matchAll(/error: '([a-z_]+)'/g)).map(m => m[1]).concat(['auth', 'bad_request']).forEach(c => ok(D.UI.acct.err[c] || c === 'auth' || c === 'bad_request', `sync.js can return "${c}" but D.UI.acct.err.${c} is missing`));
+
 // ---- app code only references UI strings that exist (catches typos before a user sees a blank label)
 const appSrc = fs.readFileSync(path.join(__dirname, '..', 'apps', 'web', 'js', 'app.js'), 'utf8');
 const used = new Set(Array.from(appSrc.matchAll(/\bui\('([A-Za-z]+)'\)/g)).map(m => m[1]));

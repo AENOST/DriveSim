@@ -265,6 +265,7 @@
      * State: { ease, interval (days), reps, due (ms) }.  Wrong ⇒ back soon; right ⇒ interval grows. */
     
     const DAY = 86400000;
+    const MAX_INTERVAL_DAYS = 365; // a learner preparing for a test does not need longer gaps; also keeps stored values bounded
     const RETRY_MS = 10 * 60 * 1000; // a missed fact comes back within the session
     const newState = now => ({ ease: 2.5, interval: 0, reps: 0, due: now });
     
@@ -273,13 +274,13 @@
         return { ease: Math.max(1.3, state.ease - 0.2), interval: 0, reps: 0, due: now + RETRY_MS };
       }
       const reps = state.reps + 1;
-      const interval = reps === 1 ? 1 : reps === 2 ? 3 : Math.round(state.interval * state.ease);
+      const interval = Math.min(MAX_INTERVAL_DAYS, reps === 1 ? 1 : reps === 2 ? 3 : Math.round(state.interval * state.ease));
       return { ease: Math.min(3.0, state.ease + 0.05), interval, reps, due: now + interval * DAY };
     }
     
     const isDue = (state, now) => state.due <= now;
     
-    module.exports = { DAY, RETRY_MS, newState, review, isDue };
+    module.exports = { DAY, MAX_INTERVAL_DAYS, RETRY_MS, newState, review, isDue };
     
   };
   defs['./practice.js'] = function (module, exports, require) {
@@ -366,7 +367,9 @@
   defs['./learner.js'] = function (module, exports, require) {
     /* Learner model: everything the adaptive modes know about one learner, as plain JSON (safe to store in
      * localStorage now and in Supabase later). Pure and immutable – every function returns a NEW learner.
-     *   { v:1, thetas:{topic:θ}, attempts:{topic:n}, srs:{factId:{ease,interval,reps,due}}, seen:[itemId], answered:n }
+     *   { v:2, thetas:{topic:θ}, attempts:{topic:n}, srs:{factId:{ease,interval,reps,due}}, last:{factId:ms}, seen:[itemId], answered:n }
+     * `last` = when each fact was last reviewed (ms); it lets merge() decide which of two devices saw a fact most recently.
+     * v1 documents (no `last`) are upgraded on load.
      * Each answered question updates (1) the Elo/1PL skill θ of its topic (rating.js) and (2) the spaced-repetition
      * state of every rule fact the question covers (srs.js). */
     const rating = require('./rating.js');
@@ -379,7 +382,7 @@
     /** A topic needs this many answers before it may be called a weak spot. */
     const MIN_TOPIC_ANSWERS = 3;
     
-    const emptyLearner = () => ({ v: 1, thetas: {}, attempts: {}, srs: {}, seen: [], answered: 0 });
+    const emptyLearner = () => ({ v: 2, thetas: {}, attempts: {}, srs: {}, last: {}, seen: [], answered: 0 });
     
     /** Accept whatever was stored (possibly corrupt or from an older version) and return a valid learner. */
     function sanitize(raw) {
@@ -387,12 +390,16 @@
       if (!raw || typeof raw !== 'object') return L;
       const num = x => typeof x === 'number' && Number.isFinite(x);
       for (const [k, v] of Object.entries(raw.thetas || {})) if (num(v)) L.thetas[k] = Math.max(-6, Math.min(6, v));
-      for (const [k, v] of Object.entries(raw.attempts || {})) if (num(v) && v >= 0) L.attempts[k] = Math.floor(v);
+      for (const [k, v] of Object.entries(raw.attempts || {})) if (num(v) && v >= 0) L.attempts[k] = Math.min(1e6, Math.floor(v));
       for (const [k, v] of Object.entries(raw.srs || {})) {
-        if (v && num(v.ease) && num(v.interval) && num(v.reps) && num(v.due)) L.srs[k] = { ease: v.ease, interval: v.interval, reps: v.reps, due: v.due };
+        // clamped to the ranges the server accepts (backend validate_learner_state), so local data can never make a sync fail
+        if (v && num(v.ease) && num(v.interval) && num(v.reps) && num(v.due)) L.srs[k] = {
+          ease: Math.max(1.3, Math.min(3, v.ease)), interval: Math.max(0, Math.min(3650, v.interval)),
+          reps: Math.max(0, Math.min(10000, Math.floor(v.reps))), due: Math.max(0, Math.min(4e12, v.due)) };
       }
-      if (Array.isArray(raw.seen)) L.seen = Array.from(new Set(raw.seen.filter(x => typeof x === 'string')));
-      L.answered = num(raw.answered) && raw.answered >= 0 ? Math.floor(raw.answered) : 0;
+      for (const [k, v] of Object.entries(raw.last || {})) if (num(v) && v >= 0 && L.srs[k]) L.last[k] = Math.min(4e12, v);
+      if (Array.isArray(raw.seen)) L.seen = Array.from(new Set(raw.seen.filter(x => typeof x === 'string'))).slice(0, 5000);
+      L.answered = num(raw.answered) && raw.answered >= 0 ? Math.min(1e7, Math.floor(raw.answered)) : 0;
       return L;
     }
     
@@ -402,7 +409,8 @@
       const nextSrs = Object.assign({}, learner.srs);
       for (const f of item.fact_ids) nextSrs[f] = srs.review(nextSrs[f] || srs.newState(now), !!correct, now);
       return {
-        v: 1, thetas: r.thetas, attempts: r.attempts, srs: nextSrs,
+        v: 2, thetas: r.thetas, attempts: r.attempts, srs: nextSrs,
+        last: Object.assign({}, learner.last, ...item.fact_ids.map(f => ({ [f]: now }))),
         seen: learner.seen.includes(item.id) ? learner.seen : learner.seen.concat([item.id]),
         answered: learner.answered + 1
       };
@@ -431,7 +439,34 @@
       return readiness({ items, blueprint, thetas: learner.thetas, trials: trials || 300, seed });
     }
     
-    module.exports = { MIN_ANSWERS_FOR_READINESS, MIN_TOPIC_ANSWERS, emptyLearner, sanitize, record, nextSession, weakTopics, dueCount, readinessOf };
+    /** Merge two learner documents (this device + the server's, or two devices). Commutative, associative-enough and idempotent:
+     *  merge(a, b) equals merge(b, a), and merge(a, a) equals a.
+     *  - Skill θ is NOT additively mergeable, so per topic the side with MORE answers wins (θ and its attempt count together);
+     *    on a tie the lower θ wins (the cautious choice). The other side's evidence for that topic is dropped – a known limit.
+     *  - Spaced-repetition state per fact: the side that reviewed the fact LATER wins (ties: more reps, then earlier due).
+     *  - Seen items: union.  Answered: the larger count (the two histories overlap, so summing would double-count). */
+    function merge(a, b) {
+      a = sanitize(a); b = sanitize(b);
+      const out = emptyLearner();
+      for (const t of new Set([...Object.keys(a.attempts), ...Object.keys(b.attempts), ...Object.keys(a.thetas), ...Object.keys(b.thetas)])) {
+        const na = a.attempts[t] || 0, nb = b.attempts[t] || 0;
+        const ta = a.thetas[t] === undefined ? 0 : a.thetas[t], tb = b.thetas[t] === undefined ? 0 : b.thetas[t];
+        const pickA = na !== nb ? na > nb : ta <= tb;
+        out.thetas[t] = pickA ? ta : tb; out.attempts[t] = pickA ? na : nb;
+      }
+      for (const f of new Set([...Object.keys(a.srs), ...Object.keys(b.srs)])) {
+        const sa = a.srs[f], sb = b.srs[f];
+        if (!sa || !sb) { const side = sa ? a : b; out.srs[f] = side.srs[f]; out.last[f] = side.last[f] || 0; continue; }
+        const la = a.last[f] || 0, lb = b.last[f] || 0;
+        const pickA = la !== lb ? la > lb : sa.reps !== sb.reps ? sa.reps > sb.reps : sa.due <= sb.due;
+        out.srs[f] = pickA ? sa : sb; out.last[f] = pickA ? la : lb;
+      }
+      out.seen = Array.from(new Set([...a.seen, ...b.seen])).sort();
+      out.answered = Math.max(a.answered, b.answered);
+      return out;
+    }
+    
+    module.exports = { MIN_ANSWERS_FOR_READINESS, MIN_TOPIC_ANSWERS, emptyLearner, sanitize, merge, record, nextSession, weakTopics, dueCount, readinessOf };
     
   };
   defs['./index.js'] = function (module, exports, require) {

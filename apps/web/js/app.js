@@ -1,7 +1,7 @@
 /* DriveSim – game flow, scoring, progress (localStorage), settings + language picker. */
 (function () {
   'use strict';
-  const D = window.DS, B = window.Board, I = window.I18N, X = window.DSExam, PR = window.DSPractice;
+  const D = window.DS, B = window.Board, I = window.I18N, X = window.DSExam, PR = window.DSPractice, AC = window.DSAccount;
   const app = document.getElementById('app');
   const KEY = 'drivesim.v1';
 
@@ -15,6 +15,7 @@
   let run = null;       // current round
   let board = null;     // current board controller
 
+  const SY = window.DSSyncLib.create({ config: window.DS_CONFIG, storage: localStorage, fetch: (u, i) => window.fetch(u, i), learner: window.DSCore.learner });
   const t = o => I.pick(o, lang);
   const ui = k => t(D.UI[k]);
   const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -59,9 +60,18 @@
           </button>`;
         }).join('')}
       </div>
+      ${AC.html()}
     </section>`;
     const f = app.querySelector(`[data-lang="${focusCode || lang}"]`);
     if (f) f.focus();
+  }
+  /** Pull → merge → push the learner model. Never blocks the app; safe to call when signed out or offline. */
+  let syncing = null;
+  function syncNow(manual) {
+    if (!SY.configured() || !SY.signedIn()) return Promise.resolve({ ok: false, error: SY.configured() ? 'signed_out' : 'not_configured' });
+    if (syncing) return syncing;
+    syncing = SY.sync(() => PR.getLearner(), l => PR.setLearner(l)).then(r => { syncing = null; if (manual || inSettings) { /* panel redraws itself */ } return r; }, e => { syncing = null; throw e; });
+    return syncing;
   }
   /** Back/forward arrow that mirrors in right-to-left languages. */
   const arrow = () => '<span class="arrow" aria-hidden="true">←</span>';
@@ -378,7 +388,9 @@
   });
 
   X.init({ app, t, ex: k => t(D.UI.ex[k]), prog, save, lang: () => lang, home, inExam: () => area === 'exam', isSettings: () => inSettings });
-  PR.init({ app, t, prog, save, lang: () => lang, home, active: () => area === 'weak' || area === 'blitz', isSettings: () => inSettings });
+  PR.init({ app, t, prog, save, lang: () => lang, home, active: () => area === 'weak' || area === 'blitz', isSettings: () => inSettings, onSessionDone: () => { syncNow(false); } });
+  AC.init({ app, t, sync: SY, lang: () => lang, inSettings: () => inSettings, redraw: () => { if (inSettings) settings(); }, syncNow });
   header();
   home();
+  syncNow(false);                                           // pick up progress from other devices (no-op when signed out)
 })();
