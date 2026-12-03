@@ -42,13 +42,23 @@
     if (area === 'exam') X.render(); else if (area) PR.render(); else if (!run) home(); else if (run.done) result(); else show(true);
   }
 
-  /* ---------- settings (language) ---------- */
+  /* ---------- settings ---------- */
+  /** Cards in the order they are actually used: the account first, then how it looks, then language. */
   function settings(focusCode) {
     inSettings = true;
     if (board) { board.destroy(); board = null; }          // a round in progress is kept; "back" resumes it
-    app.innerHTML = `<section class="settings">
-      <button class="ghost" data-act="back-settings">${arrow()} ${ui('back_settings')}</button>
-      <h2>${ui('settings')}</h2>
+    const su = k => t(D.UI.settingsUi[k]);
+    const theme = window.DSTheme;
+
+    const themeCard = `<section class="setcard" aria-labelledby="themehead">
+      <h3 id="themehead">${t(D.UI.theme.title)}</h3>
+      <p class="hint">${t(D.UI.theme.hint)}</p>
+      <div class="segmented" role="radiogroup" aria-labelledby="themehead">
+        ${theme.MODES.map(m => `<button type="button" role="radio" aria-checked="${theme.get() === m}" data-theme-set="${m}">${t(D.UI.theme[m])}</button>`).join('')}
+      </div>
+    </section>`;
+
+    const langCard = `<section class="setcard" aria-labelledby="langhead">
       <h3 id="langhead">${ui('language')}</h3>
       <p class="hint">${ui('languageHint')}</p>
       <div class="langlist" role="radiogroup" aria-labelledby="langhead">
@@ -60,19 +70,22 @@
           </button>`;
         }).join('')}
       </div>
-      <section class="themebox" aria-labelledby="themehead">
-        <h3 id="themehead">${t(D.UI.theme.title)}</h3>
-        <p class="hint">${t(D.UI.theme.hint)}</p>
-        <div class="themelist" role="radiogroup" aria-labelledby="themehead">
-          ${window.DSTheme.MODES.map(m => `<button type="button" class="themeopt" role="radio" aria-checked="${window.DSTheme.get() === m}" data-theme-set="${m}">
-            <span>${t(D.UI.theme[m])}</span>${window.DSTheme.get() === m ? `<span class="tick">✓ ${ui('selected')}</span>` : ''}</button>`).join('')}
-        </div>
-      </section>
-      ${AC.html()}
     </section>`;
-    const f = app.querySelector(`[data-lang="${focusCode || lang}"]`);
+
+    app.innerHTML = `<section class="settings">
+      <div class="setbar">
+        <button class="ghost" data-act="back-settings">${arrow()} ${ui('back_settings')}</button>
+        <h2 tabindex="-1" id="sethead">${ui('settings')}</h2>
+      </div>
+      ${AC.html()}
+      ${themeCard}
+      ${langCard}
+    </section>`;
+    // Keep the keyboard where the user was: on the language just chosen, otherwise nowhere that Enter would fire.
+    const f = focusCode ? app.querySelector(`[data-lang="${focusCode}"]`) : document.getElementById('sethead');
     if (f) f.focus();
   }
+
   /** Pull → merge → push the learner model. Never blocks the app; safe to call when signed out or offline. */
   let syncing = null;
   function syncNow(manual) {

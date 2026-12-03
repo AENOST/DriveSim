@@ -56,7 +56,8 @@ with sync_playwright() as p:
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(url); pg.wait_for_timeout(300)
     t = pg.inner_text('#app')
-    check('a visitor is greeted without a name', 'Hej!' in t)
+    greetings = ('Hej!', 'God morgon!', 'God kväll!')
+    check('a visitor is greeted without a name', any(g in t for g in greetings))
     check('and told progress stays in this browser', 'bara i den här webbläsaren' in t)
     check('the road to the licence is on the start page', 'Din väg till körkortet' in t)
     check('the chance is locked until there are enough answers', 'frågor kvar' in t and '%' not in pg.inner_text('.licence .stagepath'))
@@ -84,9 +85,9 @@ with sync_playwright() as p:
     pg.fill('#acctName', '  Kirill   K  '); pg.click('[data-acct-form=name] button[type=submit]'); pg.wait_for_timeout(150)
     check('a valid name is accepted and tidied up', json.loads(pg.evaluate("localStorage.getItem('drivesim.profile.v1')"))['name'] == 'Kirill K')
     pg.click('[data-act=back-settings]'); pg.wait_for_timeout(150)
-    check('the start page greets you by name', 'Hej, Kirill K!' in pg.inner_text('#app'))
+    check('the start page greets you by name', any(g[:-1] + ', Kirill K!' in pg.inner_text('#app') for g in greetings))
     pg.reload(); pg.wait_for_timeout(350)
-    check('and still does after a reload', 'Hej, Kirill K!' in pg.inner_text('#app'))
+    check('and still does after a reload', any(g[:-1] + ', Kirill K!' in pg.inner_text('#app') for g in greetings))
 
     # a name that arrives from storage or a server is escaped, never executed
     pg.evaluate("localStorage.setItem('drivesim.profile.v1', JSON.stringify({name: '<img src=x onerror=\"window.__xss=1\">'}))")
@@ -99,17 +100,17 @@ with sync_playwright() as p:
     pg.click('[data-acct=name-clear]'); pg.wait_for_timeout(150)
     check('the name can be removed', pg.evaluate("localStorage.getItem('drivesim.profile.v1')") is None)
     pg.click('[data-act=back-settings]'); pg.wait_for_timeout(150)
-    check('and the greeting goes back to no name', 'Hej!' in pg.inner_text('#app'))
+    check('and the greeting goes back to no name', any(g in pg.inner_text('#app') for g in greetings))
 
     # ---------- 4) theme
     pg.click('#settingsBtn'); pg.wait_for_timeout(120)
     check('the appearance section offers three choices', pg.locator('[data-theme-set]').count() == 3)
-    pg.click('[data-theme-set=light]'); pg.wait_for_timeout(120)
+    pg.click('.segmented [data-theme-set=light]'); pg.wait_for_timeout(120)
     check('choosing light switches the page', pg.get_attribute('html', 'data-theme') == 'light')
     check('and the browser is told, for form controls and scrollbars',
           pg.evaluate("getComputedStyle(document.documentElement).colorScheme") == 'light')
     ink_light = pg.evaluate("getComputedStyle(document.body).color")
-    pg.click('[data-theme-set=dark]'); pg.wait_for_timeout(120)
+    pg.click('.segmented [data-theme-set=dark]'); pg.wait_for_timeout(120)
     check('choosing dark switches back', pg.get_attribute('html', 'data-theme') == 'dark')
     check('the two themes really look different', pg.evaluate("getComputedStyle(document.body).color") != ink_light)
     pg.reload(); pg.wait_for_timeout(300)
@@ -140,6 +141,12 @@ with sync_playwright() as p:
     pg.click('details summary'); pg.fill('#acctCode', '123456'); pg.click('[data-acct-form=verify] button[type=submit]'); pg.wait_for_timeout(500)
     check('signing in takes the name from the account', json.loads(pg.evaluate("localStorage.getItem('drivesim.profile.v1')"))['name'] == 'Kirill from the account')
 
+    pg.click('[data-act=back-settings]'); pg.wait_for_timeout(200)
+    check('the account name reaches the start page greeting',
+          any(g[:-1] + ', Kirill from the account!' in pg.inner_text('#app') for g in greetings))
+    check('and the page says the name follows the e-mail', 'följer med din e-post' in pg.inner_text('#app'))
+    pg.click('#settingsBtn'); pg.wait_for_timeout(150)
+
     server['reject'] = True
     pg.click('[data-acct=name-edit]'); pg.wait_for_timeout(100)
     pg.fill('#acctName', 'Something Else'); pg.click('[data-acct-form=name] button[type=submit]'); pg.wait_for_timeout(300)
@@ -150,6 +157,28 @@ with sync_playwright() as p:
     pg.fill('#acctName', 'Nina O\'Brien'); pg.click('[data-acct-form=name] button[type=submit]'); pg.wait_for_timeout(300)
     check('a valid name is sent to the account', server['name'] == "Nina O'Brien")
     check('and the client never sends an untidied name', all(p['display_name'] is None or p['display_name'].strip() == p['display_name'] for p in server['patches']))
+    ctx.close()
+
+    # ---------- 6) signed in on an account with no name yet: one nudge, and setting it reaches the account
+    server['name'] = None; server['patches'] = []
+    ctx = b.new_context(viewport={'width': 420, 'height': 900}, locale='sv-SE')
+    ctx.route('**/js/config.js', lambda r, req: r.fulfill(status=200, content_type='application/javascript', body=CONFIG_JS))
+    ctx.route(BASE + '/**', handler)
+    pg = ctx.new_page()
+    pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.goto(url); pg.wait_for_timeout(250)
+    pg.click('#settingsBtn'); pg.wait_for_timeout(120)
+    pg.fill('#acctEmail', 'nameless@example.test'); pg.click('[data-acct-form=start] button[type=submit]'); pg.wait_for_timeout(200)
+    pg.click('details summary'); pg.fill('#acctCode', '123456'); pg.click('[data-acct-form=verify] button[type=submit]'); pg.wait_for_timeout(500)
+    pg.click('[data-act=back-settings]'); pg.wait_for_timeout(200)
+    check('an account with no name is asked for one on the start page', 'Vad vill du bli kallad?' in pg.inner_text('.acctstrip'))
+    pg.click('.acctstrip [data-start=account]'); pg.wait_for_timeout(150)
+    check('and that nudge opens settings', pg.locator('#acctName').count() == 1)
+    pg.fill('#acctName', 'Nina'); pg.click('[data-acct-form=name] button[type=submit]'); pg.wait_for_timeout(300)
+    check('the new name is stored on the account, not only locally', server['name'] == 'Nina')
+    pg.click('[data-act=back-settings]'); pg.wait_for_timeout(200)
+    check('and the nudge is gone', 'Vad vill du bli kallad?' not in pg.inner_text('.acctstrip'))
     ctx.close()
 
     b.close()

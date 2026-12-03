@@ -507,13 +507,21 @@
       toMenu: T('Till menyn', 'Back to menu'),
       practiceOnly: T('Övning och ingen garanti för det riktiga provet.', 'Practice only, no guarantee for the real test.')
     },
+    settingsUi: {
+      account: T('Konto', 'Account'),
+      appearance: T('Utseende', 'Appearance'),
+      languageSec: T('Språk', 'Language'),
+      done: T('Klar', 'Done')
+    },
     theme: {
       title: T('Utseende', 'Appearance'),
       hint: T('Välj ljust eller mörkt. "Följ systemet" byter när din telefon eller dator byter.', 'Choose light or dark. "Follow the system" switches when your phone or computer does.'),
       system: T('Följ systemet', 'Follow the system'), light: T('Ljust', 'Light'), dark: T('Mörkt', 'Dark')
     },
     start: {
-      greet: T('Hej', 'Hi'), greetAnon: T('Hej!', 'Hi!'),
+      greetMorning: T('God morgon', 'Good morning'), greetDay: T('Hej', 'Hi'), greetEvening: T('God kväll', 'Good evening'),
+      nameNudge: T('Vad vill du bli kallad?', 'What would you like to be called?'),
+      nameFromAccount: T('Namnet följer med din e-post till alla enheter.', 'Your name follows your email to every device.'),
       guest: T('Framstegen sparas bara i den här webbläsaren.', 'Your progress is saved only in this browser.'),
       guestCta: T('Logga in för att spara dem', 'Sign in to keep them'),
       syncedAt: T('Synkat', 'Synced'), notSynced: T('Inte synkad ännu', 'Not synced yet'),
