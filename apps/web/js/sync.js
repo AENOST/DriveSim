@@ -1,0 +1,184 @@
+/* DriveSim – account + learner-state sync (Supabase), with NO third-party scripts: plain fetch against the
+ * GoTrue (auth) and PostgREST endpoints. Offline-first: the app works without an account; syncing only ever
+ * MERGES (DSCore.learner.merge), so a failed or partial sync can never lose local progress.
+ *
+ * Sign-in is an e-mail one-time CODE (no passwords, no redirects). The Supabase e-mail template must contain
+ * {{ .Token }} (see docs/design/adr/0010-learner-state-sync.md).
+ * The anon key is public by design (it only identifies the project; row level security does the protecting).
+ * Works as a plain <script> (window.DSSync) and under Node (tests/sync.js, with injected fetch/storage). */
+(function (root) {
+  'use strict';
+
+  const AUTH_KEY = 'drivesim.auth.v1';
+  const SYNC_KEY = 'drivesim.sync.v1';
+  const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,255}\.[^\s@]{2,}$/;
+  const CODE_RE = /^\d{6,10}$/;
+  const REFRESH_MARGIN_S = 60;
+  const MAX_RETRIES = 2;
+
+  /** A config is usable only with an https project URL (or http on localhost for a local Supabase) and a key. */
+  function validConfig(c) {
+    if (!c || typeof c.supabaseUrl !== 'string' || typeof c.supabaseAnonKey !== 'string' || !c.supabaseAnonKey) return false;
+    try {
+      const u = new URL(c.supabaseUrl);
+      const local = u.hostname === 'localhost' || u.hostname === '127.0.0.1';
+      return (u.protocol === 'https:' || (u.protocol === 'http:' && local)) && !u.username && !u.password;
+    } catch (e) { return false; }
+  }
+
+  /**
+   * @param {object} o
+   * @param {{supabaseUrl:string, supabaseAnonKey:string}} o.config
+   * @param {Storage-like} o.storage  getItem/setItem/removeItem
+   * @param {Function} o.fetch
+   * @param {object} o.learner        DSCore.learner (merge, sanitize)
+   * @param {Function} [o.now]        ms clock
+   */
+  /** JSON with sorted keys, so two documents with the same content compare equal whatever their insertion order. */
+  function canon(x) {
+    if (Array.isArray(x)) return '[' + x.map(canon).join(',') + ']';
+    if (x && typeof x === 'object') return '{' + Object.keys(x).sort().map(k => JSON.stringify(k) + ':' + canon(x[k])).join(',') + '}';
+    return JSON.stringify(x);
+  }
+
+  function create({ config, storage, fetch: doFetch, learner, now }) {
+    const clock = now || (() => Date.now());
+    const ok = validConfig(config);
+    const base = ok ? config.supabaseUrl.replace(/\/+$/, '') : '';
+
+    const read = k => { try { return JSON.parse(storage.getItem(k)); } catch (e) { return null; } };
+    const write = (k, v) => { try { storage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } };
+    const drop = k => { try { storage.removeItem(k); } catch (e) { /* ignore */ } };
+
+    const headers = token => {
+      const h = { 'Content-Type': 'application/json', apikey: config.supabaseAnonKey };
+      if (token) h.Authorization = 'Bearer ' + token;
+      return h;
+    };
+
+    /** One request. Resolves {status, body}; rejects only on network failure (mapped to {error:'network'} by callers). */
+    async function call(method, path, body, token) {
+      const res = await doFetch(base + path, { method, headers: headers(token), body: body === undefined ? undefined : JSON.stringify(body) });
+      let json = null;
+      try { json = await res.json(); } catch (e) { /* empty body (204) */ }
+      return { status: res.status, body: json };
+    }
+
+    const session = () => {
+      const s = read(AUTH_KEY);
+      return s && typeof s.access_token === 'string' && typeof s.refresh_token === 'string' && typeof s.expires_at === 'number' && s.user && typeof s.user.id === 'string' ? s : null;
+    };
+    const keepSession = r => {
+      const b = r.body || {};
+      if (!b.access_token || !b.refresh_token || !b.user || !b.user.id) return null;
+      const s = {
+        access_token: b.access_token, refresh_token: b.refresh_token,
+        expires_at: typeof b.expires_at === 'number' ? b.expires_at : Math.floor(clock() / 1000) + (Number(b.expires_in) || 3600),
+        user: { id: b.user.id, email: b.user.email || '' }
+      };
+      write(AUTH_KEY, s); return s;
+    };
+    const errorOf = r => {
+      const code = String((r.body && (r.body.error_code || r.body.code)) || '');
+      if (r.status === 429 || /rate_limit/.test(code)) return 'rate_limit';
+      if (r.status === 401 || r.status === 403) return /otp|expired|invalid/.test(code + ' ' + String((r.body && r.body.msg) || '')) ? 'invalid_code' : 'auth';
+      if (r.status === 400 || r.status === 422) return /otp|expired|invalid/.test(code + ' ' + String((r.body && (r.body.msg || r.body.message)) || '')) ? 'invalid_code' : 'bad_request';
+      return 'server';
+    };
+
+    /** Valid access token, refreshed when it is about to expire; null if signed out or the refresh was refused. */
+    async function token() {
+      const s = session(); if (!s) return null;
+      if (s.expires_at - clock() / 1000 > REFRESH_MARGIN_S) return s.access_token;
+      const r = await call('POST', '/auth/v1/token?grant_type=refresh_token', { refresh_token: s.refresh_token });
+      if (r.status === 200) { const n = keepSession(r); return n ? n.access_token : null; }
+      if (r.status === 400 || r.status === 401 || r.status === 403) drop(AUTH_KEY);   // refresh token revoked/expired → signed out
+      return null;
+    }
+
+    return {
+      configured: () => ok,
+      session,
+      signedIn: () => !!session(),
+      lastSync: () => { const s = read(SYNC_KEY); return s && typeof s.at === 'number' ? s.at : null; },
+
+      /** Step 1: e-mail a one-time code. */
+      async start(email) {
+        if (!ok) return { ok: false, error: 'not_configured' };
+        email = String(email || '').trim().toLowerCase();
+        if (!EMAIL_RE.test(email)) return { ok: false, error: 'bad_email' };
+        try {
+          const r = await call('POST', '/auth/v1/otp', { email, create_user: true });
+          return r.status === 200 ? { ok: true } : { ok: false, error: errorOf(r) };
+        } catch (e) { return { ok: false, error: 'network' }; }
+      },
+
+      /** Step 2: exchange the code for a session. */
+      async verify(email, code) {
+        if (!ok) return { ok: false, error: 'not_configured' };
+        email = String(email || '').trim().toLowerCase(); code = String(code || '').replace(/\s+/g, '');
+        if (!EMAIL_RE.test(email)) return { ok: false, error: 'bad_email' };
+        if (!CODE_RE.test(code)) return { ok: false, error: 'invalid_code' };
+        try {
+          const r = await call('POST', '/auth/v1/verify', { type: 'email', email, token: code });
+          if (r.status !== 200) return { ok: false, error: errorOf(r) };
+          const s = keepSession(r);
+          return s ? { ok: true, user: s.user } : { ok: false, error: 'server' };
+        } catch (e) { return { ok: false, error: 'network' }; }
+      },
+
+      /** Sign out. Local progress is kept; only the tokens are removed (and revoked on the server, best effort). */
+      async signOut() {
+        const s = session(); drop(AUTH_KEY); drop(SYNC_KEY);
+        if (ok && s) { try { await call('POST', '/auth/v1/logout', undefined, s.access_token); } catch (e) { /* offline: the token expires on its own */ } }
+        return { ok: true };
+      },
+
+      /**
+       * Pull → merge → push. `getLocal()` returns the current local learner, `setLocal(l)` stores a new one.
+       * Local progress is only ever merged with, never replaced.
+       */
+      async sync(getLocal, setLocal) {
+        if (!ok) return { ok: false, error: 'not_configured' };
+        try {
+          for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+            const tk = await token();
+            if (!tk) return { ok: false, error: 'signed_out' };
+            const got = await call('GET', '/rest/v1/learner_state?select=rev,state', undefined, tk);
+            if (got.status === 401 || got.status === 403) return { ok: false, error: 'signed_out' };
+            if (got.status !== 200 || !Array.isArray(got.body)) return { ok: false, error: 'server' };
+            const remote = got.body[0] || null;
+            const merged = learner.merge(getLocal(), remote ? remote.state : null);
+            const same = remote && canon(learner.merge(remote.state, null)) === canon(merged);
+            if (!same) {
+              const put = await call('POST', '/rest/v1/rpc/put_learner', { p_state: merged, p_expected_rev: remote ? remote.rev : 0 }, tk);
+              if (put.status < 200 || put.status >= 300) {
+                if (put.body && put.body.code === '40001' && attempt < MAX_RETRIES) continue;   // another device wrote first: re-read, re-merge
+                if (put.body && put.body.code === '40001') return { ok: false, error: 'conflict' };
+                return { ok: false, error: put.status === 401 || put.status === 403 ? 'signed_out' : 'server' };
+              }
+            }
+            setLocal(learner.merge(getLocal(), merged));           // keep answers given while the request was in flight
+            const at = clock(); write(SYNC_KEY, { at });
+            return { ok: true, at, pushed: !same };
+          }
+          return { ok: false, error: 'conflict' };
+        } catch (e) { return { ok: false, error: 'network' }; }
+      },
+
+      /** Delete the synced copy on the server (local progress stays). */
+      async deleteRemote() {
+        if (!ok) return { ok: false, error: 'not_configured' };
+        try {
+          const tk = await token(); if (!tk) return { ok: false, error: 'signed_out' };
+          const r = await call('POST', '/rest/v1/rpc/delete_learner', {}, tk);
+          if (r.status >= 200 && r.status < 300) { drop(SYNC_KEY); return { ok: true }; }
+          return { ok: false, error: r.status === 401 || r.status === 403 ? 'signed_out' : 'server' };
+        } catch (e) { return { ok: false, error: 'network' }; }
+      }
+    };
+  }
+
+  const api = { create, validConfig, AUTH_KEY, SYNC_KEY };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DSSyncLib = api;
+})(typeof window !== 'undefined' ? window : globalThis);

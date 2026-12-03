@@ -26,7 +26,7 @@ Swedish and English. No install, no build step, no accounts.
 
 **Topics covered:** högerregeln · väjningsplikt & STOP · huvudled · traffic lights · pedestrian & cycle crossings · roundabouts · speed · alcohol · tyres · stopping & parking · phone in the car · emergency vehicles · police signals.
 
-**Game feel:** rounds of 8–10, instant feedback with the rule explained and its source, points and streaks, levels, and a "practise more on" list built from your mistakes. Progress is saved in your own browser (`localStorage`), nothing leaves your device.
+**Game feel:** rounds of 8–10, instant feedback with the rule explained and its source, points and streaks, levels, and a "practise more on" list built from your mistakes. Progress is saved in your own browser (`localStorage`) and nothing leaves your device, unless you choose to sign in: optional e-mail-code accounts sync only your learning data (answers, level per topic, review schedule) to Supabase (off until the deployment is configured, see ADR-0010).
 
 **Keyboard:** press `1`–`4` to answer, `Enter` for next.
 

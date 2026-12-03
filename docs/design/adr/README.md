@@ -10,3 +10,5 @@ Status of all ADRs: **Proposed** until Kirill approves the design spec.
 - [0006 – Language-agnostic content model](0006-i18n-content-model.md)
 - [0007 – Single source of truth: versioned rule catalog](0007-rule-catalog.md)
 - [0008 – Freemium with privacy by design](0008-privacy-and-monetization.md)
+- [0009 – A fixed, hand-written, source-checked question bank](0009-fixed-hand-written-question-bank.md)
+- [0010 – Learner-state sync as a validated JSON document](0010-learner-state-sync.md)

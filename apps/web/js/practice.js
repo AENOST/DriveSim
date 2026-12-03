@@ -141,6 +141,7 @@
     best[kind] = Math.max(best[kind] || 0, correctCount());
     ctx.save();
     estimate = stats();
+    if (ctx.onSessionDone) ctx.onSessionDone();
     if (!ctx.isSettings()) result();
   }
 
@@ -227,5 +228,9 @@
   /** Facts due for review right now (for the badge on the home screen). */
   function dueNow() { return L.dueCount(load(), Date.now()); }
 
-  root.DSPractice = { init, open, render, leave, dueNow };
+  /** For sync: read the stored learner, or replace it with a merged one (also updates a session in progress). */
+  function getLearner() { return load(); }
+  function setLearner(l) { learner = L.sanitize(l); store(); }
+
+  root.DSPractice = { init, open, render, leave, dueNow, getLearner, setLearner };
 })(typeof window !== 'undefined' ? window : globalThis);

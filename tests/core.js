@@ -148,6 +148,7 @@ eq(assemble({ items, blueprint: BLIXT, seed: 'b' }).itemIds.length, 10, 'Blixtpr
   ok(w.ease < s.ease && w.ease >= 1.3, 'miss lowers ease, floor 1.3');
   let e = srs.newState(now); for (let i = 0; i < 50; i++) e = srs.review(srs.review(e, true, now), false, now);
   ok(e.ease >= 1.3, 'ease never below floor');
+  { let g = srs.newState(now); for (let i = 0; i < 40; i++) g = srs.review(g, true, now); ok(g.interval <= srs.MAX_INTERVAL_DAYS, 'interval is capped'); }
 }
 
 // ---- adaptive practice
@@ -207,6 +208,38 @@ eq(assemble({ items, blueprint: BLIXT, seed: 'b' }).itemIds.length, 10, 'Blixtpr
   const rd = learner.readinessOf(M, { items, blueprint: PROVLAGE, trials: 50, seed: 1 });
   ok(rd && rd.probability >= 0 && rd.probability <= 1, 'readiness estimate once enough answers exist');
 
+  // merge (two devices / guest data + account data)
+  {
+    const mk = (topic, wrong, n, t) => { let x = learner.emptyLearner(); const q0 = items.find(q => q.topic === topic); for (let i = 0; i < n; i++) x = learner.record(x, q0, !wrong, t + i); return x; };
+    const [t1, t2] = Array.from(new Set(items.map(q => q.topic)));
+    const phone = mk(t1, false, 6, now), laptop = mk(t2, true, 4, now + 5000);
+    const m = learner.merge(phone, laptop);
+    ok(m.attempts[t1] === 6 && m.attempts[t2] === 4, 'merge keeps topics from both devices');
+    eq(learner.merge(phone, laptop), learner.merge(laptop, phone), 'merge is commutative');
+    eq(learner.merge(phone, phone), learner.sanitize(phone), 'merge is idempotent');
+    eq(learner.merge(phone, learner.emptyLearner()), learner.sanitize(phone), 'merging with an empty learner changes nothing');
+    eq(learner.merge(learner.merge(phone, laptop), phone), m, 'merging the same data again is stable');
+    // same topic on both: more answers wins
+    const few = mk(t1, true, 3, now), many = mk(t1, false, 9, now);
+    eq(learner.merge(few, many).attempts[t1], 9, 'per topic the side with more answers wins');
+    eq(learner.merge(few, many).thetas[t1], many.thetas[t1], 'θ travels with its attempt count');
+    // same fact: the later review wins, even if it was a miss
+    const q0 = items.find(q => q.topic === t1), f0 = q0.fact_ids[0];
+    const early = learner.record(learner.emptyLearner(), q0, true, now), late = learner.record(learner.emptyLearner(), q0, false, now + 60000);
+    eq(learner.merge(early, late).srs[f0], late.srs[f0], 'the more recent review of a fact wins');
+    eq(learner.merge(late, early).srs[f0], late.srs[f0], '… regardless of argument order');
+    eq(learner.merge(early, late).last[f0], now + 60000, 'last-reviewed time is kept');
+    // seen = union, answered = max
+    eq(learner.merge(phone, laptop).seen, Array.from(new Set([...phone.seen, ...laptop.seen])).sort(), 'seen is the union');
+    eq(learner.merge(phone, laptop).answered, Math.max(phone.answered, laptop.answered), 'answered is the larger count, not the sum');
+    // result is always a valid learner
+    eq(learner.sanitize(m), m, 'merge output is canonical');
+    eq(learner.merge(null, phone), learner.sanitize(phone), 'garbage on one side is ignored');
+    // v1 documents (no `last`) are upgraded
+    const v1 = { v: 1, thetas: { a: 1 }, attempts: { a: 5 }, srs: {}, seen: [], answered: 5 };
+    eq(learner.sanitize(v1).v, 2, 'v1 documents are upgraded to v2'); eq(learner.sanitize(v1).last, {}, 'with an empty last map');
+  }
+
   // sanitize: corrupt storage never breaks the app
   eq(learner.sanitize(null), learner.emptyLearner(), 'null → empty learner');
   eq(learner.sanitize('garbage'), learner.emptyLearner(), 'string → empty learner');
@@ -214,6 +247,8 @@ eq(assemble({ items, blueprint: BLIXT, seed: 'b' }).itemIds.length, 10, 'Blixtpr
   eq(dirty.thetas, { b: 6, c: 1 }, 'θ: non-numbers dropped, clamped to ±6');
   eq(dirty.attempts, { b: 2 }, 'attempts: negatives dropped, floored');
   eq(Object.keys(dirty.srs), ['f2'], 'incomplete SRS states dropped');
+  eq(learner.sanitize({ srs: { f: { ease: 99, interval: 99999, reps: 1, due: 1 } } }).srs.f.ease, 3, 'ease clamped to the server range');
+  eq(learner.sanitize({ srs: { f: { ease: 99, interval: 99999, reps: 1, due: 1 } } }).srs.f.interval, 3650, 'interval clamped to the server range');
   eq(dirty.seen, ['q1'], 'seen deduplicated, non-strings dropped'); eq(dirty.answered, 0, 'negative answered → 0');
 }
 

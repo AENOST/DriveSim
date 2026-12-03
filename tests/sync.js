@@ -1,0 +1,161 @@
+/* Sync client tests against an in-memory fake of Supabase (GoTrue + PostgREST). Run: node tests/sync.js */
+'use strict';
+const assert = require('assert');
+const core = require('../packages/core/src/index.js');
+const Sync = require('../apps/web/js/sync.js');
+const L = core.learner;
+let n = 0;
+const ok = (c, m) => { assert.ok(c, m); n++; };
+const eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
+
+const BASE = 'https://abc.supabase.co';
+const CONFIG = { supabaseUrl: BASE, supabaseAnonKey: 'anon-key-for-tests' };
+const mem = () => { const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; }, dump: () => m }; };
+
+/** Fake backend. `hooks.beforePut` lets a test inject a concurrent write from "another device". */
+function backend() {
+  const B = { rows: {}, log: [], codes: { '123456': 'u@example.test' }, tokens: {}, refresh: {}, down: false, hooks: {}, clock: 1e9, ttl: 3600, n: 0 };
+  const mint = uid => {
+    const a = 'at-' + (++B.n), r = 'rt-' + B.n;
+    B.tokens[a] = uid; B.refresh[r] = uid;
+    return { access_token: a, refresh_token: r, expires_in: B.ttl, expires_at: Math.floor(B.clock / 1000) + B.ttl, user: { id: uid, email: 'u@example.test' } };
+  };
+  B.fetch = async (url, init) => {
+    if (B.down) throw new TypeError('network down');
+    const body = init.body ? JSON.parse(init.body) : undefined;
+    const path = url.slice(BASE.length);
+    const h = init.headers || {};
+    B.log.push({ url, method: init.method, headers: h, body });
+    const res = (status, json) => ({ status, json: async () => { if (json === undefined) throw new Error('empty'); return json; } });
+    if (h.apikey !== CONFIG.supabaseAnonKey) return res(401, { message: 'no apikey' });
+    if (path === '/auth/v1/otp') return /@/.test(body.email) ? (B.rateLimited ? res(429, { error_code: 'over_email_send_rate_limit' }) : res(200, {})) : res(422, { msg: 'bad' });
+    if (path === '/auth/v1/verify') return B.codes[body.token] === body.email ? res(200, mint('user-1')) : res(403, { error_code: 'otp_expired', msg: 'Token has expired or is invalid' });
+    if (path.startsWith('/auth/v1/token?grant_type=refresh_token')) return B.refresh[body.refresh_token] ? res(200, mint(B.refresh[body.refresh_token])) : res(400, { error_code: 'refresh_token_not_found' });
+    if (path === '/auth/v1/logout') { delete B.tokens[(h.Authorization || '').slice(7)]; return res(204); }
+    const uid = B.tokens[(h.Authorization || '').slice(7)];
+    if (!uid) return res(401, { message: 'JWT invalid' });
+    if (path === '/rest/v1/learner_state?select=rev,state') return res(200, B.rows[uid] ? [B.rows[uid]] : []);
+    if (path === '/rest/v1/rpc/put_learner') {
+      if (B.hooks.beforePut) { const f = B.hooks.beforePut; B.hooks.beforePut = null; f(uid); }
+      const row = B.rows[uid];
+      if (body.p_expected_rev === 0 ? !!row : !row || row.rev !== body.p_expected_rev) return res(409, { code: '40001', message: 'revision conflict' });
+      B.rows[uid] = { rev: (row ? row.rev : 0) + 1, state: body.p_state };
+      return res(200, B.rows[uid].rev);
+    }
+    if (path === '/rest/v1/rpc/delete_learner') { delete B.rows[uid]; return res(204); }
+    return res(404, {});
+  };
+  return B;
+}
+
+const answered = (topic, count, t) => { const q0 = core.rng && require('../packages/question-bank/src/index.js').load().find(q => q.topic === topic); let x = L.emptyLearner(); for (let i = 0; i < count; i++) x = L.record(x, q0, i % 2 === 0, t + i); return x; };
+const topics = Array.from(new Set(require('../packages/question-bank/src/index.js').load().map(q => q.topic)));
+const device = (B, storage, startState) => {
+  let local = startState || L.emptyLearner();
+  const api = Sync.create({ config: CONFIG, storage: storage || mem(), fetch: B.fetch, learner: L, now: () => B.clock });
+  return { api, get: () => local, set: l => { local = l; }, sync: () => api.sync(() => local, l => { local = l; }) };
+};
+const signIn = async d => { const a = await d.api.start('u@example.test'); const b = await d.api.verify('u@example.test', '123456'); return [a, b]; };
+
+(async () => {
+  // ---- config validation
+  ok(Sync.validConfig(CONFIG), 'https project URL + key is valid');
+  ok(Sync.validConfig({ supabaseUrl: 'http://localhost:54321', supabaseAnonKey: 'k' }), 'http on localhost is allowed (local Supabase)');
+  ok(Sync.validConfig({ supabaseUrl: 'http://127.0.0.1:54321', supabaseAnonKey: 'k' }), 'http on 127.0.0.1 is allowed');
+  ok(!Sync.validConfig({ supabaseUrl: 'http://abc.supabase.co', supabaseAnonKey: 'k' }), 'plain http to a remote host is refused (tokens would travel in clear text)');
+  ok(!Sync.validConfig({ supabaseUrl: 'https://user:pw@abc.supabase.co', supabaseAnonKey: 'k' }), 'credentials in the URL are refused');
+  ok(!Sync.validConfig({ supabaseUrl: 'https://abc.supabase.co', supabaseAnonKey: '' }) && !Sync.validConfig({}) && !Sync.validConfig(null) && !Sync.validConfig({ supabaseUrl: 'nonsense', supabaseAnonKey: 'k' }), 'empty / garbage config is refused');
+  const off = Sync.create({ config: { supabaseUrl: '', supabaseAnonKey: '' }, storage: mem(), fetch: () => { throw new Error('must not be called'); }, learner: L });
+  ok(!off.configured(), 'unconfigured client reports it'); eq((await off.start('a@b.se')).error, 'not_configured', 'no request without config');
+  eq((await off.sync(() => L.emptyLearner(), () => {})).error, 'not_configured', 'sync without config is a no-op');
+
+  // ---- sign in
+  const B = backend();
+  const A = device(B);
+  eq((await A.api.start('not an email')).error, 'bad_email', 'bad e-mail rejected before any request'); eq(B.log.length, 0, '… without calling the server');
+  eq((await A.api.verify('u@example.test', 'abc')).error, 'invalid_code', 'non-numeric code rejected locally'); eq(B.log.length, 0, '… without calling the server');
+  B.rateLimited = true; eq((await A.api.start('u@example.test')).error, 'rate_limit', 'rate limit is reported'); B.rateLimited = false;
+  const [s1, s2] = await signIn(A);
+  ok(s1.ok && s2.ok, 'sign in with the right code');
+  eq(B.log.find(x => x.url.endsWith('/auth/v1/otp')).body, { email: 'u@example.test', create_user: true }, 'OTP request carries only the e-mail');
+  ok(!B.log.some(x => JSON.stringify(x.body || '').includes('password')), 'no password is ever sent');
+  ok(A.api.signedIn() && A.api.session().user.id === 'user-1', 'session stored');
+  eq((await device(B).api.verify('u@example.test', '999999')).error, 'invalid_code', 'wrong code → invalid_code');
+  ok(!device(B).api.signedIn(), 'and no session is created');
+
+  // ---- first sync creates the server copy
+  A.set(answered(topics[0], 6, 1e12));
+  const before = JSON.stringify(A.get());
+  let r = await A.sync();
+  ok(r.ok && r.pushed, 'first sync pushes'); eq(B.rows['user-1'].rev, 1, 'server has revision 1'); eq(B.rows['user-1'].state.answered, 6, 'with the local answers');
+  eq(A.get().answered, 6, 'local data unchanged by a first sync'); ok(A.api.lastSync() !== null, 'last sync time recorded');
+  const putsBefore = B.log.filter(x => x.url.endsWith('put_learner')).length;
+  r = await A.sync(); ok(r.ok && !r.pushed, 'second sync with nothing new does not write'); eq(B.log.filter(x => x.url.endsWith('put_learner')).length, putsBefore, '… no put_learner call');
+
+  // ---- a second device merges both histories
+  const P = device(B, mem(), answered(topics[1], 5, 2e12)); await signIn(P);
+  r = await P.sync(); ok(r.ok && r.pushed, 'second device syncs');
+  ok(P.get().attempts[topics[0]] === 6 && P.get().attempts[topics[1]] === 5, 'second device now has both devices\' topics');
+  eq(B.rows['user-1'].rev, 2, 'server revision bumped');
+  await A.sync(); ok(A.get().attempts[topics[1]] === 5, 'first device pulls the other device\'s progress');
+  eq(JSON.stringify(Object.keys(A.get().attempts).sort()), JSON.stringify(Object.keys(P.get().attempts).sort()), 'both devices converge');
+
+  // ---- guest → account: local data from before signing in is merged in, not replaced
+  const G = device(B, mem(), answered(topics[2], 4, 3e12)); await signIn(G);
+  await G.sync(); ok(G.get().attempts[topics[2]] === 4 && G.get().attempts[topics[0]] === 6, 'guest progress kept AND account progress pulled');
+  ok(B.rows['user-1'].state.attempts[topics[2]] === 4, 'guest progress reached the server');
+
+  // ---- conflict: another device writes between our read and our write
+  const C = device(B, mem(), answered(topics[3], 3, 4e12)); await signIn(C);
+  B.hooks.beforePut = () => { B.rows['user-1'] = { rev: B.rows['user-1'].rev + 1, state: L.merge(B.rows['user-1'].state, answered(topics[4], 2, 5e12)) }; };
+  r = await C.sync(); ok(r.ok, 'a revision conflict is retried and succeeds');
+  ok(B.rows['user-1'].state.attempts[topics[4]] === 2 && B.rows['user-1'].state.attempts[topics[3]] === 3, 'the concurrent write was NOT overwritten');
+  ok(C.get().attempts[topics[4]] === 2, 'and the retrying device picked it up');
+  B.hooks.beforePut = null;
+  let always = 0; const origFetch = B.fetch;
+  const stubborn = { api: Sync.create({ config: CONFIG, storage: mem(), learner: L, fetch: async (u, i) => { if (u.endsWith('put_learner')) { always++; return { status: 409, json: async () => ({ code: '40001' }) }; } return origFetch(u, i); } }), get: () => answered(topics[5], 2, 6e12) };
+  await stubborn.api.verify('u@example.test', '123456');
+  const loc = stubborn.get(); r = await stubborn.api.sync(() => loc, () => { throw new Error('must not store on failure'); });
+  eq(r.error, 'conflict', 'permanent conflict gives up with "conflict"'); ok(always <= 3, 'after a bounded number of retries (' + always + ')');
+
+  // ---- answers given while a sync is in flight are kept
+  const D = device(B, mem(), answered(topics[0], 2, 7e12)); await signIn(D);
+  const extra = answered(topics[6], 3, 8e12);
+  let reads = 0;   // the user answers while the request is in flight: every read after the first already contains the new answers
+  r = await D.api.sync(() => (reads++ === 0 ? D.get() : L.merge(D.get(), extra)), l => { D.set(l); });
+  ok(D.get().attempts[topics[6]] === 3, 'progress made during the request survives');
+
+  // ---- network failure leaves local data alone
+  const F = device(B, mem(), answered(topics[0], 3, 9e12)); await signIn(F);
+  const snap = JSON.stringify(F.get()); B.down = true;
+  r = await F.sync(); eq(r.error, 'network', 'offline → network error'); eq(JSON.stringify(F.get()), snap, 'local data untouched when offline'); B.down = false;
+  eq((await device(B).api.start('u@example.test')).ok, true, 'works again when back online');
+
+  // ---- token refresh / revocation
+  const T = device(B, mem(), answered(topics[0], 2, 1e13)); await signIn(T);
+  B.clock += (3600 + 10) * 1000;                                   // access token expired
+  r = await T.sync(); ok(r.ok, 'expired access token is refreshed transparently');
+  ok(B.log.some(x => x.url.includes('grant_type=refresh_token')), 'via the refresh endpoint');
+  B.clock += (3600 + 10) * 1000; B.refresh = {};                   // refresh token revoked server-side
+  r = await T.sync(); eq(r.error, 'signed_out', 'a revoked refresh token signs the user out'); ok(!T.api.signedIn(), 'and the session is removed');
+  ok(T.get().answered >= 2, 'local progress is still there after being signed out');
+  eq((await device(B).sync()).error, 'signed_out', 'sync without a session says signed_out');
+
+  // ---- sign out keeps local data, clears tokens, revokes
+  const O = device(B, mem(), answered(topics[0], 4, 2e13)); await signIn(O); await O.sync();
+  await O.api.signOut();
+  ok(!O.api.signedIn() && O.api.lastSync() === null, 'sign out clears the session'); const keptO = O.get().answered; await O.api.signOut(); ok(keptO >= 4 && O.get().answered === keptO, 'but keeps local progress');
+  ok(B.log.some(x => x.url.endsWith('/auth/v1/logout')), 'and revokes the token on the server');
+
+  // ---- delete synced copy
+  const X = device(B, mem(), answered(topics[0], 2, 3e13)); await signIn(X); await X.sync();
+  ok(!!B.rows['user-1'], 'there is a server copy'); r = await X.api.deleteRemote(); ok(r.ok && !B.rows['user-1'], 'delete removes the server copy'); ok(X.get().answered >= 2, 'local progress stays');
+
+  // ---- every request goes to the configured host only, and carries only the anon key + (when signed in) our token
+  ok(B.log.every(x => x.url.startsWith(BASE + '/')), 'all requests go to the configured Supabase host');
+  ok(B.log.every(x => x.headers.apikey === CONFIG.supabaseAnonKey), 'every request carries the anon key');
+  ok(B.log.filter(x => /\/auth\/v1\/(otp|verify)$/.test(x.url)).every(x => !x.headers.Authorization), 'sign-in requests carry no bearer token');
+  ok(!JSON.stringify(B.log.map(x => x.body)).includes('anon-key-for-tests'), 'the key is never sent in a body');
+
+  console.log(`✔ sync client OK – ${n} assertions (config guard, e-mail code sign-in, merge-sync, conflicts, offline, refresh, sign-out, delete)`);
+})().catch(e => { console.error(e); process.exit(1); });
