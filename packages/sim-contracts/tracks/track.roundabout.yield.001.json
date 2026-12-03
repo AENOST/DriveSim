@@ -1,0 +1,159 @@
+{
+  "schema": "drivesim.track/1",
+  "id": "track.roundabout.yield.001",
+  "version": 1,
+  "family": "roundabout",
+  "title": {
+    "sv": "Infart i cirkulationsplats – väjningsplikt",
+    "en": "Entering a roundabout – giving way"
+  },
+  "learning_goals": [
+    "rf.trafikregler.cirkulationsplats.vajningsplikt",
+    "rf.trafikregler.cirkulationsplats.motsols",
+    "rf.trafikregler.hastighetsgranser.tattbebyggt"
+  ],
+  "conditions": {
+    "time": "day",
+    "weather": "clear",
+    "friction": 0.8
+  },
+  "map": {
+    "lanes": [
+      {
+        "id": "approach",
+        "points": [
+          [
+            -60,
+            0
+          ],
+          [
+            -12,
+            0
+          ]
+        ],
+        "speed_limit_kmh": 50
+      },
+      {
+        "id": "ring",
+        "ring": {
+          "center": [
+            0,
+            0
+          ],
+          "radius": 12,
+          "ccw": true
+        },
+        "speed_limit_kmh": 30
+      },
+      {
+        "id": "exit_east",
+        "points": [
+          [
+            12,
+            0
+          ],
+          [
+            60,
+            0
+          ]
+        ],
+        "speed_limit_kmh": 50
+      }
+    ],
+    "zones": [
+      {
+        "id": "approach_zone",
+        "shape": "rect",
+        "min": [
+          -60,
+          -4
+        ],
+        "max": [
+          -16,
+          4
+        ]
+      },
+      {
+        "id": "rbt_entry",
+        "shape": "circle",
+        "center": [
+          -14,
+          0
+        ],
+        "radius": 4
+      },
+      {
+        "id": "finish",
+        "shape": "circle",
+        "center": [
+          50,
+          0
+        ],
+        "radius": 6
+      }
+    ],
+    "conflict_points": [
+      {
+        "id": "entry_conflict",
+        "pos": [
+          -12,
+          0
+        ]
+      }
+    ]
+  },
+  "ego": {
+    "pos": [
+      -60,
+      0
+    ],
+    "heading_deg": 0,
+    "speed_kmh": 30
+  },
+  "npcs": [
+    {
+      "id": "npc_car_1",
+      "lane": "ring",
+      "s0": 0,
+      "speed_kmh": 21.6,
+      "spawn_t": 0
+    }
+  ],
+  "end": {
+    "zone": "finish",
+    "timeout_s": 60
+  },
+  "rules": [
+    {
+      "id": "speed_approach",
+      "type": "max_speed",
+      "zone": "approach_zone",
+      "kmh": 50,
+      "tolerance_kmh": 3,
+      "fact": "rf.trafikregler.hastighetsgranser.tattbebyggt",
+      "severity": "major"
+    },
+    {
+      "id": "yield_entry",
+      "type": "must_yield",
+      "zone": "rbt_entry",
+      "conflict_point": "entry_conflict",
+      "to_lane": "ring",
+      "min_gap_s": 3.0,
+      "fact": "rf.trafikregler.cirkulationsplats.vajningsplikt",
+      "severity": "critical"
+    }
+  ],
+  "scoring": {
+    "weights": {
+      "rules": 0.5,
+      "risk": 0.3,
+      "smooth": 0.1,
+      "eco": 0.1
+    }
+  },
+  "pass": {
+    "min_score": 75,
+    "no_critical_faults": true
+  }
+}

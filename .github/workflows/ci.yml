@@ -23,6 +23,18 @@ jobs:
           node-version: 20
       - run: npm test
 
+  simcore:
+    name: 3D simulation core (C#)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      # SimCore.Tests has no NuGet dependencies (see its nuget.config), so this never touches the network.
+      - run: dotnet build apps/unity/SimCore.Tests -p:UseAppHost=false --nologo
+      - run: dotnet apps/unity/SimCore.Tests/bin/Debug/net8.0/SimCore.Tests.dll
+
   secrets:
     name: Secret scan (gitleaks)
     runs-on: ubuntu-latest

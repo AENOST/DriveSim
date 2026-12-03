@@ -1,0 +1,23 @@
+{
+  "description": "Stopping distances published by Trafikverket (good tyres, road and weather), from the rule catalog. friction is the EFFECTIVE value that reproduces that table with this reaction time - not a measured tyre coefficient. The vehicle model must land within tolerance_pct of every case.",
+  "reaction_s": 1.0,
+  "friction": 0.47,
+  "tolerance_pct": 12,
+  "cases": [
+    {
+      "kmh": 50,
+      "meters": 35,
+      "fact": "rf.trafiksakerhet.stoppstracka.50kmh-35m"
+    },
+    {
+      "kmh": 70,
+      "meters": 56,
+      "fact": "rf.trafiksakerhet.stoppstracka.70kmh-56m"
+    },
+    {
+      "kmh": 100,
+      "meters": 97,
+      "fact": "rf.trafiksakerhet.stoppstracka.100kmh-97m"
+    }
+  ]
+}

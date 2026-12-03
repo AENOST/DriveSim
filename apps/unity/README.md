@@ -1,0 +1,41 @@
+# DriveSim 3D (Unity) – foundation
+
+Status: **skeleton**. `SimCore` is written and unit-tested; the Unity side has never been opened in the
+editor, so treat `Assets/` as a starting point rather than working code.
+
+## What is where
+
+| Path | What it is | Tested |
+|---|---|---|
+| `Packages/com.drivesim.simcore/Runtime` | The whole simulation: JSON, seeded RNG, geometry, track loader, vehicle model, rule predicates, scoring, replay. **No `UnityEngine` reference** | ✅ 53 assertions in CI |
+| `SimCore.Tests` | Plain `dotnet` console runner compiling the same sources (no NuGet packages, so it builds offline) | ✅ |
+| `Assets/DriveSim/Runtime/TrackRunner.cs` | Presentation only: feeds input to SimCore at a fixed step and draws the result | ❌ never run |
+| `Assets/StreamingAssets/tracks` | Copies of `packages/sim-contracts/tracks` | – |
+
+Keeping the rules out of `UnityEngine` is the point: it can be tested in CI without a Unity licence, and the
+same code can later run server-side to re-score an uploaded replay.
+
+## Run the tests (no Unity needed)
+
+```sh
+dotnet build apps/unity/SimCore.Tests -p:UseAppHost=false
+dotnet apps/unity/SimCore.Tests/bin/Debug/net8.0/SimCore.Tests.dll
+```
+
+## Open it in Unity
+
+1. Install **Unity 2022.3 LTS** via Unity Hub, with the iOS and Android build modules.
+2. Add this folder (`apps/unity`) as a project.
+3. Expect the first open to take a while and to produce warnings: there is no scene yet.
+4. Make a scene: an empty GameObject with `TrackRunner`, a cube for `EgoView`, a cube prefab for `NpcPrefab`, a camera above.
+5. Press Play and steer with the arrow keys.
+
+## Known gaps
+
+- No scene, no art, no URP settings, no input-system bindings (the runner still uses the legacy `Input` class).
+- `StreamingAssets` is read with `File.ReadAllText`, which **does not work on Android** – it needs `UnityWebRequest`.
+- The track copies under `Assets/StreamingAssets/tracks` are duplicates; a build step should copy them instead.
+- Determinism holds within one runtime. `Math.Sin/Cos/Tan/Atan2` are not guaranteed bit-identical across
+  platforms, so a replay recorded on a phone may not re-score identically on a server. Fixed-point or a bundled
+  trig table is the fix if server-side re-scoring is ever needed for anti-cheat.
+- Scoring constants are a first guess, not calibrated against real learner data.
