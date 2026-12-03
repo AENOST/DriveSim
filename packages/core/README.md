@@ -10,6 +10,7 @@ Pure, dependency-free JavaScript for everything the teoriprov needs that is **no
 | `rating.js` | Elo/1PL skill model: `P = σ(θ − b)`, learning rate decaying 0.8 → 0.15, θ clamped to ±6. |
 | `srs.js` | Simplified SM-2 per fact: miss ⇒ back within the session, success ⇒ 1 → 3 → ×ease days. |
 | `practice.js` | Svagpunktsträning picker: due facts first, then lowest P(correct), then a 15 % exploration slice. |
+| `learner.js` | The learner model as plain JSON (θ per topic, attempts, SRS state per fact, seen items): `record()` updates θ and SRS together, `nextSession()`, `weakTopics()`, `dueCount()`, `readinessOf()` (withheld below 20 answers), `sanitize()` for corrupt storage. Immutable. |
 | `readiness.js` | Monte-Carlo probability of ≥ 52/65 from current θ per topic. |
 | `rng.js` | Seeded mulberry32 + shuffle. **Not cryptographic.** |
 
@@ -22,7 +23,8 @@ const exam = core.assemble({ items, blueprint: core.PROVLAGE, seed: attemptId })
 - With the current 236-item bank an exam uses about 28% of the bank, so two exams overlap only moderately (`warnings` flags overlap while the bank holds fewer than 3× the exam length, i.e. 195 items). More variety needs a bigger bank (ADR-0009) and later the scene generator.
 - Item difficulty `b` is a hand-set prior (−1/0/+1); it is not calibrated from data yet.
 - Readiness is only as good as θ and `b`. `standardError` is Monte-Carlo error, **not** model uncertainty – do not present the number as a guarantee.
+- A weak spot needs 3 answers in a topic and a readiness estimate needs 20 answers in total; both thresholds are judgement calls, not tuned on data.
 - The SM-2 variant is simplified (no FSRS, no per-learner fitting).
 
 ## Tests
-`node tests/core.js` (1 206 assertions). The suite is mutation-checked: 10 deliberate bugs (off-by-one pass mark, disabled fact dedupe, inverted rating update, …) are each caught.
+`node tests/core.js` (1 246 assertions). The suite is mutation-checked: 10 deliberate bugs (off-by-one pass mark, disabled fact dedupe, inverted rating update, …) are each caught.

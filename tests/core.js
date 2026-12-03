@@ -166,6 +166,64 @@ eq(assemble({ items, blueprint: BLIXT, seed: 'b' }).itemIds.length, 10, 'Blixtpr
   eq(practice.pick({ items, thetas, srs: {}, now, n: 500, seed: 'x' }).length <= items.length, true, 'n larger than bank is safe');
 }
 
+// ---- learner model (state behind Svagpunktsträning + Blixtprov)
+{
+  const { learner } = core;
+  const now = 1e12;
+  let L = learner.emptyLearner();
+  const it = items.find(q => q.fact_ids.length >= 1);
+  const L1 = learner.record(L, it, true, now);
+  eq(L.answered, 0, 'record does not mutate its input'); eq(L1.answered, 1, 'answer counted');
+  ok(L1.thetas[it.topic] > 0, 'a correct answer raises θ'); eq(L1.attempts[it.topic], 1, 'topic attempt counted');
+  ok(it.fact_ids.every(f => L1.srs[f] && L1.srs[f].reps === 1), 'every covered fact gets an SRS review');
+  const L2 = learner.record(L1, it, false, now);
+  ok(L2.thetas[it.topic] < L1.thetas[it.topic], 'a wrong answer lowers θ'); eq(L2.seen.filter(x => x === it.id).length, 1, 'seen has no duplicates');
+  ok(it.fact_ids.every(f => L2.srs[f].due - now === srs.RETRY_MS), 'a miss comes back within the session');
+  eq(learner.dueCount(L2, now + srs.RETRY_MS), it.fact_ids.length, 'missed facts are due after the retry delay');
+  eq(learner.dueCount(L2, now), 0, 'and not before');
+
+  // weak topics: needs MIN_TOPIC_ANSWERS answers, weakest first
+  let W = learner.emptyLearner();
+  const byTopic = t => items.find(q => q.topic === t);
+  const topics = Array.from(new Set(items.map(q => q.topic))).slice(0, 3);
+  topics.forEach((t, k) => { for (let i = 0; i < 4; i++) W = learner.record(W, byTopic(t), k === 0 ? false : true, now); });
+  const wk = learner.weakTopics(W, 3);
+  eq(wk[0].topic, topics[0], 'the topic that was missed is the weakest'); eq(wk.length, 3, 'all three have enough answers');
+  eq(learner.weakTopics(learner.record(learner.emptyLearner(), byTopic(topics[0]), false, now), 3), [], 'one answer is not enough to call a weak spot');
+
+  // sessions: deterministic, no duplicates, steer towards the weak topic, schedule due facts
+  const sess = learner.nextSession(W, items, { n: 10, seed: 's', now });
+  eq(sess.length, 10, 'session has n items'); eq(new Set(sess).size, 10, 'no duplicates');
+  eq(learner.nextSession(W, items, { n: 10, seed: 's', now }), sess, 'deterministic per seed');
+  ok(sess.filter(id => byId.get(id).topic === topics[0]).length >= 3, 'weak topic is over-represented');
+  const later = now + srs.RETRY_MS + 1;
+  const dueTarget = items.find(q => q.topic === topics[0] && W.srs[q.fact_ids[0]]);
+  ok(learner.nextSession(W, items, { n: 5, seed: 'd', now: later }).length === 5, 'session fills with due facts present');
+
+  // readiness is withheld until there is enough data
+  eq(learner.readinessOf(W, { items, blueprint: PROVLAGE, trials: 50, seed: 1 }), null, 'no readiness estimate from 12 answers');
+  let M = learner.emptyLearner();
+  for (let i = 0; i < learner.MIN_ANSWERS_FOR_READINESS; i++) M = learner.record(M, items[i % items.length], true, now);
+  const rd = learner.readinessOf(M, { items, blueprint: PROVLAGE, trials: 50, seed: 1 });
+  ok(rd && rd.probability >= 0 && rd.probability <= 1, 'readiness estimate once enough answers exist');
+
+  // sanitize: corrupt storage never breaks the app
+  eq(learner.sanitize(null), learner.emptyLearner(), 'null → empty learner');
+  eq(learner.sanitize('garbage'), learner.emptyLearner(), 'string → empty learner');
+  const dirty = learner.sanitize({ thetas: { a: 'x', b: 99, c: 1 }, attempts: { a: -3, b: 2.7 }, srs: { f1: { ease: 2.5 }, f2: { ease: 2.5, interval: 1, reps: 1, due: 5 } }, seen: ['q1', 'q1', 7], answered: -1 });
+  eq(dirty.thetas, { b: 6, c: 1 }, 'θ: non-numbers dropped, clamped to ±6');
+  eq(dirty.attempts, { b: 2 }, 'attempts: negatives dropped, floored');
+  eq(Object.keys(dirty.srs), ['f2'], 'incomplete SRS states dropped');
+  eq(dirty.seen, ['q1'], 'seen deduplicated, non-strings dropped'); eq(dirty.answered, 0, 'negative answered → 0');
+}
+
+// ---- Blixtprov blueprint
+{
+  const b = assemble({ items, blueprint: BLIXT, seed: 'b1' });
+  eq(b.itemIds.length, 10, 'Blixtprov has 10 questions'); eq(BLIXT.pass, 8, 'Blixtprov pass mark scales to 8/10');
+  eq(new Set(b.itemIds.flatMap(id => byId.get(id).fact_ids)).size, b.itemIds.flatMap(id => byId.get(id).fact_ids).length, 'no shared facts in a Blixtprov');
+}
+
 // ---- readiness
 {
   const thetasAt = v => { const t = {}; items.forEach(q => { t[q.topic] = v; }); return t; };

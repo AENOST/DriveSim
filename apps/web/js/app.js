@@ -1,7 +1,7 @@
 /* DriveSim – game flow, scoring, progress (localStorage), settings + language picker. */
 (function () {
   'use strict';
-  const D = window.DS, B = window.Board, I = window.I18N, X = window.DSExam;
+  const D = window.DS, B = window.Board, I = window.I18N, X = window.DSExam, PR = window.DSPractice;
   const app = document.getElementById('app');
   const KEY = 'drivesim.v1';
 
@@ -11,7 +11,7 @@
   function save() { try { localStorage.setItem(KEY, JSON.stringify(prog)); } catch (e) { /* private mode etc. */ } }
   let lang = I.detect(prog.lang, navigator.languages || [navigator.language]);   // saved choice → browser language → Swedish
   let inSettings = false;
-  let inExam = false;            // Provläge area (js/exam.js) is showing
+  let area = null;               // 'exam' (js/exam.js) | 'weak' | 'blitz' (js/practice.js) while one of those areas is showing
   let run = null;       // current round
   let board = null;     // current board controller
 
@@ -38,7 +38,7 @@
   /** Show whatever the player was on (home, a round in progress, or its result). */
   function rerender() {
     inSettings = false;
-    if (inExam) X.render(); else if (!run) home(); else if (run.done) result(); else show(true);
+    if (area === 'exam') X.render(); else if (area) PR.render(); else if (!run) home(); else if (run.done) result(); else show(true);
   }
 
   /* ---------- settings (language) ---------- */
@@ -73,10 +73,16 @@
   }
   document.getElementById('settingsBtn').addEventListener('click', () => { if (!inSettings) settings(); });
 
+  /** Leave Provläge / Svagpunktsträning / Blixtprov (stops their clocks). */
+  function leaveArea() {
+    if (area === 'exam') X.leave(); else if (area) PR.leave();
+    area = null;
+  }
+
   /* ---------- home ---------- */
   function home() {
     inSettings = false;
-    if (inExam) { X.leave(); inExam = false; }
+    leaveArea();
     if (board) { board.destroy(); board = null; }
     run = null;
     const lvl = Math.floor(prog.xp / 150) + 1, into = prog.xp % 150;
@@ -90,11 +96,11 @@
       </section>
       <section class="modes">
         ${Object.keys(D.UI.modes).map(k => {
-          const m = D.UI.modes[k], best = prog.best[k];
+          const m = D.UI.modes[k], best = prog.best[k], due = k === 'weak' ? PR.dueNow() : 0;
           return `<button class="mode" data-mode="${k}">
             <span class="icon" aria-hidden="true">${m.icon}</span>
             <span class="mtxt"><strong>${t(m.name)}</strong><small>${t(m.desc)}</small></span>
-            <span class="mbest">${best !== undefined ? ui('best') + ' ' + best : ui('play') + ' <span class="arrow-fwd" aria-hidden="true">→</span>'}</span>
+            <span class="mbest">${due > 0 ? due + ' ' + t(D.UI.pr.dueBadge) : best !== undefined ? ui('best') + ' ' + best : ui('play') + ' <span class="arrow-fwd" aria-hidden="true">→</span>'}</span>
           </button>`;
         }).join('')}
       </section>
@@ -105,7 +111,7 @@
   /* ---------- run flow ---------- */
   function start(mode) {
     inSettings = false;
-    if (inExam) { X.leave(); inExam = false; }
+    leaveArea();
     const m = MODES[mode];
     const items = shuffle(m.pool()).slice(0, m.n);
     items.forEach(it => { delete it._order; delete it._opts; });   // fresh answer order every round
@@ -341,7 +347,12 @@
   /* ---------- events ---------- */
   app.addEventListener('click', e => {
     const m = e.target.closest('[data-mode]');
-    if (m && m.dataset.mode === 'exam') { inSettings = false; run = null; if (board) { board.destroy(); board = null; } inExam = true; X.open(); return; }
+    if (m && ['exam', 'weak', 'blitz'].includes(m.dataset.mode)) {
+      inSettings = false; run = null; leaveArea(); if (board) { board.destroy(); board = null; }
+      area = m.dataset.mode;
+      if (area === 'exam') X.open(); else PR.open(area);
+      return;
+    }
     if (m) { start(m.dataset.mode); return; }
     const l = e.target.closest('[data-lang]');
     if (l) { chooseLanguage(l.dataset.lang); return; }
@@ -354,7 +365,7 @@
   });
 
   document.addEventListener('keydown', e => {
-    if (!run || run.done || inSettings || inExam) return;
+    if (!run || run.done || inSettings || area) return;
     if (e.target.closest && e.target.closest('.actor')) return;       // let the SVG handle Enter/Space
     if (!run.answered && /^[1-9]$/.test(e.key)) {
       const btns = document.querySelectorAll('.choice');
@@ -366,7 +377,8 @@
     }
   });
 
-  X.init({ app, t, ex: k => t(D.UI.ex[k]), prog, save, lang: () => lang, home, inExam: () => inExam, isSettings: () => inSettings });
+  X.init({ app, t, ex: k => t(D.UI.ex[k]), prog, save, lang: () => lang, home, inExam: () => area === 'exam', isSettings: () => inSettings });
+  PR.init({ app, t, prog, save, lang: () => lang, home, active: () => area === 'weak' || area === 'blitz', isSettings: () => inSettings });
   header();
   home();
 })();

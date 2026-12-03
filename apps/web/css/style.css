@@ -187,3 +187,11 @@ kbd { font: 700 .75rem ui-monospace, monospace; color: var(--muted); border: 1px
 .rv .src { color: var(--muted); font-size: .85rem; }
 .rv a { color: var(--yellow); }
 @media (max-width: 480px) { .areas .arow { grid-template-columns: 6.5rem 1fr auto; } }
+
+/* ---- Svagpunktsträning + Blixtprov */
+.prmode, .prrun, .prresult { max-width: 680px; margin: 0 auto; }
+.prmode .weak, .prresult .weak, .readiness { margin-top: 1rem; text-align: start; }
+.readiness h3 { margin: 0 0 .3rem; }
+.fb.brief { padding: .5rem 1rem; }
+.fb.brief h3 { margin: 0; }
+.prrun .choice:disabled { opacity: 1; }
