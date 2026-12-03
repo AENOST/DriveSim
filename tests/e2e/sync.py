@@ -37,7 +37,10 @@ CONFIG_JS = "window.DS_CONFIG = {supabaseUrl: '%s', supabaseAnonKey: 'anon-test-
 with sync_playwright() as p:
     b = p.chromium.launch()
     # ---------- 1) default build: no config → honest "not enabled" message, app works
-    pg = b.new_context(viewport={'width': 420, 'height': 860}, locale='sv-SE').new_page()
+    ctx0 = b.new_context(viewport={'width': 420, 'height': 860}, locale='sv-SE')
+    # the repo's own config.js now points at the real project; force the empty-config path for this scenario
+    ctx0.route('**/js/config.js', lambda r, req: r.fulfill(status=200, content_type='application/javascript', body="window.DS_CONFIG = {supabaseUrl: '', supabaseAnonKey: ''};"))
+    pg = ctx0.new_page()
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(url); pg.wait_for_timeout(300)

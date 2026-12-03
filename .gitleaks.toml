@@ -1,0 +1,13 @@
+# Extends gitleaks' default rules; nothing is disabled globally.
+[extend]
+useDefault = true
+
+# Supabase "publishable" keys (sb_publishable_...) are meant to ship in client code: they only identify the project,
+# and row level security decides what a caller may do. gitleaks' generic-api-key rule cannot tell them apart from
+# a secret, so findings whose secret has exactly this key format are allowed. Secret keys (sb_secret_...), service_role
+# JWTs and everything else are NOT covered and still fail the scan.
+# (The CI's gitleaks 8.24.3 only understands the legacy global [allowlist] table, so this cannot be limited to one
+# file or rule; revisit with [[allowlists]] + targetRules/paths once the action ships gitleaks >= 8.25.)
+[allowlist]
+description = "Supabase publishable key (public by design)"
+regexes = ['''sb_publishable_[A-Za-z0-9_-]{20,}''']
