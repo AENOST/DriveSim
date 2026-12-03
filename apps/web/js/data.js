@@ -418,7 +418,13 @@
     disclaimer: T('Övningsspel – inte en officiell källa. Kontrollera alltid aktuella regler hos Transportstyrelsen.',
                   'A practice game – not an official source. Always check current rules with Transportstyrelsen.'),
     boardAlt: T('Korsning sedd uppifrån. Du är den blå bilen längst ner.', 'Junction seen from above. You are the blue car at the bottom.'),
-    youShort: T('DU', 'YOU')
+    youShort: T('DU', 'YOU'),
+    settings: T('Inställningar', 'Settings'),
+    language: T('Språk', 'Language'),
+    languageHint: T('Hela appen byter språk: menyer, frågor, svar och förklaringar.', 'The whole app changes language: menus, questions, answers and explanations.'),
+    comingSoon: T('Kommer snart', 'Coming soon'),
+    selected: T('Vald', 'Selected'),
+    back_settings: T('Tillbaka', 'Back')
   };
 
   const TOPICS = {
