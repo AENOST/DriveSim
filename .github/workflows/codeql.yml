@@ -8,6 +8,7 @@ on:
     - cron: '27 5 * * 1'
 
 permissions:
+  actions: read          # CodeQL reads the workflow run for telemetry; required in private repos
   contents: read
   security-events: write
 
