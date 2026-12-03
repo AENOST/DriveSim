@@ -1481,5 +1481,1288 @@
       "rf.trafiksakerhet.bilbalte.undantag-parkeringsplats"
     ],
     "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.035",
+    "area": "trafiksakerhet",
+    "topic": "bilbalte",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Får ett barn färdas i en bakåtvänd barnstol på en plats med aktiv krockkudde framför?",
+      "en": "May a child travel in a rear-facing child seat on a seat with an active airbag in front?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Ja, om barnet är fastspänt med bälte.",
+          "en": "Yes, if the child is belted in."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Nej, inte om inte krockkudden har satts ur funktion.",
+          "en": "No, not unless the airbag has been deactivated."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Ja, om bilen står stilla.",
+          "en": "Yes, if the car is stationary."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Bakåtvänd barnstol framför en aktiv krockkudde är förbjudet och livsfarligt.",
+      "en": "A rear-facing child seat in front of an active airbag is prohibited and life-threatening."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.bilbalte.krockkudde-lag",
+      "rf.trafiksakerhet.bilbalte.bakat-livsfarlig"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.036",
+    "area": "trafiksakerhet",
+    "topic": "bilbalte",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Hur långt bör ett barn vara för att sitta framför en aktiv krockkudde?",
+      "en": "How tall should a child be to sit in front of an active airbag?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Minst 110 centimeter.",
+          "en": "At least 110 centimetres."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Minst 120 centimeter.",
+          "en": "At least 120 centimetres."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Minst 135 centimeter.",
+          "en": "At least 135 centimetres."
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "Minst 140 centimeter.",
+          "en": "At least 140 centimetres."
+        }
+      }
+    ],
+    "correct": "d",
+    "explanation": {
+      "sv": "För placering framför en aktiv krockkudde ska barnet vara minst 140 cm. 135 cm är gränsen för kravet på skyddsanordning.",
+      "en": "For sitting in front of an active airbag the child should be at least 140 cm. 135 cm is the limit for the restraint requirement."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.bilbalte.krockkudde-140"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.037",
+    "area": "trafiksakerhet",
+    "topic": "bilbalte",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Vad är rekommendationen för hur länge barn ska sitta bakåtvänt?",
+      "en": "What is the recommendation for how long children should sit rear-facing?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Så länge som möjligt, till minst fyra års ålder.",
+          "en": "As long as possible, until at least four years of age."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Till ungefär ett års ålder.",
+          "en": "Until about one year of age."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Tills barnet är tre år.",
+          "en": "Until the child is three."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Rekommendationen är bakåtvänt så länge som möjligt, till minst fyra år.",
+      "en": "The recommendation is rear-facing for as long as possible, until at least four."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.bilbalte.bakatvant-rek"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.038",
+    "area": "trafiksakerhet",
+    "topic": "bilbalte",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Hur mycket högre risk att dödas eller skadas svårt löper små barn i framåtvända barnstolar jämfört med bakåtvända, enligt Transportstyrelsen?",
+      "en": "How much higher is the risk of death or serious injury for small children in forward-facing seats than in rear-facing seats, according to Transportstyrelsen?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Dubbelt så hög.",
+          "en": "Twice as high."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Ungefär 20 procent högre.",
+          "en": "About 20 percent higher."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Fem gånger högre.",
+          "en": "Five times higher."
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "Ingen skillnad.",
+          "en": "No difference."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Små barn i framåtvända stolar löper fem gånger högre risk än barn i bakåtvända.",
+      "en": "Small children in forward-facing seats face five times the risk of those in rear-facing seats."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.bilbalte.bakatvant-risk"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.039",
+    "area": "trafiksakerhet",
+    "topic": "bilbalte",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Till vilken ålder rekommenderar läkare och forskare att barn använder bältesstol eller bälteskudde?",
+      "en": "Until what age do doctors and researchers recommend that children use a booster seat or cushion?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Tills de är 10–12 år.",
+          "en": "Until they are 10–12 years old."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Tills de är 6–7 år.",
+          "en": "Until they are 6–7 years old."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Tills de är 15 år.",
+          "en": "Until they are 15."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Rekommendationen är bältesstol eller bälteskudde tills barnet är 10–12 år.",
+      "en": "The recommendation is a booster seat or cushion until the child is 10–12."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.bilbalte.baltesstol-10-12"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.040",
+    "area": "trafiksakerhet",
+    "topic": "bilbalte",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Vad menas med en passagerarplats i en bil?",
+      "en": "What is meant by a passenger seat in a car?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Bara platsen bredvid föraren.",
+          "en": "Only the seat next to the driver."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Alla platser utom förarplatsen, både i framsätet och baksätet.",
+          "en": "All seats except the driver seat, in both the front and the back."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Bara platserna i baksätet.",
+          "en": "Only the seats in the back."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Passagerarplats är alla platser i bilen förutom förarplatsen.",
+      "en": "A passenger seat is every seat in the car except the driver seat."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.bilbalte.passagerarplats"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.041",
+    "area": "trafiksakerhet",
+    "topic": "halka",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "När är frosthalka särskilt vanlig?",
+      "en": "When is frost slipperiness especially common?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "På hösten när nätterna är klara och kalla.",
+          "en": "In autumn on clear, cold nights."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Mitt på dagen vid stark sol.",
+          "en": "At midday in strong sun."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Bara när det har snöat.",
+          "en": "Only after snowfall."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Frosthalka är vanlig på hösten vid klara, kalla nätter.",
+      "en": "Frost slipperiness is common in autumn on clear, cold nights."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.halka.frost"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.042",
+    "area": "trafiksakerhet",
+    "topic": "halka",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Under vilka förhållanden uppstår svarthalka ofta?",
+      "en": "Under what conditions does black ice often form?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Bara vid kraftigt snöfall och minus femton grader.",
+          "en": "Only in heavy snow at minus fifteen degrees."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "När vägytan är kall och fuktig vid temperaturer kring noll grader.",
+          "en": "When the road surface is cold and damp at temperatures around zero degrees."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "När vägytan är torr och varm.",
+          "en": "When the road surface is dry and warm."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Svarthalka uppstår ofta på kall, fuktig vägyta kring noll grader.",
+      "en": "Black ice often forms on a cold, damp road surface around zero degrees."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.halka.svarthalka-vagyta"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.043",
+    "area": "trafiksakerhet",
+    "topic": "halka",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Varför kan nedfallna höstlöv vara farliga på vägen?",
+      "en": "Why can fallen autumn leaves be dangerous on the road?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "De är bara hala när de är helt torra.",
+          "en": "They are only slippery when completely dry."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "De ökar greppet eftersom de suger upp vatten.",
+          "en": "They increase grip because they soak up water."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "De kan klibba ihop när de är fuktiga och blir då hala.",
+          "en": "They can stick together when damp and become slippery."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Fuktiga höstlöv blir hala.",
+      "en": "Damp autumn leaves become slippery."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.halka.lov"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.044",
+    "area": "trafiksakerhet",
+    "topic": "halka",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Varför blir det ofta halt på broar före vanlig väg?",
+      "en": "Why do bridges often become slippery before ordinary road?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Broar värms upp långsammare av marken men kyls lika snabbt som vanlig väg.",
+          "en": "Bridges are warmed more slowly by the ground but cool as fast as ordinary road."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Broar kyls ner snabbare eftersom kall luft kommer åt både ovanifrån och underifrån.",
+          "en": "Bridges cool faster because cold air reaches them from both above and below."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Trafiken är tätare på broar.",
+          "en": "Traffic is denser on bridges."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Broar kyls snabbare eftersom kall luft kommer åt dem från båda hållen.",
+      "en": "Bridges cool faster since cold air reaches them from both sides."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.halka.broar"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.045",
+    "area": "trafiksakerhet",
+    "topic": "halka",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Du startar resan vid plusgrader. Vad bör du vara beredd på?",
+      "en": "You start your journey at above-zero temperatures. What should you be prepared for?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Att det aldrig kan bli halt när det börjar med plusgrader.",
+          "en": "That it can never get slippery if it starts above zero."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Att vägen alltid är sandad hela sträckan.",
+          "en": "That the road is always sanded all the way."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Att temperaturen kan sjunka snabbt under resan så att det blir halt.",
+          "en": "That the temperature may drop quickly during the trip and make it slippery."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Temperaturen kan falla snabbt under en resa och ge oväntad halka.",
+      "en": "The temperature can fall fast during a trip and cause unexpected slipperiness."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.halka.fallande-temp"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.046",
+    "area": "trafiksakerhet",
+    "topic": "halka",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Vad gör salt på vägbanan?",
+      "en": "What does salt on the road do?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Det sänker fryspunkten så att frost eller is inte kan lägga sig.",
+          "en": "It lowers the freezing point so frost or ice cannot form."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Det höjer vägbanans temperatur med flera grader.",
+          "en": "It raises the road temperature by several degrees."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Det binder dammet så att sikten blir bättre.",
+          "en": "It binds dust so visibility improves."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Salt sänker fryspunkten så att frost och is inte kan bildas.",
+      "en": "Salt lowers the freezing point so frost and ice cannot form."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.halka.salt"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.047",
+    "area": "trafiksakerhet",
+    "topic": "halka",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Vad råder Trafikverket förare med sommardäck att göra vid vinterväglag?",
+      "en": "What does the Swedish Transport Administration advise drivers with summer tyres to do in winter conditions?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Köra som vanligt men lite långsammare.",
+          "en": "Drive as usual but a bit slower."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Sänka lufttrycket i däcken.",
+          "en": "Lower the tyre pressure."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Låta bilen stå, eftersom risken för att förlora kontrollen är stor.",
+          "en": "Leave the car, since the risk of losing control is great."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Vid vinterväglag och sommardäck rekommenderas att bilen får stå.",
+      "en": "In winter conditions with summer tyres the advice is to leave the car."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.halka.sommardack"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.048",
+    "area": "trafiksakerhet",
+    "topic": "halka",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Du har vinterdäck. Vad gäller ändå vid halka?",
+      "en": "You have winter tyres. What still applies on slippery roads?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Du behöver vara vaksam och anpassa ditt körsätt.",
+          "en": "You need to stay alert and adapt your driving."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Du kan köra som vanligt eftersom vinterdäck ger fullt grepp.",
+          "en": "You can drive as usual since winter tyres give full grip."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Du kan hålla kortare avstånd än annars.",
+          "en": "You can keep a shorter distance than usual."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Oavsett däck måste föraren vara vaksam och anpassa körsättet.",
+      "en": "Whatever the tyres, the driver must stay alert and adapt."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.halka.vaksam-dack"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.049",
+    "area": "trafiksakerhet",
+    "topic": "stoppstracka",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Hur lång är stoppsträckan ungefär vid 50 km/h med goda däck, bra väg och bra väder?",
+      "en": "Roughly how long is the stopping distance at 50 km/h with good tyres, road and weather?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Cirka 15 meter.",
+          "en": "About 15 metres."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Cirka 50 meter.",
+          "en": "About 50 metres."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Cirka 35 meter.",
+          "en": "About 35 metres."
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "Cirka 75 meter.",
+          "en": "About 75 metres."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Vid 50 km/h är stoppsträckan cirka 35 meter under goda förhållanden.",
+      "en": "At 50 km/h the stopping distance is about 35 metres in good conditions."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.stoppstracka.50kmh-35m"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.050",
+    "area": "trafiksakerhet",
+    "topic": "stoppstracka",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Hur lång är stoppsträckan ungefär vid 70 km/h under goda förhållanden?",
+      "en": "Roughly how long is the stopping distance at 70 km/h in good conditions?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Cirka 56 meter.",
+          "en": "About 56 metres."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Cirka 35 meter.",
+          "en": "About 35 metres."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Cirka 100 meter.",
+          "en": "About 100 metres."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Vid 70 km/h är stoppsträckan cirka 56 meter.",
+      "en": "At 70 km/h the stopping distance is about 56 metres."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.stoppstracka.70kmh-56m"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.051",
+    "area": "trafiksakerhet",
+    "topic": "stoppstracka",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Hur lång är stoppsträckan ungefär vid 100 km/h under goda förhållanden?",
+      "en": "Roughly how long is the stopping distance at 100 km/h in good conditions?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Cirka 60 meter.",
+          "en": "About 60 metres."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Cirka 97 meter.",
+          "en": "About 97 metres."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Cirka 150 meter.",
+          "en": "About 150 metres."
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "Cirka 200 meter.",
+          "en": "About 200 metres."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Vid 100 km/h är stoppsträckan cirka 97 meter.",
+      "en": "At 100 km/h the stopping distance is about 97 metres."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.stoppstracka.100kmh-97m"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.052",
+    "area": "trafiksakerhet",
+    "topic": "stoppstracka",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Hur påverkas stoppsträckan av slitna däck och is på vägen?",
+      "en": "How is the stopping distance affected by worn tyres and ice on the road?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Den påverkas inte om du bromsar hårt.",
+          "en": "It is unaffected if you brake hard."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Den blir något kortare eftersom du kör försiktigare.",
+          "en": "It becomes somewhat shorter because you drive more carefully."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Den blir betydligt längre.",
+          "en": "It becomes considerably longer."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Slitna däck och is ger en betydligt längre stoppsträcka.",
+      "en": "Worn tyres and ice give a considerably longer stopping distance."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.stoppstracka.slitna-dack-is"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.053",
+    "area": "trafiksakerhet",
+    "topic": "stoppstracka",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Vad mer än hastigheten påverkar stoppsträckan?",
+      "en": "Besides speed, what else affects the stopping distance?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Bilens färg.",
+          "en": "The colour of the car."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Hur kraftig inbromsningen är.",
+          "en": "How hard you brake."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Radions volym.",
+          "en": "The volume of the radio."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Stoppsträckan påverkas också av inbromsningens kraft.",
+      "en": "The stopping distance is also affected by braking force."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.stoppstracka.inbromsning"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.054",
+    "area": "trafiksakerhet",
+    "topic": "morker",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Hur snabbt bör du köra i mörker eller vid dålig sikt?",
+      "en": "How fast should you drive in darkness or poor visibility?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Så fort skylten tillåter om vägen verkar tom.",
+          "en": "As fast as the sign allows if the road seems empty."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Det räcker att kunna stanna inom 20 meter.",
+          "en": "It is enough to be able to stop within 20 metres."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Så långsamt att du hinner stanna inom den sträcka du ser.",
+          "en": "Slowly enough to stop within the distance you can see."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Hastigheten ska anpassas efter sikten så att du hinner stanna inom den sträcka du ser.",
+      "en": "Speed must match visibility so you can stop within the distance you see."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.morker.siktstracka"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.055",
+    "area": "trafiksakerhet",
+    "topic": "morker",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "När bör du sänka hastigheten extra enligt Transportstyrelsen?",
+      "en": "When should you reduce speed further, according to Transportstyrelsen?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Vid dimma, snöfall och bländande möten.",
+          "en": "In fog, snowfall and dazzling meetings."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Bara vid kraftig motvind.",
+          "en": "Only in strong headwind."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Bara när du kör på motorväg.",
+          "en": "Only when driving on a motorway."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Sänk hastigheten extra vid dimma, snöfall och bländande möten.",
+      "en": "Reduce speed further in fog, snowfall and dazzling meetings."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.morker.extra-sanka"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.056",
+    "area": "trafiksakerhet",
+    "topic": "morker",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "När bör du använda helljus enligt Transportstyrelsens råd?",
+      "en": "When should you use full beam, according to Transportstyrelsen?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Alltid i mörker, även vid möte.",
+          "en": "Always in the dark, even when meeting traffic."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Bara på motorväg.",
+          "en": "Only on motorways."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "När det går utan att blända andra – och växla till halvljus i god tid.",
+          "en": "When possible without dazzling others – and switch to dipped beam in good time."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Helljus används när det är möjligt utan att blända, med halvljus i god tid.",
+      "en": "Use full beam when possible without dazzling, switching to dipped beam in good time."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.morker.helljus"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.057",
+    "area": "trafiksakerhet",
+    "topic": "morker",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Vad händer med sikt och reaktionsförmåga i mörker?",
+      "en": "What happens to visibility and reaction ability in the dark?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Båda minskar kraftigt.",
+          "en": "Both decrease sharply."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Sikten minskar men reaktionsförmågan påverkas inte.",
+          "en": "Visibility decreases but reaction ability is unaffected."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Båda förbättras när ögonen vant sig.",
+          "en": "Both improve once the eyes have adjusted."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "I mörker minskar både sikten och reaktionsförmågan kraftigt.",
+      "en": "In the dark both visibility and reaction ability decrease sharply."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.morker.reaktion"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.058",
+    "area": "trafiksakerhet",
+    "topic": "morker",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Vad blir svårare i mörker?",
+      "en": "What becomes harder in the dark?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Att upptäcka stora, upplysta byggnader.",
+          "en": "Spotting large, lit buildings."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Att uppskatta avstånd, och fotgängare och cyklister syns sämre.",
+          "en": "Judging distances, and pedestrians and cyclists are harder to see."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Ingenting – avstånd bedöms lika lätt som i dagsljus.",
+          "en": "Nothing – distances are judged as easily as in daylight."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "I mörker är avstånd svårare att bedöma och oskyddade trafikanter syns sämre.",
+      "en": "In the dark distances are harder to judge and vulnerable road users are less visible."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.morker.avstand-gaende"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.059",
+    "area": "trafiksakerhet",
+    "topic": "morker",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Varför ska du vara extra uppmärksam på vilt i skymningen på hösten?",
+      "en": "Why should you be extra alert for wildlife at dusk in autumn?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Vilt rör sig då på vägarna och är betydligt svårare att upptäcka i tid.",
+          "en": "Wildlife then moves onto roads and is much harder to spot in time."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Vilt är då alltid försett med reflex.",
+          "en": "Wildlife then always has reflectors."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Vilt går bara över vägen vid rastplatser.",
+          "en": "Wildlife only crosses roads at rest areas."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Vilt rör sig på vägarna i skymningen under hösten och syns dåligt.",
+      "en": "Wildlife moves onto roads at dusk in autumn and is hard to see."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.morker.vilt"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.060",
+    "area": "trafiksakerhet",
+    "topic": "morker",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Vad kan göra att mötande trafik bländar dig?",
+      "en": "What can make oncoming traffic dazzle you?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Rena strålkastare.",
+          "en": "Clean headlights."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Felinställda eller starka strålkastare.",
+          "en": "Misaligned or very bright headlights."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Rätt inställt halvljus.",
+          "en": "Correctly aligned dipped beam."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Felinställda eller starka strålkastare kan blända mötande trafik.",
+      "en": "Misaligned or very bright headlights can dazzle oncoming traffic."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.morker.blandning"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.061",
+    "area": "trafiksakerhet",
+    "topic": "morker",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "På vilket avstånd upptäcker en bilist med halvljus en trafikant utan respektive med reflex?",
+      "en": "At what distance does a driver using dipped beam spot a road user without and with reflective gear?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Cirka 50 meter utan reflex och 75 meter med reflex.",
+          "en": "About 50 metres without and 75 metres with."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Cirka 5 meter utan reflex och 20 meter med reflex.",
+          "en": "About 5 metres without and 20 metres with."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Cirka 20 meter utan reflex och drygt 100 meter med reflex.",
+          "en": "About 20 metres without reflective gear and just over 100 metres with it."
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "Samma avstånd – reflex har ingen betydelse.",
+          "en": "The same distance – reflective gear makes no difference."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Utan reflex syns man på cirka 20 m, med reflex på drygt 100 m.",
+      "en": "Without reflective gear you are seen at about 20 m, with it at just over 100 m."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.morker.reflex"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.062",
+    "area": "trafiksakerhet",
+    "topic": "morker",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Vad bör du undvika att använda medan du kör i mörker enligt Transportstyrelsen?",
+      "en": "What should you avoid using while driving in the dark, according to Transportstyrelsen?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Bilens blinkers.",
+          "en": "The car turn signals."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Mobilen, bilens pekskärm och radion.",
+          "en": "The phone, the car touchscreen and the radio."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Bilens vindrutetorkare.",
+          "en": "The car windscreen wipers."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Undvik mobil, pekskärm och radio – i mörker är fotgängare svårare att upptäcka.",
+      "en": "Avoid phone, touchscreen and radio – pedestrians are harder to spot in the dark."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.morker.mobil"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.trafiksakerhet.063",
+    "area": "trafiksakerhet",
+    "topic": "morker",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Vad bör du tänka på vid övergångsställen och korsningar i mörker?",
+      "en": "What should you keep in mind at crossings and junctions in the dark?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Hålla samma hastighet så att trafiken flyter.",
+          "en": "Keep the same speed so traffic flows."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Använda helljus hela tiden.",
+          "en": "Use full beam all the time."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Vara extra uppmärksam och beredd att stanna och lämna företräde.",
+          "en": "Be extra attentive and ready to stop and give way."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Fotgängare och cyklister är svåra att upptäcka i mörker, så var beredd att stanna.",
+      "en": "Pedestrians and cyclists are hard to spot in the dark, so be ready to stop."
+    },
+    "fact_ids": [
+      "rf.trafiksakerhet.morker.overgangsstalle"
+    ],
+    "review": "pending"
   }
 ]

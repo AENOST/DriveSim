@@ -376,5 +376,365 @@
       "method": "Primary text read via lagen.nu (verbatim excerpts)"
     },
     "review": "pending"
+  },
+  {
+    "id": "rf.miljo.sparsam-korning.hastighet-dl",
+    "area": "miljo",
+    "topic": "sparsam-korning",
+    "statement": {
+      "sv": "För varje 10 km/h högre hastighet över 70–75 km/h ökar bränsleförbrukningen med 0,5–1,0 deciliter per mil.",
+      "en": "For every 10 km/h of speed above 70–75 km/h, fuel consumption rises by 0.5–1.0 decilitres per 10 km."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Sparsam körning",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/miljo/klimat-och-energi/sparsam-korning/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.miljo.sparsam-korning.forarprov",
+    "area": "miljo",
+    "topic": "sparsam-korning",
+    "statement": {
+      "sv": "Miljö och sparsam körning prövas i både kunskapsprovet och körprovet; körteknik för lägre bränsleförbrukning ingår i trafikinspektörens helhetsbedömning av körningen.",
+      "en": "Environment and eco-driving are tested in both the theory test and the driving test; driving technique for lower fuel consumption is part of the examiner's overall assessment."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Sparsam körning",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/miljo/klimat-och-energi/sparsam-korning/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.miljo.sparsam-korning.utbildning",
+    "area": "miljo",
+    "topic": "sparsam-korning",
+    "statement": {
+      "sv": "Miljö och sparsam körning har fått en utökad plats i kursplanen för utbildning för samtliga körkortsbehörigheter.",
+      "en": "Environment and eco-driving have been given an extended place in the syllabus for training for all licence categories."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Sparsam körning",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/miljo/klimat-och-energi/sparsam-korning/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.miljo.sparsam-korning.dack-5",
+    "area": "miljo",
+    "topic": "sparsam-korning",
+    "statement": {
+      "sv": "Energimärkning av däck sparar enligt Energimyndigheten 5 procent av bränslet.",
+      "en": "According to the Swedish Energy Agency, energy-labelled tyres save 5 percent of fuel."
+    },
+    "source": {
+      "type": "Energimyndigheten",
+      "ref": "Kom längre som medveten bilist (sparsam körning i nio steg enligt Trafikverket)",
+      "url": "https://www.energimyndigheten.se/contentassets/9174f17706a9415390df8476191aafc9/kom-langre-som-medveten-bilist.pdf"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority PDF text read via web search 2026-12-03"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.miljo.sparsam-korning.snitt-7",
+    "area": "miljo",
+    "topic": "sparsam-korning",
+    "statement": {
+      "sv": "Enligt Trafikverket kan sparsam körning spara i genomsnitt 7 procent av bränslet.",
+      "en": "According to the Swedish Transport Administration, eco-driving can save 7 percent of fuel on average."
+    },
+    "source": {
+      "type": "Energimyndigheten",
+      "ref": "Kom längre som medveten bilist (sparsam körning i nio steg enligt Trafikverket)",
+      "url": "https://www.energimyndigheten.se/contentassets/9174f17706a9415390df8476191aafc9/kom-langre-som-medveten-bilist.pdf"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority PDF text read via web search 2026-12-03"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.miljo.sparsam-korning.kombination-12",
+    "area": "miljo",
+    "topic": "sparsam-korning",
+    "statement": {
+      "sv": "Sparsam körning och energieffektiva däck kan tillsammans minska bilens bränsleförbrukning med 12 procent.",
+      "en": "Eco-driving and energy-efficient tyres together can reduce a car's fuel consumption by 12 percent."
+    },
+    "source": {
+      "type": "Energimyndigheten",
+      "ref": "Kom längre som medveten bilist (sparsam körning i nio steg enligt Trafikverket)",
+      "url": "https://www.energimyndigheten.se/contentassets/9174f17706a9415390df8476191aafc9/kom-langre-som-medveten-bilist.pdf"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority PDF text read via web search 2026-12-03"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.miljo.sparsam-korning.accelerera",
+    "area": "miljo",
+    "topic": "sparsam-korning",
+    "statement": {
+      "sv": "Accelerera raskt upp till den hastighet du tänker hålla, växla upp tidigt och kör på så hög växel som möjligt.",
+      "en": "Accelerate briskly up to the speed you intend to keep, change up early and drive in the highest possible gear."
+    },
+    "source": {
+      "type": "Energimyndigheten",
+      "ref": "Motoring and transport (energy saving tips)",
+      "url": "https://www.energimyndigheten.se/en/sustainability/households/how-you-can-save-energy/motoring-and-transport/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page (English version) read via web search 2026-12-03"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.miljo.sparsam-korning.hoppa-vaxel",
+    "area": "miljo",
+    "topic": "sparsam-korning",
+    "statement": {
+      "sv": "Man kan spara energi genom att hoppa över en växel, till exempel växla direkt från trean till femman.",
+      "en": "You can save energy by skipping a gear, for example shifting straight from third to fifth."
+    },
+    "source": {
+      "type": "Energimyndigheten",
+      "ref": "Motoring and transport (energy saving tips)",
+      "url": "https://www.energimyndigheten.se/en/sustainability/households/how-you-can-save-energy/motoring-and-transport/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page (English version) read via web search 2026-12-03"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.miljo.klimat.transport-tredjedel",
+    "area": "miljo",
+    "topic": "klimat",
+    "statement": {
+      "sv": "Utsläppen av växthusgaser från inrikes transporter svarar för en dryg tredjedel av Sveriges totala utsläpp (2025, preliminära siffror).",
+      "en": "Greenhouse gas emissions from domestic transport account for just over a third of Sweden's total emissions (2025, preliminary figures)."
+    },
+    "source": {
+      "type": "Annat",
+      "ref": "Naturvårdsverket – Inrikes transporter, utsläpp av växthusgaser",
+      "url": "https://www.naturvardsverket.se/data-och-statistik/klimat/vaxthusgaser-utslapp-fran-inrikes-transporter/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.miljo.klimat.vagtrafik-personbilar",
+    "area": "miljo",
+    "topic": "klimat",
+    "statement": {
+      "sv": "Huvuddelen av växthusgasutsläppen från inrikes transporter kommer från vägtrafiken, där utsläpp från personbilar dominerar.",
+      "en": "Most greenhouse gas emissions from domestic transport come from road traffic, where passenger cars dominate."
+    },
+    "source": {
+      "type": "Annat",
+      "ref": "Naturvårdsverket – Inrikes transporter, utsläpp av växthusgaser",
+      "url": "https://www.naturvardsverket.se/data-och-statistik/klimat/vaxthusgaser-utslapp-fran-inrikes-transporter/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.miljo.luft.kvaveoxider",
+    "area": "miljo",
+    "topic": "luft",
+    "statement": {
+      "sv": "Personbilar och tunga lastbilar bidrar mest till utsläppen av kväveoxider till luft från vägtransporter.",
+      "en": "Passenger cars and heavy lorries contribute most to nitrogen oxide emissions to air from road transport."
+    },
+    "source": {
+      "type": "Annat",
+      "ref": "Naturvårdsverket – Kväveoxider, utsläpp till luft från vägtransporter",
+      "url": "https://www.naturvardsverket.se/Sa-mar-miljon/Statistik-A-O/Kvaveoxider-utslapp-till-luft-fran-vagtransporter/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.miljo.luft.diesel",
+    "area": "miljo",
+    "topic": "luft",
+    "statement": {
+      "sv": "Dieselbilar har högre utsläpp av kväveoxider men lägre utsläpp av koldioxid, vilket gör dem mer klimatvänliga men sämre för luftkvaliteten.",
+      "en": "Diesel cars have higher emissions of nitrogen oxides but lower emissions of carbon dioxide, making them better for the climate but worse for air quality."
+    },
+    "source": {
+      "type": "Annat",
+      "ref": "Naturvårdsverket – Kväveoxider, utsläpp till luft från vägtransporter",
+      "url": "https://www.naturvardsverket.se/Sa-mar-miljon/Statistik-A-O/Kvaveoxider-utslapp-till-luft-fran-vagtransporter/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.miljo.luft.dubbdack-partiklar",
+    "area": "miljo",
+    "topic": "luft",
+    "statement": {
+      "sv": "Vägslitage från användningen av dubbdäck står för en dominerande andel av partiklarna i de väg- och gatumiljöer där halterna är som högst.",
+      "en": "Road wear from studded tyres accounts for a dominant share of the particles in road and street environments where concentrations are highest."
+    },
+    "source": {
+      "type": "Annat",
+      "ref": "Naturvårdsverket – Vinterdäck",
+      "url": "https://www.naturvardsverket.se/amnesomraden/luft/styrmedel-och-atgarder/vinterdack"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.miljo.luft.dubbfria",
+    "area": "miljo",
+    "topic": "luft",
+    "statement": {
+      "sv": "Genom att välja dubbfria vinterdäck kan man bidra till bättre luftkvalitet.",
+      "en": "By choosing studless winter tyres you can contribute to better air quality."
+    },
+    "source": {
+      "type": "Annat",
+      "ref": "Naturvårdsverket – Vinterdäck",
+      "url": "https://www.naturvardsverket.se/amnesomraden/luft/styrmedel-och-atgarder/vinterdack"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.miljo.luft.pm10-lungor",
+    "area": "miljo",
+    "topic": "luft",
+    "statement": {
+      "sv": "Partiklar i storleksgruppen PM10 är tillräckligt små för att kunna ta sig ner i lungorna när man andas in dem.",
+      "en": "Particles in the PM10 size range are small enough to reach the lungs when inhaled."
+    },
+    "source": {
+      "type": "Annat",
+      "ref": "Naturvårdsverket – Vinterdäck",
+      "url": "https://www.naturvardsverket.se/amnesomraden/luft/styrmedel-och-atgarder/vinterdack"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.miljo.luft.pm10-var",
+    "area": "miljo",
+    "topic": "luft",
+    "statement": {
+      "sv": "Höga halter av PM10 förekommer ofta på våren eller när vägarna är torra under dubbdäckssäsongen, eftersom dubbdäckens slitage skapar små partiklar som virvlar upp från torra vägytor.",
+      "en": "High PM10 levels often occur in spring or when roads are dry during the studded-tyre season, because tyre-stud wear creates small particles that are whirled up from dry road surfaces."
+    },
+    "source": {
+      "type": "Annat",
+      "ref": "Naturvårdsverket – Vinterdäck",
+      "url": "https://www.naturvardsverket.se/amnesomraden/luft/styrmedel-och-atgarder/vinterdack"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.miljo.luft.vagtrafik-kalla",
+    "area": "miljo",
+    "topic": "luft",
+    "statement": {
+      "sv": "Vägtrafikens avgaser och slitage av däck, bromsar och vägbana är en stor källa till partiklar i tätortsluften.",
+      "en": "Road traffic exhaust and wear of tyres, brakes and road surface are a major source of particles in urban air."
+    },
+    "source": {
+      "type": "Annat",
+      "ref": "Naturvårdsverket – Partiklar (PM10) i gaturum",
+      "url": "https://www.naturvardsverket.se/data-och-statistik/luft/partiklar-pm10-halter-i-luft-gaturum-antal-dygn-over-mkn/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.miljo.luft.dubbdack-syfte",
+    "area": "miljo",
+    "topic": "luft",
+    "statement": {
+      "sv": "Syftet med förbudet mot dubbdäck 16 april–30 september är att minska dubbdäckens negativa påverkan på luftkvaliteten och minska vägslitaget.",
+      "en": "The purpose of the ban on studded tyres from 16 April to 30 September is to reduce their negative effect on air quality and to reduce road wear."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Inget nytt förslag som ger längre dubbdäcksperiod (2024)",
+      "url": "https://www.transportstyrelsen.se/sv/om-oss/pressrum/nyhetsarkiv/2024/inget-nytt-forslag-som-ger-langre-dubbdacksperiod/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
   }
 ]

@@ -689,5 +689,652 @@
       "method": "Primary text read via lagen.nu (verbatim excerpts)"
     },
     "review": "pending"
+  },
+  {
+    "id": "rf.fordon.besiktning.korforbud-inratt",
+    "area": "fordon",
+    "topic": "besiktning",
+    "statement": {
+      "sv": "Ett fordon som inte kontrollbesiktas i tid får automatiskt körförbud (så kallat inträtt körförbud).",
+      "en": "A vehicle that is not inspected in time automatically gets a driving ban (known as inträtt körförbud)."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Besiktning av fordon – kontrollbesiktning",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/fordonsbesiktning/kontrollbesiktning/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.besiktning.korforbud-vag",
+    "area": "fordon",
+    "topic": "besiktning",
+    "statement": {
+      "sv": "Ett fordon med inträtt körförbud får bara köras kortast lämpliga väg till verkstad för reparation och till besiktningsföretag för kontrollbesiktning, under förutsättning att fordonet är påställt.",
+      "en": "A vehicle with an automatic driving ban may only be driven the shortest suitable route to a workshop for repair and to an inspection company for inspection, provided it is registered as in use."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Besiktning av fordon",
+      "url": "https://transportstyrelsen.se/fordonsbesiktning"
+    },
+    "also": [
+      {
+        "type": "Transportstyrelsen",
+        "ref": "Besiktning av fordon – kontrollbesiktning",
+        "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/fordonsbesiktning/kontrollbesiktning/"
+      }
+    ],
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.besiktning.korforbud-meddelat",
+    "area": "fordon",
+    "topic": "besiktning",
+    "statement": {
+      "sv": "Ett fordon kan få körförbud direkt vid en poliskontroll eller kontrollbesiktning om det är i så dåligt skick att det är en fara för trafiksäkerheten (meddelat körförbud); fordonet måste då bärgas från platsen.",
+      "en": "A vehicle can get an immediate driving ban at a police check or inspection if it is in such poor condition that it endangers road safety (issued driving ban); it must then be towed away from the spot."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Besiktning av fordon",
+      "url": "https://transportstyrelsen.se/fordonsbesiktning"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.besiktning.efterkontroll",
+    "area": "fordon",
+    "topic": "besiktning",
+    "statement": {
+      "sv": "Har ett fordon brister som gör att det inte kan godkännas, men som inte är så allvarliga att körförbud meddelas, föreläggs ägaren om efterkontroll: bristerna ska åtgärdas och fordonet komma tillbaka inom en viss tid.",
+      "en": "If a vehicle has defects that prevent approval but are not serious enough for a driving ban, the owner is ordered to a re-inspection: the defects must be fixed and the vehicle return within a set time."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Besiktning av fordon – kontrollbesiktning",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/fordonsbesiktning/kontrollbesiktning/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.besiktning.efterkontroll-missad",
+    "area": "fordon",
+    "topic": "besiktning",
+    "statement": {
+      "sv": "Om efterkontrollen inte genomförs inom bestämd tid får fordonet körförbud.",
+      "en": "If the re-inspection is not carried out within the set time, the vehicle gets a driving ban."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Besiktning av fordon – kontrollbesiktning",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/fordonsbesiktning/kontrollbesiktning/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.besiktning.efterkontroll-verkstad",
+    "area": "fordon",
+    "topic": "besiktning",
+    "statement": {
+      "sv": "Efterkontroll kan göras av en ackrediterad verkstad som åtgärdar bristerna och skickar in ett intyg; kommer intyget inte i tid eller godkänns det inte får fordonet körförbud.",
+      "en": "A re-inspection can be done by an accredited workshop that fixes the defects and submits a certificate; if the certificate is late or not approved the vehicle gets a driving ban."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Besiktning av fordon (efterkontroll hos ackrediterad verkstad)",
+      "url": "https://transportstyrelsen.se/sv/vagtrafik/Fordon/Fordonsbesiktning/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.besiktning.egen-ansvar",
+    "area": "fordon",
+    "topic": "besiktning",
+    "statement": {
+      "sv": "Fordonsägaren ansvarar själv för att fordonet blir kontrollbesiktat i rätt tid.",
+      "en": "The vehicle owner is personally responsible for the vehicle being inspected in time."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Besiktning av fordon – kontrollbesiktning",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/fordonsbesiktning/kontrollbesiktning/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.besiktning.tidigare",
+    "area": "fordon",
+    "topic": "besiktning",
+    "statement": {
+      "sv": "Ett fordon får besiktas tidigare än vad som krävs; tiden till nästa besiktning räknas då från den månad då fordonet genomförde en kontrollbesiktning.",
+      "en": "A vehicle may be inspected earlier than required; the time to the next inspection is then counted from the month in which the inspection was carried out."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Besiktningsregler – personbil och lastbil ≤ 3 500 kg",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/aga-kopa-eller-salja-fordon/fordonsbesiktning/besiktningsregler/personbil-och-lastbil-som-inte-overstiger-3500-kg-i-totalvikt"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.agarbyte.kontrollera",
+    "area": "fordon",
+    "topic": "agarbyte",
+    "statement": {
+      "sv": "Den som köper ett begagnat fordon har alltid ett ansvar att kontrollera fordonets bakgrund innan affären genomförs.",
+      "en": "Anyone buying a used vehicle is always responsible for checking its background before completing the deal."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Jag ska köpa ett fordon",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/aga-kopa-eller-salja-fordon/agarbyte/jag-ska-kopa-fordon"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.agarbyte.kredit",
+    "area": "fordon",
+    "topic": "agarbyte",
+    "statement": {
+      "sv": "Om den tidigare ägaren inte fullföljt sina kreditåtaganden riskerar köparen att få betala fordonet två gånger.",
+      "en": "If the previous owner has not fulfilled their credit commitments, the buyer risks paying for the vehicle twice."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Ägarbyte av fordon",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/Fordon/Agarbyte/nar-en-fordonsagare-avlider/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.agarbyte.anmalan-innehall",
+    "area": "fordon",
+    "topic": "agarbyte",
+    "statement": {
+      "sv": "En anmälan om ägarbyte ska innehålla köparens person- eller organisationsnummer, namn och adress i Sverige, datum för äganderättens övergång samt underskrift av både säljare och köpare.",
+      "en": "A notification of change of ownership must contain the buyer's personal or organisation number, name and Swedish address, the date ownership passes, and signatures of both seller and buyer."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Ägarbyte av fordon – anmälans innehåll",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/Fordon/Agarbyte/Leasingfordon"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.agarbyte.underarig",
+    "area": "fordon",
+    "topic": "agarbyte",
+    "statement": {
+      "sv": "Vid ägarbyte till en underårig ska anmälan även innehålla vårdnadshavarnas personnummer, namn och underskrifter.",
+      "en": "When ownership passes to a minor, the notification must also contain the guardians' personal numbers, names and signatures."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Ägarbyte av fordon – anmälans innehåll",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/Fordon/Agarbyte/Leasingfordon"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.agarbyte.foretag",
+    "area": "fordon",
+    "topic": "agarbyte",
+    "statement": {
+      "sv": "Vid ägarbyte där minst en part är ett företag med organisationsnummer måste anmälan göras på det senast utfärdade registreringsbeviset del 2 och skickas in till Transportstyrelsen.",
+      "en": "When at least one party is a company with an organisation number, the notification must be made on part 2 of the latest registration certificate and sent to Transportstyrelsen."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Ägarbyte av fordon – anmälans innehåll",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/Fordon/Agarbyte/Leasingfordon"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.agarbyte.privat-webb",
+    "area": "fordon",
+    "topic": "agarbyte",
+    "statement": {
+      "sv": "Privatpersoner kan i de flesta fall anmäla ägarbyte via webben utan registreringsbevis.",
+      "en": "Private individuals can in most cases notify a change of ownership online without the registration certificate."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Jag ska köpa ett fordon",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/aga-kopa-eller-salja-fordon/agarbyte/jag-ska-kopa-fordon"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.agarbyte.avstalld-skatt",
+    "area": "fordon",
+    "topic": "agarbyte",
+    "statement": {
+      "sv": "Om fordonet ställs av i samma anmälan som ägarbytet betalar Transportstyrelsen tillbaka skatten till den nya ägaren.",
+      "en": "If the vehicle is deregistered in the same notification as the change of ownership, Transportstyrelsen refunds the tax to the new owner."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Ägarbyte av fordon – anmälans innehåll",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/Fordon/Agarbyte/Leasingfordon"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.skatt.betalningsmanad",
+    "area": "fordon",
+    "topic": "skatt",
+    "statement": {
+      "sv": "Det är slutsiffran i fordonets registreringsnummer som bestämmer i vilken månad fordonsskatten ska betalas.",
+      "en": "The last digit of the vehicle's registration number determines the month in which vehicle tax is paid."
+    },
+    "source": {
+      "type": "Annat",
+      "ref": "Skatteverket – Betala fordonsskatt",
+      "url": "https://skatteverket.se/foretag/skatterochavdrag/bilochtrafik/fordonsskatt/betalafordonsskatt.106.233f91f71260075abe880009633.html"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.skatt.ej-anvanda",
+    "area": "fordon",
+    "topic": "skatt",
+    "statement": {
+      "sv": "Ett fordon får inte användas efter sista angivna bokföringsdag om skatten inte har bokförts som betald.",
+      "en": "A vehicle may not be used after the last stated booking day if the tax has not been booked as paid."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Dröjsmålsavgift",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/skatter-och-avgifter/fordonsskatt/betalning-och-avisering-av-fordonsskatt/drojsmalsavgift/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.skatt.drojsmalsavgift",
+    "area": "fordon",
+    "topic": "skatt",
+    "statement": {
+      "sv": "Betalas fordonsskatten inte i tid påförs oftast en dröjsmålsavgift på minst 100 kronor.",
+      "en": "If vehicle tax is not paid on time a late-payment fee of at least SEK 100 is usually charged."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Dröjsmålsavgift",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/skatter-och-avgifter/fordonsskatt/betalning-och-avisering-av-fordonsskatt/drojsmalsavgift/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.skatt.skattskyldig",
+    "area": "fordon",
+    "topic": "skatt",
+    "statement": {
+      "sv": "Vid ordinarie debitering av fordonsskatt är det den som är registrerad som ägare vid ingången av betalningsmånaden som är skattskyldig.",
+      "en": "For ordinary vehicle tax assessment, the person registered as owner at the start of the payment month is liable for the tax."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Frågor och svar om fordonsskatt och vägtrafikregisteravgift",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/skatter-och-avgifter/fordonsskatt/fragor-och-svar-om-fordonsskatt-och-vagtrafikregisteravgift/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.skatt.avstalld",
+    "area": "fordon",
+    "topic": "skatt",
+    "statement": {
+      "sv": "Om ett fordon ställs av behöver man inte längre betala fordonsskatt.",
+      "en": "Once a vehicle is deregistered (avställd) vehicle tax no longer has to be paid."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Skattskyldighet",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/skatter-och-avgifter/fordonsskatt/skattskyldighet/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.skatt.foljer-bilen",
+    "area": "fordon",
+    "topic": "skatt",
+    "statement": {
+      "sv": "Fordonsskatt återbetalas inte när ett ägarbyte registreras för ett fordon som fortsatt är påställt; skatten följer då bilen.",
+      "en": "Vehicle tax is not refunded when a change of ownership is registered for a vehicle that stays registered as in use; the tax follows the car."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Frågor och svar om fordonsskatt och vägtrafikregisteravgift",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/skatter-och-avgifter/fordonsskatt/fragor-och-svar-om-fordonsskatt-och-vagtrafikregisteravgift/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.skatt.vagtrafikregisteravgift",
+    "area": "fordon",
+    "topic": "skatt",
+    "statement": {
+      "sv": "Vägtrafikregisteravgiften ska betalas trots att bilen är avställd.",
+      "en": "The road traffic register fee must be paid even though the car is deregistered."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Frågor och svar om fordonsskatt och vägtrafikregisteravgift",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/skatter-och-avgifter/fordonsskatt/fragor-och-svar-om-fordonsskatt-och-vagtrafikregisteravgift/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.skatt.storlek",
+    "area": "fordon",
+    "topic": "skatt",
+    "statement": {
+      "sv": "Fordonsskattens storlek beror på drivmedel och koldioxidutsläpp, eller på fordonsslag, drivmedel och skattevikt.",
+      "en": "The amount of vehicle tax depends on fuel and carbon dioxide emissions, or on vehicle type, fuel and tax weight."
+    },
+    "source": {
+      "type": "Annat",
+      "ref": "Skatteverket – Fordonsskatt",
+      "url": "https://www.skatteverket.se/foretag/skatterochavdrag/bilochtrafikiforetaget/fordonsskatt.106.233f91f71260075abe880008514.html"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.skatt.avstallning-bakat",
+    "area": "fordon",
+    "topic": "skatt",
+    "statement": {
+      "sv": "En avställning kan inte begäras från ett datum bakåt i tiden; den räknas från den dag en fullständig anmälan kommer in till Transportstyrelsen.",
+      "en": "Deregistration cannot be requested from a past date; it counts from the day a complete notification reaches Transportstyrelsen."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Skattskyldighet",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/skatter-och-avgifter/fordonsskatt/skattskyldighet/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.skylt.antal-bil",
+    "area": "fordon",
+    "topic": "skylt",
+    "statement": {
+      "sv": "Personbil, lastbil och buss ska ha två registreringsskyltar: en fram och en bak.",
+      "en": "Cars, lorries and buses must have two number plates: one at the front and one at the rear."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Om registreringsskylt",
+      "url": "https://transportstyrelsen.se/sv/vagtrafik/Fordon/Om-registreringsskylt/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.skylt.antal-mc",
+    "area": "fordon",
+    "topic": "skylt",
+    "statement": {
+      "sv": "Motorcykel, moped och släpvagn ska ha en registreringsskylt, placerad bak.",
+      "en": "Motorcycles, mopeds and trailers must have one number plate, placed at the rear."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Om registreringsskylt",
+      "url": "https://transportstyrelsen.se/sv/vagtrafik/Fordon/Om-registreringsskylt/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.skylt.antal-traktor",
+    "area": "fordon",
+    "topic": "skylt",
+    "statement": {
+      "sv": "Traktor, motorredskap och terrängfordon ska ha en registreringsskylt, placerad fram.",
+      "en": "Tractors, motor implements and terrain vehicles must have one number plate, placed at the front."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Om registreringsskylt",
+      "url": "https://transportstyrelsen.se/sv/vagtrafik/Fordon/Om-registreringsskylt/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.skylt.saknas",
+    "area": "fordon",
+    "topic": "skylt",
+    "statement": {
+      "sv": "Saknar fordonet registreringsskylt får man bara köra kortast lämpliga väg till en polisstation för att få en provisorisk registreringsskylt.",
+      "en": "If a vehicle has no number plate you may only drive the shortest suitable route to a police station to get a provisional plate."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Jag vill ha en personlig skylt – hur fungerar det",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/Om-registreringsskylt/registreringsskyltar1/Jag-vill-ha-en-personlig-skylt-Hur-fungerar-det"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.skylt.borttappad",
+    "area": "fordon",
+    "topic": "skylt",
+    "statement": {
+      "sv": "Den som blivit av med en registreringsskylt ska anmäla det till Polisen, som kan utfärda en provisorisk registreringsskylt.",
+      "en": "Anyone who has lost a number plate must report it to the Police, who can issue a provisional plate."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Registreringsskyltar (borttappad skylt)",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/aga-kopa-eller-salja-fordon/registreringsskyltar/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.skylt.s-marke",
+    "area": "fordon",
+    "topic": "skylt",
+    "statement": {
+      "sv": "Ett registrerat fordon som används utomlands ska baktill vara försett med ett nationalitetsmärke med bokstaven S.",
+      "en": "A registered vehicle used abroad must have a nationality mark with the letter S at the rear."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Registreringsskyltar (nationalitetsmärke)",
+      "url": "https://transportstyrelsen.se/sv/vagtrafik/Fordon/Om-registreringsskylt/Registreringsskyltar/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.skylt.eu-symbol",
+    "area": "fordon",
+    "topic": "skylt",
+    "statement": {
+      "sv": "Har registreringsskylten EU-symbol behöver man inget separat nationalitetsmärke vid resa inom EU.",
+      "en": "If the number plate has the EU symbol, no separate nationality mark is needed when travelling within the EU."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Byte av registreringsnummer (EU-symbol)",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/om-registreringsskylt/byte-av-registreringsnummer/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.fordon.skylt.synliga",
+    "area": "fordon",
+    "topic": "skylt",
+    "statement": {
+      "sv": "Registreringsskyltarna ska vara väl synliga och hållas i sådant skick att de lätt kan avläsas; under färd får last eller annat inte placeras så att skyltarna inte går att avläsa.",
+      "en": "Number plates must be clearly visible and kept in a condition that makes them easy to read; while driving, load or other items must not be placed so the plates cannot be read."
+    },
+    "source": {
+      "type": "Lag",
+      "ref": "SFS 2021:1308 (ändring i förordning om fordons registrering), 7 §",
+      "url": "https://www.xn--svenskfrfattningssamling-roc.se/sites/default/files/sfs/2021-12/SFS2021-1308.pdf"
+    },
+    "confidence": "medium",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Search-result snippet only; base ordinance not confirmed"
+    },
+    "review": "pending"
   }
 ]

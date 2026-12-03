@@ -914,5 +914,399 @@
       "rf.personliga.provotid.am-ej-tillgodo"
     ],
     "review": "pending"
+  },
+  {
+    "id": "q.personliga.021",
+    "area": "personliga",
+    "topic": "handledare",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Hur gammal måste en handledare vid privat övningskörning vara?",
+      "en": "How old must a supervisor for private practice driving be?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Minst 24 år.",
+          "en": "At least 24."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Minst 18 år.",
+          "en": "At least 18."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Minst 21 år.",
+          "en": "At least 21."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Handledaren ska ha fyllt 24 år.",
+      "en": "The supervisor must be at least 24."
+    },
+    "fact_ids": [
+      "rf.personliga.handledare.alder"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.022",
+    "area": "personliga",
+    "topic": "handledare",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Hur länge måste handledaren ha haft körkort?",
+      "en": "For how long must the supervisor have held a driving licence?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Minst två år i sträck.",
+          "en": "At least two years in a row."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Minst fem av de senaste tio åren.",
+          "en": "At least five of the last ten years."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Minst tre av de senaste tio åren.",
+          "en": "At least three of the last ten years."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Handledaren ska ha haft körkortet i minst fem av de senaste tio åren.",
+      "en": "The supervisor must have held the licence for at least five of the last ten years."
+    },
+    "fact_ids": [
+      "rf.personliga.handledare.fem-av-tio"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.023",
+    "area": "personliga",
+    "topic": "handledare",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Hur gammal måste eleven vara för att övningsköra privat med behörighet B?",
+      "en": "How old must the learner be to practise privately for category B?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Minst 15 år.",
+          "en": "At least 15."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Minst 18 år.",
+          "en": "At least 18."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Minst 16 år, och ha ett giltigt körkortstillstånd.",
+          "en": "At least 16, and hold a valid driving-licence permit."
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "Minst 17 år och 6 månader.",
+          "en": "At least 17 years and 6 months."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Eleven ska ha fyllt 16 år och ha körkortstillstånd.",
+      "en": "The learner must be 16 and hold a permit."
+    },
+    "fact_ids": [
+      "rf.personliga.handledare.elev"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.024",
+    "area": "personliga",
+    "topic": "handledare",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Vad gäller sedan 1 augusti 2026 för introduktionsutbildning vid privat övningskörning för behörighet B?",
+      "en": "What applies since 1 August 2026 to the introductory course for private practice driving for category B?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Både handledare och elev måste ha utbildningen.",
+          "en": "Both supervisor and learner must have the course."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Kravet är slopat, men handledare och elev måste fortfarande uppfylla övriga krav.",
+          "en": "The requirement is abolished, but supervisor and learner must still meet the other requirements."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Bara eleven måste ha utbildningen.",
+          "en": "Only the learner must have the course."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Kravet på introduktionsutbildning togs bort 1 augusti 2026; övriga krav gäller.",
+      "en": "The introductory-course requirement was abolished on 1 August 2026; other requirements still apply."
+    },
+    "fact_ids": [
+      "rf.personliga.handledare.introduktion-slopad"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.025",
+    "area": "personliga",
+    "topic": "handledare",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Vem måste vara godkänd för att eleven ska få övningsköra privat?",
+      "en": "Who must be approved for the learner to practise privately?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Bara eleven – handledaren behöver bara körkort.",
+          "en": "Only the learner – the supervisor only needs a licence."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Bilen, genom ett särskilt intyg.",
+          "en": "The car, through a special certificate."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Handledaren, som ska vara godkänd av Transportstyrelsen för just den eleven.",
+          "en": "The supervisor, who must be approved by Transportstyrelsen for that specific learner."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Privat övningskörning kräver en godkänd handledare för den specifika eleven.",
+      "en": "Private practice requires an approved supervisor for the specific learner."
+    },
+    "fact_ids": [
+      "rf.personliga.handledare.godkand"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.026",
+    "area": "personliga",
+    "topic": "handledare",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Vad räknas övningskörning med en handledare som inte är godkänd som?",
+      "en": "What does practice driving with a supervisor who is not approved count as?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Olovlig körning.",
+          "en": "Unlicensed driving."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Ett lindrigt fel utan påföljd.",
+          "en": "A minor offence with no consequence."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Giltig körning om eleven har körkortstillstånd.",
+          "en": "Valid driving if the learner has a permit."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Utan godkänd handledare är övningskörningen olovlig körning.",
+      "en": "Without an approved supervisor the practice counts as unlicensed driving."
+    },
+    "fact_ids": [
+      "rf.personliga.handledare.olovlig"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.027",
+    "area": "personliga",
+    "topic": "handledare",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Vad kan olovlig körning leda till för elevens möjlighet att ta körkort?",
+      "en": "What can unlicensed driving lead to for the learner chance of getting a licence?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Inget – det påverkar bara handledaren.",
+          "en": "Nothing – it only affects the supervisor."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Eleven måste bara göra om kunskapsprovet.",
+          "en": "The learner just has to retake the theory test."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Förutom böter kan körkortstillståndet återkallas.",
+          "en": "Besides fines, the permit may be revoked."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Olovlig körning kan, utöver böter, leda till att körkortstillståndet återkallas.",
+      "en": "Unlicensed driving can, besides fines, lead to the permit being revoked."
+    },
+    "fact_ids": [
+      "rf.personliga.handledare.olovlig-foljder"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.028",
+    "area": "personliga",
+    "topic": "handledare",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Vad kan gälla om en handledare tar betalt för privat övningskörning?",
+      "en": "What may apply if a supervisor charges for private practice driving?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Verksamheten kan betraktas som trafikskola, vilket kräver tillstånd från Transportstyrelsen.",
+          "en": "The activity may be regarded as a driving school, which requires a permit from Transportstyrelsen."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Det är tillåtet utan några krav.",
+          "en": "It is allowed without any requirements."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Betalningen måste godkännas av Skatteverket i förväg.",
+          "en": "The payment must be approved by Skatteverket in advance."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Tar handledaren betalt kan det räknas som trafikskola, som kräver tillstånd.",
+      "en": "If the supervisor charges, it can count as a driving school, which requires a permit."
+    },
+    "fact_ids": [
+      "rf.personliga.handledare.betalt"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.029",
+    "area": "personliga",
+    "topic": "handledare",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Vem räknas som förare under privat övningskörning?",
+      "en": "Who counts as the driver during private practice driving?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Eleven.",
+          "en": "The learner."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Handledaren, som ansvarar för körningen.",
+          "en": "The supervisor, who is responsible for the driving."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Båda delar ansvaret lika.",
+          "en": "Both share responsibility equally."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Handledaren räknas som förare och ansvarar för körningen.",
+      "en": "The supervisor counts as the driver and is responsible for the driving."
+    },
+    "fact_ids": [
+      "rf.personliga.handledare.forare"
+    ],
+    "review": "pending"
   }
 ]

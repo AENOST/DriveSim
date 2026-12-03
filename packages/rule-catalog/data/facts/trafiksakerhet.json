@@ -756,5 +756,640 @@
       "method": "Primary text read via lagen.nu (verbatim excerpts)"
     },
     "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.bilbalte.krockkudde-lag",
+    "area": "trafiksakerhet",
+    "topic": "bilbalte",
+    "statement": {
+      "sv": "Ett barn får inte färdas i en bakåtvänd skyddsanordning på en plats med krockkudde framför passagerarsätet, om inte krockkudden har satts ur funktion.",
+      "en": "A child may not travel in a rear-facing restraint on a seat with an airbag in front of the passenger seat unless the airbag has been deactivated."
+    },
+    "source": {
+      "type": "TSFS",
+      "ref": "TSFS 2014:52, 8 §",
+      "url": "https://www.transportstyrelsen.se/TSFS/TSFS%202014_52.pdf"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.bilbalte.bakat-livsfarlig",
+    "area": "trafiksakerhet",
+    "topic": "bilbalte",
+    "statement": {
+      "sv": "En bakåtvänd bilbarnstol i kombination med en inkopplad krockkudde på passagerarplatsen är en livsfarlig kombination.",
+      "en": "A rear-facing child seat combined with an active airbag at the passenger seat is a life-threatening combination."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Så skyddar du barnen – regler och tips",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/trafikregler-och-vagmarken/trafikregler/i-fordonet/sa-skyddar-du-barnen---regler-och-tips/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.bilbalte.krockkudde-140",
+    "area": "trafiksakerhet",
+    "topic": "bilbalte",
+    "statement": {
+      "sv": "Ett barn ska vara minst 140 centimeter långt för att placeras framför en aktiv krockkudde.",
+      "en": "A child should be at least 140 centimetres tall to sit in front of an active airbag."
+    },
+    "source": {
+      "type": "Trafikverket",
+      "ref": "Barn som färdas i bil",
+      "url": "https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/sakerhet-i-bil/barn-i-bil/"
+    },
+    "also": [
+      {
+        "type": "Transportstyrelsen",
+        "ref": "Så skyddar du barnen – regler och tips",
+        "url": "https://www.transportstyrelsen.se/sv/vagtrafik/trafikregler-och-vagmarken/trafikregler/i-fordonet/sa-skyddar-du-barnen---regler-och-tips/"
+      }
+    ],
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.bilbalte.bakatvant-rek",
+    "area": "trafiksakerhet",
+    "topic": "bilbalte",
+    "statement": {
+      "sv": "Rekommendationen är att barn åker bakåtvända så länge som möjligt, till minst fyra års ålder.",
+      "en": "The recommendation is that children travel rear-facing for as long as possible, until at least four years of age."
+    },
+    "source": {
+      "type": "Trafikverket",
+      "ref": "Barn som färdas i bil",
+      "url": "https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/sakerhet-i-bil/barn-i-bil/"
+    },
+    "also": [
+      {
+        "type": "Transportstyrelsen",
+        "ref": "Så skyddar du barnen – regler och tips",
+        "url": "https://www.transportstyrelsen.se/sv/vagtrafik/trafikregler-och-vagmarken/trafikregler/i-fordonet/sa-skyddar-du-barnen---regler-och-tips/"
+      }
+    ],
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending",
+    "notes": "Trafikverket anger fyra–fem år; en äldre rekommendation från Transportstyrelsen anger minst fyra år."
+  },
+  {
+    "id": "rf.trafiksakerhet.bilbalte.bakatvant-risk",
+    "area": "trafiksakerhet",
+    "topic": "bilbalte",
+    "statement": {
+      "sv": "Små barn som åker i framåtvända barnstolar löper fem gånger högre risk att dödas eller skadas svårt jämfört med barn i bakåtvända bilbarnstolar.",
+      "en": "Small children in forward-facing child seats run five times the risk of being killed or seriously injured compared with children in rear-facing seats."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Så skyddar du barnen – regler och tips",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/trafikregler-och-vagmarken/trafikregler/i-fordonet/sa-skyddar-du-barnen---regler-och-tips/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.bilbalte.baltesstol-10-12",
+    "area": "trafiksakerhet",
+    "topic": "bilbalte",
+    "statement": {
+      "sv": "Läkare och forskare rekommenderar att barn använder bältesstol eller bälteskudde tills de är 10–12 år.",
+      "en": "Doctors and researchers recommend that children use a booster seat or booster cushion until they are 10–12 years old."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Så skyddar du barnen – regler och tips",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/trafikregler-och-vagmarken/trafikregler/i-fordonet/sa-skyddar-du-barnen---regler-och-tips/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.bilbalte.passagerarplats",
+    "area": "trafiksakerhet",
+    "topic": "bilbalte",
+    "statement": {
+      "sv": "Med passagerarplats avses alla platser i bilen utom förarplatsen, både i framsätet och i baksätet.",
+      "en": "A passenger seat means every seat in the car except the driver's seat, both in the front and the back."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Så skyddar du barnen – regler och tips",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/trafikregler-och-vagmarken/trafikregler/i-fordonet/sa-skyddar-du-barnen---regler-och-tips/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.halka.frost",
+    "area": "trafiksakerhet",
+    "topic": "halka",
+    "statement": {
+      "sv": "Frosthalka är vanlig på hösten när nätterna är klara och kalla; den bildas när fukt fryser på en snöfri, kall vägyta.",
+      "en": "Frost slipperiness is common in autumn on clear, cold nights; it forms when moisture freezes on a cold, snow-free road surface."
+    },
+    "source": {
+      "type": "Trafikverket",
+      "ref": "Mörker och halka – se upp i både plus- och minusgrader (2026)",
+      "url": "https://www.trafikverket.se/om-oss/nyheter/lansnyheter/stockholm/20262/2026-11/halka-i-bade-plus-och-minusgrader/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.halka.svarthalka-vagyta",
+    "area": "trafiksakerhet",
+    "topic": "halka",
+    "statement": {
+      "sv": "Svarthalka (blixthalka) uppstår ofta när vägytan är kall och fuktig vid temperaturer kring noll grader.",
+      "en": "Black ice (blixthalka) often occurs when the road surface is cold and damp at temperatures around zero degrees."
+    },
+    "source": {
+      "type": "Trafikverket",
+      "ref": "Risken för svarthalka närmar sig i Västsverige (2026)",
+      "url": "https://www.trafikverket.se/om-oss/nyheter/lansnyheter/vastra-gotaland/2026/risken-for-svarthalka-narmar-sig-i-vastsverige--kor-forsiktigt/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.halka.lov",
+    "area": "trafiksakerhet",
+    "topic": "halka",
+    "statement": {
+      "sv": "Nedfallna höstlöv kan klibba ihop när de blir fuktiga och blir då hala.",
+      "en": "Fallen autumn leaves can stick together when damp and then become slippery."
+    },
+    "source": {
+      "type": "Trafikverket",
+      "ref": "Mörker och halka – se upp i både plus- och minusgrader (2026)",
+      "url": "https://www.trafikverket.se/om-oss/nyheter/lansnyheter/stockholm/20262/2026-11/halka-i-bade-plus-och-minusgrader/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.halka.broar",
+    "area": "trafiksakerhet",
+    "topic": "halka",
+    "statement": {
+      "sv": "Broar kyls ner snabbare än vanlig väg eftersom kall luft kommer åt både ovanifrån och underifrån.",
+      "en": "Bridges cool down faster than ordinary road because cold air reaches them from both above and below."
+    },
+    "source": {
+      "type": "Trafikverket",
+      "ref": "Mörker och halka – se upp i både plus- och minusgrader (2026)",
+      "url": "https://www.trafikverket.se/om-oss/nyheter/lansnyheter/stockholm/20262/2026-11/halka-i-bade-plus-och-minusgrader/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.halka.fallande-temp",
+    "area": "trafiksakerhet",
+    "topic": "halka",
+    "statement": {
+      "sv": "Temperaturen kan sjunka snabbt under en resa, och då kan man överraskas av halka.",
+      "en": "The temperature can fall quickly during a journey, and you can then be surprised by slippery conditions."
+    },
+    "source": {
+      "type": "Trafikverket",
+      "ref": "På glid? Nej! Så jobbar vi mot halka (2025)",
+      "url": "https://www.trafikverket.se/om-oss/nyheter/lansnyheter/stockholm/2025/2025-11/pa-glid-nej-sa-jobbar-vi-mot-halka-i-stockholmstrakten/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.halka.salt",
+    "area": "trafiksakerhet",
+    "topic": "halka",
+    "statement": {
+      "sv": "Salt på vägbanan sänker fryspunkten så att frost eller is inte kan lägga sig.",
+      "en": "Salt on the road lowers the freezing point so that frost or ice cannot form."
+    },
+    "source": {
+      "type": "Trafikverket",
+      "ref": "På glid? Nej! Så jobbar vi mot halka (2025)",
+      "url": "https://www.trafikverket.se/om-oss/nyheter/lansnyheter/stockholm/2025/2025-11/pa-glid-nej-sa-jobbar-vi-mot-halka-i-stockholmstrakten/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.halka.sommardack",
+    "area": "trafiksakerhet",
+    "topic": "halka",
+    "statement": {
+      "sv": "Trafikverket råder förare att låta bilen stå vid vinterväglag om den har sommardäck, eftersom risken för att förlora kontrollen över bilen är stor.",
+      "en": "The Swedish Transport Administration advises drivers to leave the car at home in winter conditions if it has summer tyres, as the risk of losing control is great."
+    },
+    "source": {
+      "type": "Trafikverket",
+      "ref": "Nu kommer svarthalkan – första halkan är här (pressmeddelande 2026-10-21)",
+      "url": "https://via.tt.se/pressmeddelande/4596671/nu-kommer-svarthalkan-forsta-halkan-ar-har?lang=sv"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.halka.vaksam-dack",
+    "area": "trafiksakerhet",
+    "topic": "halka",
+    "statement": {
+      "sv": "Oavsett vilka däck som sitter på bilen behöver man vara vaksam och anpassa sitt körsätt.",
+      "en": "Whatever tyres the car has, you need to stay alert and adapt your driving."
+    },
+    "source": {
+      "type": "Trafikverket",
+      "ref": "På glid? Nej! Så jobbar vi mot halka (2025)",
+      "url": "https://www.trafikverket.se/om-oss/nyheter/lansnyheter/stockholm/2025/2025-11/pa-glid-nej-sa-jobbar-vi-mot-halka-i-stockholmstrakten/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.stoppstracka.50kmh-35m",
+    "area": "trafiksakerhet",
+    "topic": "stoppstracka",
+    "statement": {
+      "sv": "Vid 50 km/h är stoppsträckan cirka 35 meter, med goda däck, bra väg och bra väder.",
+      "en": "At 50 km/h the stopping distance is about 35 metres, with good tyres, road and weather."
+    },
+    "source": {
+      "type": "Trafikverket",
+      "ref": "Hastighet och stoppsträcka",
+      "url": "https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/hastighetsgranser-pa-vag/stoppstracka/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.stoppstracka.70kmh-56m",
+    "area": "trafiksakerhet",
+    "topic": "stoppstracka",
+    "statement": {
+      "sv": "Vid 70 km/h är stoppsträckan cirka 56 meter, med goda däck, bra väg och bra väder.",
+      "en": "At 70 km/h the stopping distance is about 56 metres, with good tyres, road and weather."
+    },
+    "source": {
+      "type": "Trafikverket",
+      "ref": "Hastighet och stoppsträcka",
+      "url": "https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/hastighetsgranser-pa-vag/stoppstracka/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.stoppstracka.100kmh-97m",
+    "area": "trafiksakerhet",
+    "topic": "stoppstracka",
+    "statement": {
+      "sv": "Vid 100 km/h är stoppsträckan cirka 97 meter, med goda däck, bra väg och bra väder.",
+      "en": "At 100 km/h the stopping distance is about 97 metres, with good tyres, road and weather."
+    },
+    "source": {
+      "type": "Trafikverket",
+      "ref": "Hastighet och stoppsträcka",
+      "url": "https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/hastighetsgranser-pa-vag/stoppstracka/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.stoppstracka.slitna-dack-is",
+    "area": "trafiksakerhet",
+    "topic": "stoppstracka",
+    "statement": {
+      "sv": "Med slitna däck och is på vägen blir stoppsträckan betydligt längre.",
+      "en": "With worn tyres and ice on the road the stopping distance becomes considerably longer."
+    },
+    "source": {
+      "type": "Trafikverket",
+      "ref": "Hastighet och stoppsträcka",
+      "url": "https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/hastighetsgranser-pa-vag/stoppstracka/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.stoppstracka.inbromsning",
+    "area": "trafiksakerhet",
+    "topic": "stoppstracka",
+    "statement": {
+      "sv": "Stoppsträckan påverkas också av hur kraftig inbromsningen är.",
+      "en": "The stopping distance is also affected by how hard you brake."
+    },
+    "source": {
+      "type": "Trafikverket",
+      "ref": "Hastighet och stoppsträcka",
+      "url": "https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/hastighetsgranser-pa-vag/stoppstracka/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.morker.siktstracka",
+    "area": "trafiksakerhet",
+    "topic": "morker",
+    "statement": {
+      "sv": "Anpassa hastigheten efter sikten: kör så långsamt att du hinner stanna inom den sträcka du ser.",
+      "en": "Adapt your speed to visibility: drive slowly enough to stop within the distance you can see."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Vi syns i trafiken – kör lugnt och använd reflex (pressmeddelande 2026-11-05)",
+      "url": "https://via.tt.se/pressmeddelande/4628570/vi-syns-i-trafiken-kor-lugnt-och-anvand-reflex?publisherId=3235769"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.morker.extra-sanka",
+    "area": "trafiksakerhet",
+    "topic": "morker",
+    "statement": {
+      "sv": "Hastigheten ska sänkas extra vid dimma, snöfall och bländande möten.",
+      "en": "Speed should be reduced further in fog, snowfall and dazzling oncoming traffic."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Vi syns i trafiken – kör lugnt och använd reflex (pressmeddelande 2026-11-05)",
+      "url": "https://via.tt.se/pressmeddelande/4628570/vi-syns-i-trafiken-kor-lugnt-och-anvand-reflex?publisherId=3235769"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.morker.helljus",
+    "area": "trafiksakerhet",
+    "topic": "morker",
+    "statement": {
+      "sv": "Använd helljus när det är möjligt utan att blända andra, och växla till halvljus i god tid.",
+      "en": "Use full beam when possible without dazzling others, and switch to dipped beam in good time."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Vi syns i trafiken – kör lugnt och använd reflex (2026-11-05)",
+      "url": "https://www.transportstyrelsen.se/sv/om-oss/pressrum/nyhetsarkiv/2026/vi-syns-i-trafiken--kor-lugnt-och-anvand-reflex/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.morker.rena-lyktor",
+    "area": "trafiksakerhet",
+    "topic": "morker",
+    "statement": {
+      "sv": "Håll strålkastarna rena för bästa ljuseffekt.",
+      "en": "Keep the headlights clean for the best lighting effect."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Vi syns i trafiken – kör lugnt och använd reflex (2026-11-05)",
+      "url": "https://www.transportstyrelsen.se/sv/om-oss/pressrum/nyhetsarkiv/2026/vi-syns-i-trafiken--kor-lugnt-och-anvand-reflex/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.morker.reaktion",
+    "area": "trafiksakerhet",
+    "topic": "morker",
+    "statement": {
+      "sv": "I mörker minskar både sikten och reaktionsförmågan kraftigt.",
+      "en": "In the dark both visibility and reaction ability decrease sharply."
+    },
+    "source": {
+      "type": "Trafikverket",
+      "ref": "Mörker och halka – se upp i både plus- och minusgrader (2026)",
+      "url": "https://www.trafikverket.se/om-oss/nyheter/lansnyheter/stockholm/20262/2026-11/halka-i-bade-plus-och-minusgrader/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.morker.avstand-gaende",
+    "area": "trafiksakerhet",
+    "topic": "morker",
+    "statement": {
+      "sv": "I mörker är det svårare att uppskatta avstånd, och fotgängare och cyklister syns sämre.",
+      "en": "In the dark it is harder to judge distances, and pedestrians and cyclists are harder to see."
+    },
+    "source": {
+      "type": "Trafikverket",
+      "ref": "Mörker och halka – se upp i både plus- och minusgrader (2026)",
+      "url": "https://www.trafikverket.se/om-oss/nyheter/lansnyheter/stockholm/20262/2026-11/halka-i-bade-plus-och-minusgrader/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.morker.vilt",
+    "area": "trafiksakerhet",
+    "topic": "morker",
+    "statement": {
+      "sv": "Vilt rör sig på vägarna i skymningen under hösten och är betydligt svårare att upptäcka i tid i mörker.",
+      "en": "Wildlife moves onto roads at dusk in autumn and is much harder to spot in time in the dark."
+    },
+    "source": {
+      "type": "Trafikverket",
+      "ref": "Mörker och halka – se upp i både plus- och minusgrader (2026)",
+      "url": "https://www.trafikverket.se/om-oss/nyheter/lansnyheter/stockholm/20262/2026-11/halka-i-bade-plus-och-minusgrader/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.morker.blandning",
+    "area": "trafiksakerhet",
+    "topic": "morker",
+    "statement": {
+      "sv": "Mötande trafik med felinställda eller starka strålkastare kan blända.",
+      "en": "Oncoming traffic with misaligned or very bright headlights can dazzle."
+    },
+    "source": {
+      "type": "Trafikverket",
+      "ref": "Mörker och halka – se upp i både plus- och minusgrader (2026)",
+      "url": "https://www.trafikverket.se/om-oss/nyheter/lansnyheter/stockholm/20262/2026-11/halka-i-bade-plus-och-minusgrader/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.morker.reflex",
+    "area": "trafiksakerhet",
+    "topic": "morker",
+    "statement": {
+      "sv": "Utan reflex kan en bilist med halvljus upptäcka en trafikant först på cirka 20 meters avstånd; med reflex syns trafikanten på drygt 100 meter.",
+      "en": "Without reflective gear a driver using dipped beam may spot a road user only at about 20 metres; with reflective gear they are visible from just over 100 metres."
+    },
+    "source": {
+      "type": "Trafikverket",
+      "ref": "Nu kommer svarthalkan – första halkan är här (pressmeddelande 2026-10-21)",
+      "url": "https://via.tt.se/pressmeddelande/4596671/nu-kommer-svarthalkan-forsta-halkan-ar-har?publisherId=44450"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.morker.mobil",
+    "area": "trafiksakerhet",
+    "topic": "morker",
+    "statement": {
+      "sv": "Undvik att använda mobilen, bilens pekskärm eller radion medan du kör; i mörker är det svårare att upptäcka fotgängare.",
+      "en": "Avoid using the phone, the car touchscreen or the radio while driving; in the dark it is harder to spot pedestrians."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Vi syns i trafiken – kör lugnt och använd reflex (2026-11-05)",
+      "url": "https://www.transportstyrelsen.se/sv/om-oss/pressrum/nyhetsarkiv/2026/vi-syns-i-trafiken--kor-lugnt-och-anvand-reflex/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.trafiksakerhet.morker.overgangsstalle",
+    "area": "trafiksakerhet",
+    "topic": "morker",
+    "statement": {
+      "sv": "Var extra uppmärksam vid övergångsställen och korsningar i mörker, eftersom fotgängare och cyklister kan vara svåra att upptäcka; var beredd att stanna och lämna företräde.",
+      "en": "Be extra attentive at crossings and junctions in the dark, as pedestrians and cyclists can be hard to spot; be ready to stop and give way."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Vi syns i trafiken – kör lugnt och använd reflex (2026-11-05)",
+      "url": "https://www.transportstyrelsen.se/sv/om-oss/pressrum/nyhetsarkiv/2026/vi-syns-i-trafiken--kor-lugnt-och-anvand-reflex/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-03",
+      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+    },
+    "review": "pending"
   }
 ]

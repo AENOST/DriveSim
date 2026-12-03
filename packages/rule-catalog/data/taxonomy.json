@@ -42,6 +42,18 @@
       "forsakring": {
         "sv": "Trafikförsäkring och avställning",
         "en": "Traffic insurance and deregistration"
+      },
+      "agarbyte": {
+        "sv": "Ägarbyte",
+        "en": "Change of ownership"
+      },
+      "skatt": {
+        "sv": "Fordonsskatt",
+        "en": "Vehicle tax"
+      },
+      "skylt": {
+        "sv": "Registreringsskyltar",
+        "en": "Number plates"
       }
     },
     "miljo": {
@@ -56,6 +68,14 @@
       "buller": {
         "sv": "Buller och störande körning",
         "en": "Noise and disturbing driving"
+      },
+      "klimat": {
+        "sv": "Klimat och utsläpp",
+        "en": "Climate and emissions"
+      },
+      "luft": {
+        "sv": "Luftkvalitet och partiklar",
+        "en": "Air quality and particles"
       }
     },
     "trafiksakerhet": {
@@ -78,6 +98,10 @@
       "anpassa-hastighet": {
         "sv": "Anpassa hastigheten",
         "en": "Adapting speed"
+      },
+      "morker": {
+        "sv": "Mörker och sikt",
+        "en": "Darkness and visibility"
       }
     },
     "trafikregler": {
@@ -186,6 +210,10 @@
       "provotid": {
         "sv": "Prövotid",
         "en": "Probationary period"
+      },
+      "handledare": {
+        "sv": "Handledare och övningskörning",
+        "en": "Supervisors and practice driving"
       }
     }
   }

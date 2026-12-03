@@ -1330,5 +1330,1202 @@
       "rf.fordon.koppling.max-slapvikt"
     ],
     "review": "pending"
+  },
+  {
+    "id": "q.fordon.031",
+    "area": "fordon",
+    "topic": "besiktning",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Vad händer med ett fordon som inte kontrollbesiktas i tid?",
+      "en": "What happens to a vehicle that is not inspected in time?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Det blir automatiskt avställt.",
+          "en": "It is automatically deregistered."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Det får automatiskt körförbud (inträtt körförbud).",
+          "en": "It automatically gets a driving ban (inträtt körförbud)."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Ägaren får en varning men fordonet får användas som vanligt.",
+          "en": "The owner gets a warning but the vehicle may be used as usual."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Uteblir besiktningen i tid inträder körförbud automatiskt. Fordonet blir inte avställt av den anledningen.",
+      "en": "If the inspection is missed, a driving ban takes effect automatically. The vehicle is not deregistered because of it."
+    },
+    "fact_ids": [
+      "rf.fordon.besiktning.korforbud-inratt",
+      "rf.fordon.forsakring.ej-automatiskt"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.032",
+    "area": "fordon",
+    "topic": "besiktning",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Hur får du köra ett fordon som har inträtt körförbud på grund av utebliven besiktning?",
+      "en": "How may you drive a vehicle with an automatic driving ban due to a missed inspection?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Som vanligt, men bara i dagsljus.",
+          "en": "As usual, but only in daylight."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Bara kortast lämpliga väg till verkstad för reparation och till besiktningsföretag, om fordonet är påställt.",
+          "en": "Only the shortest suitable route to a workshop for repair and to an inspection company, if the vehicle is registered as in use."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Inte alls – fordonet måste alltid bärgas.",
+          "en": "Not at all – the vehicle must always be towed."
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "Bara till närmaste bensinstation.",
+          "en": "Only to the nearest petrol station."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Med inträtt körförbud får fordonet bara köras kortast lämpliga väg till verkstad och till besiktning. Bärgning krävs vid meddelat körförbud.",
+      "en": "With an automatic driving ban the vehicle may only be driven the shortest suitable route to a workshop and to inspection. Towing is required for an issued driving ban."
+    },
+    "fact_ids": [
+      "rf.fordon.besiktning.korforbud-vag"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.033",
+    "area": "fordon",
+    "topic": "besiktning",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Vid en poliskontroll visar det sig att fordonet är i så dåligt skick att det är en fara för trafiksäkerheten. Vad gäller?",
+      "en": "At a police check the vehicle turns out to be in such poor condition that it endangers road safety. What applies?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Fordonet kan få körförbud direkt och måste bärgas från platsen.",
+          "en": "The vehicle can get an immediate driving ban and must be towed away."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Föraren får köra hem om det sker i dagsljus.",
+          "en": "The driver may drive home if it happens in daylight."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Ägaren får en månad på sig att åtgärda bristerna utan körförbud.",
+          "en": "The owner gets a month to fix the defects without a driving ban."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Ett fordon i så dåligt skick att det är en fara för trafiksäkerheten kan få meddelat körförbud och måste då bärgas.",
+      "en": "A vehicle in such poor condition that it endangers road safety can receive an issued driving ban and must then be towed."
+    },
+    "fact_ids": [
+      "rf.fordon.besiktning.korforbud-meddelat"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.034",
+    "area": "fordon",
+    "topic": "besiktning",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Vad innebär det att fordonet föreläggs om efterkontroll?",
+      "en": "What does it mean that a vehicle is ordered to a re-inspection?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Fordonet måste genast ställas av.",
+          "en": "The vehicle must be deregistered immediately."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Fordonet får aldrig användas igen.",
+          "en": "The vehicle may never be used again."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Bristerna är för stora för godkänt men inte så allvarliga att körförbud meddelas; de ska åtgärdas och fordonet komma tillbaka inom viss tid.",
+          "en": "The defects are too serious for approval but not serious enough for a driving ban; they must be fixed and the vehicle return within a set time."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Vid efterkontroll ska bristerna åtgärdas och fordonet kontrolleras igen inom föreskriven tid.",
+      "en": "At a re-inspection the defects must be fixed and the vehicle checked again within the set time."
+    },
+    "fact_ids": [
+      "rf.fordon.besiktning.efterkontroll"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.035",
+    "area": "fordon",
+    "topic": "besiktning",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Vad händer om efterkontrollen inte genomförs inom bestämd tid?",
+      "en": "What happens if the re-inspection is not carried out within the set time?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Fordonet får körförbud.",
+          "en": "The vehicle gets a driving ban."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Fristen förlängs automatiskt.",
+          "en": "The deadline is extended automatically."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Ägaren får betala extra skatt men får fortsätta köra.",
+          "en": "The owner pays extra tax but may keep driving."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Genomförs efterkontrollen inte i tid får fordonet körförbud.",
+      "en": "If the re-inspection is not done in time, the vehicle gets a driving ban."
+    },
+    "fact_ids": [
+      "rf.fordon.besiktning.efterkontroll-missad"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.036",
+    "area": "fordon",
+    "topic": "besiktning",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "En ackrediterad verkstad gör din efterkontroll, men intyget kommer inte in i tid. Vad gäller?",
+      "en": "An accredited workshop performs your re-inspection but the certificate does not arrive in time. What applies?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Fordonet godkänns automatiskt efter 30 dagar.",
+          "en": "The vehicle is approved automatically after 30 days."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Fordonet får körförbud.",
+          "en": "The vehicle gets a driving ban."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Ägaren får en ny frist utan påföljd.",
+          "en": "The owner gets a new deadline with no consequence."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Kommer intyget inte i tid, eller godkänns det inte, får fordonet körförbud.",
+      "en": "If the certificate is late or not approved, the vehicle gets a driving ban."
+    },
+    "fact_ids": [
+      "rf.fordon.besiktning.efterkontroll-verkstad"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.037",
+    "area": "fordon",
+    "topic": "besiktning",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Vem ansvarar för att fordonet blir kontrollbesiktat i rätt tid?",
+      "en": "Who is responsible for the vehicle being inspected in time?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Fordonets ägare själv.",
+          "en": "The vehicle owner personally."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Besiktningsföretaget, som kontaktar ägaren när det är dags.",
+          "en": "The inspection company, which contacts the owner when it is due."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Försäkringsbolaget.",
+          "en": "The insurance company."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Det är ägaren som själv ansvarar för att fordonet kontrollbesiktas i tid.",
+      "en": "The owner is personally responsible for having the vehicle inspected in time."
+    },
+    "fact_ids": [
+      "rf.fordon.besiktning.egen-ansvar"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.038",
+    "area": "fordon",
+    "topic": "besiktning",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Du besiktar bilen långt före sista datum. Hur räknas tiden till nästa besiktning?",
+      "en": "You inspect the car long before the deadline. How is the time to the next inspection counted?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Från den ursprungliga månaden – en tidig besiktning ändrar inget.",
+          "en": "From the original month – an early inspection changes nothing."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Från den månad då besiktningen genomfördes.",
+          "en": "From the month in which the inspection was carried out."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Från årsskiftet.",
+          "en": "From the turn of the year."
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "Från den dag registreringsbeviset utfärdades.",
+          "en": "From the day the registration certificate was issued."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Tiden till nästa besiktning räknas från den månad då fordonet genomförde en kontrollbesiktning.",
+      "en": "The time to the next inspection is counted from the month in which the vehicle was inspected."
+    },
+    "fact_ids": [
+      "rf.fordon.besiktning.tidigare"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.039",
+    "area": "fordon",
+    "topic": "agarbyte",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Vad har den som köper ett begagnat fordon alltid ansvar för?",
+      "en": "What is someone who buys a used vehicle always responsible for?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Att låta Transportstyrelsen godkänna köpet före betalning.",
+          "en": "Having Transportstyrelsen approve the purchase before payment."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Att byta alla däck före första körningen.",
+          "en": "Replacing all tyres before the first drive."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Att kontrollera fordonets bakgrund innan affären genomförs.",
+          "en": "Checking the vehicle background before completing the deal."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Köparen har alltid ansvar för att kontrollera fordonets bakgrund.",
+      "en": "The buyer is always responsible for checking the vehicle background."
+    },
+    "fact_ids": [
+      "rf.fordon.agarbyte.kontrollera"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.040",
+    "area": "fordon",
+    "topic": "agarbyte",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Vad riskerar köparen om den tidigare ägaren inte fullföljt sina kreditåtaganden på bilen?",
+      "en": "What does the buyer risk if the previous owner has not fulfilled their credit commitments on the car?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Att bilen automatiskt får körförbud.",
+          "en": "The car automatically getting a driving ban."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Att få betala fordonet två gånger.",
+          "en": "Having to pay for the vehicle twice."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Ingenting – krediten följer alltid säljaren.",
+          "en": "Nothing – the credit always stays with the seller."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Om säljaren inte fullföljt sina kreditåtaganden kan köparen få betala fordonet två gånger.",
+      "en": "If the seller has not fulfilled their credit commitments the buyer can end up paying twice."
+    },
+    "fact_ids": [
+      "rf.fordon.agarbyte.kredit"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.041",
+    "area": "fordon",
+    "topic": "agarbyte",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Vad ska en anmälan om ägarbyte innehålla?",
+      "en": "What must a notification of change of ownership contain?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Bara säljarens underskrift.",
+          "en": "Only the seller signature."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Endast köparens personnummer.",
+          "en": "Only the buyer personal number."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Köparens uppgifter, datum för äganderättens övergång och underskrift av både säljare och köpare.",
+          "en": "The buyer details, the date ownership passes, and signatures of both seller and buyer."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Anmälan ska bland annat ha köparens uppgifter, datum och båda parters underskrifter.",
+      "en": "The notification must include the buyer details, the date and both parties signatures."
+    },
+    "fact_ids": [
+      "rf.fordon.agarbyte.anmalan-innehall"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.042",
+    "area": "fordon",
+    "topic": "agarbyte",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Hur anmäls ett ägarbyte när minst en part är ett företag med organisationsnummer?",
+      "en": "How is a change of ownership notified when at least one party is a company with an organisation number?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Det går bara att anmäla muntligt hos besiktningsföretaget.",
+          "en": "It can only be notified orally at the inspection company."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Ingen anmälan behövs för företag.",
+          "en": "No notification is needed for companies."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "På det senast utfärdade registreringsbeviset del 2, som skickas in till Transportstyrelsen.",
+          "en": "On part 2 of the latest registration certificate, sent to Transportstyrelsen."
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "Via en vanlig e-post till säljaren.",
+          "en": "By ordinary e-mail to the seller."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Är en part ett företag ska anmälan göras på registreringsbevisets del 2 och skickas till Transportstyrelsen.",
+      "en": "If a party is a company the notification goes on part 2 of the registration certificate and is sent to Transportstyrelsen."
+    },
+    "fact_ids": [
+      "rf.fordon.agarbyte.foretag"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.043",
+    "area": "fordon",
+    "topic": "agarbyte",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Vem får tillbaka fordonsskatten om bilen ställs av i samma anmälan som ägarbytet?",
+      "en": "Who gets the vehicle tax refunded if the car is deregistered in the same notification as the change of ownership?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Den gamla ägaren.",
+          "en": "The old owner."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Ingen – skatten förfaller.",
+          "en": "Nobody – the tax is forfeited."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Den nya ägaren.",
+          "en": "The new owner."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Vid avställning i samband med ägarbyte återbetalas skatten till den nya ägaren.",
+      "en": "When the car is deregistered together with a change of ownership the tax is refunded to the new owner."
+    },
+    "fact_ids": [
+      "rf.fordon.agarbyte.avstalld-skatt"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.044",
+    "area": "fordon",
+    "topic": "skatt",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Bilen byter ägare men är fortsatt påställd. Vad händer med redan betald fordonsskatt?",
+      "en": "The car changes owner but stays registered as in use. What happens to vehicle tax already paid?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Den återbetalas inte – skatten följer bilen.",
+          "en": "It is not refunded – the tax follows the car."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Den återbetalas alltid till säljaren.",
+          "en": "It is always refunded to the seller."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Den delas lika mellan säljare och köpare.",
+          "en": "It is split equally between seller and buyer."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Fordonsskatt återbetalas inte vid ägarbyte för ett fortsatt påställt fordon.",
+      "en": "Vehicle tax is not refunded at a change of ownership for a vehicle that stays in use."
+    },
+    "fact_ids": [
+      "rf.fordon.skatt.foljer-bilen"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.045",
+    "area": "fordon",
+    "topic": "skatt",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Vad avgör i vilken månad fordonsskatten ska betalas?",
+      "en": "What decides in which month vehicle tax is paid?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Bokstäverna i registreringsnumret.",
+          "en": "The letters in the registration number."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Slutsiffran i fordonets registreringsnummer.",
+          "en": "The last digit of the registration number."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Den månad bilen köptes.",
+          "en": "The month the car was bought."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Slutsiffran i registreringsnumret bestämmer betalningsmånaden.",
+      "en": "The last digit of the registration number sets the payment month."
+    },
+    "fact_ids": [
+      "rf.fordon.skatt.betalningsmanad"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.046",
+    "area": "fordon",
+    "topic": "skatt",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Vad gäller om fordonsskatten inte är bokförd som betald efter sista angivna bokföringsdag?",
+      "en": "What applies if vehicle tax is not booked as paid after the last stated booking day?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Fordonet får inte användas.",
+          "en": "The vehicle may not be used."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Fordonet får användas men med dubbel skatt nästa år.",
+          "en": "The vehicle may be used but with double tax next year."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Fordonet får bara köras till besiktning.",
+          "en": "The vehicle may only be driven to inspection."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Är skatten inte bokförd som betald får fordonet inte användas efter sista bokföringsdag.",
+      "en": "If the tax is not booked as paid, the vehicle may not be used after the last booking day."
+    },
+    "fact_ids": [
+      "rf.fordon.skatt.ej-anvanda"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.047",
+    "area": "fordon",
+    "topic": "skatt",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Vad påförs oftast om fordonsskatten inte betalas i tid?",
+      "en": "What is usually charged if vehicle tax is not paid on time?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Körkortet dras in.",
+          "en": "The driving licence is withdrawn."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "En dröjsmålsavgift på minst 100 kronor.",
+          "en": "A late-payment fee of at least SEK 100."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Ett körförbud på sex månader.",
+          "en": "A six-month driving ban."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Vid sen betalning tas oftast en dröjsmålsavgift ut på minst 100 kronor.",
+      "en": "For late payment a fee of at least SEK 100 is usually charged."
+    },
+    "fact_ids": [
+      "rf.fordon.skatt.drojsmalsavgift"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.048",
+    "area": "fordon",
+    "topic": "skatt",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Vem är skattskyldig vid ordinarie debitering av fordonsskatt?",
+      "en": "Who is liable for tax at ordinary vehicle tax assessment?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Den som körde bilen mest förra månaden.",
+          "en": "The person who drove the car most last month."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Den som tecknat trafikförsäkringen.",
+          "en": "The person who took out the traffic insurance."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Den som är registrerad som ägare vid ingången av betalningsmånaden.",
+          "en": "The person registered as owner at the start of the payment month."
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "Den som sist besiktade bilen.",
+          "en": "The person who last had the car inspected."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Skattskyldig är den som är registrerad ägare vid ingången av betalningsmånaden.",
+      "en": "The person registered as owner at the start of the payment month is liable."
+    },
+    "fact_ids": [
+      "rf.fordon.skatt.skattskyldig"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.049",
+    "area": "fordon",
+    "topic": "skatt",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Måste du betala fordonsskatt för ett fordon som är avställt?",
+      "en": "Must you pay vehicle tax for a vehicle that is deregistered?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Ja, alltid hel skatt.",
+          "en": "Yes, always the full tax."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Nej, när fordonet är avställt behöver man inte längre betala fordonsskatt.",
+          "en": "No, once the vehicle is deregistered vehicle tax no longer has to be paid."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Ja, men bara halv skatt.",
+          "en": "Yes, but only half the tax."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Fordonsskatt betalas inte för avställda fordon.",
+      "en": "Vehicle tax is not paid for deregistered vehicles."
+    },
+    "fact_ids": [
+      "rf.fordon.skatt.avstalld"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.050",
+    "area": "fordon",
+    "topic": "skatt",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Vad beror fordonsskattens storlek på?",
+      "en": "What does the amount of vehicle tax depend on?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Bilens färg och inredning.",
+          "en": "The colour and interior of the car."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Förarens ålder.",
+          "en": "The age of the driver."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Drivmedel och koldioxidutsläpp, eller fordonsslag, drivmedel och skattevikt.",
+          "en": "Fuel and carbon dioxide emissions, or vehicle type, fuel and tax weight."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Skatten beror på drivmedel och koldioxidutsläpp, eller på fordonsslag, drivmedel och skattevikt.",
+      "en": "The tax depends on fuel and CO2 emissions, or on vehicle type, fuel and tax weight."
+    },
+    "fact_ids": [
+      "rf.fordon.skatt.storlek"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.051",
+    "area": "fordon",
+    "topic": "skylt",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Hur många registreringsskyltar ska en personbil ha?",
+      "en": "How many number plates must a car have?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Två: en fram och en bak.",
+          "en": "Two: one at the front and one at the rear."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "En, placerad bak.",
+          "en": "One, placed at the rear."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "En, placerad fram.",
+          "en": "One, placed at the front."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Personbil, lastbil och buss ska ha två skyltar, en fram och en bak.",
+      "en": "Cars, lorries and buses must have two plates, one front and one rear."
+    },
+    "fact_ids": [
+      "rf.fordon.skylt.antal-bil"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.052",
+    "area": "fordon",
+    "topic": "skylt",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Hur många registreringsskyltar ska en motorcykel ha, och var ska den sitta?",
+      "en": "How many number plates must a motorcycle have and where?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "En, placerad fram.",
+          "en": "One, placed at the front."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Två: en fram och en bak.",
+          "en": "Two: one at the front and one at the rear."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "En, placerad bak.",
+          "en": "One, placed at the rear."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Motorcykel, moped och släp ska ha en skylt placerad bak.",
+      "en": "Motorcycles, mopeds and trailers must have one plate at the rear."
+    },
+    "fact_ids": [
+      "rf.fordon.skylt.antal-mc"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.053",
+    "area": "fordon",
+    "topic": "skylt",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Hur många registreringsskyltar ska en traktor ha, och var ska den sitta?",
+      "en": "How many number plates must a tractor have and where?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "En, placerad bak.",
+          "en": "One, placed at the rear."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Två: en fram och en bak.",
+          "en": "Two: one front and one rear."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Ingen – traktorer saknar skylt.",
+          "en": "None – tractors have no plate."
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "En, placerad fram.",
+          "en": "One, placed at the front."
+        }
+      }
+    ],
+    "correct": "d",
+    "explanation": {
+      "sv": "Traktor, motorredskap och terrängfordon ska ha en skylt placerad fram.",
+      "en": "Tractors, motor implements and terrain vehicles must have one plate at the front."
+    },
+    "fact_ids": [
+      "rf.fordon.skylt.antal-traktor"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.054",
+    "area": "fordon",
+    "topic": "skylt",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Din bil saknar registreringsskylt. Hur får du köra?",
+      "en": "Your car has no number plate. How may you drive?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Som vanligt om du har registreringsbeviset med dig.",
+          "en": "As usual if you carry the registration certificate."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Bara kortast lämpliga väg till en polisstation för att få en provisorisk skylt.",
+          "en": "Only the shortest suitable route to a police station to get a provisional plate."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Inte alls – bilen måste alltid bärgas.",
+          "en": "Not at all – the car must always be towed."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Utan skylt får man bara köra kortast lämpliga väg till polisstation för provisorisk skylt.",
+      "en": "Without a plate you may only drive the shortest suitable route to a police station for a provisional plate."
+    },
+    "fact_ids": [
+      "rf.fordon.skylt.saknas"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.055",
+    "area": "fordon",
+    "topic": "skylt",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Du har blivit av med en registreringsskylt. Vad ska du göra?",
+      "en": "You have lost a number plate. What should you do?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Anmäla det till Polisen, som kan utfärda en provisorisk skylt.",
+          "en": "Report it to the Police, who can issue a provisional plate."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Köra utan skylt till nästa besiktning.",
+          "en": "Drive without a plate until the next inspection."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Beställa en ny och fortsätta köra som vanligt tills den kommer.",
+          "en": "Order a new one and keep driving as usual until it arrives."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "En förlorad skylt ska anmälas till Polisen, som kan lämna en provisorisk skylt.",
+      "en": "A lost plate must be reported to the Police, who can provide a provisional plate."
+    },
+    "fact_ids": [
+      "rf.fordon.skylt.borttappad"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.056",
+    "area": "fordon",
+    "topic": "skylt",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Vad ska ett registrerat svenskt fordon som används utomlands ha baktill?",
+      "en": "What must a registered Swedish vehicle used abroad have at the rear?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Ett märke med bokstaven N.",
+          "en": "A mark with the letter N."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Ett nationalitetsmärke med bokstaven S.",
+          "en": "A nationality mark with the letter S."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Ingenting – inget märke krävs utomlands.",
+          "en": "Nothing – no mark is required abroad."
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Fordon som används utomlands ska ha ett S-märke baktill.",
+      "en": "Vehicles used abroad must carry an S mark at the rear."
+    },
+    "fact_ids": [
+      "rf.fordon.skylt.s-marke"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.057",
+    "area": "fordon",
+    "topic": "skylt",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Du reser inom EU med en registreringsskylt som har EU-symbol. Behövs ett separat nationalitetsmärke?",
+      "en": "You travel within the EU with a number plate bearing the EU symbol. Is a separate nationality mark needed?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Ja, alltid ett S-märke.",
+          "en": "Yes, always an S mark."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Ja, men bara på släpvagn.",
+          "en": "Yes, but only on a trailer."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Nej, EU-symbolen gör ett separat märke onödigt vid resa inom EU.",
+          "en": "No, the EU symbol makes a separate mark unnecessary when travelling within the EU."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Med EU-symbol på skylten behövs inget separat nationalitetsmärke inom EU.",
+      "en": "With the EU symbol on the plate no separate nationality mark is needed within the EU."
+    },
+    "fact_ids": [
+      "rf.fordon.skylt.eu-symbol"
+    ],
+    "review": "pending"
   }
 ]

@@ -20,7 +20,7 @@ const exam = core.assemble({ items, blueprint: core.PROVLAGE, seed: attemptId })
 ```
 
 ## Known limits (be honest about them in the CV and the UI)
-- With the current 236-item bank an exam uses about 28% of the bank, so two exams overlap only moderately (`warnings` flags overlap while the bank holds fewer than 3× the exam length, i.e. 195 items). More variety needs a bigger bank (ADR-0009) and later the scene generator.
+- With the current 314-item bank an exam uses about 21% of the bank, so two exams overlap only moderately (`warnings` flags overlap while the bank holds fewer than 3× the exam length, i.e. 195 items). More variety needs a bigger bank (ADR-0009) and later the scene generator.
 - Item difficulty `b` is a hand-set prior (−1/0/+1); it is not calibrated from data yet.
 - Readiness is only as good as θ and `b`. `standardError` is Monte-Carlo error, **not** model uncertainty – do not present the number as a guarantee.
 - A weak spot needs 3 answers in a topic and a readiness estimate needs 20 answers in total; both thresholds are judgement calls, not tuned on data.
