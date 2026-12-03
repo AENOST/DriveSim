@@ -15,7 +15,7 @@ with sync_playwright() as p:
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(url); pg.wait_for_timeout(300)
     check('Provläge card is first on the home screen', 'Provläge' in pg.locator('.mode').first.inner_text())
-    pg.locator('[data-mode=exam]').click(); pg.wait_for_timeout(100)
+    pg.locator('.modes [data-mode=exam]').click(); pg.wait_for_timeout(100)
     t = pg.inner_text('#app')
     check('intro states 65 questions, 52 to pass, 50 minutes', '65 frågor' in t and '52' in t and '50 minuter' in t)
     check('intro is honest that it is not the official test', 'inte identiskt' in t)
@@ -35,7 +35,7 @@ with sync_playwright() as p:
 
     # reload mid-exam: it must be resumable, with time still running
     pg.reload(); pg.wait_for_timeout(300)
-    pg.locator('[data-mode=exam]').click(); pg.wait_for_timeout(100)
+    pg.locator('.modes [data-mode=exam]').click(); pg.wait_for_timeout(100)
     check('a running exam is offered for resume after reload', pg.locator('[data-ex=resume]').count() == 1)
     pg.click('[data-ex=resume]'); pg.wait_for_timeout(100)
     check('resume keeps answer and flag', pg.locator('.choice.picked').count() == 1 and pg.locator('.flagbtn.on').count() == 1)
@@ -68,7 +68,7 @@ with sync_playwright() as p:
             s.answers[x.id] = i < wrongFrom ? x.correct : q.options.map(o => o.id).find(id => id !== x.correct); });
           localStorage.setItem('drivesim.exam.v1', JSON.stringify(s)); }""", [plan, wrong_from])
     answer_all(51)                       # 51 right → must FAIL
-    pg.reload(); pg.wait_for_timeout(300); pg.locator('[data-mode=exam]').click(); pg.click('[data-ex=resume]'); pg.wait_for_timeout(100)
+    pg.reload(); pg.wait_for_timeout(300); pg.locator('.modes [data-mode=exam]').click(); pg.click('[data-ex=resume]'); pg.wait_for_timeout(100)
     pg.click('[data-ex=finish]'); pg.click('[data-ex=finish-yes]'); pg.wait_for_timeout(150)
     r = pg.inner_text('#app')
     check('51/65 is NOT passed', '51 rätt av 65'.lower() in r.lower() or '51 correct out of 65' in r)
@@ -82,24 +82,24 @@ with sync_playwright() as p:
     pg.click('[data-ex=new]'); pg.wait_for_timeout(100)
     plan = pg.evaluate("""() => { const s = JSON.parse(localStorage.getItem('drivesim.exam.v1')); return s.itemIds.map(id => ({ id, correct: window.DSBank.items.find(q => q.id === id).correct })); }""")
     answer_all(52)
-    pg.reload(); pg.wait_for_timeout(300); pg.locator('[data-mode=exam]').click(); pg.click('[data-ex=resume]'); pg.wait_for_timeout(100)
+    pg.reload(); pg.wait_for_timeout(300); pg.locator('.modes [data-mode=exam]').click(); pg.click('[data-ex=resume]'); pg.wait_for_timeout(100)
     pg.click('[data-ex=finish]'); pg.click('[data-ex=finish-yes]'); pg.wait_for_timeout(150)
     check('52/65 PASSES', 'Passed!' in pg.inner_text('#app') and '52 correct out of 65' in pg.inner_text('#app'))
     pg.screenshot(path='/tmp/ex_pass.png')
     pg.click('[data-ex=menu]'); pg.wait_for_timeout(100)
-    check('best exam score shown on the home card', 'Bäst 52' in pg.inner_text('[data-mode=exam]') or 'Best 52' in pg.inner_text('[data-mode=exam]'))
-    pg.locator('[data-mode=exam]').click(); pg.wait_for_timeout(100)
+    check('best exam score shown on the home card', 'Bäst 52' in pg.inner_text('.modes [data-mode=exam]') or 'Best 52' in pg.inner_text('.modes [data-mode=exam]'))
+    pg.locator('.modes [data-mode=exam]').click(); pg.wait_for_timeout(100)
     check('history lists both results', pg.locator('.exhist li').count() == 2)
 
     # time-up: start an exam whose clock began 51 minutes ago → must auto-submit on resume
     pg.click('[data-ex=new]'); pg.wait_for_timeout(100)
     pg.evaluate("() => { const s = JSON.parse(localStorage.getItem('drivesim.exam.v1')); s.startedAt = Date.now() - 51*60000; localStorage.setItem('drivesim.exam.v1', JSON.stringify(s)); }")
-    pg.reload(); pg.wait_for_timeout(300); pg.locator('[data-mode=exam]').click(); pg.wait_for_timeout(100)
+    pg.reload(); pg.wait_for_timeout(300); pg.locator('.modes [data-mode=exam]').click(); pg.wait_for_timeout(100)
     check('an expired exam is not offered for resume', pg.locator('[data-ex=resume]').count() == 0)
     # live expiry: 2 s left
     pg.click('[data-ex=new]'); pg.wait_for_timeout(100)
     pg.evaluate("() => { const s = JSON.parse(localStorage.getItem('drivesim.exam.v1')); s.startedAt = Date.now() - (50*60 - 2)*1000; localStorage.setItem('drivesim.exam.v1', JSON.stringify(s)); }")
-    pg.reload(); pg.wait_for_timeout(300); pg.locator('[data-mode=exam]').click(); pg.click('[data-ex=resume]'); pg.wait_for_timeout(3500)
+    pg.reload(); pg.wait_for_timeout(300); pg.locator('.modes [data-mode=exam]').click(); pg.click('[data-ex=resume]'); pg.wait_for_timeout(3500)
     check('time running out auto-submits and marks (unanswered = wrong)', 'Time is up' in pg.inner_text('#app') and '0 correct out of 65' in pg.inner_text('#app'))
     b.close()
 

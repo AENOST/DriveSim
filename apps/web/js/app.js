@@ -119,13 +119,9 @@
     const lvl = Math.floor(prog.xp / 150) + 1, into = prog.xp % 150;
     const weak = Object.entries(prog.topics).filter(([, v]) => v.t >= 3)
       .map(([k, v]) => [k, v.c / v.t]).filter(([, p]) => p < 0.8).sort((a, b) => a[1] - b[1]).slice(0, 3);
+    const learner = PR.getLearner();
     app.innerHTML = `
-      ${ST.html(PR.getLearner())}
-      <section class="hero">
-        <p class="tag">${ui('tag')}</p>
-        <div class="levelrow"><span class="lvl">${ui('level')} ${lvl}</span><span class="xp">${prog.xp} ${ui('xp')}</span></div>
-        <div class="bar"><i style="width:${(into / 150) * 100}%"></i></div>
-      </section>
+      ${ST.top(learner)}
       <section class="modes">
         ${Object.keys(D.UI.modes).map(k => {
           const m = D.UI.modes[k], best = prog.best[k], due = k === 'weak' ? PR.dueNow() : 0;
@@ -136,8 +132,14 @@
           </button>`;
         }).join('')}
       </section>
+      ${ST.bottom(learner)}
+      <section class="hero">
+        <p class="tag">${ui('tag')}</p>
+        <div class="levelrow"><span class="lvl">${ui('level')} ${lvl}</span><span class="xp">${prog.xp} ${ui('xp')}</span></div>
+        <div class="bar"><i style="width:${(into / 150) * 100}%"></i></div>
+      </section>
       ${weak.length ? `<section class="weak"><h3>${ui('weak')}</h3><ul>${weak.map(([k, p]) => `<li><span>${t(D.TOPICS[k])}</span><b>${Math.round(p * 100)}%</b></li>`).join('')}</ul></section>` : ''}
-      <p class="hint">${ui('keys')}</p>`;
+      <p class="hint keyshint">${ui('keys')}</p>`;
   }
 
   /* ---------- run flow ---------- */

@@ -65,7 +65,7 @@ with sync_playwright() as p:
     pg.goto(url); pg.wait_for_timeout(300)
 
     # guest progress first: answer a few weak-spot questions while signed out
-    pg.locator('[data-mode=weak]').click(); pg.click('[data-pr=start]'); pg.wait_for_timeout(100)
+    pg.locator('.modes [data-mode=weak]').click(); pg.click('[data-pr=start]'); pg.wait_for_timeout(100)
     for i in range(3):
         pg.keyboard.press('1'); pg.wait_for_timeout(60); pg.click('[data-pr=next]'); pg.wait_for_timeout(60)
     guest = json.loads(pg.evaluate("localStorage.getItem('drivesim.learner.v1')"))
@@ -96,7 +96,7 @@ with sync_playwright() as p:
 
     # finishing a session syncs automatically
     pg.click('[data-act=back-settings]'); pg.wait_for_timeout(100)
-    pg.locator('[data-mode=weak]').click(); pg.click('[data-pr=start]'); pg.wait_for_timeout(100)
+    pg.locator('.modes [data-mode=weak]').click(); pg.click('[data-pr=start]'); pg.wait_for_timeout(100)
     for i in range(10):
         pg.keyboard.press('1'); pg.wait_for_timeout(50); pg.click('[data-pr=next]'); pg.wait_for_timeout(50)
     pg.wait_for_timeout(500)
