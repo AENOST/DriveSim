@@ -146,3 +146,44 @@ kbd { font: 700 .75rem ui-monospace, monospace; color: var(--muted); border: 1px
 /* Header settings button: icon only on narrow screens so the subtitle keeps its room (label stays for screen readers). */
 @media (max-width: 560px) { #settingsLabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .langbtn { padding: .55rem .75rem; font-size: 1.1rem; } }
 .langbtn { white-space: nowrap; flex-shrink: 0; }
+
+/* ---- Provläge (practice test) */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.exintro, .exam, .exresult { max-width: 680px; margin: 0 auto; }
+.exintro h2 { margin: .4rem 0 .6rem; }
+.rules { padding-inline-start: 1.2rem; margin: 0 0 .8rem; display: grid; gap: .35rem; }
+.note { color: var(--muted); font-size: .9rem; margin: .4rem 0; }
+.resume { background: var(--card); border: 2px solid var(--line); border-radius: var(--radius); padding: 1rem; margin: 1rem 0; display: grid; gap: .6rem; }
+.exhist ul { list-style: none; padding: 0; display: grid; gap: .3rem; }
+.exhist li { display: flex; gap: 1rem; justify-content: space-between; background: var(--card2); border-radius: 10px; padding: .5rem .8rem; }
+.pass { color: #4cd964; } .fail { color: #ff6b6b; }
+.exbar { display: flex; justify-content: space-between; align-items: center; margin: .4rem 0; font-weight: 700; }
+.extimer.low { color: #ff6b6b; }
+.exstem { font-size: 1.25rem; line-height: 1.35; margin: 1rem 0; }
+.choice.picked { border-color: var(--yellow); background: var(--card); }
+.exnav { display: flex; gap: .6rem; justify-content: space-between; margin: 1rem 0 .6rem; flex-wrap: wrap; }
+.exnav button[disabled] { opacity: .4; cursor: not-allowed; }
+.flagbtn.on { border-color: var(--yellow); color: var(--yellow); }
+.exfoot { display: flex; gap: .6rem; justify-content: space-between; align-items: center; margin-top: .8rem; flex-wrap: wrap; }
+.primary.small { padding: .55rem 1rem; font-size: .95rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: .4rem; margin: .8rem 0; }
+.cell { background: var(--card2); border: 2px solid var(--line); border-radius: 10px; padding: .55rem 0; font-weight: 700; }
+.cell.done { background: #1d3b2a; border-color: #2f6b47; }
+.cell.flag { border-color: var(--yellow); box-shadow: inset 0 0 0 2px var(--yellow); }
+.cell.cur { outline: 3px solid #fff; outline-offset: 1px; }
+.confirm { background: var(--card); border: 2px solid var(--yellow); border-radius: var(--radius); padding: 1rem; margin-top: 1rem; display: grid; gap: .6rem; }
+.exsum { color: var(--muted); }
+.exresult h2.pass, .exresult h2.fail { font-size: 1.8rem; }
+.bigscore { font-size: 1.4rem; margin: .2rem 0; }
+.muted { color: var(--muted); font-size: .9rem; }
+.areas .arow { display: grid; grid-template-columns: 9rem 1fr auto; gap: .6rem; align-items: center; margin: .35rem 0; text-align: start; }
+.abar { height: 10px; background: var(--card2); border-radius: 999px; overflow: hidden; }
+.abar i { display: block; height: 100%; background: var(--yellow); }
+.review { text-align: start; }
+.rv { background: var(--card); border: 2px solid var(--line); border-radius: var(--radius); padding: .8rem 1rem; margin: .8rem 0; }
+.rv h4 { margin: 0 0 .4rem; }
+.rv p { margin: .25rem 0; }
+.rv .bad { color: #ff9a9a; } .rv .good { color: #7fe39a; }
+.rv .src { color: var(--muted); font-size: .85rem; }
+.rv a { color: var(--yellow); }
+@media (max-width: 480px) { .areas .arow { grid-template-columns: 6.5rem 1fr auto; } }

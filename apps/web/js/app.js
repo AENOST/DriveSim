@@ -1,7 +1,7 @@
 /* DriveSim – game flow, scoring, progress (localStorage), settings + language picker. */
 (function () {
   'use strict';
-  const D = window.DS, B = window.Board, I = window.I18N;
+  const D = window.DS, B = window.Board, I = window.I18N, X = window.DSExam;
   const app = document.getElementById('app');
   const KEY = 'drivesim.v1';
 
@@ -11,6 +11,7 @@
   function save() { try { localStorage.setItem(KEY, JSON.stringify(prog)); } catch (e) { /* private mode etc. */ } }
   let lang = I.detect(prog.lang, navigator.languages || [navigator.language]);   // saved choice → browser language → Swedish
   let inSettings = false;
+  let inExam = false;            // Provläge area (js/exam.js) is showing
   let run = null;       // current round
   let board = null;     // current board controller
 
@@ -37,7 +38,7 @@
   /** Show whatever the player was on (home, a round in progress, or its result). */
   function rerender() {
     inSettings = false;
-    if (!run) home(); else if (run.done) result(); else show(true);
+    if (inExam) X.render(); else if (!run) home(); else if (run.done) result(); else show(true);
   }
 
   /* ---------- settings (language) ---------- */
@@ -75,6 +76,7 @@
   /* ---------- home ---------- */
   function home() {
     inSettings = false;
+    if (inExam) { X.leave(); inExam = false; }
     if (board) { board.destroy(); board = null; }
     run = null;
     const lvl = Math.floor(prog.xp / 150) + 1, into = prog.xp % 150;
@@ -103,6 +105,7 @@
   /* ---------- run flow ---------- */
   function start(mode) {
     inSettings = false;
+    if (inExam) { X.leave(); inExam = false; }
     const m = MODES[mode];
     const items = shuffle(m.pool()).slice(0, m.n);
     items.forEach(it => { delete it._order; delete it._opts; });   // fresh answer order every round
@@ -338,6 +341,7 @@
   /* ---------- events ---------- */
   app.addEventListener('click', e => {
     const m = e.target.closest('[data-mode]');
+    if (m && m.dataset.mode === 'exam') { inSettings = false; run = null; if (board) { board.destroy(); board = null; } inExam = true; X.open(); return; }
     if (m) { start(m.dataset.mode); return; }
     const l = e.target.closest('[data-lang]');
     if (l) { chooseLanguage(l.dataset.lang); return; }
@@ -350,7 +354,7 @@
   });
 
   document.addEventListener('keydown', e => {
-    if (!run || run.done || inSettings) return;
+    if (!run || run.done || inSettings || inExam) return;
     if (e.target.closest && e.target.closest('.actor')) return;       // let the SVG handle Enter/Space
     if (!run.answered && /^[1-9]$/.test(e.key)) {
       const btns = document.querySelectorAll('.choice');
@@ -362,6 +366,7 @@
     }
   });
 
+  X.init({ app, t, ex: k => t(D.UI.ex[k]), prog, save, lang: () => lang, home, inExam: () => inExam, isSettings: () => inSettings });
   header();
   home();
 })();

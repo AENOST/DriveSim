@@ -388,6 +388,7 @@
     best: T('Bäst', 'Best'),
     play: T('Spela', 'Play'),
     modes: {
+      exam: { name: T('Provläge', 'Practice test'), desc: T('65 frågor · 50 minuter · godkänt 52. Som det riktiga teoriprovet.', '65 questions · 50 minutes · pass mark 52. Like the real theory test.'), icon: '🎓' },
       cross: { name: T('Korsningsutmaningen', 'Intersection Challenge'), desc: T('Titta på korsningen. Vem får köra först?', 'Look at the junction. Who goes first?'), icon: '🚦' },
       quiz: { name: T('Regelquiz', 'Rule Quiz'), desc: T('Fart, parkering, alkohol, däck, mobil…', 'Speed, parking, alcohol, tyres, phone…'), icon: '❓' },
       signs: { name: T('Vägmärken', 'Road Signs'), desc: T('Vad betyder skylten?', 'What does the sign mean?'), icon: '🛑' }
@@ -424,7 +425,47 @@
     languageHint: T('Hela appen byter språk: menyer, frågor, svar och förklaringar.', 'The whole app changes language: menus, questions, answers and explanations.'),
     comingSoon: T('Kommer snart', 'Coming soon'),
     selected: T('Vald', 'Selected'),
-    back_settings: T('Tillbaka', 'Back')
+    back_settings: T('Tillbaka', 'Back'),
+    ex: {
+      title: T('Provläge – övningsprov', 'Practice test'),
+      rules: [
+        T('65 frågor – du behöver 52 rätt för att klara provet.', '65 questions – you need 52 correct to pass.'),
+        T('50 minuter. Tiden går även om du lämnar sidan.', '50 minutes. The clock keeps running if you leave the page.'),
+        T('Ingen rättning förrän du är klar. Du kan bläddra, flagga och ändra svar.', 'No marking until you finish. You can browse, flag and change answers.'),
+        T('Obesvarade frågor räknas som fel.', 'Unanswered questions count as wrong.')
+      ],
+      notOfficial: T('Ett övningsprov som liknar Trafikverkets teoriprov – det är inte identiskt och inte en officiell källa.', 'A practice test similar to the Swedish Transport Administration theory test – not identical and not an official source.'),
+      smallBank: T('Just nu finns det bara ett begränsat antal frågor, så du får ofta samma frågor i ny ordning.', 'There is currently a limited number of questions, so you will often see the same questions in a new order.'),
+      start: T('Starta provet', 'Start the test'),
+      resume: T('Fortsätt pågående prov', 'Resume test in progress'),
+      resumeInfo: T('Du har ett prov som pågår.', 'You have a test in progress.'),
+      startNew: T('Börja ett nytt prov', 'Start a new test'),
+      history: T('Dina senaste prov', 'Your recent tests'),
+      passedShort: T('Godkänd', 'Passed'), failedShort: T('Underkänd', 'Failed'),
+      qOf: T('Fråga', 'Question'), of: T('av', 'of'),
+      prev: T('Föregående', 'Previous'), next: T('Nästa', 'Next'),
+      flag: T('Flagga', 'Flag'), unflag: T('Ta bort flagga', 'Remove flag'),
+      overview: T('Översikt', 'Overview'), backToQuestion: T('Tillbaka till frågan', 'Back to question'),
+      finish: T('Avsluta provet', 'Finish the test'),
+      timeLeft: T('Tid kvar', 'Time left'),
+      minutesLeft: T('minuter kvar', 'minutes left'),
+      answered: T('besvarade', 'answered'), unansweredN: T('obesvarade', 'unanswered'), flaggedN: T('flaggade', 'flagged'),
+      confirmTitle: T('Avsluta provet?', 'Finish the test?'),
+      confirmBody: T('Du kan inte ändra något efter att du har avslutat.', 'You cannot change anything after finishing.'),
+      confirmYes: T('Ja, avsluta och rätta', 'Yes, finish and mark'), confirmNo: T('Nej, fortsätt', 'No, keep going'),
+      timeUp: T('Tiden är slut – provet har rättats.', 'Time is up – the test has been marked.'),
+      resultPass: T('Godkänd!', 'Passed!'), resultFail: T('Inte godkänd den här gången', 'Not passed this time'),
+      score: T('rätt av', 'correct out of'), passMark: T('Godkänt kräver', 'Pass mark'),
+      timeUsed: T('Tid', 'Time'), byArea: T('Resultat per område', 'Result by area'),
+      review: T('Granska dina fel', 'Review your mistakes'), allRight: T('Inga fel – snyggt!', 'No mistakes – well done!'),
+      yourAnswer: T('Ditt svar', 'Your answer'), noAnswer: T('Obesvarad', 'Not answered'), correctAnswer: T('Rätt svar', 'Correct answer'),
+      source: T('Källa', 'Source'), again: T('Nytt prov', 'New test'), toMenu: T('Till menyn', 'Back to menu'),
+      disclaimerResult: T('Resultatet är en övning och ingen garanti för det riktiga provet.', 'This result is practice only and no guarantee for the real test.'),
+      areas: {
+        fordon: T('Fordon', 'Vehicle'), miljo: T('Miljö', 'Environment'), trafiksakerhet: T('Trafiksäkerhet', 'Traffic safety'),
+        trafikregler: T('Trafikregler', 'Traffic rules'), personliga: T('Personligt', 'Personal')
+      }
+    }
   };
 
   const TOPICS = {

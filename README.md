@@ -61,6 +61,7 @@ tests/validate.js           content sanity checks
 packages/rule-catalog/      sourced traffic-rule facts (single source of truth)
 packages/question-bank/     teoriprov questions (sv/en) written from those facts
 packages/core/              pure logic: exam assembly, scoring, skill model, spaced repetition
+scripts/build-web.js        bundles the packages for the web app (run `npm run build:web` after changing them; `npm test` fails if stale)
 docs/design/                architecture & design specification, ADRs
 docs/review/                generated review checklists
 docs/screenshots/           images used in this README

@@ -57,6 +57,13 @@ I.LANGUAGES.forEach(l => {
 // no stray language keys inside the data (typos like "se" or "eng")
 all.forEach(x => Object.keys(x.text).forEach(k => ok(I.find(k), `${x.path}: unknown language key "${k}"`)));
 
+// exam.js uses E('key') / D.UI.ex.* – make sure each referenced key exists
+const examSrc = fs.readFileSync(path.join(__dirname, '..', 'apps', 'web', 'js', 'exam.js'), 'utf8');
+const exKeys = new Set(Array.from(examSrc.matchAll(/\bE\('([A-Za-z]+)'\)/g)).map(m => m[1]));
+ok(exKeys.size > 25, 'found E() keys in exam.js');
+exKeys.forEach(k => ok(D.UI.ex[k] !== undefined, `exam.js uses E('${k}') but D.UI.ex.${k} does not exist`));
+Object.keys(require('../packages/rule-catalog/data/taxonomy.json').areas).forEach(a => ok(D.UI.ex.areas[a], `no UI label for area ${a}`));
+
 // ---- app code only references UI strings that exist (catches typos before a user sees a blank label)
 const appSrc = fs.readFileSync(path.join(__dirname, '..', 'apps', 'web', 'js', 'app.js'), 'utf8');
 const used = new Set(Array.from(appSrc.matchAll(/\bui\('([A-Za-z]+)'\)/g)).map(m => m[1]));
