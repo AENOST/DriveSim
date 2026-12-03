@@ -178,13 +178,18 @@
       async setDisplayName(name) {
         if (!ok) return { ok: false, error: 'not_configured' };
         if (name !== null && typeof name !== 'string') return { ok: false, error: 'invalid_name' };
+        const s = session(); if (!s) return { ok: false, error: 'signed_out' };
         try {
           const tk = await token(); if (!tk) return { ok: false, error: 'signed_out' };
-          const r = await call('PATCH', '/rest/v1/profile?select=display_name', { display_name: name }, tk);
+          // The filter is required: PostgREST refuses an UPDATE with no WHERE clause ("UPDATE requires a
+          // WHERE clause"), whatever row level security would have allowed. RLS still limits it to our row.
+          const r = await call('PATCH', '/rest/v1/profile?user_id=eq.' + encodeURIComponent(s.user.id), { display_name: name }, tk);
           if (r.status >= 200 && r.status < 300) return { ok: true };
           if (r.status === 401 || r.status === 403) return { ok: false, error: 'signed_out' };
-          const code = String((r.body && r.body.code) || '');
-          if (code === '23514' || code === '23502' || r.status === 400) return { ok: false, error: 'invalid_name' };
+          // Only a check-constraint violation means "that name is not allowed". Anything else is our bug or
+          // the server's, and saying "the server did not accept that name" would send the user hunting for a
+          // better name that does not exist.
+          if (String((r.body && r.body.code) || '') === '23514') return { ok: false, error: 'invalid_name' };
           return { ok: false, error: 'server' };
         } catch (e) { return { ok: false, error: 'network' }; }
       },
