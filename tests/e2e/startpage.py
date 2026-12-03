@@ -30,7 +30,11 @@ def handler(route, request):
     if u.startswith('/rest/v1/profile'):
         if m == 'GET': return j(200, [{'display_name': server['name']}])
         if m == 'PATCH':
-            server['patches'].append(body)
+            server['patches'].append({'body': body, 'qs': u})
+            # Supabase refuses an UPDATE with no WHERE clause, whatever RLS would have allowed. The mock has
+            # to refuse it too, or a missing filter passes the test and fails in production. It did once.
+            if 'user_id=eq.' not in u:
+                return j(400, {'code': '21000', 'message': 'UPDATE requires a WHERE clause'})
             # what the database does when private.valid_display_name() says no
             if server['reject']: return j(400, {'code': '23514', 'message': 'violates check constraint'})
             server['name'] = body['display_name']; return j(204, {})
@@ -176,7 +180,9 @@ with sync_playwright() as p:
     server['reject'] = False
     pg.fill('#acctName', 'Nina O\'Brien'); pg.click('[data-acct-form=name] button[type=submit]'); pg.wait_for_timeout(300)
     check('a valid name is sent to the account', server['name'] == "Nina O'Brien")
-    check('and the client never sends an untidied name', all(p['display_name'] is None or p['display_name'].strip() == p['display_name'] for p in server['patches']))
+    check('and the client never sends an untidied name',
+          all(p['body']['display_name'] is None or p['body']['display_name'].strip() == p['body']['display_name'] for p in server['patches']))
+    check('every update is filtered to the signed-in user', all('user_id=eq.' in p['qs'] for p in server['patches']))
     ctx.close()
 
     # ---------- 6) signed in on an account with no name yet: one nudge, and setting it reaches the account
