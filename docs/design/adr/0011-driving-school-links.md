@@ -116,3 +116,27 @@ Three decisions worth keeping:
 - **The school gets a full delegated login.** Far too much access, and it destroys the audit trail.
 - **Granting schools `select` on `learner_state` with an RLS policy.** Simple, and exactly the mistake this ADR
   exists to avoid: it shares the document, not a decision about what to share.
+
+## Interface, as built
+
+`apps/web/js/school.js` carries both views. It holds no authorisation of its own: every call goes to a
+database function that decides whether the caller may do the thing, and a hidden button is a courtesy to
+the reader, never a control.
+
+**Learner (a card in Settings).** Enter a code; before anything is shared, a consent panel lists what the
+school will see (the chosen name; readiness in total and per area; how much and how recently they have
+practised) and what it will not (individual answers, the e-mail address). Connected schools are listed with
+"Koppla från", which takes effect on the next call. "Vem har tittat" shows the access log, refetched on every
+open — a cached log would tell a learner nobody had looked when someone just had.
+
+**Teacher (a separate screen).** KPI row, roster, and a detail panel with per-area bars, invite-code
+generation, a task and a note. Three things it deliberately does not do:
+
+- no area percentage below five answers in that area — it says "för lite data" instead,
+- no exam-history chart, because the server holds no exam records and drawing one would invent them,
+- the self-reported disclaimer is always on screen, never behind a toggle.
+
+`tests/e2e/school.py` (34 checks) asserts the claims rather than the buttons: that the learner's interface has
+no numeric field anywhere, that a wrong code reveals nothing about whether the school exists, that revoking is
+immediate, and that no exam history appears. Those e2e suites now run in CI; previously they did not, which is
+how a display-name bug once shipped with a green build.
