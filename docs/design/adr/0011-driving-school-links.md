@@ -1,6 +1,6 @@
 # ADR-0011: Linking a learner to a driving school
 
-- **Status:** Proposed – design only, nothing implemented
+- **Status:** Accepted. Backend implemented 2026-12-04 (`backend/supabase/migrations/20261204000002_driving_schools.sql`, 60 assertions in `backend/supabase/tests/50_driving_schools.sql`). No user interface yet, and **not to be used with real learners until the two open questions below are answered**.
 - **Date:** 2026-12-03
 - **Deciders:** Kirill
 
@@ -54,6 +54,29 @@ code with no rate limit is a few hours of guessing away from someone else's prog
 Each access writes to `audit_log` with the staff user, the learner and the time. The learner can see who looked
 and when, and revoke on the spot. Revocation is immediate, but the consent text must say plainly that a school
 may already have written down what it saw — anything else would be a promise the system cannot keep.
+
+## As built (2026-12-04)
+Names differ slightly from the sketch above; the properties are the ones listed.
+
+| Guarantee | Where it is enforced |
+|---|---|
+| A school cannot attach a learner | `learner_redeem_invite()` is the only writer of `learner_link`, and it writes `auth.uid()` |
+| Staff never see the learner document | they read `learner_summary`, a field-by-field projection the learner's own device publishes |
+| Revocation is immediate | every staff read joins a live link via `private.may_see()`; no cache |
+| Codes cannot be swept | 10 chars of a 31-symbol alphabet, sha256 at rest, single use, expiring, 10 failed attempts per user per hour |
+| Every read of an individual is logged | `access_log`, which the learner can read and nobody can delete |
+
+Three decisions worth keeping:
+
+- **A failed redeem returns a row, it does not raise.** `raise` aborts the statement and rolls back the
+  record of the attempt, so a raising version counts nothing and the rate limit never fires. The first
+  version had exactly that hole; the test for it is what found it.
+- **`org`, `org_member` and `org_invite` have RLS on, no policy and no grant.** Deny by default: a grant
+  added by mistake later still exposes nothing. Supabase's advisor reports this as INFO; it is intentional.
+- **The summary is computed on the learner's device**, because the readiness model and the question bank
+  live in the client. A learner could publish a flattering summary. There is no incentive and the
+  alternative is reimplementing the IRT model in plpgsql — but it is a reported figure, not a measured one,
+  and the teacher interface must not imply otherwise.
 
 ## Consequences
 + The school gets what it actually needs: where a student stands and what to work on next.
