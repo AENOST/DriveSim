@@ -11,6 +11,19 @@ def check(name, cond):
     print(('PASS ' if cond else 'FAIL ') + name)
     if not cond: fails.append(name)
 
+# Settings is a menu of sub-pages (app.js setMenuHtml). These two helpers walk it, so the tests say where
+# they are going rather than repeating the click sequence.
+def setpage(pg, page=None):
+    pg.click('#settingsBtn'); pg.wait_for_timeout(140)
+    if page:
+        pg.click('[data-setpage=%s]' % page); pg.wait_for_timeout(140)
+
+def leaveset(pg):
+    if pg.locator('[data-act=back-menu]').count():
+        pg.click('[data-act=back-menu]'); pg.wait_for_timeout(100)
+    pg.click('[data-act=back-settings]'); pg.wait_for_timeout(180)
+
+
 with sync_playwright() as p:
     b = p.chromium.launch()
     ctx = b.new_context(viewport={'width': 420, 'height': 900}, locale='sv-SE')
@@ -20,7 +33,7 @@ with sync_playwright() as p:
     pg.goto(url); pg.wait_for_timeout(400)
     check('starts in Swedish from browser locale', pg.evaluate('document.documentElement.lang') == 'sv' and 'Spela' in pg.inner_text('#app'))
 
-    pg.click('#settingsBtn'); pg.wait_for_timeout(100)
+    setpage(pg, 'app')
     opts = pg.locator('.langopt')
     check('four languages listed', opts.count() == 4)
     check('Swedish is the selected one', pg.locator('.langopt[data-lang=sv]').get_attribute('aria-checked') == 'true')
@@ -31,7 +44,7 @@ with sync_playwright() as p:
     check('html lang=en dir=ltr', pg.evaluate('document.documentElement.lang') == 'en' and pg.evaluate('document.documentElement.dir') == 'ltr')
     check('focus stays on the chosen option (keyboard users)', pg.evaluate("document.activeElement.dataset.lang") == 'en')
 
-    pg.click('[data-act=back-settings]'); pg.wait_for_timeout(100)
+    leaveset(pg)
     check('home shows English modes', 'Intersection Challenge' in pg.inner_text('#app'))
     pg.reload(); pg.wait_for_timeout(300)
     check('choice persisted across reload', pg.evaluate('document.documentElement.lang') == 'en' and 'Rule Quiz' in pg.inner_text('#app'))
@@ -39,9 +52,9 @@ with sync_playwright() as p:
     # a round in progress survives a visit to Settings
     pg.click('.modes [data-mode=quiz]'); pg.wait_for_timeout(200)
     q1 = pg.inner_text('.run h2')
-    pg.click('#settingsBtn'); pg.wait_for_timeout(100)
+    setpage(pg, 'app')
     pg.keyboard.press('Enter'); pg.keyboard.press('1')            # must NOT advance/answer the hidden round
-    pg.click('.langopt[data-lang=sv]'); pg.click('[data-act=back-settings]'); pg.wait_for_timeout(150)
+    pg.click('.langopt[data-lang=sv]'); pg.wait_for_timeout(100); leaveset(pg)
     check('round resumed on the same question, now in Swedish', pg.inner_text('.run h2') != q1 and 'fråga 1/' in pg.inner_text('.run').lower())
 
     # RTL mechanics (Arabic is not selectable yet, so force the document direction and check the board stays ltr)

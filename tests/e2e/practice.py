@@ -7,6 +7,19 @@ def check(name, cond):
     print(('PASS ' if cond else 'FAIL ') + name)
     if not cond: fails.append(name)
 
+# Settings is a menu of sub-pages (app.js setMenuHtml). These two helpers walk it, so the tests say where
+# they are going rather than repeating the click sequence.
+def setpage(pg, page=None):
+    pg.click('#settingsBtn'); pg.wait_for_timeout(140)
+    if page:
+        pg.click('[data-setpage=%s]' % page); pg.wait_for_timeout(140)
+
+def leaveset(pg):
+    if pg.locator('[data-act=back-menu]').count():
+        pg.click('[data-act=back-menu]'); pg.wait_for_timeout(100)
+    pg.click('[data-act=back-settings]'); pg.wait_for_timeout(180)
+
+
 with sync_playwright() as p:
     b = p.chromium.launch()
     ctx = b.new_context(viewport={'width': 420, 'height': 860}, locale='sv-SE')
@@ -55,7 +68,7 @@ with sync_playwright() as p:
     check('review section lists mistakes or says none', 'Frågor att repetera' in t)
     pg.screenshot(path='/tmp/pr_weak_result.png', full_page=True)
     # language switch keeps the screen
-    pg.click('#settingsBtn'); pg.click('[data-lang=en]'); pg.click('[data-act=back-settings]'); pg.wait_for_timeout(100)
+    setpage(pg, 'app'); pg.click('[data-lang=en]'); pg.wait_for_timeout(100); leaveset(pg)
     check('language switch re-renders the result in English', 'correct out of' in pg.inner_text('#app'))
     pg.click('[data-pr=menu]'); pg.wait_for_timeout(100)
     check('menu returns to home', pg.locator('.modes').count() == 1)

@@ -15,6 +15,19 @@ def check(name, cond):
     print(('PASS ' if cond else 'FAIL ') + name)
     if not cond: fails.append(name)
 
+# Settings is a menu of sub-pages (app.js setMenuHtml). These two helpers walk it, so the tests say where
+# they are going rather than repeating the click sequence.
+def setpage(pg, page=None):
+    pg.click('#settingsBtn'); pg.wait_for_timeout(140)
+    if page:
+        pg.click('[data-setpage=%s]' % page); pg.wait_for_timeout(140)
+
+def leaveset(pg):
+    if pg.locator('[data-act=back-menu]').count():
+        pg.click('[data-act=back-menu]'); pg.wait_for_timeout(100)
+    pg.click('[data-act=back-settings]'); pg.wait_for_timeout(180)
+
+
 ORG = '11111111-1111-1111-1111-111111111111'
 LEARNER_A = 'aaaaaaaa-0000-0000-0000-000000000001'
 LEARNER_B = 'bbbbbbbb-0000-0000-0000-000000000002'
@@ -113,7 +126,7 @@ def handler(route, request):
 CONFIG_JS = "window.DS_CONFIG = {supabaseUrl: '%s', supabaseAnonKey: 'anon-test-key'};" % BASE
 
 def sign_in(pg):
-    pg.click('#settingsBtn'); pg.wait_for_timeout(120)
+    setpage(pg, 'account')
     pg.fill('#acctEmail', 'kirill@example.test')
     pg.click('[data-acct-form=start] button[type=submit]'); pg.wait_for_timeout(150)
     pg.click('details summary'); pg.fill('#acctCode', '123456')
@@ -131,13 +144,14 @@ with sync_playwright() as p:
 
     # ---------- 1) signed out: the card is honest and offers nothing
     pg.click('#settingsBtn'); pg.wait_for_timeout(150)
-    t = pg.inner_text('#app')
-    check('signed out, the school card asks you to sign in first', 'Logga in först' in t)
-    check('and shows no code field', pg.locator('#joinCode').count() == 0)
+    menu = pg.inner_text('#app')
+    check('signed out, the menu offers no driving-school page', pg.locator('[data-setpage=school]').count() == 0)
     check('and no door to the teacher view', pg.locator('[data-act=teacher]').count() == 0)
+    check('and the account page offers no code field either', 'joinCode' not in menu)
 
     # ---------- 2) signed in, nothing shared
     sign_in(pg); pg.wait_for_timeout(400)
+    leaveset(pg); setpage(pg, 'school')
     t = pg.inner_text('#app')
     check('signed in with no links, it says nobody can see the practice', 'Ingen trafikskola ser din övning' in t)
     check('the code field is there', pg.locator('#joinCode').count() == 1)
@@ -184,7 +198,8 @@ with sync_playwright() as p:
     check('revoking removes the school at once', 'Malmö Trafikskola' not in t)
     check('and we are back to nobody seeing the practice', 'Ingen trafikskola ser din övning' in t)
 
-    # ---------- 8) the teacher view: no school yet
+    # ---------- 8) the teacher view: no school yet. Its door is on the menu, a level up from here.
+    pg.click('[data-act=back-menu]'); pg.wait_for_timeout(150)
     pg.click('[data-act=teacher]'); pg.wait_for_timeout(500)
     t = pg.inner_text('#app')
     check('with no school, the teacher view offers to create one', 'Skapa en trafikskola' in t)
@@ -227,7 +242,8 @@ with sync_playwright() as p:
 
     # ---------- 12) back out, then sign out: nothing of the school is left behind
     pg.click('[data-act=back-settings]'); pg.wait_for_timeout(300)
-    check('back from the teacher view lands in settings', 'Konto och synk' in pg.inner_text('#app'))
+    check('back from the teacher view lands on the settings menu',
+          pg.locator('[data-setpage=account]').count() == 1 and pg.locator('[data-setpage=school]').count() == 1)
 
     pg.close(); ctx.close(); b.close()
 

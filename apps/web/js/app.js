@@ -44,63 +44,116 @@
   }
 
   /* ---------- settings ---------- */
-  /** Cards in the order they are actually used: the account first, then how it looks, then language. */
-  function settings(focusCode) {
-    inSettings = true;
-    if (board) { board.destroy(); board = null; }          // a round in progress is kept; "back" resumes it
+  /* Settings is a menu of sub-pages rather than one long scroll: it already holds five cards, and a phone
+   * app should not ask the reader to scroll past the account to reach the language. One page at a time also
+   * means the browser's (and later Android's) back button has somewhere sensible to go — see pushPage. */
+  let setPage = null;          // null = the menu; otherwise 'account' | 'school' | 'app'
+
+  /** Each row: which page, its heading, the line under it, and whether the reader can reach it at all. */
+  function setMenuRows() {
     const su = k => t(D.UI.settingsUi[k]);
-    const theme = window.DSTheme;
+    const signedIn = SY.configured() && SY.signedIn();
+    return [
+      { page: 'account', title: su('account'), desc: su('descAccount') },
+      // The school card and the teacher view both need an account: without one there is nothing to share.
+      signedIn ? { page: 'school', title: t(D.UI.school.title), desc: su('descSchool') } : null,
+      signedIn ? { act: 'teacher', title: t(D.UI.teacher.title), desc: su('descTeacher') } : null,
+      { page: 'app', title: su('appSec'), desc: su('descApp') }
+    ].filter(Boolean);
+  }
 
-    // The teacher view is a different job, not a setting, so settings only holds the door to it.
-    const teacherCard = (SY.configured() && SY.signedIn())
-      ? `<section class="setcard"><h3>${t(D.UI.teacher.title)}</h3>
-          <p class="hint">${t(D.UI.teacher.iAmTeacher)}</p>
-          <button class="ghost small" data-act="teacher">${t(D.UI.teacher.open)}</button>
-        </section>`
-      : '';
-
-    const themeCard = `<section class="setcard" aria-labelledby="themehead">
-      <h3 id="themehead">${t(D.UI.theme.title)}</h3>
-      <p class="hint">${t(D.UI.theme.hint)}</p>
-      <div class="segmented" role="radiogroup" aria-labelledby="themehead">
-        ${theme.MODES.map(m => `<button type="button" role="radio" aria-checked="${theme.get() === m}" data-theme-set="${m}">${t(D.UI.theme[m])}</button>`).join('')}
-      </div>
-    </section>`;
-
-    const langCard = `<section class="setcard" aria-labelledby="langhead">
-      <h3 id="langhead">${ui('language')}</h3>
-      <p class="hint">${ui('languageHint')}</p>
-      <div class="langlist" role="radiogroup" aria-labelledby="langhead">
-        ${I.LANGUAGES.map(l => {
-          const on = l.code === lang, can = I.isAvailable(l.code);
-          return `<button type="button" class="langopt" role="radio" aria-checked="${on}" data-lang="${l.code}"${can ? '' : ' disabled'}>
-            <span><span lang="${l.code}" dir="${l.dir}">${l.name}</span>${l.code !== 'en' && l.code !== lang ? ` <small>· ${l.english}</small>` : ''}</span>
-            ${on ? `<span class="tick">✓ ${ui('selected')}</span>` : (can ? '' : `<small>${ui('comingSoon')}</small>`)}
-          </button>`;
-        }).join('')}
-      </div>
-    </section>`;
-
-    app.innerHTML = `<section class="settings">
+  function setMenuHtml() {
+    const rows = setMenuRows().map(r => `<button class="setrow" ${r.page ? `data-setpage="${r.page}"` : `data-act="${r.act}"`}>
+        <span class="srtxt"><b>${r.title}</b><small>${r.desc}</small></span>
+        <span class="srgo" aria-hidden="true">→</span>
+      </button>`).join('');
+    return `<section class="settings">
       <div class="setbar">
         <button class="ghost" data-act="back-settings">${arrow()} ${ui('back_settings')}</button>
         <h2 tabindex="-1" id="sethead">${ui('settings')}</h2>
       </div>
-      ${AC.html()}
-      ${SC.learnerHtml()}
-      ${teacherCard}
-      ${themeCard}
-      ${langCard}
+      <nav class="setmenu">${rows}</nav>
     </section>`;
+  }
+
+  /** The body of one sub-page. The cards themselves are unchanged; only where they live has moved. */
+  function setPageHtml(page) {
+    const su = k => t(D.UI.settingsUi[k]);
+    const theme = window.DSTheme;
+    let title = '', body = '';
+
+    if (page === 'account') { title = su('account'); body = AC.html(); }
+
+    else if (page === 'school') { title = t(D.UI.school.title); body = SC.learnerHtml(); }
+
+    else if (page === 'app') {
+      title = su('appSec');
+      body = `<section class="setcard" aria-labelledby="themehead">
+        <h3 id="themehead">${t(D.UI.theme.title)}</h3>
+        <p class="hint">${t(D.UI.theme.hint)}</p>
+        <div class="segmented" role="radiogroup" aria-labelledby="themehead">
+          ${theme.MODES.map(m => `<button type="button" role="radio" aria-checked="${theme.get() === m}" data-theme-set="${m}">${t(D.UI.theme[m])}</button>`).join('')}
+        </div>
+      </section>
+      <section class="setcard" aria-labelledby="langhead">
+        <h3 id="langhead">${ui('language')}</h3>
+        <p class="hint">${ui('languageHint')}</p>
+        <div class="langlist" role="radiogroup" aria-labelledby="langhead">
+          ${I.LANGUAGES.map(l => {
+            const on = l.code === lang, can = I.isAvailable(l.code);
+            return `<button type="button" class="langopt" role="radio" aria-checked="${on}" data-lang="${l.code}"${can ? '' : ' disabled'}>
+              <span><span lang="${l.code}" dir="${l.dir}">${l.name}</span>${l.code !== 'en' && l.code !== lang ? ` <small>· ${l.english}</small>` : ''}</span>
+              ${on ? `<span class="tick">✓ ${ui('selected')}</span>` : (can ? '' : `<small>${ui('comingSoon')}</small>`)}
+            </button>`;
+          }).join('')}
+        </div>
+      </section>`;
+    }
+
+    return `<section class="settings">
+      <div class="setbar">
+        <button class="ghost" data-act="back-menu">${arrow()} ${su('back')}</button>
+        <h2 tabindex="-1" id="sethead">${title}</h2>
+      </div>
+      ${body}
+    </section>`;
+  }
+
+  /** @param page null for the menu, or a sub-page name. @param focusCode a language button to land on. */
+  function settings(page, focusCode) {
+    inSettings = true; inTeacher = false; setPage = page || null;
+    if (board) { board.destroy(); board = null; }          // a round in progress is kept; "back" resumes it
+    app.innerHTML = setPage ? setPageHtml(setPage) : setMenuHtml();
     // Keep the keyboard where the user was: on the language just chosen, otherwise nowhere that Enter would fire.
     const f = focusCode ? app.querySelector(`[data-lang="${focusCode}"]`) : document.getElementById('sethead');
     if (f) f.focus();
-    SC.refreshLearner(false);              // fills the driving-school card; fetches once, then redraws
+    if (setPage === 'school') SC.refreshLearner(false);     // fetches once, then redraws
   }
+
+  /* One history entry per level inside settings, so the back gesture walks up instead of leaving the app.
+   * Only our own entries are acted on: the sign-in link does its own replaceState at boot, and the game
+   * screens push nothing, so a popstate without this marker is somebody else's and is left alone. */
+  function pushPage(page) {
+    try { history.pushState({ ds: 'set', page: page || null }, ''); } catch (e) { /* file:// etc. */ }
+  }
+  /* Every "back" inside settings goes through history, so the button and the back gesture cannot disagree:
+   * one of them moving the view without moving the stack is what leaves a step that appears to do nothing.
+   * `want` is the state we expect to be on top; if it is not there (pushState was refused, or the reader
+   * arrived some other way) we render directly rather than navigating off the page. */
+  function goBack(want, fallback) {
+    const st = history.state;
+    if (st && st.ds === 'set' && (want === 'any' || (want === 'page' ? !!st.page : !st.page))) history.back();
+    else fallback();
+  }
+  window.addEventListener('popstate', e => {
+    const st = e.state;
+    if (!st || st.ds !== 'set') { if (inSettings || inTeacher) rerender(); return; }
+    if (st.page) settings(st.page); else settings(null);
+  });
 
   /** The teacher view. Nothing here is a permission check: the database decides every call. */
   function teacherView() {
-    inSettings = false; inTeacher = true;
+    inSettings = false; inTeacher = true; setPage = null;
     if (board) { board.destroy(); board = null; }
     app.innerHTML = SC.teacherHtml();
     const h = document.getElementById('sethead');
@@ -121,9 +174,9 @@
   function chooseLanguage(code) {
     if (!I.isAvailable(code) || code === lang) return;
     lang = code; prog.lang = code; save(); header();
-    settings(code);
+    settings('app', code);
   }
-  document.getElementById('settingsBtn').addEventListener('click', () => { if (!inSettings) settings(); });
+  document.getElementById('settingsBtn').addEventListener('click', () => { if (!inSettings) { pushPage(null); settings(null); } });
 
   /** Leave Provläge / Svagpunktsträning / Blixtprov (stops their clocks). */
   function leaveArea() {
@@ -412,14 +465,20 @@
       return;
     }
     if (m) { start(m.dataset.mode); return; }
+    const sp = e.target.closest('[data-setpage]');
+    if (sp) { pushPage(sp.dataset.setpage); settings(sp.dataset.setpage); return; }
     const l = e.target.closest('[data-lang]');
     if (l) { chooseLanguage(l.dataset.lang); return; }
     const th = e.target.closest('[data-theme-set]');
-    if (th) { window.DSTheme.set(th.dataset.themeSet); settings(); const f = app.querySelector(`[data-theme-set="${th.dataset.themeSet}"]`); if (f) f.focus(); return; }
+    if (th) { window.DSTheme.set(th.dataset.themeSet); settings('app'); const f = app.querySelector(`[data-theme-set="${th.dataset.themeSet}"]`); if (f) f.focus(); return; }
     const a = e.target.closest('[data-act]');
     if (!a) return;
-    if (a.dataset.act === 'back-settings') { if (inTeacher) { inTeacher = false; settings(); } else rerender(); }
-    else if (a.dataset.act === 'teacher') { teacherView(); SC.openTeacher(); }
+    if (a.dataset.act === 'back-settings') {
+      if (inTeacher) { inTeacher = false; goBack('page', () => settings(null)); }
+      else goBack('none', () => rerender());
+    }
+    else if (a.dataset.act === 'back-menu') { goBack('page', () => settings(null)); }
+    else if (a.dataset.act === 'teacher') { pushPage('teacher'); teacherView(); SC.openTeacher(); }
     else if (a.dataset.act === 'home') home();
     else if (a.dataset.act === 'next') next();
     else if (a.dataset.act === 'replay' && board) { board.reset(); board.play(run.items[run.i].order); }
@@ -440,9 +499,9 @@
 
   X.init({ app, t, ex: k => t(D.UI.ex[k]), prog, save, lang: () => lang, home, inExam: () => area === 'exam', isSettings: () => inSettings });
   PR.init({ app, t, prog, save, lang: () => lang, home, active: () => area === 'weak' || area === 'blitz', isSettings: () => inSettings, onSessionDone: () => { syncNow(false); } });
-  AC.init({ app, t, sync: SY, lang: () => lang, inSettings: () => inSettings, redraw: () => { if (inSettings) settings(); }, syncNow, openSettings: () => settings(), onProfileChange: () => { SC.forget(); if (!inSettings && !area && !run) home(); } });
-  SC.init({ app, t, sync: SY, lang: () => lang, redraw: () => { if (inTeacher) teacherView(); else if (inSettings) settings(); } });
-  ST.init({ app, t, sync: SY, lang: () => lang, displayName: () => AC.displayName(), openSettings: () => settings() });
+  AC.init({ app, t, sync: SY, lang: () => lang, inSettings: () => inSettings, redraw: () => { if (inSettings) settings(setPage); }, syncNow, openSettings: () => settings('account'), onProfileChange: () => { SC.forget(); if (!inSettings && !area && !run) home(); } });
+  SC.init({ app, t, sync: SY, lang: () => lang, redraw: () => { if (inTeacher) teacherView(); else if (inSettings) settings(setPage); } });
+  ST.init({ app, t, sync: SY, lang: () => lang, displayName: () => AC.displayName(), openSettings: () => settings('account') });
   // Returning from an e-mail sign-in link: the session sits in the URL fragment. Remove it from the address bar first.
   const returnHash = location.hash;
   if (/access_token=|error_code=/.test(returnHash)) history.replaceState(null, '', location.pathname + location.search);
