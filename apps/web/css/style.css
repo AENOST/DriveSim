@@ -7,6 +7,11 @@
   --bg: #0b1117;
   --bgtop: #102b47;
   --bgtop2: #0d1d2e;
+  --glow-blue: rgba(0, 118, 214, .34);
+  --glow-teal: rgba(24, 152, 168, .18);
+  --glow-gold: rgba(254, 203, 0, .12);
+  --map-ink: #7ec4ff;
+  --map-op: .11;
   --header-bg: rgba(11, 17, 23, .82);
   --card: #131c26;
   --card2: #1a2634;
@@ -53,6 +58,11 @@ html[data-theme="light"] {
   --bg: #f3f6fa;
   --bgtop: #d4e5f5;
   --bgtop2: #e7f0f9;
+  --glow-blue: rgba(0, 82, 147, .15);
+  --glow-teal: rgba(14, 130, 155, .10);
+  --glow-gold: rgba(254, 203, 0, .17);
+  --map-ink: #005293;
+  --map-op: .085;
   --header-bg: rgba(243, 246, 250, .86);
   --card: #ffffff;
   --card2: #edf2f7;
@@ -101,11 +111,29 @@ body {
   display: flex;
   flex-direction: column;
   background:
-    radial-gradient(1100px 460px at 50% -12%, var(--bgtop) 0%, var(--bgtop2) 34%, var(--bg) 68%);
+    radial-gradient(900px 520px at 14% -8%, var(--glow-blue) 0%, transparent 62%),
+    radial-gradient(760px 480px at 88% 12%, var(--glow-teal) 0%, transparent 58%),
+    radial-gradient(720px 500px at 82% 92%, var(--glow-gold) 0%, transparent 60%),
+    var(--bg);
   background-attachment: fixed;
   color: var(--ink);
   font: 16.5px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Nordic road-map blueprint backdrop: pure alpha-masked SVG tinted by theme variables (zero hexes in rules). */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--map-ink);
+  opacity: var(--map-op);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke='black' stroke-linecap='round'%3E%3Cpath d='M0 60 H240 M0 180 H240 M60 0 V240 M180 0 V240' stroke-width='1' opacity='.55'/%3E%3Cpath d='M0 120 H88 M152 120 H240 M120 0 V88 M120 152 V240' stroke-width='1.5' stroke-dasharray='6 6'/%3E%3Ccircle cx='120' cy='120' r='32' stroke-width='2'/%3E%3Ccircle cx='120' cy='120' r='18' stroke-width='1' stroke-dasharray='4 5'/%3E%3Cpath d='M180 60 L210 30 M30 210 L60 180' stroke-width='1.2'/%3E%3Ccircle cx='60' cy='60' r='3' fill='black'/%3E%3Ccircle cx='180' cy='180' r='3' fill='black'/%3E%3C/g%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke='black' stroke-linecap='round'%3E%3Cpath d='M0 60 H240 M0 180 H240 M60 0 V240 M180 0 V240' stroke-width='1' opacity='.55'/%3E%3Cpath d='M0 120 H88 M152 120 H240 M120 0 V88 M120 152 V240' stroke-width='1.5' stroke-dasharray='6 6'/%3E%3Ccircle cx='120' cy='120' r='32' stroke-width='2'/%3E%3Ccircle cx='120' cy='120' r='18' stroke-width='1' stroke-dasharray='4 5'/%3E%3Cpath d='M180 60 L210 30 M30 210 L60 180' stroke-width='1.2'/%3E%3Ccircle cx='60' cy='60' r='3' fill='black'/%3E%3Ccircle cx='180' cy='180' r='3' fill='black'/%3E%3C/g%3E%3C/svg%3E");
+  -webkit-mask-size: 240px 240px;
+  mask-size: 240px 240px;
 }
 
 button { font: inherit; color: inherit; cursor: pointer; }
@@ -278,6 +306,30 @@ footer p { margin-inline: auto; margin-block: 0; max-width: 66ch; }
   background: linear-gradient(90deg, var(--blue2), var(--yellow));
   border-radius: var(--radius-pill);
   transition: width .45s cubic-bezier(.22, 1, .36, 1);
+}
+
+/* Little car driving along the progress bar inside question/exam screens (pure alpha-masked SVG, no text content). */
+.run .prog, .exam .prog {
+  overflow: visible;
+  position: relative;
+}
+.exam .prog { margin-top: .7rem; }
+.run .prog i, .exam .prog i { position: relative; }
+.run .prog i::after, .exam .prog i::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: -13px;
+  bottom: 2px;
+  width: 26px;
+  height: 14px;
+  background-color: var(--accentink);
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .35));
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 15'%3E%3Cpath fill='black' fill-rule='evenodd' d='M3 10.5H25c1.1 0 2-.9 2-2V7.6c0-.9-.7-1.7-1.6-1.9L21.5 5 18.4 1.8c-.6-.6-1.4-.9-2.2-.9H9.5c-1 0-1.9.5-2.5 1.3L4.7 5.2 2.4 5.7C1.5 5.9 1 6.7 1 7.6v.9c0 1.1.9 2 2 2Zm5.2-5.4 1.7-2.4h3.3v2.4H8.2Zm6.1-2.4h2.1l2.7 2.4h-4.8V2.7Z'/%3E%3Ccircle cx='7.5' cy='11.4' r='2.5' fill='black'/%3E%3Ccircle cx='20.5' cy='11.4' r='2.5' fill='black'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 15'%3E%3Cpath fill='black' fill-rule='evenodd' d='M3 10.5H25c1.1 0 2-.9 2-2V7.6c0-.9-.7-1.7-1.6-1.9L21.5 5 18.4 1.8c-.6-.6-1.4-.9-2.2-.9H9.5c-1 0-1.9.5-2.5 1.3L4.7 5.2 2.4 5.7C1.5 5.9 1 6.7 1 7.6v.9c0 1.1.9 2 2 2Zm5.2-5.4 1.7-2.4h3.3v2.4H8.2Zm6.1-2.4h2.1l2.7 2.4h-4.8V2.7Z'/%3E%3Ccircle cx='7.5' cy='11.4' r='2.5' fill='black'/%3E%3Ccircle cx='20.5' cy='11.4' r='2.5' fill='black'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+[dir="rtl"] .run .prog i::after, [dir="rtl"] .exam .prog i::after {
+  transform: scaleX(-1);
 }
 
 /* ---------- home & start page ---------- */
