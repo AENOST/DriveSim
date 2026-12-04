@@ -73,10 +73,25 @@ Three decisions worth keeping:
   version had exactly that hole; the test for it is what found it.
 - **`org`, `org_member` and `org_invite` have RLS on, no policy and no grant.** Deny by default: a grant
   added by mistake later still exposes nothing. Supabase's advisor reports this as INFO; it is intentional.
-- **The summary is computed on the learner's device**, because the readiness model and the question bank
-  live in the client. A learner could publish a flattering summary. There is no incentive and the
-  alternative is reimplementing the IRT model in plpgsql — but it is a reported figure, not a measured one,
-  and the teacher interface must not imply otherwise.
+- **The summary is derived by the server** (changed 2026-12-04, at Kirill's instruction). The first version
+  let the learner publish their own figure, which made "64% ready" a claim rather than a measurement. The
+  database now computes it from `learner_state`, which it already validates, using the same 1PL model as the
+  client. To make that possible the model's inputs — each item's area, topic and difficulty, the blueprint's
+  draw plan and the difficulty priors — are seeded into `item_meta` and friends from
+  `backend/supabase/seed/bank.sql`, generated from the bank by `scripts/build-bank-sql.js`. No question text
+  and no answer keys: enough for the model, useless for cheating.
+
+  Readiness also stopped being a Monte-Carlo simulation and became an exact Poisson-binomial over the draw
+  plan. That was necessary, not cosmetic: a sampled figure would differ between the learner's screen and the
+  school's. `tests/core.js` and `backend/supabase/tests/60_summary.sql` check both implementations against
+  the same fixture, so they cannot drift apart unnoticed.
+
+  **What this still does not buy.** The answers are scored in the browser, so the client decides what goes
+  into `learner_state`. A determined learner can no longer type a number, but could forge a coherent model
+  document. Only server-scored answers would settle it, and that needs the answer keys in the database and a
+  different answering flow. Until then the teacher interface must say *self-reported practice*, not
+  *measured*, and `exam_attempt`/`response` (already in the core schema, still unused) are where that would
+  start.
 
 ## Consequences
 + The school gets what it actually needs: where a student stands and what to work on next.

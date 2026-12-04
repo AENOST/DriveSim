@@ -38,7 +38,7 @@
   const topicName = t => (topicLabel[t] ? tx(topicLabel[t]) : t);
   const isRight = id => sess.answers[id] === byId.get(id).correct;
   const correctCount = () => sess.itemIds.filter(isRight).length;
-  const stats = () => L.readinessOf(learner, { items: Bank.items, blueprint: Core.PROVLAGE, trials: 300, seed: 'readiness-' + learner.answered });
+  const stats = () => L.readinessOf(learner, { items: Bank.items, blueprint: Core.PROVLAGE });
   const clearTimers = () => { if (tick) { clearInterval(tick); tick = null; } if (advance) { clearTimeout(advance); advance = null; } };
 
   function readinessBlock(est) {

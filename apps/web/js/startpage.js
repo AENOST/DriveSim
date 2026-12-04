@@ -4,7 +4,7 @@
   'use strict';
   const D = root.DS, Core = root.DSCore, Bank = root.DSBank, L = root.DSCore.learner, PG = root.DSCore.progress;
   let ctx = null;
-  let cache = { key: null, value: null };          // readiness is a Monte-Carlo run; do it once per state
+  let cache = { key: null, value: null };          // cheap now, but it still walks the whole bank
 
   const S = k => ctx.t(D.UI.start[k]);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -12,12 +12,10 @@
   /* 200 Monte-Carlo trials cannot tell 0 from 0.4%, so "<1%" is the honest reading of a tiny estimate. */
   const chance = x => (x > 0 && x < 0.01 ? '<1' : x >= 0.995 && x < 1 ? '>99' : String(pct(x))) + '%';
 
-  /** Cached so switching language or finishing a round does not re-run the simulation for the same answers. */
+  /** Cached so re-rendering for the same answers does not walk the bank again. */
   function readiness(learner) {
     const key = learner.answered + ':' + JSON.stringify(learner.thetas);
-    if (cache.key !== key) {
-      cache = { key, value: L.readinessOf(learner, { items: Bank.items, blueprint: Core.PROVLAGE, trials: 200, seed: 'start-' + learner.answered }) };
-    }
+    if (cache.key !== key) cache = { key, value: L.readinessOf(learner, { items: Bank.items, blueprint: Core.PROVLAGE }) };
     return cache.value;
   }
 
