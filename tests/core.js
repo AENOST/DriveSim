@@ -235,9 +235,11 @@ eq(assemble({ items, blueprint: BLIXT, seed: 'b' }).itemIds.length, 10, 'Blixtpr
     // result is always a valid learner
     eq(learner.sanitize(m), m, 'merge output is canonical');
     eq(learner.merge(null, phone), learner.sanitize(phone), 'garbage on one side is ignored');
-    // v1 documents (no `last`) are upgraded
+    // older documents are upgraded on load
     const v1 = { v: 1, thetas: { a: 1 }, attempts: { a: 5 }, srs: {}, seen: [], answered: 5 };
-    eq(learner.sanitize(v1).v, 2, 'v1 documents are upgraded to v2'); eq(learner.sanitize(v1).last, {}, 'with an empty last map');
+    eq(learner.sanitize(v1).v, 3, 'v1 documents are upgraded'); eq(learner.sanitize(v1).last, {}, 'with an empty last map');
+    const v2 = { v: 2, thetas: {}, attempts: {}, srs: {}, last: {}, seen: [], answered: 5 };
+    eq(learner.sanitize(v2).days, {}, 'v2 documents gain an empty day history');
   }
 
   // sanitize: corrupt storage never breaks the app
@@ -300,6 +302,58 @@ eq(assemble({ items, blueprint: BLIXT, seed: 'b' }).itemIds.length, 10, 'Blixtpr
   ok(v('a'.repeat(30)).ok && !v('a'.repeat(31)).ok, 'the length limit is exactly 30');
 }
 
+// ---- day history, streak and daily goal
+{
+  const { dailyProgress, DAILY_GOAL, prevDay } = require('../packages/core/src/progress.js');
+  const learner = require('../packages/core/src/learner.js');
+  const item = { id: 'q.fordon.001', topic: 't', difficulty: 2, fact_ids: ['rf.fordon.a.b'] };
+  const at = (y, m, d, h) => new Date(y, m - 1, d, h === undefined ? 10 : h).getTime();
+
+  // recording
+  let l = learner.emptyLearner();
+  l = learner.record(l, item, true, at(2026, 12, 4));
+  l = learner.record(l, item, false, at(2026, 12, 4, 23));
+  eq(l.days, { '2026-12-04': 2 }, 'both answers land on the same local day');
+  eq(learner.dayKey(at(2026, 1, 5, 0)), '2026-01-05', 'dayKey is local midnight, not UTC');
+  eq(learner.dayKey(at(2026, 12, 31, 23)), '2026-12-31', 'and late evening is still the same day');
+
+  // bounded
+  let big = learner.emptyLearner();
+  for (let i = 0; i < learner.MAX_DAYS + 40; i++) big = learner.record(big, item, true, at(2026, 1, 1) + i * 86400000);
+  eq(Object.keys(big.days).length, learner.MAX_DAYS, 'the day history is capped');
+  ok(Object.keys(big.days).sort().slice(-1)[0] === learner.dayKey(at(2026, 1, 1) + (learner.MAX_DAYS + 39) * 86400000),
+     'and keeps the most recent days, not the first ones');
+
+  // merging two devices
+  const phone = { days: { '2026-12-01': 3, '2026-12-02': 1 } };
+  const laptop = { days: { '2026-12-02': 4, '2026-12-03': 2 } };
+  eq(learner.merge(phone, laptop).days, { '2026-12-01': 3, '2026-12-02': 4, '2026-12-03': 2 }, 'days merge by the larger count');
+  eq(learner.merge(phone, laptop).days, learner.merge(laptop, phone).days, 'and the merge is commutative');
+  eq(learner.merge(phone, phone).days, learner.sanitize(phone).days, 'and idempotent, so a repeated sync cannot inflate a day');
+  eq(learner.merge({ v: 2, days: undefined }, phone).days, learner.sanitize(phone).days, 'a v2 document contributes no days but loses none');
+
+  // streak
+  const now = at(2026, 12, 4);
+  const S = d => dailyProgress({ days: d }, now);
+  eq(S({ '2026-12-02': 5, '2026-12-03': 3, '2026-12-04': 6 }).streak, 3, 'three days in a row');
+  eq(S({ '2026-12-02': 5, '2026-12-03': 3 }).streak, 2, 'nothing answered yet today keeps yesterday\'s streak alive');
+  eq(S({ '2026-12-02': 5 }).streak, 0, 'but a whole day missed ends it');
+  eq(S({ '2026-12-01': 9, '2026-12-04': 1 }).streak, 1, 'a gap does not count across it');
+  eq(S({}).streak, 0, 'no history, no streak');
+  eq(dailyProgress({}, now).goal, DAILY_GOAL, 'the goal has a default');
+  eq(dailyProgress(null, now).streak, 0, 'a missing learner does not throw');
+  eq(S({ '2026-11-30': 2, '2026-12-01': 2, '2026-12-02': 2, '2026-12-03': 2, '2026-12-04': 2 }).streak, 5, 'a streak crosses a month boundary');
+  eq(prevDay('2027-01-01'), '2026-12-31', 'and a year boundary');
+  eq(prevDay('2028-03-01'), '2028-02-29', 'and a leap day');
+
+  // today and the goal
+  const g = dailyProgress({ days: { '2026-12-04': 6 } }, now);
+  eq(g.today, 6, 'today is counted'); ok(!g.goalMet && g.answeredToday, 'six of ten is started but not met');
+  ok(dailyProgress({ days: { '2026-12-04': 10 } }, now).goalMet, 'ten of ten meets it');
+  ok(dailyProgress({ days: { '2026-12-04': 99 } }, now).goalMet, 'and more than ten still counts as met');
+  eq(dailyProgress({ days: { '2026-12-04': 3 } }, now, 3).goalMet, true, 'the goal can be set per call');
+}
+
 // ---- licence progress (the start page)
 {
   const { areaBreakdown, weakestAreas, stageFor, STAGES } = require('../packages/core/src/progress.js');
@@ -327,4 +381,4 @@ eq(assemble({ items, blueprint: BLIXT, seed: 'b' }).itemIds.length, 10, 'Blixtpr
   for (let p = 0; p <= 1.0001; p += 0.01) { const s = stageFor(p); ok(s.index >= prev, 'stage never goes backwards as readiness rises'); prev = s.index; }
 }
 
-console.log(`✔ core OK – ${n} assertions (exam assembly, scoring, rating, spaced repetition, practice picker, readiness, display names, licence progress)`);
+console.log(`✔ core OK – ${n} assertions (exam assembly, scoring, rating, spaced repetition, practice picker, readiness, display names, licence progress, streak and daily goal)`);

@@ -19,7 +19,11 @@ Svagpunktsträning and Blixtprov keep a learner model (skill θ per topic, space
 + A forged client can only change **its own practice data** (bounded by validation); it cannot touch exam results, entitlements or other users (tested in `backend/supabase/tests/20_learner_sync.sql`).
 + Two devices converge without a server-side merge function; conflicts are retried (bounded).
 - When two devices diverge in the same topic, the side with fewer answers loses that topic's evidence. Accepted for a practice tool.
-- JSON validation in plpgsql is verbose; the schema is versioned (`v: 2`) so it can evolve.
+- JSON validation in plpgsql is verbose; the schema is versioned so it can evolve. **v3** (2026-12-04) added
+  `days` for the streak and the daily goal. The server accepts v2 as well, so a tab that has not reloaded keeps
+  syncing: it writes a document without `days`, and because the client merges local with server before pushing,
+  and day counts merge by the larger value per day, the history comes back on the next write. Every new field
+  needs a migration to `validate_learner_state` before any client can send it - the validator rejects unknown keys.
 - Tokens live in `localStorage` (XSS would expose them). Mitigated by the CSP, no third-party scripts, no `innerHTML` of untrusted content, and short-lived access tokens.
 - **Not done yet:** per-user rate limiting of `put_learner` (Supabase's platform limits apply), and **full account deletion** (needs an Edge Function with the admin API; today the user can delete the synced data and sign out).
 

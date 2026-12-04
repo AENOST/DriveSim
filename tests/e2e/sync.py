@@ -89,7 +89,9 @@ with sync_playwright() as p:
     check('signed in: shows the e-mail and a sync status', 'kirill@example.test' in t and 'Synkat' in t)
     check('first sync pushed the guest progress (guest → account)', len(server['puts']) == 1 and server['puts'][0]['p_state']['answered'] == 3 and server['puts'][0]['p_expected_rev'] == 0)
     st = server['puts'][0]['p_state']
-    check('the document sent has exactly the expected sections', sorted(st.keys()) == ['answered', 'attempts', 'last', 'seen', 'srs', 'thetas', 'v'] and st['v'] == 2)
+    check('the document sent has exactly the expected sections',
+          sorted(st.keys()) == ['answered', 'attempts', 'days', 'last', 'seen', 'srs', 'thetas', 'v'] and st['v'] == 3)
+    check('and a day history the server will accept', all(len(k) == 10 and k[4] == '-' and isinstance(v, int) and v > 0 for k, v in st['days'].items()))
     check('local progress is intact after the first sync', json.loads(pg.evaluate("localStorage.getItem('drivesim.learner.v1')"))['answered'] == 3)
     stored = pg.evaluate("localStorage.getItem('drivesim.auth.v1')")
     check('only tokens + user id/e-mail are stored for the session', set(json.loads(stored).keys()) == {'access_token', 'refresh_token', 'expires_at', 'user'})

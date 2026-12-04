@@ -320,3 +320,12 @@ kbd { font: 700 .75rem ui-monospace, monospace; color: var(--muted); border: 1px
  * most learners are on a phone, and emulated mobile does not always report pointer: coarse. */
 .keyshint { display: none; }
 @media (hover: hover) and (pointer: fine) { .keyshint { display: block; } }
+
+/* streak, daily goal and readiness in one block, so the games stay reachable without scrolling */
+.statusbar { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: .8rem 1rem; margin-bottom: 1rem; }
+.sb-top { display: flex; align-items: baseline; justify-content: space-between; gap: .8rem; flex-wrap: wrap; }
+.sb-top .flame { font-size: 1.15rem; }
+.sb-ready b { color: var(--accentink); }
+.sb-goal { display: flex; justify-content: space-between; gap: .8rem; font-size: .85rem; margin: .6rem 0 .3rem; }
+.statusbar .prog.done i { background: var(--ok); }

@@ -125,9 +125,12 @@
       <section class="modes">
         ${Object.keys(D.UI.modes).map(k => {
           const m = D.UI.modes[k], best = prog.best[k], due = k === 'weak' ? PR.dueNow() : 0;
+          // Once there is data, the weak-spot card says which area is weakest - more use than a fixed blurb.
+          const weak = k === 'weak' ? ST.weakestArea(learner) : null;
+          const sub = weak ? `${t(D.UI.start.weakest)}: ${weak.label} ${weak.pct}%` : t(m.desc);
           return `<button class="mode" data-mode="${k}">
             <span class="icon" aria-hidden="true">${m.icon}</span>
-            <span class="mtxt"><strong>${t(m.name)}</strong><small>${t(m.desc)}</small></span>
+            <span class="mtxt"><strong>${t(m.name)}</strong><small>${sub}</small></span>
             <span class="mbest">${due > 0 ? due + ' ' + t(D.UI.pr.dueBadge) : best !== undefined ? ui('best') + ' ' + best : ui('play') + ' <span class="arrow-fwd" aria-hidden="true">→</span>'}</span>
           </button>`;
         }).join('')}
