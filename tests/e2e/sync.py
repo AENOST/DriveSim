@@ -44,7 +44,7 @@ with sync_playwright() as p:
     # ---------- 1) default build: no config → honest "not enabled" message, app works
     ctx0 = b.new_context(viewport={'width': 420, 'height': 860}, locale='sv-SE')
     # the repo's own config.js now points at the real project; force the empty-config path for this scenario
-    ctx0.route('**/js/config.js', lambda r, req: r.fulfill(status=200, content_type='application/javascript', body="window.DS_CONFIG = {supabaseUrl: '', supabaseAnonKey: ''};"))
+    ctx0.route('**/js/config.js*', lambda r, req: r.fulfill(status=200, content_type='application/javascript', body="window.DS_CONFIG = {supabaseUrl: '', supabaseAnonKey: ''};"))
     pg = ctx0.new_page()
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
     pg.on('pageerror', lambda e: errs.append(str(e)))
@@ -57,7 +57,7 @@ with sync_playwright() as p:
 
     # ---------- 2) configured build
     ctx = b.new_context(viewport={'width': 420, 'height': 860}, locale='sv-SE')
-    ctx.route('**/js/config.js', lambda r, req: r.fulfill(status=200, content_type='application/javascript', body=CONFIG_JS))
+    ctx.route('**/js/config.js*', lambda r, req: r.fulfill(status=200, content_type='application/javascript', body=CONFIG_JS))
     ctx.route(BASE + '/**', handler)
     pg = ctx.new_page()
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
@@ -142,7 +142,7 @@ with sync_playwright() as p:
     HASH = '#access_token=at&refresh_token=rt&expires_in=3600&token_type=bearer&type=magiclink'
     def fresh():
         c = b.new_context(viewport={'width': 420, 'height': 860}, locale='sv-SE')
-        c.route('**/js/config.js', lambda r, req: r.fulfill(status=200, content_type='application/javascript', body=CONFIG_JS))
+        c.route('**/js/config.js*', lambda r, req: r.fulfill(status=200, content_type='application/javascript', body=CONFIG_JS))
         c.route(BASE + '/**', handler)
         p2 = c.new_page(); p2.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None); p2.on('pageerror', lambda e: errs.append(str(e)))
         return c, p2
