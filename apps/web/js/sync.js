@@ -159,6 +159,39 @@
         } catch (e) { return { ok: false, error: 'network' }; }
       },
 
+      /**
+       * Call one of the database's own functions. Every driving-school operation goes through these rather
+       * than through table access, because that is where the authorisation lives (ADR-0011); the client is
+       * only a caller and cannot widen what it may see by asking differently.
+       * @returns {{ok:true, data:any} | {ok:false, error:string}}
+       */
+      async rpc(name, args) {
+        if (!ok) return { ok: false, error: 'not_configured' };
+        try {
+          const tk = await token(); if (!tk) return { ok: false, error: 'signed_out' };
+          const r = await call('POST', '/rest/v1/rpc/' + name, args || {}, tk);
+          if (r.status >= 200 && r.status < 300) return { ok: true, data: r.body };
+          if (r.status === 401 || r.status === 403) return { ok: false, error: 'signed_out' };
+          // 42501 is our own "not yours" from the function; PostgREST maps it to 403 or 400 depending on path
+          const code = String((r.body && r.body.code) || '');
+          if (code === '42501') return { ok: false, error: 'denied' };
+          if (code === '53400') return { ok: false, error: 'too_many' };
+          if (code === '22023') return { ok: false, error: 'rejected' };
+          return { ok: false, error: 'server' };
+        } catch (e) { return { ok: false, error: 'network' }; }
+      },
+
+      /** Rows the learner may read directly (their own, by row level security). */
+      async table(path) {
+        if (!ok) return { ok: false, error: 'not_configured' };
+        try {
+          const tk = await token(); if (!tk) return { ok: false, error: 'signed_out' };
+          const r = await call('GET', '/rest/v1/' + path, undefined, tk);
+          if (r.status !== 200) return { ok: false, error: r.status === 401 || r.status === 403 ? 'signed_out' : 'server' };
+          return { ok: true, data: r.body };
+        } catch (e) { return { ok: false, error: 'network' }; }
+      },
+
       /** The display name stored on the account. {ok:true, displayName: string|null} when signed in. */
       async profile() {
         if (!ok) return { ok: false, error: 'not_configured' };

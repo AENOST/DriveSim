@@ -1,7 +1,7 @@
 /* DriveSim – game flow, scoring, progress (localStorage), settings + language picker. */
 (function () {
   'use strict';
-  const D = window.DS, B = window.Board, I = window.I18N, X = window.DSExam, PR = window.DSPractice, AC = window.DSAccount, ST = window.DSStart;
+  const D = window.DS, B = window.Board, I = window.I18N, X = window.DSExam, PR = window.DSPractice, AC = window.DSAccount, ST = window.DSStart, SC = window.DSSchool;
   const app = document.getElementById('app');
   const KEY = 'drivesim.v1';
 
@@ -11,6 +11,7 @@
   function save() { try { localStorage.setItem(KEY, JSON.stringify(prog)); } catch (e) { /* private mode etc. */ } }
   let lang = I.detect(prog.lang, navigator.languages || [navigator.language]);   // saved choice → browser language → Swedish
   let inSettings = false;
+  let inTeacher = false;      // the teacher view, reached from settings; a separate screen, not a card
   let area = null;               // 'exam' (js/exam.js) | 'weak' | 'blitz' (js/practice.js) while one of those areas is showing
   let run = null;       // current round
   let board = null;     // current board controller
@@ -38,7 +39,7 @@
 
   /** Show whatever the player was on (home, a round in progress, or its result). */
   function rerender() {
-    inSettings = false;
+    inSettings = false; inTeacher = false;
     if (area === 'exam') X.render(); else if (area) PR.render(); else if (!run) home(); else if (run.done) result(); else show(true);
   }
 
@@ -49,6 +50,14 @@
     if (board) { board.destroy(); board = null; }          // a round in progress is kept; "back" resumes it
     const su = k => t(D.UI.settingsUi[k]);
     const theme = window.DSTheme;
+
+    // The teacher view is a different job, not a setting, so settings only holds the door to it.
+    const teacherCard = (SY.configured() && SY.signedIn())
+      ? `<section class="setcard"><h3>${t(D.UI.teacher.title)}</h3>
+          <p class="hint">${t(D.UI.teacher.iAmTeacher)}</p>
+          <button class="ghost small" data-act="teacher">${t(D.UI.teacher.open)}</button>
+        </section>`
+      : '';
 
     const themeCard = `<section class="setcard" aria-labelledby="themehead">
       <h3 id="themehead">${t(D.UI.theme.title)}</h3>
@@ -78,12 +87,24 @@
         <h2 tabindex="-1" id="sethead">${ui('settings')}</h2>
       </div>
       ${AC.html()}
+      ${SC.learnerHtml()}
+      ${teacherCard}
       ${themeCard}
       ${langCard}
     </section>`;
     // Keep the keyboard where the user was: on the language just chosen, otherwise nowhere that Enter would fire.
     const f = focusCode ? app.querySelector(`[data-lang="${focusCode}"]`) : document.getElementById('sethead');
     if (f) f.focus();
+    SC.refreshLearner(false);              // fills the driving-school card; fetches once, then redraws
+  }
+
+  /** The teacher view. Nothing here is a permission check: the database decides every call. */
+  function teacherView() {
+    inSettings = false; inTeacher = true;
+    if (board) { board.destroy(); board = null; }
+    app.innerHTML = SC.teacherHtml();
+    const h = document.getElementById('sethead');
+    if (h) h.focus();
   }
 
   /** Pull → merge → push the learner model. Never blocks the app; safe to call when signed out or offline. */
@@ -397,7 +418,8 @@
     if (th) { window.DSTheme.set(th.dataset.themeSet); settings(); const f = app.querySelector(`[data-theme-set="${th.dataset.themeSet}"]`); if (f) f.focus(); return; }
     const a = e.target.closest('[data-act]');
     if (!a) return;
-    if (a.dataset.act === 'back-settings') rerender();
+    if (a.dataset.act === 'back-settings') { if (inTeacher) { inTeacher = false; settings(); } else rerender(); }
+    else if (a.dataset.act === 'teacher') { teacherView(); SC.openTeacher(); }
     else if (a.dataset.act === 'home') home();
     else if (a.dataset.act === 'next') next();
     else if (a.dataset.act === 'replay' && board) { board.reset(); board.play(run.items[run.i].order); }
@@ -418,7 +440,8 @@
 
   X.init({ app, t, ex: k => t(D.UI.ex[k]), prog, save, lang: () => lang, home, inExam: () => area === 'exam', isSettings: () => inSettings });
   PR.init({ app, t, prog, save, lang: () => lang, home, active: () => area === 'weak' || area === 'blitz', isSettings: () => inSettings, onSessionDone: () => { syncNow(false); } });
-  AC.init({ app, t, sync: SY, lang: () => lang, inSettings: () => inSettings, redraw: () => { if (inSettings) settings(); }, syncNow, openSettings: () => settings(), onProfileChange: () => { if (!inSettings && !area && !run) home(); } });
+  AC.init({ app, t, sync: SY, lang: () => lang, inSettings: () => inSettings, redraw: () => { if (inSettings) settings(); }, syncNow, openSettings: () => settings(), onProfileChange: () => { SC.forget(); if (!inSettings && !area && !run) home(); } });
+  SC.init({ app, t, sync: SY, lang: () => lang, redraw: () => { if (inTeacher) teacherView(); else if (inSettings) settings(); } });
   ST.init({ app, t, sync: SY, lang: () => lang, displayName: () => AC.displayName(), openSettings: () => settings() });
   // Returning from an e-mail sign-in link: the session sits in the URL fragment. Remove it from the address bar first.
   const returnHash = location.hash;

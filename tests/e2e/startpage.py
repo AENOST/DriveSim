@@ -40,6 +40,10 @@ def handler(route, request):
             server['name'] = body['display_name']; return j(204, {})
     if u.startswith('/rest/v1/learner_state'): return j(200, [])
     if u == '/rest/v1/rpc/put_learner': return j(200, 1)
+    # the settings panel asks about driving-school links; this learner has none (tests/e2e/school.py covers them)
+    if u == '/rest/v1/rpc/learner_links': return j(200, [])
+    if u.startswith('/rest/v1/access_log') or u.startswith('/rest/v1/teacher_note') or u.startswith('/rest/v1/assignment'):
+        return j(200, [])
     return j(404, {})
 
 def answer(pg, sessions):

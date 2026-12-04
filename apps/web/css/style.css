@@ -329,3 +329,51 @@ kbd { font: 700 .75rem ui-monospace, monospace; color: var(--muted); border: 1px
 .sb-ready b { color: var(--accentink); }
 .sb-goal { display: flex; justify-content: space-between; gap: .8rem; font-size: .85rem; margin: .6rem 0 .3rem; }
 .statusbar .prog.done i { background: var(--ok); }
+
+/* ---------- driving-school links (js/school.js) ---------- */
+/* The consent card is deliberately plain: a learner deciding who may watch them should be reading, not admiring. */
+.consent { background: var(--card2); border: 2px solid var(--line); border-radius: 12px; padding: .9rem 1rem; }
+.consent h4 { margin: 0 0 .4rem; font-size: 1.05rem; }
+.consent ul { margin: .2rem 0 .6rem; padding-inline-start: 1.4rem; font-size: .9rem; }
+.consent .cyes li::marker { content: "✓ "; color: var(--okink); }
+.consent .cno li::marker { content: "✕ "; color: var(--badink); }
+
+.linklist, .msglist, .loglist { list-style: none; margin: .4rem 0; padding: 0; display: grid; gap: .4rem; }
+.linklist li { display: flex; align-items: center; justify-content: space-between; gap: .8rem;
+  background: var(--card2); border: 1px solid var(--line); border-radius: 12px; padding: .6rem .8rem; }
+.msglist li, .loglist li { font-size: .88rem; border-inline-start: 3px solid var(--line); padding: .15rem .6rem; }
+
+.acctform textarea { background: var(--card2); color: var(--ink); border: 2px solid var(--line);
+  border-radius: 12px; padding: .7rem .9rem; font: inherit; resize: vertical; }
+.acctform textarea:focus { border-color: var(--focus); outline: 2px solid var(--focus); outline-offset: 1px; }
+.codebox { background: var(--card2); border: 1px dashed var(--line); border-radius: 12px; padding: .7rem; text-align: center; }
+.codebox code { font: 700 1.3rem/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em; }
+
+/* teacher view */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: .7rem; margin: .8rem 0; }
+.kpis > div { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: .7rem .9rem; }
+.kpis small { display: block; color: var(--muted); font-size: .78rem; }
+.kpis b { font-size: 1.5rem; }
+.tgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 1rem; align-items: start; }
+@media (max-width: 760px) { .tgrid { grid-template-columns: 1fr; } }
+
+.roster { list-style: none; margin: .4rem 0; padding: 0; display: grid; gap: .4rem; }
+.roster button { display: grid; grid-template-columns: 1fr auto; gap: .2rem .6rem; width: 100%; text-align: start;
+  background: var(--card2); border: 2px solid var(--line); border-radius: 12px; padding: .6rem .8rem; color: inherit; }
+.roster button:hover { border-color: var(--accentink); }
+.roster li.on button { border-color: var(--focus); }
+.rname { font-weight: 700; }
+.rmeta { grid-column: 1 / -1; color: var(--muted); font-size: .8rem; }
+.roster .prog { grid-column: 1 / -1; margin-top: .25rem; }
+.rtag { align-self: start; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+  border: 1px solid var(--line); border-radius: 999px; padding: .1rem .5rem; color: var(--muted); }
+.rtag.ready { color: var(--okink); border-color: var(--okink); }
+.rtag.inactive, .rtag.noPractice { color: var(--muted); }
+
+.tdetail h3 { margin: 0 0 .2rem; display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; }
+.tdetail .big { font-size: 1.6rem; color: var(--accentink); }
+.tactions { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .9rem; margin-top: .8rem; }
+.tactions h4, .tdetail h4 { margin: .6rem 0 .3rem; font-size: .85rem; color: var(--muted);
+  text-transform: uppercase; letter-spacing: .06em; }
+.tactions button { display: block; width: 100%; margin-bottom: .35rem; text-align: start; }
+.arow { display: flex; justify-content: space-between; gap: .6rem; font-size: .9rem; }
