@@ -7,6 +7,19 @@ def check(name, cond):
     print(('PASS ' if cond else 'FAIL ') + name)
     if not cond: fails.append(name)
 
+# Settings is a menu of sub-pages (app.js setMenuHtml). These two helpers walk it, so the tests say where
+# they are going rather than repeating the click sequence.
+def setpage(pg, page=None):
+    pg.click('#settingsBtn'); pg.wait_for_timeout(140)
+    if page:
+        pg.click('[data-setpage=%s]' % page); pg.wait_for_timeout(140)
+
+def leaveset(pg):
+    if pg.locator('[data-act=back-menu]').count():
+        pg.click('[data-act=back-menu]'); pg.wait_for_timeout(100)
+    pg.click('[data-act=back-settings]'); pg.wait_for_timeout(180)
+
+
 with sync_playwright() as p:
     b = p.chromium.launch()
     ctx = b.new_context(viewport={'width': 420, 'height': 860}, locale='sv-SE')
@@ -41,7 +54,7 @@ with sync_playwright() as p:
     check('resume keeps answer and flag', pg.locator('.choice.picked').count() == 1 and pg.locator('.flagbtn.on').count() == 1)
 
     # settings during the exam, switch language, come back to the same question
-    pg.click('#settingsBtn'); pg.click('.langopt[data-lang=en]'); pg.click('[data-act=back-settings]'); pg.wait_for_timeout(100)
+    setpage(pg, 'app'); pg.click('.langopt[data-lang=en]'); pg.wait_for_timeout(100); leaveset(pg)
     check('language switch mid-exam keeps position and answer, UI is English', 'Question 1 of 65' in pg.inner_text('.exqn') and pg.locator('.choice.picked').count() == 1 and 'Finish the test' in pg.inner_text('#app'))
 
     # overview

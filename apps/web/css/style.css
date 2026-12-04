@@ -1376,3 +1376,16 @@ kbd {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- settings menu (one page per section; see app.js setMenuHtml) ---------- */
+/* Deliberately the same card language as the rest of the panel: this change is structural, not visual. */
+.setmenu { display: grid; gap: .6rem; }
+.setrow { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%;
+  text-align: start; background: var(--card); border: 2px solid var(--line); border-radius: var(--radius);
+  padding: .9rem 1.1rem; color: inherit; transition: border-color .12s, background .12s; }
+.setrow:hover { border-color: var(--accentink); background: var(--card2); }
+.srtxt { display: grid; gap: .15rem; }
+.srtxt b { font-size: 1.05rem; }
+.srtxt small { color: var(--muted); font-size: .85rem; }
+.srgo { color: var(--muted); font-size: 1.2rem; }
+[dir="rtl"] .srgo { transform: scaleX(-1); }

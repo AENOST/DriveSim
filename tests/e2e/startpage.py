@@ -12,6 +12,19 @@ def check(name, cond):
     print(('PASS ' if cond else 'FAIL ') + name)
     if not cond: fails.append(name)
 
+# Settings is a menu of sub-pages (app.js setMenuHtml). These two helpers walk it, so the tests say where
+# they are going rather than repeating the click sequence.
+def setpage(pg, page=None):
+    pg.click('#settingsBtn'); pg.wait_for_timeout(140)
+    if page:
+        pg.click('[data-setpage=%s]' % page); pg.wait_for_timeout(140)
+
+def leaveset(pg):
+    if pg.locator('[data-act=back-menu]').count():
+        pg.click('[data-act=back-menu]'); pg.wait_for_timeout(100)
+    pg.click('[data-act=back-settings]'); pg.wait_for_timeout(180)
+
+
 server = {'name': None, 'reject': False, 'patches': []}
 
 def handler(route, request):
@@ -96,7 +109,7 @@ with sync_playwright() as p:
     check('the weakest area is flagged for practice', pg.locator('.arealist li.flag').count() <= 1)
 
     # ---------- 3) the display name and its rules
-    pg.click('#settingsBtn'); pg.wait_for_timeout(120)
+    setpage(pg, 'account')
     check('settings asks what you want to be called', 'Vad vill du bli kallad?' in pg.inner_text('#app'))
     for bad, msg in [('K', 'Minst 2 tecken'), ('Admin', 'reserverat'), ('<script>alert(1)</script>', 'Bara bokstäver'),
                      ('123', 'minst en bokstav'), ('a' * 31, 'Högst 30 tecken')]:
@@ -106,7 +119,7 @@ with sync_playwright() as p:
 
     pg.fill('#acctName', '  Kirill   K  '); pg.click('[data-acct-form=name] button[type=submit]'); pg.wait_for_timeout(150)
     check('a valid name is accepted and tidied up', json.loads(pg.evaluate("localStorage.getItem('drivesim.profile.v1')"))['name'] == 'Kirill K')
-    pg.click('[data-act=back-settings]'); pg.wait_for_timeout(150)
+    leaveset(pg); pg.wait_for_timeout(150)
     check('the start page greets you by name', any(g[:-1] + ', Kirill K!' in pg.inner_text('#app') for g in greetings))
     pg.reload(); pg.wait_for_timeout(350)
     check('and still does after a reload', any(g[:-1] + ', Kirill K!' in pg.inner_text('#app') for g in greetings))
@@ -118,14 +131,38 @@ with sync_playwright() as p:
     check('and shows up as plain text', '<img' in pg.inner_text('.greet'))
     pg.evaluate("localStorage.setItem('drivesim.profile.v1', JSON.stringify({name: 'Kirill K'}))")
 
-    pg.click('#settingsBtn'); pg.wait_for_timeout(120)
+    setpage(pg, 'account')
     pg.click('[data-acct=name-clear]'); pg.wait_for_timeout(150)
     check('the name can be removed', pg.evaluate("localStorage.getItem('drivesim.profile.v1')") is None)
-    pg.click('[data-act=back-settings]'); pg.wait_for_timeout(150)
+    leaveset(pg); pg.wait_for_timeout(150)
     check('and the greeting goes back to no name', any(g in pg.inner_text('#app') for g in greetings))
 
+    # ---------- 3b) the settings menu: one page per section, and the back gesture walks up
+    pg.click('#settingsBtn'); pg.wait_for_timeout(150)
+    check('settings opens as a menu, not a long scroll',
+          pg.locator('.setmenu .setrow').count() >= 2 and pg.locator('#acctName').count() == 0)
+    check('every row says what is behind it', all(
+        len(pg.locator('.setmenu .srtxt small').nth(i).inner_text().strip()) > 0
+        for i in range(pg.locator('.setmenu .srtxt small').count())))
+
+    pg.click('[data-setpage=account]'); pg.wait_for_timeout(150)
+    check('the account page shows the account and nothing else',
+          pg.locator('#acctName').count() == 1 and pg.locator('[data-theme-set]').count() == 0)
+    check('and the heading takes the keyboard', pg.evaluate("document.activeElement.id") == 'sethead')
+
+    pg.go_back(); pg.wait_for_timeout(200)
+    check('the browser back gesture goes up to the menu, not out of settings',
+          pg.locator('.setmenu .setrow').count() >= 2)
+    pg.click('[data-setpage=app]'); pg.wait_for_timeout(150)
+    check('the app page holds theme and language together',
+          pg.locator('[data-theme-set]').count() == 3 and pg.locator('.langopt').count() == 4)
+    pg.click('[data-act=back-menu]'); pg.wait_for_timeout(150)
+    check('and its own back button does the same', pg.locator('.setmenu .setrow').count() >= 2)
+    pg.go_back(); pg.wait_for_timeout(250)
+    check('one more step back leaves settings for the app', pg.locator('.modes').count() == 1)
+
     # ---------- 4) theme
-    pg.click('#settingsBtn'); pg.wait_for_timeout(120)
+    setpage(pg, 'app')
     check('the appearance section offers three choices', pg.locator('[data-theme-set]').count() == 3)
     pg.click('.segmented [data-theme-set=light]'); pg.wait_for_timeout(120)
     check('choosing light switches the page', pg.get_attribute('html', 'data-theme') == 'light')
@@ -170,17 +207,17 @@ with sync_playwright() as p:
     pg.on('pageerror', lambda e: errs.append(str(e)))
     server['name'] = 'Kirill from the account'
     pg.goto(url); pg.wait_for_timeout(250)
-    pg.click('#settingsBtn'); pg.wait_for_timeout(120)
+    setpage(pg, 'account')
     pg.fill('#acctName', 'Local Name'); pg.click('[data-acct-form=name] button[type=submit]'); pg.wait_for_timeout(150)
     pg.fill('#acctEmail', 'kirill@example.test'); pg.click('[data-acct-form=start] button[type=submit]'); pg.wait_for_timeout(200)
     pg.click('details summary'); pg.fill('#acctCode', '123456'); pg.click('[data-acct-form=verify] button[type=submit]'); pg.wait_for_timeout(500)
     check('signing in takes the name from the account', json.loads(pg.evaluate("localStorage.getItem('drivesim.profile.v1')"))['name'] == 'Kirill from the account')
 
-    pg.click('[data-act=back-settings]'); pg.wait_for_timeout(200)
+    leaveset(pg); pg.wait_for_timeout(200)
     check('the account name reaches the start page greeting',
           any(g[:-1] + ', Kirill from the account!' in pg.inner_text('#app') for g in greetings))
     check('and the page says the name follows the e-mail', 'följer med din e-post' in pg.inner_text('#app'))
-    pg.click('#settingsBtn'); pg.wait_for_timeout(150)
+    setpage(pg, 'account')
 
     server['reject'] = True
     pg.click('[data-acct=name-edit]'); pg.wait_for_timeout(100)
@@ -205,16 +242,16 @@ with sync_playwright() as p:
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(url); pg.wait_for_timeout(250)
-    pg.click('#settingsBtn'); pg.wait_for_timeout(120)
+    setpage(pg, 'account')
     pg.fill('#acctEmail', 'nameless@example.test'); pg.click('[data-acct-form=start] button[type=submit]'); pg.wait_for_timeout(200)
     pg.click('details summary'); pg.fill('#acctCode', '123456'); pg.click('[data-acct-form=verify] button[type=submit]'); pg.wait_for_timeout(500)
-    pg.click('[data-act=back-settings]'); pg.wait_for_timeout(200)
+    leaveset(pg); pg.wait_for_timeout(200)
     check('an account with no name is asked for one on the start page', 'Vad vill du bli kallad?' in pg.inner_text('.acctstrip'))
     pg.click('.acctstrip [data-start=account]'); pg.wait_for_timeout(150)
     check('and that nudge opens settings', pg.locator('#acctName').count() == 1)
     pg.fill('#acctName', 'Nina'); pg.click('[data-acct-form=name] button[type=submit]'); pg.wait_for_timeout(300)
     check('the new name is stored on the account, not only locally', server['name'] == 'Nina')
-    pg.click('[data-act=back-settings]'); pg.wait_for_timeout(200)
+    leaveset(pg); pg.wait_for_timeout(200)
     check('and the nudge is gone', 'Vad vill du bli kallad?' not in pg.inner_text('.acctstrip'))
     ctx.close()
 

@@ -511,7 +511,14 @@
       account: T('Konto', 'Account'),
       appearance: T('Utseende', 'Appearance'),
       languageSec: T('Språk', 'Language'),
-      done: T('Klar', 'Done')
+      done: T('Klar', 'Done'),
+      // the settings menu: one row per sub-page, each with a line saying what is behind it
+      appSec: T('Appen', 'The app'),
+      back: T('Tillbaka', 'Back'),
+      descAccount: T('E-post, synk och ditt namn', 'Email, sync and your name'),
+      descSchool: T('Dela din övning med en trafikskola', 'Share your practice with a driving school'),
+      descTeacher: T('För dig som är trafiklärare', 'For driving instructors'),
+      descApp: T('Tema och språk', 'Theme and language')
     },
     theme: {
       title: T('Utseende', 'Appearance'),

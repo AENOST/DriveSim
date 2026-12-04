@@ -9,6 +9,19 @@ def check(name, cond):
     print(('PASS ' if cond else 'FAIL ') + name)
     if not cond: fails.append(name)
 
+# Settings is a menu of sub-pages (app.js setMenuHtml). These two helpers walk it, so the tests say where
+# they are going rather than repeating the click sequence.
+def setpage(pg, page=None):
+    pg.click('#settingsBtn'); pg.wait_for_timeout(140)
+    if page:
+        pg.click('[data-setpage=%s]' % page); pg.wait_for_timeout(140)
+
+def leaveset(pg):
+    if pg.locator('[data-act=back-menu]').count():
+        pg.click('[data-act=back-menu]'); pg.wait_for_timeout(100)
+    pg.click('[data-act=back-settings]'); pg.wait_for_timeout(180)
+
+
 server = {'row': None, 'puts': [], 'signed_in': False, 'otp_urls': []}
 def enter_code(pg, c):
     pg.click('details summary'); pg.fill('#acctCode', c); pg.click('[data-acct-form=verify] button[type=submit]')
@@ -49,7 +62,7 @@ with sync_playwright() as p:
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(url); pg.wait_for_timeout(300)
-    pg.click('#settingsBtn'); pg.wait_for_timeout(100)
+    setpage(pg, 'account')
     t = pg.inner_text('#app')
     check('without config the panel says accounts are not enabled', 'Konto och synk' in t and 'inte påslaget' in t)
     check('and offers no sign-in form', pg.locator('[data-acct-form=start]').count() == 0)
@@ -73,7 +86,7 @@ with sync_playwright() as p:
     check('nothing was sent to the server while signed out', server['puts'] == [] and not server['signed_in'])
     pg.click('[data-pr=menu]'); pg.wait_for_timeout(100)
 
-    pg.click('#settingsBtn'); pg.wait_for_timeout(100)
+    setpage(pg, 'account')
     check('sign-in form is shown', pg.locator('#acctEmail').count() == 1)
     check('privacy sentence says what is stored', 'inlärningsdata' in pg.inner_text('#app'))
     pg.fill('#acctEmail', 'not-an-email'); pg.press('#acctEmail', 'Enter'); pg.wait_for_timeout(150)
@@ -97,7 +110,7 @@ with sync_playwright() as p:
     check('only tokens + user id/e-mail are stored for the session', set(json.loads(stored).keys()) == {'access_token', 'refresh_token', 'expires_at', 'user'})
 
     # finishing a session syncs automatically
-    pg.click('[data-act=back-settings]'); pg.wait_for_timeout(100)
+    leaveset(pg); pg.wait_for_timeout(100)
     pg.locator('.modes [data-mode=weak]').click(); pg.click('[data-pr=start]'); pg.wait_for_timeout(100)
     for i in range(10):
         pg.keyboard.press('1'); pg.wait_for_timeout(50); pg.click('[data-pr=next]'); pg.wait_for_timeout(50)
@@ -117,7 +130,7 @@ with sync_playwright() as p:
     check('and our own progress is still there', sum(v for k, v in merged['attempts'].items() if k != topic) >= 13)
 
     # sign out keeps local progress, then delete flow
-    pg.click('#settingsBtn'); pg.wait_for_timeout(100)
+    setpage(pg, 'account')
     pg.click('[data-acct=signout]'); pg.wait_for_timeout(200)
     check('sign out shows the sign-in form again', pg.locator('#acctEmail').count() == 1)
     check('sign out keeps local progress', json.loads(pg.evaluate("localStorage.getItem('drivesim.learner.v1')"))['answered'] == 40)
@@ -136,8 +149,12 @@ with sync_playwright() as p:
     ctx.unroute(BASE + '/**'); ctx.route(BASE + '/**', lambda r, req: r.abort())
     pg.click('[data-acct=sync]'); pg.wait_for_timeout(300)
     check('offline sync fails gracefully with a clear message', 'Ingen kontakt' in pg.inner_text('#app'))
-    # language switch re-renders the panel
-    pg.click('[data-lang=en]'); pg.wait_for_timeout(100)
+    # the language lives on its own settings page now, so this also checks the panel survives the trip
+    pg.click('[data-act=back-menu]'); pg.wait_for_timeout(120)
+    pg.click('[data-setpage=app]'); pg.wait_for_timeout(120)
+    pg.click('[data-lang=en]'); pg.wait_for_timeout(120)
+    pg.click('[data-act=back-menu]'); pg.wait_for_timeout(120)
+    pg.click('[data-setpage=account]'); pg.wait_for_timeout(150)
     check('the panel follows the language', 'Account and sync' in pg.inner_text('#app'))
 
     # ---------- 3) returning from the e-mail sign-in link
@@ -151,7 +168,7 @@ with sync_playwright() as p:
     server['row'] = None; server['puts'] = []
     # (a) the link was asked for in this browser → signed in without extra questions
     c3, p3 = fresh(); p3.goto(url); p3.wait_for_timeout(200)
-    p3.click('#settingsBtn'); p3.fill('#acctEmail', 'kirill@example.test'); p3.click('[data-acct-form=start] button[type=submit]'); p3.wait_for_timeout(200)
+    setpage(p3, 'account'); p3.fill('#acctEmail', 'kirill@example.test'); p3.click('[data-acct-form=start] button[type=submit]'); p3.wait_for_timeout(200)
     p3.close(); p3 = c3.new_page(); p3.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)   # the mail opens the link in a new tab
     p3.goto(url + HASH); p3.wait_for_timeout(700)
     check('link: the tokens are removed from the address bar', 'access_token' not in p3.url and '#' not in p3.url)
