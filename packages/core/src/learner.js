@@ -98,9 +98,9 @@ function weakTopics(learner, limit) {
 const dueCount = (learner, now) => Object.values(learner.srs).filter(s => srs.isDue(s, now)).length;
 
 /** Estimated chance of passing a Provläge-style exam, or null while there is too little data. */
-function readinessOf(learner, { items, blueprint, trials, seed }) {
+function readinessOf(learner, { items, blueprint }) {
   if (learner.answered < MIN_ANSWERS_FOR_READINESS) return null;
-  return readiness({ items, blueprint, thetas: learner.thetas, trials: trials || 300, seed });
+  return readiness({ items, blueprint, thetas: learner.thetas });
 }
 
 /** Merge two learner documents (this device + the server's, or two devices). Commutative, associative-enough and idempotent:

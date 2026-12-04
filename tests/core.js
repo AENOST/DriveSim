@@ -202,10 +202,10 @@ eq(assemble({ items, blueprint: BLIXT, seed: 'b' }).itemIds.length, 10, 'Blixtpr
   ok(learner.nextSession(W, items, { n: 5, seed: 'd', now: later }).length === 5, 'session fills with due facts present');
 
   // readiness is withheld until there is enough data
-  eq(learner.readinessOf(W, { items, blueprint: PROVLAGE, trials: 50, seed: 1 }), null, 'no readiness estimate from 12 answers');
+  eq(learner.readinessOf(W, { items, blueprint: PROVLAGE }), null, 'no readiness estimate from 12 answers');
   let M = learner.emptyLearner();
   for (let i = 0; i < learner.MIN_ANSWERS_FOR_READINESS; i++) M = learner.record(M, items[i % items.length], true, now);
-  const rd = learner.readinessOf(M, { items, blueprint: PROVLAGE, trials: 50, seed: 1 });
+  const rd = learner.readinessOf(M, { items, blueprint: PROVLAGE });
   ok(rd && rd.probability >= 0 && rd.probability <= 1, 'readiness estimate once enough answers exist');
 
   // merge (two devices / guest data + account data)
@@ -264,18 +264,28 @@ eq(assemble({ items, blueprint: BLIXT, seed: 'b' }).itemIds.length, 10, 'Blixtpr
 // ---- readiness
 {
   const thetasAt = v => { const t = {}; items.forEach(q => { t[q.topic] = v; }); return t; };
-  const lo = readiness({ items, blueprint: PROVLAGE, thetas: thetasAt(-4), trials: 300, seed: 1 });
-  const mid = readiness({ items, blueprint: PROVLAGE, thetas: thetasAt(1.5), trials: 300, seed: 1 });
-  const hi = readiness({ items, blueprint: PROVLAGE, thetas: thetasAt(6), trials: 300, seed: 1 });
+  const lo = readiness({ items, blueprint: PROVLAGE, thetas: thetasAt(-4) });
+  const mid = readiness({ items, blueprint: PROVLAGE, thetas: thetasAt(1.5) });
+  const hi = readiness({ items, blueprint: PROVLAGE, thetas: thetasAt(6) });
   ok(lo.probability < 0.01, `very weak learner ~0 (got ${lo.probability})`);
   ok(hi.probability > 0.5, `very strong learner likely passes (got ${hi.probability})`);
   ok(lo.expectedScore < mid.expectedScore && mid.expectedScore < hi.expectedScore, 'expected score rises with θ');
   ok(lo.probability <= mid.probability && mid.probability <= hi.probability, 'readiness monotone in θ');
-  eq(readiness({ items, blueprint: PROVLAGE, thetas: thetasAt(1), trials: 100, seed: 5 }), readiness({ items, blueprint: PROVLAGE, thetas: thetasAt(1), trials: 100, seed: 5 }), 'deterministic');
+  eq(readiness({ items, blueprint: PROVLAGE, thetas: thetasAt(1) }), readiness({ items, blueprint: PROVLAGE, thetas: thetasAt(1) }), 'deterministic');
+  ok(readiness({ items, blueprint: PROVLAGE, thetas: thetasAt(1) }).exact === true, 'and exact, not sampled');
   // boundary: pass == total means "all correct"; a strong learner must still be able to reach it
-  const allRight = readiness({ items, blueprint: { id: 'tmp', total: 10, pass: 10, minutes: 8, areas: BLIXT.areas }, thetas: thetasAt(6), trials: 300, seed: 2 });
+  const allRight = readiness({ items, blueprint: { id: 'tmp', total: 10, pass: 10, minutes: 8, areas: BLIXT.areas }, thetas: thetasAt(6) });
   ok(allRight.probability > 0.5, `score == pass counts as a pass in readiness (got ${allRight.probability})`);
-  ok(hi.standardError >= 0 && hi.trials === 300, 'reports Monte-Carlo error and trials');
+  ok(hi.scoreSd > 0 && hi.standardError === undefined && hi.trials === undefined,
+     'no sampling error to report: the figure is exact, not simulated');
+  // the whole point of dropping Monte-Carlo: the server computes the same number from the same thetas, so a
+  // learner and their driving school cannot be shown different figures. These are the shared fixture values.
+  const fx = [[0, 0.000000, 32.962], [1, 0.075533, 46.598], [2, 0.955247, 56.226]];
+  fx.forEach(([t, p, e]) => {
+    const r = readiness({ items, blueprint: PROVLAGE, thetas: thetasAt(t) });
+    ok(Math.abs(r.probability - p) < 5e-6, `fixture theta=${t}: pass probability ${r.probability.toFixed(6)} ~ ${p}`);
+    ok(Math.abs(r.expectedScore - e) < 5e-3, `fixture theta=${t}: expected score ${r.expectedScore.toFixed(3)} ~ ${e}`);
+  });
 }
 
 // ---- display-name rules (mirrored by the CHECK constraint in backend/supabase/migrations/20261203000003)

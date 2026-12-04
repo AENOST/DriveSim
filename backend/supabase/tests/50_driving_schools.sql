@@ -58,7 +58,19 @@ begin
                   'the learner now sees the school on their own list');
   perform test.ok(test.count($q$select 1 from public.access_log where action = 'consent_given'$q$) = 1,
                   'and the consent is in their access log');
-  perform public.put_learner_summary('{"v":1,"readiness":0.64,"areas":{"trafikregler":0.72,"trafiksakerhet":0.51},"streak":3,"answered":412,"last_active":"2026-12-04","exams":[{"d":"2026-11-20","score":38,"passed":false}]}'::jsonb);
+end $$;
+
+-- The learner practises. Nothing here states a readiness figure: the database works it out from the model
+-- document, which is the whole point of 20261204000004_server_summary.sql.
+do $$
+declare st jsonb;
+begin
+  set local role postgres;
+  select jsonb_build_object('v', 3, 'thetas', jsonb_object_agg(m.topic, 2.0), 'attempts', jsonb_object_agg(m.topic, 4),
+                            'srs', '{}'::jsonb, 'last', '{}'::jsonb, 'seen', '[]'::jsonb, 'answered', 412,
+                            'days', jsonb_build_object(to_char(current_date, 'YYYY-MM-DD'), 6))
+    into st from public.item_meta m;
+  insert into public.learner_state (user_id, state) values ('b0000000-0000-0000-0000-000000000001', st);
 end $$;
 
 -- ---------------------------------------------------------------- what the school may and may not see
@@ -68,10 +80,12 @@ begin
   perform test.be('a0000000-0000-0000-0000-000000000001'); set local role authenticated;
   select * into r from public.org_roster(org) limit 1;
   perform test.ok(r.learner_id = 'b0000000-0000-0000-0000-000000000001', 'the learner is on the class list');
-  perform test.ok(r.readiness = 0.64 and r.streak = 3 and r.answered = 412, 'with the figures they published');
+  perform test.ok(r.answered = 412 and r.streak = 1, 'with figures the database worked out, not ones they sent');
+  perform test.ok(r.readiness between 0.9 and 1.0, 'including a readiness derived from their model state');
 
   select * into r from public.org_learner_detail(org, 'b0000000-0000-0000-0000-000000000001');
-  perform test.ok(r.summary ->> 'readiness' = '0.64', 'and the detail view shows the summary');
+  perform test.ok((r.summary ->> 'derived')::boolean, 'the detail view is marked as derived, not self-reported');
+  perform test.ok((r.summary -> 'areas' ->> 'trafikregler')::numeric > 0.5, 'and carries a figure per exam area');
   perform test.ok(not (r.summary ? 'srs') and not (r.summary ? 'seen') and not (r.summary ? 'thetas'),
                   'the summary carries no part of the learner document');
   perform test.ok(to_jsonb(r) ? 'display_name' and not (to_jsonb(r) ? 'email'),
@@ -109,7 +123,7 @@ begin
   perform test.denied($q$select * from public.org_member$q$, '42501', 'nor the membership table');
   perform test.denied($q$select * from public.org_invite$q$, '42501', 'nor the invite table');
   perform test.ok(test.count($q$select 1 from public.learner_link$q$) = 0, 'the link table shows them nothing');
-  perform test.ok(test.count($q$select 1 from public.learner_summary$q$) = 0, 'nor does the summary table');
+  perform test.ok(test.count($q$select 1 from public.learner_state$q$) = 0, 'nor does the learner state table');
   perform test.ok(test.count($q$select 1 from public.teacher_note$q$) = 0, 'nor the notes they wrote themselves');
   perform test.ok(test.count($q$select 1 from public.access_log$q$) = 0, 'nor the access log');
   perform test.denied(format($q$select * from public.org_learner_detail(%L, %L)$q$, org, 'b0000000-0000-0000-0000-000000000002'),
@@ -210,26 +224,6 @@ begin
                       '42501', 'and nothing more can be sent to them');
 end $$;
 
--- ---------------------------------------------------------------- the published summary
-do $$
-declare bad text[] := array[
-          '{"v":1,"areas":{},"streak":0,"answered":0,"readiness":2}',          -- out of range
-          '{"v":1,"areas":{},"streak":0,"answered":0,"email":"x@y.z"}',        -- unknown key
-          '{"v":1,"areas":{"TRAFIK":0.5},"streak":0,"answered":0}',            -- bad area key
-          '{"v":1,"areas":{"a":5},"streak":0,"answered":0}',                   -- area out of range
-          '{"v":2,"areas":{},"streak":0,"answered":0}',                        -- unknown version
-          '{"v":1,"areas":{},"streak":0,"answered":0,"last_active":"igår"}',   -- bad date
-          '{"v":1,"areas":{},"streak":0,"answered":0,"exams":[{"d":"2026-11-20","score":99,"passed":true}]}'];
-        b text;
-begin
-  perform test.be('b0000000-0000-0000-0000-000000000002'); set local role authenticated;
-  foreach b in array bad loop
-    perform test.denied(format($q$select public.put_learner_summary(%L::jsonb)$q$, b), '22023', 'summary refused: ' || left(b, 44));
-  end loop;
-  perform public.put_learner_summary('{"v":1,"areas":{},"streak":0,"answered":0}'::jsonb);
-  perform test.ok(test.count($q$select 1 from public.learner_summary$q$) = 1, 'a learner sees only their own summary');
-end $$;
-
 -- ---------------------------------------------------------------- misc limits
 do $$
 begin
@@ -242,7 +236,7 @@ begin
   perform test.ok(not has_function_privilege('anon', 'public.learner_redeem_invite(text)', 'execute'), 'anon cannot redeem a code');
   perform test.ok(not has_function_privilege('anon', 'public.org_create(text)', 'execute'), 'anon cannot create a school');
   perform test.ok(not has_function_privilege('anon', 'public.org_learner_detail(uuid, uuid)', 'execute'), 'anon cannot open a learner');
-  perform test.ok(not has_function_privilege('anon', 'public.put_learner_summary(jsonb)', 'execute'), 'anon cannot publish a summary');
+  perform test.ok(not has_function_privilege('anon', 'public.my_summary()', 'execute'), 'anon cannot read a summary');
   perform test.ok(not has_function_privilege('authenticated', 'private.may_see(uuid, uuid)', 'execute'),
                   'the authorisation helper is not callable from the API');
   perform test.ok(not has_function_privilege('authenticated', 'private.code_hash(text)', 'execute'),
