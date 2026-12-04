@@ -3,6 +3,7 @@
   'use strict';
   const defs = {};
   defs['./rng.js'] = function (module, exports, require) {
+    'use strict';
     /* Seeded, deterministic randomness. Same seed ⇒ same exam (reproducible bugs, auditable attempts).
      * NOT cryptographic – never use for anything security-related (tokens, keys). */
     
@@ -47,6 +48,7 @@
     
   };
   defs['./blueprint.js'] = function (module, exports, require) {
+    'use strict';
     /* Exam blueprints are DATA: how many questions per official area, pass mark, time.
      * Facts verified from Trafikverket: 65 counted questions, pass 52, 50 minutes, five areas.
      * The per-area split is a PLACEHOLDER (design Open Question Q1) – tune it when official info is found.
@@ -100,6 +102,7 @@
     
   };
   defs['./exam.js'] = function (module, exports, require) {
+    'use strict';
     /* Exam assembly: pure function of (bank, blueprint, seed, exposure).
      * Guarantees: area quotas (shortfalls redistributed and reported), never two items on the same rule fact,
      * deterministic per seed, shuffled question and option order. The answer key is NOT part of the result. */
@@ -197,6 +200,7 @@
     
   };
   defs['./scoring.js'] = function (module, exports, require) {
+    'use strict';
     /* Scoring is done where the key lives (server / Edge Function; offline: after the key is released).
      * answers: itemId → optionId | null (null/missing = unanswered, counts as wrong). */
     
@@ -225,6 +229,7 @@
     
   };
   defs['./rating.js'] = function (module, exports, require) {
+    'use strict';
     /* Elo/1PL-style skill model (ADR-0005, simplified).  P(correct) = σ(θ − b).
      * θ per learner and topic; b = item difficulty (hand-set prior, later calibrated offline). */
     
@@ -261,6 +266,7 @@
     
   };
   defs['./srs.js'] = function (module, exports, require) {
+    'use strict';
     /* Spaced repetition per (learner, fact): simplified SM-2. Pure – time is passed in (ms).
      * State: { ease, interval (days), reps, due (ms) }.  Wrong ⇒ back soon; right ⇒ interval grows. */
     
@@ -284,6 +290,7 @@
     
   };
   defs['./practice.js'] = function (module, exports, require) {
+    'use strict';
     /* Svagpunktsträning (adaptive practice): pick the next `n` items.
      * Order of preference: (1) facts that are DUE for review, (2) topics/items with the lowest P(correct),
      * plus a 15 % exploration slice of unseen items. Deterministic per seed. */
@@ -329,6 +336,7 @@
     
   };
   defs['./readiness.js'] = function (module, exports, require) {
+    'use strict';
     /* Readiness = probability of passing a Provläge-style exam given the learner's current θ per topic.
      *
      * Computed EXACTLY, with no sampling. The exam draws a fixed number of items per (area, difficulty) cell;
@@ -400,6 +408,7 @@
     
   };
   defs['./learner.js'] = function (module, exports, require) {
+    'use strict';
     /* Learner model: everything the adaptive modes know about one learner, as plain JSON (safe to store in
      * localStorage now and in Supabase later). Pure and immutable – every function returns a NEW learner.
      *   { v:3, thetas:{topic:θ}, attempts:{topic:n}, srs:{factId:{ease,interval,reps,due}}, last:{factId:ms},
@@ -540,6 +549,7 @@
     
   };
   defs['./progress.js'] = function (module, exports, require) {
+    'use strict';
     /* "How far am I from the licence?" – the numbers behind the start page.
      *
      * Per area: the expected share of that area's questions the learner would get right, from the same 1PL model
@@ -631,6 +641,7 @@
     
   };
   defs['./profile.js'] = function (module, exports, require) {
+    'use strict';
     /* Display name ("what do you want to be called"). Rules live here so the web client, the tests and the SQL
      * constraint in backend/supabase/migrations/20261203000003_display_name.sql all say the same thing.
      *
@@ -695,6 +706,7 @@
     
   };
   defs['./index.js'] = function (module, exports, require) {
+    'use strict';
     module.exports = Object.assign({},
       require('./rng.js'), require('./blueprint.js'), require('./exam.js'), require('./scoring.js'),
       { rating: require('./rating.js'), srs: require('./srs.js'), practice: require('./practice.js'), learner: require('./learner.js'), readiness: require('./readiness.js').readiness,
