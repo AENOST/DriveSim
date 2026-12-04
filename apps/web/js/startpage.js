@@ -51,15 +51,29 @@
     </section>`;
   }
 
-  /** One line of "how far am I", so the answer is visible without scrolling past the games. */
-  function pill(learner) {
+  /**
+   * One compact block above the games: the streak, today's goal and how far off the test you are.
+   * Kept to a single card on purpose - the games have to stay reachable without scrolling.
+   */
+  function statusBar(learner) {
     if (!learner.answered) return '';
     const est = readiness(learner);
     const stage = PG.stageFor(est ? est.probability : 0);
-    const label = ctx.t(D.UI.start.stages[stage.id]);
-    return `<section class="readypill">
-      <span class="rp-stage">${est ? label : S('chance')}</span>
-      <b>${est ? chance(est.probability) : Math.max(0, L.MIN_ANSWERS_FOR_READINESS - learner.answered) + ' ' + S('lockedLeft')}</b>
+    const d = PG.dailyProgress(learner, Date.now());
+    const pctGoal = Math.min(100, Math.round((d.today / d.goal) * 100));
+    const streakText = d.streak === 0
+      ? `<span class="muted">${S('streakNone')}</span>`
+      : `<b class="flame">🔥 ${d.streak}</b> <span class="muted">${d.streak === 1 ? S('streakOne') : S('streakMany')}</span>`;
+    const right = est
+      ? `<span class="sb-ready">${ctx.t(D.UI.start.stages[stage.id])} <b>${chance(est.probability)}</b></span>`
+      : `<span class="sb-ready muted">${Math.max(0, L.MIN_ANSWERS_FOR_READINESS - learner.answered)} ${S('lockedLeft')}</span>`;
+    return `<section class="statusbar">
+      <div class="sb-top"><span>${streakText}</span>${right}</div>
+      <div class="sb-goal">
+        <span>${d.goalMet ? '✓ ' + S('goalDone') : S('goal')}</span>
+        <span class="muted">${Math.min(d.today, d.goal)}/${d.goal}</span>
+      </div>
+      <div class="prog${d.goalMet ? ' done' : ''}" role="img" aria-label="${S('goal')} ${d.today}/${d.goal}"><i style="width:${pctGoal}%"></i></div>
     </section>`;
   }
 
@@ -123,7 +137,7 @@
   }
 
   /** Above the games: who you are, and one line on how far you are. */
-  function top(learner) { return accountStrip() + (learner.answered ? pill(learner) : firstRun()); }
+  function top(learner) { return accountStrip() + (learner.answered ? statusBar(learner) : firstRun()); }
   /** Below the games: the detail, or a promise of it. */
   function bottom(learner) {
     return (learner.answered ? licence(learner) : `<p class="hint">${S('firstAfter')}</p>`) + about();
@@ -137,5 +151,11 @@
     });
   }
 
-  root.DSStart = { init, top, bottom };
+  /** The weakest exam area with enough data, for the Svagpunktsträning card: {label, pct} or null. */
+  function weakestArea(learner) {
+    const w = PG.weakestAreas(PG.areaBreakdown(learner, Bank.items), 1)[0];
+    return w ? { label: ctx.t(Bank.areas[w.area]) || w.area, pct: pct(w.p) } : null;
+  }
+
+  root.DSStart = { init, top, bottom, weakestArea };
 })(typeof window !== 'undefined' ? window : globalThis);

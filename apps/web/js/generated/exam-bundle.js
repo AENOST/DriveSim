@@ -367,9 +367,12 @@
   defs['./learner.js'] = function (module, exports, require) {
     /* Learner model: everything the adaptive modes know about one learner, as plain JSON (safe to store in
      * localStorage now and in Supabase later). Pure and immutable – every function returns a NEW learner.
-     *   { v:2, thetas:{topic:θ}, attempts:{topic:n}, srs:{factId:{ease,interval,reps,due}}, last:{factId:ms}, seen:[itemId], answered:n }
+     *   { v:3, thetas:{topic:θ}, attempts:{topic:n}, srs:{factId:{ease,interval,reps,due}}, last:{factId:ms},
+     *     seen:[itemId], answered:n, days:{"YYYY-MM-DD":answersThatDay} }
      * `last` = when each fact was last reviewed (ms); it lets merge() decide which of two devices saw a fact most recently.
-     * v1 documents (no `last`) are upgraded on load.
+     * `days` drives the streak and the daily goal. Dates are LOCAL to the device that answered: a learner's "today"
+     * is the one on their own clock, not UTC. Kept to the most recent MAX_DAYS so the document stays bounded.
+     * v1 (no `last`) and v2 (no `days`) documents are upgraded on load.
      * Each answered question updates (1) the Elo/1PL skill θ of its topic (rating.js) and (2) the spaced-repetition
      * state of every rule fact the question covers (srs.js). */
     const rating = require('./rating.js');
@@ -381,8 +384,27 @@
     const MIN_ANSWERS_FOR_READINESS = 20;
     /** A topic needs this many answers before it may be called a weak spot. */
     const MIN_TOPIC_ANSWERS = 3;
+    /** How much day history to keep. Long enough for a streak worth having, short enough to stay small. */
+    const MAX_DAYS = 90;
+    const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
     
-    const emptyLearner = () => ({ v: 2, thetas: {}, attempts: {}, srs: {}, last: {}, seen: [], answered: 0 });
+    /** The local calendar day of a timestamp, as YYYY-MM-DD. Local, not UTC: at 00:30 in Sweden it is already today. */
+    function dayKey(now) {
+      const d = new Date(now);
+      const p = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+    }
+    
+    /** Keep only the most recent MAX_DAYS entries, so the document cannot grow without bound. */
+    function trimDays(days) {
+      const keys = Object.keys(days).sort();
+      const keep = keys.slice(-MAX_DAYS);
+      const out = {};
+      for (const k of keep) out[k] = days[k];
+      return out;
+    }
+    
+    const emptyLearner = () => ({ v: 3, thetas: {}, attempts: {}, srs: {}, last: {}, seen: [], answered: 0, days: {} });
     
     /** Accept whatever was stored (possibly corrupt or from an older version) and return a valid learner. */
     function sanitize(raw) {
@@ -400,6 +422,11 @@
       for (const [k, v] of Object.entries(raw.last || {})) if (num(v) && v >= 0 && L.srs[k]) L.last[k] = Math.min(4e12, v);
       if (Array.isArray(raw.seen)) L.seen = Array.from(new Set(raw.seen.filter(x => typeof x === 'string'))).slice(0, 5000);
       L.answered = num(raw.answered) && raw.answered >= 0 ? Math.min(1e7, Math.floor(raw.answered)) : 0;
+      const days = {};
+      for (const [k, v] of Object.entries(raw.days || {})) {
+        if (DAY_RE.test(k) && num(v) && v > 0) days[k] = Math.min(1e5, Math.floor(v));
+      }
+      L.days = trimDays(days);
       return L;
     }
     
@@ -408,11 +435,14 @@
       const r = rating.applyAnswer({ thetas: learner.thetas, attempts: learner.attempts }, item, !!correct);
       const nextSrs = Object.assign({}, learner.srs);
       for (const f of item.fact_ids) nextSrs[f] = srs.review(nextSrs[f] || srs.newState(now), !!correct, now);
+      const key = dayKey(now);
+      const days = Object.assign({}, learner.days, { [key]: ((learner.days || {})[key] || 0) + 1 });
       return {
-        v: 2, thetas: r.thetas, attempts: r.attempts, srs: nextSrs,
+        v: 3, thetas: r.thetas, attempts: r.attempts, srs: nextSrs,
         last: Object.assign({}, learner.last, ...item.fact_ids.map(f => ({ [f]: now }))),
         seen: learner.seen.includes(item.id) ? learner.seen : learner.seen.concat([item.id]),
-        answered: learner.answered + 1
+        answered: learner.answered + 1,
+        days: trimDays(days)
       };
     }
     
@@ -444,7 +474,9 @@
      *  - Skill θ is NOT additively mergeable, so per topic the side with MORE answers wins (θ and its attempt count together);
      *    on a tie the lower θ wins (the cautious choice). The other side's evidence for that topic is dropped – a known limit.
      *  - Spaced-repetition state per fact: the side that reviewed the fact LATER wins (ties: more reps, then earlier due).
-     *  - Seen items: union.  Answered: the larger count (the two histories overlap, so summing would double-count). */
+     *  - Seen items: union.  Answered: the larger count (the two histories overlap, so summing would double-count).
+     *  - Day counts: the larger count per day. Summing would double-count a day synced twice; max keeps merge
+     *    idempotent, which matters more here than an exact tally. */
     function merge(a, b) {
       a = sanitize(a); b = sanitize(b);
       const out = emptyLearner();
@@ -463,10 +495,13 @@
       }
       out.seen = Array.from(new Set([...a.seen, ...b.seen])).sort();
       out.answered = Math.max(a.answered, b.answered);
+      const days = {};
+      for (const k of new Set([...Object.keys(a.days), ...Object.keys(b.days)])) days[k] = Math.max(a.days[k] || 0, b.days[k] || 0);
+      out.days = trimDays(days);
       return out;
     }
     
-    module.exports = { MIN_ANSWERS_FOR_READINESS, MIN_TOPIC_ANSWERS, emptyLearner, sanitize, merge, record, nextSession, weakTopics, dueCount, readinessOf };
+    module.exports = { MIN_ANSWERS_FOR_READINESS, MIN_TOPIC_ANSWERS, MAX_DAYS, dayKey, emptyLearner, sanitize, merge, record, nextSession, weakTopics, dueCount, readinessOf };
     
   };
   defs['./progress.js'] = function (module, exports, require) {
@@ -477,6 +512,10 @@
      * touched reports attempts 0, and the UI must say "not enough data" rather than show a confident bar: with no
      * answers every theta is still the 0 prior, so the number would describe the model, not the person. */
     const { probCorrect, itemB } = require('./rating.js');
+    const { dayKey } = require('./learner.js');
+    
+    /** Questions a day that counts as "done for today". A number small enough to hit on a bus ride. */
+    const DAILY_GOAL = 10;
     
     /** Stages on the way to the test. `from` is the pass probability at which the stage starts. */
     const STAGES = [
@@ -528,7 +567,32 @@
       return breakdown.filter(b => b.enough).sort((x, y) => x.p - y.p).slice(0, limit === undefined ? 3 : limit);
     }
     
-    module.exports = { areaBreakdown, weakestAreas, stageFor, STAGES };
+    /** The day before `key` (YYYY-MM-DD), by local calendar. */
+    function prevDay(key) {
+      const [y, m, d] = key.split('-').map(Number);
+      const t = new Date(y, m - 1, d);
+      t.setDate(t.getDate() - 1);
+      return dayKey(t.getTime());
+    }
+    
+    /**
+     * Daily streak and today's progress.
+     * The streak counts back from today, and from yesterday if nothing has been answered yet today - otherwise
+     * it would read 0 every morning and the learner would think they had lost it before the day had started.
+     * @returns {{streak:number, today:number, goal:number, goalMet:boolean, answeredToday:boolean}}
+     */
+    function dailyProgress(learner, now, goal) {
+      const target = goal === undefined ? DAILY_GOAL : goal;
+      const days = (learner && learner.days) || {};
+      const todayKey = dayKey(now);
+      const today = days[todayKey] || 0;
+      let cursor = today > 0 ? todayKey : prevDay(todayKey);
+      let streak = 0;
+      while (days[cursor] > 0 && streak <= 3650) { streak++; cursor = prevDay(cursor); }
+      return { streak, today, goal: target, goalMet: today >= target, answeredToday: today > 0 };
+    }
+    
+    module.exports = { areaBreakdown, weakestAreas, stageFor, STAGES, dailyProgress, DAILY_GOAL, prevDay };
     
   };
   defs['./profile.js'] = function (module, exports, require) {

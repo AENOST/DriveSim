@@ -6,6 +6,10 @@
  * touched reports attempts 0, and the UI must say "not enough data" rather than show a confident bar: with no
  * answers every theta is still the 0 prior, so the number would describe the model, not the person. */
 const { probCorrect, itemB } = require('./rating.js');
+const { dayKey } = require('./learner.js');
+
+/** Questions a day that counts as "done for today". A number small enough to hit on a bus ride. */
+const DAILY_GOAL = 10;
 
 /** Stages on the way to the test. `from` is the pass probability at which the stage starts. */
 const STAGES = [
@@ -57,4 +61,29 @@ function weakestAreas(breakdown, limit) {
   return breakdown.filter(b => b.enough).sort((x, y) => x.p - y.p).slice(0, limit === undefined ? 3 : limit);
 }
 
-module.exports = { areaBreakdown, weakestAreas, stageFor, STAGES };
+/** The day before `key` (YYYY-MM-DD), by local calendar. */
+function prevDay(key) {
+  const [y, m, d] = key.split('-').map(Number);
+  const t = new Date(y, m - 1, d);
+  t.setDate(t.getDate() - 1);
+  return dayKey(t.getTime());
+}
+
+/**
+ * Daily streak and today's progress.
+ * The streak counts back from today, and from yesterday if nothing has been answered yet today - otherwise
+ * it would read 0 every morning and the learner would think they had lost it before the day had started.
+ * @returns {{streak:number, today:number, goal:number, goalMet:boolean, answeredToday:boolean}}
+ */
+function dailyProgress(learner, now, goal) {
+  const target = goal === undefined ? DAILY_GOAL : goal;
+  const days = (learner && learner.days) || {};
+  const todayKey = dayKey(now);
+  const today = days[todayKey] || 0;
+  let cursor = today > 0 ? todayKey : prevDay(todayKey);
+  let streak = 0;
+  while (days[cursor] > 0 && streak <= 3650) { streak++; cursor = prevDay(cursor); }
+  return { streak, today, goal: target, goalMet: today >= target, answeredToday: today > 0 };
+}
+
+module.exports = { areaBreakdown, weakestAreas, stageFor, STAGES, dailyProgress, DAILY_GOAL, prevDay };

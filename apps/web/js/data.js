@@ -525,6 +525,10 @@
       firstBody: T('Tio frågor tar ett par minuter. Efter varje svar får du förklaringen och en länk till regeln den bygger på.', 'Ten questions take a couple of minutes. After each answer you get the explanation and a link to the rule behind it.'),
       firstCta: T('Starta din första runda', 'Start your first round'),
       firstAfter: T('Din väg till körkortet visas här när du har svarat på några frågor.', 'Your road to the licence appears here once you have answered a few questions.'),
+      streakOne: T('dag i rad', 'day in a row'), streakMany: T('dagar i rad', 'days in a row'),
+      streakNone: T('Ingen svit än', 'No streak yet'),
+      goal: T('Dagens mål', "Today's goal"),
+      goalDone: T('Klart för idag', 'Done for today'),
       aboutTitle: T('Om frågorna', 'About the questions'),
       aboutCounts: T('{q} frågor byggda på {f} faktaposter från {s} källor hos Transportstyrelsen, Trafikverket och svensk lag. Varje svar länkar till sin källa.', '{q} questions built on {f} rule facts from {s} sources at Transportstyrelsen, Trafikverket and Swedish law. Every answer links to its source.'),
       aboutChecked: T('Reglerna kontrollerades senast {d}.', 'The rules were last checked on {d}.'),
@@ -544,6 +548,7 @@
       areaLocked: T('för lite data', 'not enough data'),
       answers: T('svar', 'answers'),
       nextUp: T('Svagast just nu', 'Weakest right now'),
+      weakest: T('Svagast', 'Weakest'),
       stages: {
         start: T('Nyss börjat', 'Just started'), learning: T('På gång', 'Getting there'),
         closing: T('Halvvägs', 'Halfway'), almost: T('Nästan klar', 'Nearly ready'), ready: T('Redo för provet', 'Ready for the test')

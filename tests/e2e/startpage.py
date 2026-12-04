@@ -66,7 +66,8 @@ with sync_playwright() as p:
     # a brand new visitor gets one way in, not a page of empty bars
     check('a new visitor is offered a first round', pg.locator('.firstrun [data-mode=weak]').count() == 1)
     check('and told what a round gives them', 'förklaringen' in pg.inner_text('.firstrun'))
-    check('no empty progress bars before any answer', pg.locator('.licence').count() == 0 and pg.locator('.arealist').count() == 0)
+    check('no empty progress bars before any answer',
+          pg.locator('.licence').count() == 0 and pg.locator('.arealist').count() == 0 and pg.locator('.statusbar').count() == 0)
     check('but the map is promised', 'visas här när du har svarat' in t)
     check('the games are above the progress detail', pg.locator('.modes').bounding_box()['y'] < pg.locator('.about').bounding_box()['y'])
     check('where the questions come from is on the page', 'faktaposter' in t and 'granskad av en människa' in t)
@@ -75,8 +76,14 @@ with sync_playwright() as p:
     answer(pg, 3)   # 30 answers, past the 20 the estimate needs
     t = pg.inner_text('#app')
     check('the first-round card is gone once there is progress', pg.locator('.firstrun').count() == 0)
-    check('a one-line status sits above the games', pg.locator('.readypill').count() == 1
-          and pg.locator('.readypill').bounding_box()['y'] < pg.locator('.modes').bounding_box()['y'])
+    check('one status block sits above the games', pg.locator('.statusbar').count() == 1
+          and pg.locator('.statusbar').bounding_box()['y'] < pg.locator('.modes').bounding_box()['y'])
+    check('it shows the streak started today', '🔥 1' in pg.inner_text('.statusbar'))
+    sb = pg.inner_text('.statusbar')
+    check('and progress toward the daily goal', '/10' in sb and ('Dagens mål' in sb or 'Klart för idag' in sb))
+    check('30 answers in one day meets the goal', 'Klart för idag' in sb)
+    check('the weak-spot card names the weakest area once there is data',
+          'Svagast:' in pg.inner_text('.modes [data-mode=weak]'))
     check('and the detail sits below them', pg.locator('.licence').bounding_box()['y'] > pg.locator('.modes').bounding_box()['y'])
     check('all five exam areas are listed', pg.locator('.arealist li').count() == 5)
     check('after enough answers the chance is a percentage', '%' in pg.inner_text('.bigscore'))
