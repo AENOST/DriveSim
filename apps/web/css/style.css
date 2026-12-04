@@ -472,11 +472,9 @@ footer p { margin-inline: auto; margin-block: 0; max-width: 66ch; }
 .licence h2 { margin: 0 0 .35rem; font-size: 1.22rem; font-weight: 800; letter-spacing: -.015em; }
 .licence h3 {
   margin: 1.35rem 0 .7rem;
-  font-size: .85rem;
+  font-size: .95rem;
   color: var(--muted);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .06em;
 }
 .licence .bigscore { margin: .25rem 0 0; font-size: 2.5rem; line-height: 1.05; font-weight: 800; letter-spacing: -.03em; }
 .licence .bigscore b { color: var(--accentink); }
@@ -617,10 +615,9 @@ footer p { margin-inline: auto; margin-block: 0; max-width: 66ch; }
 }
 .about h3 {
   margin: 0 0 .35rem;
-  font-size: .84rem;
+  font-size: .94rem;
   color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: .06em;
+  font-weight: 700;
 }
 .about p { text-align: start; margin: .25rem 0; }
 .about a { color: var(--accentink); font-weight: 600; }
@@ -863,10 +860,9 @@ kbd {
 .exhist { margin-top: 1.25rem; }
 .exhist h3 {
   margin: 0 0 .5rem;
-  font-size: .84rem;
+  font-size: .94rem;
   color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: .06em;
+  font-weight: 700;
 }
 .exhist ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .4rem; }
 .exhist li {
@@ -974,10 +970,9 @@ kbd {
 .areas { margin-top: 1.25rem; text-align: start; }
 .areas h3, .review h3 {
   margin: 0 0 .65rem;
-  font-size: .84rem;
+  font-size: .95rem;
   color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: .06em;
+  font-weight: 700;
 }
 .areas .arow {
   display: grid;
@@ -1018,10 +1013,9 @@ kbd {
 }
 .readiness h3 {
   margin: 0 0 .35rem;
-  font-size: .84rem;
+  font-size: .95rem;
   color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: .06em;
+  font-weight: 700;
 }
 .fb.brief { padding: .6rem 1rem; }
 .fb.brief h3 { margin: 0; }
