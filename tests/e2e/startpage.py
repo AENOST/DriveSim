@@ -152,7 +152,7 @@ with sync_playwright() as p:
 
     # ---------- 5) signed in: the account's name wins, and a refusal by the database rolls back
     ctx = b.new_context(viewport={'width': 420, 'height': 900}, locale='sv-SE')
-    ctx.route('**/js/config.js', lambda r, req: r.fulfill(status=200, content_type='application/javascript', body=CONFIG_JS))
+    ctx.route('**/js/config.js*', lambda r, req: r.fulfill(status=200, content_type='application/javascript', body=CONFIG_JS))
     ctx.route(BASE + '/**', handler)
     pg = ctx.new_page()
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
@@ -188,7 +188,7 @@ with sync_playwright() as p:
     # ---------- 6) signed in on an account with no name yet: one nudge, and setting it reaches the account
     server['name'] = None; server['patches'] = []
     ctx = b.new_context(viewport={'width': 420, 'height': 900}, locale='sv-SE')
-    ctx.route('**/js/config.js', lambda r, req: r.fulfill(status=200, content_type='application/javascript', body=CONFIG_JS))
+    ctx.route('**/js/config.js*', lambda r, req: r.fulfill(status=200, content_type='application/javascript', body=CONFIG_JS))
     ctx.route(BASE + '/**', handler)
     pg = ctx.new_page()
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)

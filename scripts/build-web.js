@@ -8,8 +8,28 @@
  * Never edit the generated file by hand. */
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const root = path.join(__dirname, '..');
 const OUT = path.join(root, 'apps', 'web', 'js', 'generated', 'exam-bundle.js');
+const INDEX = path.join(root, 'apps', 'web', 'index.html');
+const WEB = path.join(root, 'apps', 'web');
+
+/* GitHub Pages serves js/ and css/ with a long cache lifetime, so a browser that has visited before keeps
+ * running yesterday's code after a deploy - a shipped fix looks like it did nothing. Every local asset tag
+ * therefore carries ?v=<hash of all of them>, which changes whenever any of them changes. index.html itself
+ * is served with a short lifetime, so the new tags arrive on their own. config.js is included too: changing
+ * the project URL or key must reach browsers that already have the old one. */
+function stampIndex(bundle) {
+  const html = fs.readFileSync(INDEX, 'utf8');
+  const refs = [...html.matchAll(/(?:src|href)="((?:js|css)\/[^"?]+)"/g)].map(m => m[1]);
+  const h = crypto.createHash('sha256');
+  for (const rel of refs.sort()) {
+    h.update(rel);
+    h.update(rel.endsWith('generated/exam-bundle.js') ? bundle : fs.readFileSync(path.join(WEB, rel)));
+  }
+  const v = h.digest('hex').slice(0, 10);
+  return html.replace(/((?:src|href)="(?:js|css)\/[^"?]+)(\?v=[0-9a-f]+)?"/g, `$1?v=${v}"`);
+}
 
 const coreDir = path.join(root, 'packages', 'core', 'src');
 const coreFiles = ['rng', 'blueprint', 'exam', 'scoring', 'rating', 'srs', 'practice', 'readiness', 'learner', 'progress', 'profile', 'index'];
@@ -53,12 +73,15 @@ function build() {
 }
 
 const out = build();
+const html = stampIndex(out);
 if (process.argv.includes('--check')) {
   const cur = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';
   if (cur !== out) { console.error('✘ apps/web/js/generated/exam-bundle.js is stale – run: node scripts/build-web.js'); process.exit(1); }
-  console.log('✔ web bundle is up to date');
+  if (fs.readFileSync(INDEX, 'utf8') !== html) { console.error('✘ the ?v= cache tags in apps/web/index.html are stale – run: node scripts/build-web.js'); process.exit(1); }
+  console.log('✔ web bundle and cache tags are up to date');
 } else {
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, out);
-  console.log(`wrote ${path.relative(root, OUT)} (${(out.length / 1024).toFixed(0)} kB)`);
+  fs.writeFileSync(INDEX, html);
+  console.log(`wrote ${path.relative(root, OUT)} (${(out.length / 1024).toFixed(0)} kB) and stamped index.html`);
 }
