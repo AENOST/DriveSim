@@ -7,7 +7,8 @@
   const D = root.DS;
   const NAME_KEY = 'drivesim.profile.v1';
   let ctx = null;
-  const st = { step: 'email', email: '', busy: '', msg: '', msgKind: '', confirmDelete: false, link: null, editName: false, nameMsg: '' };
+  const st = { step: 'email', email: '', busy: '', msg: '', msgKind: '', confirmDelete: false, link: null, editName: false, nameMsg: '',
+    confirmDeleteAccount: false, deleteAccountInput: '', deleteAccountMsg: '' };
 
   /* The display name lives in this browser so a guest can be greeted too, and on the account once signed in.
    * The account copy wins on sign-in: it is the one that follows you between devices. */
@@ -62,7 +63,22 @@
         ${st.confirmDelete
           ? `<div class="confirm" role="alertdialog" aria-labelledby="delt"><h3 id="delt">${ac('deleteRemote')}</h3><p>${ac('deleteConfirm')}</p>
                <button class="primary" data-acct="delete-yes">${ac('deleteYes')}</button><button class="ghost" data-acct="delete-no">${ac('deleteNo')}</button></div>`
-          : `<button class="ghost" data-acct="delete">${ac('deleteRemote')}</button>`}`;
+          : `<button class="ghost" data-acct="delete">${ac('deleteRemote')}</button>`}
+        <div class="acctrow"><button class="ghost small" data-acct="export"${st.busy ? ' disabled' : ''}>${st.busy === 'export' ? ac('exporting') : ac('exportBtn')}</button></div>
+        <p class="hint">${ac('exportHint')}</p>
+        ${st.confirmDeleteAccount
+          ? `<div class="confirm danger" role="alertdialog" aria-labelledby="delacct">
+               <h3 id="delacct">${ac('deleteAccountTitle')}</h3>
+               <p>${ac('deleteAccountWarn')}</p>
+               <form data-acct-form="delete-account" class="acctform">
+                 <label for="acctDelWord">${ac('deleteAccountPrompt')} <b>${esc(ac('deleteAccountWord'))}</b></label>
+                 <input id="acctDelWord" name="word" type="text" autocomplete="off" spellcheck="false" required value="${esc(st.deleteAccountInput)}">
+                 <button class="primary danger" type="submit"${st.busy ? ' disabled' : ''}>${st.busy === 'deleteAccount' ? ac('deleting') : ac('deleteAccountYes')}</button>
+                 <button class="ghost" type="button" data-acct="delete-account-no">${ac('deleteAccountNo')}</button>
+               </form>
+               ${st.deleteAccountMsg ? `<p class="acctmsg bad" role="status">${esc(st.deleteAccountMsg)}</p>` : ''}
+             </div>`
+          : `<button class="ghost danger" data-acct="delete-account">${ac('deleteAccountBtn')}</button>`}`;
     } else if (st.step === 'confirm' && st.link) {
       body = `<div class="confirm" role="alertdialog" aria-labelledby="lnkt"><h3 id="lnkt">${ac('confirmTitle')}</h3>
           <p>${ac('confirmText')} <b>${esc(st.link.email)}</b>?</p><p class="hint">${ac('confirmNote')}</p>
@@ -115,6 +131,50 @@
       ctx.redraw(); return;
     }
     if (act === 'sync') { const r = await ctx.syncNow(true); if (r.ok) say(ac('synced'), 'ok'); else say(errText(r.error), 'bad'); ctx.redraw(); }
+    if (act === 'export') { await exportAccount(); return; }
+    if (act === 'delete-account') { st.confirmDeleteAccount = true; st.deleteAccountInput = ''; st.deleteAccountMsg = ''; ctx.redraw(); return; }
+    if (act === 'delete-account-no') { st.confirmDeleteAccount = false; st.deleteAccountInput = ''; st.deleteAccountMsg = ''; ctx.redraw(); return; }
+  }
+
+  /** Downloads everything account_export() returns as one JSON file. Client-side only: nothing is sent anywhere. */
+  async function exportAccount() {
+    const S = ctx.sync;
+    st.busy = 'export'; ctx.redraw();
+    const r = await S.exportAccount();
+    st.busy = '';
+    if (!r.ok) { say(errText(r.error), 'bad'); ctx.redraw(); return; }
+    try {
+      const blob = new Blob([JSON.stringify(r.data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'drivesim-data.json'; document.body.appendChild(a); a.click();
+      a.remove(); URL.revokeObjectURL(url);
+      say(ac('exported'), 'ok');
+    } catch (e) { say(errText('server'), 'bad'); }
+    ctx.redraw();
+  }
+
+  /** Permanently deletes the account. The caller must type the exact confirmation word first — a single
+   * click is not enough for something this irreversible. */
+  async function deleteAccount(word) {
+    const S = ctx.sync;
+    if (String(word || '').trim().toLowerCase() !== ac('deleteAccountWord').toLowerCase()) {
+      st.deleteAccountMsg = ac('deleteAccountMismatch'); ctx.redraw();
+      const f = document.getElementById('acctDelWord'); if (f) f.focus();
+      return;
+    }
+    st.busy = 'deleteAccount'; st.deleteAccountMsg = ''; ctx.redraw();
+    const r = await S.deleteAccount();
+    st.busy = '';
+    if (!r.ok) {
+      st.deleteAccountMsg = errText(r.error);
+      ctx.redraw();
+      return;
+    }
+    st.confirmDeleteAccount = false; st.deleteAccountInput = ''; st.deleteAccountMsg = '';
+    st.step = 'email'; st.confirmDelete = false; st.editName = false; st.nameMsg = '';
+    say(ac('deleteAccountDone'), 'ok');
+    ctx.redraw();
   }
 
   /** Store the session from a sign-in link, then do the first sync (guest → account: a merge, nothing is replaced). */
@@ -178,6 +238,7 @@
   async function onSubmit(form) {
     const S = ctx.sync, data = new FormData(form);
     if (form.dataset.acctForm === 'name') { await saveName(String(data.get('name') || '')); return; }
+    if (form.dataset.acctForm === 'delete-account') { await deleteAccount(String(data.get('word') || '')); return; }
     if (form.dataset.acctForm === 'start') {
       st.email = String(data.get('email') || '').trim();
       const r = await run('start', () => S.start(st.email, { redirectTo: location.origin + location.pathname }));

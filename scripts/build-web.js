@@ -21,7 +21,10 @@ const WEB = path.join(root, 'apps', 'web');
  * the project URL or key must reach browsers that already have the old one. */
 function stampIndex(bundle) {
   const html = fs.readFileSync(INDEX, 'utf8');
-  const refs = [...html.matchAll(/(?:src|href)="((?:js|css)\/[^"?]+)"/g)].map(m => m[1]);
+  // Must tolerate an already-present "?v=..." suffix, or every run after the first stamp finds zero refs,
+  // hashes nothing, and silently "succeeds" by comparing against sha256('') forever — the bug this file had
+  // until now. The replace below already handled this; the extraction above did not.
+  const refs = [...html.matchAll(/(?:src|href)="((?:js|css)\/[^"?]+)(?:\?v=[0-9a-f]+)?"/g)].map(m => m[1]);
   const h = crypto.createHash('sha256');
   for (const rel of refs.sort()) {
     h.update(rel);
