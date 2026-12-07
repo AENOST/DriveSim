@@ -275,6 +275,35 @@
           if (r.status >= 200 && r.status < 300) { drop(SYNC_KEY); return { ok: true }; }
           return { ok: false, error: r.status === 401 || r.status === 403 ? 'signed_out' : 'server' };
         } catch (e) { return { ok: false, error: 'network' }; }
+      },
+
+      /** Everything stored about this account, as one JSON document (account_export()). */
+      async exportAccount() {
+        if (!ok) return { ok: false, error: 'not_configured' };
+        try {
+          const tk = await token(); if (!tk) return { ok: false, error: 'signed_out' };
+          const r = await call('POST', '/rest/v1/rpc/account_export', {}, tk);
+          if (r.status >= 200 && r.status < 300) return { ok: true, data: r.body };
+          return { ok: false, error: r.status === 401 || r.status === 403 ? 'signed_out' : 'server' };
+        } catch (e) { return { ok: false, error: 'network' }; }
+      },
+
+      /**
+       * Permanently deletes the account: every row it owns, then the account itself (account_delete()).
+       * On success the local session is dropped — there is nothing left on the server to be signed in to.
+       * Local progress in this browser is untouched; it was never the account's to take with it.
+       */
+      async deleteAccount() {
+        if (!ok) return { ok: false, error: 'not_configured' };
+        try {
+          const tk = await token(); if (!tk) return { ok: false, error: 'signed_out' };
+          const r = await call('POST', '/rest/v1/rpc/account_delete', {}, tk);
+          if (r.status >= 200 && r.status < 300) { drop(AUTH_KEY); drop(SYNC_KEY); return { ok: true }; }
+          if (r.status === 401 || r.status === 403) return { ok: false, error: 'signed_out' };
+          const code = String((r.body && r.body.code) || '');
+          if (code === '55000') return { ok: false, error: 'owns_school' };
+          return { ok: false, error: 'server' };
+        } catch (e) { return { ok: false, error: 'network' }; }
       }
     };
   }

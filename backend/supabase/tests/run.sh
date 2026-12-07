@@ -10,4 +10,4 @@ $P -d postgres -c "drop database if exists $DB" -c "create database $DB"
 $P -d "$DB" -f tests/00_bootstrap.sql
 for f in migrations/*.sql; do echo "migration: $f"; $P -d "$DB" -f "$f"; done
 echo "seed: seed/bank.sql"; $P -d "$DB" -f seed/bank.sql >/dev/null
-for t in tests/10_rls.sql tests/20_learner_sync.sql tests/30_display_name.sql tests/40_learner_days.sql tests/50_driving_schools.sql tests/60_summary.sql tests/70_messages.sql; do $P -d "$DB" -f "$t" 2>&1 | sed -e 's/^psql:[^ ]* //' -e 's/^NOTICE:  //'; done
+for t in tests/10_rls.sql tests/20_learner_sync.sql tests/30_display_name.sql tests/40_learner_days.sql tests/50_driving_schools.sql tests/60_summary.sql tests/70_messages.sql tests/80_account.sql; do $P -d "$DB" -f "$t" 2>&1 | sed -e 's/^psql:[^ ]* //' -e 's/^NOTICE:  //'; done
