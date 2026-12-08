@@ -348,6 +348,7 @@ footer p { margin-inline: auto; margin-block: 0; max-width: 66ch; }
 }
 .acctstrip > div { min-width: 0; flex: 1 1 220px; }
 .acctstrip p { margin: 0; text-align: start; }
+.acctbtns { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
 .greet { font-size: 1.2rem; font-weight: 800; letter-spacing: -.015em; }
 .acctstrip .hint { margin-top: .2rem; font-size: .86rem; }
 .dot-ok { color: var(--ok); }

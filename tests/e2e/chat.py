@@ -101,8 +101,18 @@ with sync_playwright() as p:
 
     sign_in(pg); pg.wait_for_timeout(300)
 
-    # ---------- menu row shows an unread badge before the thread is ever opened
+    # ---------- the home page also shows a messages button with the unread count (not just the Settings row)
     pg.click('[data-act=back-menu]') if pg.locator('[data-act=back-menu]').count() else None
+    pg.click('[data-act=back-settings]'); pg.wait_for_timeout(300)
+    home_text = pg.inner_text('#app')
+    check('the home page has a messages button once signed in', pg.locator('.acctstrip [data-start=chat]').count() == 1)
+    check('and it shows the unread count', '(1)' in pg.inner_text('.acctstrip [data-start=chat]'))
+    pg.click('.acctstrip [data-start=chat]'); pg.wait_for_timeout(300)
+    check('clicking it opens the thread directly, not the settings menu',
+          pg.locator('[data-setpage]').count() == 0 and 'Hej! Har du några frågor?' in pg.inner_text('#app'))
+    pg.click('[data-act=back-menu]'); pg.wait_for_timeout(150)
+
+    # ---------- menu row shows an unread badge before the thread is ever opened
     setpage(pg)  # back to the settings menu
     pg.wait_for_timeout(200)
     menu_text = pg.inner_text('#app')

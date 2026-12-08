@@ -548,6 +548,7 @@
       guestCta: T('Logga in för att spara dem', 'Sign in to keep them'),
       syncedAt: T('Synkat', 'Synced'), notSynced: T('Inte synkad ännu', 'Not synced yet'),
       account: T('Konto', 'Account'),
+      messages: T('Meddelanden', 'Messages'),
       journey: T('Din väg till körkortet', 'Your road to the licence'),
       chance: T('Uppskattad chans att klara Provläge', 'Estimated chance of passing the practice test'),
       locked: T('Svara på fler frågor, så visas din chans här.', 'Answer a few more questions and your chance appears here.'),
