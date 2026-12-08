@@ -106,6 +106,36 @@ namespace SimCore.Tests
                 Ok(back.Speed == 0, "vehicle: braking never reverses the car");
                 var nan = VehicleModel.Step(s, new VehicleInput(double.NaN, 5, -9), 0.8, Simulation.Dt, vp);
                 Ok(!double.IsNaN(nan.Speed) && !double.IsNaN(nan.Pos.X), "vehicle: garbage input is clamped, never NaN");
+
+                // ---- the wheels take time to move, which is what a turn is supposed to feel like
+                var turn = new VehicleState { Pos = new Vec2(0, 0), Heading = 0, Speed = 8 };
+                var oneTick = VehicleModel.Step(turn, new VehicleInput(0, 0, 1), 0.8, Simulation.Dt, vp);
+                double maxAtSpeed = vp.MaxSteerRad / (1.0 + (8.0 / vp.SteerSpeedRef) * (8.0 / vp.SteerSpeedRef));
+                Ok(oneTick.SteerAngle > 0 && oneTick.SteerAngle < maxAtSpeed * 0.5,
+                   "vehicle: full lock is not reached in a single tick");
+
+                var winding = turn;
+                for (int i = 0; i < 100; i++) winding = VehicleModel.Step(winding, new VehicleInput(0, 0, 1), 0.8, Simulation.Dt, vp);
+                Ok(winding.SteerAngle > maxAtSpeed * 0.95, "vehicle: holding the input does reach full lock");
+
+                var letGo = winding;
+                for (int i = 0; i < 100; i++) letGo = VehicleModel.Step(letGo, new VehicleInput(0, 0, 0), 0.8, Simulation.Dt, vp);
+                Ok(System.Math.Abs(letGo.SteerAngle) < 1e-9, "vehicle: releasing the input returns the wheels to centre");
+
+                // Winding on is slower than letting go, the way a real wheel self-centres.
+                int ticksOn = 0; var windOn = turn;
+                while (windOn.SteerAngle < maxAtSpeed * 0.9 && ticksOn < 1000) { windOn = VehicleModel.Step(windOn, new VehicleInput(0, 0, 1), 0.8, Simulation.Dt, vp); ticksOn++; }
+                int ticksOff = 0; var windOff = windOn;
+                while (System.Math.Abs(windOff.SteerAngle) > maxAtSpeed * 0.1 && ticksOff < 1000) { windOff = VehicleModel.Step(windOff, new VehicleInput(0, 0, 0), 0.8, Simulation.Dt, vp); ticksOff++; }
+                Ok(ticksOff < ticksOn, "vehicle: the wheel centres faster than it winds on");
+
+                // The whole point: the same stab of steering turns the car less than it used to.
+                var slow = turn; var instant = turn;
+                for (int i = 0; i < 10; i++) slow = VehicleModel.Step(slow, new VehicleInput(0, 0, 1), 0.8, Simulation.Dt, vp);
+                var ratedOff = new VehicleParams { SteerRateRadPerS = 1e6, SteerReturnRateRadPerS = 1e6 };
+                for (int i = 0; i < 10; i++) instant = VehicleModel.Step(instant, new VehicleInput(0, 0, 1), 0.8, Simulation.Dt, ratedOff);
+                Ok(System.Math.Abs(slow.Heading) < System.Math.Abs(instant.Heading),
+                   "vehicle: a rate-limited wheel yaws the car less than one that snaps to lock");
             }
 
             // ---- a careful drive passes, a reckless one does not

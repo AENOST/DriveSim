@@ -101,7 +101,7 @@ namespace DriveSim.Sim
             EvaluateRules();
             CheckContacts();
             Metrics(input);
-            Mix(Ego.Pos.X); Mix(Ego.Pos.Y); Mix(Ego.Heading); Mix(Ego.Speed);
+            Mix(Ego.Pos.X); Mix(Ego.Pos.Y); Mix(Ego.Heading); Mix(Ego.Speed); Mix(Ego.SteerAngle);
             if (Track.Zones[Track.EndZone].Contains(Ego.Pos)) Finished = true;
             else if (Time >= Track.TimeoutS) TimedOut = true;
         }
