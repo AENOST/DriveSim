@@ -8,7 +8,7 @@
   const NAME_KEY = 'drivesim.profile.v1';
   let ctx = null;
   const st = { step: 'email', email: '', busy: '', msg: '', msgKind: '', confirmDelete: false, link: null, editName: false, nameMsg: '',
-    confirmDeleteAccount: false, deleteAccountInput: '', deleteAccountMsg: '' };
+    confirmDeleteAccount: false, deleteAccountInput: '', deleteAccountMsg: '', cooldown: 0 };
 
   /* The display name lives in this browser so a guest can be greeted too, and on the account once signed in.
    * The account copy wins on sign-in: it is the one that follows you between devices. */
@@ -25,6 +25,22 @@
   const nameErrText = code => ctx.t(D.UI.acct.nameErr[code] || D.UI.acct.nameErr.invalid_name);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const say = (msg, kind) => { st.msg = msg; st.msgKind = kind || ''; };
+
+  /* Supabase allows one sign-in mail per address every 60s and answers a 429 if you ask sooner. Counting
+   * down in the button is kinder than letting someone press it and collect an error.
+   * Started only from the submit handler - never from a render function, or redraw() would restart it
+   * on every pass and the two would feed each other (see the settings-menu loop in CLAUDE.md's scars). */
+  const RESEND_WAIT_S = 60;
+  let cooldownTimer = null;
+  function startCooldown(seconds) {
+    st.cooldown = seconds;
+    if (cooldownTimer) clearInterval(cooldownTimer);
+    cooldownTimer = setInterval(() => {
+      st.cooldown -= 1;
+      if (st.cooldown <= 0) { st.cooldown = 0; clearInterval(cooldownTimer); cooldownTimer = null; }
+      if (ctx) ctx.redraw();
+    }, 1000);
+  }
 
   /** Always offered: a guest can have a name too. After signing in we ask for one if the account has none. */
   function nameBlock() {
@@ -98,7 +114,10 @@
         <form data-acct-form="start" class="acctform">
           <label for="acctEmail">${ac('email')}</label>
           <input id="acctEmail" name="email" type="email" autocomplete="email" maxlength="320" required value="${esc(st.email)}">
-          <button class="primary small" type="submit"${st.busy ? ' disabled' : ''}>${st.busy === 'start' ? ac('sending') : ac('sendCode')}</button>
+          <button class="primary small" type="submit"${st.busy || st.cooldown ? ' disabled' : ''}>${
+            st.busy === 'start' ? ac('sending')
+            : st.cooldown ? ac('sendWait').replace('{s}', st.cooldown)
+            : ac('sendCode')}</button>
         </form>
         <p class="hint">${ac('privacy')}</p>`;
     }
@@ -246,7 +265,13 @@
     if (form.dataset.acctForm === 'start') {
       st.email = String(data.get('email') || '').trim();
       const r = await run('start', () => S.start(st.email, { redirectTo: location.origin + location.pathname }));
-      if (r.ok) { st.step = 'code'; say(''); } else say(errText(r.error), 'bad');
+      if (r.ok) { st.step = 'code'; say(''); startCooldown(RESEND_WAIT_S); }
+      else {
+        say(errText(r.error), 'bad');
+        // A per-request 429 clears in a minute, so count it down. The hourly mail quota does not, so the
+        // message stands on its own there rather than promising a wait that will not be enough.
+        if (r.error === 'rate_limit') startCooldown(RESEND_WAIT_S);
+      }
       ctx.redraw();
       const f = document.getElementById(r.ok ? 'acctCode' : 'acctEmail'); if (f) f.focus();
     } else if (form.dataset.acctForm === 'verify') {
