@@ -619,19 +619,12 @@ footer p { margin-inline: auto; margin-block: 0; max-width: 66ch; }
 }
 .arealist small.muted { display: block; margin-top: .3rem; font-size: .76rem; }
 
-/* XP / level card & weak topics */
-.hero {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 1.05rem 1.25rem;
-  margin-top: 1rem;
-  margin-bottom: 1rem;
-  box-shadow: var(--shadow-sm);
-}
-.tag { margin: 0 0 .75rem; font-size: .98rem; color: var(--muted); }
+/* XP / level (rows inside .statusbar) & weak topics */
+.tag { margin: 1rem 0; font-size: .98rem; color: var(--muted); text-align: center; }
 .levelrow { display: flex; justify-content: space-between; align-items: baseline; font-weight: 800; margin-bottom: .45rem; }
 .xp { color: var(--accentink); }
+/* The level sits in the same card as today's goal, so it needs a hairline of its own. */
+.sb-level { margin-top: .6rem; padding-top: .6rem; border-top: 1px solid var(--line); font-size: .92rem; }
 
 .weak {
   background: var(--card);

@@ -202,7 +202,6 @@
     if (board) { board.destroy(); board = null; }
     run = null;
     CH.refreshMenu();   // unread count for the messages button; same call settings(null) makes for its own badge
-    const lvl = Math.floor(prog.xp / 150) + 1, into = prog.xp % 150;
     const weak = Object.entries(prog.topics).filter(([, v]) => v.t >= 3)
       .map(([k, v]) => [k, v.c / v.t]).filter(([, p]) => p < 0.8).sort((a, b) => a[1] - b[1]).slice(0, 3);
     const learner = PR.getLearner();
@@ -222,11 +221,7 @@
           </button>`;
         }).join('')}
       </section>
-      <section class="hero">
-        <p class="tag">${ui('tag')}</p>
-        <div class="levelrow"><span class="lvl">${ui('level')} ${lvl}</span><span class="xp">${prog.xp} ${ui('xp')}</span></div>
-        <div class="bar"><i style="width:${(into / 150) * 100}%"></i></div>
-      </section>
+      <p class="tag">${ui('tag')}</p>
       ${weak.length ? `<section class="weak"><h3>${ui('weak')}</h3><ul>${weak.map(([k, p]) => `<li><span>${t(D.TOPICS[k])}</span><b>${Math.round(p * 100)}%</b></li>`).join('')}</ul></section>` : ''}
       <p class="hint keyshint">${ui('keys')}</p>`;
   }
@@ -516,7 +511,8 @@
   // Unlike school.js's redraw, chat's unread count is also shown on the home page now (the messages
   // button in ST.accountStrip), so a background refresh there needs to redraw home too, not just settings.
   CH.init({ app, t, sync: SY, lang: () => lang, redraw: () => { if (inTeacher) teacherView(); else if (inSettings) settings(setPage); else if (!area && !run) home(); } });
-  ST.init({ app, t, sync: SY, lang: () => lang, displayName: () => AC.displayName(), openSettings: page => settings(page || 'account') });
+  ST.init({ app, t, sync: SY, lang: () => lang, displayName: () => AC.displayName(), xp: () => prog.xp,
+            openSettings: page => settings(page || 'account') });
   // Returning from an e-mail sign-in link: the session sits in the URL fragment. Remove it from the address bar first.
   const returnHash = location.hash;
   if (/access_token=|error_code=/.test(returnHash)) history.replaceState(null, '', location.pathname + location.search);
