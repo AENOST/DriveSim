@@ -86,7 +86,7 @@ npm run build:bank-sql          # regenerates backend/supabase/seed/bank.sql fro
 
 # browser suites (six). Serve first, then run them all:
 python3 -m http.server 8123 --directory apps/web &
-for t in smoke sync startpage exam practice school account; do python3 "tests/e2e/$t.py" http://localhost:8123/; done
+for t in smoke sync startpage exam practice school account chat; do python3 "tests/e2e/$t.py" http://localhost:8123/; done
 
 # SQL suite: needs a local Postgres 16. This exact incantation works in the sandbox:
 export PATH=/usr/lib/postgresql/16/bin:$PATH
@@ -122,6 +122,8 @@ Read these. Every line is a bug that shipped or nearly shipped.
 | A plausible-looking readiness figure the client published — the learner could type their own number | Derive on the server, from `item_meta`; never trust a client-supplied score |
 | Monte-Carlo readiness made client and server disagree | Exact Poisson-binomial over the blueprint draw plan, both sides, asserted equal to 5e-6 in `tests/60_summary.sql` |
 | `innerHTML` everywhere means one person's text can reach another's browser | Chat and any cross-user text uses `textContent`, not escaped interpolation you can forget |
+| A render function (`teacherThreadHtml`) triggered an async fetch as a side effect; the fetch's own first `ctx.redraw()` re-entered the same render before the fetch resolved, on the same call stack, looping | A loading-side-effect inside a render path needs an explicit in-flight flag — `st.thread` being still null on the re-entrant pass isn't enough to tell "already fetching" from "never fetched" |
+| Two settings-menu refreshers (`refreshUnread`, `refreshThread`) each called `ctx.redraw()` unconditionally; `redraw()` re-enters `settings()`, which calls them again — an infinite loop the instant each stabilised | Only redraw on an actual change, or guard with a loaded-once / `force` flag, same as `school.js`'s existing `refreshLearner(force)` |
 
 ## 7. Domain constants, so you don't re-derive them
 

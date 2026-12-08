@@ -517,6 +517,7 @@
       back: T('Tillbaka', 'Back'),
       descAccount: T('E-post, synk och ditt namn', 'Email, sync and your name'),
       descSchool: T('Dela din övning med en trafikskola', 'Share your practice with a driving school'),
+      descChat: T('Meddelanden med din trafikskola', 'Messages with your driving school'),
       descTeacher: T('För dig som är trafiklärare', 'For driving instructors'),
       descApp: T('Tema och språk', 'Theme and language')
     },
@@ -592,6 +593,38 @@
       noMessages: T('Inga meddelanden.', 'No messages.'),
       errBad: T('Koden fungerar inte. Kontrollera att du skrivit rätt.', 'That code does not work. Check that you typed it correctly.'),
       errMany: T('För många försök. Vänta en stund och prova igen.', 'Too many attempts. Wait a while and try again.')
+    },
+    chat: {
+      title: T('Meddelanden', 'Messages'),
+      signInFirst: T('Logga in först för att se dina meddelanden.', 'Sign in first to see your messages.'),
+      noSchool: T('Ingen trafikskola att skicka meddelanden till än. Anslut en under "Trafikskola".', 'No driving school to message yet. Connect one under "Driving school".'),
+      pickSchool: T('Vilken trafikskola?', 'Which driving school?'),
+      bannerStored: T('Meddelanden sparas och kan läsas av skolan och av oss som driver appen. Det är inte end-to-end-krypterat.', 'Messages are stored and can be read by the school and by us as the operator. This is not end-to-end encrypted.'),
+      bannerReport: T('Du kan rapportera ett meddelande utan att be om lov.', 'You can report a message without asking permission.'),
+      empty: T('Inga meddelanden än. Skriv det första.', 'No messages yet. Write the first one.'),
+      composePlaceholder: T('Skriv ett meddelande…', 'Write a message…'),
+      send: T('Skicka', 'Send'),
+      seen: T('läst', 'seen'),
+      report: T('Rapportera', 'Report'),
+      reportReason: T('Anledning', 'Reason'),
+      reason_harassment: T('Trakasserier', 'Harassment'),
+      reason_inappropriate: T('Olämpligt innehåll', 'Inappropriate content'),
+      reason_spam: T('Skräppost', 'Spam'),
+      reason_other: T('Annat', 'Other'),
+      reportNoteLabel: T('Berätta kort vad som hände', 'Briefly describe what happened'),
+      reportNotePlaceholder: T('Krävs för att skicka in rapporten', 'Required to submit the report'),
+      reportSend: T('Skicka rapport', 'Send report'),
+      reportCancel: T('Avbryt', 'Cancel'),
+      reportSent: T('Rapporten är skickad.', 'The report has been sent.'),
+      err: {
+        rejected: T('Meddelandet kunde inte skickas.', 'The message could not be sent.'),
+        too_many: T('För många meddelanden på kort tid. Vänta en stund.', 'Too many messages in a short time. Wait a moment.'),
+        no_thread: T('Den här konversationen är inte längre tillgänglig.', 'This conversation is no longer available.'),
+        denied: T('Du har inte tillgång till det.', 'You do not have access to that.'),
+        network: T('Ingen kontakt med servern. Försök igen.', 'Cannot reach the server. Try again.'),
+        signed_out: T('Du är utloggad. Logga in igen.', 'You are signed out. Please sign in again.'),
+        server: T('Något gick fel på servern. Försök igen senare.', 'Something went wrong on the server. Try again later.')
+      }
     },
     teacher: {
       open: T('Öppna lärarvyn', 'Open the teacher view'),

@@ -1,0 +1,163 @@
+"""Browser test for the learner<->school chat (WORKPLAN S1, ADR-0012) against a FAKE Supabase.
+
+Covers the Done-when list from docs/agents/WORKPLAN.md's S1 section: a thread renders both directions; a
+message containing an XSS payload appears as literal text and fires no script; the banner is present before
+any message is readable; the report button requires an explanation; a refusal from message_send shows the
+right string; the unread count appears on the menu row.
+
+Usage: python3 -m http.server 8123 --directory apps/web &  python3 tests/e2e/chat.py [url]
+"""
+import sys, json
+from playwright.sync_api import sync_playwright
+url = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8123/'
+BASE = 'https://test.supabase.co'
+ORG = '11111111-1111-1111-1111-111111111111'
+errs, fails = [], []
+def check(name, cond):
+    print(('PASS ' if cond else 'FAIL ') + name)
+    if not cond: fails.append(name)
+
+def setpage(pg, page=None):
+    pg.click('#settingsBtn'); pg.wait_for_timeout(140)
+    if page:
+        pg.click('[data-setpage=%s]' % page); pg.wait_for_timeout(200)
+
+def sign_in(pg):
+    setpage(pg, 'account')
+    pg.fill('#acctEmail', 'kirill@example.test')
+    pg.click('[data-acct-form=start] button[type=submit]'); pg.wait_for_timeout(150)
+    pg.click('details summary'); pg.fill('#acctCode', '123456')
+    pg.click('[data-acct-form=verify] button[type=submit]'); pg.wait_for_timeout(400)
+
+XSS = '<img src=x onerror="window.__xss=true">'
+
+server = {
+    'links': [{'org_id': ORG, 'name': 'Malmö Trafikskola', 'consented_at': '2026-12-04T09:00:00Z', 'revoked_at': None}],
+    'messages': [
+        {'id': 1, 'from_staff': True, 'body': 'Hej! Har du några frågor?', 'created_at': '2026-12-07T09:00:00Z', 'read_at': None, 'mine': False},
+        {'id': 2, 'from_staff': False, 'body': XSS, 'created_at': '2026-12-07T09:05:00Z', 'read_at': None, 'mine': True},
+    ],
+    'send_calls': 0, 'send_reason': None, 'mark_read_calls': 0, 'report_calls': [], 'unread_calls': 0,
+    'next_id': 3,
+}
+
+def handler(route, request):
+    u = request.url[len(BASE):]; m = request.method
+    body = json.loads(request.post_data) if request.post_data else None
+    def j(status, obj):
+        route.fulfill(status=status, content_type='application/json',
+                       headers={'access-control-allow-origin': '*', 'access-control-allow-headers': '*'},
+                       body=json.dumps(obj))
+    if m == 'OPTIONS':
+        return route.fulfill(status=204, headers={'access-control-allow-origin': '*',
+                              'access-control-allow-headers': '*', 'access-control-allow-methods': '*'})
+    if request.headers.get('apikey') != 'anon-test-key': return j(401, {'message': 'no key'})
+    if u.startswith('/auth/v1/otp'): return j(200, {})
+    if u == '/auth/v1/verify':
+        if body['token'] != '123456': return j(403, {'error_code': 'otp_expired', 'msg': 'bad'})
+        return j(200, {'access_token': 'at', 'refresh_token': 'rt', 'expires_in': 3600,
+                        'user': {'id': 'learner-1', 'email': body['email']}})
+    if u == '/auth/v1/logout': return route.fulfill(status=204, headers={'access-control-allow-origin': '*'})
+    if request.headers.get('authorization') != 'Bearer at': return j(401, {'message': 'JWT invalid'})
+    if u == '/auth/v1/user': return j(200, {'id': 'learner-1', 'email': 'kirill@example.test'})
+    if u.startswith('/rest/v1/learner_state'): return j(200, [])
+    if u == '/rest/v1/rpc/put_learner': return j(200, 1)
+    if u == '/rest/v1/rpc/learner_links': return j(200, server['links'])
+    if u == '/rest/v1/rpc/message_thread':
+        return j(200, server['messages'])
+    if u == '/rest/v1/rpc/message_mark_read':
+        server['mark_read_calls'] += 1
+        return j(200, 0)
+    if u == '/rest/v1/rpc/message_unread':
+        server['unread_calls'] += 1
+        unread = sum(1 for m in server['messages'] if not m['mine'] and not m['read_at'])
+        return j(200, [{'org_id': ORG, 'learner_id': 'learner-1', 'unread': unread}] if unread else [])
+    if u == '/rest/v1/rpc/message_send':
+        server['send_calls'] += 1
+        # A real PostgREST-backed function refuses what server-side validation refuses -- the mock must too
+        # (Scar: "a permissive mock is worse than no mock"). Mirrors message_send's own three refusal paths.
+        if server['send_reason']:
+            return j(200, [{'ok': False, 'reason': server['send_reason'], 'message_id': None}])
+        mid = server['next_id']; server['next_id'] += 1
+        server['messages'].append({'id': mid, 'from_staff': False, 'body': body['p_body'],
+                                    'created_at': '2026-12-08T10:00:00Z', 'read_at': None, 'mine': True})
+        return j(200, [{'ok': True, 'reason': None, 'message_id': mid}])
+    if u == '/rest/v1/rpc/message_report_create':
+        server['report_calls'].append(body)
+        return j(200, True)
+    return j(404, {'message': 'no route ' + u})
+
+CONFIG_JS = "window.DS_CONFIG = {supabaseUrl: '%s', supabaseAnonKey: 'anon-test-key'};" % BASE
+
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    ctx = b.new_context(viewport={'width': 420, 'height': 900}, locale='sv-SE')
+    ctx.route('**/js/config.js*', lambda r, req: r.fulfill(status=200, content_type='application/javascript', body=CONFIG_JS))
+    ctx.route(BASE + '/**', handler)
+    pg = ctx.new_page()
+    pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.goto(url); pg.wait_for_timeout(300)
+
+    sign_in(pg); pg.wait_for_timeout(300)
+
+    # ---------- menu row shows an unread badge before the thread is ever opened
+    pg.click('[data-act=back-menu]') if pg.locator('[data-act=back-menu]').count() else None
+    setpage(pg)  # back to the settings menu
+    pg.wait_for_timeout(200)
+    menu_text = pg.inner_text('#app')
+    check('the chat menu row shows an unread count before opening the thread',
+          'Meddelanden' in menu_text and '(1)' in menu_text)
+
+    # ---------- open the thread: single school, so it should go straight to the thread, no picker
+    pg.click('[data-setpage=chat]'); pg.wait_for_timeout(300)
+    t = pg.inner_text('#app')
+    check('both directions render in the thread', 'Hej! Har du några frågor?' in t)
+    check('the warning banner is present before any message is readable',
+          pg.locator('.chatbanner').count() == 1)
+    check('opening the thread marked it read', server['mark_read_calls'] >= 1)
+
+    # ---------- the XSS payload appears as literal text and fires no script
+    check('the <img onerror> payload never executed', pg.evaluate("window.__xss") in (None, False))
+    rendered = pg.inner_text('.msgrow.mine .mbody')
+    check('the payload is shown as literal text, not rendered markup',
+          rendered.strip().startswith('<img') and pg.locator('.msgrow.mine .mbody img').count() == 0)
+
+    # ---------- composing and sending
+    pg.fill('[data-chat-compose]', 'Tack, jag har en fråga om väjningsplikt.')
+    pg.click('.chatcompose button[type=submit]'); pg.wait_for_timeout(300)
+    check('message_send was called exactly once', server['send_calls'] == 1)
+    check('the new message appears in the thread', 'väjningsplikt' in pg.inner_text('#app'))
+    check('the composer is cleared after a successful send', pg.input_value('[data-chat-compose]') == '')
+
+    # ---------- a refusal from message_send shows the right string, not a generic one
+    server['send_reason'] = 'too_many'
+    pg.fill('[data-chat-compose]', 'Ett till.')
+    pg.click('.chatcompose button[type=submit]'); pg.wait_for_timeout(300)
+    check('a too_many refusal shows the specific message', 'För många meddelanden' in pg.inner_text('#app'))
+    server['send_reason'] = None
+
+    # ---------- the report button requires an explanation
+    pg.click('[data-mid="1"] [data-chat=report]'); pg.wait_for_timeout(150)
+    check('the report form is open with a required note field',
+          pg.locator('[data-chat-form=report][data-mid="1"]').count() == 1)
+    pg.click('[data-chat-form=report][data-mid="1"] button[type=submit]'); pg.wait_for_timeout(150)
+    check('submitting with an empty note sends nothing (required, client-side)',
+          len(server['report_calls']) == 0)
+    pg.fill('[data-chat-form=report][data-mid="1"] textarea[name=note]', 'Kändes otrevligt.')
+    pg.click('[data-chat-form=report][data-mid="1"] button[type=submit]'); pg.wait_for_timeout(200)
+    check('a filled-in report is sent exactly once', len(server['report_calls']) == 1)
+    check('the report carries the message id and a reason', server['report_calls'][0]['p_message'] == 1
+          and server['report_calls'][0]['p_reason'] in ('harassment', 'inappropriate', 'spam', 'other'))
+    check('the panel confirms the report was sent', 'Rapporten är skickad' in pg.inner_text('#app'))
+
+    pg.close(); ctx.close(); b.close()
+
+# This suite intentionally has message_send refuse once (too_many); Chromium's own console noise for that
+# and any other expected non-2xx response is filtered the same way every other suite in this repo does.
+ignorable = [e for e in errs if 'Failed to load resource' in e or 'net::ERR' in e or 'favicon' in e]
+real = [e for e in errs if e not in ignorable]
+if real:
+    print('CONSOLE ERRORS:'); [print('  ' + e) for e in real]
+print(('FAILED %d check(s)' % len(fails)) if fails or real else 'chat e2e OK')
+sys.exit(1 if fails or real else 0)

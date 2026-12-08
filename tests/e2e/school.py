@@ -96,6 +96,11 @@ def handler(route, request):
     if u.startswith('/rest/v1/access_log'): return j(200, srv['log'])
     if u.startswith('/rest/v1/teacher_note'): return j(200, srv['notes'])
     if u.startswith('/rest/v1/assignment'): return j(200, srv['tasks'])
+    # opening the settings menu polls the chat unread count; the teacher detail panel embeds a learner's
+    # thread (tests/e2e/chat.py covers the chat feature itself — this suite just needs it not to 404)
+    if u == '/rest/v1/rpc/message_unread': return j(200, [])
+    if u == '/rest/v1/rpc/message_thread': return j(200, [])
+    if u == '/rest/v1/rpc/message_mark_read': return j(200, 0)
 
     # --- teacher side
     if u == '/rest/v1/rpc/org_mine': return j(200, srv['orgs'])
