@@ -7,6 +7,7 @@
   let cache = { key: null, value: null };          // cheap now, but it still walks the whole bank
 
   const S = k => ctx.t(D.UI.start[k]);
+  const U = k => ctx.t(D.UI[k]);   // the few strings that live at the UI root, e.g. the level/XP labels
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pct = x => Math.round(x * 100);
   /* 200 Monte-Carlo trials cannot tell 0 from 0.4%, so "<1%" is the honest reading of a tiny estimate. */
@@ -59,9 +60,21 @@
     </section>`;
   }
 
+  /** XP needed per level. The only home for this math now - app.js used to do it for its own card. */
+  const XP_PER_LEVEL = 150;
+
+  /** The level line and its bar, as rows inside the status card rather than a card of their own. */
+  function levelRows(xp) {
+    const lvl = Math.floor(xp / XP_PER_LEVEL) + 1, into = xp % XP_PER_LEVEL;
+    return `<div class="sb-level levelrow">
+        <span class="lvl">${U('level')} ${lvl}</span><span class="xp">${xp} ${U('xp')}</span>
+      </div>
+      <div class="bar" role="img" aria-label="${U('level')} ${lvl}"><i style="width:${(into / XP_PER_LEVEL) * 100}%"></i></div>`;
+  }
+
   /**
-   * One compact block above the games: the streak, today's goal and how far off the test you are.
-   * Kept to a single card on purpose - the games have to stay reachable without scrolling.
+   * One compact block above the games: the streak, today's goal, how far off the test you are, and
+   * the level. Kept to a single card on purpose - the games have to stay reachable without scrolling.
    */
   function statusBar(learner) {
     if (!learner.answered) return '';
@@ -82,6 +95,7 @@
         <span class="muted">${Math.min(d.today, d.goal)}/${d.goal}</span>
       </div>
       <div class="prog${d.goalMet ? ' done' : ''}" role="img" aria-label="${S('goal')} ${d.today}/${d.goal}"><i style="width:${pctGoal}%"></i></div>
+      ${levelRows(ctx.xp())}
     </section>`;
   }
 
@@ -145,7 +159,13 @@
   }
 
   /** Above the games: who you are, and one line on how far you are. */
-  function top(learner) { return accountStrip() + (learner.answered ? statusBar(learner) : firstRun()); }
+  function top(learner) {
+    if (learner.answered) return accountStrip() + statusBar(learner);
+    // No answers in the learner model, so no status card - but XP earned before that model existed is
+    // still real, and dropping someone's level without being asked to would be its own small lie.
+    const xp = ctx.xp();
+    return accountStrip() + firstRun() + (xp > 0 ? `<section class="statusbar">${levelRows(xp)}</section>` : '');
+  }
   /** Below the games: the road to the licence, or a promise of it once there is data. The sourcing
    * block used to live here too; it now has its own Settings sub-page (see aboutHtml below). */
   function bottom(learner) {
