@@ -27,14 +27,10 @@ namespace DriveSim.EditorTools
         [MenuItem("DriveSim/Build sandbox scene")]
         public static void Build()
         {
-            // Deferred out of the menu's IMGUI callback on purpose. Opening the save prompt from inside it
-            // makes the editor log "OnGUIDepth changed: was 0 is 1" and can cut the build short before it
-            // reports anything, which is exactly how this first failed.
-            EditorApplication.delayCall += BuildNow;
-        }
-
-        static void BuildNow()
-        {
+            // Runs straight away. Deferring through EditorApplication.delayCall was there to get the save
+            // prompt out of the menu's IMGUI callback; with the prompt gone it bought nothing and added a
+            // way for the click to do nothing at all - a queued delegate is dropped by a domain reload.
+            Debug.Log("Sandbox scene: menu item clicked.");
             // No "save your open scene?" prompt. It was the one modal in the path, it is what triggered the
             // OnGUIDepth complaint, and a prompt that can silently swallow the whole build is worse than
             // losing a throwaway scene. Save your work before running this.
