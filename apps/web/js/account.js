@@ -158,7 +158,11 @@
    * click is not enough for something this irreversible. */
   async function deleteAccount(word) {
     const S = ctx.sync;
-    if (String(word || '').trim().toLowerCase() !== ac('deleteAccountWord').toLowerCase()) {
+    // Every path below redraws the form from st.deleteAccountInput, so a failed attempt — wrong word or a
+    // server refusal — must not wipe what was typed. Making someone retype "RADERA" after a typo, or after
+    // a refusal that has nothing to do with the word being right, is friction with no purpose.
+    st.deleteAccountInput = String(word || '');
+    if (st.deleteAccountInput.trim().toLowerCase() !== ac('deleteAccountWord').toLowerCase()) {
       st.deleteAccountMsg = ac('deleteAccountMismatch'); ctx.redraw();
       const f = document.getElementById('acctDelWord'); if (f) f.focus();
       return;
