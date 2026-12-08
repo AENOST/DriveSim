@@ -26,8 +26,32 @@ namespace DriveSim.EditorTools
         [MenuItem("DriveSim/Build sandbox scene")]
         public static void Build()
         {
-            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            // Deferred out of the menu's IMGUI callback on purpose. Opening the save prompt from inside it
+            // makes the editor log "OnGUIDepth changed: was 0 is 1" and can cut the build short before it
+            // reports anything, which is exactly how this first failed.
+            EditorApplication.delayCall += BuildNow;
+        }
 
+        static void BuildNow()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            {
+                Debug.Log("Sandbox scene: cancelled, nothing was changed.");
+                return;
+            }
+
+            try { Construct(); }
+            catch (System.Exception ex)
+            {
+                // Without this the only trace of a mid-build failure is a half-written scene.
+                Debug.LogError("Sandbox scene build FAILED: " + ex);
+                throw;
+            }
+        }
+
+        static void Construct()
+        {
+            Debug.Log("Sandbox scene: building...");
             Directory.CreateDirectory(SceneDir);
             Directory.CreateDirectory(PrefabDir);
             Directory.CreateDirectory(MaterialDir);
