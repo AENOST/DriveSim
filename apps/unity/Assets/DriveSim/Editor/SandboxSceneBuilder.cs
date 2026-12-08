@@ -8,6 +8,7 @@ using DriveSim.Game;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace DriveSim.EditorTools
 {
@@ -34,12 +35,9 @@ namespace DriveSim.EditorTools
 
         static void BuildNow()
         {
-            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
-            {
-                Debug.Log("Sandbox scene: cancelled, nothing was changed.");
-                return;
-            }
-
+            // No "save your open scene?" prompt. It was the one modal in the path, it is what triggered the
+            // OnGUIDepth complaint, and a prompt that can silently swallow the whole build is worse than
+            // losing a throwaway scene. Save your work before running this.
             try { Construct(); }
             catch (System.Exception ex)
             {
@@ -119,6 +117,7 @@ namespace DriveSim.EditorTools
 
         static void Paint(GameObject go, Material mat)
         {
+            if (mat == null) return;   // leave the default material rather than assigning null and going magenta
             Renderer r = go.GetComponent<Renderer>();
             if (r != null) r.sharedMaterial = mat;
         }
@@ -129,9 +128,13 @@ namespace DriveSim.EditorTools
             Material existing = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (existing != null) { existing.color = colour; return existing; }
 
-            // URP when it is the active pipeline, built-in otherwise. Guessing wrong renders everything magenta.
-            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
-            if (shader == null) shader = Shader.Find("Standard");
+            // Ask which pipeline is actually active rather than guessing from which shader exists: the URP
+            // package can be installed without being the active pipeline, and picking the wrong shader for
+            // the active one renders everything magenta.
+            bool scriptable = GraphicsSettings.currentRenderPipeline != null;
+            Shader shader = Shader.Find(scriptable ? "Universal Render Pipeline/Lit" : "Standard");
+            if (shader == null) shader = Shader.Find(scriptable ? "Standard" : "Universal Render Pipeline/Lit");
+            if (shader == null) { Debug.LogError("Sandbox scene: no usable shader found."); return null; }
             var m = new Material(shader);
             m.color = colour;
             AssetDatabase.CreateAsset(m, path);
