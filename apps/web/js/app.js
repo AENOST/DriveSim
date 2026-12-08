@@ -1,7 +1,7 @@
 /* DriveSim – game flow, scoring, progress (localStorage), settings + language picker. */
 (function () {
   'use strict';
-  const D = window.DS, B = window.Board, I = window.I18N, X = window.DSExam, PR = window.DSPractice, AC = window.DSAccount, ST = window.DSStart, SC = window.DSSchool;
+  const D = window.DS, B = window.Board, I = window.I18N, X = window.DSExam, PR = window.DSPractice, AC = window.DSAccount, ST = window.DSStart, SC = window.DSSchool, CH = window.DSChat;
   const app = document.getElementById('app');
   const KEY = 'drivesim.v1';
 
@@ -53,10 +53,12 @@
   function setMenuRows() {
     const su = k => t(D.UI.settingsUi[k]);
     const signedIn = SY.configured() && SY.signedIn();
+    const unread = CH.unreadCount();
     return [
       { page: 'account', title: su('account'), desc: su('descAccount') },
       // The school card and the teacher view both need an account: without one there is nothing to share.
       signedIn ? { page: 'school', title: t(D.UI.school.title), desc: su('descSchool') } : null,
+      signedIn ? { page: 'chat', title: t(D.UI.chat.title) + (unread ? ` (${unread})` : ''), desc: su('descChat') } : null,
       signedIn ? { act: 'teacher', title: t(D.UI.teacher.title), desc: su('descTeacher') } : null,
       { page: 'app', title: su('appSec'), desc: su('descApp') }
     ].filter(Boolean);
@@ -85,6 +87,8 @@
     if (page === 'account') { title = su('account'); body = AC.html(); }
 
     else if (page === 'school') { title = t(D.UI.school.title); body = SC.learnerHtml(); }
+
+    else if (page === 'chat') { title = t(D.UI.chat.title); body = CH.learnerHtml(); }
 
     else if (page === 'app') {
       title = su('appSec');
@@ -128,6 +132,9 @@
     const f = focusCode ? app.querySelector(`[data-lang="${focusCode}"]`) : document.getElementById('sethead');
     if (f) f.focus();
     if (setPage === 'school') SC.refreshLearner(false);     // fetches once, then redraws
+    if (setPage === 'chat') CH.refreshThread();              // fetches org links + thread once, then redraws
+    if (setPage === null) CH.refreshMenu();                   // unread count for the menu row's badge
+    CH.paintBodies();                                         // message bodies are painted, never interpolated
   }
 
   /* One history entry per level inside settings, so the back gesture walks up instead of leaving the app.
@@ -158,6 +165,7 @@
     app.innerHTML = SC.teacherHtml();
     const h = document.getElementById('sethead');
     if (h) h.focus();
+    CH.paintBodies();   // no-op unless the detail panel embeds a learner's thread
   }
 
   /** Pull → merge → push the learner model. Never blocks the app; safe to call when signed out or offline. */
@@ -499,8 +507,9 @@
 
   X.init({ app, t, ex: k => t(D.UI.ex[k]), prog, save, lang: () => lang, home, inExam: () => area === 'exam', isSettings: () => inSettings });
   PR.init({ app, t, prog, save, lang: () => lang, home, active: () => area === 'weak' || area === 'blitz', isSettings: () => inSettings, onSessionDone: () => { syncNow(false); } });
-  AC.init({ app, t, sync: SY, lang: () => lang, inSettings: () => inSettings, redraw: () => { if (inSettings) settings(setPage); }, syncNow, openSettings: () => settings('account'), onProfileChange: () => { SC.forget(); if (!inSettings && !area && !run) home(); } });
+  AC.init({ app, t, sync: SY, lang: () => lang, inSettings: () => inSettings, redraw: () => { if (inSettings) settings(setPage); }, syncNow, openSettings: () => settings('account'), onProfileChange: () => { SC.forget(); CH.forget(); if (!inSettings && !area && !run) home(); } });
   SC.init({ app, t, sync: SY, lang: () => lang, redraw: () => { if (inTeacher) teacherView(); else if (inSettings) settings(setPage); } });
+  CH.init({ app, t, sync: SY, lang: () => lang, redraw: () => { if (inTeacher) teacherView(); else if (inSettings) settings(setPage); } });
   ST.init({ app, t, sync: SY, lang: () => lang, displayName: () => AC.displayName(), openSettings: () => settings('account') });
   // Returning from an e-mail sign-in link: the session sits in the URL fragment. Remove it from the address bar first.
   const returnHash = location.hash;

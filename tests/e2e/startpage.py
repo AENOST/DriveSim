@@ -57,6 +57,8 @@ def handler(route, request):
     if u == '/rest/v1/rpc/learner_links': return j(200, [])
     if u.startswith('/rest/v1/access_log') or u.startswith('/rest/v1/teacher_note') or u.startswith('/rest/v1/assignment'):
         return j(200, [])
+    # opening the settings menu polls the chat unread count (tests/e2e/chat.py covers the feature itself)
+    if u == '/rest/v1/rpc/message_unread': return j(200, [])
     return j(404, {})
 
 def answer(pg, sessions):
