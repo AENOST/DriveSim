@@ -519,7 +519,8 @@
       descSchool: T('Dela din övning med en trafikskola', 'Share your practice with a driving school'),
       descChat: T('Meddelanden med din trafikskola', 'Messages with your driving school'),
       descTeacher: T('För dig som är trafiklärare', 'For driving instructors'),
-      descApp: T('Tema och språk', 'Theme and language')
+      descApp: T('Tema och språk', 'Theme and language'),
+      descAbout: T('Källor, antal frågor och senaste kontroll', 'Sources, question count and when it was last checked')
     },
     theme: {
       title: T('Utseende', 'Appearance'),

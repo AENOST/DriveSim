@@ -84,12 +84,12 @@
     </section>`;
   }
 
-  /** Where the questions come from, how old the check is, and what is still missing. */
+  /** Where the questions come from, how old the check is, and what is still missing.
+   * Lives in its own Settings sub-page; the page chrome supplies the heading, so no h3 here. */
   function about() {
     const m = (Bank.meta || {});
     const fill = (k, vals) => String(S(k)).replace(/\{(\w)\}/g, (x, g) => vals[g]);
     return `<section class="about">
-      <h3>${S('aboutTitle')}</h3>
       <p class="hint tiny">${fill('aboutCounts', { q: m.questions, f: m.facts, s: m.sources })}</p>
       <p class="hint tiny">${fill('aboutChecked', { d: m.checked })} ${S('aboutUnreviewed')}</p>
       <p class="hint tiny"><a href="https://github.com/AENOST/DriveSim/issues/new?labels=question" target="_blank" rel="noopener noreferrer">${S('aboutReport')}</a></p>
@@ -136,9 +136,10 @@
 
   /** Above the games: who you are, and one line on how far you are. */
   function top(learner) { return accountStrip() + (learner.answered ? statusBar(learner) : firstRun()); }
-  /** Below the games: the detail, or a promise of it. */
+  /** Below the games: the road to the licence, or a promise of it once there is data. The sourcing
+   * block used to live here too; it now has its own Settings sub-page (see aboutHtml below). */
   function bottom(learner) {
-    return (learner.answered ? licence(learner) : `<p class="hint">${S('firstAfter')}</p>`) + about();
+    return learner.answered ? licence(learner) : `<p class="hint">${S('firstAfter')}</p>`;
   }
 
   function init(c) {
@@ -155,5 +156,5 @@
     return w ? { label: ctx.t(Bank.areas[w.area]) || w.area, pct: pct(w.p) } : null;
   }
 
-  root.DSStart = { init, top, bottom, weakestArea };
+  root.DSStart = { init, top, bottom, weakestArea, aboutHtml: about };
 })(typeof window !== 'undefined' ? window : globalThis);

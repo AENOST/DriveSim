@@ -60,7 +60,8 @@
       signedIn ? { page: 'school', title: t(D.UI.school.title), desc: su('descSchool') } : null,
       signedIn ? { page: 'chat', title: t(D.UI.chat.title) + (unread ? ` (${unread})` : ''), desc: su('descChat') } : null,
       signedIn ? { act: 'teacher', title: t(D.UI.teacher.title), desc: su('descTeacher') } : null,
-      { page: 'app', title: su('appSec'), desc: su('descApp') }
+      { page: 'app', title: su('appSec'), desc: su('descApp') },
+      { page: 'about', title: t(D.UI.start.aboutTitle), desc: su('descAbout') }
     ].filter(Boolean);
   }
 
@@ -113,6 +114,8 @@
         </div>
       </section>`;
     }
+
+    else if (page === 'about') { title = t(D.UI.start.aboutTitle); body = ST.aboutHtml(); }
 
     return `<section class="settings">
       <div class="setbar">
@@ -204,6 +207,7 @@
     const learner = PR.getLearner();
     app.innerHTML = `
       ${ST.top(learner)}
+      ${ST.bottom(learner)}
       <section class="modes">
         ${Object.keys(D.UI.modes).map(k => {
           const m = D.UI.modes[k], best = prog.best[k], due = k === 'weak' ? PR.dueNow() : 0;
@@ -217,7 +221,6 @@
           </button>`;
         }).join('')}
       </section>
-      ${ST.bottom(learner)}
       <section class="hero">
         <p class="tag">${ui('tag')}</p>
         <div class="levelrow"><span class="lvl">${ui('level')} ${lvl}</span><span class="xp">${prog.xp} ${ui('xp')}</span></div>

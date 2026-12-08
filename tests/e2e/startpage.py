@@ -88,8 +88,11 @@ with sync_playwright() as p:
     check('no empty progress bars before any answer',
           pg.locator('.licence').count() == 0 and pg.locator('.arealist').count() == 0 and pg.locator('.statusbar').count() == 0)
     check('but the map is promised', 'visas här när du har svarat' in t)
-    check('the games are above the progress detail', pg.locator('.modes').bounding_box()['y'] < pg.locator('.about').bounding_box()['y'])
-    check('where the questions come from is on the page', 'faktaposter' in t and 'granskad av en människa' in t)
+    check('the sourcing block is not on the home page (it moved to Settings)', pg.locator('.about').count() == 0)
+    setpage(pg, 'about')
+    check('where the questions come from is in its own Settings page',
+          'faktaposter' in pg.inner_text('#app') and 'granskad av en människa' in pg.inner_text('#app'))
+    leaveset(pg); pg.wait_for_timeout(150)
 
     # ---------- 2) answering unlocks the estimate
     answer(pg, 3)   # 30 answers, past the 20 the estimate needs
@@ -103,7 +106,7 @@ with sync_playwright() as p:
     check('30 answers in one day meets the goal', 'Klart för idag' in sb)
     check('the weak-spot card names the weakest area once there is data',
           'Svagast:' in pg.inner_text('.modes [data-mode=weak]'))
-    check('and the detail sits below them', pg.locator('.licence').bounding_box()['y'] > pg.locator('.modes').bounding_box()['y'])
+    check('and the road to the licence sits above the games', pg.locator('.licence').bounding_box()['y'] < pg.locator('.modes').bounding_box()['y'])
     check('all five exam areas are listed', pg.locator('.arealist li').count() == 5)
     check('after enough answers the chance is a percentage', '%' in pg.inner_text('.bigscore'))
     check('and a stage on the path is marked as current', pg.locator('.stagepath li.here').count() == 1)
