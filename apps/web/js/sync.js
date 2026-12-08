@@ -83,6 +83,9 @@
     };
     const errorOf = r => {
       const code = String((r.body && (r.body.error_code || r.body.code)) || '');
+      // Two different 429s, and the difference matters: over_email_send_rate_limit is the project-wide
+      // hourly mail quota, so "wait a minute" would be a lie - only the per-request one clears that fast.
+      if (/over_email_send_rate_limit/.test(code)) return 'email_quota';
       if (r.status === 429 || /rate_limit/.test(code)) return 'rate_limit';
       if (r.status === 401 || r.status === 403) return /otp|expired|invalid/.test(code + ' ' + String((r.body && r.body.msg) || '')) ? 'invalid_code' : 'auth';
       if (r.status === 400 || r.status === 422) return /otp|expired|invalid/.test(code + ' ' + String((r.body && (r.body.msg || r.body.message)) || '')) ? 'invalid_code' : 'bad_request';

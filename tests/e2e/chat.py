@@ -17,6 +17,16 @@ def check(name, cond):
     print(('PASS ' if cond else 'FAIL ') + name)
     if not cond: fails.append(name)
 
+def wait_text(pg, needle, ms=5000):
+    """Wait for text to reach the page instead of guessing at a fixed delay. Sending goes through a
+    network round-trip and a redraw, and on a loaded machine that can take longer than any sleep we
+    would be willing to write -- which made this suite fail about one run in three."""
+    try:
+        pg.wait_for_function('n => document.getElementById("app").innerText.includes(n)', arg=needle, timeout=ms)
+        return True
+    except Exception:
+        return False
+
 def setpage(pg, page=None):
     pg.click('#settingsBtn'); pg.wait_for_timeout(140)
     if page:
@@ -135,16 +145,17 @@ with sync_playwright() as p:
 
     # ---------- composing and sending
     pg.fill('[data-chat-compose]', 'Tack, jag har en fråga om väjningsplikt.')
-    pg.click('.chatcompose button[type=submit]'); pg.wait_for_timeout(300)
+    pg.click('.chatcompose button[type=submit]')
+    sent = wait_text(pg, 'väjningsplikt')
     check('message_send was called exactly once', server['send_calls'] == 1)
-    check('the new message appears in the thread', 'väjningsplikt' in pg.inner_text('#app'))
+    check('the new message appears in the thread', sent)
     check('the composer is cleared after a successful send', pg.input_value('[data-chat-compose]') == '')
 
     # ---------- a refusal from message_send shows the right string, not a generic one
     server['send_reason'] = 'too_many'
     pg.fill('[data-chat-compose]', 'Ett till.')
-    pg.click('.chatcompose button[type=submit]'); pg.wait_for_timeout(300)
-    check('a too_many refusal shows the specific message', 'För många meddelanden' in pg.inner_text('#app'))
+    pg.click('.chatcompose button[type=submit]')
+    check('a too_many refusal shows the specific message', wait_text(pg, 'För många meddelanden'))
     server['send_reason'] = None
 
     # ---------- the report button requires an explanation

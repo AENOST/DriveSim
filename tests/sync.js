@@ -29,7 +29,10 @@ function backend() {
     B.log.push({ url, method: init.method, headers: h, body });
     const res = (status, json) => ({ status, json: async () => { if (json === undefined) throw new Error('empty'); return json; } });
     if (h.apikey !== CONFIG.supabaseAnonKey) return res(401, { message: 'no apikey' });
-    if (path === '/auth/v1/otp') return /@/.test(body.email) ? (B.rateLimited ? res(429, { error_code: 'over_email_send_rate_limit' }) : res(200, {})) : res(422, { msg: 'bad' });
+    // Two distinct 429s from Supabase: the project's hourly mail quota, and the per-request 60s window.
+    if (path === '/auth/v1/otp') return /@/.test(body.email)
+      ? (B.rateLimited ? res(429, { error_code: B.rateLimited === 'request' ? 'over_request_rate_limit' : 'over_email_send_rate_limit' }) : res(200, {}))
+      : res(422, { msg: 'bad' });
     if (path === '/auth/v1/verify') return B.codes[body.token] === body.email ? res(200, mint('user-1')) : res(403, { error_code: 'otp_expired', msg: 'Token has expired or is invalid' });
     if (path.startsWith('/auth/v1/token?grant_type=refresh_token')) return B.refresh[body.refresh_token] ? res(200, mint(B.refresh[body.refresh_token])) : res(400, { error_code: 'refresh_token_not_found' });
     if (path === '/auth/v1/user') { const u = B.tokens[(h.Authorization || '').slice(7)]; return u ? res(200, { id: u, email: 'u@example.test' }) : res(401, { message: 'JWT invalid' }); }
@@ -76,7 +79,11 @@ const signIn = async d => { const a = await d.api.start('u@example.test'); const
   const A = device(B);
   eq((await A.api.start('not an email')).error, 'bad_email', 'bad e-mail rejected before any request'); eq(B.log.length, 0, '… without calling the server');
   eq((await A.api.verify('u@example.test', 'abc')).error, 'invalid_code', 'non-numeric code rejected locally'); eq(B.log.length, 0, '… without calling the server');
-  B.rateLimited = true; eq((await A.api.start('u@example.test')).error, 'rate_limit', 'rate limit is reported'); B.rateLimited = false;
+  B.rateLimited = true;
+  eq((await A.api.start('u@example.test')).error, 'email_quota', 'the hourly mail quota is told apart from a plain 429');
+  B.rateLimited = 'request';
+  eq((await A.api.start('u@example.test')).error, 'rate_limit', 'the per-request 429 is still reported as a rate limit');
+  B.rateLimited = false;
   const [s1, s2] = await signIn(A);
   ok(s1.ok && s2.ok, 'sign in with the right code');
   eq(B.log.find(x => x.url.endsWith('/auth/v1/otp')).body, { email: 'u@example.test', create_user: true }, 'OTP request carries only the e-mail');
