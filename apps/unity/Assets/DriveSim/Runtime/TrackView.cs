@@ -23,9 +23,12 @@ namespace DriveSim.Game
         public int Segments = 96;
 
         public Color RoadColour = new Color(0.17f, 0.17f, 0.19f);
-        public Color ZoneColour = new Color(1f, 0.78f, 0.2f);
+        public Color IslandColour = new Color(0.30f, 0.38f, 0.26f);
+        public Color EdgeColour = new Color(0.90f, 0.90f, 0.88f);
+        [Tooltip("Zones a rule points at.")] public Color ZoneColour = new Color(1f, 0.78f, 0.2f);
+        [Tooltip("Zones nothing is scored on.")] public Color IdleZoneColour = new Color(0.45f, 0.47f, 0.5f);
 
-        Material roadMat, lineMat;
+        Material roadMat, islandMat, lineMat;
 
         void OnEnable() { Rebuild(); }
 
@@ -40,8 +43,14 @@ namespace DriveSim.Game
             catch (TrackFormatException ex) { Debug.LogError("TrackView: " + ex.Message, this); return; }
             catch (IOException ex) { Debug.LogError("TrackView: could not read " + path + ": " + ex.Message, this); return; }
 
+            // A zone matters to the learner when a rule points at it. Which ones those are is in the track,
+            // so colour them from that rather than from a list of names I would have to keep in step.
+            var ruled = new HashSet<string>();
+            foreach (RuleSpec r in track.Rules) if (!string.IsNullOrEmpty(r.Zone)) ruled.Add(r.Zone);
+
             foreach (KeyValuePair<string, Lane> kv in track.Lanes) DrawLane(kv.Key, kv.Value);
-            foreach (KeyValuePair<string, Zone> kv in track.Zones) DrawZone(kv.Key, kv.Value);
+            foreach (KeyValuePair<string, Zone> kv in track.Zones)
+                DrawZone(kv.Key, kv.Value, ruled.Contains(kv.Key) ? ZoneColour : IdleZoneColour);
         }
 
         void Clear()
@@ -57,13 +66,95 @@ namespace DriveSim.Game
 
         void DrawLane(string id, Lane lane)
         {
+            int segs = Mathf.Max(2, Segments);
+            float hw = LaneWidth * 0.5f;
+
             var go = new GameObject("lane:" + id);
             go.transform.SetParent(transform, false);
             var mf = go.AddComponent<MeshFilter>();
             var mr = go.AddComponent<MeshRenderer>();
-            mf.sharedMesh = StripMesh(lane, LaneWidth * 0.5f, Mathf.Max(2, Segments));
+            mf.sharedMesh = StripMesh(lane, hw, segs);
             mr.sharedMaterial = RoadMaterial();
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+            // Edge lines. Without them a ribbon of asphalt gives you nothing to place the car against.
+            EdgeLine(go.transform, "edge:left", Sample(lane, hw, segs), lane.IsRing);
+            EdgeLine(go.transform, "edge:right", Sample(lane, -hw, segs), lane.IsRing);
+
+            // A roundabout reads as a roundabout once the middle is filled in; the island is the ring's
+            // inner edge, so it comes straight out of the radius and the width drawn above.
+            if (lane.IsRing && lane.Radius > hw)
+            {
+                var island = new GameObject("island:" + id);
+                island.transform.SetParent(go.transform, false);
+                var imf = island.AddComponent<MeshFilter>();
+                var imr = island.AddComponent<MeshRenderer>();
+                imf.sharedMesh = DiscMesh((float)(lane.Radius - hw), 64,
+                    new Vector3((float)lane.Center.X, 0f, (float)lane.Center.Y));
+                imr.sharedMaterial = IslandMaterial();
+                imr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+        }
+
+        void EdgeLine(Transform parent, string name, Vector3[] pts, bool loop)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var lr = go.AddComponent<LineRenderer>();
+            lr.useWorldSpace = false;
+            lr.loop = loop;
+            lr.widthMultiplier = 0.14f;
+            lr.sharedMaterial = LineMaterial();
+            lr.startColor = lr.endColor = EdgeColour;
+            lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            lr.positionCount = pts.Length;
+            for (int i = 0; i < pts.Length; i++) lr.SetPosition(i, pts[i] + Vector3.up * 0.01f);
+        }
+
+        /// <summary>Lane centreline pushed sideways by offset metres (positive = left of travel).</summary>
+        Vector3[] Sample(Lane lane, float offset, int segments)
+        {
+            double len = lane.Length;
+            bool closed = lane.IsRing;
+            int n = closed ? segments : segments + 1;
+            double stepLen = len / segments;
+            var outp = new Vector3[n];
+            for (int i = 0; i < n; i++)
+            {
+                double s = stepLen * i;
+                Vec2 p = lane.PointAt(Wrap(s, len, closed));
+                Vec2 q = lane.PointAt(Wrap(s + System.Math.Min(0.05, stepLen * 0.5), len, closed));
+                Vector3 d = new Vector3((float)(q.X - p.X), 0f, (float)(q.Y - p.Y));
+                if (d.sqrMagnitude < 1e-9f) d = Vector3.forward;
+                d.Normalize();
+                Vector3 side = new Vector3(-d.z, 0f, d.x) * offset;
+                outp[i] = new Vector3((float)p.X, 0f, (float)p.Y) + side;
+            }
+            return outp;
+        }
+
+        static Mesh DiscMesh(float radius, int segments, Vector3 centre)
+        {
+            var verts = new Vector3[segments + 1];
+            var norms = new Vector3[segments + 1];
+            verts[0] = centre; norms[0] = Vector3.up;
+            for (int i = 0; i < segments; i++)
+            {
+                float a = (float)(i * 2.0 * System.Math.PI / segments);
+                verts[i + 1] = centre + new Vector3(Mathf.Cos(a) * radius, 0f, Mathf.Sin(a) * radius);
+                norms[i + 1] = Vector3.up;
+            }
+            var tris = new List<int>(segments * 6);
+            for (int i = 0; i < segments; i++)
+            {
+                int b = i + 1, c = (i + 1) % segments + 1;
+                tris.Add(0); tris.Add(b); tris.Add(c);   // both windings, same reason as the lane strips
+                tris.Add(0); tris.Add(c); tris.Add(b);
+            }
+            var m = new Mesh { name = "island" };
+            m.vertices = verts; m.normals = norms; m.triangles = tris.ToArray();
+            m.RecalculateBounds();
+            return m;
         }
 
         /// <summary>A flat ribbon of road, sampled by arc length so rings and polylines take one path.</summary>
@@ -123,7 +214,7 @@ namespace DriveSim.Game
             return s < 0 ? 0 : (s > len ? len : s);
         }
 
-        void DrawZone(string id, Zone zone)
+        void DrawZone(string id, Zone zone, Color colour)
         {
             var go = new GameObject("zone:" + id);
             go.transform.SetParent(transform, false);
@@ -132,7 +223,7 @@ namespace DriveSim.Game
             lr.loop = true;
             lr.widthMultiplier = 0.35f;
             lr.sharedMaterial = LineMaterial();
-            lr.startColor = lr.endColor = ZoneColour;
+            lr.startColor = lr.endColor = colour;
             lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
             if (zone.IsCircle)
@@ -159,11 +250,21 @@ namespace DriveSim.Game
 
         Material RoadMaterial()
         {
-            if (roadMat != null) return roadMat;
-            roadMat = new Material(PipelineShader("Lit")) { name = "TrackView road" };
-            roadMat.color = RoadColour;
-            roadMat.hideFlags = HideFlags.DontSave;
+            if (roadMat == null) roadMat = Lit("TrackView road", RoadColour);
             return roadMat;
+        }
+
+        Material IslandMaterial()
+        {
+            if (islandMat == null) islandMat = Lit("TrackView island", IslandColour);
+            return islandMat;
+        }
+
+        static Material Lit(string name, Color colour)
+        {
+            var m = new Material(PipelineShader("Lit")) { name = name, hideFlags = HideFlags.DontSave };
+            m.color = colour;
+            return m;
         }
 
         Material LineMaterial()

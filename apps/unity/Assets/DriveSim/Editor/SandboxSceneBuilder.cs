@@ -5,6 +5,7 @@
 // parent a camera to the car body and the body's scale multiplies every offset you give it.
 using System.IO;
 using DriveSim.Game;
+using DriveSim.Sim;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -27,7 +28,12 @@ namespace DriveSim.EditorTools
         const float CarLength = 4.50f;
         const float WheelRadius = 0.33f;
         const float WheelWidth = 0.22f;
-        const float Axle = 1.35f;    // wheel centres fore and aft of the car's middle
+        // Taken from the simulation rather than typed again, so the drawn wheelbase cannot drift from the
+        // one the maths turns the car on.
+        static readonly float WheelBase = (float)new VehicleParams().WheelBase;
+        // The car is drawn with its REAR AXLE on the origin, because that is what VehicleState.Pos means.
+        // Centring the body here instead makes the car pivot about its middle like a board-game piece.
+        static readonly float BodyCentreZ = WheelBase * 0.5f;
 
         [MenuItem("DriveSim/Build sandbox scene")]
         public static void Build()
@@ -84,7 +90,7 @@ namespace DriveSim.EditorTools
                 cam.orthographic = false;
                 cam.fieldOfView = 60f;
                 cam.transform.SetParent(egoRoot.transform, false);
-                cam.transform.localPosition = new Vector3(0f, 2.6f, -7.5f);
+                cam.transform.localPosition = new Vector3(0f, 2.6f, -6.4f);
                 cam.transform.localRotation = Quaternion.Euler(9f, 0f, 0f);
             }
 
@@ -119,22 +125,23 @@ namespace DriveSim.EditorTools
             body.name = "Body";
             body.transform.SetParent(root, false);
             body.transform.localScale = new Vector3(CarWidth, 0.70f, CarLength);
-            body.transform.localPosition = new Vector3(0f, 0.80f, 0f);
+            body.transform.localPosition = new Vector3(0f, 0.80f, BodyCentreZ);
             Paint(body, paintMat);
 
             GameObject cabin = GameObject.CreatePrimitive(PrimitiveType.Cube);
             cabin.name = "Cabin";
             cabin.transform.SetParent(root, false);
             cabin.transform.localScale = new Vector3(CarWidth * 0.88f, 0.60f, CarLength * 0.42f);
-            cabin.transform.localPosition = new Vector3(0f, 1.45f, -0.20f);
+            cabin.transform.localPosition = new Vector3(0f, 1.45f, BodyCentreZ - 0.20f);
             Paint(cabin, paintMat);
 
+            // Rear axle on the origin, front axle one wheelbase ahead - the geometry the model integrates.
             float track = CarWidth * 0.5f - WheelWidth * 0.5f;
             frontHubs = new Transform[2];
-            frontHubs[0] = Wheel(root, wheelMat, "WheelFL", new Vector3(track, WheelRadius, Axle));
-            frontHubs[1] = Wheel(root, wheelMat, "WheelFR", new Vector3(-track, WheelRadius, Axle));
-            Wheel(root, wheelMat, "WheelRL", new Vector3(track, WheelRadius, -Axle));
-            Wheel(root, wheelMat, "WheelRR", new Vector3(-track, WheelRadius, -Axle));
+            frontHubs[0] = Wheel(root, wheelMat, "WheelFL", new Vector3(track, WheelRadius, WheelBase));
+            frontHubs[1] = Wheel(root, wheelMat, "WheelFR", new Vector3(-track, WheelRadius, WheelBase));
+            Wheel(root, wheelMat, "WheelRL", new Vector3(track, WheelRadius, 0f));
+            Wheel(root, wheelMat, "WheelRR", new Vector3(-track, WheelRadius, 0f));
         }
 
         /// <summary>A hub that can be steered, with the wheel mesh under it. The mesh carries the 90 degree

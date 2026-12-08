@@ -136,6 +136,66 @@ namespace SimCore.Tests
                 for (int i = 0; i < 10; i++) instant = VehicleModel.Step(instant, new VehicleInput(0, 0, 1), 0.8, Simulation.Dt, ratedOff);
                 Ok(System.Math.Abs(slow.Heading) < System.Math.Abs(instant.Heading),
                    "vehicle: a rate-limited wheel yaws the car less than one that snaps to lock");
+
+                // ---- Pos is the rear axle, so the nose swings wide and the back wheels cut the corner.
+                var arc = new VehicleState { Pos = new Vec2(0, 0), Heading = 0, Speed = 7 };
+                Vec2 prevRear = arc.Pos;
+                Vec2 prevFront = new Vec2(arc.Pos.X + vp.WheelBase, arc.Pos.Y);
+                double rearPath = 0, frontPath = 0;
+                for (int i = 0; i < 250; i++)
+                {
+                    arc = VehicleModel.Step(arc, new VehicleInput(0.35, 0, 1), 0.8, Simulation.Dt, vp);
+                    var front = new Vec2(arc.Pos.X + vp.WheelBase * System.Math.Cos(arc.Heading),
+                                         arc.Pos.Y + vp.WheelBase * System.Math.Sin(arc.Heading));
+                    rearPath += Vec2.Distance(arc.Pos, prevRear);
+                    frontPath += Vec2.Distance(front, prevFront);
+                    prevRear = arc.Pos; prevFront = front;
+                }
+                Ok(frontPath > rearPath * 1.02, "vehicle: through a turn the front axle travels further than the rear");
+                Ok(System.Math.Abs(arc.Heading) > 0.5, "vehicle: that turn actually went somewhere");
+
+                // The property that defines a bicycle model, and the reason the nose leads: the rear axle
+                // never slides sideways, while the front axle tracks off at the steer angle. Checked as
+                // geometry rather than as a radius, because speed keeps changing and with it the radius.
+                System.Func<double, double, double> angDiff = (a, b) =>
+                {
+                    double d = (a - b) % (2 * System.Math.PI);
+                    if (d > System.Math.PI) d -= 2 * System.Math.PI;
+                    if (d < -System.Math.PI) d += 2 * System.Math.PI;
+                    return System.Math.Abs(d);
+                };
+                System.Func<VehicleState, Vec2> frontAxle = st => new Vec2(
+                    st.Pos.X + vp.WheelBase * System.Math.Cos(st.Heading),
+                    st.Pos.Y + vp.WheelBase * System.Math.Sin(st.Heading));
+
+                // Within grip: a gentle steer at a modest speed, wheel already wound on.
+                var easy = new VehicleState { Pos = new Vec2(0, 0), Heading = 0, Speed = 5 };
+                for (int i = 0; i < 100; i++) easy = VehicleModel.Step(easy, new VehicleInput(0.08, 0, 0.6), 0.8, Simulation.Dt, vp);
+
+                double worstRear = 0, worstFront = 0;
+                for (int i = 0; i < 40; i++)
+                {
+                    var was = easy;
+                    easy = VehicleModel.Step(easy, new VehicleInput(0.08, 0, 0.6), 0.8, Simulation.Dt, vp);
+                    Vec2 dRear = easy.Pos - was.Pos;
+                    Vec2 dFront = frontAxle(easy) - frontAxle(was);
+                    worstRear = System.Math.Max(worstRear,
+                        angDiff(System.Math.Atan2(dRear.Y, dRear.X), easy.Heading));
+                    worstFront = System.Math.Max(worstFront,
+                        angDiff(System.Math.Atan2(dFront.Y, dFront.X), easy.Heading + easy.SteerAngle));
+                }
+                Ok(worstRear < 1e-6, "vehicle: the rear axle never slides sideways - it goes where the car points");
+                Ok(worstFront < 0.05, "vehicle: within grip the front axle tracks at the steer angle, so the nose leads");
+
+                // Past grip: full lock at speed. The tyres cannot hold the yaw the geometry asks for, so the
+                // car understeers - it turns less than the wheels are pointed, which is the point of the cap.
+                var hard = new VehicleState { Pos = new Vec2(0, 0), Heading = 0, Speed = 14 };
+                for (int i = 0; i < 60; i++) hard = VehicleModel.Step(hard, new VehicleInput(0.5, 0, 1), 0.35, Simulation.Dt, vp);
+                var hardBefore = hard;
+                hard = VehicleModel.Step(hard, new VehicleInput(0.5, 0, 1), 0.35, Simulation.Dt, vp);
+                double asked = hard.Speed * System.Math.Tan(hard.SteerAngle) / vp.WheelBase;
+                double got = (hard.Heading - hardBefore.Heading) / Simulation.Dt;
+                Ok(got < asked * 0.95, "vehicle: past the grip limit the car understeers rather than pivoting on command");
             }
 
             // ---- a careful drive passes, a reckless one does not

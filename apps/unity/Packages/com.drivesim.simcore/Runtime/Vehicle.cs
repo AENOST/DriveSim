@@ -15,6 +15,12 @@ namespace DriveSim.Sim
         static double Clamp(double v, double lo, double hi) { return double.IsNaN(v) ? 0 : (v < lo ? lo : (v > hi ? hi : v)); }
     }
 
+    /// <summary>
+    /// Pos is the REAR AXLE, not the middle of the car. That is the reference the kinematic bicycle model
+    /// below integrates, and it is why a turn swings the nose out while the back wheels cut the corner.
+    /// Anything drawing a car body from this has to place the rear axle on Pos, or the car will appear to
+    /// pivot about its own middle. The front axle is Pos + WheelBase * (cos Heading, sin Heading).
+    /// </summary>
     public struct VehicleState
     {
         public Vec2 Pos; public double Heading, Speed, Accel;   // rad, m/s, m/s^2 (last step, signed)
