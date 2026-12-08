@@ -24,11 +24,18 @@ dotnet apps/unity/SimCore.Tests/bin/Debug/net8.0/SimCore.Tests.dll
 
 ## Open it in Unity
 
-1. Install **Unity 2022.3 LTS** via Unity Hub, with the iOS and Android build modules.
+1. Install **Unity 6.6** (or whatever `ProjectSettings/ProjectVersion.txt` says) via Unity Hub, with the
+   iOS and Android build modules. The skeleton originally pinned 2022.3 LTS, which reached end of life in
+   May 2025; Unity 6 Update releases carry the same support level and QA as an LTS and are what Unity
+   recommends for a new production.
 2. Add this folder (`apps/unity`) as a project.
-3. Expect the first open to take a while and to produce warnings: there is no scene yet.
-4. Make a scene: an empty GameObject with `TrackRunner`, a cube for `EgoView`, a cube prefab for `NpcPrefab`, a camera above.
-5. Press Play and steer with the arrow keys.
+3. Expect the first open to take a while and to produce warnings: there is no scene yet. The package
+   versions in `Packages/manifest.json` are the 2022.3-era ones — let Unity's upgrade prompt resolve them
+   and commit the manifest it rewrites.
+4. When Unity asks which input backend to use, answer **Both**. `TrackRunner.cs` still reads the legacy
+   `Input` class, so "Input System Package (New)" on its own throws at Play.
+5. Make a scene: an empty GameObject with `TrackRunner`, a cube for `EgoView`, a cube prefab for `NpcPrefab`, a camera above.
+6. Press Play and steer with the arrow keys.
 
 ## Known gaps
 
