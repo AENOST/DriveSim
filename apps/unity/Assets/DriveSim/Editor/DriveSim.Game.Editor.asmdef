@@ -1,0 +1,8 @@
+{
+  "name": "DriveSim.Game.Editor",
+  "rootNamespace": "DriveSim.EditorTools",
+  "references": ["DriveSim.Game", "DriveSim.SimCore"],
+  "includePlatforms": ["Editor"],
+  "excludePlatforms": [],
+  "autoReferenced": true
+}
