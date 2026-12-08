@@ -2,7 +2,7 @@
  * Rendering only - the numbers come from packages/core (progress.js, learner.js), the account state from sync.js. */
 (function (root) {
   'use strict';
-  const D = root.DS, Core = root.DSCore, Bank = root.DSBank, L = root.DSCore.learner, PG = root.DSCore.progress;
+  const D = root.DS, Core = root.DSCore, Bank = root.DSBank, L = root.DSCore.learner, PG = root.DSCore.progress, CH = root.DSChat;
   let ctx = null;
   let cache = { key: null, value: null };          // cheap now, but it still walks the whole bank
 
@@ -26,6 +26,13 @@
     return S('greetDay');
   }
 
+  /** Signed in: a compact way to the chat thread, with the unread count if there is one. Kept to plain
+   * text in parentheses, same as the Settings row, rather than a new badge style - one less thing to style. */
+  function messagesButton() {
+    const unread = CH.unreadCount();
+    return `<button class="ghost small" data-start="chat">${S('messages')}${unread ? ` (${unread})` : ''}</button>`;
+  }
+
   /** Top strip: the greeting, and whether progress is only in this browser. */
   function accountStrip() {
     const name = ctx.displayName();
@@ -45,7 +52,10 @@
     const follows = signedIn && name ? `<p class="hint tiny">${S('nameFromAccount')}</p>` : '';
     return `<section class="acctstrip">
       <div><p class="greet">${greet}</p><p class="hint">${state}</p>${nudge}${follows}</div>
-      <button class="ghost small" data-start="account">${S('account')}</button>
+      <div class="acctbtns">
+        ${signedIn ? messagesButton() : ''}
+        <button class="ghost small" data-start="account">${S('account')}</button>
+      </div>
     </section>`;
   }
 
@@ -146,7 +156,8 @@
     ctx = c;
     ctx.app.addEventListener('click', e => {
       const b = e.target.closest('[data-start]');
-      if (b && b.dataset.start === 'account') { e.preventDefault(); ctx.openSettings(); }
+      if (b && b.dataset.start === 'account') { e.preventDefault(); ctx.openSettings('account'); }
+      if (b && b.dataset.start === 'chat') { e.preventDefault(); ctx.openSettings('chat'); }
     });
   }
 
