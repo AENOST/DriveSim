@@ -19,6 +19,7 @@ namespace DriveSim.EditorTools
         const string PrefabDir = "Assets/DriveSim/Prefabs";
         const string NpcPrefabPath = PrefabDir + "/Npc.prefab";
         const string MaterialDir = "Assets/DriveSim/Materials";
+        const string TrackFileName = "track.roundabout.yield.001.json";
 
         // A car is roughly 1.8 m wide, 1.4 m tall, 4.5 m long. The sim is 1:1 in metres, and the length has
         // to lie on z: TrackRunner sets the root's rotation to 90 - heading, so local +z points along travel.
@@ -85,11 +86,18 @@ namespace DriveSim.EditorTools
                 cam.transform.localRotation = Quaternion.Euler(10f, 0f, 0f);
             }
 
+            // The track itself: lanes and zones drawn from the same JSON the sim loads. Sits just above the
+            // ground plane so the road does not fight it for the same pixels.
+            var viewGo = new GameObject("TrackView");
+            viewGo.transform.position = new Vector3(0f, -CarSize.y * 0.5f + 0.02f, 0f);
+            TrackView view = viewGo.AddComponent<TrackView>();
+            view.TrackFile = TrackFileName;
+
             GameObject npcPrefab = BuildNpcPrefab(npcMat);
 
             var runnerGo = new GameObject("TrackRunner");
             TrackRunner runner = runnerGo.AddComponent<TrackRunner>();
-            runner.TrackFile = "track.roundabout.yield.001.json";
+            runner.TrackFile = TrackFileName;
             runner.Seed = 1;
             runner.EgoView = egoRoot.transform;
             runner.NpcPrefab = npcPrefab;
