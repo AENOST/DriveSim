@@ -18,6 +18,7 @@ namespace DriveSim.Game
     public sealed class VoicePlayer : MonoBehaviour
     {
         public TrackRunner Runner;
+        [Tooltip("Follows GameSettings.Voice; the learner switches it in the pause menu.")]
         public bool VoiceOn = true;
         [Tooltip("Lines waiting longer than this are dropped: a direction spoken after the junction is worse than none.")]
         public int MaxQueued = 2;
@@ -26,9 +27,26 @@ namespace DriveSim.Game
         readonly Queue<string> queue = new Queue<string>();
         readonly HashSet<string> missing = new HashSet<string>();
 
-        void Awake() { source = GetComponent<AudioSource>(); source.playOnAwake = false; }
-        void OnEnable() { if (Runner != null) Runner.InstructorSaid += OnSaid; }
-        void OnDisable() { if (Runner != null) Runner.InstructorSaid -= OnSaid; }
+        void Awake() { source = GetComponent<AudioSource>(); source.playOnAwake = false; Apply(); }
+        void OnEnable()
+        {
+            GameSettings.Changed += Apply;
+            if (Runner != null) { Runner.InstructorSaid += OnSaid; Runner.Restarted += Clear; }
+        }
+        void OnDisable()
+        {
+            GameSettings.Changed -= Apply;
+            if (Runner != null) { Runner.InstructorSaid -= OnSaid; Runner.Restarted -= Clear; }
+        }
+
+        void Apply()
+        {
+            VoiceOn = GameSettings.Voice;
+            if (source != null) source.volume = GameSettings.Volume;
+            if (!VoiceOn) Clear();   // switched off mid-sentence: stop now, not after the line
+        }
+
+        void Clear() { queue.Clear(); if (source != null && source.isPlaying) source.Stop(); }
 
         void OnSaid(LessonEvent e, string text)
         {

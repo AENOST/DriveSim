@@ -12,8 +12,6 @@ namespace DriveSim.Game
     [DefaultExecutionOrder(-50)]   // before TrackRunner, so the sim reads this frame's fingers
     public sealed class TouchControls : MonoBehaviour
     {
-        const string PrefKey = "drivesim.controls.scheme";
-
         [Tooltip("Draw the controls in the editor too, so they can be tried with the mouse.")]
         public bool ShowInEditor = true;
         [Tooltip("sv or en. TrackRunner overwrites this with its own Language on start.")]
@@ -23,6 +21,8 @@ namespace DriveSim.Game
         /// <summary>This frame's input, already combined with the keyboard (the keyboard wins when pressed).</summary>
         public VehicleInput Current { get; private set; }
         public Indicator Indicator { get { return blinker.State; } }
+        /// <summary>Set while the pause menu is open: fingers are the menu's, and the car gets no input.</summary>
+        public bool Suspended;
 
         readonly Blinker blinker = new Blinker();
         int wheelFinger = NoFinger;
@@ -31,19 +31,15 @@ namespace DriveSim.Game
         float wheelDeg;
         bool gas, brake, left, right;
 
-        Rect gasR, brakeR, leftR, rightR, blinkLR, blinkRR, schemeR;
+        Rect gasR, brakeR, leftR, rightR, blinkLR, blinkRR;
         Vector2 wheelC;
         float wheelRadius, unit;
         Texture2D wheelTex;
-        GUIStyle boxStyle, smallStyle;
+        GUIStyle boxStyle;
 
         bool Visible { get { return Application.isMobilePlatform || ShowInEditor; } }
 
-        void Awake()
-        {
-            int saved = PlayerPrefs.GetInt(PrefKey, (int)ControlScheme.Buttons);
-            Scheme = System.Enum.IsDefined(typeof(ControlScheme), saved) ? (ControlScheme)saved : ControlScheme.Buttons;
-        }
+        void Awake() { Scheme = GameSettings.Scheme; }
 
         void Update()
         {
@@ -51,7 +47,7 @@ namespace DriveSim.Game
             gas = brake = left = right = false;
             bool wheelSeen = false;
 
-            if (Visible)
+            if (Visible && !Suspended)
             {
                 if (Input.touchCount > 0)
                     for (int i = 0; i < Input.touchCount; i++)
@@ -82,6 +78,7 @@ namespace DriveSim.Game
             double throttle = gas ? 1 : 0, brk = brake ? 1 : 0;
             if (kv > 0f) throttle = kv;
             if (kv < 0f) brk = -kv;
+            if (Suspended) { Current = new VehicleInput(0, 0, 0); return; }
             if (Input.GetKeyDown(KeyCode.Q)) blinker.Press(Indicator.Left);
             if (Input.GetKeyDown(KeyCode.E)) blinker.Press(Indicator.Right);
 
@@ -125,7 +122,6 @@ namespace DriveSim.Game
             if (!began) return;
             if (Hit(blinkLR, p, pad)) blinker.Press(Indicator.Left);
             if (Hit(blinkRR, p, pad)) blinker.Press(Indicator.Right);
-            if (Hit(schemeR, p, 0f)) SetScheme((ControlScheme)(((int)Scheme + 1) % 3));
         }
 
         public void SetScheme(ControlScheme s)
@@ -133,8 +129,7 @@ namespace DriveSim.Game
             Scheme = s;
             wheelFinger = NoFinger;
             wheelDeg = 0f;
-            PlayerPrefs.SetInt(PrefKey, (int)s);
-            PlayerPrefs.Save();
+            GameSettings.Scheme = s;
         }
 
         // Accelerometer x as the screen sees it: positive when the right edge dips. Input.acceleration is in the
@@ -165,20 +160,17 @@ namespace DriveSim.Game
             wheelC = new Vector2(m + wheelRadius, h - m - wheelRadius);
             blinkLR = new Rect(w / 2f - m / 2f - unit, m, unit, unit * 0.6f);
             blinkRR = new Rect(w / 2f + m / 2f, m, unit, unit * 0.6f);
-            schemeR = new Rect(10f, 34f, unit * 2.4f, unit * 0.45f);
         }
 
         void OnGUI()
         {
-            if (!Visible) return;
+            if (!Visible || Suspended) return;
             if (boxStyle == null)
             {
                 boxStyle = new GUIStyle(GUI.skin.box) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
-                smallStyle = new GUIStyle(boxStyle) { fontStyle = FontStyle.Normal };
                 wheelTex = MakeWheel(256);
             }
             boxStyle.fontSize = Mathf.RoundToInt(unit * 0.22f);
-            smallStyle.fontSize = Mathf.RoundToInt(unit * 0.16f);
             bool sv = Language != "en";
             Color normal = GUI.color, down = new Color(0.6f, 1f, 0.6f, 1f);
 
@@ -207,9 +199,6 @@ namespace DriveSim.Game
             GUI.color = blinker.State == Indicator.Right && flash ? on : normal; GUI.Box(blinkRR, "▶", boxStyle);
 
             GUI.color = normal;
-            string name = Scheme == ControlScheme.Buttons ? (sv ? "Knappar" : "Buttons")
-                        : Scheme == ControlScheme.Wheel ? (sv ? "Ratt" : "Wheel") : (sv ? "Luta" : "Tilt");
-            GUI.Box(schemeR, (sv ? "Styrning: " : "Steering: ") + name, smallStyle);
         }
 
         // A ring with three spokes and a marker at the top, so the wheel's turn is visible.

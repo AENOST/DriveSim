@@ -125,5 +125,12 @@ side is a missed step, and the instructor says "Du stannade inte där jag sa." H
 with plain finish; stop_here is only allowed as the last step. 60/60 planned town lessons pass with a driver that
 stops; a driver that rolls through misses. New clips: `ins-stop_here-*` and `missed-no_stop`.
 
-Not built yet: a settings screen for voice/text/controls (only a temporary steering
-switch exists), blinker lamps on the car, blinker scoring, a first-person camera (Kirill, 2026-12-09: wanted as a choice later, not now), and a device build.
+**Pause menu and settings, 2026-12-09.** Kirill's choices: a pause button in the corner that stops the car and
+opens the menu; language, voice on/off, voice volume, text on/off and steering; restart and abort. Settings live on
+the device (`GameSettings`, PlayerPrefs, every value checked on read) - account sync waits until the game sits in
+the app. Pausing freezes the simulation, the instructor's on-screen clock and the audio. An aborted lesson is
+neither passed nor failed and builds no report; the screen says so. Turning both voice and text off is allowed and
+the menu says the learner will then get no directions. The temporary steering button is gone; steering is in the
+menu. Placeholder IMGUI look; not yet tried on a phone.
+
+Not built yet: blinker lamps on the car, blinker scoring, a first-person camera (Kirill, 2026-12-09: wanted as a choice later, not now), and a device build.

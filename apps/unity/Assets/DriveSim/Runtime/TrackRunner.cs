@@ -33,12 +33,14 @@ namespace DriveSim.Game
         public uint RouteSeed = 0;
         [Tooltip("Ask the planner for at least this many decisions (junctions) before the finish.")]
         public int MinDecisions = 3;
-        [Tooltip("sv or en")] public string Language = "sv";
-        [Tooltip("Print what the instructor says. Voice will hang off InstructorSaid; both are meant to be switchable.")]
+        [Tooltip("sv or en. Overwritten from GameSettings on start and whenever the learner changes it.")] public string Language = "sv";
+        [Tooltip("Print what the instructor says. Overwritten from GameSettings, like Language.")]
         public bool ShowInstructorText = true;
 
         /// <summary>Every line the instructor says, in order. A voice player subscribes here.</summary>
         public event Action<LessonEvent, string> InstructorSaid;
+        /// <summary>Raised when the lesson starts over, so the voice can drop what it had queued.</summary>
+        public event Action Restarted;
 
         Simulation sim;
         Track track;
@@ -55,10 +57,62 @@ namespace DriveSim.Game
         string error;
 
         public Simulation Sim { get { return sim; } }
+        public bool Paused { get; private set; }
+        /// <summary>Stopped from the menu. An aborted lesson is neither passed nor failed and produces no report.</summary>
+        public bool Aborted { get; private set; }
+        /// <summary>The lesson (or free drive) has ended by itself or been aborted.</summary>
+        public bool Over { get { return Aborted || sim == null || sim.Done || (lesson != null && lesson.Done); } }
+        float clock;   // lesson time on screen: stands still while paused, so a line does not fade behind the menu
         public RunReport Report { get; private set; }
         public LessonRun Lesson { get { return lesson; } }
 
         void Start()
+        {
+            ApplySettings();
+            GameSettings.Changed += ApplySettings;
+            Begin();
+        }
+
+        void OnDestroy() { GameSettings.Changed -= ApplySettings; AudioListener.pause = false; }
+
+        void ApplySettings()
+        {
+            Language = GameSettings.Language;
+            ShowInstructorText = GameSettings.Text;
+            if (Controls != null) { Controls.Language = Language; if (Controls.Scheme != GameSettings.Scheme) Controls.SetScheme(GameSettings.Scheme); }
+        }
+
+        public void SetPaused(bool on)
+        {
+            if (Over) on = false;
+            Paused = on;
+            if (Controls != null) Controls.Suspended = on;
+            AudioListener.pause = on;
+        }
+
+        /// <summary>Same track, a new planned route (when RouteSeed is 0), nothing carried over.</summary>
+        public void Restart()
+        {
+            SetPaused(false);
+            foreach (var v in npcViews) if (v != null) Destroy(v.gameObject);
+            npcViews.Clear(); lines.Clear();
+            sim = null; lesson = null; Report = null; error = null;
+            eventsSeen = 0; accumulator = 0; clock = 0; Aborted = false;
+            if (Restarted != null) Restarted();
+            Begin();
+        }
+
+        public void Abort()
+        {
+            if (Over) return;
+            SetPaused(false);
+            Aborted = true;
+            if (Restarted != null) Restarted();   // stop any line still waiting to be spoken
+            lines.Clear();
+            Debug.Log("Lesson aborted by the learner - not graded, no report.");
+        }
+
+        void Begin()
         {
             string path = Path.Combine(Application.streamingAssetsPath, "tracks", TrackFile);
             try
@@ -84,7 +138,9 @@ namespace DriveSim.Game
 
         void Update()
         {
-            if (sim == null || sim.Done || (lesson != null && lesson.Done)) return;
+            if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P)) SetPaused(!Paused);
+            if (Paused || Over) return;
+            clock += Time.deltaTime;
             // Fixed-step catch-up: the simulation must never see a variable dt, or replays stop matching.
             accumulator += Time.deltaTime;
             int guard = 0;
@@ -96,7 +152,7 @@ namespace DriveSim.Game
             }
             Speak();
             Draw();
-            if ((sim.Done || (lesson != null && lesson.Done)) && Report == null)
+            if ((sim.Done || (lesson != null && lesson.Done)) && Report == null && !Aborted)
             {
                 Report = Scorer.Build(sim);
                 Debug.Log("Run finished: " + Report.ToJson());
@@ -138,7 +194,7 @@ namespace DriveSim.Game
                 var e = lesson.Events[eventsSeen];
                 string text = LessonText.Say(e, Language);
                 if (string.IsNullOrEmpty(text)) continue;
-                lines.Add(new KeyValuePair<string, float>(text, Time.time));
+                lines.Add(new KeyValuePair<string, float>(text, clock));
                 if (lines.Count > 2) lines.RemoveAt(0);
                 Debug.Log("[Instructor] " + text);
                 if (InstructorSaid != null) InstructorSaid(e, text);
@@ -183,7 +239,7 @@ namespace DriveSim.Game
         float LineAlpha(float saidAt, bool verdict)
         {
             if (verdict) return 1f;
-            float age = Time.time - saidAt;
+            float age = clock - saidAt;
             return Mathf.Clamp01(1f - (age - LineSeconds));
         }
 
@@ -194,6 +250,14 @@ namespace DriveSim.Game
             GUI.Label(new Rect(10, 10, 400, 20), string.Format("{0:0} km/h   t {1:0.0}s   faults {2}", sim.Ego.Speed * 3.6, sim.Time, sim.Faults.Count));
             if (Report != null && lesson == null) GUI.Label(new Rect(10, 30, 600, 20), string.Format("Score {0} ({1})", Report.Score, Report.Passed ? "pass" : "fail"));
             if (lesson == null) return;
+            if (Aborted)
+            {
+                if (lineStyle == null) lineStyle = new GUIStyle(GUI.skin.box) { fontSize = 22, wordWrap = true, alignment = TextAnchor.MiddleCenter };
+                float aw = Mathf.Min(Screen.width - 40, 720);
+                GUI.Box(new Rect((Screen.width - aw) / 2, Screen.height - 96, aw, 76),
+                    Language != "en" ? "Lektionen avbröts. Den räknas inte som godkänd eller underkänd." : "Lesson stopped. It counts as neither passed nor failed.", lineStyle);
+                return;
+            }
 
             if (lineStyle == null)
             {

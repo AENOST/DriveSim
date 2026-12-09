@@ -1,0 +1,43 @@
+// The learner's choices for the driving lesson (ADR-0014): language, voice, text, volume, steering. Saved on this
+// device only (PlayerPrefs). Kirill's decision 2026-12-09: device now, account sync later, once the game lives in the
+// app and there is something to sync with. Every value read back is checked, so a damaged or hand-edited pref
+// falls back to the default instead of breaking the lesson.
+using System;
+using DriveSim.Sim;
+using UnityEngine;
+
+namespace DriveSim.Game
+{
+    public static class GameSettings
+    {
+        const string KLang = "drivesim.lang", KVoice = "drivesim.voice", KText = "drivesim.text",
+                     KVolume = "drivesim.volume", KScheme = "drivesim.controls.scheme";
+
+        /// <summary>Raised after any setting changes, so the runner and the voice can follow at once.</summary>
+        public static event Action Changed;
+
+        public static string Language
+        {
+            get { string v = PlayerPrefs.GetString(KLang, "sv"); return v == "en" ? "en" : "sv"; }
+            set { PlayerPrefs.SetString(KLang, value == "en" ? "en" : "sv"); Save(); }
+        }
+
+        public static bool Voice { get { return PlayerPrefs.GetInt(KVoice, 1) != 0; } set { PlayerPrefs.SetInt(KVoice, value ? 1 : 0); Save(); } }
+        public static bool Text { get { return PlayerPrefs.GetInt(KText, 1) != 0; } set { PlayerPrefs.SetInt(KText, value ? 1 : 0); Save(); } }
+
+        /// <summary>0..1. Stored in steps of 10 % so the menu's minus and plus land on round numbers.</summary>
+        public static float Volume
+        {
+            get { float v = PlayerPrefs.GetFloat(KVolume, 0.8f); return float.IsNaN(v) ? 0.8f : Mathf.Clamp01(v); }
+            set { PlayerPrefs.SetFloat(KVolume, Mathf.Round(Mathf.Clamp01(value) * 10f) / 10f); Save(); }
+        }
+
+        public static ControlScheme Scheme
+        {
+            get { int v = PlayerPrefs.GetInt(KScheme, (int)ControlScheme.Buttons); return Enum.IsDefined(typeof(ControlScheme), v) ? (ControlScheme)v : ControlScheme.Buttons; }
+            set { PlayerPrefs.SetInt(KScheme, (int)value); Save(); }
+        }
+
+        static void Save() { PlayerPrefs.Save(); if (Changed != null) Changed(); }
+    }
+}
