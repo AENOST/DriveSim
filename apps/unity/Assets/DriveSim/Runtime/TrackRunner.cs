@@ -44,8 +44,12 @@ namespace DriveSim.Game
         Track track;
         LessonRun lesson;
         int eventsSeen;
-        readonly List<string> lines = new List<string>();
-        GUIStyle lineStyle, scoreStyle;
+        // What the instructor said and when (Time.time). Lines fade out after LineSeconds so old directions do not
+        // sit on screen while the learner is already doing the next thing - Kirill found the old text distracting.
+        readonly List<KeyValuePair<string, float>> lines = new List<KeyValuePair<string, float>>();
+        [Tooltip("Seconds an instructor line stays on screen before it fades. The verdict at the end stays.")]
+        public float LineSeconds = 4f;
+        GUIStyle lineStyle, oldLineStyle, scoreStyle;
         readonly List<Transform> npcViews = new List<Transform>();
         double accumulator;
         string error;
@@ -124,8 +128,8 @@ namespace DriveSim.Game
             Speak();
         }
 
-        // Turns new lesson events into lines. Several can land in one frame ("Bra." then the next direction),
-        // so the last two stay on screen rather than the second wiping the first before anyone reads it.
+        // Turns new lesson events into lines. Several can land in one frame ("Bra." then the next direction), so the
+        // one before the newest is kept too - smaller and dimmer - until it fades.
         void Speak()
         {
             if (lesson == null) return;
@@ -134,7 +138,7 @@ namespace DriveSim.Game
                 var e = lesson.Events[eventsSeen];
                 string text = LessonText.Say(e, Language);
                 if (string.IsNullOrEmpty(text)) continue;
-                lines.Add(text);
+                lines.Add(new KeyValuePair<string, float>(text, Time.time));
                 if (lines.Count > 2) lines.RemoveAt(0);
                 Debug.Log("[Instructor] " + text);
                 if (InstructorSaid != null) InstructorSaid(e, text);
@@ -175,6 +179,14 @@ namespace DriveSim.Game
             }
         }
 
+        // Full for LineSeconds, then a one-second fade. The final verdict never fades.
+        float LineAlpha(float saidAt, bool verdict)
+        {
+            if (verdict) return 1f;
+            float age = Time.time - saidAt;
+            return Mathf.Clamp01(1f - (age - LineSeconds));
+        }
+
         void OnGUI()
         {
             if (error != null) { GUI.Label(new Rect(10, 10, 900, 60), "Track error: " + error); return; }
@@ -193,8 +205,20 @@ namespace DriveSim.Game
                 lesson.Score, lesson.RouteLost, lesson.RulesLost), scoreStyle);
             if (ShowInstructorText && lines.Count > 0)
             {
-                float w = Mathf.Min(Screen.width - 40, 720);
-                GUI.Box(new Rect((Screen.width - w) / 2, Screen.height - 120, w, 100), string.Join("\n", lines.ToArray()), lineStyle);
+                if (oldLineStyle == null) oldLineStyle = new GUIStyle(lineStyle) { fontSize = 16 };
+                float w = Mathf.Min(Screen.width - 40, 720), x = (Screen.width - w) / 2;
+                Color keep = GUI.color;
+                for (int i = 0; i < lines.Count; i++)
+                {
+                    bool newest = i == lines.Count - 1;
+                    float alpha = LineAlpha(lines[i].Value, newest && lesson.Done);
+                    if (alpha <= 0f) continue;
+                    if (!newest) alpha *= 0.55f;
+                    GUI.color = new Color(keep.r, keep.g, keep.b, keep.a * alpha);
+                    if (newest) GUI.Box(new Rect(x, Screen.height - 96, w, 76), lines[i].Key, lineStyle);
+                    else GUI.Box(new Rect(x + w * 0.1f, Screen.height - 132, w * 0.8f, 32), lines[i].Key, oldLineStyle);
+                }
+                GUI.color = keep;
             }
         }
     }

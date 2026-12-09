@@ -131,7 +131,7 @@ namespace SimCore.Tests
         /// <summary>A driver who follows the path at its target speeds, slows ahead of tighter bits, and at every
         /// must_yield zone the path runs through stops short until the road user it must yield to is well clear.
         /// It knows the rules the track lists and nothing else - which is the point.</summary>
-        public static void Polite(Simulation sim, RoutePath path, Action<Simulation> onTick, int maxTicks = 9000)
+        public static void Polite(Simulation sim, RoutePath path, Action<Simulation> onTick, int maxTicks = 9000, string stopZone = null)
         {
             var f = new Follower(path.Points, 6);
             var yields = new List<RuleSpec>(); var cleared = new HashSet<string>();
@@ -168,6 +168,13 @@ namespace SimCore.Tests
                         hold = true;                                    // brake to a full stop inside the zone, then go
                         if (sim.Ego.Speed <= Simulation.StopSpeed) stopped.Add(r.Id);
                     }
+                    else { double d = z.DistanceTo(sim.Ego.Pos); if (d < 30) target = Math.Min(target, Math.Max(1.5, Math.Sqrt(2 * 1.2 * d))); }
+                }
+                if (stopZone != null)
+                {
+                    // "Stanna vid vägkanten": brake into the zone and stay stopped.
+                    var z = sim.Track.Zones[stopZone];
+                    if (z.Contains(sim.Ego.Pos)) hold = true;
                     else { double d = z.DistanceTo(sim.Ego.Pos); if (d < 30) target = Math.Min(target, Math.Max(1.5, Math.Sqrt(2 * 1.2 * d))); }
                 }
                 foreach (var r in yields)

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "drivesim.lesson/1",
   "title": "DriveSim driving lesson (ADR-0014)",
-  "description": "An instructor's route over one track. Cross-references (zones exist on the track, the last step is finish) are enforced by validateLesson in src/index.js and LessonLoader in SimCore.",
+  "description": "An instructor's route over one track. Cross-references (zones exist on the track, the last step is finish or stop_here) are enforced by validateLesson in src/index.js and LessonLoader in SimCore.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema", "id", "version", "kind", "track", "title", "steps", "penalties", "pass"],
@@ -23,7 +23,7 @@
         "required": ["id", "instruction", "announce_m", "target_zone"],
         "properties": {
           "id": { "type": "string" },
-          "instruction": { "enum": ["follow_road", "turn_left", "turn_right", "roundabout_exit", "finish", "straight"] },
+          "instruction": { "enum": ["follow_road", "turn_left", "turn_right", "roundabout_exit", "finish", "straight", "stop_here"] },
           "exit": { "type": "integer", "minimum": 1, "description": "roundabout_exit only; 1 = first exit" },
           "announce_m": { "type": "number", "minimum": 0, "description": "metres from the target zone at which the instruction is spoken" },
           "announce_zone": { "type": "string", "description": "the junction; the spoken distance is measured to it (default: target_zone)" },

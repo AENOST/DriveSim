@@ -111,6 +111,19 @@ self-cancel on the steering input returning after a turn) is in SimCore's `Contr
 Blinkers are **not** scored: that needs a sourced fact first, like every other rule. Not run on a phone yet, and
 the tilt axes come from Unity's documented device axes, not a measurement.
 
-Not built yet: speed-limit signs, a "stop here" instruction (the simulation ends the run on entering the finish,
-so a full stop cannot be judged yet), a settings screen for voice/text/controls (only a temporary steering
+**Speed-limit signs, 2026-12-09.** C31 is now a sign type, backed by a new catalog fact (VMF 2 kap. 8 §, read
+from the primary text). A c31 sign names the max_speed rule it puts in force and must cite the same fact, so the
+number drawn on the sign is the number enforced - both loaders refuse anything else. The stretch after junction
+B is 40, back to 50 after C. Speeding is faulted half a second into the zone, so the instructor names a new limit
+on the approach (within 30 m of a sign the car faces), not after the fault is already coming, and never repeats
+an unchanged limit. Instructor lines now fade after four seconds (the verdict stays), because the old text was
+distracting while driving. New clips: `limit-<kmh>` - rerun `scripts/generate-voice.js`.
+
+**Stop here, 2026-12-09.** Planned lessons now end with "stanna vid vägkanten": the last step is done only by a
+full stop (≤ 0.05 m/s, the same standstill as stopplikt) inside the finish zone. Driving through and out the other
+side is a missed step, and the instructor says "Du stannade inte där jag sa." Hand-written lessons may still end
+with plain finish; stop_here is only allowed as the last step. 60/60 planned town lessons pass with a driver that
+stops; a driver that rolls through misses. New clips: `ins-stop_here-*` and `missed-no_stop`.
+
+Not built yet: a settings screen for voice/text/controls (only a temporary steering
 switch exists), blinker lamps on the car, blinker scoring, a first-person camera (Kirill, 2026-12-09: wanted as a choice later, not now), and a device build.

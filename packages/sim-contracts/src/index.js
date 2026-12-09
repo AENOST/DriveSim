@@ -8,7 +8,7 @@ const path = require('path');
 const FAMILIES = ['junction', 'roundabout', 'motorway', 'urban', 'rural', 'parking', 'conditions', 'special', 'vru', 'eco', 'risk'];
 const SEVERITIES = ['minor', 'major', 'critical'];
 const PREDICATES = ['max_speed', 'must_yield', 'min_following_time', 'must_stop'];
-const SIGN_TYPES = ['b1', 'b2'];
+const SIGN_TYPES = ['b1', 'b2', 'c31'];
 const FACT_RE = /^rf\.[a-z]+\.[a-z0-9-]+\.[a-z0-9-]+$/;
 
 const isNum = x => typeof x === 'number' && Number.isFinite(x);
@@ -84,6 +84,12 @@ function validateTrack(t, facts) {
     need(isPt(sg.pos) && isNum(sg.facing_deg), `sign ${sg.id}: needs pos and facing_deg`);
     if (sg.line !== undefined) need(Array.isArray(sg.line) && sg.line.length === 2 && sg.line.every(isPt), `sign ${sg.id}: line needs two points`);
     checkFact(sg.fact, `sign ${sg.id}`);
+    // c31: the sign names the max_speed rule it puts in force, cited to the same fact (mirrors TrackLoader).
+    if (sg.type === 'c31') {
+      const r = (t.rules || []).find(x => x.id === sg.rule);
+      need(!!r && r.type === 'max_speed', `sign ${sg.id}: rule ${sg.rule} is not a max_speed rule`);
+      if (r) need(r.fact === sg.fact, `sign ${sg.id}: its rule cites ${r.fact}, not the sign's fact ${sg.fact}`);
+    } else need(sg.rule === undefined, `sign ${sg.id}: only c31 signs name a rule`);
   });
 
   // Road network (ADR-0014): optional. Mirrors RoadNetwork.Build in SimCore.
@@ -141,10 +147,10 @@ function validateRunReport(r) {
   return e;
 }
 
-const INSTRUCTIONS = ['follow_road', 'turn_left', 'turn_right', 'roundabout_exit', 'finish', 'straight'];
+const INSTRUCTIONS = ['follow_road', 'turn_left', 'turn_right', 'roundabout_exit', 'finish', 'straight', 'stop_here'];
 
 /** Driving lesson (ADR-0014). Mirrors LessonLoader in SimCore: every zone a step names must exist on the
- *  track the lesson runs on, and the last step must be the finish. @returns {string[]} problems. */
+ *  track the lesson runs on, and the last step must be finish or stop_here. @returns {string[]} problems. */
 function validateLesson(l, tracksById) {
   const e = [];
   const need = (c, m) => { if (!c) e.push(m); };
@@ -169,7 +175,8 @@ function validateLesson(l, tracksById) {
     if (track && s.announce_zone !== undefined) need(zones.has(s.announce_zone), `step ${s.id}: unknown announce zone ${s.announce_zone}`);
     (s.fail_zones || []).forEach(z => { if (track) need(zones.has(z), `step ${s.id}: unknown fail zone ${z}`); });
   });
-  need(steps.length > 0 && steps[steps.length - 1].instruction === 'finish', 'the last step must be finish');
+  need(steps.length > 0 && ['finish', 'stop_here'].includes(steps[steps.length - 1].instruction), 'the last step must be finish or stop_here');
+  steps.slice(0, -1).forEach(st => need(st.instruction !== 'stop_here', `step ${st.id}: stop_here ends the lesson, so it can only be the last step`));
   const p = l.penalties || {};
   need(['missed_step', 'minor', 'major', 'critical'].every(k => Number.isInteger(p[k]) && p[k] >= 0 && p[k] <= 100), 'penalties: whole numbers 0-100');
   need(l.pass && Number.isInteger(l.pass.min_score) && l.pass.min_score >= 0 && l.pass.min_score <= 100 && typeof l.pass.fail_on_critical === 'boolean', 'bad pass criteria');

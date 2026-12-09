@@ -11,7 +11,7 @@ using System.Collections.Generic;
 
 namespace DriveSim.Sim
 {
-    public enum Instruction { FollowRoad, TurnLeft, TurnRight, RoundaboutExit, Finish, Straight }   // append only: the index is the name
+    public enum Instruction { FollowRoad, TurnLeft, TurnRight, RoundaboutExit, Finish, Straight, StopHere }   // append only: the index is the name
 
     public sealed class LessonStep
     {
@@ -44,7 +44,7 @@ namespace DriveSim.Sim
 
     public static class LessonLoader
     {
-        static readonly string[] Instructions = { "follow_road", "turn_left", "turn_right", "roundabout_exit", "finish", "straight" };
+        static readonly string[] Instructions = { "follow_road", "turn_left", "turn_right", "roundabout_exit", "finish", "straight", "stop_here" };
         static readonly string[] Kinds = { "area", "general" };
 
         /// <summary>Parses a lesson and checks every zone it names exists on the track it claims to run on.</summary>
@@ -111,7 +111,9 @@ namespace DriveSim.Sim
                 l.Steps.Add(st);
             }
             if (l.Steps.Count == 0) problems.Add("a lesson needs at least one step");
-            else if (l.Steps[l.Steps.Count - 1].Instruction != Instruction.Finish) problems.Add("the last step must be finish");
+            else if (l.Steps[l.Steps.Count - 1].Instruction != Instruction.Finish && l.Steps[l.Steps.Count - 1].Instruction != Instruction.StopHere) problems.Add("the last step must be finish or stop_here");
+            for (int i = 0; i + 1 < l.Steps.Count; i++)
+                if (l.Steps[i].Instruction == Instruction.StopHere) problems.Add("step " + l.Steps[i].Id + ": stop_here ends the lesson, so it can only be the last step");
 
             var pen = Json.Obj(Json.Get(r, "penalties", "lesson"), "penalties");
             l.MissedStepPoints = Points(pen, "missed_step", problems);
@@ -134,7 +136,7 @@ namespace DriveSim.Sim
         }
     }
 
-    public enum LessonEventKind { Start, Instruction, StepDone, StepMissed, RuleFault, Finished }
+    public enum LessonEventKind { Start, Instruction, StepDone, StepMissed, RuleFault, Finished, SpeedLimit }   // append only
 
     public struct LessonEvent
     {
@@ -142,9 +144,10 @@ namespace DriveSim.Sim
         public LessonEventKind Kind;
         public string StepId;
         public Instruction Instruction; public int Exit; public int DistanceM;   // Instruction
-        public string RuleId, RuleType, FactId; public Severity Severity; public double Kmh;   // RuleFault
+        public string RuleId, RuleType, FactId; public Severity Severity; public double Kmh;   // RuleFault; SpeedLimit uses Kmh and FactId
         public int Points;               // points lost by this event (0 when none)
         public bool TimedOut;            // StepMissed because the run ran out of time
+        public bool NotStopped;          // StepMissed because the car drove out of a stop_here zone without stopping
         public bool Passed; public int Score;   // Finished
     }
 
@@ -160,19 +163,37 @@ namespace DriveSim.Sim
         public int Score { get { return Math.Max(0, 100 - RouteLost - RulesLost); } }
         public bool Passed { get { return passed; } }
 
-        int cur, faultsSeen; bool announced, started, finished, passed;
+        int cur, faultsSeen; bool announced, started, finished, passed, inStopZone;
         readonly bool[] missed;
+        readonly List<Sign> limitSigns = new List<Sign>(); readonly bool[] inLimit; double lastLimit;
 
         public LessonRun(Lesson lesson, Simulation sim)
         {
             if (lesson.TrackId != sim.Track.Id) throw new ArgumentException("lesson " + lesson.Id + " runs on " + lesson.TrackId + ", not " + sim.Track.Id);
             Lesson = lesson; Sim = sim; missed = new bool[lesson.Steps.Count];
+            foreach (var sg in sim.Track.Signs) if (sg.Type == "c31") limitSigns.Add(sg);
+            inLimit = new bool[limitSigns.Count];
             // In a lesson the instructor decides when the drive is over, not the track's end zone: a planned route
             // may well pass through that zone on the way somewhere else. The time limit still applies.
             sim.StopAtEndZone = false;
         }
 
         void Emit(LessonEvent e) { e.T = Sim.Time; Events.Add(e); }
+
+        /// <summary>How far before a speed-limit sign the instructor names it.</summary>
+        public const double LimitAnnounceM = 30;
+
+        // The sign is ahead of the car, within LimitAnnounceM, no more than 12 m to the side, and its face looks back at the car (within ~45°).
+        bool Approaching(Sign sg)
+        {
+            double hx = Math.Cos(Sim.Ego.Heading), hy = Math.Sin(Sim.Ego.Heading);
+            double dx = sg.Pos.X - Sim.Ego.Pos.X, dy = sg.Pos.Y - Sim.Ego.Pos.Y;
+            double ahead = dx * hx + dy * hy;
+            if (ahead <= 0 || ahead > LimitAnnounceM) return false;
+            if (Math.Abs(dx * hy - dy * hx) > 12) return false;   // beside a road the car is not on
+            double f = sg.FacingDeg * Math.PI / 180;
+            return -(Math.Cos(f) * hx + Math.Sin(f) * hy) > 0.7;
+        }
 
         public void Observe()
         {
@@ -196,6 +217,23 @@ namespace DriveSim.Sim
                 });
             }
 
+            // Speed-limit signs. The limit holds from the sign, and speeding is faulted after half a second, so the
+            // instructor names it on the approach (a sign the car is facing, within LimitAnnounceM ahead) rather
+            // than once the fault is already coming. Said once per new limit: 50 into 50 stays quiet.
+            for (int i = 0; i < limitSigns.Count; i++)
+            {
+                var sg = limitSigns[i];
+                string zone = null;
+                foreach (var r in Sim.Track.Rules) if (r.Id == sg.RuleId) { zone = r.Zone; break; }
+                bool near = (zone != null && Sim.Track.Zones[zone].Contains(Sim.Ego.Pos)) || Approaching(sg);
+                if (near && !inLimit[i] && sg.Kmh != lastLimit)
+                {
+                    lastLimit = sg.Kmh;
+                    Emit(new LessonEvent { Kind = LessonEventKind.SpeedLimit, Kmh = sg.Kmh, FactId = sg.FactId, StepId = cur < Lesson.Steps.Count ? Lesson.Steps[cur].Id : null });
+                }
+                inLimit[i] = near;
+            }
+
             // Then the route. Only the open step is checked, so a learner is never judged on a turn they have
             // not been told about yet.
             while (cur < Lesson.Steps.Count)
@@ -214,10 +252,20 @@ namespace DriveSim.Sim
                         Emit(new LessonEvent { Kind = LessonEventKind.Instruction, StepId = step.Id, Instruction = step.Instruction, Exit = step.Exit, DistanceM = RoundTo10(d) });
                     }
                 }
-                if (target.Contains(Sim.Ego.Pos))
+                bool done = target.Contains(Sim.Ego.Pos);
+                if (step.Instruction == Instruction.StopHere)
+                {
+                    // "Stanna här" is done only by stopping inside the zone - the same standstill as stopplikt.
+                    // Rolling through and out the other side is a miss, and the instructor says why.
+                    bool inside = done;
+                    done = inside && Sim.Ego.Speed <= Simulation.StopSpeed;
+                    if (!done && inside) { inStopZone = true; break; }
+                    if (!done && inStopZone) { inStopZone = false; Miss(cur, false, true); cur++; announced = false; continue; }
+                }
+                if (done)
                 {
                     Emit(new LessonEvent { Kind = LessonEventKind.StepDone, StepId = step.Id });
-                    cur++; announced = false; continue;
+                    cur++; announced = false; inStopZone = false; continue;
                 }
                 bool wrong = false;
                 foreach (var z in step.FailZones) if (Sim.Track.Zones[z].Contains(Sim.Ego.Pos)) { wrong = true; break; }
@@ -236,11 +284,11 @@ namespace DriveSim.Sim
             }
         }
 
-        void Miss(int i, bool timedOut)
+        void Miss(int i, bool timedOut, bool notStopped = false)
         {
             missed[i] = true;
             RouteLost += Lesson.MissedStepPoints;
-            Emit(new LessonEvent { Kind = LessonEventKind.StepMissed, StepId = Lesson.Steps[i].Id, Points = Lesson.MissedStepPoints, TimedOut = timedOut });
+            Emit(new LessonEvent { Kind = LessonEventKind.StepMissed, StepId = Lesson.Steps[i].Id, Points = Lesson.MissedStepPoints, TimedOut = timedOut, NotStopped = notStopped });
         }
 
         // An instructor says "in 40 metres", not "in 37.4". Under 15 m it is "here" (0).
@@ -259,7 +307,7 @@ namespace DriveSim.Sim
         public const int MaxAnnounceM = 200;
         public const int MaxExit = 6;
         public static readonly int[] SpokenLimitsKmh = { 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120 };
-        static readonly string[] Names = { "follow_road", "turn_left", "turn_right", "roundabout_exit", "finish", "straight" };
+        static readonly string[] Names = { "follow_road", "turn_left", "turn_right", "roundabout_exit", "finish", "straight", "stop_here" };
         static readonly string[] OrdSv = { "första", "andra", "tredje", "fjärde", "femte", "sjätte" };
         static readonly string[] OrdEn = { "first", "second", "third", "fourth", "fifth", "sixth" };
         static readonly string[] FaultTypes = { "max_speed", "must_yield", "min_following_time", "must_stop", "collision" };
@@ -286,8 +334,12 @@ namespace DriveSim.Sim
                 case LessonEventKind.StepDone: return sv ? "Bra." : "Good.";
                 case LessonEventKind.StepMissed:
                     if (e.TimedOut) return sv ? "Tiden tog slut innan vi kom fram." : "We ran out of time before we got there.";
+                    if (e.NotStopped) return sv ? "Du stannade inte där jag sa." : "You didn't stop where I said.";
                     return sv ? "Det där var fel väg." : "That was the wrong way.";
                 case LessonEventKind.RuleFault: return Fault(e, sv);
+                case LessonEventKind.SpeedLimit:
+                    string lim = e.Kmh.ToString("0", System.Globalization.CultureInfo.InvariantCulture);
+                    return sv ? "Här gäller " + lim + " km/h." : "The speed limit here is " + lim + " km/h.";
                 case LessonEventKind.Finished:
                     if (e.Passed) return sv ? "Bra kört. Övningslektionen är godkänd." : "Well driven. Practice lesson passed.";
                     return sv ? "Övningslektionen blev inte godkänd. Vi tar den igen." : "Practice lesson not passed. Let's do it again.";
@@ -305,11 +357,12 @@ namespace DriveSim.Sim
                 case LessonEventKind.Instruction:
                     return "ins-" + Names[(int)e.Instruction] + (e.Instruction == Instruction.RoundaboutExit ? "-" + e.Exit : "") + "-d" + e.DistanceM;
                 case LessonEventKind.StepDone: return "done";
-                case LessonEventKind.StepMissed: return e.TimedOut ? "missed-timeout" : "missed-wrong_way";
+                case LessonEventKind.StepMissed: return e.TimedOut ? "missed-timeout" : e.NotStopped ? "missed-no_stop" : "missed-wrong_way";
                 case LessonEventKind.RuleFault:
                     string t = Array.IndexOf(FaultTypes, e.RuleType) >= 0 ? e.RuleType : "other";
                     return "fault-" + t + (t == "max_speed" ? "-" + ((int)Math.Round(e.Kmh)).ToString(System.Globalization.CultureInfo.InvariantCulture) : "");
                 case LessonEventKind.Finished: return e.Passed ? "finish-pass" : "finish-fail";
+                case LessonEventKind.SpeedLimit: return "limit-" + ((int)Math.Round(e.Kmh)).ToString(System.Globalization.CultureInfo.InvariantCulture);
             }
             return "";
         }
@@ -322,6 +375,7 @@ namespace DriveSim.Sim
             all.Add(new LessonEvent { Kind = LessonEventKind.StepDone });
             all.Add(new LessonEvent { Kind = LessonEventKind.StepMissed });
             all.Add(new LessonEvent { Kind = LessonEventKind.StepMissed, TimedOut = true });
+            all.Add(new LessonEvent { Kind = LessonEventKind.StepMissed, NotStopped = true });
             all.Add(new LessonEvent { Kind = LessonEventKind.Finished, Passed = true });
             all.Add(new LessonEvent { Kind = LessonEventKind.Finished, Passed = false });
             var dists = new List<int> { 0 };
@@ -339,6 +393,7 @@ namespace DriveSim.Sim
                 else all.Add(new LessonEvent { Kind = LessonEventKind.RuleFault, RuleType = t });
             }
             all.Add(new LessonEvent { Kind = LessonEventKind.RuleFault, RuleType = "other" });
+            foreach (int k in SpokenLimitsKmh) all.Add(new LessonEvent { Kind = LessonEventKind.SpeedLimit, Kmh = k });
             var map = new SortedDictionary<string, string>(StringComparer.Ordinal);
             foreach (var e in all) map[Key(e)] = Spoken(e, lang);
             return map;
@@ -375,6 +430,7 @@ namespace DriveSim.Sim
                     break;
                 case Instruction.Finish: act = sv ? "kör fram till målet." : "drive on to the finish."; break;
                 case Instruction.Straight: act = sv ? "kör rakt fram i korsningen." : "go straight on at the junction."; break;
+                case Instruction.StopHere: act = sv ? "stanna vid vägkanten." : "pull over and stop."; break;
                 default: act = sv ? "följ vägen." : "follow the road."; break;
             }
             string s = lead + act;

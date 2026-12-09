@@ -18,7 +18,7 @@ is the point of a security student's portfolio project.
 apps/web            the app: index.html, css/style.css, js/*.js
 apps/unity          Unity skeleton; never opened in the editor yet
 packages/core       exam assembly, scoring, Elo/1PL rating, SRS, readiness, learner model
-packages/rule-catalog     sourced RuleFacts (342) — the answer keys' evidence
+packages/rule-catalog     sourced RuleFacts (343) — the answer keys' evidence
 packages/question-bank    the live bank (314 items)
 packages/sim-contracts    track + run-report schemas shared with Unity
 backend/supabase    migrations/, seed/, tests/  (SQL, RLS, 284 assertions)

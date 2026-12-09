@@ -88,7 +88,7 @@
             0
           ]
         ],
-        "speed_limit_kmh": 50
+        "speed_limit_kmh": 40
       },
       {
         "id": "kyrko_nb",
@@ -609,6 +609,18 @@
           0
         ],
         "radius": 6
+      },
+      {
+        "id": "speed_ce",
+        "shape": "rect",
+        "min": [
+          190,
+          -4
+        ],
+        "max": [
+          236,
+          4
+        ]
       }
     ],
     "conflict_points": [
@@ -855,6 +867,28 @@
           ]
         ],
         "fact": "rf.trafikregler.foretrade.stopplikt"
+      },
+      {
+        "id": "c31_40_b_east",
+        "type": "c31",
+        "pos": [
+          100,
+          -5
+        ],
+        "facing_deg": 180,
+        "rule": "speed_e2",
+        "fact": "rf.trafikregler.vagmarken.c31-hastighetsbegransning"
+      },
+      {
+        "id": "c31_50_c_east",
+        "type": "c31",
+        "pos": [
+          190,
+          -5
+        ],
+        "facing_deg": 180,
+        "rule": "speed_ce",
+        "fact": "rf.trafikregler.vagmarken.c31-hastighetsbegransning"
       }
     ]
   },
@@ -952,9 +986,18 @@
       "id": "speed_e2",
       "type": "max_speed",
       "zone": "speed_e2",
+      "kmh": 40,
+      "tolerance_kmh": 3,
+      "fact": "rf.trafikregler.vagmarken.c31-hastighetsbegransning",
+      "severity": "major"
+    },
+    {
+      "id": "speed_ce",
+      "type": "max_speed",
+      "zone": "speed_ce",
       "kmh": 50,
       "tolerance_kmh": 3,
-      "fact": "rf.trafikregler.hastighetsgranser.tattbebyggt",
+      "fact": "rf.trafikregler.vagmarken.c31-hastighetsbegransning",
       "severity": "major"
     },
     {
