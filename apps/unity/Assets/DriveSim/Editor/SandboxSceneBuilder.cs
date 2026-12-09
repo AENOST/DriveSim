@@ -111,6 +111,11 @@ namespace DriveSim.EditorTools
             runner.NpcPrefab = npcPrefab;
             runner.SteeredWheels = frontHubs;
             runner.LessonFile = "lesson.roundabout.exit.001.json";
+#if DRIVESIM_VOICE
+            // Clips are optional: missing ones are logged once and the line stays on screen.
+            var voice = runnerGo.AddComponent<VoicePlayer>();
+            voice.Runner = runner;
+#endif
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);

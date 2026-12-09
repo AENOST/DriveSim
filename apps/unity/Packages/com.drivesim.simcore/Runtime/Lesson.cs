@@ -233,13 +233,35 @@ namespace DriveSim.Sim
         static int RoundTo10(double d) { return d < 15 ? 0 : (int)(Math.Round(d / 10.0) * 10); }
     }
 
-    /// <summary>What the instructor says, in Swedish and English. One sentence per event; empty means silent.</summary>
+    /// <summary>What the instructor says, in Swedish and English, and the key of the recorded clip for it.
+    ///
+    /// The voice is pre-generated audio (Kirill, 2026-12-09), so every line the instructor can speak has to exist
+    /// as a file. That only works because the set is closed: distances are rounded to 10 m and capped, exit
+    /// numbers and spoken speed limits come from short fixed lists, and the score is shown, not spoken.
+    /// Phrases() enumerates the whole set; SimCore.Tests fails if packages/sim-contracts/voice/phrases.json has
+    /// drifted from it, and VoiceProblems() rejects a track or lesson that would ask for a line outside it.</summary>
     public static class LessonText
     {
+        public const int MaxAnnounceM = 200;
+        public const int MaxExit = 6;
+        public static readonly int[] SpokenLimitsKmh = { 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120 };
+        static readonly string[] Names = { "follow_road", "turn_left", "turn_right", "roundabout_exit", "finish" };
         static readonly string[] OrdSv = { "första", "andra", "tredje", "fjärde", "femte", "sjätte" };
         static readonly string[] OrdEn = { "first", "second", "third", "fourth", "fifth", "sixth" };
+        static readonly string[] FaultTypes = { "max_speed", "must_yield", "min_following_time", "collision" };
 
+        public static string InstructionName(Instruction i) { return Names[(int)i]; }
+
+        /// <summary>The on-screen line. Same as the spoken one, plus the score on the verdict.</summary>
         public static string Say(LessonEvent e, string lang)
+        {
+            string s = Spoken(e, lang);
+            if (e.Kind == LessonEventKind.Finished) s += (lang != "en" ? " " + e.Score + " poäng." : " " + e.Score + " points.");
+            return s;
+        }
+
+        /// <summary>The line the recorded clip says. Never contains a number outside the closed set.</summary>
+        public static string Spoken(LessonEvent e, string lang)
         {
             bool sv = lang != "en";
             switch (e.Kind)
@@ -253,10 +275,75 @@ namespace DriveSim.Sim
                     return sv ? "Det där var fel väg." : "That was the wrong way.";
                 case LessonEventKind.RuleFault: return Fault(e, sv);
                 case LessonEventKind.Finished:
-                    if (e.Passed) return sv ? "Bra kört. Övningslektionen är godkänd, " + e.Score + " poäng." : "Well driven. Practice lesson passed, " + e.Score + " points.";
-                    return sv ? "Övningslektionen blev inte godkänd, " + e.Score + " poäng. Vi tar den igen." : "Practice lesson not passed, " + e.Score + " points. Let's do it again.";
+                    if (e.Passed) return sv ? "Bra kört. Övningslektionen är godkänd." : "Well driven. Practice lesson passed.";
+                    return sv ? "Övningslektionen blev inte godkänd. Vi tar den igen." : "Practice lesson not passed. Let's do it again.";
             }
             return "";
+        }
+
+        /// <summary>File name (without extension) of the clip for this event, e.g. ins.roundabout_exit.1.d40.</summary>
+        public static string Key(LessonEvent e)
+        {
+            switch (e.Kind)
+            {
+                case LessonEventKind.Start: return "start";
+                case LessonEventKind.Instruction:
+                    return "ins." + Names[(int)e.Instruction] + (e.Instruction == Instruction.RoundaboutExit ? "." + e.Exit : "") + ".d" + e.DistanceM;
+                case LessonEventKind.StepDone: return "done";
+                case LessonEventKind.StepMissed: return e.TimedOut ? "missed.timeout" : "missed.wrong_way";
+                case LessonEventKind.RuleFault:
+                    string t = Array.IndexOf(FaultTypes, e.RuleType) >= 0 ? e.RuleType : "other";
+                    return "fault." + t + (t == "max_speed" ? "." + ((int)Math.Round(e.Kmh)).ToString(System.Globalization.CultureInfo.InvariantCulture) : "");
+                case LessonEventKind.Finished: return e.Passed ? "finish.pass" : "finish.fail";
+            }
+            return "";
+        }
+
+        /// <summary>Every clip the instructor can ask for, key -> spoken text, in key order.</summary>
+        public static SortedDictionary<string, string> Phrases(string lang)
+        {
+            var all = new List<LessonEvent>();
+            all.Add(new LessonEvent { Kind = LessonEventKind.Start });
+            all.Add(new LessonEvent { Kind = LessonEventKind.StepDone });
+            all.Add(new LessonEvent { Kind = LessonEventKind.StepMissed });
+            all.Add(new LessonEvent { Kind = LessonEventKind.StepMissed, TimedOut = true });
+            all.Add(new LessonEvent { Kind = LessonEventKind.Finished, Passed = true });
+            all.Add(new LessonEvent { Kind = LessonEventKind.Finished, Passed = false });
+            var dists = new List<int> { 0 };
+            for (int d = 20; d <= MaxAnnounceM; d += 10) dists.Add(d);     // RoundTo10 never yields 10
+            foreach (Instruction ins in Enum.GetValues(typeof(Instruction)))
+                foreach (int d in dists)
+                {
+                    if (ins == Instruction.RoundaboutExit)
+                        for (int x = 1; x <= MaxExit; x++) all.Add(new LessonEvent { Kind = LessonEventKind.Instruction, Instruction = ins, Exit = x, DistanceM = d });
+                    else all.Add(new LessonEvent { Kind = LessonEventKind.Instruction, Instruction = ins, DistanceM = d });
+                }
+            foreach (string t in FaultTypes)
+            {
+                if (t == "max_speed") { foreach (int k in SpokenLimitsKmh) all.Add(new LessonEvent { Kind = LessonEventKind.RuleFault, RuleType = t, Kmh = k }); }
+                else all.Add(new LessonEvent { Kind = LessonEventKind.RuleFault, RuleType = t });
+            }
+            all.Add(new LessonEvent { Kind = LessonEventKind.RuleFault, RuleType = "other" });
+            var map = new SortedDictionary<string, string>(StringComparer.Ordinal);
+            foreach (var e in all) map[Key(e)] = Spoken(e, lang);
+            return map;
+        }
+
+        /// <summary>Anything in this track or lesson that would make the instructor ask for a clip that does not exist.</summary>
+        public static List<string> VoiceProblems(Track track, Lesson lesson)
+        {
+            var p = new List<string>();
+            if (track != null)
+                foreach (var r in track.Rules)
+                    if (r.Type == "max_speed" && Array.IndexOf(SpokenLimitsKmh, (int)Math.Round(r.Kmh)) < 0)
+                        p.Add("rule " + r.Id + ": " + r.Kmh + " km/h is not a spoken limit");
+            if (lesson != null)
+                foreach (var st in lesson.Steps)
+                {
+                    if (st.AnnounceM > MaxAnnounceM) p.Add("step " + st.Id + ": announce_m over " + MaxAnnounceM + " would be spoken as a distance with no clip");
+                    if (st.Instruction == Instruction.RoundaboutExit && st.Exit > MaxExit) p.Add("step " + st.Id + ": exit " + st.Exit + " has no clip (max " + MaxExit + ")");
+                }
+            return p;
         }
 
         static string Direction(LessonEvent e, bool sv)
@@ -280,17 +367,13 @@ namespace DriveSim.Sim
 
         static string Fault(LessonEvent e, bool sv)
         {
+            string kmh = e.Kmh.ToString("0", System.Globalization.CultureInfo.InvariantCulture);
             switch (e.RuleType)
             {
-                case "max_speed":
-                    return sv ? "För fort. Här gäller " + e.Kmh.ToString("0", System.Globalization.CultureInfo.InvariantCulture) + " km/h."
-                              : "Too fast. The limit here is " + e.Kmh.ToString("0", System.Globalization.CultureInfo.InvariantCulture) + " km/h.";
-                case "must_yield":
-                    return sv ? "Du hade väjningsplikt där." : "You had to give way there.";
-                case "min_following_time":
-                    return sv ? "Håll längre avstånd till bilen framför." : "Keep a longer distance to the car in front.";
-                case "collision":
-                    return sv ? "Krock." : "Collision.";
+                case "max_speed": return sv ? "För fort. Här gäller " + kmh + " km/h." : "Too fast. The limit here is " + kmh + " km/h.";
+                case "must_yield": return sv ? "Du hade väjningsplikt där." : "You had to give way there.";
+                case "min_following_time": return sv ? "Håll längre avstånd till bilen framför." : "Keep a longer distance to the car in front.";
+                case "collision": return sv ? "Krock." : "Collision.";
             }
             return sv ? "Där bröt du mot en trafikregel." : "That broke a traffic rule.";
         }
