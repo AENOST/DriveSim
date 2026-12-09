@@ -519,6 +519,53 @@ namespace SimCore.Tests
                 Ok(threw, "lesson loader rejects " + why);
             }
 
+            // ---- touch controls (Controls.cs): the maths behind the on-screen wheel, tilt and blinkers
+            Near(InputShaping.WheelSteer(0), 0, 1e-12, "wheel: centred is straight");
+            Near(InputShaping.WheelSteer(60), 0.5, 1e-12, "wheel: half way counter-clockwise is half left");
+            Near(InputShaping.WheelSteer(-500), -1, 1e-12, "wheel: past full lock clamps to full right");
+            Near(InputShaping.WheelSteer(double.NaN), 0, 0, "wheel: NaN steers straight");
+            Near(InputShaping.TiltSteer(0.03), 0, 0, "tilt: inside the dead zone is straight");
+            Near(InputShaping.TiltSteer(InputShaping.TiltDeadZoneG + 1e-9), 0, 1e-6, "tilt: starts from zero at the dead zone edge, no jump");
+            Near(InputShaping.TiltSteer(0.9), -1, 1e-12, "tilt: right edge down steers full right");
+            Near(InputShaping.TiltSteer(-0.9), 1, 1e-12, "tilt: left edge down steers full left");
+            Ok(InputShaping.TiltSteer(0.2) < 0 && InputShaping.TiltSteer(0.2) > -1, "tilt: partial tilt is partial steer");
+            Near(InputShaping.DeltaDeg(1, 0, 0, 1), 90, 1e-9, "wheel: a quarter turn counter-clockwise is +90");
+            Near(InputShaping.DeltaDeg(-1, 0.01, -1, -0.01), 1.146, 0.01, "wheel: crossing the back of the circle stays small, no 360 jump");
+            {
+                double sum = 0;
+                double px = 1, py = 0;
+                for (int k = 1; k <= 8; k++)   // finger goes round 1.5 turns clockwise in 45° steps
+                {
+                    double a = -k * 67.5 * Math.PI / 180;
+                    sum += InputShaping.DeltaDeg(px, py, Math.Cos(a), Math.Sin(a));
+                    px = Math.Cos(a); py = Math.Sin(a);
+                }
+                Near(sum, -540, 1e-6, "wheel: summed deltas follow a thumb past 180 degrees");
+            }
+            {
+                var b = new Blinker();
+                b.Press(Indicator.Left);
+                Ok(b.State == Indicator.Left, "blinker: left stalk switches left on");
+                b.Observe(-0.8); b.Observe(0);
+                Ok(b.State == Indicator.Left, "blinker: steering the other way does not cancel it");
+                b.Observe(0.2); b.Observe(0.05);
+                Ok(b.State == Indicator.Left, "blinker: a small wiggle does not cancel it");
+                b.Observe(0.6); b.Observe(0.3);
+                Ok(b.State == Indicator.Left, "blinker: still on mid-turn");
+                b.Observe(0.05);
+                Ok(b.State == Indicator.Off, "blinker: cancels when the wheel comes back after the turn");
+                b.Press(Indicator.Right); b.Press(Indicator.Left);
+                Ok(b.State == Indicator.Left, "blinker: the other stalk switches over");
+                b.Observe(0.9);
+                b.Press(Indicator.Left);
+                Ok(b.State == Indicator.Off, "blinker: the same stalk again switches it off");
+                b.Press(Indicator.Left); b.Observe(0.0);
+                Ok(b.State == Indicator.Left, "blinker: pressing again starts unarmed, an earlier turn does not cancel it");
+                b.Observe(double.NaN);
+                Ok(b.State == Indicator.Left, "blinker: NaN input is ignored");
+            }
+            Ok(Enum.IsDefined(typeof(ControlScheme), 0) && (int)ControlScheme.Tilt == 2, "controls: saved scheme numbers are stable (append only)");
+
             Console.WriteLine(failed == 0
                 ? "✔ SimCore OK – " + n + " assertions (json, rng parity with JS, track loader, vehicle vs catalog stopping distances, rules, scoring, determinism, replay, lessons)"
                 : "✖ SimCore: " + failed + " of " + n + " assertions failed");

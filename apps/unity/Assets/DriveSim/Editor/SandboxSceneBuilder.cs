@@ -111,6 +111,8 @@ namespace DriveSim.EditorTools
             runner.EgoView = egoRoot.transform;
             runner.NpcPrefab = npcPrefab;
             runner.SteeredWheels = frontHubs;
+            // Pedals, steering (buttons / wheel / tilt, saved per device) and blinkers. The keyboard still works.
+            runner.Controls = runnerGo.AddComponent<TouchControls>();
             // The instructor plans a new route through the block each run; LessonFile is the fallback when this is off.
             runner.PlanRoute = true;
             runner.LessonFile = "lesson.roundabout.exit.001.json";

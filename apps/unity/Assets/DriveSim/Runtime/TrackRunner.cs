@@ -1,7 +1,8 @@
 // Thin presentation layer: it owns no rules and no scoring. Every decision lives in SimCore (engine-free, unit-tested
 // in apps/unity/SimCore.Tests); this component only feeds it input at a fixed rate and draws the result.
 //
-// Runs in the editor (first opened 2026-12-08). Still keyboard-only and not yet built for a device.
+// Runs in the editor (first opened 2026-12-08). Input comes from TouchControls (on-screen pedals, steering and
+// blinkers, plus the keyboard in the editor). Not yet built for a device.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -20,6 +21,8 @@ namespace DriveSim.Game
         public GameObject NpcPrefab;
         [Tooltip("Front wheel hubs, turned to the sim's current road-wheel angle. Cosmetic only.")]
         public Transform[] SteeredWheels;
+        [Tooltip("On-screen controls. Empty = keyboard only.")]
+        public TouchControls Controls;
 
         [Header("Lesson (ADR-0014)")]
         [Tooltip("File name under Assets/StreamingAssets/lessons. Empty = free drive, no instructor.")]
@@ -62,6 +65,7 @@ namespace DriveSim.Game
             catch (TrackFormatException ex) { error = ex.Message; Debug.LogError(error); return; }
             catch (IOException ex) { error = "Could not read " + path + ": " + ex.Message; Debug.LogError(error); return; }
 
+            if (Controls != null) Controls.Language = Language;
             sim = new Simulation(track, Seed);
             if (NpcPrefab != null)
                 foreach (var n in track.Npcs)
@@ -137,9 +141,9 @@ namespace DriveSim.Game
             }
         }
 
-        static VehicleInput ReadInput()
+        VehicleInput ReadInput()
         {
-            // Placeholder: keyboard in the editor. Replace with the touch wheel / pedals before any device build.
+            if (Controls != null) return Controls.Current;
             float steer = Input.GetAxisRaw("Horizontal") * -1f;        // sim: positive steer = left
             float v = Input.GetAxisRaw("Vertical");
             return new VehicleInput(Mathf.Max(0f, v), Mathf.Max(0f, -v), steer);

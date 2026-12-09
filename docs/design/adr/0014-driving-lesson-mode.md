@@ -99,6 +99,18 @@ the other car arriving from the *left* - where högerregeln would not make you w
 difference - and a fourth junction, C, with stopplikt. 60 planned lessons through it all pass, across nine
 finishes; the B1 and stop rules are tested directly in both directions.
 
-Not built yet: speed-limit signs, a "stop here"
-instruction (the simulation ends the run on entering the finish, so a full stop cannot be judged yet), the
-voice, and the settings for voice/text/controls.
+**Voice clips, 2026-12-09.** Kirill generated all 484 clips (sv-SE-SofieNeural, en-GB-SoniaNeural) and committed
+them; the test gate checks every clip against the phrase manifest. The key that was used was later exposed in a
+pasted log and has been regenerated. Lesson learnt: keys never go into a log that leaves the machine.
+
+**Touch controls, 2026-12-09.** Kirill's choices: two pedals bottom right; steering as buttons by default, with an
+on-screen wheel and phone tilt selectable; blinker stalks now, scored later. The maths (wheel angle summed across
+frames so a thumb can pass 180°, tilt with a dead zone that steering starts from rather than jumps past, blinker
+self-cancel on the steering input returning after a turn) is in SimCore's `Controls.cs` and tested headless;
+`TouchControls.cs` only reads fingers and draws placeholder IMGUI boxes. The chosen scheme is saved per device.
+Blinkers are **not** scored: that needs a sourced fact first, like every other rule. Not run on a phone yet, and
+the tilt axes come from Unity's documented device axes, not a measurement.
+
+Not built yet: speed-limit signs, a "stop here" instruction (the simulation ends the run on entering the finish,
+so a full stop cannot be judged yet), a settings screen for voice/text/controls (only a temporary steering
+switch exists), blinker lamps on the car, blinker scoring, and a device build.
