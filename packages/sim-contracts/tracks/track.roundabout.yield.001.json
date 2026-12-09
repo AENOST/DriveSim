@@ -1,7 +1,7 @@
 {
   "schema": "drivesim.track/1",
   "id": "track.roundabout.yield.001",
-  "version": 1,
+  "version": 2,
   "family": "roundabout",
   "title": {
     "sv": "Infart i cirkulationsplats – väjningsplikt",
@@ -90,6 +90,30 @@
           0
         ],
         "radius": 6
+      },
+      {
+        "id": "exit_zone",
+        "shape": "rect",
+        "min": [
+          14,
+          -4
+        ],
+        "max": [
+          24,
+          4
+        ]
+      },
+      {
+        "id": "ring_past_exit",
+        "shape": "rect",
+        "min": [
+          1,
+          5
+        ],
+        "max": [
+          14,
+          14
+        ]
       }
     ],
     "conflict_points": [

@@ -60,5 +60,21 @@ Unity owns only presentation: the town's look, the voice, the HUD, the controls.
 - Touch steering is hard to make feel good; expect iteration.
 
 ## First slice
-One area lesson in the roundabout that already exists: the instructor gives three or four instructions,
-both tallies run, the lesson passes or fails. It proves the loop before any town is built.
+One area lesson in the roundabout that already exists: the instructor gives directions, both tallies run, the
+lesson passes or fails. It proves the loop before any town is built.
+
+**Built 2026-12-09.** `Lesson.cs` in SimCore (loader, `LessonRun`, Swedish and English wording), lessons as
+their own files under `packages/sim-contracts/lessons` validated on both the JS and C# side, and
+`TrackRunner` printing the instructor and both tallies. The roundabout map has one exit, so the lesson has two
+real instructions rather than the three or four hoped for — padding it with directions the map cannot back
+would teach nothing. The town is what brings more.
+
+Two things the tests turned up rather than confirmed:
+- A car at 55 km/h cannot hold the 12 m ring (it needs ~19 m/s² of lateral grip; it has ~8), so it understeers
+  off the route and the route tally pays as well as the rule tally. That is correct, and it is now tested.
+- Route and rules are proven separate by a driver who speeds and ignores the give-way but slows enough to take
+  the ring: rule points lost, route points untouched.
+
+Not built yet: the road graph and route planner (lessons are still hand-written step lists), a "stop here"
+instruction (the simulation ends the run on entering the finish, so a full stop cannot be judged yet), the
+voice, and the settings for voice/text/controls.

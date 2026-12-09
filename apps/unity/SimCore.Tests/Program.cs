@@ -236,8 +236,89 @@ namespace SimCore.Tests
             Ok(System.Text.RegularExpressions.Regex.IsMatch(Json.Str(Json.Get(rep, "state_hash", "r"), "hash"), "^[0-9a-f]{8}$"), "report: state hash format");
             File.WriteAllText(Path.Combine(Path.GetTempPath(), "ds_run_report.json"), json);   // tests/sim-contracts.js can replay it
 
+            // ---- driving lesson (ADR-0014): the instructor, the route tally and the rule tally
+            string lessonJson = File.ReadAllText(Path.Combine(root, "packages/sim-contracts/lessons/lesson.roundabout.exit.001.json"));
+            var lesson = LessonLoader.Parse(lessonJson, track);
+            Ok(lesson.Steps.Count == 2 && lesson.Steps[0].Instruction == Instruction.RoundaboutExit, "lesson: loads its steps");
+
+            LessonRun good = null;
+            Bots.Careful(track, 1, onTick: s => { if (good == null) good = new LessonRun(lesson, s); good.Observe(); });
+            Ok(good.Done && good.Passed, "lesson: the careful driver passes (score " + good.Score + ")");
+            Ok(good.Score == 100 && good.RouteLost == 0 && good.RulesLost == 0, "lesson: and loses no points on either tally");
+            var kinds = good.Events.ConvertAll(e => e.Kind);
+            Ok(kinds[0] == LessonEventKind.Start && kinds[kinds.Count - 1] == LessonEventKind.Finished, "lesson: starts with a greeting and ends with a verdict");
+            int said = good.Events.FindIndex(e => e.Kind == LessonEventKind.Instruction && e.StepId == "take_exit");
+            int done = good.Events.FindIndex(e => e.Kind == LessonEventKind.StepDone && e.StepId == "take_exit");
+            Ok(said >= 0 && done > said, "lesson: the exit is announced before it is taken");
+            var ann = good.Events[said];
+            Ok(ann.DistanceM % 10 == 0 && ann.DistanceM >= 30 && ann.DistanceM <= 50, "lesson: announced at a round distance near announce_m (" + ann.DistanceM + " m)");
+            Ok(LessonText.Say(ann, "sv") == "Om " + ann.DistanceM + " meter, i rondellen, ta första avfarten.", "lesson: the Swedish wording reads like an instructor");
+            Ok(LessonText.Say(new LessonEvent { Kind = LessonEventKind.Instruction, Instruction = Instruction.RoundaboutExit, Exit = 2 }, "en")
+               == "At the roundabout, take the second exit.", "lesson: close by, the distance is dropped");
+
+            LessonRun rash = null;
+            Bots.Run(track, 1, 55, onTick: s => { if (rash == null) rash = new LessonRun(lesson, s); rash.Observe(); });
+            var faults = rash.Events.FindAll(e => e.Kind == LessonEventKind.RuleFault);
+            Ok(faults.Exists(e => e.RuleType == "max_speed") && faults.Exists(e => e.RuleType == "must_yield"), "lesson: speeding and failing to give way are both called out");
+            Ok(faults.TrueForAll(e => e.RuleType == "collision" || (e.FactId != null && e.FactId.StartsWith("rf."))), "lesson: each call-out links back to its rule fact");
+            Ok(rash.RouteLost > 0, "lesson: at 55 km/h the car cannot hold a 12 m ring - it understeers off the route, and the route tally pays too");
+
+            // Too fast on the approach and no look to the left, but slows enough to take the ring: the rules are
+            // broken, the route is not. The two tallies have to stay apart, or a wrong turn and a missed give-way
+            // become the same kind of error.
+            var rudeSim = new Simulation(track, 1); var rf = new Bots.Follower(Bots.RoundaboutPath(track), 8);
+            var rude = new LessonRun(lesson, rudeSim); rude.Observe();
+            while (!rude.Done && rudeSim.Tick < 5000)
+            {
+                var c = Bots.Speed(rudeSim.Ego.Speed, (rudeSim.Ego.Pos.X < -24 ? 58 : 24) / 3.6);
+                rudeSim.Step(new VehicleInput(c.Throttle, c.Brake, rf.Steer(rudeSim)));
+                rude.Observe();
+            }
+            Ok(rude.Events.Exists(e => e.Kind == LessonEventKind.RuleFault), "lesson: the rude driver is called out (" + rude.RulesLost + " rule points)");
+            Ok(rude.RulesLost > 0 && rude.RouteLost == 0, "lesson: the rule tally pays for it, the route tally does not - the route was right");
+            Ok(rash.CriticalFault && !rash.Passed, "lesson: a critical fault fails the lesson whatever the score");
+            var speedCall = faults.Find(e => e.RuleType == "max_speed");
+            Ok(LessonText.Say(speedCall, "sv") == "För fort. Här gäller 50 km/h.", "lesson: the speeding call-out names the limit");
+
+            // Miss the exit: go round the ring past it. The route tally pays; the next step is still judged.
+            var ring = track.Lanes["ring"];
+            var lost = new List<Vec2>(track.Lanes["approach"].Points);
+            for (int deg = 195; deg <= 450; deg += 15) lost.Add(ring.PointAt(deg * Math.PI / 180.0 * ring.Radius));
+            var wrongSim = new Simulation(track, 1); var wf = new Bots.Follower(lost, 8);
+            var wrong = new LessonRun(lesson, wrongSim); wrong.Observe();
+            while (!wrong.Done && wrongSim.Tick < 5000)
+            {
+                var c = Bots.Speed(wrongSim.Ego.Speed, 20 / 3.6);
+                wrongSim.Step(new VehicleInput(c.Throttle, c.Brake, wf.Steer(wrongSim)));
+                wrong.Observe();
+            }
+            var miss = wrong.Events.Find(e => e.Kind == LessonEventKind.StepMissed);
+            Ok(miss.StepId == "take_exit" && !miss.TimedOut, "lesson: driving past the exit is a wrong turn, not a timeout");
+            Ok(wrong.RouteLost >= lesson.MissedStepPoints && !wrong.Passed, "lesson: a missed exit costs route points and the lesson");
+            Ok(LessonText.Say(miss, "sv") == "Det där var fel väg.", "lesson: and the instructor says so");
+
+            LessonRun again = null;
+            Bots.Careful(track, 1, onTick: s => { if (again == null) again = new LessonRun(lesson, s); again.Observe(); });
+            bool sameLesson = again.Events.Count == good.Events.Count;
+            for (int i = 0; sameLesson && i < good.Events.Count; i++)
+                sameLesson = again.Events[i].Kind == good.Events[i].Kind && again.Events[i].T == good.Events[i].T && again.Events[i].StepId == good.Events[i].StepId;
+            Ok(sameLesson, "lesson: the same drive gives the same lesson, word for word");
+
+            foreach (var (mut, why) in new (Func<string, string>, string)[] {
+                (j => j.Replace("\"exit_zone\"", "\"nowhere\""), "a step on a zone the map does not have"),
+                (j => j.Replace("track.roundabout.yield.001", "track.other.001"), "a lesson for a different track"),
+                (j => j.Replace("\"finish\",\n      \"announce_m\"", "\"follow_road\",\n      \"announce_m\""), "a lesson that never finishes"),
+                (j => j.Replace("roundabout_exit", "teleport"), "an unknown instruction"),
+                (j => j.Replace("\"exit\": 1", "\"exit\": 0"), "exit number 0"),
+                (j => j.Replace("\"min_score\": 75", "\"min_score\": 101"), "a pass mark over 100") })
+            {
+                bool threw = false;
+                try { LessonLoader.Parse(mut(lessonJson), track); } catch (LessonFormatException) { threw = true; }
+                Ok(threw, "lesson loader rejects " + why);
+            }
+
             Console.WriteLine(failed == 0
-                ? "✔ SimCore OK – " + n + " assertions (json, rng parity with JS, track loader, vehicle vs catalog stopping distances, rules, scoring, determinism, replay)"
+                ? "✔ SimCore OK – " + n + " assertions (json, rng parity with JS, track loader, vehicle vs catalog stopping distances, rules, scoring, determinism, replay, lessons)"
                 : "✖ SimCore: " + failed + " of " + n + " assertions failed");
             Environment.Exit(failed == 0 ? 0 : 1);
         }

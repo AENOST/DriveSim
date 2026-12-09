@@ -98,7 +98,44 @@ function validateRunReport(r) {
   return e;
 }
 
+const INSTRUCTIONS = ['follow_road', 'turn_left', 'turn_right', 'roundabout_exit', 'finish'];
+
+/** Driving lesson (ADR-0014). Mirrors LessonLoader in SimCore: every zone a step names must exist on the
+ *  track the lesson runs on, and the last step must be the finish. @returns {string[]} problems. */
+function validateLesson(l, tracksById) {
+  const e = [];
+  const need = (c, m) => { if (!c) e.push(m); };
+  if (!l || typeof l !== 'object') return ['lesson must be an object'];
+  need(l.schema === 'drivesim.lesson/1', 'schema must be drivesim.lesson/1');
+  need(/^lesson\.[a-z0-9]+(\.[a-z0-9]+)+$/.test(l.id || ''), 'bad lesson id');
+  need(Number.isInteger(l.version) && l.version >= 1, 'version must be an integer >= 1');
+  need(['area', 'general'].includes(l.kind), 'kind must be area or general');
+  need(l.title && typeof l.title.sv === 'string' && typeof l.title.en === 'string', 'title needs sv and en');
+  const track = tracksById && tracksById.get(l.track);
+  need(!!track, `unknown track ${l.track}`);
+  const zones = new Set(((track && track.map && track.map.zones) || []).map(z => z.id));
+  const steps = Array.isArray(l.steps) ? l.steps : [];
+  need(steps.length >= 1, 'a lesson needs at least one step');
+  const ids = new Set();
+  steps.forEach(s => {
+    need(typeof s.id === 'string' && !ids.has(s.id), `step id missing or duplicate: ${s.id}`); ids.add(s.id);
+    need(INSTRUCTIONS.includes(s.instruction), `step ${s.id}: unknown instruction ${s.instruction}`);
+    if (s.instruction === 'roundabout_exit') need(Number.isInteger(s.exit) && s.exit >= 1, `step ${s.id}: exit must be an integer >= 1`);
+    need(isNum(s.announce_m) && s.announce_m >= 0, `step ${s.id}: announce_m`);
+    if (track) need(zones.has(s.target_zone), `step ${s.id}: unknown zone ${s.target_zone}`);
+    (s.fail_zones || []).forEach(z => { if (track) need(zones.has(z), `step ${s.id}: unknown fail zone ${z}`); });
+  });
+  need(steps.length > 0 && steps[steps.length - 1].instruction === 'finish', 'the last step must be finish');
+  const p = l.penalties || {};
+  need(['missed_step', 'minor', 'major', 'critical'].every(k => Number.isInteger(p[k]) && p[k] >= 0 && p[k] <= 100), 'penalties: whole numbers 0-100');
+  need(l.pass && Number.isInteger(l.pass.min_score) && l.pass.min_score >= 0 && l.pass.min_score <= 100 && typeof l.pass.fail_on_critical === 'boolean', 'bad pass criteria');
+  return e;
+}
+
+const LESSON_DIR = path.join(__dirname, '..', 'lessons');
+const loadLessons = () => (fs.existsSync(LESSON_DIR) ? fs.readdirSync(LESSON_DIR) : []).filter(f => f.endsWith('.json')).sort().map(f => ({ file: f, lesson: JSON.parse(fs.readFileSync(path.join(LESSON_DIR, f), 'utf8')) }));
+
 const TRACK_DIR = path.join(__dirname, '..', 'tracks');
 const loadTracks = () => fs.readdirSync(TRACK_DIR).filter(f => f.endsWith('.json')).sort().map(f => ({ file: f, track: JSON.parse(fs.readFileSync(path.join(TRACK_DIR, f), 'utf8')) }));
 
-module.exports = { validateTrack, validateRunReport, loadTracks, TRACK_DIR, FAMILIES, SEVERITIES, PREDICATES };
+module.exports = { validateTrack, validateRunReport, validateLesson, loadTracks, loadLessons, TRACK_DIR, LESSON_DIR, INSTRUCTIONS, FAMILIES, SEVERITIES, PREDICATES };

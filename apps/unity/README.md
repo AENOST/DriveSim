@@ -46,3 +46,10 @@ dotnet apps/unity/SimCore.Tests/bin/Debug/net8.0/SimCore.Tests.dll
   platforms, so a replay recorded on a phone may not re-score identically on a server. Fixed-point or a bundled
   trig table is the fix if server-side re-scoring is ever needed for anti-cheat.
 - Scoring constants are a first guess, not calibrated against real learner data.
+
+## Lessons (ADR-0014)
+A lesson is its own file in `packages/sim-contracts/lessons` (copied into `Assets/StreamingAssets/lessons`;
+`npm test` fails if the copies drift). It names a track and lists the instructor's steps. `TrackRunner` plays
+the one in its `LessonFile` field — clear the field for a free drive. Everything that decides the outcome is
+in `Lesson.cs` in SimCore and covered by `SimCore.Tests`; Unity only prints the lines, and raises
+`InstructorSaid` for a voice player to hook into.

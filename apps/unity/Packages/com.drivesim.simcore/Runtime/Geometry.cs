@@ -98,5 +98,14 @@ namespace DriveSim.Sim
             if (IsCircle) return Vec2.Distance(p, Center) <= Radius;
             return p.X >= Min.X && p.X <= Max.X && p.Y >= Min.Y && p.Y <= Max.Y;
         }
+
+        /// <summary>Straight-line metres from p to the nearest edge; 0 inside.</summary>
+        public double DistanceTo(Vec2 p)
+        {
+            if (IsCircle) return Math.Max(0, Vec2.Distance(p, Center) - Radius);
+            double dx = Math.Max(Math.Max(Min.X - p.X, 0), p.X - Max.X);
+            double dy = Math.Max(Math.Max(Min.Y - p.Y, 0), p.Y - Max.Y);
+            return Math.Sqrt(dx * dx + dy * dy);
+        }
     }
 }

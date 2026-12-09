@@ -110,6 +110,7 @@ namespace DriveSim.EditorTools
             runner.EgoView = egoRoot.transform;
             runner.NpcPrefab = npcPrefab;
             runner.SteeredWheels = frontHubs;
+            runner.LessonFile = "lesson.roundabout.exit.001.json";
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);

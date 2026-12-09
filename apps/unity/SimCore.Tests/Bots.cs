@@ -47,19 +47,20 @@ namespace SimCore.Tests
         }
 
         /// <summary>Drives the whole path at a constant target speed, never looking at other traffic.</summary>
-        public static Simulation Run(Track t, uint seed, double targetKmh, int maxTicks = 5000)
+        public static Simulation Run(Track t, uint seed, double targetKmh, int maxTicks = 5000, Action<Simulation> onTick = null)
         {
             var sim = new Simulation(t, seed); var f = new Follower(RoundaboutPath(t), 8);
             while (!sim.Done && sim.Tick < maxTicks)
             {
                 var c = Speed(sim.Ego.Speed, targetKmh / 3.6);
                 sim.Step(new VehicleInput(c.Throttle, c.Brake, f.Steer(sim)));
+                if (onTick != null) onTick(sim);
             }
             return sim;
         }
 
         /// <summary>Slows to a stop at the yield line, waits until the ring is clear (no one within 5 s of the conflict point), then goes.</summary>
-        public static Simulation Careful(Track t, uint seed, double yieldLineX = -19.0, int maxTicks = 5000)
+        public static Simulation Careful(Track t, uint seed, double yieldLineX = -19.0, int maxTicks = 5000, Action<Simulation> onTick = null)
         {
             var sim = new Simulation(t, seed); var f = new Follower(RoundaboutPath(t), 8);
             var ring = t.Lanes["ring"]; double sCp = ring.ProjectS(t.ConflictPoints["entry_conflict"]);
@@ -85,6 +86,7 @@ namespace SimCore.Tests
                 var c = Speed(v, target);
                 if (!go && target == 0) c = new VehicleInput(0, 0.5, 0);
                 sim.Step(new VehicleInput(c.Throttle, c.Brake, f.Steer(sim)));
+                if (onTick != null) onTick(sim);
             }
             return sim;
         }

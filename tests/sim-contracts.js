@@ -67,4 +67,32 @@ if (fs.existsSync(unityDir)) {
   for (const f of copies) ok(fs.readFileSync(path.join(unityDir, f), 'utf8') === fs.readFileSync(path.join(S.TRACK_DIR, f), 'utf8'), `${f}: the Unity copy matches the source`);
 }
 
-console.log(`✔ sim contracts OK – ${tracks.length} track(s), run-report shape, rng + stopping fixtures (${n} assertions)`);
+// ---- lessons (ADR-0014)
+const byId = new Map(tracks.map(t => [t.track.id, t.track]));
+const lessons = S.loadLessons();
+ok(lessons.length >= 1, 'at least one lesson');
+const lessonIds = new Set();
+for (const { file, lesson } of lessons) {
+  const errs = S.validateLesson(lesson, byId);
+  ok(errs.length === 0, `${file}:\n  ` + errs.join('\n  '));
+  ok(file === lesson.id + '.json', `${file} is named after its id`);
+  ok(!lessonIds.has(lesson.id), 'unique lesson ids'); lessonIds.add(lesson.id);
+}
+const goodL = JSON.parse(JSON.stringify(lessons[0].lesson));
+const badL = (mut, why) => { const l = JSON.parse(JSON.stringify(goodL)); mut(l); ok(S.validateLesson(l, byId).length > 0, 'rejects lesson: ' + why); };
+badL(l => { l.track = 'track.nope.001'; }, 'unknown track');
+badL(l => { l.steps[0].target_zone = 'nowhere'; }, 'step on an unknown zone');
+badL(l => { l.steps[0].fail_zones = ['nowhere']; }, 'unknown fail zone');
+badL(l => { l.steps[0].instruction = 'teleport'; }, 'unknown instruction');
+badL(l => { l.steps[0].exit = 0; }, 'exit 0');
+badL(l => { l.steps.pop(); }, 'no finish step');
+badL(l => { l.pass.min_score = 101; }, 'pass mark over 100');
+badL(l => { l.penalties.critical = 2.5; }, 'fractional penalty');
+const lessonCopies = path.join(__dirname, '..', 'apps/unity/Assets/StreamingAssets/lessons');
+if (fs.existsSync(lessonCopies)) {
+  const copies = fs.readdirSync(lessonCopies).filter(f => f.endsWith('.json')).sort();
+  ok(copies.join() === lessons.map(l => l.file).join(), 'Unity has a copy of every lesson and no extras');
+  for (const f of copies) ok(fs.readFileSync(path.join(lessonCopies, f), 'utf8') === fs.readFileSync(path.join(S.LESSON_DIR, f), 'utf8'), `${f}: the Unity copy matches the source`);
+}
+
+console.log(`✔ sim contracts OK – ${tracks.length} track(s), ${lessons.length} lesson(s), run-report shape, rng + stopping fixtures (${n} assertions)`);

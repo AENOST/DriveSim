@@ -1,7 +1,8 @@
 // Thin presentation layer: it owns no rules and no scoring. Every decision lives in SimCore (engine-free, unit-tested
 // in apps/unity/SimCore.Tests); this component only feeds it input at a fixed rate and draws the result.
 //
-// NOT YET OPENED IN THE UNITY EDITOR - see apps/unity/README.md. Treat it as a starting point, not working code.
+// Runs in the editor (first opened 2026-12-08). Still keyboard-only and not yet built for a device.
+using System;
 using System.Collections.Generic;
 using System.IO;
 using DriveSim.Sim;
@@ -20,14 +21,29 @@ namespace DriveSim.Game
         [Tooltip("Front wheel hubs, turned to the sim's current road-wheel angle. Cosmetic only.")]
         public Transform[] SteeredWheels;
 
+        [Header("Lesson (ADR-0014)")]
+        [Tooltip("File name under Assets/StreamingAssets/lessons. Empty = free drive, no instructor.")]
+        public string LessonFile = "lesson.roundabout.exit.001.json";
+        [Tooltip("sv or en")] public string Language = "sv";
+        [Tooltip("Print what the instructor says. Voice will hang off InstructorSaid; both are meant to be switchable.")]
+        public bool ShowInstructorText = true;
+
+        /// <summary>Every line the instructor says, in order. A voice player subscribes here.</summary>
+        public event Action<LessonEvent, string> InstructorSaid;
+
         Simulation sim;
         Track track;
+        LessonRun lesson;
+        int eventsSeen;
+        readonly List<string> lines = new List<string>();
+        GUIStyle lineStyle, scoreStyle;
         readonly List<Transform> npcViews = new List<Transform>();
         double accumulator;
         string error;
 
         public Simulation Sim { get { return sim; } }
         public RunReport Report { get; private set; }
+        public LessonRun Lesson { get { return lesson; } }
 
         void Start()
         {
@@ -48,6 +64,7 @@ namespace DriveSim.Game
                     go.name = "npc:" + n.Id;
                     npcViews.Add(go.transform);
                 }
+            StartLesson();
             Draw();
         }
 
@@ -60,13 +77,46 @@ namespace DriveSim.Game
             while (accumulator >= Simulation.Dt && !sim.Done && guard++ < 10)
             {
                 sim.Step(ReadInput());
+                if (lesson != null) lesson.Observe();
                 accumulator -= Simulation.Dt;
             }
+            Speak();
             Draw();
             if (sim.Done && Report == null)
             {
                 Report = Scorer.Build(sim);
                 Debug.Log("Run finished: " + Report.ToJson());
+            }
+        }
+
+        void StartLesson()
+        {
+            if (string.IsNullOrEmpty(LessonFile)) return;
+            string path = Path.Combine(Application.streamingAssetsPath, "lessons", LessonFile);
+            try
+            {
+                lesson = new LessonRun(LessonLoader.Parse(File.ReadAllText(path), track), sim);
+                lesson.Observe();
+            }
+            catch (LessonFormatException ex) { error = ex.Message; Debug.LogError(error); lesson = null; }
+            catch (IOException ex) { error = "Could not read " + path + ": " + ex.Message; Debug.LogError(error); lesson = null; }
+            Speak();
+        }
+
+        // Turns new lesson events into lines. Several can land in one frame ("Bra." then the next direction),
+        // so the last two stay on screen rather than the second wiping the first before anyone reads it.
+        void Speak()
+        {
+            if (lesson == null) return;
+            for (; eventsSeen < lesson.Events.Count; eventsSeen++)
+            {
+                var e = lesson.Events[eventsSeen];
+                string text = LessonText.Say(e, Language);
+                if (string.IsNullOrEmpty(text)) continue;
+                lines.Add(text);
+                if (lines.Count > 2) lines.RemoveAt(0);
+                Debug.Log("[Instructor] " + text);
+                if (InstructorSaid != null) InstructorSaid(e, text);
             }
         }
 
@@ -109,7 +159,22 @@ namespace DriveSim.Game
             if (error != null) { GUI.Label(new Rect(10, 10, 900, 60), "Track error: " + error); return; }
             if (sim == null) return;
             GUI.Label(new Rect(10, 10, 400, 20), string.Format("{0:0} km/h   t {1:0.0}s   faults {2}", sim.Ego.Speed * 3.6, sim.Time, sim.Faults.Count));
-            if (Report != null) GUI.Label(new Rect(10, 30, 600, 20), string.Format("Score {0} ({1})", Report.Score, Report.Passed ? "pass" : "fail"));
+            if (Report != null && lesson == null) GUI.Label(new Rect(10, 30, 600, 20), string.Format("Score {0} ({1})", Report.Score, Report.Passed ? "pass" : "fail"));
+            if (lesson == null) return;
+
+            if (lineStyle == null)
+            {
+                lineStyle = new GUIStyle(GUI.skin.box) { fontSize = 22, wordWrap = true, alignment = TextAnchor.MiddleCenter };
+                scoreStyle = new GUIStyle(GUI.skin.label) { fontSize = 16, alignment = TextAnchor.UpperRight };
+            }
+            bool sv = Language != "en";
+            GUI.Label(new Rect(Screen.width - 360, 10, 350, 70), string.Format(sv ? "Poäng {0}\nRutt −{1}   Regler −{2}" : "Score {0}\nRoute −{1}   Rules −{2}",
+                lesson.Score, lesson.RouteLost, lesson.RulesLost), scoreStyle);
+            if (ShowInstructorText && lines.Count > 0)
+            {
+                float w = Mathf.Min(Screen.width - 40, 720);
+                GUI.Box(new Rect((Screen.width - w) / 2, Screen.height - 120, w, 100), string.Join("\n", lines.ToArray()), lineStyle);
+            }
         }
     }
 }
