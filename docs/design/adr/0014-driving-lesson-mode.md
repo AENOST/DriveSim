@@ -133,4 +133,9 @@ neither passed nor failed and builds no report; the screen says so. Turning both
 the menu says the learner will then get no directions. The temporary steering button is gone; steering is in the
 menu. Placeholder IMGUI look; not yet tried on a phone.
 
+**Timing fixes from Kirill's first drive, 2026-12-09.** The 40 was announced inside junction B, before its sign,
+and sounded as if it applied there: a limit is now said as the car passes the sign. A new direction waited behind
+whatever was being spoken: lines now carry a priority (direction/verdict over fault/missed/limit over "Bra."), and a
+newer line of equal or higher priority cuts the current one off.
+
 Not built yet: blinker lamps on the car, blinker scoring, a first-person camera (Kirill, 2026-12-09: wanted as a choice later, not now), and a device build.

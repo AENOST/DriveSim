@@ -180,20 +180,6 @@ namespace DriveSim.Sim
 
         void Emit(LessonEvent e) { e.T = Sim.Time; Events.Add(e); }
 
-        /// <summary>How far before a speed-limit sign the instructor names it.</summary>
-        public const double LimitAnnounceM = 30;
-
-        // The sign is ahead of the car, within LimitAnnounceM, no more than 12 m to the side, and its face looks back at the car (within ~45°).
-        bool Approaching(Sign sg)
-        {
-            double hx = Math.Cos(Sim.Ego.Heading), hy = Math.Sin(Sim.Ego.Heading);
-            double dx = sg.Pos.X - Sim.Ego.Pos.X, dy = sg.Pos.Y - Sim.Ego.Pos.Y;
-            double ahead = dx * hx + dy * hy;
-            if (ahead <= 0 || ahead > LimitAnnounceM) return false;
-            if (Math.Abs(dx * hy - dy * hx) > 12) return false;   // beside a road the car is not on
-            double f = sg.FacingDeg * Math.PI / 180;
-            return -(Math.Cos(f) * hx + Math.Sin(f) * hy) > 0.7;
-        }
 
         public void Observe()
         {
@@ -217,15 +203,15 @@ namespace DriveSim.Sim
                 });
             }
 
-            // Speed-limit signs. The limit holds from the sign, and speeding is faulted after half a second, so the
-            // instructor names it on the approach (a sign the car is facing, within LimitAnnounceM ahead) rather
-            // than once the fault is already coming. Said once per new limit: 50 into 50 stays quiet.
+            // Speed-limit signs: said as the car passes the sign, which is where the limit starts. An announcement
+            // 30 m early landed inside junction B, before the sign, and sounded like the limit applied there
+            // (Kirill, 2026-12-09). Said once per new limit: 50 into 50 stays quiet.
             for (int i = 0; i < limitSigns.Count; i++)
             {
                 var sg = limitSigns[i];
                 string zone = null;
                 foreach (var r in Sim.Track.Rules) if (r.Id == sg.RuleId) { zone = r.Zone; break; }
-                bool near = (zone != null && Sim.Track.Zones[zone].Contains(Sim.Ego.Pos)) || Approaching(sg);
+                bool near = zone != null && Sim.Track.Zones[zone].Contains(Sim.Ego.Pos);
                 if (near && !inLimit[i] && sg.Kmh != lastLimit)
                 {
                     lastLimit = sg.Kmh;
@@ -365,6 +351,21 @@ namespace DriveSim.Sim
                 case LessonEventKind.SpeedLimit: return "limit-" + ((int)Math.Round(e.Kmh)).ToString(System.Globalization.CultureInfo.InvariantCulture);
             }
             return "";
+        }
+
+        /// <summary>
+        /// How much a line matters if it arrives while another is being spoken. A newer line of the same or higher
+        /// priority cuts the current one off: a direction must not wait behind "Bra." or behind an older direction,
+        /// or it is heard after the junction (Kirill, 2026-12-09: "dialogen hinner inte byta").
+        /// </summary>
+        public static int Priority(LessonEvent e)
+        {
+            switch (e.Kind)
+            {
+                case LessonEventKind.Instruction: case LessonEventKind.Finished: return 2;
+                case LessonEventKind.RuleFault: case LessonEventKind.StepMissed: case LessonEventKind.SpeedLimit: return 1;
+                default: return 0;   // Start, StepDone
+            }
         }
 
         /// <summary>Every clip the instructor can ask for, key -> spoken text, in key order.</summary>
