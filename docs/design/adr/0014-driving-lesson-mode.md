@@ -113,4 +113,4 @@ the tilt axes come from Unity's documented device axes, not a measurement.
 
 Not built yet: speed-limit signs, a "stop here" instruction (the simulation ends the run on entering the finish,
 so a full stop cannot be judged yet), a settings screen for voice/text/controls (only a temporary steering
-switch exists), blinker lamps on the car, blinker scoring, and a device build.
+switch exists), blinker lamps on the car, blinker scoring, a first-person camera (Kirill, 2026-12-09: wanted as a choice later, not now), and a device build.
