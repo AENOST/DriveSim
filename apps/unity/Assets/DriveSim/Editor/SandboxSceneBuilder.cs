@@ -113,6 +113,8 @@ namespace DriveSim.EditorTools
             runner.SteeredWheels = frontHubs;
             // Pedals, steering (buttons / wheel / tilt, saved per device) and blinkers. The keyboard still works.
             runner.Controls = runnerGo.AddComponent<TouchControls>();
+            // Pause button and the settings menu (language, voice, volume, text, steering, restart, stop).
+            runnerGo.AddComponent<PauseMenu>().Runner = runner;
             // The instructor plans a new route through the block each run; LessonFile is the fallback when this is off.
             runner.PlanRoute = true;
             runner.LessonFile = "lesson.roundabout.exit.001.json";
