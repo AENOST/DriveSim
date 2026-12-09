@@ -110,6 +110,8 @@ badL(l => { l.steps[0].fail_zones = ['nowhere']; }, 'unknown fail zone');
 badL(l => { l.steps[0].instruction = 'teleport'; }, 'unknown instruction');
 badL(l => { l.steps[0].exit = 0; }, 'exit 0');
 badL(l => { l.steps.pop(); }, 'no finish step');
+badL(l => { l.steps[0].instruction = 'stop_here'; }, 'stop_here before the last step');
+{ const l = JSON.parse(JSON.stringify(goodL)); l.steps[l.steps.length - 1].instruction = 'stop_here'; ok(S.validateLesson(l, byId).length === 0, 'accepts a lesson ending with stop_here'); }
 badL(l => { l.pass.min_score = 101; }, 'pass mark over 100');
 badL(l => { l.penalties.critical = 2.5; }, 'fractional penalty');
 const lessonCopies = path.join(__dirname, '..', 'apps/unity/Assets/StreamingAssets/lessons');

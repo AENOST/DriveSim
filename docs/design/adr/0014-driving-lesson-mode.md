@@ -119,6 +119,11 @@ on the approach (within 30 m of a sign the car faces), not after the fault is al
 an unchanged limit. Instructor lines now fade after four seconds (the verdict stays), because the old text was
 distracting while driving. New clips: `limit-<kmh>` - rerun `scripts/generate-voice.js`.
 
-Not built yet: a "stop here" instruction (the simulation ends the run on entering the finish,
-so a full stop cannot be judged yet), a settings screen for voice/text/controls (only a temporary steering
+**Stop here, 2026-12-09.** Planned lessons now end with "stanna vid vägkanten": the last step is done only by a
+full stop (≤ 0.05 m/s, the same standstill as stopplikt) inside the finish zone. Driving through and out the other
+side is a missed step, and the instructor says "Du stannade inte där jag sa." Hand-written lessons may still end
+with plain finish; stop_here is only allowed as the last step. 60/60 planned town lessons pass with a driver that
+stops; a driver that rolls through misses. New clips: `ins-stop_here-*` and `missed-no_stop`.
+
+Not built yet: a settings screen for voice/text/controls (only a temporary steering
 switch exists), blinker lamps on the car, blinker scoring, a first-person camera (Kirill, 2026-12-09: wanted as a choice later, not now), and a device build.

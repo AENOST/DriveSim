@@ -129,6 +129,8 @@ namespace DriveSim.Sim
         public double AnnounceTurnM = 60, AnnounceRoundaboutM = 45, AnnounceFinishM = 40;
         public int MissedStepPoints = 10, MinorPoints = 5, MajorPoints = 10, CriticalPoints = 25;
         public int PassMinScore = 75; public bool FailOnCritical = true;
+        /// <summary>End with "stanna vid vägkanten" (a full stop inside the finish zone) instead of just reaching it.</summary>
+        public bool StopAtFinish = true;
     }
 
     public static class RoutePlanner
@@ -185,7 +187,7 @@ namespace DriveSim.Sim
             }
             var end = t.Network.Roads[road];
             if (end.FinishZone == null) return null;
-            l.Steps.Add(new LessonStep { Id = "finish", Instruction = Instruction.Finish, AnnounceM = opt.AnnounceFinishM, TargetZone = end.FinishZone });
+            l.Steps.Add(new LessonStep { Id = "finish", Instruction = opt.StopAtFinish ? Instruction.StopHere : Instruction.Finish, AnnounceM = opt.AnnounceFinishM, TargetZone = end.FinishZone });
             return l;
         }
     }
