@@ -306,7 +306,7 @@ namespace SimCore.Tests
 
             // ---- road network and route planner: the instructor picks the route, the map decides what is legal
             Ok(track.Network != null && track.Network.Junctions.Count == 1, "network: the first track has its roundabout as a junction");
-            var planned = RoutePlanner.Plan(track, 7);
+            var planned = RoutePlanner.Plan(track, 7, new PlanOptions { StopAtFinish = false });   // the hand-written lesson ends with finish
             Ok(planned != null && planned.Steps.Count == lesson.Steps.Count, "planner: on a one-exit roundabout it plans the hand-written lesson");
             for (int i = 0; planned != null && i < planned.Steps.Count; i++)
                 Ok(planned.Steps[i].Instruction == lesson.Steps[i].Instruction && planned.Steps[i].Exit == lesson.Steps[i].Exit
@@ -326,14 +326,15 @@ namespace SimCore.Tests
             var ask2 = RoutePlanner.Plan(three, seed2);
             var fz = new HashSet<string>(ask2.Steps[0].FailZones);
             Ok(fz.SetEquals(new[] { "exit_s", "exit_n", "ring_full_circle" }), "planner: asked for exit 2, the other exits and going all the way round are wrong");
-            Ok(ask2.Steps[1].Instruction == Instruction.Finish && ask2.Steps[1].TargetZone == "fin_e", "planner: and the lesson ends on the road that exit leads to");
+            Ok(ask2.Steps[1].Instruction == Instruction.StopHere && ask2.Steps[1].TargetZone == "fin_e", "planner: and the lesson ends with a stop on the road that exit leads to");
             Ok(LessonText.VoiceProblems(three, ask2).Count == 0, "planner: a planned lesson only asks for lines that have clips");
 
             string[] exitLanes = { null, "exit_south", "exit_east", "exit_north" };
             for (int ex = 1; ex <= 3; ex++)
             {
-                uint sd = 1; while (RoutePlanner.Plan(three, sd).Steps[0].Exit != ex) sd++;
-                var plan = RoutePlanner.Plan(three, sd);
+                var noStop = new PlanOptions { StopAtFinish = false };   // this is about the exit; the stop is tested on its own
+                uint sd = 1; while (RoutePlanner.Plan(three, sd, noStop).Steps[0].Exit != ex) sd++;
+                var plan = RoutePlanner.Plan(three, sd, noStop);
                 LessonRun run = null;
                 Bots.Careful(three, 1, onTick: s => { if (run == null) run = new LessonRun(plan, s); run.Observe(); }, path: Bots.ExitPath(three, ex, exitLanes[ex]), ringKmh: 20);   // under the circulating car's 21.6, or three quarters of a lap ends in its boot
                 Ok(run.Passed && run.RouteLost == 0, "planned lesson: taking exit " + ex + " when asked passes (score " + run.Score + ")");
@@ -376,11 +377,12 @@ namespace SimCore.Tests
                 double maxX = -1e9; var limitAtX = new List<KeyValuePair<double, double>>();
                 Bots.Polite(tsim, Bots.TownPath(plan), s =>
                 {
+                    if (trun.Done) return;
                     int before = trun.Events.Count; trun.Observe();
                     for (int k = before; k < trun.Events.Count; k++)
                         if (trun.Events[k].Kind == LessonEventKind.SpeedLimit) limitAtX.Add(new KeyValuePair<double, double>(trun.Events[k].Kmh, s.Ego.Pos.X));
                     if (Math.Abs(s.Ego.Pos.Y) < 4) maxX = Math.Max(maxX, s.Ego.Pos.X);
-                });
+                }, 9000, plan.Steps[plan.Steps.Count - 1].TargetZone);
                 if (maxX > 102) { past40++; var e40 = limitAtX.Find(x => x.Key == 40); if (e40.Key == 40) { told40++; if (e40.Value < 100 && e40.Value >= 100 - LessonRun.LimitAnnounceM - 1) told40Early++; } }
                 if (maxX > 192) { past50++; if (limitAtX.Exists(x => x.Key == 50)) told50++; }
                 for (int k = 1; k < limitAtX.Count; k++) if (limitAtX[k].Key == limitAtX[k - 1].Key) repeats++;
@@ -444,8 +446,9 @@ namespace SimCore.Tests
             }
             // ...but turning right, away from its path, is not: the rule must not fire on a move that does not cross it.
             {
-                uint sd = 1; while (RoutePlanner.Plan(town, sd).Steps[0].TargetZone != "a_right") sd++;
-                var plan = RoutePlanner.Plan(town, sd);
+                var noStop = new PlanOptions { StopAtFinish = false };   // about högerregeln, not the stop
+                uint sd = 1; while (RoutePlanner.Plan(town, sd, noStop).Steps[0].TargetZone != "a_right") sd++;
+                var plan = RoutePlanner.Plan(town, sd, noStop);
                 var tsim = new Simulation(town, 1); var trun = new LessonRun(plan, tsim); trun.Observe();
                 var path = Bots.TownPath(plan); var f = new Bots.Follower(path.Points, 6);
                 while (!trun.Done && tsim.Tick < 9000)
@@ -557,6 +560,39 @@ namespace SimCore.Tests
                 bool threw = false;
                 try { LessonLoader.Parse(mut(lessonJson), track); } catch (LessonFormatException) { threw = true; }
                 Ok(threw, "lesson loader rejects " + why);
+            }
+
+            // ---- "stanna vid vägkanten": the planned lesson ends with a full stop inside the finish zone
+            {
+                var plan = RoutePlanner.Plan(town, 5);
+                var last = plan.Steps[plan.Steps.Count - 1];
+                Ok(last.Instruction == Instruction.StopHere, "stop: a planned lesson ends with stop_here");
+                // A driver who stops in the zone passes...
+                var a = new Simulation(town, 1); var ra = new LessonRun(plan, a); ra.Observe();
+                Bots.Polite(a, Bots.TownPath(plan), s => { if (!ra.Done) ra.Observe(); }, 9000, last.TargetZone);
+                Ok(ra.Passed && ra.Events.Exists(e => e.Kind == LessonEventKind.StepDone && e.StepId == last.Id), "stop: stopping inside the finish zone completes the lesson (score " + ra.Score + ")");
+                var stopSaid = ra.Events.Find(e => e.Kind == LessonEventKind.Instruction && e.Instruction == Instruction.StopHere);
+                Ok(LessonText.Say(stopSaid, "sv").EndsWith("stanna vid vägkanten.") || LessonText.Say(stopSaid, "sv") == "Stanna vid vägkanten.", "stop: the instructor says 'stanna vid vägkanten' (" + LessonText.Say(stopSaid, "sv") + ")");
+                // ...one who rolls through it does not, and is told why.
+                var b = new Simulation(town, 1); var rb = new LessonRun(plan, b); rb.Observe();
+                Bots.Polite(b, Bots.TownPath(plan), s => { if (!rb.Done) rb.Observe(); });
+                var stopMiss = rb.Events.Find(e => e.Kind == LessonEventKind.StepMissed && e.StepId == last.Id);
+                Ok(stopMiss.NotStopped && !rb.Passed && rb.RouteLost == plan.MissedStepPoints, "stop: rolling through the finish zone is a stopMiss, not a pass");
+                Ok(LessonText.Say(stopMiss, "sv") == "Du stannade inte där jag sa." && LessonText.Key(stopMiss) == "missed-no_stop", "stop: and the instructor says 'Du stannade inte där jag sa.'");
+                // Slowing to a crawl is not a stop.
+                var c = new Simulation(town, 1); var rc = new LessonRun(plan, c); rc.Observe();
+                Bots.Polite(c, Bots.TownPath(plan), s => { if (!rc.Done) rc.Observe(); }, 9000, null);
+                Ok(!rc.Events.Exists(e => e.Kind == LessonEventKind.StepDone && e.StepId == last.Id), "stop: driving through at speed never counts as stopped");
+                {
+                    string lj = File.ReadAllText(Path.Combine(root, "packages/sim-contracts/lessons/lesson.roundabout.exit.001.json"));
+                    bool threw = false;
+                    try { LessonLoader.Parse(lj.Replace("\"instruction\": \"roundabout_exit\"", "\"instruction\": \"stop_here\""), track); } catch (LessonFormatException) { threw = true; }
+                    Ok(threw, "stop: loader rejects stop_here anywhere but the last step");
+                }
+                string lj2 = File.ReadAllText(Path.Combine(root, "packages/sim-contracts/lessons/lesson.roundabout.exit.001.json"));
+                bool ok2 = true;
+                try { LessonLoader.Parse(lj2.Replace("\"instruction\": \"finish\"", "\"instruction\": \"stop_here\""), track); } catch (LessonFormatException) { ok2 = false; }
+                Ok(ok2, "stop: loader accepts stop_here as the last step");
             }
 
             // ---- touch controls (Controls.cs): the maths behind the on-screen wheel, tilt and blinkers

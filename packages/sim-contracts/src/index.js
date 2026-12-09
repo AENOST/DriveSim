@@ -147,10 +147,10 @@ function validateRunReport(r) {
   return e;
 }
 
-const INSTRUCTIONS = ['follow_road', 'turn_left', 'turn_right', 'roundabout_exit', 'finish', 'straight'];
+const INSTRUCTIONS = ['follow_road', 'turn_left', 'turn_right', 'roundabout_exit', 'finish', 'straight', 'stop_here'];
 
 /** Driving lesson (ADR-0014). Mirrors LessonLoader in SimCore: every zone a step names must exist on the
- *  track the lesson runs on, and the last step must be the finish. @returns {string[]} problems. */
+ *  track the lesson runs on, and the last step must be finish or stop_here. @returns {string[]} problems. */
 function validateLesson(l, tracksById) {
   const e = [];
   const need = (c, m) => { if (!c) e.push(m); };
@@ -175,7 +175,8 @@ function validateLesson(l, tracksById) {
     if (track && s.announce_zone !== undefined) need(zones.has(s.announce_zone), `step ${s.id}: unknown announce zone ${s.announce_zone}`);
     (s.fail_zones || []).forEach(z => { if (track) need(zones.has(z), `step ${s.id}: unknown fail zone ${z}`); });
   });
-  need(steps.length > 0 && steps[steps.length - 1].instruction === 'finish', 'the last step must be finish');
+  need(steps.length > 0 && ['finish', 'stop_here'].includes(steps[steps.length - 1].instruction), 'the last step must be finish or stop_here');
+  steps.slice(0, -1).forEach(st => need(st.instruction !== 'stop_here', `step ${st.id}: stop_here ends the lesson, so it can only be the last step`));
   const p = l.penalties || {};
   need(['missed_step', 'minor', 'major', 'critical'].every(k => Number.isInteger(p[k]) && p[k] >= 0 && p[k] <= 100), 'penalties: whole numbers 0-100');
   need(l.pass && Number.isInteger(l.pass.min_score) && l.pass.min_score >= 0 && l.pass.min_score <= 100 && typeof l.pass.fail_on_critical === 'boolean', 'bad pass criteria');
