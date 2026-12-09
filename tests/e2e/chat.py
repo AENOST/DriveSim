@@ -17,6 +17,17 @@ def check(name, cond):
     print(('PASS ' if cond else 'FAIL ') + name)
     if not cond: fails.append(name)
 
+def wait_until(pg, cond, ms=5000):
+    """Poll a condition on the mock server's state (a call counter, say) instead of sleeping a fixed time.
+    A 200 ms sleep before counting report calls failed on a slow CI runner on main, 2026-12-09."""
+    waited = 0
+    while waited < ms:
+        if cond():
+            return True
+        pg.wait_for_timeout(50); waited += 50
+    return cond()
+
+
 def wait_text(pg, needle, ms=5000):
     """Wait for text to reach the page instead of guessing at a fixed delay. Sending goes through a
     network round-trip and a redraw, and on a loaded machine that can take longer than any sleep we
@@ -166,11 +177,14 @@ with sync_playwright() as p:
     check('submitting with an empty note sends nothing (required, client-side)',
           len(server['report_calls']) == 0)
     pg.fill('[data-chat-form=report][data-mid="1"] textarea[name=note]', 'Kändes otrevligt.')
-    pg.click('[data-chat-form=report][data-mid="1"] button[type=submit]'); pg.wait_for_timeout(200)
+    pg.click('[data-chat-form=report][data-mid="1"] button[type=submit]')
+    wait_until(pg, lambda: len(server['report_calls']) >= 1)
+    confirmed = wait_text(pg, 'Rapporten är skickad')
     check('a filled-in report is sent exactly once', len(server['report_calls']) == 1)
-    check('the report carries the message id and a reason', server['report_calls'][0]['p_message'] == 1
-          and server['report_calls'][0]['p_reason'] in ('harassment', 'inappropriate', 'spam', 'other'))
-    check('the panel confirms the report was sent', 'Rapporten är skickad' in pg.inner_text('#app'))
+    first = server['report_calls'][0] if server['report_calls'] else {}
+    check('the report carries the message id and a reason', first.get('p_message') == 1
+          and first.get('p_reason') in ('harassment', 'inappropriate', 'spam', 'other'))
+    check('the panel confirms the report was sent', confirmed)
 
     pg.close(); ctx.close(); b.close()
 
