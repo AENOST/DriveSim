@@ -137,7 +137,7 @@ reporter sees an accurate description of what will happen.
 
 ---
 
-## S3 — Account deletion and data export ☐
+## S3 — Account deletion and data export ☑ *done*
 
 **Why.** Legally required before real users, and roadmap 1.7 has been open since Phase 1. Apple requires
 in-app account deletion for any app with accounts, so this also gates the store submission.
@@ -155,6 +155,19 @@ against the table it came from.
 **Watch for.** `on delete cascade` is already on most references but `message.author` is
 `on delete set null` on purpose, so an author's departure does not erase a thread. Deleting an account must
 therefore handle messages explicitly rather than relying on the cascade.
+
+**Landed 7 Dec directly on `main`** (`8d9b270`), outside a PR — against `COLLABORATION.md` rule 3, though
+there was no open PR to collide with at the time. Shipped with two real bugs found in the writing: `org.
+created_by` was `not null … on delete set null`, a self-contradiction nothing had exercised before; and
+`scripts/build-web.js`'s cache-tag stamper could only match a ref with *no* existing `?v=` suffix, so after
+the very first stamp it matched nothing ever again and "passed" by comparing against `sha256('')` — meaning
+Pages had likely been serving stale JS/CSS since the first deploy. Both fixed in the same commit.
+
+**8 Dec:** the commit's own "all six Playwright suites pass" was true but hid that *none of the six* click
+export or delete-account — the feature had no browser coverage at all. Added `tests/e2e/account.py` (21
+assertions) in PR #46, which also found and fixed a real bug: a failed delete attempt (wrong word, or a
+server refusal unrelated to the word) silently wiped the typed confirmation word on redraw. Now in the CI
+matrix and `CLAUDE.md`'s command list.
 
 ---
 
