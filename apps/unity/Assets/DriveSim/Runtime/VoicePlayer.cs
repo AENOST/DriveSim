@@ -1,19 +1,16 @@
-// Speaks the instructor's lines from pre-generated clips (ADR-0014). Each line has a key from LessonText.Key,
-// and the clip lives at Assets/StreamingAssets/voice/<language>/<key>.ogg. The full list of keys and what each
-// one says is packages/sim-contracts/voice/phrases.json - that is the script to generate the audio from.
+// Speaks the instructor's lines from pre-generated clips (ADR-0014). Each line has a key from LessonText.Key, and its
+// clip is an MP3 at Assets/DriveSim/Voice/Resources/voice/<language>/<key>.mp3, made by scripts/generate-voice.js
+// from packages/sim-contracts/voice/phrases.json. Unity imports them as AudioClips and compresses them per platform.
 //
-// Compiled only when the project has the Audio and Unity Web Request Audio modules (DRIVESIM_VOICE, set by the
-// asmdef's versionDefines), so a project without them still builds - just silently.
+// Compiled only when the project has the Audio module (DRIVESIM_VOICE, set by the asmdef's versionDefines), so a
+// project without it still builds - just silently.
 //
-// A missing clip is not an error: the line is still on screen, and the key is logged once so it is obvious
-// which files are still to be made. Voice and text are switched separately (ADR-0014 point 4).
+// A missing clip is not an error: the line is still on screen, and the key is logged once so it is obvious which
+// files are still to be made. Voice and text are switched separately (ADR-0014 point 4).
 #if DRIVESIM_VOICE
-using System.Collections;
 using System.Collections.Generic;
-using System.IO;
 using DriveSim.Sim;
 using UnityEngine;
-using UnityEngine.Networking;
 
 namespace DriveSim.Game
 {
@@ -28,8 +25,6 @@ namespace DriveSim.Game
         AudioSource source;
         readonly Queue<string> queue = new Queue<string>();
         readonly HashSet<string> missing = new HashSet<string>();
-        readonly Dictionary<string, AudioClip> cache = new Dictionary<string, AudioClip>();
-        bool busy;
 
         void Awake() { source = GetComponent<AudioSource>(); source.playOnAwake = false; }
         void OnEnable() { if (Runner != null) Runner.InstructorSaid += OnSaid; }
@@ -44,29 +39,17 @@ namespace DriveSim.Game
 
         void Update()
         {
-            if (busy || source.isPlaying || queue.Count == 0) return;
-            StartCoroutine(Play(queue.Dequeue()));
-        }
-
-        IEnumerator Play(string key)
-        {
-            busy = true;
-            AudioClip clip;
-            if (!cache.TryGetValue(key, out clip) && !missing.Contains(key))
+            if (source.isPlaying || queue.Count == 0) return;
+            string key = queue.Dequeue();
+            string lang = Runner != null ? Runner.Language : "sv";
+            var clip = Resources.Load<AudioClip>("voice/" + lang + "/" + key);
+            if (clip == null)
             {
-                string lang = Runner != null ? Runner.Language : "sv";
-                string path = Path.Combine(Application.streamingAssetsPath, "voice", lang, key + ".ogg");
-                // Android packs StreamingAssets into the APK, where it is already a URL; everywhere else it is a path.
-                string url = path.Contains("://") ? path : "file://" + path;
-                using (var req = UnityWebRequestMultimedia.GetAudioClip(url, AudioType.OGGVORBIS))
-                {
-                    yield return req.SendWebRequest();
-                    if (req.result == UnityWebRequest.Result.Success) { clip = DownloadHandlerAudioClip.GetContent(req); cache[key] = clip; }
-                    else { missing.Add(key); Debug.Log("Voice: no clip yet for " + key + " (" + lang + ")"); }
-                }
+                if (missing.Add(lang + "/" + key)) Debug.Log("Voice: no clip yet for " + key + " (" + lang + ") - run scripts/generate-voice.js");
+                return;
             }
-            if (clip != null) { source.clip = clip; source.Play(); }
-            busy = false;
+            source.clip = clip;
+            source.Play();
         }
     }
 }

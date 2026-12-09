@@ -104,4 +104,22 @@ if (fs.existsSync(lessonCopies)) {
   for (const f of copies) ok(fs.readFileSync(path.join(lessonCopies, f), 'utf8') === fs.readFileSync(path.join(S.LESSON_DIR, f), 'utf8'), `${f}: the Unity copy matches the source`);
 }
 
-console.log(`✔ sim contracts OK – ${tracks.length} track(s), ${lessons.length} lesson(s), run-report shape, rng + stopping fixtures (${n} assertions)`);
+// ---- voice clips (made on Kirill's machine by scripts/generate-voice.js): none stale, none orphaned
+const phrases = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'packages/sim-contracts/voice/phrases.json'), 'utf8')).languages;
+const voiceDir = path.join(__dirname, '..', 'apps/unity/Assets/DriveSim/Voice/Resources/voice');
+let clips = 0;
+if (fs.existsSync(voiceDir)) {
+  for (const lang of fs.readdirSync(voiceDir).filter(d => fs.statSync(path.join(voiceDir, d)).isDirectory())) {
+    ok(!!phrases[lang], `voice: ${lang} is a language the instructor speaks`);
+    const dir = path.join(voiceDir, lang);
+    const mf = path.join(dir, 'manifest.json');
+    const manifest = fs.existsSync(mf) ? JSON.parse(fs.readFileSync(mf, 'utf8')) : { clips: {} };
+    for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.mp3'))) {
+      const k = f.slice(0, -4); clips++;
+      ok(phrases[lang] && k in phrases[lang], `voice: ${lang}/${f} belongs to a line that exists`);
+      ok(phrases[lang] && manifest.clips[k] === phrases[lang][k], `voice: ${lang}/${f} still says what the line says (rerun scripts/generate-voice.js)`);
+    }
+  }
+}
+
+console.log(`✔ sim contracts OK – ${tracks.length} track(s), ${lessons.length} lesson(s), ${clips} voice clip(s), run-report shape, rng + stopping fixtures (${n} assertions)`);

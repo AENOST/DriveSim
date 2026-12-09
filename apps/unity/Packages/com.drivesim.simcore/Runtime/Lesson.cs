@@ -284,20 +284,21 @@ namespace DriveSim.Sim
             return "";
         }
 
-        /// <summary>File name (without extension) of the clip for this event, e.g. ins.roundabout_exit.1.d40.</summary>
+        /// <summary>File name (without extension) of the clip for this event, e.g. ins-roundabout_exit-1-d40. Dashes, not
+        /// dots: Unity treats everything after a dot in an asset name as an extension.</summary>
         public static string Key(LessonEvent e)
         {
             switch (e.Kind)
             {
                 case LessonEventKind.Start: return "start";
                 case LessonEventKind.Instruction:
-                    return "ins." + Names[(int)e.Instruction] + (e.Instruction == Instruction.RoundaboutExit ? "." + e.Exit : "") + ".d" + e.DistanceM;
+                    return "ins-" + Names[(int)e.Instruction] + (e.Instruction == Instruction.RoundaboutExit ? "-" + e.Exit : "") + "-d" + e.DistanceM;
                 case LessonEventKind.StepDone: return "done";
-                case LessonEventKind.StepMissed: return e.TimedOut ? "missed.timeout" : "missed.wrong_way";
+                case LessonEventKind.StepMissed: return e.TimedOut ? "missed-timeout" : "missed-wrong_way";
                 case LessonEventKind.RuleFault:
                     string t = Array.IndexOf(FaultTypes, e.RuleType) >= 0 ? e.RuleType : "other";
-                    return "fault." + t + (t == "max_speed" ? "." + ((int)Math.Round(e.Kmh)).ToString(System.Globalization.CultureInfo.InvariantCulture) : "");
-                case LessonEventKind.Finished: return e.Passed ? "finish.pass" : "finish.fail";
+                    return "fault-" + t + (t == "max_speed" ? "-" + ((int)Math.Round(e.Kmh)).ToString(System.Globalization.CultureInfo.InvariantCulture) : "");
+                case LessonEventKind.Finished: return e.Passed ? "finish-pass" : "finish-fail";
             }
             return "";
         }

@@ -12,7 +12,7 @@
   "autoReferenced": true,
   "versionDefines": [
     {
-      "name": "com.unity.modules.unitywebrequestaudio",
+      "name": "com.unity.modules.audio",
       "expression": "1.0.0",
       "define": "DRIVESIM_VOICE"
     }
