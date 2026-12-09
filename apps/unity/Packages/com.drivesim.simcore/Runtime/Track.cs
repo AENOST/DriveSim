@@ -18,7 +18,8 @@ namespace DriveSim.Sim
     /// and a junction whose priority comes from a sign is only fair if that sign is drawn.</summary>
     public sealed class Sign
     {
-        public string Id, Type, FactId;  // Type: "b1" (väjningsplikt) or "b2" (stopplikt)
+        public string Id, Type, FactId;  // Type: "b1" (väjningsplikt), "b2" (stopplikt) or "c31" (hastighetsbegränsning)
+        public string RuleId; public double Kmh;   // c31 only: the max_speed rule the sign puts in force, and its limit
         public Vec2 Pos; public double FacingDeg;   // the way the face looks, in sim degrees (0 = east)
         public bool HasLine; public Vec2 LineA, LineB;   // the give-way or stop line on the road, if any
     }
@@ -56,7 +57,7 @@ namespace DriveSim.Sim
     public static class TrackLoader
     {
         static readonly string[] Predicates = { "max_speed", "must_yield", "min_following_time", "must_stop" };
-        static readonly string[] SignTypes = { "b1", "b2" };
+        static readonly string[] SignTypes = { "b1", "b2", "c31" };
 
         public static Track Parse(string json)
         {
@@ -165,6 +166,10 @@ namespace DriveSim.Sim
                         if (la.Count != 2) problems.Add("sign " + sg.Id + ": line needs two points");
                         else { sg.HasLine = true; sg.LineA = Pt(la[0], "line[0]"); sg.LineB = Pt(la[1], "line[1]"); }
                     }
+                    object rule;
+                    if (sd.TryGetValue("rule", out rule)) sg.RuleId = Json.Str(rule, "rule");
+                    if (sg.Type == "c31" && sg.RuleId == null) problems.Add("sign " + sg.Id + ": a c31 sign needs the max_speed rule it puts in force");
+                    if (sg.Type != "c31" && sg.RuleId != null) problems.Add("sign " + sg.Id + ": only c31 signs name a rule");
                     t.Signs.Add(sg);
                 }
             object net;
@@ -236,6 +241,17 @@ namespace DriveSim.Sim
                 t.Rules.Add(rs);
             }
             if (t.Rules.Count == 0) problems.Add("at least one rule");
+            // A speed-limit sign and the limit it shows must be the same thing: the rule it names is a max_speed rule,
+            // cited to the same fact, so the number on the sign is the number that is enforced.
+            foreach (var sg in t.Signs)
+            {
+                if (sg.RuleId == null) continue;
+                RuleSpec rs = null;
+                foreach (var r0 in t.Rules) if (r0.Id == sg.RuleId) { rs = r0; break; }
+                if (rs == null || rs.Type != "max_speed") { problems.Add("sign " + sg.Id + ": rule " + sg.RuleId + " is not a max_speed rule"); continue; }
+                if (rs.FactId != sg.FactId) problems.Add("sign " + sg.Id + ": its rule cites " + rs.FactId + ", not the sign's fact " + sg.FactId);
+                sg.Kmh = rs.Kmh;
+            }
 
             var w = Json.Obj(Json.Get(Json.Obj(Json.Get(r, "scoring", "track"), "scoring"), "weights", "scoring"), "weights");
             t.WRules = Json.Num(Json.Get(w, "rules", "weights"), "rules"); t.WRisk = Json.Num(Json.Get(w, "risk", "weights"), "risk");

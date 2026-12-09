@@ -35,6 +35,7 @@ namespace DriveSim.Game
         static readonly Color SignRed = new Color(0.80f, 0.07f, 0.09f);
         static readonly Color SignYellow = new Color(0.98f, 0.80f, 0.10f);
         static readonly Color SignWhite = new Color(0.97f, 0.97f, 0.97f);
+        static readonly Color SignBlack = new Color(0.08f, 0.08f, 0.08f);
         static readonly Color PoleGrey = new Color(0.55f, 0.56f, 0.58f);
         static readonly Color Marking = new Color(0.93f, 0.93f, 0.90f);
 
@@ -288,12 +289,22 @@ namespace DriveSim.Game
                 Face(plate.transform, "border", Triangle(0.9f), SignRed, 0f);
                 Face(plate.transform, "field", Triangle(0.9f * 0.70f), SignYellow, -0.01f);
             }
+            else if (sg.Type == "c31")
+            {
+                // Hastighetsbegränsning: red ring, white field, black numerals. 800 mm across, an urban size.
+                Face(plate.transform, "ring", Circle(0.40f), SignRed, 0f);
+                Face(plate.transform, "field", Circle(0.31f), SignWhite, -0.01f);
+                string digits = ((int)System.Math.Round(sg.Kmh)).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                var glyphs = new float[digits.Length][][];
+                for (int i = 0; i < digits.Length; i++) glyphs[i] = Digits[digits[i] - '0'];
+                Strokes(plate.transform, glyphs, 0.13f, 0.26f, 0.06f, 0.035f, SignBlack);
+            }
             else
             {
                 // Stopplikt: red octagon with a white rim and STOP.
                 Face(plate.transform, "rim", Octagon(0.45f), SignWhite, 0f);
                 Face(plate.transform, "field", Octagon(0.41f), SignRed, -0.01f);
-                StopLetters(plate.transform);
+                Strokes(plate.transform, Letters, 0.11f, 0.17f, 0.045f, 0.028f, SignWhite);
             }
 
             if (sg.HasLine)
@@ -324,6 +335,17 @@ namespace DriveSim.Game
             for (int i = 0; i < 8; i++)
             {
                 float t = (22.5f + 45f * i) * Mathf.Deg2Rad;   // flat top and bottom, like the real sign
+                v[i] = new Vector3(Mathf.Cos(t) * r, Mathf.Sin(t) * r, 0);
+            }
+            return v;
+        }
+
+        static Vector3[] Circle(float r)
+        {
+            var v = new Vector3[40];
+            for (int i = 0; i < v.Length; i++)
+            {
+                float t = i * 2f * Mathf.PI / v.Length;
                 v[i] = new Vector3(Mathf.Cos(t) * r, Mathf.Sin(t) * r, 0);
             }
             return v;
@@ -363,22 +385,37 @@ namespace DriveSim.Game
             new[] { new float[] { 0, 0, 0, 1, 1, 1, 1, .5f, 0, .5f } },                             // P
         };
 
-        void StopLetters(Transform plate)
+        // Numerals for speed-limit signs, same stroke style as the letters.
+        static readonly float[][][] Digits =
         {
-            const float w = 0.11f, h = 0.17f, gap = 0.045f;
-            float x0 = -(4 * w + 3 * gap) / 2;
-            for (int i = 0; i < Letters.Length; i++)
-                foreach (float[] stroke in Letters[i])
+            new[] { new float[] { 0, 0, 1, 0, 1, 1, 0, 1, 0, 0 } },                                  // 0
+            new[] { new float[] { .25f, .8f, .55f, 1, .55f, 0 } },                                   // 1
+            new[] { new float[] { 0, 1, 1, 1, 1, .5f, 0, .5f, 0, 0, 1, 0 } },                       // 2
+            new[] { new float[] { 0, 1, 1, 1, 1, 0, 0, 0 }, new float[] { .2f, .5f, 1, .5f } },       // 3
+            new[] { new float[] { 0, 1, 0, .45f, 1, .45f }, new float[] { .75f, .8f, .75f, 0 } },    // 4
+            new[] { new float[] { 1, 1, 0, 1, 0, .55f, 1, .55f, 1, 0, 0, 0 } },                     // 5
+            new[] { new float[] { 1, 1, 0, 1, 0, 0, 1, 0, 1, .5f, 0, .5f } },                        // 6
+            new[] { new float[] { 0, 1, 1, 1, .35f, 0 } },                                            // 7
+            new[] { new float[] { 0, 0, 1, 0, 1, 1, 0, 1, 0, 0 }, new float[] { 0, .5f, 1, .5f } },  // 8
+            new[] { new float[] { 1, .5f, 0, .5f, 0, 1, 1, 1, 1, 0, 0, 0 } },                        // 9
+        };
+
+        /// <summary>Glyphs as strokes, centred on the plate, each in a w x h box.</summary>
+        void Strokes(Transform plate, float[][][] glyphs, float w, float h, float gap, float width, Color colour)
+        {
+            float x0 = -(glyphs.Length * w + (glyphs.Length - 1) * gap) / 2;
+            for (int i = 0; i < glyphs.Length; i++)
+                foreach (float[] stroke in glyphs[i])
                 {
                     var go = new GameObject("stroke");
                     go.transform.SetParent(plate, false);
                     var lr = go.AddComponent<LineRenderer>();
                     lr.useWorldSpace = false;
                     lr.alignment = LineAlignment.TransformZ;   // flat on the plate, not turned towards the camera
-                    lr.widthMultiplier = 0.028f;
+                    lr.widthMultiplier = width;
                     lr.numCapVertices = 2; lr.numCornerVertices = 2;
                     lr.sharedMaterial = LineMaterial();
-                    lr.startColor = lr.endColor = SignWhite;
+                    lr.startColor = lr.endColor = colour;
                     lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                     lr.positionCount = stroke.Length / 2;
                     for (int k = 0; k < stroke.Length; k += 2)
