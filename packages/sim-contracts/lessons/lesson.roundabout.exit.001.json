@@ -14,8 +14,11 @@
       "instruction": "roundabout_exit",
       "exit": 1,
       "announce_m": 45,
+      "announce_zone": "rbt_entry",
       "target_zone": "exit_zone",
-      "fail_zones": ["ring_past_exit"]
+      "fail_zones": [
+        "ring_past_exit"
+      ]
     },
     {
       "id": "to_finish",

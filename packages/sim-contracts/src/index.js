@@ -88,6 +88,7 @@ function validateTrack(t, facts) {
     (net.junctions || []).forEach(j => {
       need(typeof j.id === 'string' && !jids.has(j.id), `junction id missing or duplicate: ${j.id}`); jids.add(j.id);
       need(['junction', 'roundabout'].includes(j.kind), `junction ${j.id}: kind must be junction or roundabout`);
+      need(zones.has(j.at_zone), `junction ${j.id}: at_zone ${j.at_zone} must be an existing zone (distances are measured to it)`);
       need(Array.isArray(j.moves) && j.moves.length > 0, `junction ${j.id} has no moves`);
       const said = new Set();
       (j.moves || []).forEach(mv => {
@@ -153,6 +154,7 @@ function validateLesson(l, tracksById) {
     if (s.instruction === 'roundabout_exit') need(Number.isInteger(s.exit) && s.exit >= 1, `step ${s.id}: exit must be an integer >= 1`);
     need(isNum(s.announce_m) && s.announce_m >= 0, `step ${s.id}: announce_m`);
     if (track) need(zones.has(s.target_zone), `step ${s.id}: unknown zone ${s.target_zone}`);
+    if (track && s.announce_zone !== undefined) need(zones.has(s.announce_zone), `step ${s.id}: unknown announce zone ${s.announce_zone}`);
     (s.fail_zones || []).forEach(z => { if (track) need(zones.has(z), `step ${s.id}: unknown fail zone ${z}`); });
   });
   need(steps.length > 0 && steps[steps.length - 1].instruction === 'finish', 'the last step must be finish');

@@ -18,7 +18,9 @@ namespace DriveSim.Sim
         public string Id;
         public Instruction Instruction;
         public int Exit;                 // RoundaboutExit only: 1 = first exit
-        public double AnnounceM;         // say it when the learner is this close to the target
+        public double AnnounceM;         // say it when the learner is this close to the junction
+        public string AnnounceZone;      // where the manoeuvre starts (the junction); the spoken distance is measured
+                                         // to it. Null = measure to the target zone, which is right for "finish".
         public string TargetZone;        // the step is done when the ego enters this zone
         public string[] FailZones = new string[0];   // entering one of these while the step is open = wrong way
     }
@@ -88,6 +90,12 @@ namespace DriveSim.Sim
                 st.AnnounceM = Json.Num(Json.Get(s, "announce_m", "step " + st.Id), "announce_m");
                 if (st.AnnounceM < 0) problems.Add("step " + st.Id + ": announce_m must be >= 0");
                 st.TargetZone = Json.Str(Json.Get(s, "target_zone", "step " + st.Id), "target_zone");
+                object az;
+                if (s.TryGetValue("announce_zone", out az))
+                {
+                    st.AnnounceZone = Json.Str(az, "announce_zone");
+                    if (track != null && !track.Zones.ContainsKey(st.AnnounceZone)) problems.Add("step " + st.Id + ": unknown announce zone " + st.AnnounceZone);
+                }
                 if (track != null && !track.Zones.ContainsKey(st.TargetZone)) problems.Add("step " + st.Id + ": unknown zone " + st.TargetZone);
                 object fz;
                 if (s.TryGetValue("fail_zones", out fz))
@@ -194,10 +202,13 @@ namespace DriveSim.Sim
             {
                 var step = Lesson.Steps[cur];
                 var target = Sim.Track.Zones[step.TargetZone];
+                var junction = step.AnnounceZone != null ? Sim.Track.Zones[step.AnnounceZone] : target;
                 if (!announced)
                 {
-                    double d = target.DistanceTo(Sim.Ego.Pos);
-                    if (d <= step.AnnounceM || target.Contains(Sim.Ego.Pos))
+                    // "In 40 metres" means 40 metres to the junction, not to the zone that proves the turn was made -
+                    // in a roundabout those can be 25 metres apart.
+                    double d = junction.DistanceTo(Sim.Ego.Pos);
+                    if (d <= step.AnnounceM || junction.Contains(Sim.Ego.Pos) || target.Contains(Sim.Ego.Pos))
                     {
                         announced = true;
                         Emit(new LessonEvent { Kind = LessonEventKind.Instruction, StepId = step.Id, Instruction = step.Instruction, Exit = step.Exit, DistanceM = RoundTo10(d) });

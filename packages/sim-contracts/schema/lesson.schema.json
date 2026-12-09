@@ -26,6 +26,7 @@
           "instruction": { "enum": ["follow_road", "turn_left", "turn_right", "roundabout_exit", "finish", "straight"] },
           "exit": { "type": "integer", "minimum": 1, "description": "roundabout_exit only; 1 = first exit" },
           "announce_m": { "type": "number", "minimum": 0, "description": "metres from the target zone at which the instruction is spoken" },
+          "announce_zone": { "type": "string", "description": "the junction; the spoken distance is measured to it (default: target_zone)" },
           "target_zone": { "type": "string" },
           "fail_zones": { "type": "array", "items": { "type": "string" } }
         }

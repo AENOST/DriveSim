@@ -27,6 +27,7 @@ namespace DriveSim.Sim
     public sealed class Junction
     {
         public string Id, Kind;          // "junction" or "roundabout"
+        public string AtZone;            // covers the junction itself; the instructor's distances are measured to it
         public List<Move> Moves = new List<Move>();
         public string[] FailZones = new string[0];   // wrong whichever move was asked for, e.g. going all the way round
     }
@@ -75,6 +76,8 @@ namespace DriveSim.Sim
                 var j = new Junction { Id = Json.Str(Json.Get(jd, "id", "junction"), "junction.id"), Kind = Json.Str(Json.Get(jd, "kind", "junction"), "kind") };
                 if (!jids.Add(j.Id)) problems.Add("duplicate junction " + j.Id);
                 if (Array.IndexOf(Kinds, j.Kind) < 0) problems.Add("junction " + j.Id + ": kind must be junction or roundabout");
+                j.AtZone = Json.Str(Json.Get(jd, "at_zone", "junction " + j.Id), "at_zone");
+                if (!t.Zones.ContainsKey(j.AtZone)) problems.Add("junction " + j.Id + ": unknown at_zone " + j.AtZone);
                 foreach (var mo in Json.Arr(Json.Get(jd, "moves", "junction " + j.Id), "moves"))
                 {
                     var md = Json.Obj(mo, "move");
@@ -121,7 +124,8 @@ namespace DriveSim.Sim
     /// <summary>Settings a planned lesson is built with. Defaults are the values Kirill approved on 2026-12-09.</summary>
     public sealed class PlanOptions
     {
-        public int Junctions = 3;                   // how many decisions, at most
+        public int Junctions = 4;                   // how many decisions, at most
+        public int MinJunctions = 1;                // try other walks (same seed, so still deterministic) to get at least this many
         public double AnnounceTurnM = 60, AnnounceRoundaboutM = 45, AnnounceFinishM = 40;
         public int MissedStepPoints = 10, MinorPoints = 5, MajorPoints = 10, CriticalPoints = 25;
         public int PassMinScore = 75; public bool FailOnCritical = true;
@@ -138,6 +142,21 @@ namespace DriveSim.Sim
             if (t.Network == null) return null;
             opt = opt ?? new PlanOptions();
             var rng = new Rng(seed);
+            Lesson best = null;
+            // A dead-end branch early on makes a one-instruction lesson. Walk again with the same RNG stream until a
+            // walk is long enough; the result is still a pure function of track and seed.
+            for (int attempt = 0; attempt < 64; attempt++)
+            {
+                var l = Walk(t, rng, opt, seed);
+                if (l == null) continue;
+                if (best == null || l.Steps.Count > best.Steps.Count) best = l;
+                if (l.Steps.Count - 1 >= opt.MinJunctions) return l;
+            }
+            return best;
+        }
+
+        static Lesson Walk(Track t, Rng rng, PlanOptions opt, uint seed)
+        {
             var l = new Lesson
             {
                 Id = "lesson.planned." + seed, Version = 1, Kind = "general", TrackId = t.Id,
@@ -159,6 +178,7 @@ namespace DriveSim.Sim
                     Instruction = m.Turn == Turn.Exit ? Instruction.RoundaboutExit : m.Turn == Turn.Left ? Instruction.TurnLeft : m.Turn == Turn.Right ? Instruction.TurnRight : Instruction.Straight,
                     Exit = m.Exit,
                     AnnounceM = pick.Key.Kind == "roundabout" ? opt.AnnounceRoundaboutM : opt.AnnounceTurnM,
+                    AnnounceZone = pick.Key.AtZone,
                     TargetZone = m.Zone, FailZones = fail.ToArray()
                 });
                 road = m.To;

@@ -311,7 +311,8 @@ namespace SimCore.Tests
             for (int i = 0; planned != null && i < planned.Steps.Count; i++)
                 Ok(planned.Steps[i].Instruction == lesson.Steps[i].Instruction && planned.Steps[i].Exit == lesson.Steps[i].Exit
                    && planned.Steps[i].TargetZone == lesson.Steps[i].TargetZone
-                   && string.Join(",", planned.Steps[i].FailZones) == string.Join(",", lesson.Steps[i].FailZones),
+                   && string.Join(",", planned.Steps[i].FailZones) == string.Join(",", lesson.Steps[i].FailZones)
+                   && planned.Steps[i].AnnounceZone == lesson.Steps[i].AnnounceZone,
                    "planner: step " + (i + 1) + " matches the hand-written one");
 
             var three = TrackLoader.Parse(File.ReadAllText(Path.Combine(root, "packages/sim-contracts/tracks/track.roundabout.threeexits.001.json")));
@@ -352,6 +353,68 @@ namespace SimCore.Tests
                 var plan = RoutePlanner.Plan(three, sd);
                 var sim3 = new Simulation(three, 1); var run = new LessonRun(plan, sim3);
                 Ok(!sim3.StopAtEndZone, "lesson: the instructor, not the track's end zone, decides when the drive is over");
+            }
+
+            // ---- the first block of the town: every route the instructor can plan must be drivable and passable
+            var town = TrackLoader.Parse(File.ReadAllText(Path.Combine(root, "packages/sim-contracts/tracks/track.town.block.001.json")));
+            Ok(town.Network.Junctions.Count == 3, "town: two junctions and a roundabout");
+            var longOpt = new PlanOptions { MinJunctions = 3 };
+            int full = 0;
+            for (uint sd = 1; sd <= 20; sd++) if (RoutePlanner.Plan(town, sd, longOpt).Steps.Count == 4) full++;
+            Ok(full == 20, "town: asked for three decisions, the planner finds them for every seed (" + full + "/20)");
+
+            var finishes = new HashSet<string>(); int drives = 0, passes = 0; var failedSeeds = new List<string>();
+            for (uint sd = 1; sd <= 40; sd++)
+            {
+                var plan = RoutePlanner.Plan(town, sd, sd % 2 == 0 ? longOpt : null);
+                var tsim = new Simulation(town, 1); var trun = new LessonRun(plan, tsim); trun.Observe();
+                Bots.Polite(tsim, Bots.TownPath(plan), s => trun.Observe());
+                drives++;
+                if (trun.Passed && trun.RouteLost == 0 && trun.RulesLost == 0) { passes++; finishes.Add(plan.Steps[plan.Steps.Count - 1].TargetZone); }
+                else failedSeeds.Add(sd + ":" + string.Join(">", plan.Steps.ConvertAll(x => x.TargetZone)) + " score " + trun.Score
+                    + " [" + string.Join(",", trun.Events.FindAll(e => e.Kind == LessonEventKind.RuleFault || e.Kind == LessonEventKind.StepMissed).ConvertAll(e => e.Kind + ":" + (e.RuleId ?? e.StepId))) + "]");
+            }
+            Ok(passes == drives, "town: a polite driver passes every planned lesson (" + passes + "/" + drives + ") " + string.Join(" | ", failedSeeds));
+            Ok(finishes.Count == 7, "town: and between them the lessons end at every one of the seven finishes (" + finishes.Count + ")");
+
+            // The spoken distance is to the junction, not to the zone past it.
+            {
+                var plan = RoutePlanner.Plan(town, 3, longOpt);
+                var tsim = new Simulation(town, 1); var trun = new LessonRun(plan, tsim); trun.Observe();
+                Bots.Polite(tsim, Bots.TownPath(plan), s => trun.Observe());
+                var first = trun.Events.Find(e => e.Kind == LessonEventKind.Instruction);
+                Ok(first.DistanceM >= 50 && first.DistanceM <= 60, "town: the first direction is given about 60 m before the junction (" + first.DistanceM + " m)");
+                Ok(LessonText.VoiceProblems(town, plan).Count == 0, "town: planned lessons only ask for lines with clips");
+            }
+
+            // Högerregeln: straight on in front of the car from the right is a critical fault...
+            {
+                var plan = RoutePlanner.Plan(town, 1, longOpt);
+                var tsim = new Simulation(town, 1); var trun = new LessonRun(plan, tsim); trun.Observe();
+                var f = new Bots.Follower(Bots.TownPath(plan).Points, 6);
+                while (!trun.Done && tsim.Tick < 9000)
+                {
+                    var c = Bots.Speed(tsim.Ego.Speed, (tsim.Ego.Pos.X < -60 ? 40 : 20) / 3.6);
+                    tsim.Step(new VehicleInput(c.Throttle, c.Brake, f.Steer(tsim))); trun.Observe();
+                }
+                var hf = trun.Events.Find(e => e.Kind == LessonEventKind.RuleFault && e.RuleId == "yield_a_right");
+                Ok(hf.FactId == "rf.trafikregler.foretrade.hogerregel", "town: driving across in front of the car from the right is a högerregel fault");
+                Ok(!trun.Passed, "town: and fails the lesson");
+            }
+            // ...but turning right, away from its path, is not: the rule must not fire on a move that does not cross it.
+            {
+                uint sd = 1; while (RoutePlanner.Plan(town, sd).Steps[0].TargetZone != "a_right") sd++;
+                var plan = RoutePlanner.Plan(town, sd);
+                var tsim = new Simulation(town, 1); var trun = new LessonRun(plan, tsim); trun.Observe();
+                var path = Bots.TownPath(plan); var f = new Bots.Follower(path.Points, 6);
+                while (!trun.Done && tsim.Tick < 9000)
+                {
+                    double tk = path.Kmh[f.Progress];
+                    var c = Bots.Speed(tsim.Ego.Speed, (tsim.Ego.Pos.X < -110 ? 40 : Math.Min(tk, 15)) / 3.6);
+                    tsim.Step(new VehicleInput(c.Throttle, c.Brake, f.Steer(tsim))); trun.Observe();
+                }
+                Ok(!trun.Events.Exists(e => e.RuleId == "yield_a_right"), "town: turning right away from the car's path is not a högerregel fault");
+                Ok(trun.Passed, "town: and that lesson passes (score " + trun.Score + ")");
             }
 
             string threeJson = File.ReadAllText(Path.Combine(root, "packages/sim-contracts/tracks/track.roundabout.threeexits.001.json"));

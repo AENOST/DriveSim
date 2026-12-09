@@ -35,6 +35,7 @@ namespace SimCore.Tests
         public sealed class Follower
         {
             readonly List<Vec2> path; readonly double lookahead; int progress;
+            public int Progress { get { return progress; } }
             public Follower(List<Vec2> p, double lookaheadM) { path = p; lookahead = lookaheadM; }
 
             public double Steer(Simulation sim)
@@ -101,5 +102,114 @@ namespace SimCore.Tests
             }
             return sim;
         }
-    }
+    
+        /// <summary>A path with a target speed per point, densified to one point every 2 m.</summary>
+        public sealed class RoutePath
+        {
+            public readonly List<Vec2> Points = new List<Vec2>(); public readonly List<double> Kmh = new List<double>();
+            public RoutePath To(Vec2 p, double kmh)
+            {
+                if (Points.Count > 0)
+                {
+                    Vec2 a = Points[Points.Count - 1]; double d = Vec2.Distance(a, p); int n = (int)Math.Ceiling(d / 2.0);
+                    for (int i = 1; i < n; i++) { Points.Add(a + (p - a) * ((double)i / n)); Kmh.Add(kmh); }
+                }
+                Points.Add(p); Kmh.Add(kmh); return this;
+            }
+            public RoutePath Arc(Vec2 centre, double r, double fromDeg, double toDeg, double kmh)
+            {
+                int n = Math.Max(2, (int)Math.Ceiling(Math.Abs(toDeg - fromDeg) / 10.0));
+                for (int i = 0; i <= n; i++)
+                {
+                    double a = (fromDeg + (toDeg - fromDeg) * i / n) * Math.PI / 180.0;
+                    To(new Vec2(centre.X + r * Math.Cos(a), centre.Y + r * Math.Sin(a)), kmh);
+                }
+                return this;
+            }
+        }
+
+        /// <summary>A driver who follows the path at its target speeds, slows ahead of tighter bits, and at every
+        /// must_yield zone the path runs through stops short until the road user it must yield to is well clear.
+        /// It knows the rules the track lists and nothing else - which is the point.</summary>
+        public static void Polite(Simulation sim, RoutePath path, Action<Simulation> onTick, int maxTicks = 9000)
+        {
+            var f = new Follower(path.Points, 6);
+            var yields = new List<RuleSpec>(); var cleared = new HashSet<string>();
+            foreach (var r in sim.Track.Rules)
+            {
+                if (r.Type != "must_yield") continue;
+                var z = sim.Track.Zones[r.Zone];
+                foreach (var p in path.Points) if (z.DistanceTo(p) < 1.0) { yields.Add(r); break; }
+            }
+            while (!sim.Done && sim.Tick < maxTicks)
+            {
+                double steer = f.Steer(sim);
+                int at = f.Progress;
+                double target = path.Kmh[at] / 3.6, dist = 0;
+                for (int j = at + 1; j < path.Points.Count && dist < 35; j++)
+                {
+                    dist += Vec2.Distance(path.Points[j - 1], path.Points[j]);
+                    target = Math.Min(target, Math.Sqrt(Math.Pow(path.Kmh[j] / 3.6, 2) + 2 * 1.5 * dist));
+                }
+                bool hold = false;
+                foreach (var r in yields)
+                {
+                    if (cleared.Contains(r.Id)) continue;
+                    var z = sim.Track.Zones[r.Zone];
+                    if (z.Contains(sim.Ego.Pos)) { cleared.Add(r.Id); continue; }
+                    double d = z.DistanceTo(sim.Ego.Pos);
+                    if (d > 16 || Clear(sim, r)) continue;
+                    target = Math.Min(target, Math.Sqrt(2 * 1.8 * Math.Max(0, d - 1.5)));
+                    if (d < 2.0) hold = true;
+                }
+                var c = hold ? new VehicleInput(0, 0.6, 0) : Speed(sim.Ego.Speed, target);
+                sim.Step(new VehicleInput(c.Throttle, c.Brake, steer));
+                if (onTick != null) onTick(sim);
+            }
+        }
+
+        static bool Clear(Simulation sim, RuleSpec r)
+        {
+            var lane = sim.Track.Lanes[r.ToLane]; double sCp = lane.ProjectS(sim.Track.ConflictPoints[r.ConflictPoint]);
+            for (int i = 0; i < sim.Npcs.Length; i++)
+            {
+                var n = sim.Npcs[i];
+                if (!n.Active || sim.Track.Npcs[i].Lane != r.ToLane) continue;
+                double ahead = sCp - n.S;
+                if (lane.IsRing) ahead = ((ahead % lane.Length) + lane.Length) % lane.Length;
+                if (ahead >= -2 && ahead / Math.Max(n.Speed, 0.1) < 5.5) return false;
+            }
+            return true;
+        }
+
+        /// <summary>The path a planned lesson on track.town.block.001 asks for, built from the zones its steps name.</summary>
+        public static RoutePath TownPath(Lesson plan)
+        {
+            var p = new RoutePath().To(new Vec2(-150, 0), 40);
+            int exit = 0;
+            foreach (var st in plan.Steps)
+            {
+                switch (st.TargetZone)
+                {
+                    case "a_straight": p.To(new Vec2(-84, 0), 40).To(new Vec2(-12, 0), 40); break;
+                    case "a_left": p.To(new Vec2(-96, 0), 15).Arc(new Vec2(-96, 9), 9, -90, 0, 15).To(new Vec2(-87, 80), 35); break;
+                    case "a_right": p.To(new Vec2(-99, 0), 15).Arc(new Vec2(-99, -6), 6, 90, 0, 15).To(new Vec2(-93, -80), 35); break;
+                    case "exit_s": exit = 1; goto case "ring";
+                    case "exit_e": exit = 2; goto case "ring";
+                    case "exit_n": exit = 3; goto case "ring";
+                    case "ring":
+                        for (int deg = 195; deg <= 180 + 90 * exit; deg += 15)
+                            p.To(new Vec2(12 * Math.Cos(deg * Math.PI / 180), 12 * Math.Sin(deg * Math.PI / 180)), 20);
+                        if (exit == 1) p.To(new Vec2(0, -80), 35);
+                        else if (exit == 2) p.To(new Vec2(12, 0), 25).To(new Vec2(81, 0), 40);
+                        else p.To(new Vec2(0, 80), 35);
+                        break;
+                    case "b_straight": p.To(new Vec2(160, 0), 40); break;
+                    case "b_left": p.To(new Vec2(84, 0), 15).Arc(new Vec2(84, 9), 9, -90, 0, 15).To(new Vec2(93, 80), 35); break;
+                    case "b_right": p.To(new Vec2(81, 0), 15).Arc(new Vec2(81, -6), 6, 90, 0, 15).To(new Vec2(87, -80), 35); break;
+                }
+            }
+            return p;
+        }
+}
 }

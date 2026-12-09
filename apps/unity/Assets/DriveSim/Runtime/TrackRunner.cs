@@ -28,6 +28,8 @@ namespace DriveSim.Game
         public bool PlanRoute = false;
         [Tooltip("Seed for the planned route. 0 = a new route every run (the seed used is logged, so a run can be repeated).")]
         public uint RouteSeed = 0;
+        [Tooltip("Ask the planner for at least this many decisions (junctions) before the finish.")]
+        public int MinDecisions = 3;
         [Tooltip("sv or en")] public string Language = "sv";
         [Tooltip("Print what the instructor says. Voice will hang off InstructorSaid; both are meant to be switchable.")]
         public bool ShowInstructorText = true;
@@ -98,7 +100,7 @@ namespace DriveSim.Game
             if (PlanRoute)
             {
                 uint seed = RouteSeed != 0 ? RouteSeed : (uint)UnityEngine.Random.Range(1, int.MaxValue);
-                Lesson planned = track.Network != null ? RoutePlanner.Plan(track, seed) : null;
+                Lesson planned = track.Network != null ? RoutePlanner.Plan(track, seed, new PlanOptions { MinJunctions = MinDecisions }) : null;
                 if (planned == null) { error = "This track has no road network a route can be planned on."; Debug.LogError(error); return; }
                 Debug.Log("Planned route, seed " + seed + ": " + planned.Steps.Count + " steps");
                 lesson = new LessonRun(planned, sim);

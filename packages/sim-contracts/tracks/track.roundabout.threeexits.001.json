@@ -222,6 +222,7 @@
         {
           "id": "rbt",
           "kind": "roundabout",
+          "at_zone": "rbt_entry",
           "fail_zones": [
             "ring_full_circle"
           ],
