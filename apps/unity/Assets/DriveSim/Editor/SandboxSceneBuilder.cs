@@ -64,7 +64,7 @@ namespace DriveSim.EditorTools
 
             Material egoMat = MakeMaterial("Ego", new Color(0.85f, 0.25f, 0.20f));
             Material npcMat = MakeMaterial("Npc", new Color(0.20f, 0.45f, 0.85f));
-            Material groundMat = MakeMaterial("Ground", new Color(0.32f, 0.33f, 0.35f));
+            Material groundMat = MakeMaterial("Ground", new Color(0.40f, 0.52f, 0.31f));   // grass: the town sits in green, not grey
             Material wheelMat = MakeMaterial("Wheel", new Color(0.09f, 0.09f, 0.10f));
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
@@ -102,6 +102,12 @@ namespace DriveSim.EditorTools
             TrackView view = viewGo.AddComponent<TrackView>();
             view.TrackFile = TrackFileName;
 
+            // Pavements, houses, trees and lamps, placed from where the roads are. Decoration only.
+            var townGo = new GameObject("Town");
+            TownDressing town = townGo.AddComponent<TownDressing>();
+            town.TrackFile = TrackFileName;
+            town.LaneWidth = view.LaneWidth;
+
             GameObject npcPrefab = BuildNpcPrefab(npcMat, wheelMat);
 
             var runnerGo = new GameObject("TrackRunner");
@@ -113,6 +119,9 @@ namespace DriveSim.EditorTools
             runner.SteeredWheels = frontHubs;
             // Pedals, steering (buttons / wheel / tilt, saved per device) and blinkers. The keyboard still works.
             runner.Controls = runnerGo.AddComponent<TouchControls>();
+            // The learner's car shows their blinkers and brake lights.
+            CarBody egoBody = egoRoot.GetComponentInChildren<CarBody>();
+            if (egoBody != null) egoBody.Controls = runner.Controls;
             // Pause button and the settings menu (language, voice, volume, text, steering, restart, stop).
             runnerGo.AddComponent<PauseMenu>().Runner = runner;
             // The instructor plans a new route through the block each run; LessonFile is the fallback when this is off.
@@ -134,19 +143,14 @@ namespace DriveSim.EditorTools
         /// TrackRunner turns to the simulation's road-wheel angle.</summary>
         static void BuildCar(Transform root, Material paintMat, Material wheelMat, out Transform[] frontHubs)
         {
-            GameObject body = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            body.name = "Body";
-            body.transform.SetParent(root, false);
-            body.transform.localScale = new Vector3(CarWidth, 0.70f, CarLength);
-            body.transform.localPosition = new Vector3(0f, 0.80f, BodyCentreZ);
-            Paint(body, paintMat);
-
-            GameObject cabin = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            cabin.name = "Cabin";
-            cabin.transform.SetParent(root, false);
-            cabin.transform.localScale = new Vector3(CarWidth * 0.88f, 0.60f, CarLength * 0.42f);
-            cabin.transform.localPosition = new Vector3(0f, 1.45f, BodyCentreZ - 0.20f);
-            Paint(cabin, paintMat);
+            // The body is built in code by CarBody (profile, glass, lamps, blinkers); the colour comes from the
+            // material the caller made, so the ego car and other road users still differ at a glance.
+            var bodyGo = new GameObject("Body");
+            bodyGo.transform.SetParent(root, false);
+            CarBody body = bodyGo.AddComponent<CarBody>();
+            body.Paint = paintMat != null ? paintMat.color : body.Paint;
+            body.Length = CarLength; body.Width = CarWidth; body.CentreZ = BodyCentreZ;
+            body.Rebuild();
 
             // Rear axle on the origin, front axle one wheelbase ahead - the geometry the model integrates.
             float track = CarWidth * 0.5f - WheelWidth * 0.5f;
