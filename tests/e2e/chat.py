@@ -169,6 +169,13 @@ with sync_playwright() as p:
     check('a too_many refusal shows the specific message', wait_text(pg, 'För många meddelanden'))
     server['send_reason'] = None
 
+    # ---------- a redraw must not eat what the learner is typing (unread poll, sync, any other refresh)
+    pg.fill('[data-chat-compose]', 'Halvskrivet meddelande')
+    pg.click('[data-mid="1"] [data-chat=report]'); pg.wait_for_timeout(150)   # opening the report form redraws
+    pg.click('[data-chat=report-cancel]'); pg.wait_for_timeout(150)          # and so does closing it
+    check('a half-written message survives a redraw', pg.input_value('[data-chat-compose]') == 'Halvskrivet meddelande')
+    pg.fill('[data-chat-compose]', '')
+
     # ---------- the report button requires an explanation
     pg.click('[data-mid="1"] [data-chat=report]'); pg.wait_for_timeout(150)
     check('the report form is open with a required note field',
@@ -177,6 +184,13 @@ with sync_playwright() as p:
     check('submitting with an empty note sends nothing (required, client-side)',
           len(server['report_calls']) == 0)
     pg.fill('[data-chat-form=report][data-mid="1"] textarea[name=note]', 'Kändes otrevligt.')
+    # Force a redraw while the note is typed: a send that the server refuses re-renders the panel.
+    server['send_reason'] = 'too_many'
+    pg.fill('[data-chat-compose]', 'Ett till.')
+    pg.click('.chatcompose button[type=submit]'); wait_text(pg, 'För många meddelanden')
+    server['send_reason'] = None
+    check('a half-written report note survives a redraw',
+          pg.input_value('[data-chat-form=report][data-mid="1"] textarea[name=note]') == 'Kändes otrevligt.')
     pg.click('[data-chat-form=report][data-mid="1"] button[type=submit]')
     wait_until(pg, lambda: len(server['report_calls']) >= 1)
     confirmed = wait_text(pg, 'Rapporten är skickad')

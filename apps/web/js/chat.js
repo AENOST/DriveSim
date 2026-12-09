@@ -12,7 +12,10 @@
 
   // learner side
   const st = { orgs: null, org: null, thread: null, since: 0, busy: false, msg: '', msgKind: '',
-    unread: null, report: null, reportBusy: false, reportMsg: '' };
+    unread: null, report: null, reportBusy: false, reportMsg: '',
+    // What the learner has typed but not sent. Every redraw rebuilds the panel from a template, so without
+    // this a background refresh (the unread poll, a sync finishing) wiped a half-written message or report.
+    draft: '', reportNote: '', reportReason: '' };
 
   const cc = k => ctx.t(D.UI.chat[k]);
   const errText = code => ctx.t(D.UI.chat.err[code] || D.UI.chat.err.server);
@@ -83,6 +86,7 @@
     if (!row || !row.ok) { st.msg = errText(row ? row.reason : 'server'); st.msgKind = 'bad'; ctx.redraw(); return; }
     const composer = ctx.app.querySelector('[data-chat-compose]');
     if (composer) composer.value = '';
+    st.draft = '';
     await loadThread(org, learnerId, false);
   }
 
@@ -159,6 +163,7 @@
 
   /** After every innerHTML assignment that includes thread markup, fill the body slots with textContent. */
   function paintBodies() {
+    restoreDrafts();
     if (!st.thread) return;
     const byId = {};
     st.thread.forEach(m => { byId[String(m.id)] = m.body; });
@@ -167,6 +172,25 @@
       const id = li.getAttribute('data-mid');
       if (slot && Object.prototype.hasOwnProperty.call(byId, id)) slot.textContent = byId[id];
     });
+  }
+
+  /** Put typed-but-unsent text back after a redraw. Assigned as .value, never through markup. */
+  function restoreDrafts() {
+    const c = ctx.app.querySelector('[data-chat-compose]');
+    if (c && st.draft && c.value !== st.draft) c.value = st.draft;
+    const f = ctx.app.querySelector('[data-chat-form=report]');
+    if (!f) return;
+    if (st.reportNote && f.elements.note && f.elements.note.value !== st.reportNote) f.elements.note.value = st.reportNote;
+    if (st.reportReason && f.elements.reason) f.elements.reason.value = st.reportReason;
+  }
+
+  function onInput(e) {
+    const el = e.target;
+    if (el.matches && el.matches('[data-chat-compose]')) st.draft = el.value;
+    else if (el.closest && el.closest('[data-chat-form=report]')) {
+      if (el.name === 'note') st.reportNote = el.value;
+      if (el.name === 'reason') st.reportReason = el.value;
+    }
   }
 
   /* ---------------------------------------------------------------- learner-side settings page */
@@ -222,12 +246,12 @@
       return;
     }
     if (act === 'report') {
-      st.report = { messageId: b.dataset.mid }; st.reportMsg = ''; ctx.redraw();
+      st.report = { messageId: b.dataset.mid }; st.reportMsg = ''; st.reportNote = ''; st.reportReason = ''; ctx.redraw();
       const ta = ctx.app.querySelector(`#reportNote${CSS.escape(b.dataset.mid)}`);
       if (ta) ta.focus();
       return;
     }
-    if (act === 'report-cancel') { st.report = null; st.reportMsg = ''; ctx.redraw(); return; }
+    if (act === 'report-cancel') { st.report = null; st.reportMsg = ''; st.reportNote = ''; st.reportReason = ''; ctx.redraw(); return; }
   }
 
   async function onSubmit(form) {
@@ -246,7 +270,7 @@
       st.reportBusy = true; ctx.redraw();
       const r = await ctx.sync.rpc('message_report_create', { p_message: mid, p_reason: reason, p_note: note });
       st.reportBusy = false;
-      if (r.ok) { st.report.done = true; st.reportMsg = ''; }
+      if (r.ok) { st.report.done = true; st.reportMsg = ''; st.reportNote = ''; st.reportReason = ''; }
       else { st.reportMsg = errText(r.error); }
       ctx.redraw();
       return;
@@ -256,6 +280,8 @@
   function init(c) {
     ctx = c;
     ctx.app.addEventListener('click', onClick);
+    ctx.app.addEventListener('input', onInput);
+    ctx.app.addEventListener('change', onInput);
     ctx.app.addEventListener('submit', e => {
       const f = e.target.closest('[data-chat-form]');
       if (f) { e.preventDefault(); onSubmit(f); }
@@ -293,7 +319,10 @@
   }
 
   /** Signing out must not leave the next person looking at someone else's thread. */
-  function forget() { st.orgs = null; st.org = null; st.thread = null; st.unread = null; st.report = null; st.msg = ''; }
+  function forget() {
+    st.orgs = null; st.org = null; st.thread = null; st.unread = null; st.report = null; st.msg = '';
+    st.draft = ''; st.reportNote = ''; st.reportReason = '';   // the next person must not inherit a half-typed message
+  }
 
   root.DSChat = { init, learnerHtml, teacherThreadHtml, paintBodies, refreshMenu, refreshThread, forget,
     unreadCount: () => st.unread };
