@@ -1,0 +1,172 @@
+// The road network (ADR-0014): lanes joined into roads and junctions, so an instructor can plan a route instead
+// of reading a hand-written list. A road is one direction of travel; a junction lists which moves are legal
+// from which road, what the instructor calls each one, and the zone that proves the move was made.
+//
+// Only what the map says is legal is ever offered. A move the network does not list cannot be planned, so the
+// instructor cannot send a learner the wrong way down a road that is not there.
+using System;
+using System.Collections.Generic;
+
+namespace DriveSim.Sim
+{
+    public enum Turn { Left, Right, Straight, Exit }
+
+    public sealed class Road
+    {
+        public string Id, Lane;
+        public string FinishZone;        // null = a lesson cannot end on this road
+    }
+
+    public sealed class Move
+    {
+        public string From, To;
+        public Turn Turn; public int Exit;
+        public string Zone;              // entering it means the move was made
+    }
+
+    public sealed class Junction
+    {
+        public string Id, Kind;          // "junction" or "roundabout"
+        public List<Move> Moves = new List<Move>();
+        public string[] FailZones = new string[0];   // wrong whichever move was asked for, e.g. going all the way round
+    }
+
+    public sealed class RoadNetwork
+    {
+        public string StartRoad;
+        public Dictionary<string, Road> Roads = new Dictionary<string, Road>();
+        public List<Junction> Junctions = new List<Junction>();
+
+        static readonly string[] Turns = { "left", "right", "straight", "exit" };
+        static readonly string[] Kinds = { "junction", "roundabout" };
+
+        /// <summary>The moves available from a road, with the junction they belong to.</summary>
+        public List<KeyValuePair<Junction, Move>> MovesFrom(string road)
+        {
+            var list = new List<KeyValuePair<Junction, Move>>();
+            foreach (var j in Junctions) foreach (var m in j.Moves) if (m.From == road) list.Add(new KeyValuePair<Junction, Move>(j, m));
+            return list;
+        }
+
+        internal static RoadNetwork Build(Dictionary<string, object> o, Track t, List<string> problems)
+        {
+            var n = new RoadNetwork();
+            foreach (var ro in Json.Arr(Json.Get(o, "roads", "network"), "roads"))
+            {
+                var r = Json.Obj(ro, "road");
+                var road = new Road { Id = Json.Str(Json.Get(r, "id", "road"), "road.id"), Lane = Json.Str(Json.Get(r, "lane", "road"), "road.lane") };
+                if (n.Roads.ContainsKey(road.Id)) { problems.Add("duplicate road " + road.Id); continue; }
+                if (!t.Lanes.ContainsKey(road.Lane)) problems.Add("road " + road.Id + ": unknown lane " + road.Lane);
+                object fz;
+                if (r.TryGetValue("finish_zone", out fz))
+                {
+                    road.FinishZone = Json.Str(fz, "finish_zone");
+                    if (!t.Zones.ContainsKey(road.FinishZone)) problems.Add("road " + road.Id + ": unknown finish zone " + road.FinishZone);
+                }
+                n.Roads[road.Id] = road;
+            }
+            n.StartRoad = Json.Str(Json.Get(o, "start_road", "network"), "start_road");
+            if (!n.Roads.ContainsKey(n.StartRoad)) problems.Add("start_road " + n.StartRoad + " does not exist");
+
+            var jids = new HashSet<string>();
+            foreach (var jo in Json.Arr(Json.Get(o, "junctions", "network"), "junctions"))
+            {
+                var jd = Json.Obj(jo, "junction");
+                var j = new Junction { Id = Json.Str(Json.Get(jd, "id", "junction"), "junction.id"), Kind = Json.Str(Json.Get(jd, "kind", "junction"), "kind") };
+                if (!jids.Add(j.Id)) problems.Add("duplicate junction " + j.Id);
+                if (Array.IndexOf(Kinds, j.Kind) < 0) problems.Add("junction " + j.Id + ": kind must be junction or roundabout");
+                foreach (var mo in Json.Arr(Json.Get(jd, "moves", "junction " + j.Id), "moves"))
+                {
+                    var md = Json.Obj(mo, "move");
+                    var m = new Move { From = Json.Str(Json.Get(md, "from", "move"), "from"), To = Json.Str(Json.Get(md, "to", "move"), "to"), Zone = Json.Str(Json.Get(md, "zone", "move"), "zone") };
+                    string what = "junction " + j.Id + " move " + m.From + "->" + m.To;
+                    int k = Array.IndexOf(Turns, Json.Str(Json.Get(md, "turn", what), "turn"));
+                    if (k < 0) { problems.Add(what + ": turn must be left, right, straight or exit"); continue; }
+                    m.Turn = (Turn)k;
+                    if (m.Turn == Turn.Exit)
+                    {
+                        m.Exit = (int)Json.Num(Json.Get(md, "exit", what), "exit");
+                        if (m.Exit < 1) problems.Add(what + ": exit must be >= 1");
+                        if (j.Kind != "roundabout") problems.Add(what + ": numbered exits belong to roundabouts");
+                    }
+                    else if (j.Kind == "roundabout") problems.Add(what + ": a roundabout's moves are numbered exits");
+                    if (!n.Roads.ContainsKey(m.From)) problems.Add(what + ": unknown road " + m.From);
+                    if (!n.Roads.ContainsKey(m.To)) problems.Add(what + ": unknown road " + m.To);
+                    if (!t.Zones.ContainsKey(m.Zone)) problems.Add(what + ": unknown zone " + m.Zone);
+                    j.Moves.Add(m);
+                }
+                if (j.Moves.Count == 0) problems.Add("junction " + j.Id + " has no moves");
+                object fzs;
+                if (jd.TryGetValue("fail_zones", out fzs))
+                {
+                    var arr = Json.Arr(fzs, "fail_zones");
+                    j.FailZones = new string[arr.Count];
+                    for (int i = 0; i < arr.Count; i++)
+                    {
+                        j.FailZones[i] = Json.Str(arr[i], "fail_zones[" + i + "]");
+                        if (!t.Zones.ContainsKey(j.FailZones[i])) problems.Add("junction " + j.Id + ": unknown fail zone " + j.FailZones[i]);
+                    }
+                }
+                // Two moves off one road at one junction that look the same to the learner would make an
+                // instruction ambiguous - "take the second exit" has to mean one thing.
+                var said = new HashSet<string>();
+                foreach (var m in j.Moves)
+                    if (!said.Add(m.From + "|" + m.Turn + "|" + m.Exit)) problems.Add("junction " + j.Id + ": two moves from " + m.From + " would be announced the same way");
+                n.Junctions.Add(j);
+            }
+            return n;
+        }
+    }
+
+    /// <summary>Settings a planned lesson is built with. Defaults are the values Kirill approved on 2026-12-09.</summary>
+    public sealed class PlanOptions
+    {
+        public int Junctions = 3;                   // how many decisions, at most
+        public double AnnounceTurnM = 60, AnnounceRoundaboutM = 45, AnnounceFinishM = 40;
+        public int MissedStepPoints = 10, MinorPoints = 5, MajorPoints = 10, CriticalPoints = 25;
+        public int PassMinScore = 75; public bool FailOnCritical = true;
+    }
+
+    public static class RoutePlanner
+    {
+        /// <summary>A seeded walk through the network: same track and seed, same lesson. Each step's fail zones are
+        /// the other moves from the same road at the same junction, plus the junction's own fail zones, so the
+        /// instructor judges exactly the choice they just asked for. Returns null if the track has no network or
+        /// the walk cannot reach a road that a lesson may end on.</summary>
+        public static Lesson Plan(Track t, uint seed, PlanOptions opt = null)
+        {
+            if (t.Network == null) return null;
+            opt = opt ?? new PlanOptions();
+            var rng = new Rng(seed);
+            var l = new Lesson
+            {
+                Id = "lesson.planned." + seed, Version = 1, Kind = "general", TrackId = t.Id,
+                MissedStepPoints = opt.MissedStepPoints, MinorPoints = opt.MinorPoints, MajorPoints = opt.MajorPoints,
+                CriticalPoints = opt.CriticalPoints, PassMinScore = opt.PassMinScore, FailOnCritical = opt.FailOnCritical
+            };
+            string road = t.Network.StartRoad;
+            for (int i = 0; i < opt.Junctions; i++)
+            {
+                var moves = t.Network.MovesFrom(road);
+                if (moves.Count == 0) break;
+                var pick = moves[(int)(rng.Next() * moves.Count)];
+                var fail = new List<string>(pick.Key.FailZones);
+                foreach (var other in pick.Key.Moves) if (other.From == road && other != pick.Value) fail.Add(other.Zone);
+                var m = pick.Value;
+                l.Steps.Add(new LessonStep
+                {
+                    Id = "j" + (i + 1) + "." + pick.Key.Id,
+                    Instruction = m.Turn == Turn.Exit ? Instruction.RoundaboutExit : m.Turn == Turn.Left ? Instruction.TurnLeft : m.Turn == Turn.Right ? Instruction.TurnRight : Instruction.Straight,
+                    Exit = m.Exit,
+                    AnnounceM = pick.Key.Kind == "roundabout" ? opt.AnnounceRoundaboutM : opt.AnnounceTurnM,
+                    TargetZone = m.Zone, FailZones = fail.ToArray()
+                });
+                road = m.To;
+            }
+            var end = t.Network.Roads[road];
+            if (end.FinishZone == null) return null;
+            l.Steps.Add(new LessonStep { Id = "finish", Instruction = Instruction.Finish, AnnounceM = opt.AnnounceFinishM, TargetZone = end.FinishZone });
+            return l;
+        }
+    }
+}

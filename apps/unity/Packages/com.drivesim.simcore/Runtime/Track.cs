@@ -34,6 +34,7 @@ namespace DriveSim.Sim
         public List<RuleSpec> Rules = new List<RuleSpec>();
         public double WRules, WRisk, WSmooth, WEco;
         public int PassMinScore; public bool PassNoCritical;
+        public RoadNetwork Network;      // optional (ADR-0014): roads and junctions a route can be planned on
     }
 
     public sealed class TrackFormatException : Exception
@@ -136,6 +137,8 @@ namespace DriveSim.Sim
                     var p = Json.Obj(po, "conflict point");
                     t.ConflictPoints[Json.Str(Json.Get(p, "id", "conflict point"), "id")] = Pt(Json.Get(p, "pos", "conflict point"), "pos");
                 }
+            object net;
+            if (map.TryGetValue("network", out net)) t.Network = RoadNetwork.Build(Json.Obj(net, "network"), t, problems);
 
             var ego = Json.Obj(Json.Get(r, "ego", "track"), "ego");
             t.EgoPos = Pt(Json.Get(ego, "pos", "ego"), "ego.pos");

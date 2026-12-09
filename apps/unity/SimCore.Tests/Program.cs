@@ -304,6 +304,70 @@ namespace SimCore.Tests
                 sameLesson = again.Events[i].Kind == good.Events[i].Kind && again.Events[i].T == good.Events[i].T && again.Events[i].StepId == good.Events[i].StepId;
             Ok(sameLesson, "lesson: the same drive gives the same lesson, word for word");
 
+            // ---- road network and route planner: the instructor picks the route, the map decides what is legal
+            Ok(track.Network != null && track.Network.Junctions.Count == 1, "network: the first track has its roundabout as a junction");
+            var planned = RoutePlanner.Plan(track, 7);
+            Ok(planned != null && planned.Steps.Count == lesson.Steps.Count, "planner: on a one-exit roundabout it plans the hand-written lesson");
+            for (int i = 0; planned != null && i < planned.Steps.Count; i++)
+                Ok(planned.Steps[i].Instruction == lesson.Steps[i].Instruction && planned.Steps[i].Exit == lesson.Steps[i].Exit
+                   && planned.Steps[i].TargetZone == lesson.Steps[i].TargetZone
+                   && string.Join(",", planned.Steps[i].FailZones) == string.Join(",", lesson.Steps[i].FailZones),
+                   "planner: step " + (i + 1) + " matches the hand-written one");
+
+            var three = TrackLoader.Parse(File.ReadAllText(Path.Combine(root, "packages/sim-contracts/tracks/track.roundabout.threeexits.001.json")));
+            Ok(three.Network.MovesFrom("west_in").Count == 3, "network: the three-exit roundabout offers three moves from the approach");
+            var exitsSeen = new HashSet<int>();
+            for (uint sd = 1; sd <= 40; sd++) exitsSeen.Add(RoutePlanner.Plan(three, sd).Steps[0].Exit);
+            Ok(exitsSeen.Count == 3, "planner: over forty seeds the instructor asks for every exit");
+            var p1 = RoutePlanner.Plan(three, 11); var p2 = RoutePlanner.Plan(three, 11);
+            Ok(p1.Steps[0].Exit == p2.Steps[0].Exit && p1.Steps[1].TargetZone == p2.Steps[1].TargetZone, "planner: the same seed plans the same lesson");
+            uint seed2 = 1; while (RoutePlanner.Plan(three, seed2).Steps[0].Exit != 2) seed2++;
+            var ask2 = RoutePlanner.Plan(three, seed2);
+            var fz = new HashSet<string>(ask2.Steps[0].FailZones);
+            Ok(fz.SetEquals(new[] { "exit_s", "exit_n", "ring_full_circle" }), "planner: asked for exit 2, the other exits and going all the way round are wrong");
+            Ok(ask2.Steps[1].Instruction == Instruction.Finish && ask2.Steps[1].TargetZone == "fin_e", "planner: and the lesson ends on the road that exit leads to");
+            Ok(LessonText.VoiceProblems(three, ask2).Count == 0, "planner: a planned lesson only asks for lines that have clips");
+
+            string[] exitLanes = { null, "exit_south", "exit_east", "exit_north" };
+            for (int ex = 1; ex <= 3; ex++)
+            {
+                uint sd = 1; while (RoutePlanner.Plan(three, sd).Steps[0].Exit != ex) sd++;
+                var plan = RoutePlanner.Plan(three, sd);
+                LessonRun run = null;
+                Bots.Careful(three, 1, onTick: s => { if (run == null) run = new LessonRun(plan, s); run.Observe(); }, path: Bots.ExitPath(three, ex, exitLanes[ex]), ringKmh: 20);   // under the circulating car's 21.6, or three quarters of a lap ends in its boot
+                Ok(run.Passed && run.RouteLost == 0, "planned lesson: taking exit " + ex + " when asked passes (score " + run.Score + ")");
+            }
+            {
+                uint sd = 1; while (RoutePlanner.Plan(three, sd).Steps[0].Exit != 2) sd++;
+                var plan = RoutePlanner.Plan(three, sd);
+                LessonRun run = null;
+                Bots.Careful(three, 1, onTick: s => { if (run == null) run = new LessonRun(plan, s); run.Observe(); }, path: Bots.ExitPath(three, 1, "exit_south"), ringKmh: 20);
+                var m = run.Events.Find(e => e.Kind == LessonEventKind.StepMissed);
+                Ok(m.StepId == plan.Steps[0].Id && !m.TimedOut, "planned lesson: asked for exit 2, taking exit 1 is a wrong turn");
+                Ok(run.RouteLost >= plan.MissedStepPoints && run.RulesLost == 0 && !run.Passed, "planned lesson: it costs route points only, and the lesson");
+            }
+            {
+                // Drives past the finish zone of the track on the way to exit 2... no: the end zone must not stop a lesson.
+                uint sd = 1; while (RoutePlanner.Plan(three, sd).Steps[0].Exit != 3) sd++;
+                var plan = RoutePlanner.Plan(three, sd);
+                var sim3 = new Simulation(three, 1); var run = new LessonRun(plan, sim3);
+                Ok(!sim3.StopAtEndZone, "lesson: the instructor, not the track's end zone, decides when the drive is over");
+            }
+
+            string threeJson = File.ReadAllText(Path.Combine(root, "packages/sim-contracts/tracks/track.roundabout.threeexits.001.json"));
+            foreach (var (mut, why) in new (Func<string, string>, string)[] {
+                (j => j.Replace("\"lane\": \"exit_south\"", "\"lane\": \"nowhere\""), "a road on a lane that does not exist"),
+                (j => j.Replace("\"to\": \"north_out\"", "\"to\": \"nowhere\""), "a move to a road that does not exist"),
+                (j => j.Replace("\"zone\": \"exit_n\"", "\"zone\": \"nowhere\""), "a move proven by a zone that does not exist"),
+                (j => j.Replace("\"exit\": 3", "\"exit\": 2"), "two moves announced the same way"),
+                (j => j.Replace("\"kind\": \"roundabout\"", "\"kind\": \"junction\""), "numbered exits on a plain junction"),
+                (j => j.Replace("\"start_road\": \"west_in\"", "\"start_road\": \"nowhere\""), "a start road that does not exist") })
+            {
+                bool threw = false;
+                try { TrackLoader.Parse(mut(threeJson)); } catch (TrackFormatException) { threw = true; }
+                Ok(threw, "network loader rejects " + why);
+            }
+
             // ---- the voice: a closed set of recorded lines, kept in step with the code
             var phraseFile = Path.Combine(root, "packages/sim-contracts/voice/phrases.json");
             var sb = new System.Text.StringBuilder();

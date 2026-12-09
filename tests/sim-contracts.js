@@ -40,6 +40,15 @@ bad(t => { t.end.zone = 'nowhere'; }, 'end zone missing');
 bad(t => { t.conditions.friction = 0; }, 'zero friction');
 bad(t => { t.map.lanes.push({ id: 'approach', points: [[0, 0], [1, 1]], speed_limit_kmh: 30 }); }, 'duplicate lane');
 bad(t => { t.pass.min_score = 101; }, 'min_score out of range');
+const netTrack = tracks.find(x => x.track.map.network && x.track.map.network.junctions[0].moves.length > 1);
+ok(!!netTrack, 'at least one track has a junction with a real choice');
+const badN = (mut, why) => { const t = JSON.parse(JSON.stringify(netTrack.track)); mut(t.map.network); ok(S.validateTrack(t, facts).length > 0, 'rejects network: ' + why); };
+badN(n => { n.roads[1].lane = 'nowhere'; }, 'road on an unknown lane');
+badN(n => { n.junctions[0].moves[0].to = 'nowhere'; }, 'move to an unknown road');
+badN(n => { n.junctions[0].moves[0].zone = 'nowhere'; }, 'move proven by an unknown zone');
+badN(n => { n.junctions[0].moves[1].exit = n.junctions[0].moves[0].exit; }, 'two moves announced the same way');
+badN(n => { n.junctions[0].kind = 'junction'; }, 'numbered exits on a plain junction');
+badN(n => { n.start_road = 'nowhere'; }, 'unknown start road');
 const mediumId = list.find(f => f.confidence === 'medium');
 if (mediumId) bad(t => { t.learning_goals = [mediumId.id]; }, 'medium-confidence fact');
 

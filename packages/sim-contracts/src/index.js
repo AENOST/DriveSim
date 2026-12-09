@@ -74,6 +74,36 @@ function validateTrack(t, facts) {
     if (r.type === 'min_following_time') need(isNum(r.min_s) && r.min_s > 0, `rule ${r.id}: min_following_time needs min_s`);
   });
 
+  // Road network (ADR-0014): optional. Mirrors RoadNetwork.Build in SimCore.
+  if (m.network !== undefined) {
+    const net = m.network || {};
+    const roads = new Map();
+    (net.roads || []).forEach(r => {
+      need(typeof r.id === 'string' && !roads.has(r.id), `road id missing or duplicate: ${r.id}`); roads.set(r.id, r);
+      need(lanes.has(r.lane), `road ${r.id}: unknown lane ${r.lane}`);
+      if (r.finish_zone !== undefined) need(zones.has(r.finish_zone), `road ${r.id}: unknown finish zone ${r.finish_zone}`);
+    });
+    need(roads.has(net.start_road), `start_road ${net.start_road} does not exist`);
+    const jids = new Set();
+    (net.junctions || []).forEach(j => {
+      need(typeof j.id === 'string' && !jids.has(j.id), `junction id missing or duplicate: ${j.id}`); jids.add(j.id);
+      need(['junction', 'roundabout'].includes(j.kind), `junction ${j.id}: kind must be junction or roundabout`);
+      need(Array.isArray(j.moves) && j.moves.length > 0, `junction ${j.id} has no moves`);
+      const said = new Set();
+      (j.moves || []).forEach(mv => {
+        const what = `junction ${j.id} move ${mv.from}->${mv.to}`;
+        need(['left', 'right', 'straight', 'exit'].includes(mv.turn), `${what}: bad turn`);
+        if (mv.turn === 'exit') need(Number.isInteger(mv.exit) && mv.exit >= 1 && j.kind === 'roundabout', `${what}: numbered exits belong to roundabouts, from 1`);
+        else need(j.kind !== 'roundabout', `${what}: a roundabout's moves are numbered exits`);
+        need(roads.has(mv.from) && roads.has(mv.to), `${what}: unknown road`);
+        need(zones.has(mv.zone), `${what}: unknown zone ${mv.zone}`);
+        const key = `${mv.from}|${mv.turn}|${mv.exit || 0}`;
+        need(!said.has(key), `junction ${j.id}: two moves from ${mv.from} would be announced the same way`); said.add(key);
+      });
+      (j.fail_zones || []).forEach(z => need(zones.has(z), `junction ${j.id}: unknown fail zone ${z}`));
+    });
+  }
+
   const w = (t.scoring && t.scoring.weights) || {};
   const keys = ['rules', 'risk', 'smooth', 'eco'];
   need(keys.every(k => isNum(w[k]) && w[k] >= 0) && Math.abs(keys.reduce((s, k) => s + (w[k] || 0), 0) - 1) < 1e-9 && Object.keys(w).length === 4, 'scoring.weights: rules, risk, smooth, eco, >= 0, sum 1');
@@ -98,7 +128,7 @@ function validateRunReport(r) {
   return e;
 }
 
-const INSTRUCTIONS = ['follow_road', 'turn_left', 'turn_right', 'roundabout_exit', 'finish'];
+const INSTRUCTIONS = ['follow_road', 'turn_left', 'turn_right', 'roundabout_exit', 'finish', 'straight'];
 
 /** Driving lesson (ADR-0014). Mirrors LessonLoader in SimCore: every zone a step names must exist on the
  *  track the lesson runs on, and the last step must be the finish. @returns {string[]} problems. */

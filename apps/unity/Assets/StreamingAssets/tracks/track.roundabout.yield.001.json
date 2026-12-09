@@ -124,7 +124,39 @@
           0
         ]
       }
-    ]
+    ],
+    "network": {
+      "start_road": "west_in",
+      "roads": [
+        {
+          "id": "west_in",
+          "lane": "approach"
+        },
+        {
+          "id": "east_out",
+          "lane": "exit_east",
+          "finish_zone": "finish"
+        }
+      ],
+      "junctions": [
+        {
+          "id": "rbt",
+          "kind": "roundabout",
+          "fail_zones": [
+            "ring_past_exit"
+          ],
+          "moves": [
+            {
+              "from": "west_in",
+              "to": "east_out",
+              "turn": "exit",
+              "exit": 1,
+              "zone": "exit_zone"
+            }
+          ]
+        }
+      ]
+    }
   },
   "ego": {
     "pos": [

@@ -11,7 +11,7 @@ using System.Collections.Generic;
 
 namespace DriveSim.Sim
 {
-    public enum Instruction { FollowRoad, TurnLeft, TurnRight, RoundaboutExit, Finish }
+    public enum Instruction { FollowRoad, TurnLeft, TurnRight, RoundaboutExit, Finish, Straight }   // append only: the index is the name
 
     public sealed class LessonStep
     {
@@ -42,7 +42,7 @@ namespace DriveSim.Sim
 
     public static class LessonLoader
     {
-        static readonly string[] Instructions = { "follow_road", "turn_left", "turn_right", "roundabout_exit", "finish" };
+        static readonly string[] Instructions = { "follow_road", "turn_left", "turn_right", "roundabout_exit", "finish", "straight" };
         static readonly string[] Kinds = { "area", "general" };
 
         /// <summary>Parses a lesson and checks every zone it names exists on the track it claims to run on.</summary>
@@ -159,6 +159,9 @@ namespace DriveSim.Sim
         {
             if (lesson.TrackId != sim.Track.Id) throw new ArgumentException("lesson " + lesson.Id + " runs on " + lesson.TrackId + ", not " + sim.Track.Id);
             Lesson = lesson; Sim = sim; missed = new bool[lesson.Steps.Count];
+            // In a lesson the instructor decides when the drive is over, not the track's end zone: a planned route
+            // may well pass through that zone on the way somewhere else. The time limit still applies.
+            sim.StopAtEndZone = false;
         }
 
         void Emit(LessonEvent e) { e.T = Sim.Time; Events.Add(e); }
@@ -245,7 +248,7 @@ namespace DriveSim.Sim
         public const int MaxAnnounceM = 200;
         public const int MaxExit = 6;
         public static readonly int[] SpokenLimitsKmh = { 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120 };
-        static readonly string[] Names = { "follow_road", "turn_left", "turn_right", "roundabout_exit", "finish" };
+        static readonly string[] Names = { "follow_road", "turn_left", "turn_right", "roundabout_exit", "finish", "straight" };
         static readonly string[] OrdSv = { "första", "andra", "tredje", "fjärde", "femte", "sjätte" };
         static readonly string[] OrdEn = { "first", "second", "third", "fourth", "fifth", "sixth" };
         static readonly string[] FaultTypes = { "max_speed", "must_yield", "min_following_time", "collision" };
@@ -359,6 +362,7 @@ namespace DriveSim.Sim
                     act = sv ? "i rondellen, ta " + OrdSv[k] + " avfarten." : "at the roundabout, take the " + OrdEn[k] + " exit.";
                     break;
                 case Instruction.Finish: act = sv ? "kör fram till målet." : "drive on to the finish."; break;
+                case Instruction.Straight: act = sv ? "kör rakt fram i korsningen." : "go straight on at the junction."; break;
                 default: act = sv ? "följ vägen." : "follow the road."; break;
             }
             string s = lead + act;

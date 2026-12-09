@@ -17,6 +17,17 @@ namespace SimCore.Tests
             return path;
         }
 
+        /// <summary>Approach, round the ring to the given exit (90 degrees per exit, counter-clockwise from the entry
+        /// at 180), then out along that exit's lane.</summary>
+        public static List<Vec2> ExitPath(Track t, int exit, string exitLane)
+        {
+            var path = new List<Vec2>(t.Lanes["approach"].Points);
+            var ring = t.Lanes["ring"];
+            for (int deg = 195; deg <= 180 + 90 * exit; deg += 15) path.Add(ring.PointAt(deg * Math.PI / 180.0 * ring.Radius));
+            path.AddRange(t.Lanes[exitLane].Points);
+            return path;
+        }
+
         static double Wrap(double a) { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; }
 
         /// <summary>Pure pursuit with monotonic progress: aim at the first waypoint at least `lookahead` metres
@@ -60,9 +71,9 @@ namespace SimCore.Tests
         }
 
         /// <summary>Slows to a stop at the yield line, waits until the ring is clear (no one within 5 s of the conflict point), then goes.</summary>
-        public static Simulation Careful(Track t, uint seed, double yieldLineX = -19.0, int maxTicks = 5000, Action<Simulation> onTick = null)
+        public static Simulation Careful(Track t, uint seed, double yieldLineX = -19.0, int maxTicks = 5000, Action<Simulation> onTick = null, List<Vec2> path = null, double ringKmh = 25)
         {
-            var sim = new Simulation(t, seed); var f = new Follower(RoundaboutPath(t), 8);
+            var sim = new Simulation(t, seed); var f = new Follower(path ?? RoundaboutPath(t), 8);
             var ring = t.Lanes["ring"]; double sCp = ring.ProjectS(t.ConflictPoints["entry_conflict"]);
             bool go = false;
             while (!sim.Done && sim.Tick < maxTicks)
@@ -82,7 +93,7 @@ namespace SimCore.Tests
                     if (clear && toLine < 12) go = true;
                     if (!go && toLine < 1.0) target = 0;
                 }
-                if (go) target = 25 / 3.6;
+                if (go) target = ringKmh / 3.6;
                 var c = Speed(v, target);
                 if (!go && target == 0) c = new VehicleInput(0, 0.5, 0);
                 sim.Step(new VehicleInput(c.Throttle, c.Brake, f.Steer(sim)));

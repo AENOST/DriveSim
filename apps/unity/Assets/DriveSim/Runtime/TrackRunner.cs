@@ -24,6 +24,10 @@ namespace DriveSim.Game
         [Header("Lesson (ADR-0014)")]
         [Tooltip("File name under Assets/StreamingAssets/lessons. Empty = free drive, no instructor.")]
         public string LessonFile = "lesson.roundabout.exit.001.json";
+        [Tooltip("Ignore LessonFile and let the instructor plan a route on the track's road network.")]
+        public bool PlanRoute = false;
+        [Tooltip("Seed for the planned route. 0 = a new route every run (the seed used is logged, so a run can be repeated).")]
+        public uint RouteSeed = 0;
         [Tooltip("sv or en")] public string Language = "sv";
         [Tooltip("Print what the instructor says. Voice will hang off InstructorSaid; both are meant to be switchable.")]
         public bool ShowInstructorText = true;
@@ -70,7 +74,7 @@ namespace DriveSim.Game
 
         void Update()
         {
-            if (sim == null || sim.Done) return;
+            if (sim == null || sim.Done || (lesson != null && lesson.Done)) return;
             // Fixed-step catch-up: the simulation must never see a variable dt, or replays stop matching.
             accumulator += Time.deltaTime;
             int guard = 0;
@@ -82,7 +86,7 @@ namespace DriveSim.Game
             }
             Speak();
             Draw();
-            if (sim.Done && Report == null)
+            if ((sim.Done || (lesson != null && lesson.Done)) && Report == null)
             {
                 Report = Scorer.Build(sim);
                 Debug.Log("Run finished: " + Report.ToJson());
@@ -91,6 +95,17 @@ namespace DriveSim.Game
 
         void StartLesson()
         {
+            if (PlanRoute)
+            {
+                uint seed = RouteSeed != 0 ? RouteSeed : (uint)UnityEngine.Random.Range(1, int.MaxValue);
+                Lesson planned = track.Network != null ? RoutePlanner.Plan(track, seed) : null;
+                if (planned == null) { error = "This track has no road network a route can be planned on."; Debug.LogError(error); return; }
+                Debug.Log("Planned route, seed " + seed + ": " + planned.Steps.Count + " steps");
+                lesson = new LessonRun(planned, sim);
+                lesson.Observe();
+                Speak();
+                return;
+            }
             if (string.IsNullOrEmpty(LessonFile)) return;
             string path = Path.Combine(Application.streamingAssetsPath, "lessons", LessonFile);
             try

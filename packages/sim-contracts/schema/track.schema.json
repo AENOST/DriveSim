@@ -4,22 +4,140 @@
   "title": "Track",
   "description": "A data-driven 3D driving scenario (ADR-0004, docs/design/02-3d-foundation.md section 3.1). Documents the shape; src/index.js enforces it plus the cross-references (zones, lanes, catalog facts). v1 is 2D geometry in metres; the engine adds the third dimension.",
   "type": "object",
-  "required": ["schema", "id", "version", "family", "title", "learning_goals", "conditions", "map", "ego", "end", "rules", "scoring", "pass"],
+  "required": [
+    "schema",
+    "id",
+    "version",
+    "family",
+    "title",
+    "learning_goals",
+    "conditions",
+    "map",
+    "ego",
+    "end",
+    "rules",
+    "scoring",
+    "pass"
+  ],
   "additionalProperties": false,
   "properties": {
-    "schema": { "const": "drivesim.track/1" },
-    "id": { "type": "string", "pattern": "^track\\.[a-z0-9]+(\\.[a-z0-9]+)+$" },
-    "version": { "type": "integer", "minimum": 1 },
-    "family": { "enum": ["junction", "roundabout", "motorway", "urban", "rural", "parking", "conditions", "special", "vru", "eco", "risk"] },
-    "title": { "type": "object", "required": ["sv", "en"] },
-    "learning_goals": { "type": "array", "minItems": 1, "items": { "type": "string", "description": "RuleFact id; must exist in the catalog with confidence high" } },
-    "conditions": { "type": "object", "required": ["time", "weather", "friction"], "properties": { "time": { "enum": ["day", "dusk", "night"] }, "weather": { "enum": ["clear", "rain", "fog", "snow"] }, "friction": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 } } },
-    "map": { "type": "object", "required": ["lanes", "zones"], "description": "lanes: polyline {points} or ring {center,radius,ccw}; zones: rect {min,max} or circle {center,radius}; conflict_points: named positions" },
-    "ego": { "type": "object", "required": ["pos", "heading_deg", "speed_kmh"] },
-    "npcs": { "type": "array", "description": "Scripted road users that follow a lane at constant speed: {id, lane, s0 (m along the lane), speed_kmh, spawn_t (s)}" },
-    "end": { "type": "object", "required": ["zone", "timeout_s"], "description": "The run ends when the ego reaches the zone or the timeout passes" },
-    "rules": { "type": "array", "minItems": 1, "description": "Predicates from the fixed vocabulary: max_speed, must_yield, min_following_time. Each fault references a RuleFact (`fact`)." },
-    "scoring": { "type": "object", "required": ["weights"], "description": "weights for rules, risk, smooth, eco; must sum to 1" },
-    "pass": { "type": "object", "required": ["min_score", "no_critical_faults"] }
+    "schema": {
+      "const": "drivesim.track/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^track\\.[a-z0-9]+(\\.[a-z0-9]+)+$"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "family": {
+      "enum": [
+        "junction",
+        "roundabout",
+        "motorway",
+        "urban",
+        "rural",
+        "parking",
+        "conditions",
+        "special",
+        "vru",
+        "eco",
+        "risk"
+      ]
+    },
+    "title": {
+      "type": "object",
+      "required": [
+        "sv",
+        "en"
+      ]
+    },
+    "learning_goals": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "description": "RuleFact id; must exist in the catalog with confidence high"
+      }
+    },
+    "conditions": {
+      "type": "object",
+      "required": [
+        "time",
+        "weather",
+        "friction"
+      ],
+      "properties": {
+        "time": {
+          "enum": [
+            "day",
+            "dusk",
+            "night"
+          ]
+        },
+        "weather": {
+          "enum": [
+            "clear",
+            "rain",
+            "fog",
+            "snow"
+          ]
+        },
+        "friction": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "map": {
+      "type": "object",
+      "required": [
+        "lanes",
+        "zones"
+      ],
+      "description": "lanes: polyline {points} or ring {center,radius,ccw}; zones: rect {min,max} or circle {center,radius}; conflict_points: named positions; network (optional, ADR-0014): {start_road, roads:[{id, lane, finish_zone?}], junctions:[{id, kind: junction|roundabout, moves:[{from, to, turn: left|right|straight|exit, exit?, zone}], fail_zones?}]}"
+    },
+    "ego": {
+      "type": "object",
+      "required": [
+        "pos",
+        "heading_deg",
+        "speed_kmh"
+      ]
+    },
+    "npcs": {
+      "type": "array",
+      "description": "Scripted road users that follow a lane at constant speed: {id, lane, s0 (m along the lane), speed_kmh, spawn_t (s)}"
+    },
+    "end": {
+      "type": "object",
+      "required": [
+        "zone",
+        "timeout_s"
+      ],
+      "description": "The run ends when the ego reaches the zone or the timeout passes"
+    },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Predicates from the fixed vocabulary: max_speed, must_yield, min_following_time. Each fault references a RuleFact (`fact`)."
+    },
+    "scoring": {
+      "type": "object",
+      "required": [
+        "weights"
+      ],
+      "description": "weights for rules, risk, smooth, eco; must sum to 1"
+    },
+    "pass": {
+      "type": "object",
+      "required": [
+        "min_score",
+        "no_critical_faults"
+      ]
+    }
   }
 }

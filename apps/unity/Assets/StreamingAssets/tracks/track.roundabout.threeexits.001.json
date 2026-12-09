@@ -1,0 +1,309 @@
+{
+  "schema": "drivesim.track/1",
+  "id": "track.roundabout.threeexits.001",
+  "version": 1,
+  "family": "roundabout",
+  "title": {
+    "sv": "Cirkulationsplats med tre avfarter",
+    "en": "Roundabout with three exits"
+  },
+  "learning_goals": [
+    "rf.trafikregler.cirkulationsplats.vajningsplikt",
+    "rf.trafikregler.cirkulationsplats.motsols",
+    "rf.trafikregler.hastighetsgranser.tattbebyggt"
+  ],
+  "conditions": {
+    "time": "day",
+    "weather": "clear",
+    "friction": 0.8
+  },
+  "map": {
+    "lanes": [
+      {
+        "id": "approach",
+        "points": [
+          [
+            -60,
+            0
+          ],
+          [
+            -12,
+            0
+          ]
+        ],
+        "speed_limit_kmh": 50
+      },
+      {
+        "id": "ring",
+        "ring": {
+          "center": [
+            0,
+            0
+          ],
+          "radius": 12,
+          "ccw": true
+        },
+        "speed_limit_kmh": 30
+      },
+      {
+        "id": "exit_south",
+        "points": [
+          [
+            0,
+            -12
+          ],
+          [
+            0,
+            -60
+          ]
+        ],
+        "speed_limit_kmh": 50
+      },
+      {
+        "id": "exit_east",
+        "points": [
+          [
+            12,
+            0
+          ],
+          [
+            60,
+            0
+          ]
+        ],
+        "speed_limit_kmh": 50
+      },
+      {
+        "id": "exit_north",
+        "points": [
+          [
+            0,
+            12
+          ],
+          [
+            0,
+            60
+          ]
+        ],
+        "speed_limit_kmh": 50
+      }
+    ],
+    "zones": [
+      {
+        "id": "approach_zone",
+        "shape": "rect",
+        "min": [
+          -60,
+          -4
+        ],
+        "max": [
+          -16,
+          4
+        ]
+      },
+      {
+        "id": "rbt_entry",
+        "shape": "circle",
+        "center": [
+          -14,
+          0
+        ],
+        "radius": 4
+      },
+      {
+        "id": "exit_s",
+        "shape": "rect",
+        "min": [
+          -4,
+          -24
+        ],
+        "max": [
+          4,
+          -14
+        ]
+      },
+      {
+        "id": "exit_e",
+        "shape": "rect",
+        "min": [
+          14,
+          -4
+        ],
+        "max": [
+          24,
+          4
+        ]
+      },
+      {
+        "id": "exit_n",
+        "shape": "rect",
+        "min": [
+          -4,
+          14
+        ],
+        "max": [
+          4,
+          24
+        ]
+      },
+      {
+        "id": "ring_full_circle",
+        "shape": "rect",
+        "min": [
+          -14,
+          5
+        ],
+        "max": [
+          -5,
+          14
+        ]
+      },
+      {
+        "id": "fin_s",
+        "shape": "circle",
+        "center": [
+          0,
+          -50
+        ],
+        "radius": 6
+      },
+      {
+        "id": "fin_e",
+        "shape": "circle",
+        "center": [
+          50,
+          0
+        ],
+        "radius": 6
+      },
+      {
+        "id": "fin_n",
+        "shape": "circle",
+        "center": [
+          0,
+          50
+        ],
+        "radius": 6
+      }
+    ],
+    "conflict_points": [
+      {
+        "id": "entry_conflict",
+        "pos": [
+          -12,
+          0
+        ]
+      }
+    ],
+    "network": {
+      "start_road": "west_in",
+      "roads": [
+        {
+          "id": "west_in",
+          "lane": "approach"
+        },
+        {
+          "id": "south_out",
+          "lane": "exit_south",
+          "finish_zone": "fin_s"
+        },
+        {
+          "id": "east_out",
+          "lane": "exit_east",
+          "finish_zone": "fin_e"
+        },
+        {
+          "id": "north_out",
+          "lane": "exit_north",
+          "finish_zone": "fin_n"
+        }
+      ],
+      "junctions": [
+        {
+          "id": "rbt",
+          "kind": "roundabout",
+          "fail_zones": [
+            "ring_full_circle"
+          ],
+          "moves": [
+            {
+              "from": "west_in",
+              "to": "south_out",
+              "turn": "exit",
+              "exit": 1,
+              "zone": "exit_s"
+            },
+            {
+              "from": "west_in",
+              "to": "east_out",
+              "turn": "exit",
+              "exit": 2,
+              "zone": "exit_e"
+            },
+            {
+              "from": "west_in",
+              "to": "north_out",
+              "turn": "exit",
+              "exit": 3,
+              "zone": "exit_n"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "ego": {
+    "pos": [
+      -60,
+      0
+    ],
+    "heading_deg": 0,
+    "speed_kmh": 30
+  },
+  "npcs": [
+    {
+      "id": "npc_car_1",
+      "lane": "ring",
+      "s0": 0,
+      "speed_kmh": 21.6,
+      "spawn_t": 0
+    }
+  ],
+  "end": {
+    "zone": "fin_e",
+    "timeout_s": 75
+  },
+  "rules": [
+    {
+      "id": "speed_approach",
+      "type": "max_speed",
+      "zone": "approach_zone",
+      "kmh": 50,
+      "tolerance_kmh": 3,
+      "fact": "rf.trafikregler.hastighetsgranser.tattbebyggt",
+      "severity": "major"
+    },
+    {
+      "id": "yield_entry",
+      "type": "must_yield",
+      "zone": "rbt_entry",
+      "conflict_point": "entry_conflict",
+      "to_lane": "ring",
+      "min_gap_s": 3.0,
+      "fact": "rf.trafikregler.cirkulationsplats.vajningsplikt",
+      "severity": "critical"
+    }
+  ],
+  "scoring": {
+    "weights": {
+      "rules": 0.5,
+      "risk": 0.3,
+      "smooth": 0.1,
+      "eco": 0.1
+    }
+  },
+  "pass": {
+    "min_score": 75,
+    "no_critical_faults": true
+  }
+}

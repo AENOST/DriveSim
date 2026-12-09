@@ -20,7 +20,7 @@ namespace DriveSim.EditorTools
         const string PrefabDir = "Assets/DriveSim/Prefabs";
         const string NpcPrefabPath = PrefabDir + "/Npc.prefab";
         const string MaterialDir = "Assets/DriveSim/Materials";
-        const string TrackFileName = "track.roundabout.yield.001.json";
+        const string TrackFileName = "track.roundabout.threeexits.001.json";
 
         // Metres, 1:1 with the sim. Length lies on z: TrackRunner sets the root's rotation to 90 - heading,
         // so local +z points along travel. Everything is measured up from the road, which is y = 0.
@@ -110,6 +110,8 @@ namespace DriveSim.EditorTools
             runner.EgoView = egoRoot.transform;
             runner.NpcPrefab = npcPrefab;
             runner.SteeredWheels = frontHubs;
+            // The instructor picks one of the three exits each run; LessonFile is the fallback when this is off.
+            runner.PlanRoute = true;
             runner.LessonFile = "lesson.roundabout.exit.001.json";
 #if DRIVESIM_VOICE
             // Clips are optional: missing ones are logged once and the line stays on screen.

@@ -23,7 +23,7 @@
         "required": ["id", "instruction", "announce_m", "target_zone"],
         "properties": {
           "id": { "type": "string" },
-          "instruction": { "enum": ["follow_road", "turn_left", "turn_right", "roundabout_exit", "finish"] },
+          "instruction": { "enum": ["follow_road", "turn_left", "turn_right", "roundabout_exit", "finish", "straight"] },
           "exit": { "type": "integer", "minimum": 1, "description": "roundabout_exit only; 1 = first exit" },
           "announce_m": { "type": "number", "minimum": 0, "description": "metres from the target zone at which the instruction is spoken" },
           "target_zone": { "type": "string" },

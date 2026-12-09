@@ -75,6 +75,13 @@ Two things the tests turned up rather than confirmed:
 - Route and rules are proven separate by a driver who speeds and ignores the give-way but slows enough to take
   the ring: rule points lost, route points untouched.
 
-Not built yet: the road graph and route planner (lessons are still hand-written step lists), a "stop here"
+**Voice and network, 2026-12-09.** The voice is pre-generated clips (Kirill's choice), so the instructor speaks
+from a closed set of 241 lines per language - distances rounded to 10 m and capped at 200, exits 1-6, spoken
+limits 20-120 km/h - listed in `packages/sim-contracts/voice/phrases.json`, which CI keeps in step with the code.
+Tracks can carry a road network (roads, junctions, legal moves), and `RoutePlanner` plans a seeded lesson on it,
+working out each step's wrong-way zones from the other moves at that junction. A three-exit roundabout is the
+first map with a real choice. In a lesson the instructor, not the track's end zone, decides when the drive ends.
+
+Not built yet: a "stop here"
 instruction (the simulation ends the run on entering the finish, so a full stop cannot be judged yet), the
 voice, and the settings for voice/text/controls.

@@ -49,6 +49,8 @@ namespace DriveSim.Sim
         public NpcState[] Npcs;
         public int Tick;
         public bool Finished, TimedOut;
+        /// <summary>End the run on entering the track's end zone. A lesson turns this off and ends the run itself.</summary>
+        public bool StopAtEndZone = true;
 
         // metrics for scoring
         public double SumPosAccelSq, SumJerkSq; public int HarshBrakes, SteerReversals, Collisions, NearMisses;
@@ -102,7 +104,7 @@ namespace DriveSim.Sim
             CheckContacts();
             Metrics(input);
             Mix(Ego.Pos.X); Mix(Ego.Pos.Y); Mix(Ego.Heading); Mix(Ego.Speed); Mix(Ego.SteerAngle);
-            if (Track.Zones[Track.EndZone].Contains(Ego.Pos)) Finished = true;
+            if (StopAtEndZone && Track.Zones[Track.EndZone].Contains(Ego.Pos)) Finished = true;
             else if (Time >= Track.TimeoutS) TimedOut = true;
         }
 
