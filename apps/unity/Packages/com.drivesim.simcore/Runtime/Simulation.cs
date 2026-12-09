@@ -40,6 +40,7 @@ namespace DriveSim.Sim
         public const double Dt = 0.02;       // 50 Hz, fixed
         public const int SimVersion = 1;
         public const double CollisionDist = 2.5, NearMissDist = 6.0;
+        public const double StopSpeed = 0.05;   // m/s: a complete stop, not a roll
 
         public readonly Track Track; public readonly uint Seed;
         public readonly VehicleParams Params = new VehicleParams();
@@ -55,7 +56,7 @@ namespace DriveSim.Sim
         // metrics for scoring
         public double SumPosAccelSq, SumJerkSq; public int HarshBrakes, SteerReversals, Collisions, NearMisses;
 
-        class RuleState { public bool InZone, Faulted; public double Over; public double LastFault = -1e9; }
+        class RuleState { public bool InZone, Faulted, Stopped; public double Over; public double LastFault = -1e9; }
         readonly RuleState[] rs; readonly bool[] contact, nearMiss, hardBraking = new bool[1];
         uint hash = 0x811c9dc5u; double prevAccel; int lastSteerSign; bool started;
 
@@ -146,6 +147,16 @@ namespace DriveSim.Sim
                 {
                     bool inZ = Track.Zones[spec.Zone].Contains(Ego.Pos);
                     if (inZ && !st.InZone) CheckYield(spec);
+                    st.InZone = inZ;
+                }
+                else if (spec.Type == "must_stop")
+                {
+                    // Stopplikt: the wheels must stop inside the zone before the line. Leaving the zone without having
+                    // stopped is the fault, whichever way the driver then goes.
+                    bool inZ = Track.Zones[spec.Zone].Contains(Ego.Pos);
+                    if (inZ && Ego.Speed <= StopSpeed) st.Stopped = true;
+                    if (!inZ && st.InZone && !st.Stopped) AddFault(spec.Id, spec.FactId, spec.Severity);
+                    if (!inZ && st.InZone) st.Stopped = false;
                     st.InZone = inZ;
                 }
                 else // min_following_time

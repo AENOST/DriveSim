@@ -98,7 +98,7 @@
         "lanes",
         "zones"
       ],
-      "description": "lanes: polyline {points} or ring {center,radius,ccw}; zones: rect {min,max} or circle {center,radius}; conflict_points: named positions; network (optional, ADR-0014): {start_road, roads:[{id, lane, finish_zone?}], junctions:[{id, kind: junction|roundabout, at_zone, moves:[{from, to, turn: left|right|straight|exit, exit?, zone}], fail_zones?}]}"
+      "description": "lanes: polyline {points} or ring {center,radius,ccw}; zones: rect {min,max} or circle {center,radius}; conflict_points: named positions; signs (optional): [{id, type: b1|b2, pos, facing_deg, line?: [[x,y],[x,y]], fact}]; network (optional, ADR-0014): {start_road, roads:[{id, lane, finish_zone?}], junctions:[{id, kind: junction|roundabout, at_zone, moves:[{from, to, turn: left|right|straight|exit, exit?, zone}], fail_zones?}]}"
     },
     "ego": {
       "type": "object",

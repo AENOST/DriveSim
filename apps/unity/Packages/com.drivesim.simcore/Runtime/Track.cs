@@ -14,6 +14,15 @@ namespace DriveSim.Sim
         public double Kmh, ToleranceKmh, MinGapS, MinS;
     }
 
+    /// <summary>A road sign (ADR-0014). Signs are content, not decoration: each names the rule fact it stands for,
+    /// and a junction whose priority comes from a sign is only fair if that sign is drawn.</summary>
+    public sealed class Sign
+    {
+        public string Id, Type, FactId;  // Type: "b1" (väjningsplikt) or "b2" (stopplikt)
+        public Vec2 Pos; public double FacingDeg;   // the way the face looks, in sim degrees (0 = east)
+        public bool HasLine; public Vec2 LineA, LineB;   // the give-way or stop line on the road, if any
+    }
+
     public sealed class NpcSpec
     {
         public string Id, Lane;
@@ -34,6 +43,7 @@ namespace DriveSim.Sim
         public List<RuleSpec> Rules = new List<RuleSpec>();
         public double WRules, WRisk, WSmooth, WEco;
         public int PassMinScore; public bool PassNoCritical;
+        public List<Sign> Signs = new List<Sign>();
         public RoadNetwork Network;      // optional (ADR-0014): roads and junctions a route can be planned on
     }
 
@@ -45,7 +55,8 @@ namespace DriveSim.Sim
 
     public static class TrackLoader
     {
-        static readonly string[] Predicates = { "max_speed", "must_yield", "min_following_time" };
+        static readonly string[] Predicates = { "max_speed", "must_yield", "min_following_time", "must_stop" };
+        static readonly string[] SignTypes = { "b1", "b2" };
 
         public static Track Parse(string json)
         {
@@ -137,6 +148,25 @@ namespace DriveSim.Sim
                     var p = Json.Obj(po, "conflict point");
                     t.ConflictPoints[Json.Str(Json.Get(p, "id", "conflict point"), "id")] = Pt(Json.Get(p, "pos", "conflict point"), "pos");
                 }
+            object signs;
+            if (map.TryGetValue("signs", out signs))
+                foreach (var so in Json.Arr(signs, "signs"))
+                {
+                    var sd = Json.Obj(so, "sign");
+                    var sg = new Sign { Id = Json.Str(Json.Get(sd, "id", "sign"), "sign.id"), Type = Json.Str(Json.Get(sd, "type", "sign"), "sign.type") };
+                    if (Array.IndexOf(SignTypes, sg.Type) < 0) problems.Add("sign " + sg.Id + ": unknown type " + sg.Type);
+                    sg.Pos = Pt(Json.Get(sd, "pos", "sign " + sg.Id), "pos");
+                    sg.FacingDeg = Json.Num(Json.Get(sd, "facing_deg", "sign " + sg.Id), "facing_deg");
+                    sg.FactId = Json.Str(Json.Get(sd, "fact", "sign " + sg.Id), "fact");
+                    object line;
+                    if (sd.TryGetValue("line", out line))
+                    {
+                        var la = Json.Arr(line, "line");
+                        if (la.Count != 2) problems.Add("sign " + sg.Id + ": line needs two points");
+                        else { sg.HasLine = true; sg.LineA = Pt(la[0], "line[0]"); sg.LineB = Pt(la[1], "line[1]"); }
+                    }
+                    t.Signs.Add(sg);
+                }
             object net;
             if (map.TryGetValue("network", out net)) t.Network = RoadNetwork.Build(Json.Obj(net, "network"), t, problems);
 
@@ -192,6 +222,11 @@ namespace DriveSim.Sim
                     if (!t.ConflictPoints.ContainsKey(rs.ConflictPoint)) problems.Add("rule " + rs.Id + ": unknown conflict point " + rs.ConflictPoint);
                     if (!t.Lanes.ContainsKey(rs.ToLane)) problems.Add("rule " + rs.Id + ": unknown lane " + rs.ToLane);
                     if (rs.MinGapS <= 0) problems.Add("rule " + rs.Id + ": min_gap_s must be > 0");
+                }
+                else if (rs.Type == "must_stop")
+                {
+                    rs.Zone = Json.Str(Json.Get(o, "zone", "rule " + rs.Id), "zone");
+                    if (!t.Zones.ContainsKey(rs.Zone)) problems.Add("rule " + rs.Id + ": unknown zone " + rs.Zone);
                 }
                 else
                 {

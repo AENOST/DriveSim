@@ -69,12 +69,12 @@ namespace DriveSim.EditorTools
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
 
-            // 400 x 400 m of ground at y = 0, which is road level for everything else here. The block spans
-            // about 310 x 160 m.
+            // 600 x 600 m of ground at y = 0, which is road level for everything else here. The block spans
+            // about 400 x 160 m.
             GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
             ground.name = "Ground";
             ground.transform.position = Vector3.zero;
-            ground.transform.localScale = new Vector3(40f, 1f, 40f);
+            ground.transform.localScale = new Vector3(60f, 1f, 60f);
             Paint(ground, groundMat);
 
             // The root is deliberately unscaled. Children inherit scale, so hanging the camera off a body

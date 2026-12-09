@@ -29,6 +29,14 @@ namespace DriveSim.Game
         [Tooltip("Zones nothing is scored on.")] public Color IdleZoneColour = new Color(0.45f, 0.47f, 0.5f);
 
         Material roadMat, islandMat, lineMat;
+        readonly Dictionary<Color, Material> flat = new Dictionary<Color, Material>();
+
+        // Swedish sign colours. B1 has a YELLOW field, not white - that is what sets it apart from most countries.
+        static readonly Color SignRed = new Color(0.80f, 0.07f, 0.09f);
+        static readonly Color SignYellow = new Color(0.98f, 0.80f, 0.10f);
+        static readonly Color SignWhite = new Color(0.97f, 0.97f, 0.97f);
+        static readonly Color PoleGrey = new Color(0.55f, 0.56f, 0.58f);
+        static readonly Color Marking = new Color(0.93f, 0.93f, 0.90f);
 
         void OnEnable() { Rebuild(); }
 
@@ -49,6 +57,7 @@ namespace DriveSim.Game
             foreach (RuleSpec r in track.Rules) if (!string.IsNullOrEmpty(r.Zone)) ruled.Add(r.Zone);
 
             foreach (KeyValuePair<string, Lane> kv in track.Lanes) DrawLane(kv.Key, kv.Value);
+            foreach (Sign sg in track.Signs) DrawSign(sg);
             foreach (KeyValuePair<string, Zone> kv in track.Zones)
                 DrawZone(kv.Key, kv.Value, ruled.Contains(kv.Key) ? ZoneColour : IdleZoneColour);
         }
@@ -246,6 +255,187 @@ namespace DriveSim.Game
                 lr.SetPosition(2, new Vector3((float)zone.Max.X, 0.02f, (float)zone.Max.Y));
                 lr.SetPosition(3, new Vector3((float)zone.Min.X, 0.02f, (float)zone.Max.Y));
             }
+        }
+
+        // ---- signs and road markings
+
+        void DrawSign(Sign sg)
+        {
+            var root = new GameObject("sign:" + sg.Id + " (" + sg.Type + ")");
+            root.transform.SetParent(transform, false);
+            root.transform.localPosition = new Vector3((float)sg.Pos.X, 0f, (float)sg.Pos.Y);
+            float a = (float)(sg.FacingDeg * System.Math.PI / 180.0);
+            var facing = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));   // sim (x, y) is Unity (x, z)
+
+            const float plateH = 2.0f;
+            var pole = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            pole.name = "pole";
+            DestroyCollider(pole);
+            pole.transform.SetParent(root.transform, false);
+            pole.transform.localScale = new Vector3(0.08f, plateH * 0.5f, 0.08f);
+            pole.transform.localPosition = new Vector3(0f, plateH * 0.5f, 0f);
+            pole.GetComponent<MeshRenderer>().sharedMaterial = Flat(PoleGrey);
+
+            var plate = new GameObject("plate");
+            plate.transform.SetParent(root.transform, false);
+            plate.transform.localPosition = new Vector3(0f, plateH, 0f) + facing * 0.06f;
+            // Local +z points away from the driver the sign is for, so "towards the driver" is local -z.
+            plate.transform.rotation = Quaternion.LookRotation(-facing, Vector3.up);
+
+            if (sg.Type == "b1")
+            {
+                // Väjningsplikt: point-down triangle, red border, yellow field. 900 mm side, a normal urban size.
+                Face(plate.transform, "border", Triangle(0.9f), SignRed, 0f);
+                Face(plate.transform, "field", Triangle(0.9f * 0.70f), SignYellow, -0.01f);
+            }
+            else
+            {
+                // Stopplikt: red octagon with a white rim and STOP.
+                Face(plate.transform, "rim", Octagon(0.45f), SignWhite, 0f);
+                Face(plate.transform, "field", Octagon(0.41f), SignRed, -0.01f);
+                StopLetters(plate.transform);
+            }
+
+            if (sg.HasLine)
+            {
+                var la = new Vector3((float)sg.LineA.X, 0.025f, (float)sg.LineA.Y);
+                var lb = new Vector3((float)sg.LineB.X, 0.025f, (float)sg.LineB.Y);
+                if (sg.Type == "b2") Bar(root.transform, la, lb, 0.4f);              // heldragen stopplinje
+                else SharkTeeth(root.transform, la, lb, facing);                    // väjningslinje
+            }
+        }
+
+        static void DestroyCollider(GameObject g)
+        {
+            var c = g.GetComponent<Collider>();
+            if (c == null) return;
+            if (Application.isPlaying) Destroy(c); else DestroyImmediate(c);
+        }
+
+        static Vector3[] Triangle(float side)
+        {
+            float h = side * 0.8660254f;   // centroid on the origin, point down
+            return new[] { new Vector3(-side / 2, h / 3, 0), new Vector3(side / 2, h / 3, 0), new Vector3(0, -2 * h / 3, 0) };
+        }
+
+        static Vector3[] Octagon(float r)
+        {
+            var v = new Vector3[8];
+            for (int i = 0; i < 8; i++)
+            {
+                float t = (22.5f + 45f * i) * Mathf.Deg2Rad;   // flat top and bottom, like the real sign
+                v[i] = new Vector3(Mathf.Cos(t) * r, Mathf.Sin(t) * r, 0);
+            }
+            return v;
+        }
+
+        /// <summary>A flat convex shape in the plate's plane, visible from both sides.</summary>
+        void Face(Transform parent, string name, Vector3[] ring, Color c, float z)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = new Vector3(0, 0, z);
+            var verts = new Vector3[ring.Length + 1];
+            verts[0] = Vector3.zero;
+            for (int i = 0; i < ring.Length; i++) verts[i + 1] = ring[i];
+            var tris = new List<int>();
+            for (int i = 0; i < ring.Length; i++)
+            {
+                int b = i + 1, e = (i + 1) % ring.Length + 1;
+                tris.Add(0); tris.Add(b); tris.Add(e);
+                tris.Add(0); tris.Add(e); tris.Add(b);
+            }
+            var m = new Mesh { name = name, vertices = verts, triangles = tris.ToArray() };
+            m.RecalculateNormals(); m.RecalculateBounds();
+            go.AddComponent<MeshFilter>().sharedMesh = m;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = Flat(c);
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+
+        // STOP drawn as strokes. The project has no text module, and a dependency I cannot test from here is a worse
+        // risk than four hand-drawn letters. Each letter is strokes in a unit box.
+        static readonly float[][][] Letters =
+        {
+            new[] { new float[] { 1, 1, 0, 1, 0, .5f, 1, .5f, 1, 0, 0, 0 } },                    // S
+            new[] { new float[] { 0, 1, 1, 1 }, new float[] { .5f, 1, .5f, 0 } },                    // T
+            new[] { new float[] { 0, 0, 1, 0, 1, 1, 0, 1, 0, 0 } },                                  // O
+            new[] { new float[] { 0, 0, 0, 1, 1, 1, 1, .5f, 0, .5f } },                             // P
+        };
+
+        void StopLetters(Transform plate)
+        {
+            const float w = 0.11f, h = 0.17f, gap = 0.045f;
+            float x0 = -(4 * w + 3 * gap) / 2;
+            for (int i = 0; i < Letters.Length; i++)
+                foreach (float[] stroke in Letters[i])
+                {
+                    var go = new GameObject("stroke");
+                    go.transform.SetParent(plate, false);
+                    var lr = go.AddComponent<LineRenderer>();
+                    lr.useWorldSpace = false;
+                    lr.alignment = LineAlignment.TransformZ;   // flat on the plate, not turned towards the camera
+                    lr.widthMultiplier = 0.028f;
+                    lr.numCapVertices = 2; lr.numCornerVertices = 2;
+                    lr.sharedMaterial = LineMaterial();
+                    lr.startColor = lr.endColor = SignWhite;
+                    lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    lr.positionCount = stroke.Length / 2;
+                    for (int k = 0; k < stroke.Length; k += 2)
+                        lr.SetPosition(k / 2, new Vector3(x0 + i * (w + gap) + stroke[k] * w, -h / 2 + stroke[k + 1] * h, -0.02f));
+                }
+        }
+
+        void Bar(Transform parent, Vector3 a, Vector3 b, float width)
+        {
+            var along = (b - a).normalized; var side = new Vector3(along.z, 0, -along.x) * (width / 2);
+            var pts = new[] { a - side, b - side, b + side, a + side };
+            RoadPoly(parent, "stop line", pts);
+        }
+
+        /// <summary>Väjningslinje: a row of triangles across the lane, points towards the driver who has to give way.</summary>
+        void SharkTeeth(Transform parent, Vector3 a, Vector3 b, Vector3 towardDriver)
+        {
+            float len = Vector3.Distance(a, b); var along = (b - a).normalized;
+            const float tooth = 0.5f, gapM = 0.4f, depth = 0.6f;
+            for (float d = gapM / 2; d + tooth <= len; d += tooth + gapM)
+            {
+                Vector3 p0 = a + along * d, p1 = a + along * (d + tooth);
+                Vector3 apex = (p0 + p1) / 2 + towardDriver * depth;
+                RoadPoly(parent, "tooth", new[] { p0, p1, apex });
+            }
+        }
+
+        void RoadPoly(Transform parent, string name, Vector3[] worldish)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(transform, false);   // markings are in track space, not the sign's
+            var c = Vector3.zero; foreach (var p in worldish) c += p; c /= worldish.Length;
+            var verts = new Vector3[worldish.Length + 1]; verts[0] = c;
+            for (int i = 0; i < worldish.Length; i++) verts[i + 1] = worldish[i];
+            var tris = new List<int>();
+            for (int i = 0; i < worldish.Length; i++)
+            {
+                int b = i + 1, e = (i + 1) % worldish.Length + 1;
+                tris.Add(0); tris.Add(b); tris.Add(e); tris.Add(0); tris.Add(e); tris.Add(b);
+            }
+            var m = new Mesh { name = name, vertices = verts, triangles = tris.ToArray() };
+            m.RecalculateNormals(); m.RecalculateBounds();
+            go.AddComponent<MeshFilter>().sharedMesh = m;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = Flat(Marking);
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+
+        Material Flat(Color c)
+        {
+            Material m;
+            if (flat.TryGetValue(c, out m) && m != null) return m;
+            // Unlit: a sign should read the same in shade as in sun, which is roughly what retroreflection buys.
+            m = new Material(PipelineShader("Unlit")) { name = "TrackView flat", hideFlags = HideFlags.DontSave };
+            m.color = c;
+            flat[c] = m;
+            return m;
         }
 
         Material RoadMaterial()

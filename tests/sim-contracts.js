@@ -49,6 +49,14 @@ badN(n => { n.junctions[0].moves[0].zone = 'nowhere'; }, 'move proven by an unkn
 badN(n => { n.junctions[0].moves[1].exit = n.junctions[0].moves[0].exit; }, 'two moves announced the same way');
 badN(n => { n.junctions[0].kind = 'junction'; }, 'numbered exits on a plain junction');
 badN(n => { n.start_road = 'nowhere'; }, 'unknown start road');
+const signTrack = tracks.find(x => (x.track.map.signs || []).length > 0);
+ok(!!signTrack, 'at least one track has signs');
+const badS = (mut, why) => { const t = JSON.parse(JSON.stringify(signTrack.track)); mut(t); ok(S.validateTrack(t, facts).length > 0, 'rejects: ' + why); };
+badS(t => { t.map.signs[0].type = 'b99'; }, 'unknown sign type');
+badS(t => { delete t.map.signs[0].fact; }, 'a sign with no source');
+badS(t => { t.map.signs[0].fact = 'rf.trafikregler.nope.nope'; }, 'a sign citing an unknown fact');
+badS(t => { t.map.signs[0].line = [[0, 0]]; }, 'a one-point line');
+badS(t => { t.rules.find(r => r.type === 'must_stop').zone = 'nowhere'; }, 'must_stop on an unknown zone');
 const mediumId = list.find(f => f.confidence === 'medium');
 if (mediumId) bad(t => { t.learning_goals = [mediumId.id]; }, 'medium-confidence fact');
 

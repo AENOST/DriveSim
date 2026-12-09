@@ -1,14 +1,16 @@
 {
   "schema": "drivesim.track/1",
   "id": "track.town.block.001",
-  "version": 1,
+  "version": 2,
   "family": "urban",
   "title": {
-    "sv": "Första kvarteret – korsningar och rondell",
-    "en": "The first block – junctions and a roundabout"
+    "sv": "Första kvarteret – högerregel, rondell, väjnings- och stopplikt",
+    "en": "The first block – right-hand rule, roundabout, give way and stop"
   },
   "learning_goals": [
     "rf.trafikregler.foretrade.hogerregel",
+    "rf.trafikregler.vagmarken.b1-vajningsplikt",
+    "rf.trafikregler.foretrade.stopplikt",
     "rf.trafikregler.cirkulationsplats.vajningsplikt",
     "rf.trafikregler.cirkulationsplats.motsols",
     "rf.trafikregler.hastighetsgranser.tattbebyggt"
@@ -82,7 +84,7 @@
             0
           ],
           [
-            160,
+            174,
             0
           ]
         ],
@@ -167,6 +169,62 @@
           ],
           [
             87,
+            -80
+          ]
+        ],
+        "speed_limit_kmh": 50
+      },
+      {
+        "id": "b_cross_sb",
+        "points": [
+          [
+            87,
+            80
+          ],
+          [
+            87,
+            -80
+          ]
+        ],
+        "speed_limit_kmh": 50
+      },
+      {
+        "id": "c_east",
+        "points": [
+          [
+            186,
+            0
+          ],
+          [
+            250,
+            0
+          ]
+        ],
+        "speed_limit_kmh": 50
+      },
+      {
+        "id": "c_cross_nb",
+        "points": [
+          [
+            183,
+            -80
+          ],
+          [
+            183,
+            80
+          ]
+        ],
+        "speed_limit_kmh": 50
+      },
+      {
+        "id": "c_south",
+        "points": [
+          [
+            177,
+            -6
+          ],
+          [
+            177,
             -80
           ]
         ],
@@ -430,10 +488,124 @@
         "radius": 6
       },
       {
-        "id": "fin_be",
+        "id": "speed_e2",
+        "shape": "rect",
+        "min": [
+          100,
+          -4
+        ],
+        "max": [
+          168,
+          4
+        ]
+      },
+      {
+        "id": "b_conflict_zone",
+        "shape": "rect",
+        "min": [
+          85,
+          -8
+        ],
+        "max": [
+          89,
+          3
+        ]
+      },
+      {
+        "id": "c_at",
+        "shape": "rect",
+        "min": [
+          174,
+          -6
+        ],
+        "max": [
+          186,
+          6
+        ]
+      },
+      {
+        "id": "c_stop",
+        "shape": "rect",
+        "min": [
+          169,
+          -4
+        ],
+        "max": [
+          175.5,
+          4
+        ]
+      },
+      {
+        "id": "c_conflict_zone",
+        "shape": "rect",
+        "min": [
+          181,
+          -3
+        ],
+        "max": [
+          185,
+          4
+        ]
+      },
+      {
+        "id": "c_left",
+        "shape": "rect",
+        "min": [
+          179,
+          10
+        ],
+        "max": [
+          187,
+          20
+        ]
+      },
+      {
+        "id": "c_right",
+        "shape": "rect",
+        "min": [
+          173,
+          -20
+        ],
+        "max": [
+          181,
+          -10
+        ]
+      },
+      {
+        "id": "c_straight",
+        "shape": "rect",
+        "min": [
+          190,
+          -4
+        ],
+        "max": [
+          200,
+          4
+        ]
+      },
+      {
+        "id": "fin_cn",
         "shape": "circle",
         "center": [
-          150,
+          183,
+          70
+        ],
+        "radius": 6
+      },
+      {
+        "id": "fin_cs",
+        "shape": "circle",
+        "center": [
+          177,
+          -70
+        ],
+        "radius": 6
+      },
+      {
+        "id": "fin_ce",
+        "shape": "circle",
+        "center": [
+          240,
           0
         ],
         "radius": 6
@@ -451,6 +623,20 @@
         "id": "a_cross",
         "pos": [
           -87,
+          0
+        ]
+      },
+      {
+        "id": "b_cross",
+        "pos": [
+          87,
+          0
+        ]
+      },
+      {
+        "id": "c_cross",
+        "pos": [
+          183,
           0
         ]
       }
@@ -502,8 +688,22 @@
         },
         {
           "id": "b_east",
-          "lane": "b_east",
-          "finish_zone": "fin_be"
+          "lane": "b_east"
+        },
+        {
+          "id": "c_north",
+          "lane": "c_cross_nb",
+          "finish_zone": "fin_cn"
+        },
+        {
+          "id": "c_south",
+          "lane": "c_south",
+          "finish_zone": "fin_cs"
+        },
+        {
+          "id": "c_east",
+          "lane": "c_east",
+          "finish_zone": "fin_ce"
         }
       ],
       "junctions": [
@@ -587,9 +787,76 @@
               "zone": "b_straight"
             }
           ]
+        },
+        {
+          "id": "c",
+          "kind": "junction",
+          "at_zone": "c_at",
+          "moves": [
+            {
+              "from": "b_east",
+              "to": "c_north",
+              "turn": "left",
+              "zone": "c_left"
+            },
+            {
+              "from": "b_east",
+              "to": "c_south",
+              "turn": "right",
+              "zone": "c_right"
+            },
+            {
+              "from": "b_east",
+              "to": "c_east",
+              "turn": "straight",
+              "zone": "c_straight"
+            }
+          ]
         }
       ]
-    }
+    },
+    "signs": [
+      {
+        "id": "b1_at_b",
+        "type": "b1",
+        "pos": [
+          82,
+          -5
+        ],
+        "facing_deg": 180,
+        "line": [
+          [
+            84,
+            -4
+          ],
+          [
+            84,
+            4
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
+        "id": "b2_at_c",
+        "type": "b2",
+        "pos": [
+          173,
+          -5
+        ],
+        "facing_deg": 180,
+        "line": [
+          [
+            175.5,
+            -4
+          ],
+          [
+            175.5,
+            4
+          ]
+        ],
+        "fact": "rf.trafikregler.foretrade.stopplikt"
+      }
+    ]
   },
   "ego": {
     "pos": [
@@ -613,11 +880,25 @@
       "s0": 30,
       "speed_kmh": 30,
       "spawn_t": 0
+    },
+    {
+      "id": "npc_b_from_left",
+      "lane": "b_cross_sb",
+      "s0": 0,
+      "speed_kmh": 30,
+      "spawn_t": 12
+    },
+    {
+      "id": "npc_c_from_right",
+      "lane": "c_cross_nb",
+      "s0": 0,
+      "speed_kmh": 30,
+      "spawn_t": 30
     }
   ],
   "end": {
-    "zone": "fin_be",
-    "timeout_s": 150
+    "zone": "fin_ce",
+    "timeout_s": 240
   },
   "rules": [
     {
@@ -665,6 +946,42 @@
       "to_lane": "ring",
       "min_gap_s": 3.0,
       "fact": "rf.trafikregler.cirkulationsplats.vajningsplikt",
+      "severity": "critical"
+    },
+    {
+      "id": "speed_e2",
+      "type": "max_speed",
+      "zone": "speed_e2",
+      "kmh": 50,
+      "tolerance_kmh": 3,
+      "fact": "rf.trafikregler.hastighetsgranser.tattbebyggt",
+      "severity": "major"
+    },
+    {
+      "id": "yield_b_sign",
+      "type": "must_yield",
+      "zone": "b_conflict_zone",
+      "conflict_point": "b_cross",
+      "to_lane": "b_cross_sb",
+      "min_gap_s": 3.0,
+      "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt",
+      "severity": "critical"
+    },
+    {
+      "id": "stop_c",
+      "type": "must_stop",
+      "zone": "c_stop",
+      "fact": "rf.trafikregler.foretrade.stopplikt",
+      "severity": "critical"
+    },
+    {
+      "id": "yield_c_after_stop",
+      "type": "must_yield",
+      "zone": "c_conflict_zone",
+      "conflict_point": "c_cross",
+      "to_lane": "c_cross_nb",
+      "min_gap_s": 3.0,
+      "fact": "rf.trafikregler.foretrade.stopplikt",
       "severity": "critical"
     }
   ],

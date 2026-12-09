@@ -7,7 +7,8 @@ const path = require('path');
 
 const FAMILIES = ['junction', 'roundabout', 'motorway', 'urban', 'rural', 'parking', 'conditions', 'special', 'vru', 'eco', 'risk'];
 const SEVERITIES = ['minor', 'major', 'critical'];
-const PREDICATES = ['max_speed', 'must_yield', 'min_following_time'];
+const PREDICATES = ['max_speed', 'must_yield', 'min_following_time', 'must_stop'];
+const SIGN_TYPES = ['b1', 'b2'];
 const FACT_RE = /^rf\.[a-z]+\.[a-z0-9-]+\.[a-z0-9-]+$/;
 
 const isNum = x => typeof x === 'number' && Number.isFinite(x);
@@ -72,6 +73,17 @@ function validateTrack(t, facts) {
     if (r.type === 'max_speed') need(zones.has(r.zone) && isNum(r.kmh) && r.kmh > 0 && isNum(r.tolerance_kmh) && r.tolerance_kmh >= 0, `rule ${r.id}: max_speed needs zone, kmh, tolerance_kmh`);
     if (r.type === 'must_yield') need(zones.has(r.zone) && cps.has(r.conflict_point) && lanes.has(r.to_lane) && isNum(r.min_gap_s) && r.min_gap_s > 0, `rule ${r.id}: must_yield needs zone, conflict_point, to_lane, min_gap_s`);
     if (r.type === 'min_following_time') need(isNum(r.min_s) && r.min_s > 0, `rule ${r.id}: min_following_time needs min_s`);
+    if (r.type === 'must_stop') need(zones.has(r.zone), `rule ${r.id}: must_stop needs an existing zone`);
+  });
+
+  // Signs (ADR-0014): content, not decoration - each must stand for a high-confidence rule fact.
+  const signIds = new Set();
+  (m.signs || []).forEach(sg => {
+    need(typeof sg.id === 'string' && !signIds.has(sg.id), `sign id missing or duplicate: ${sg.id}`); signIds.add(sg.id);
+    need(SIGN_TYPES.includes(sg.type), `sign ${sg.id}: unknown type ${sg.type}`);
+    need(isPt(sg.pos) && isNum(sg.facing_deg), `sign ${sg.id}: needs pos and facing_deg`);
+    if (sg.line !== undefined) need(Array.isArray(sg.line) && sg.line.length === 2 && sg.line.every(isPt), `sign ${sg.id}: line needs two points`);
+    checkFact(sg.fact, `sign ${sg.id}`);
   });
 
   // Road network (ADR-0014): optional. Mirrors RoadNetwork.Build in SimCore.
@@ -170,4 +182,4 @@ const loadLessons = () => (fs.existsSync(LESSON_DIR) ? fs.readdirSync(LESSON_DIR
 const TRACK_DIR = path.join(__dirname, '..', 'tracks');
 const loadTracks = () => fs.readdirSync(TRACK_DIR).filter(f => f.endsWith('.json')).sort().map(f => ({ file: f, track: JSON.parse(fs.readFileSync(path.join(TRACK_DIR, f), 'utf8')) }));
 
-module.exports = { validateTrack, validateRunReport, validateLesson, loadTracks, loadLessons, TRACK_DIR, LESSON_DIR, INSTRUCTIONS, FAMILIES, SEVERITIES, PREDICATES };
+module.exports = { SIGN_TYPES, validateTrack, validateRunReport, validateLesson, loadTracks, loadLessons, TRACK_DIR, LESSON_DIR, INSTRUCTIONS, FAMILIES, SEVERITIES, PREDICATES };

@@ -357,14 +357,15 @@ namespace SimCore.Tests
 
             // ---- the first block of the town: every route the instructor can plan must be drivable and passable
             var town = TrackLoader.Parse(File.ReadAllText(Path.Combine(root, "packages/sim-contracts/tracks/track.town.block.001.json")));
-            Ok(town.Network.Junctions.Count == 3, "town: two junctions and a roundabout");
+            Ok(town.Network.Junctions.Count == 4, "town: three junctions and a roundabout");
+            Ok(town.Signs.Count == 2 && town.Signs.TrueForAll(g => g.FactId.StartsWith("rf.") && g.HasLine), "town: two signs, each citing its rule fact and with its line on the road");
             var longOpt = new PlanOptions { MinJunctions = 3 };
             int full = 0;
-            for (uint sd = 1; sd <= 20; sd++) if (RoutePlanner.Plan(town, sd, longOpt).Steps.Count == 4) full++;
+            for (uint sd = 1; sd <= 20; sd++) if (RoutePlanner.Plan(town, sd, longOpt).Steps.Count >= 4) full++;
             Ok(full == 20, "town: asked for three decisions, the planner finds them for every seed (" + full + "/20)");
 
             var finishes = new HashSet<string>(); int drives = 0, passes = 0; var failedSeeds = new List<string>();
-            for (uint sd = 1; sd <= 40; sd++)
+            for (uint sd = 1; sd <= 60; sd++)
             {
                 var plan = RoutePlanner.Plan(town, sd, sd % 2 == 0 ? longOpt : null);
                 var tsim = new Simulation(town, 1); var trun = new LessonRun(plan, tsim); trun.Observe();
@@ -375,7 +376,7 @@ namespace SimCore.Tests
                     + " [" + string.Join(",", trun.Events.FindAll(e => e.Kind == LessonEventKind.RuleFault || e.Kind == LessonEventKind.StepMissed).ConvertAll(e => e.Kind + ":" + (e.RuleId ?? e.StepId))) + "]");
             }
             Ok(passes == drives, "town: a polite driver passes every planned lesson (" + passes + "/" + drives + ") " + string.Join(" | ", failedSeeds));
-            Ok(finishes.Count == 7, "town: and between them the lessons end at every one of the seven finishes (" + finishes.Count + ")");
+            Ok(finishes.Count == 9, "town: and between them the lessons end at every one of the nine finishes (" + finishes.Count + ")");
 
             // The spoken distance is to the junction, not to the zone past it.
             {
@@ -415,6 +416,38 @@ namespace SimCore.Tests
                 }
                 Ok(!trun.Events.Exists(e => e.RuleId == "yield_a_right"), "town: turning right away from the car's path is not a högerregel fault");
                 Ok(trun.Passed, "town: and that lesson passes (score " + trun.Score + ")");
+            }
+
+            // Väjningsplikt (B1) at junction B: the car comes from the LEFT, where högerregeln would not make you wait.
+            // That difference is the lesson, so it is tested directly: put the ego just short of B as that car arrives.
+            {
+                var sim = new Simulation(town, 1);
+                var bNpc = town.Npcs.Find(n => n.Id == "npc_b_from_left");
+                double arrives = bNpc.SpawnT + (80 - 0) / (bNpc.SpeedKmh / 3.6);           // reaches y = 0
+                sim.Tick = (int)Math.Round((arrives - 1.9) / Simulation.Dt);
+                sim.Ego = new VehicleState { Pos = new Vec2(70, 0), Heading = 0, Speed = 8 };
+                for (int i = 0; i < 300 && !sim.Done; i++) sim.Step(new VehicleInput(0.3, 0, 0));
+                var bf = sim.Faults.Find(x => x.RuleId == "yield_b_sign");
+                Ok(bf.FactId == "rf.trafikregler.vagmarken.b1-vajningsplikt", "signs: at the B1 sign, driving on in front of a car from the left is a väjningsplikt fault");
+            }
+            // Stopplikt at C: rolling through is a fault even with nobody coming; a full stop first is not.
+            {
+                var sim = new Simulation(town, 1);
+                sim.Ego = new VehicleState { Pos = new Vec2(150, 0), Heading = 0, Speed = 7 };
+                for (int i = 0; i < 400 && !sim.Done; i++) sim.Step(Bots.Speed(sim.Ego.Speed, 25 / 3.6));
+                Ok(sim.Faults.Exists(x => x.RuleId == "stop_c" && x.FactId == "rf.trafikregler.foretrade.stopplikt"), "signs: rolling through the stop line is a stopplikt fault");
+                var calm = new Simulation(town, 1);
+                calm.Ego = new VehicleState { Pos = new Vec2(150, 0), Heading = 0, Speed = 7 };
+                bool haltedAtLine = false;
+                for (int i = 0; i < 1200 && !calm.Done; i++)
+                {
+                    bool inStop = town.Zones["c_stop"].Contains(calm.Ego.Pos);
+                    if (inStop && calm.Ego.Speed <= Simulation.StopSpeed) haltedAtLine = true;
+                    calm.Step(inStop && !haltedAtLine ? new VehicleInput(0, 0.7, 0) : Bots.Speed(calm.Ego.Speed, (haltedAtLine ? 20 : 12) / 3.6));
+                }
+                Ok(haltedAtLine && !calm.Faults.Exists(x => x.RuleId == "stop_c"), "signs: a full stop inside the zone, then on, is not a fault");
+                var ev = new LessonEvent { Kind = LessonEventKind.RuleFault, RuleType = "must_stop" };
+                Ok(LessonText.Say(ev, "sv") == "Du har stopplikt här. Stanna helt vid linjen.", "signs: the instructor names the stop sign");
             }
 
             string threeJson = File.ReadAllText(Path.Combine(root, "packages/sim-contracts/tracks/track.roundabout.threeexits.001.json"));

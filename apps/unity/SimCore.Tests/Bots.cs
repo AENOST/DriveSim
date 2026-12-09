@@ -135,8 +135,15 @@ namespace SimCore.Tests
         {
             var f = new Follower(path.Points, 6);
             var yields = new List<RuleSpec>(); var cleared = new HashSet<string>();
+            var stops = new List<RuleSpec>(); var stopped = new HashSet<string>();
             foreach (var r in sim.Track.Rules)
             {
+                if (r.Type == "must_stop")
+                {
+                    var sz = sim.Track.Zones[r.Zone];
+                    foreach (var p in path.Points) if (sz.DistanceTo(p) < 1.0) { stops.Add(r); break; }
+                    continue;
+                }
                 if (r.Type != "must_yield") continue;
                 var z = sim.Track.Zones[r.Zone];
                 foreach (var p in path.Points) if (z.DistanceTo(p) < 1.0) { yields.Add(r); break; }
@@ -152,6 +159,17 @@ namespace SimCore.Tests
                     target = Math.Min(target, Math.Sqrt(Math.Pow(path.Kmh[j] / 3.6, 2) + 2 * 1.5 * dist));
                 }
                 bool hold = false;
+                foreach (var r in stops)
+                {
+                    if (stopped.Contains(r.Id)) continue;
+                    var z = sim.Track.Zones[r.Zone];
+                    if (z.Contains(sim.Ego.Pos))
+                    {
+                        hold = true;                                    // brake to a full stop inside the zone, then go
+                        if (sim.Ego.Speed <= Simulation.StopSpeed) stopped.Add(r.Id);
+                    }
+                    else { double d = z.DistanceTo(sim.Ego.Pos); if (d < 30) target = Math.Min(target, Math.Max(1.5, Math.Sqrt(2 * 1.2 * d))); }
+                }
                 foreach (var r in yields)
                 {
                     if (cleared.Contains(r.Id)) continue;
@@ -192,8 +210,8 @@ namespace SimCore.Tests
                 switch (st.TargetZone)
                 {
                     case "a_straight": p.To(new Vec2(-84, 0), 40).To(new Vec2(-12, 0), 40); break;
-                    case "a_left": p.To(new Vec2(-96, 0), 15).Arc(new Vec2(-96, 9), 9, -90, 0, 15).To(new Vec2(-87, 80), 35); break;
-                    case "a_right": p.To(new Vec2(-99, 0), 15).Arc(new Vec2(-99, -6), 6, 90, 0, 15).To(new Vec2(-93, -80), 35); break;
+                    case "a_left": p.To(new Vec2(-96, 0), 15).Arc(new Vec2(-96, 9), 9, -90, 0, 15).To(new Vec2(-87, 80), 25); break;
+                    case "a_right": p.To(new Vec2(-99, 0), 15).Arc(new Vec2(-99, -6), 6, 90, 0, 15).To(new Vec2(-93, -80), 25); break;
                     case "exit_s": exit = 1; goto case "ring";
                     case "exit_e": exit = 2; goto case "ring";
                     case "exit_n": exit = 3; goto case "ring";
@@ -204,9 +222,12 @@ namespace SimCore.Tests
                         else if (exit == 2) p.To(new Vec2(12, 0), 25).To(new Vec2(81, 0), 40);
                         else p.To(new Vec2(0, 80), 35);
                         break;
-                    case "b_straight": p.To(new Vec2(160, 0), 40); break;
-                    case "b_left": p.To(new Vec2(84, 0), 15).Arc(new Vec2(84, 9), 9, -90, 0, 15).To(new Vec2(93, 80), 35); break;
-                    case "b_right": p.To(new Vec2(81, 0), 15).Arc(new Vec2(81, -6), 6, 90, 0, 15).To(new Vec2(87, -80), 35); break;
+                    case "b_straight": p.To(new Vec2(168, 0), 40); break;
+                    case "c_straight": p.To(new Vec2(186, 0), 25).To(new Vec2(250, 0), 40); break;
+                    case "c_left": p.To(new Vec2(174, 0), 15).Arc(new Vec2(174, 9), 9, -90, 0, 15).To(new Vec2(183, 80), 25); break;
+                    case "c_right": p.To(new Vec2(171, 0), 15).Arc(new Vec2(171, -6), 6, 90, 0, 15).To(new Vec2(177, -80), 25); break;
+                    case "b_left": p.To(new Vec2(84, 0), 15).Arc(new Vec2(84, 9), 9, -90, 0, 15).To(new Vec2(93, 80), 25); break;
+                    case "b_right": p.To(new Vec2(81, 0), 15).Arc(new Vec2(81, -6), 6, 90, 0, 15).To(new Vec2(87, -80), 25); break;
                 }
             }
             return p;
