@@ -1,0 +1,64 @@
+# ADR-0014: Driving-lesson mode — an instructor in a small town
+
+- **Status:** Proposed
+- **Date:** 2026-12-09
+- **Deciders:** Kirill
+- **Extends:** ADR-0004 (Unity, data-driven tracks). Does not replace it.
+
+## Context
+ADR-0004 planned short, scripted scenario tracks: one roundabout, one junction, scored in isolation. Kirill
+wants the 3D part to feel like an actual driving lesson on the phone: you drive around a small town, a
+virtual instructor tells you where to go, and you are judged both on following directions and on obeying
+traffic rules while you do it. A lesson is passed or failed on points, like a real one.
+
+## Decision
+Add a **lesson mode** on top of the existing simulation. Decisions as Kirill stated them (2026-12-09):
+
+1. **Platform.** The web app becomes a store app later. Until then the game is built and run in Unity
+   on its own; it does not run in the browser (ADR-0004 rejected WebGL and that stands).
+2. **What is judged.** Both: following the instructor's route, *and* the traffic rules along the way.
+   They are scored separately, because a missed turn and a missed give-way are very different errors.
+3. **Instructor.** A synthetic voice gives instructions and calls out mistakes. Rule faults cost points;
+   a lesson passes when the score stays above a threshold.
+4. **Voice and text.** Both on by default, each switchable in settings (no sound on a bus; text for a
+   deaf learner).
+5. **World size.** A small town. Built to grow: it starts as a few blocks and gains areas over time.
+6. **Two kinds of lesson.** A free *general lesson* that mixes everything, and an *area lesson* unlocked
+   after the matching theory area (e.g. roundabouts after studying roundabouts).
+7. **Controls.** Tilt, an on-screen wheel and buttons — chosen in settings.
+8. **Who builds it.** Kirill and Claude, starting now.
+
+## Architecture
+Everything that decides an outcome stays in SimCore (no `UnityEngine`), so it is testable in CI and can be
+re-scored later:
+
+- **Road network.** Lanes joined into a graph at junctions, so a route can be planned. Today a track is
+  one fixed ego path; the town needs connections.
+- **Route planner.** Picks the next manoeuvre from the graph ("second exit", "turn right at the next
+  junction"), seeded so a lesson can be replayed.
+- **Instructor.** Turns the route into instructions with a lead distance ("in 100 metres, turn right"),
+  and turns rule faults into call-outs. Emits *events*; Unity only speaks or prints them.
+- **Lesson score.** Two separate tallies — route and rules — and a pass threshold.
+
+Unity owns only presentation: the town's look, the voice, the HUD, the controls.
+
+## Rules that do not bend
+- **Every sign, priority and speed limit in the town is content, not decoration.** It must match a sourced
+  fact in `packages/rule-catalog`. An instructor that tells a 16-year-old the wrong rule is worse than no
+  instructor. A road whose rule has no source is not drawn until it has one.
+- **The pass threshold is a design choice, not a measurement of driving ability.** The UI says
+  "godkänd övningslektion", never anything that reads as a driving-test verdict.
+- **Results shown to a driving school are self-reported**, exactly as practice results are today (scoring
+  still runs on the device). Same consent rules as ADR-0011.
+
+## Consequences
++ The thing that sets the app apart from quiz apps; reuses the vehicle model, rules, scoring and replay.
++ Area lessons tie the 3D part back to theory, as ADR-0004 intended.
+- Much more content than a set of scenarios, and all of it must be fact-checked.
+- A town on a phone is an art and performance budget one person can easily overrun. Grow it in small,
+  finished pieces rather than building a large empty one.
+- Touch steering is hard to make feel good; expect iteration.
+
+## First slice
+One area lesson in the roundabout that already exists: the instructor gives three or four instructions,
+both tallies run, the lesson passes or fails. It proves the loop before any town is built.
