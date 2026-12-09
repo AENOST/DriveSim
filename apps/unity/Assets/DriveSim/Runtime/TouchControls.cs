@@ -1,0 +1,249 @@
+// On-screen controls for the driving lesson (ADR-0014): two pedals bottom right, steering bottom left as
+// buttons, a wheel or phone tilt, and two blinker stalks. All the maths (wheel angle, tilt, blinker self-cancel)
+// is in SimCore's Controls.cs and tested headless; this file only reads fingers and draws.
+//
+// Layout and look are placeholders: plain IMGUI boxes, sized from the screen's DPI. Styling is open.
+// Not yet run on a phone. The tilt axes are worked out from Unity's documented device axes, not measured.
+using DriveSim.Sim;
+using UnityEngine;
+
+namespace DriveSim.Game
+{
+    [DefaultExecutionOrder(-50)]   // before TrackRunner, so the sim reads this frame's fingers
+    public sealed class TouchControls : MonoBehaviour
+    {
+        const string PrefKey = "drivesim.controls.scheme";
+
+        [Tooltip("Draw the controls in the editor too, so they can be tried with the mouse.")]
+        public bool ShowInEditor = true;
+        [Tooltip("sv or en. TrackRunner overwrites this with its own Language on start.")]
+        public string Language = "sv";
+
+        public ControlScheme Scheme { get; private set; }
+        /// <summary>This frame's input, already combined with the keyboard (the keyboard wins when pressed).</summary>
+        public VehicleInput Current { get; private set; }
+        public Indicator Indicator { get { return blinker.State; } }
+
+        readonly Blinker blinker = new Blinker();
+        int wheelFinger = NoFinger;
+        const int NoFinger = int.MinValue, MouseFinger = -1;
+        Vector2 wheelLast;
+        float wheelDeg;
+        bool gas, brake, left, right;
+
+        Rect gasR, brakeR, leftR, rightR, blinkLR, blinkRR, schemeR;
+        Vector2 wheelC;
+        float wheelRadius, unit;
+        Texture2D wheelTex;
+        GUIStyle boxStyle, smallStyle;
+
+        bool Visible { get { return Application.isMobilePlatform || ShowInEditor; } }
+
+        void Awake()
+        {
+            int saved = PlayerPrefs.GetInt(PrefKey, (int)ControlScheme.Buttons);
+            Scheme = System.Enum.IsDefined(typeof(ControlScheme), saved) ? (ControlScheme)saved : ControlScheme.Buttons;
+        }
+
+        void Update()
+        {
+            Layout();
+            gas = brake = left = right = false;
+            bool wheelSeen = false;
+
+            if (Visible)
+            {
+                if (Input.touchCount > 0)
+                    for (int i = 0; i < Input.touchCount; i++)
+                    {
+                        Touch t = Input.GetTouch(i);
+                        bool ended = t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled;
+                        if (!ended) Pointer(t.fingerId, Gui(t.position), t.phase == TouchPhase.Began, ref wheelSeen);
+                    }
+                else if (Input.GetMouseButton(0))
+                    Pointer(MouseFinger, Gui(Input.mousePosition), Input.GetMouseButtonDown(0), ref wheelSeen);
+            }
+
+            if (!wheelSeen) wheelFinger = NoFinger;
+            // A released wheel springs back. The car's own steering return rate still applies on top of this.
+            if (wheelFinger == NoFinger) wheelDeg = Mathf.MoveTowards(wheelDeg, 0f, 600f * Time.deltaTime);
+
+            double steer = 0;
+            switch (Scheme)
+            {
+                case ControlScheme.Buttons: steer = (left ? 1 : 0) - (right ? 1 : 0); break;
+                case ControlScheme.Wheel: steer = InputShaping.WheelSteer(wheelDeg); break;
+                case ControlScheme.Tilt: steer = InputShaping.TiltSteer(TiltX()); break;
+            }
+
+            // Keyboard for the editor. Arrow keys or WASD; Q and E are the blinkers.
+            float kh = Input.GetAxisRaw("Horizontal"), kv = Input.GetAxisRaw("Vertical");
+            if (kh != 0f) steer = -kh;                       // sim: positive steer = left
+            double throttle = gas ? 1 : 0, brk = brake ? 1 : 0;
+            if (kv > 0f) throttle = kv;
+            if (kv < 0f) brk = -kv;
+            if (Input.GetKeyDown(KeyCode.Q)) blinker.Press(Indicator.Left);
+            if (Input.GetKeyDown(KeyCode.E)) blinker.Press(Indicator.Right);
+
+            Current = new VehicleInput(throttle, brk, steer);
+            blinker.Observe(steer);
+        }
+
+        void Pointer(int id, Vector2 p, bool began, ref bool wheelSeen)
+        {
+            if (Scheme == ControlScheme.Wheel)
+            {
+                if (wheelFinger == NoFinger && began && (p - wheelC).magnitude <= wheelRadius * 1.15f)
+                {
+                    wheelFinger = id;
+                    wheelLast = Up(p - wheelC);
+                }
+                if (id == wheelFinger)
+                {
+                    wheelSeen = true;
+                    Vector2 v = Up(p - wheelC);
+                    // Near the hub the angle jumps about with every pixel; ignore it there.
+                    if (v.magnitude > wheelRadius * 0.15f && wheelLast.magnitude > wheelRadius * 0.15f)
+                    {
+                        float d = (float)InputShaping.DeltaDeg(wheelLast.x, wheelLast.y, v.x, v.y);
+                        float lockDeg = (float)InputShaping.WheelFullLockDeg;
+                        wheelDeg = Mathf.Clamp(wheelDeg + d, -lockDeg, lockDeg);
+                    }
+                    wheelLast = v;
+                    return;   // the wheel finger presses nothing else
+                }
+            }
+
+            float pad = unit * 0.1f;
+            if (Hit(gasR, p, pad)) gas = true;
+            if (Hit(brakeR, p, pad)) brake = true;
+            if (Scheme == ControlScheme.Buttons)
+            {
+                if (Hit(leftR, p, pad)) left = true;
+                if (Hit(rightR, p, pad)) right = true;
+            }
+            if (!began) return;
+            if (Hit(blinkLR, p, pad)) blinker.Press(Indicator.Left);
+            if (Hit(blinkRR, p, pad)) blinker.Press(Indicator.Right);
+            if (Hit(schemeR, p, 0f)) SetScheme((ControlScheme)(((int)Scheme + 1) % 3));
+        }
+
+        public void SetScheme(ControlScheme s)
+        {
+            Scheme = s;
+            wheelFinger = NoFinger;
+            wheelDeg = 0f;
+            PlayerPrefs.SetInt(PrefKey, (int)s);
+            PlayerPrefs.Save();
+        }
+
+        // Accelerometer x as the screen sees it: positive when the right edge dips. Input.acceleration is in the
+        // device's natural (portrait) axes, so in landscape the steering tilt shows up on the device's y axis.
+        static double TiltX()
+        {
+            Vector3 a = Input.acceleration;
+            switch (Screen.orientation)
+            {
+                case ScreenOrientation.LandscapeLeft: return -a.y;
+                case ScreenOrientation.LandscapeRight: return a.y;
+                default: return a.x;
+            }
+        }
+
+        void Layout()
+        {
+            float w = Screen.width, h = Screen.height;
+            float dpi = Screen.dpi > 0 ? Screen.dpi : 160f;
+            unit = Mathf.Clamp(dpi * 0.55f, 60f, h / 5f);   // ~14 mm, never more than a fifth of the screen
+            float m = unit * 0.3f;
+
+            gasR = new Rect(w - m - unit, h - m - unit * 1.6f, unit, unit * 1.6f);
+            brakeR = new Rect(gasR.x - m - unit * 1.2f, h - m - unit * 1.1f, unit * 1.2f, unit * 1.1f);
+            leftR = new Rect(m, h - m - unit * 1.2f, unit * 1.2f, unit * 1.2f);
+            rightR = new Rect(leftR.xMax + m, leftR.y, leftR.width, leftR.height);
+            wheelRadius = unit * 1.3f;
+            wheelC = new Vector2(m + wheelRadius, h - m - wheelRadius);
+            blinkLR = new Rect(w / 2f - m / 2f - unit, m, unit, unit * 0.6f);
+            blinkRR = new Rect(w / 2f + m / 2f, m, unit, unit * 0.6f);
+            schemeR = new Rect(10f, 34f, unit * 2.4f, unit * 0.45f);
+        }
+
+        void OnGUI()
+        {
+            if (!Visible) return;
+            if (boxStyle == null)
+            {
+                boxStyle = new GUIStyle(GUI.skin.box) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+                smallStyle = new GUIStyle(boxStyle) { fontStyle = FontStyle.Normal };
+                wheelTex = MakeWheel(256);
+            }
+            boxStyle.fontSize = Mathf.RoundToInt(unit * 0.22f);
+            smallStyle.fontSize = Mathf.RoundToInt(unit * 0.16f);
+            bool sv = Language != "en";
+            Color normal = GUI.color, down = new Color(0.6f, 1f, 0.6f, 1f);
+
+            GUI.color = brake ? down : normal; GUI.Box(brakeR, sv ? "BROMS" : "BRAKE", boxStyle);
+            GUI.color = gas ? down : normal; GUI.Box(gasR, "GAS", boxStyle);
+
+            if (Scheme == ControlScheme.Buttons)
+            {
+                GUI.color = left ? down : normal; GUI.Box(leftR, "◀", boxStyle);
+                GUI.color = right ? down : normal; GUI.Box(rightR, "▶", boxStyle);
+            }
+            else if (Scheme == ControlScheme.Wheel)
+            {
+                GUI.color = wheelFinger != NoFinger ? down : normal;
+                Matrix4x4 keep = GUI.matrix;
+                // Screen-up counter-clockwise is positive in the maths; GUI rotation is clockwise-positive.
+                GUIUtility.RotateAroundPivot(-wheelDeg, wheelC);
+                GUI.DrawTexture(new Rect(wheelC.x - wheelRadius, wheelC.y - wheelRadius, wheelRadius * 2f, wheelRadius * 2f), wheelTex);
+                GUI.matrix = keep;
+            }
+
+            // Blinkers flash at 1.5 Hz while on, roughly a real car's rate.
+            bool flash = Mathf.Repeat(Time.time * 1.5f, 1f) < 0.5f;
+            Color on = new Color(0.3f, 1f, 0.3f, 1f);
+            GUI.color = blinker.State == Indicator.Left && flash ? on : normal; GUI.Box(blinkLR, "◀", boxStyle);
+            GUI.color = blinker.State == Indicator.Right && flash ? on : normal; GUI.Box(blinkRR, "▶", boxStyle);
+
+            GUI.color = normal;
+            string name = Scheme == ControlScheme.Buttons ? (sv ? "Knappar" : "Buttons")
+                        : Scheme == ControlScheme.Wheel ? (sv ? "Ratt" : "Wheel") : (sv ? "Luta" : "Tilt");
+            GUI.Box(schemeR, (sv ? "Styrning: " : "Steering: ") + name, smallStyle);
+        }
+
+        // A ring with three spokes and a marker at the top, so the wheel's turn is visible.
+        static Texture2D MakeWheel(int size)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            float c = (size - 1) / 2f, outer = size / 2f - 1f, inner = outer * 0.78f, hub = outer * 0.18f;
+            var px = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = x - c, dy = y - c, r = Mathf.Sqrt(dx * dx + dy * dy);
+                    float ang = Mathf.Atan2(dy, dx) * Mathf.Rad2Deg;   // texture y is up
+                    bool ring = r <= outer && r >= inner;
+                    bool marker = r <= outer && r >= inner && Mathf.Abs(Mathf.DeltaAngle(ang, 90f)) < 6f;
+                    bool spoke = r < inner && r > hub * 0.5f &&
+                                 (Mathf.Abs(Mathf.DeltaAngle(ang, 0f)) < 5f || Mathf.Abs(Mathf.DeltaAngle(ang, 180f)) < 5f
+                                  || Mathf.Abs(Mathf.DeltaAngle(ang, -90f)) < 5f);
+                    bool hubDisc = r <= hub;
+                    Color32 col = new Color32(0, 0, 0, 0);
+                    if (ring || spoke || hubDisc) col = new Color32(235, 235, 235, 220);
+                    if (marker) col = new Color32(230, 60, 50, 255);
+                    px[y * size + x] = col;
+                }
+            tex.SetPixels32(px);
+            tex.Apply();
+            return tex;
+        }
+
+        static Vector2 Gui(Vector2 screen) { return new Vector2(screen.x, Screen.height - screen.y); }
+        static Vector2 Up(Vector2 gui) { return new Vector2(gui.x, -gui.y); }
+        static bool Hit(Rect r, Vector2 p, float pad)
+        {
+            return p.x >= r.xMin - pad && p.x <= r.xMax + pad && p.y >= r.yMin - pad && p.y <= r.yMax + pad;
+        }
+    }
+}

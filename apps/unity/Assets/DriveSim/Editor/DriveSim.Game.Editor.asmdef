@@ -1,0 +1,20 @@
+{
+  "name": "DriveSim.Game.Editor",
+  "rootNamespace": "DriveSim.EditorTools",
+  "references": [
+    "DriveSim.Game",
+    "DriveSim.SimCore"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "autoReferenced": true,
+  "versionDefines": [
+    {
+      "name": "com.unity.modules.audio",
+      "expression": "1.0.0",
+      "define": "DRIVESIM_VOICE"
+    }
+  ]
+}

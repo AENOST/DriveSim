@@ -1,0 +1,116 @@
+# ADR-0014: Driving-lesson mode — an instructor in a small town
+
+- **Status:** Proposed
+- **Date:** 2026-12-09
+- **Deciders:** Kirill
+- **Extends:** ADR-0004 (Unity, data-driven tracks). Does not replace it.
+
+## Context
+ADR-0004 planned short, scripted scenario tracks: one roundabout, one junction, scored in isolation. Kirill
+wants the 3D part to feel like an actual driving lesson on the phone: you drive around a small town, a
+virtual instructor tells you where to go, and you are judged both on following directions and on obeying
+traffic rules while you do it. A lesson is passed or failed on points, like a real one.
+
+## Decision
+Add a **lesson mode** on top of the existing simulation. Decisions as Kirill stated them (2026-12-09):
+
+1. **Platform.** The web app becomes a store app later. Until then the game is built and run in Unity
+   on its own; it does not run in the browser (ADR-0004 rejected WebGL and that stands).
+2. **What is judged.** Both: following the instructor's route, *and* the traffic rules along the way.
+   They are scored separately, because a missed turn and a missed give-way are very different errors.
+3. **Instructor.** A synthetic voice gives instructions and calls out mistakes. Rule faults cost points;
+   a lesson passes when the score stays above a threshold.
+4. **Voice and text.** Both on by default, each switchable in settings (no sound on a bus; text for a
+   deaf learner).
+5. **World size.** A small town. Built to grow: it starts as a few blocks and gains areas over time.
+6. **Two kinds of lesson.** A free *general lesson* that mixes everything, and an *area lesson* unlocked
+   after the matching theory area (e.g. roundabouts after studying roundabouts).
+7. **Controls.** Tilt, an on-screen wheel and buttons — chosen in settings.
+8. **Who builds it.** Kirill and Claude, starting now.
+
+## Architecture
+Everything that decides an outcome stays in SimCore (no `UnityEngine`), so it is testable in CI and can be
+re-scored later:
+
+- **Road network.** Lanes joined into a graph at junctions, so a route can be planned. Today a track is
+  one fixed ego path; the town needs connections.
+- **Route planner.** Picks the next manoeuvre from the graph ("second exit", "turn right at the next
+  junction"), seeded so a lesson can be replayed.
+- **Instructor.** Turns the route into instructions with a lead distance ("in 100 metres, turn right"),
+  and turns rule faults into call-outs. Emits *events*; Unity only speaks or prints them.
+- **Lesson score.** Two separate tallies — route and rules — and a pass threshold.
+
+Unity owns only presentation: the town's look, the voice, the HUD, the controls.
+
+## Rules that do not bend
+- **Every sign, priority and speed limit in the town is content, not decoration.** It must match a sourced
+  fact in `packages/rule-catalog`. An instructor that tells a 16-year-old the wrong rule is worse than no
+  instructor. A road whose rule has no source is not drawn until it has one.
+- **The pass threshold is a design choice, not a measurement of driving ability.** The UI says
+  "godkänd övningslektion", never anything that reads as a driving-test verdict.
+- **Results shown to a driving school are self-reported**, exactly as practice results are today (scoring
+  still runs on the device). Same consent rules as ADR-0011.
+
+## Consequences
++ The thing that sets the app apart from quiz apps; reuses the vehicle model, rules, scoring and replay.
++ Area lessons tie the 3D part back to theory, as ADR-0004 intended.
+- Much more content than a set of scenarios, and all of it must be fact-checked.
+- A town on a phone is an art and performance budget one person can easily overrun. Grow it in small,
+  finished pieces rather than building a large empty one.
+- Touch steering is hard to make feel good; expect iteration.
+
+## First slice
+One area lesson in the roundabout that already exists: the instructor gives directions, both tallies run, the
+lesson passes or fails. It proves the loop before any town is built.
+
+**Built 2026-12-09.** `Lesson.cs` in SimCore (loader, `LessonRun`, Swedish and English wording), lessons as
+their own files under `packages/sim-contracts/lessons` validated on both the JS and C# side, and
+`TrackRunner` printing the instructor and both tallies. The roundabout map has one exit, so the lesson has two
+real instructions rather than the three or four hoped for — padding it with directions the map cannot back
+would teach nothing. The town is what brings more.
+
+Two things the tests turned up rather than confirmed:
+- A car at 55 km/h cannot hold the 12 m ring (it needs ~19 m/s² of lateral grip; it has ~8), so it understeers
+  off the route and the route tally pays as well as the rule tally. That is correct, and it is now tested.
+- Route and rules are proven separate by a driver who speeds and ignores the give-way but slows enough to take
+  the ring: rule points lost, route points untouched.
+
+**Voice and network, 2026-12-09.** The voice is pre-generated clips (Kirill's choice), so the instructor speaks
+from a closed set of 241 lines per language - distances rounded to 10 m and capped at 200, exits 1-6, spoken
+limits 20-120 km/h - listed in `packages/sim-contracts/voice/phrases.json`, which CI keeps in step with the code.
+Tracks can carry a road network (roads, junctions, legal moves), and `RoutePlanner` plans a seeded lesson on it,
+working out each step's wrong-way zones from the other moves at that junction. A three-exit roundabout is the
+first map with a real choice. In a lesson the instructor, not the track's end zone, decides when the drive ends.
+
+**The first block, 2026-12-09.** `track.town.block.001`: a main street through an unsigned junction (högerregeln,
+with a car arriving from the right on the side street), the roundabout, and a second junction, every branch
+ending at its own finish. Spoken distances are now measured to the junction (`at_zone`), not to the zone past it
+that proves the turn - in a roundabout those were up to 25 m apart. The test suite drives 40 planned lessons
+through the block with a driver that knows only the rules the track lists; all 40 pass and they end at all seven
+finishes. The högerregel rule is placed where the paths actually cross, so a right turn away from the other car
+does not trip it - tested both ways. Voice clips are generated by `scripts/generate-voice.js` with Azure AI
+Speech (free tier covers the whole script), as MP3 because Azure's Ogg output is Opus, which Unity cannot decode.
+
+**Signs, 2026-12-09.** Signs are track data with a cited fact, like rules: B1 väjningsplikt (yellow field, red
+border, point down) and stopplikt (red octagon, white rim, STOP drawn as strokes because the project has no text
+module), each with its line on the road - shark teeth for give way, a solid bar for stop. A new `must_stop` rule
+faults leaving the stop zone without the wheels having stopped. The block gains junction B as a B1 junction with
+the other car arriving from the *left* - where högerregeln would not make you wait, so the lesson teaches the
+difference - and a fourth junction, C, with stopplikt. 60 planned lessons through it all pass, across nine
+finishes; the B1 and stop rules are tested directly in both directions.
+
+**Voice clips, 2026-12-09.** Kirill generated all 484 clips (sv-SE-SofieNeural, en-GB-SoniaNeural) and committed
+them; the test gate checks every clip against the phrase manifest. The key that was used was later exposed in a
+pasted log and has been regenerated. Lesson learnt: keys never go into a log that leaves the machine.
+
+**Touch controls, 2026-12-09.** Kirill's choices: two pedals bottom right; steering as buttons by default, with an
+on-screen wheel and phone tilt selectable; blinker stalks now, scored later. The maths (wheel angle summed across
+frames so a thumb can pass 180°, tilt with a dead zone that steering starts from rather than jumps past, blinker
+self-cancel on the steering input returning after a turn) is in SimCore's `Controls.cs` and tested headless;
+`TouchControls.cs` only reads fingers and draws placeholder IMGUI boxes. The chosen scheme is saved per device.
+Blinkers are **not** scored: that needs a sourced fact first, like every other rule. Not run on a phone yet, and
+the tilt axes come from Unity's documented device axes, not a measurement.
+
+Not built yet: speed-limit signs, a "stop here" instruction (the simulation ends the run on entering the finish,
+so a full stop cannot be judged yet), a settings screen for voice/text/controls (only a temporary steering
+switch exists), blinker lamps on the car, blinker scoring, a first-person camera (Kirill, 2026-12-09: wanted as a choice later, not now), and a device build.

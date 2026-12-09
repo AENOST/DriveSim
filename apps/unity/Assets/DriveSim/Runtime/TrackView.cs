@@ -1,0 +1,480 @@
+// Draws the track you are driving on, from the same JSON the simulation runs on. Nothing here feeds the
+// sim: if the drawing and the rules ever disagree, the drawing is wrong.
+//
+// Lane width is the one number on screen that is not in the track data - the schema has centrelines, not
+// widths - so it is a drawing choice, not a measurement. Everything else comes from the file.
+using System.Collections.Generic;
+using System.IO;
+using DriveSim.Sim;
+using UnityEngine;
+
+namespace DriveSim.Game
+{
+    [ExecuteAlways]
+    public sealed class TrackView : MonoBehaviour
+    {
+        [Tooltip("File name under Assets/StreamingAssets/tracks. Keep this the same as TrackRunner's.")]
+        public string TrackFile = "track.roundabout.yield.001.json";
+
+        [Tooltip("Metres. Not from the track data - the schema stores centrelines only.")]
+        public float LaneWidth = 7f;
+
+        [Tooltip("Samples per lane. A ring needs enough to stop looking like a polygon.")]
+        public int Segments = 96;
+
+        public Color RoadColour = new Color(0.17f, 0.17f, 0.19f);
+        public Color IslandColour = new Color(0.30f, 0.38f, 0.26f);
+        public Color EdgeColour = new Color(0.90f, 0.90f, 0.88f);
+        [Tooltip("Zones a rule points at.")] public Color ZoneColour = new Color(1f, 0.78f, 0.2f);
+        [Tooltip("Zones nothing is scored on.")] public Color IdleZoneColour = new Color(0.45f, 0.47f, 0.5f);
+
+        Material roadMat, islandMat, lineMat;
+        readonly Dictionary<Color, Material> flat = new Dictionary<Color, Material>();
+
+        // Swedish sign colours. B1 has a YELLOW field, not white - that is what sets it apart from most countries.
+        static readonly Color SignRed = new Color(0.80f, 0.07f, 0.09f);
+        static readonly Color SignYellow = new Color(0.98f, 0.80f, 0.10f);
+        static readonly Color SignWhite = new Color(0.97f, 0.97f, 0.97f);
+        static readonly Color PoleGrey = new Color(0.55f, 0.56f, 0.58f);
+        static readonly Color Marking = new Color(0.93f, 0.93f, 0.90f);
+
+        void OnEnable() { Rebuild(); }
+
+        [ContextMenu("Rebuild")]
+        public void Rebuild()
+        {
+            Clear();
+
+            Track track;
+            string path = Path.Combine(Application.streamingAssetsPath, "tracks", TrackFile);
+            try { track = TrackLoader.Parse(File.ReadAllText(path)); }
+            catch (TrackFormatException ex) { Debug.LogError("TrackView: " + ex.Message, this); return; }
+            catch (IOException ex) { Debug.LogError("TrackView: could not read " + path + ": " + ex.Message, this); return; }
+
+            // A zone matters to the learner when a rule points at it. Which ones those are is in the track,
+            // so colour them from that rather than from a list of names I would have to keep in step.
+            var ruled = new HashSet<string>();
+            foreach (RuleSpec r in track.Rules) if (!string.IsNullOrEmpty(r.Zone)) ruled.Add(r.Zone);
+
+            foreach (KeyValuePair<string, Lane> kv in track.Lanes) DrawLane(kv.Key, kv.Value);
+            foreach (Sign sg in track.Signs) DrawSign(sg);
+            foreach (KeyValuePair<string, Zone> kv in track.Zones)
+                DrawZone(kv.Key, kv.Value, ruled.Contains(kv.Key) ? ZoneColour : IdleZoneColour);
+        }
+
+        void Clear()
+        {
+            // OnEnable runs on every recompile, so without this the track stacks up copy on copy.
+            var doomed = new List<GameObject>();
+            foreach (Transform c in transform) doomed.Add(c.gameObject);
+            foreach (GameObject g in doomed)
+            {
+                if (Application.isPlaying) Destroy(g); else DestroyImmediate(g);
+            }
+        }
+
+        void DrawLane(string id, Lane lane)
+        {
+            int segs = Mathf.Max(2, Segments);
+            float hw = LaneWidth * 0.5f;
+
+            var go = new GameObject("lane:" + id);
+            go.transform.SetParent(transform, false);
+            var mf = go.AddComponent<MeshFilter>();
+            var mr = go.AddComponent<MeshRenderer>();
+            mf.sharedMesh = StripMesh(lane, hw, segs);
+            mr.sharedMaterial = RoadMaterial();
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+            // Edge lines. Without them a ribbon of asphalt gives you nothing to place the car against.
+            EdgeLine(go.transform, "edge:left", Sample(lane, hw, segs), lane.IsRing);
+            EdgeLine(go.transform, "edge:right", Sample(lane, -hw, segs), lane.IsRing);
+
+            // A roundabout reads as a roundabout once the middle is filled in; the island is the ring's
+            // inner edge, so it comes straight out of the radius and the width drawn above.
+            if (lane.IsRing && lane.Radius > hw)
+            {
+                var island = new GameObject("island:" + id);
+                island.transform.SetParent(go.transform, false);
+                var imf = island.AddComponent<MeshFilter>();
+                var imr = island.AddComponent<MeshRenderer>();
+                imf.sharedMesh = DiscMesh((float)(lane.Radius - hw), 64,
+                    new Vector3((float)lane.Center.X, 0f, (float)lane.Center.Y));
+                imr.sharedMaterial = IslandMaterial();
+                imr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+        }
+
+        void EdgeLine(Transform parent, string name, Vector3[] pts, bool loop)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var lr = go.AddComponent<LineRenderer>();
+            lr.useWorldSpace = false;
+            lr.loop = loop;
+            lr.widthMultiplier = 0.14f;
+            lr.sharedMaterial = LineMaterial();
+            lr.startColor = lr.endColor = EdgeColour;
+            lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            lr.positionCount = pts.Length;
+            for (int i = 0; i < pts.Length; i++) lr.SetPosition(i, pts[i] + Vector3.up * 0.01f);
+        }
+
+        /// <summary>Lane centreline pushed sideways by offset metres (positive = left of travel).</summary>
+        Vector3[] Sample(Lane lane, float offset, int segments)
+        {
+            double len = lane.Length;
+            bool closed = lane.IsRing;
+            int n = closed ? segments : segments + 1;
+            double stepLen = len / segments;
+            var outp = new Vector3[n];
+            for (int i = 0; i < n; i++)
+            {
+                double s = stepLen * i;
+                Vec2 p = lane.PointAt(Wrap(s, len, closed));
+                Vec2 q = lane.PointAt(Wrap(s + System.Math.Min(0.05, stepLen * 0.5), len, closed));
+                Vector3 d = new Vector3((float)(q.X - p.X), 0f, (float)(q.Y - p.Y));
+                if (d.sqrMagnitude < 1e-9f) d = Vector3.forward;
+                d.Normalize();
+                Vector3 side = new Vector3(-d.z, 0f, d.x) * offset;
+                outp[i] = new Vector3((float)p.X, 0f, (float)p.Y) + side;
+            }
+            return outp;
+        }
+
+        static Mesh DiscMesh(float radius, int segments, Vector3 centre)
+        {
+            var verts = new Vector3[segments + 1];
+            var norms = new Vector3[segments + 1];
+            verts[0] = centre; norms[0] = Vector3.up;
+            for (int i = 0; i < segments; i++)
+            {
+                float a = (float)(i * 2.0 * System.Math.PI / segments);
+                verts[i + 1] = centre + new Vector3(Mathf.Cos(a) * radius, 0f, Mathf.Sin(a) * radius);
+                norms[i + 1] = Vector3.up;
+            }
+            var tris = new List<int>(segments * 6);
+            for (int i = 0; i < segments; i++)
+            {
+                int b = i + 1, c = (i + 1) % segments + 1;
+                tris.Add(0); tris.Add(b); tris.Add(c);   // both windings, same reason as the lane strips
+                tris.Add(0); tris.Add(c); tris.Add(b);
+            }
+            var m = new Mesh { name = "island" };
+            m.vertices = verts; m.normals = norms; m.triangles = tris.ToArray();
+            m.RecalculateBounds();
+            return m;
+        }
+
+        /// <summary>A flat ribbon of road, sampled by arc length so rings and polylines take one path.</summary>
+        Mesh StripMesh(Lane lane, float halfWidth, int segments)
+        {
+            double len = lane.Length;
+            bool closed = lane.IsRing;
+            int samples = closed ? segments : segments + 1;
+            double step = len / segments;
+
+            var verts = new Vector3[samples * 2];
+            var norms = new Vector3[samples * 2];
+
+            for (int i = 0; i < samples; i++)
+            {
+                double s = step * i;
+                Vec2 p = lane.PointAt(Wrap(s, len, closed));
+                // Tangent by finite difference. A tiny step keeps corners honest on a polyline.
+                Vec2 q = lane.PointAt(Wrap(s + System.Math.Min(0.05, step * 0.5), len, closed));
+                Vector3 d = new Vector3((float)(q.X - p.X), 0f, (float)(q.Y - p.Y));
+                if (d.sqrMagnitude < 1e-9f) d = Vector3.forward;
+                d.Normalize();
+                Vector3 side = new Vector3(-d.z, 0f, d.x) * halfWidth;
+                Vector3 mid = new Vector3((float)p.X, 0f, (float)p.Y);
+                verts[i * 2] = mid - side;
+                verts[i * 2 + 1] = mid + side;
+                norms[i * 2] = Vector3.up;
+                norms[i * 2 + 1] = Vector3.up;
+            }
+
+            int quads = closed ? segments : segments;
+            var tris = new List<int>(quads * 12);
+            for (int i = 0; i < quads; i++)
+            {
+                int a = i * 2, b = i * 2 + 1;
+                int c = ((i + 1) % samples) * 2, e = ((i + 1) % samples) * 2 + 1;
+                // Both windings on purpose. Getting the facing wrong leaves an invisible road, and I cannot
+                // run this to check which way round it comes out; the normals are pinned up either way.
+                tris.Add(a); tris.Add(c); tris.Add(b);
+                tris.Add(b); tris.Add(c); tris.Add(e);
+                tris.Add(a); tris.Add(b); tris.Add(c);
+                tris.Add(b); tris.Add(e); tris.Add(c);
+            }
+
+            var m = new Mesh { name = "lane" };
+            if (verts.Length > 65000) m.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            m.vertices = verts;
+            m.normals = norms;
+            m.triangles = tris.ToArray();
+            m.RecalculateBounds();
+            return m;
+        }
+
+        static double Wrap(double s, double len, bool closed)
+        {
+            if (closed) { s %= len; if (s < 0) s += len; return s; }
+            return s < 0 ? 0 : (s > len ? len : s);
+        }
+
+        void DrawZone(string id, Zone zone, Color colour)
+        {
+            var go = new GameObject("zone:" + id);
+            go.transform.SetParent(transform, false);
+            var lr = go.AddComponent<LineRenderer>();
+            lr.useWorldSpace = false;
+            lr.loop = true;
+            lr.widthMultiplier = 0.35f;
+            lr.sharedMaterial = LineMaterial();
+            lr.startColor = lr.endColor = colour;
+            lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+            if (zone.IsCircle)
+            {
+                const int n = 48;
+                lr.positionCount = n;
+                for (int i = 0; i < n; i++)
+                {
+                    float a = (float)(i * 2.0 * System.Math.PI / n);
+                    lr.SetPosition(i, new Vector3(
+                        (float)(zone.Center.X + System.Math.Cos(a) * zone.Radius), 0.02f,
+                        (float)(zone.Center.Y + System.Math.Sin(a) * zone.Radius)));
+                }
+            }
+            else
+            {
+                lr.positionCount = 4;
+                lr.SetPosition(0, new Vector3((float)zone.Min.X, 0.02f, (float)zone.Min.Y));
+                lr.SetPosition(1, new Vector3((float)zone.Max.X, 0.02f, (float)zone.Min.Y));
+                lr.SetPosition(2, new Vector3((float)zone.Max.X, 0.02f, (float)zone.Max.Y));
+                lr.SetPosition(3, new Vector3((float)zone.Min.X, 0.02f, (float)zone.Max.Y));
+            }
+        }
+
+        // ---- signs and road markings
+
+        void DrawSign(Sign sg)
+        {
+            var root = new GameObject("sign:" + sg.Id + " (" + sg.Type + ")");
+            root.transform.SetParent(transform, false);
+            root.transform.localPosition = new Vector3((float)sg.Pos.X, 0f, (float)sg.Pos.Y);
+            float a = (float)(sg.FacingDeg * System.Math.PI / 180.0);
+            var facing = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));   // sim (x, y) is Unity (x, z)
+
+            const float plateH = 2.0f;
+            var pole = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            pole.name = "pole";
+            DestroyCollider(pole);
+            pole.transform.SetParent(root.transform, false);
+            pole.transform.localScale = new Vector3(0.08f, plateH * 0.5f, 0.08f);
+            pole.transform.localPosition = new Vector3(0f, plateH * 0.5f, 0f);
+            pole.GetComponent<MeshRenderer>().sharedMaterial = Flat(PoleGrey);
+
+            var plate = new GameObject("plate");
+            plate.transform.SetParent(root.transform, false);
+            plate.transform.localPosition = new Vector3(0f, plateH, 0f) + facing * 0.06f;
+            // Local +z points away from the driver the sign is for, so "towards the driver" is local -z.
+            plate.transform.rotation = Quaternion.LookRotation(-facing, Vector3.up);
+
+            if (sg.Type == "b1")
+            {
+                // Väjningsplikt: point-down triangle, red border, yellow field. 900 mm side, a normal urban size.
+                Face(plate.transform, "border", Triangle(0.9f), SignRed, 0f);
+                Face(plate.transform, "field", Triangle(0.9f * 0.70f), SignYellow, -0.01f);
+            }
+            else
+            {
+                // Stopplikt: red octagon with a white rim and STOP.
+                Face(plate.transform, "rim", Octagon(0.45f), SignWhite, 0f);
+                Face(plate.transform, "field", Octagon(0.41f), SignRed, -0.01f);
+                StopLetters(plate.transform);
+            }
+
+            if (sg.HasLine)
+            {
+                var la = new Vector3((float)sg.LineA.X, 0.025f, (float)sg.LineA.Y);
+                var lb = new Vector3((float)sg.LineB.X, 0.025f, (float)sg.LineB.Y);
+                if (sg.Type == "b2") Bar(root.transform, la, lb, 0.4f);              // heldragen stopplinje
+                else SharkTeeth(root.transform, la, lb, facing);                    // väjningslinje
+            }
+        }
+
+        static void DestroyCollider(GameObject g)
+        {
+            var c = g.GetComponent<Collider>();
+            if (c == null) return;
+            if (Application.isPlaying) Destroy(c); else DestroyImmediate(c);
+        }
+
+        static Vector3[] Triangle(float side)
+        {
+            float h = side * 0.8660254f;   // centroid on the origin, point down
+            return new[] { new Vector3(-side / 2, h / 3, 0), new Vector3(side / 2, h / 3, 0), new Vector3(0, -2 * h / 3, 0) };
+        }
+
+        static Vector3[] Octagon(float r)
+        {
+            var v = new Vector3[8];
+            for (int i = 0; i < 8; i++)
+            {
+                float t = (22.5f + 45f * i) * Mathf.Deg2Rad;   // flat top and bottom, like the real sign
+                v[i] = new Vector3(Mathf.Cos(t) * r, Mathf.Sin(t) * r, 0);
+            }
+            return v;
+        }
+
+        /// <summary>A flat convex shape in the plate's plane, visible from both sides.</summary>
+        void Face(Transform parent, string name, Vector3[] ring, Color c, float z)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = new Vector3(0, 0, z);
+            var verts = new Vector3[ring.Length + 1];
+            verts[0] = Vector3.zero;
+            for (int i = 0; i < ring.Length; i++) verts[i + 1] = ring[i];
+            var tris = new List<int>();
+            for (int i = 0; i < ring.Length; i++)
+            {
+                int b = i + 1, e = (i + 1) % ring.Length + 1;
+                tris.Add(0); tris.Add(b); tris.Add(e);
+                tris.Add(0); tris.Add(e); tris.Add(b);
+            }
+            var m = new Mesh { name = name, vertices = verts, triangles = tris.ToArray() };
+            m.RecalculateNormals(); m.RecalculateBounds();
+            go.AddComponent<MeshFilter>().sharedMesh = m;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = Flat(c);
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+
+        // STOP drawn as strokes. The project has no text module, and a dependency I cannot test from here is a worse
+        // risk than four hand-drawn letters. Each letter is strokes in a unit box.
+        static readonly float[][][] Letters =
+        {
+            new[] { new float[] { 1, 1, 0, 1, 0, .5f, 1, .5f, 1, 0, 0, 0 } },                    // S
+            new[] { new float[] { 0, 1, 1, 1 }, new float[] { .5f, 1, .5f, 0 } },                    // T
+            new[] { new float[] { 0, 0, 1, 0, 1, 1, 0, 1, 0, 0 } },                                  // O
+            new[] { new float[] { 0, 0, 0, 1, 1, 1, 1, .5f, 0, .5f } },                             // P
+        };
+
+        void StopLetters(Transform plate)
+        {
+            const float w = 0.11f, h = 0.17f, gap = 0.045f;
+            float x0 = -(4 * w + 3 * gap) / 2;
+            for (int i = 0; i < Letters.Length; i++)
+                foreach (float[] stroke in Letters[i])
+                {
+                    var go = new GameObject("stroke");
+                    go.transform.SetParent(plate, false);
+                    var lr = go.AddComponent<LineRenderer>();
+                    lr.useWorldSpace = false;
+                    lr.alignment = LineAlignment.TransformZ;   // flat on the plate, not turned towards the camera
+                    lr.widthMultiplier = 0.028f;
+                    lr.numCapVertices = 2; lr.numCornerVertices = 2;
+                    lr.sharedMaterial = LineMaterial();
+                    lr.startColor = lr.endColor = SignWhite;
+                    lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    lr.positionCount = stroke.Length / 2;
+                    for (int k = 0; k < stroke.Length; k += 2)
+                        lr.SetPosition(k / 2, new Vector3(x0 + i * (w + gap) + stroke[k] * w, -h / 2 + stroke[k + 1] * h, -0.02f));
+                }
+        }
+
+        void Bar(Transform parent, Vector3 a, Vector3 b, float width)
+        {
+            var along = (b - a).normalized; var side = new Vector3(along.z, 0, -along.x) * (width / 2);
+            var pts = new[] { a - side, b - side, b + side, a + side };
+            RoadPoly(parent, "stop line", pts);
+        }
+
+        /// <summary>Väjningslinje: a row of triangles across the lane, points towards the driver who has to give way.</summary>
+        void SharkTeeth(Transform parent, Vector3 a, Vector3 b, Vector3 towardDriver)
+        {
+            float len = Vector3.Distance(a, b); var along = (b - a).normalized;
+            const float tooth = 0.5f, gapM = 0.4f, depth = 0.6f;
+            for (float d = gapM / 2; d + tooth <= len; d += tooth + gapM)
+            {
+                Vector3 p0 = a + along * d, p1 = a + along * (d + tooth);
+                Vector3 apex = (p0 + p1) / 2 + towardDriver * depth;
+                RoadPoly(parent, "tooth", new[] { p0, p1, apex });
+            }
+        }
+
+        void RoadPoly(Transform parent, string name, Vector3[] worldish)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(transform, false);   // markings are in track space, not the sign's
+            var c = Vector3.zero; foreach (var p in worldish) c += p; c /= worldish.Length;
+            var verts = new Vector3[worldish.Length + 1]; verts[0] = c;
+            for (int i = 0; i < worldish.Length; i++) verts[i + 1] = worldish[i];
+            var tris = new List<int>();
+            for (int i = 0; i < worldish.Length; i++)
+            {
+                int b = i + 1, e = (i + 1) % worldish.Length + 1;
+                tris.Add(0); tris.Add(b); tris.Add(e); tris.Add(0); tris.Add(e); tris.Add(b);
+            }
+            var m = new Mesh { name = name, vertices = verts, triangles = tris.ToArray() };
+            m.RecalculateNormals(); m.RecalculateBounds();
+            go.AddComponent<MeshFilter>().sharedMesh = m;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = Flat(Marking);
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+
+        Material Flat(Color c)
+        {
+            Material m;
+            if (flat.TryGetValue(c, out m) && m != null) return m;
+            // Unlit: a sign should read the same in shade as in sun, which is roughly what retroreflection buys.
+            m = new Material(PipelineShader("Unlit")) { name = "TrackView flat", hideFlags = HideFlags.DontSave };
+            m.color = c;
+            flat[c] = m;
+            return m;
+        }
+
+        Material RoadMaterial()
+        {
+            if (roadMat == null) roadMat = Lit("TrackView road", RoadColour);
+            return roadMat;
+        }
+
+        Material IslandMaterial()
+        {
+            if (islandMat == null) islandMat = Lit("TrackView island", IslandColour);
+            return islandMat;
+        }
+
+        static Material Lit(string name, Color colour)
+        {
+            var m = new Material(PipelineShader("Lit")) { name = name, hideFlags = HideFlags.DontSave };
+            m.color = colour;
+            return m;
+        }
+
+        Material LineMaterial()
+        {
+            if (lineMat != null) return lineMat;
+            // Sprites/Default is unlit and present in both pipelines, which is what a line wants.
+            Shader s = Shader.Find("Sprites/Default");
+            if (s == null) s = PipelineShader("Unlit");
+            lineMat = new Material(s) { name = "TrackView line", hideFlags = HideFlags.DontSave };
+            return lineMat;
+        }
+
+        /// <summary>Picks the shader for whichever pipeline is live; the wrong one renders magenta.</summary>
+        static Shader PipelineShader(string kind)
+        {
+            bool srp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline != null;
+            Shader s = Shader.Find(srp ? "Universal Render Pipeline/" + kind : kind == "Lit" ? "Standard" : "Unlit/Color");
+            if (s == null) s = Shader.Find("Universal Render Pipeline/" + kind);
+            if (s == null) s = Shader.Find("Standard");
+            return s;
+        }
+    }
+}

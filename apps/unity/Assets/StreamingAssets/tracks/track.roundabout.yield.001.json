@@ -1,7 +1,7 @@
 {
   "schema": "drivesim.track/1",
   "id": "track.roundabout.yield.001",
-  "version": 1,
+  "version": 2,
   "family": "roundabout",
   "title": {
     "sv": "Infart i cirkulationsplats – väjningsplikt",
@@ -90,6 +90,30 @@
           0
         ],
         "radius": 6
+      },
+      {
+        "id": "exit_zone",
+        "shape": "rect",
+        "min": [
+          14,
+          -4
+        ],
+        "max": [
+          24,
+          4
+        ]
+      },
+      {
+        "id": "ring_past_exit",
+        "shape": "rect",
+        "min": [
+          1,
+          5
+        ],
+        "max": [
+          14,
+          14
+        ]
       }
     ],
     "conflict_points": [
@@ -100,7 +124,40 @@
           0
         ]
       }
-    ]
+    ],
+    "network": {
+      "start_road": "west_in",
+      "roads": [
+        {
+          "id": "west_in",
+          "lane": "approach"
+        },
+        {
+          "id": "east_out",
+          "lane": "exit_east",
+          "finish_zone": "finish"
+        }
+      ],
+      "junctions": [
+        {
+          "id": "rbt",
+          "kind": "roundabout",
+          "at_zone": "rbt_entry",
+          "fail_zones": [
+            "ring_past_exit"
+          ],
+          "moves": [
+            {
+              "from": "west_in",
+              "to": "east_out",
+              "turn": "exit",
+              "exit": 1,
+              "zone": "exit_zone"
+            }
+          ]
+        }
+      ]
+    }
   },
   "ego": {
     "pos": [

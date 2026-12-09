@@ -64,7 +64,7 @@ the same ambiguous wording.
 
 ---
 
-## S1 — Chat interface (learner↔school only — D1, D2 answered 8 Dec)
+## S1 — Chat interface (learner↔school only) ☑ *done, 8 Dec*
 
 **Why first.** The backend landed in ADR-0012 with no way to use it. Until the interface exists, the feature
 does not exist, and the schema's assumptions go untested against real use.
@@ -100,6 +100,22 @@ the report button requires an explanation; a refusal from `message_send` (`rejec
 **Do not.** Build the proactive monitoring bot. It reads every conversation, false-positives constantly, and
 a machine asking a teenager "do you feel oppressed?" after an ordinary exchange is itself harmful. On-demand
 reporting first; revisit only with real usage data.
+
+**Shipped 8 Dec.** All eight Build items and the full Done-when list. `apps/web/js/chat.js`, wired into the
+settings menu and into the teacher view's detail panel (embedded, not a separate page — reached from the
+roster as the spec asked). Two real bugs found while writing it, both reentrant-redraw loops, not caught by
+any existing test because nothing before this had a render path that itself triggers an async fetch:
+`CH.refreshUnread()`/`CH.refreshThread()` each called `ctx.redraw()` unconditionally, which re-enters
+`settings()`, which calls them again — fixed by only redrawing on an actual value change (unread count) or a
+loaded-once guard (thread), mirroring `school.js`'s existing `refreshLearner(force)` pattern. The second was
+subtler: `teacherThreadHtml()` triggers `loadThread()` as a render side-effect, and `loadThread()`'s own
+first `ctx.redraw()` (before the fetch resolves) re-enters the same render synchronously, on the same call
+stack — fixed with an explicit in-flight flag rather than relying on `st.thread` being non-null, since it
+is still null on that re-entrant pass. Recorded as a new line in CLAUDE.md's Scars table. Also had to add
+`message_unread`/`message_thread`/`message_mark_read` mock routes to `tests/e2e/startpage.py` and
+`school.py` — their fake servers predate this feature and 404'd the moment the real settings menu started
+polling for unread counts; not a chat-specific gap, just the first time a change to `app.js` touched every
+suite that opens the settings menu while signed in.
 
 ---
 

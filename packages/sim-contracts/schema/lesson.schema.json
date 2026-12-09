@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "drivesim.lesson/1",
+  "title": "DriveSim driving lesson (ADR-0014)",
+  "description": "An instructor's route over one track. Cross-references (zones exist on the track, the last step is finish) are enforced by validateLesson in src/index.js and LessonLoader in SimCore.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "version", "kind", "track", "title", "steps", "penalties", "pass"],
+  "properties": {
+    "schema": { "const": "drivesim.lesson/1" },
+    "id": { "type": "string", "pattern": "^lesson\\.[a-z0-9]+(\\.[a-z0-9]+)+$" },
+    "version": { "type": "integer", "minimum": 1 },
+    "kind": { "enum": ["area", "general"] },
+    "track": { "type": "string" },
+    "title": {
+      "type": "object", "required": ["sv", "en"],
+      "properties": { "sv": { "type": "string" }, "en": { "type": "string" } }
+    },
+    "steps": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "instruction", "announce_m", "target_zone"],
+        "properties": {
+          "id": { "type": "string" },
+          "instruction": { "enum": ["follow_road", "turn_left", "turn_right", "roundabout_exit", "finish", "straight"] },
+          "exit": { "type": "integer", "minimum": 1, "description": "roundabout_exit only; 1 = first exit" },
+          "announce_m": { "type": "number", "minimum": 0, "description": "metres from the target zone at which the instruction is spoken" },
+          "announce_zone": { "type": "string", "description": "the junction; the spoken distance is measured to it (default: target_zone)" },
+          "target_zone": { "type": "string" },
+          "fail_zones": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "penalties": {
+      "type": "object", "additionalProperties": false,
+      "required": ["missed_step", "minor", "major", "critical"],
+      "properties": {
+        "missed_step": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "minor": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "major": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "critical": { "type": "integer", "minimum": 0, "maximum": 100 }
+      }
+    },
+    "pass": {
+      "type": "object", "additionalProperties": false,
+      "required": ["min_score", "fail_on_critical"],
+      "properties": {
+        "min_score": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "fail_on_critical": { "type": "boolean" }
+      }
+    }
+  }
+}

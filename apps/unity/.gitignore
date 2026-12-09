@@ -13,3 +13,12 @@ MemoryCaptures/
 *.sln
 *.user
 !SimCore.Tests/SimCore.Tests.csproj
+
+# Written by "DriveSim/Build sandbox scene" every time it runs. The builder is
+# the source; committing its output would only make merge conflicts.
+Assets/DriveSim/Scenes/
+Assets/DriveSim/Scenes.meta
+Assets/DriveSim/Prefabs/
+Assets/DriveSim/Prefabs.meta
+Assets/DriveSim/Materials/
+Assets/DriveSim/Materials.meta

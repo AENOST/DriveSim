@@ -2,11 +2,12 @@
  * Rendering only - the numbers come from packages/core (progress.js, learner.js), the account state from sync.js. */
 (function (root) {
   'use strict';
-  const D = root.DS, Core = root.DSCore, Bank = root.DSBank, L = root.DSCore.learner, PG = root.DSCore.progress;
+  const D = root.DS, Core = root.DSCore, Bank = root.DSBank, L = root.DSCore.learner, PG = root.DSCore.progress, CH = root.DSChat;
   let ctx = null;
   let cache = { key: null, value: null };          // cheap now, but it still walks the whole bank
 
   const S = k => ctx.t(D.UI.start[k]);
+  const U = k => ctx.t(D.UI[k]);   // the few strings that live at the UI root, e.g. the level/XP labels
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pct = x => Math.round(x * 100);
   /* 200 Monte-Carlo trials cannot tell 0 from 0.4%, so "<1%" is the honest reading of a tiny estimate. */
@@ -24,6 +25,13 @@
     if (hour >= 5 && hour < 10) return S('greetMorning');
     if (hour >= 17 && hour < 23) return S('greetEvening');
     return S('greetDay');
+  }
+
+  /** Signed in: a compact way to the chat thread, with the unread count if there is one. Kept to plain
+   * text in parentheses, same as the Settings row, rather than a new badge style - one less thing to style. */
+  function messagesButton() {
+    const unread = CH.unreadCount();
+    return `<button class="ghost small" data-start="chat">${S('messages')}${unread ? ` (${unread})` : ''}</button>`;
   }
 
   /** Top strip: the greeting, and whether progress is only in this browser. */
@@ -45,13 +53,28 @@
     const follows = signedIn && name ? `<p class="hint tiny">${S('nameFromAccount')}</p>` : '';
     return `<section class="acctstrip">
       <div><p class="greet">${greet}</p><p class="hint">${state}</p>${nudge}${follows}</div>
-      <button class="ghost small" data-start="account">${S('account')}</button>
+      <div class="acctbtns">
+        ${signedIn ? messagesButton() : ''}
+        <button class="ghost small" data-start="account">${S('account')}</button>
+      </div>
     </section>`;
   }
 
+  /** XP needed per level. The only home for this math now - app.js used to do it for its own card. */
+  const XP_PER_LEVEL = 150;
+
+  /** The level line and its bar, as rows inside the status card rather than a card of their own. */
+  function levelRows(xp) {
+    const lvl = Math.floor(xp / XP_PER_LEVEL) + 1, into = xp % XP_PER_LEVEL;
+    return `<div class="sb-level levelrow">
+        <span class="lvl">${U('level')} ${lvl}</span><span class="xp">${xp} ${U('xp')}</span>
+      </div>
+      <div class="bar" role="img" aria-label="${U('level')} ${lvl}"><i style="width:${(into / XP_PER_LEVEL) * 100}%"></i></div>`;
+  }
+
   /**
-   * One compact block above the games: the streak, today's goal and how far off the test you are.
-   * Kept to a single card on purpose - the games have to stay reachable without scrolling.
+   * One compact block above the games: the streak, today's goal, how far off the test you are, and
+   * the level. Kept to a single card on purpose - the games have to stay reachable without scrolling.
    */
   function statusBar(learner) {
     if (!learner.answered) return '';
@@ -72,6 +95,7 @@
         <span class="muted">${Math.min(d.today, d.goal)}/${d.goal}</span>
       </div>
       <div class="prog${d.goalMet ? ' done' : ''}" role="img" aria-label="${S('goal')} ${d.today}/${d.goal}"><i style="width:${pctGoal}%"></i></div>
+      ${levelRows(ctx.xp())}
     </section>`;
   }
 
@@ -84,12 +108,12 @@
     </section>`;
   }
 
-  /** Where the questions come from, how old the check is, and what is still missing. */
+  /** Where the questions come from, how old the check is, and what is still missing.
+   * Lives in its own Settings sub-page; the page chrome supplies the heading, so no h3 here. */
   function about() {
     const m = (Bank.meta || {});
     const fill = (k, vals) => String(S(k)).replace(/\{(\w)\}/g, (x, g) => vals[g]);
     return `<section class="about">
-      <h3>${S('aboutTitle')}</h3>
       <p class="hint tiny">${fill('aboutCounts', { q: m.questions, f: m.facts, s: m.sources })}</p>
       <p class="hint tiny">${fill('aboutChecked', { d: m.checked })} ${S('aboutUnreviewed')}</p>
       <p class="hint tiny"><a href="https://github.com/AENOST/DriveSim/issues/new?labels=question" target="_blank" rel="noopener noreferrer">${S('aboutReport')}</a></p>
@@ -135,17 +159,25 @@
   }
 
   /** Above the games: who you are, and one line on how far you are. */
-  function top(learner) { return accountStrip() + (learner.answered ? statusBar(learner) : firstRun()); }
-  /** Below the games: the detail, or a promise of it. */
+  function top(learner) {
+    if (learner.answered) return accountStrip() + statusBar(learner);
+    // No answers in the learner model, so no status card - but XP earned before that model existed is
+    // still real, and dropping someone's level without being asked to would be its own small lie.
+    const xp = ctx.xp();
+    return accountStrip() + firstRun() + (xp > 0 ? `<section class="statusbar">${levelRows(xp)}</section>` : '');
+  }
+  /** Below the games: the road to the licence, or a promise of it once there is data. The sourcing
+   * block used to live here too; it now has its own Settings sub-page (see aboutHtml below). */
   function bottom(learner) {
-    return (learner.answered ? licence(learner) : `<p class="hint">${S('firstAfter')}</p>`) + about();
+    return learner.answered ? licence(learner) : `<p class="hint">${S('firstAfter')}</p>`;
   }
 
   function init(c) {
     ctx = c;
     ctx.app.addEventListener('click', e => {
       const b = e.target.closest('[data-start]');
-      if (b && b.dataset.start === 'account') { e.preventDefault(); ctx.openSettings(); }
+      if (b && b.dataset.start === 'account') { e.preventDefault(); ctx.openSettings('account'); }
+      if (b && b.dataset.start === 'chat') { e.preventDefault(); ctx.openSettings('chat'); }
     });
   }
 
@@ -155,5 +187,5 @@
     return w ? { label: ctx.t(Bank.areas[w.area]) || w.area, pct: pct(w.p) } : null;
   }
 
-  root.DSStart = { init, top, bottom, weakestArea };
+  root.DSStart = { init, top, bottom, weakestArea, aboutHtml: about };
 })(typeof window !== 'undefined' ? window : globalThis);

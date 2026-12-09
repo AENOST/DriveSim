@@ -26,7 +26,7 @@ namespace SimCore.Tests
             }
         }
 
-        static void Main()
+        static void Main(string[] args)
         {
             string root = Repo;
             string trackPath = Path.Combine(root, "packages/sim-contracts/tracks/track.roundabout.yield.001.json");
@@ -106,6 +106,96 @@ namespace SimCore.Tests
                 Ok(back.Speed == 0, "vehicle: braking never reverses the car");
                 var nan = VehicleModel.Step(s, new VehicleInput(double.NaN, 5, -9), 0.8, Simulation.Dt, vp);
                 Ok(!double.IsNaN(nan.Speed) && !double.IsNaN(nan.Pos.X), "vehicle: garbage input is clamped, never NaN");
+
+                // ---- the wheels take time to move, which is what a turn is supposed to feel like
+                var turn = new VehicleState { Pos = new Vec2(0, 0), Heading = 0, Speed = 8 };
+                var oneTick = VehicleModel.Step(turn, new VehicleInput(0, 0, 1), 0.8, Simulation.Dt, vp);
+                double maxAtSpeed = vp.MaxSteerRad / (1.0 + (8.0 / vp.SteerSpeedRef) * (8.0 / vp.SteerSpeedRef));
+                Ok(oneTick.SteerAngle > 0 && oneTick.SteerAngle < maxAtSpeed * 0.5,
+                   "vehicle: full lock is not reached in a single tick");
+
+                var winding = turn;
+                for (int i = 0; i < 100; i++) winding = VehicleModel.Step(winding, new VehicleInput(0, 0, 1), 0.8, Simulation.Dt, vp);
+                Ok(winding.SteerAngle > maxAtSpeed * 0.95, "vehicle: holding the input does reach full lock");
+
+                var letGo = winding;
+                for (int i = 0; i < 100; i++) letGo = VehicleModel.Step(letGo, new VehicleInput(0, 0, 0), 0.8, Simulation.Dt, vp);
+                Ok(System.Math.Abs(letGo.SteerAngle) < 1e-9, "vehicle: releasing the input returns the wheels to centre");
+
+                // Winding on is slower than letting go, the way a real wheel self-centres.
+                int ticksOn = 0; var windOn = turn;
+                while (windOn.SteerAngle < maxAtSpeed * 0.9 && ticksOn < 1000) { windOn = VehicleModel.Step(windOn, new VehicleInput(0, 0, 1), 0.8, Simulation.Dt, vp); ticksOn++; }
+                int ticksOff = 0; var windOff = windOn;
+                while (System.Math.Abs(windOff.SteerAngle) > maxAtSpeed * 0.1 && ticksOff < 1000) { windOff = VehicleModel.Step(windOff, new VehicleInput(0, 0, 0), 0.8, Simulation.Dt, vp); ticksOff++; }
+                Ok(ticksOff < ticksOn, "vehicle: the wheel centres faster than it winds on");
+
+                // The whole point: the same stab of steering turns the car less than it used to.
+                var slow = turn; var instant = turn;
+                for (int i = 0; i < 10; i++) slow = VehicleModel.Step(slow, new VehicleInput(0, 0, 1), 0.8, Simulation.Dt, vp);
+                var ratedOff = new VehicleParams { SteerRateRadPerS = 1e6, SteerReturnRateRadPerS = 1e6 };
+                for (int i = 0; i < 10; i++) instant = VehicleModel.Step(instant, new VehicleInput(0, 0, 1), 0.8, Simulation.Dt, ratedOff);
+                Ok(System.Math.Abs(slow.Heading) < System.Math.Abs(instant.Heading),
+                   "vehicle: a rate-limited wheel yaws the car less than one that snaps to lock");
+
+                // ---- Pos is the rear axle, so the nose swings wide and the back wheels cut the corner.
+                var arc = new VehicleState { Pos = new Vec2(0, 0), Heading = 0, Speed = 7 };
+                Vec2 prevRear = arc.Pos;
+                Vec2 prevFront = new Vec2(arc.Pos.X + vp.WheelBase, arc.Pos.Y);
+                double rearPath = 0, frontPath = 0;
+                for (int i = 0; i < 250; i++)
+                {
+                    arc = VehicleModel.Step(arc, new VehicleInput(0.35, 0, 1), 0.8, Simulation.Dt, vp);
+                    var front = new Vec2(arc.Pos.X + vp.WheelBase * System.Math.Cos(arc.Heading),
+                                         arc.Pos.Y + vp.WheelBase * System.Math.Sin(arc.Heading));
+                    rearPath += Vec2.Distance(arc.Pos, prevRear);
+                    frontPath += Vec2.Distance(front, prevFront);
+                    prevRear = arc.Pos; prevFront = front;
+                }
+                Ok(frontPath > rearPath * 1.02, "vehicle: through a turn the front axle travels further than the rear");
+                Ok(System.Math.Abs(arc.Heading) > 0.5, "vehicle: that turn actually went somewhere");
+
+                // The property that defines a bicycle model, and the reason the nose leads: the rear axle
+                // never slides sideways, while the front axle tracks off at the steer angle. Checked as
+                // geometry rather than as a radius, because speed keeps changing and with it the radius.
+                System.Func<double, double, double> angDiff = (a, b) =>
+                {
+                    double d = (a - b) % (2 * System.Math.PI);
+                    if (d > System.Math.PI) d -= 2 * System.Math.PI;
+                    if (d < -System.Math.PI) d += 2 * System.Math.PI;
+                    return System.Math.Abs(d);
+                };
+                System.Func<VehicleState, Vec2> frontAxle = st => new Vec2(
+                    st.Pos.X + vp.WheelBase * System.Math.Cos(st.Heading),
+                    st.Pos.Y + vp.WheelBase * System.Math.Sin(st.Heading));
+
+                // Within grip: a gentle steer at a modest speed, wheel already wound on.
+                var easy = new VehicleState { Pos = new Vec2(0, 0), Heading = 0, Speed = 5 };
+                for (int i = 0; i < 100; i++) easy = VehicleModel.Step(easy, new VehicleInput(0.08, 0, 0.6), 0.8, Simulation.Dt, vp);
+
+                double worstRear = 0, worstFront = 0;
+                for (int i = 0; i < 40; i++)
+                {
+                    var was = easy;
+                    easy = VehicleModel.Step(easy, new VehicleInput(0.08, 0, 0.6), 0.8, Simulation.Dt, vp);
+                    Vec2 dRear = easy.Pos - was.Pos;
+                    Vec2 dFront = frontAxle(easy) - frontAxle(was);
+                    worstRear = System.Math.Max(worstRear,
+                        angDiff(System.Math.Atan2(dRear.Y, dRear.X), easy.Heading));
+                    worstFront = System.Math.Max(worstFront,
+                        angDiff(System.Math.Atan2(dFront.Y, dFront.X), easy.Heading + easy.SteerAngle));
+                }
+                Ok(worstRear < 1e-6, "vehicle: the rear axle never slides sideways - it goes where the car points");
+                Ok(worstFront < 0.05, "vehicle: within grip the front axle tracks at the steer angle, so the nose leads");
+
+                // Past grip: full lock at speed. The tyres cannot hold the yaw the geometry asks for, so the
+                // car understeers - it turns less than the wheels are pointed, which is the point of the cap.
+                var hard = new VehicleState { Pos = new Vec2(0, 0), Heading = 0, Speed = 14 };
+                for (int i = 0; i < 60; i++) hard = VehicleModel.Step(hard, new VehicleInput(0.5, 0, 1), 0.35, Simulation.Dt, vp);
+                var hardBefore = hard;
+                hard = VehicleModel.Step(hard, new VehicleInput(0.5, 0, 1), 0.35, Simulation.Dt, vp);
+                double asked = hard.Speed * System.Math.Tan(hard.SteerAngle) / vp.WheelBase;
+                double got = (hard.Heading - hardBefore.Heading) / Simulation.Dt;
+                Ok(got < asked * 0.95, "vehicle: past the grip limit the car understeers rather than pivoting on command");
             }
 
             // ---- a careful drive passes, a reckless one does not
@@ -146,8 +236,338 @@ namespace SimCore.Tests
             Ok(System.Text.RegularExpressions.Regex.IsMatch(Json.Str(Json.Get(rep, "state_hash", "r"), "hash"), "^[0-9a-f]{8}$"), "report: state hash format");
             File.WriteAllText(Path.Combine(Path.GetTempPath(), "ds_run_report.json"), json);   // tests/sim-contracts.js can replay it
 
+            // ---- driving lesson (ADR-0014): the instructor, the route tally and the rule tally
+            string lessonJson = File.ReadAllText(Path.Combine(root, "packages/sim-contracts/lessons/lesson.roundabout.exit.001.json"));
+            var lesson = LessonLoader.Parse(lessonJson, track);
+            Ok(lesson.Steps.Count == 2 && lesson.Steps[0].Instruction == Instruction.RoundaboutExit, "lesson: loads its steps");
+
+            LessonRun good = null;
+            Bots.Careful(track, 1, onTick: s => { if (good == null) good = new LessonRun(lesson, s); good.Observe(); });
+            Ok(good.Done && good.Passed, "lesson: the careful driver passes (score " + good.Score + ")");
+            Ok(good.Score == 100 && good.RouteLost == 0 && good.RulesLost == 0, "lesson: and loses no points on either tally");
+            var kinds = good.Events.ConvertAll(e => e.Kind);
+            Ok(kinds[0] == LessonEventKind.Start && kinds[kinds.Count - 1] == LessonEventKind.Finished, "lesson: starts with a greeting and ends with a verdict");
+            int said = good.Events.FindIndex(e => e.Kind == LessonEventKind.Instruction && e.StepId == "take_exit");
+            int done = good.Events.FindIndex(e => e.Kind == LessonEventKind.StepDone && e.StepId == "take_exit");
+            Ok(said >= 0 && done > said, "lesson: the exit is announced before it is taken");
+            var ann = good.Events[said];
+            Ok(ann.DistanceM % 10 == 0 && ann.DistanceM >= 30 && ann.DistanceM <= 50, "lesson: announced at a round distance near announce_m (" + ann.DistanceM + " m)");
+            Ok(LessonText.Say(ann, "sv") == "Om " + ann.DistanceM + " meter, i rondellen, ta första avfarten.", "lesson: the Swedish wording reads like an instructor");
+            Ok(LessonText.Say(new LessonEvent { Kind = LessonEventKind.Instruction, Instruction = Instruction.RoundaboutExit, Exit = 2 }, "en")
+               == "At the roundabout, take the second exit.", "lesson: close by, the distance is dropped");
+
+            LessonRun rash = null;
+            Bots.Run(track, 1, 55, onTick: s => { if (rash == null) rash = new LessonRun(lesson, s); rash.Observe(); });
+            var faults = rash.Events.FindAll(e => e.Kind == LessonEventKind.RuleFault);
+            Ok(faults.Exists(e => e.RuleType == "max_speed") && faults.Exists(e => e.RuleType == "must_yield"), "lesson: speeding and failing to give way are both called out");
+            Ok(faults.TrueForAll(e => e.RuleType == "collision" || (e.FactId != null && e.FactId.StartsWith("rf."))), "lesson: each call-out links back to its rule fact");
+            Ok(rash.RouteLost > 0, "lesson: at 55 km/h the car cannot hold a 12 m ring - it understeers off the route, and the route tally pays too");
+
+            // Too fast on the approach and no look to the left, but slows enough to take the ring: the rules are
+            // broken, the route is not. The two tallies have to stay apart, or a wrong turn and a missed give-way
+            // become the same kind of error.
+            var rudeSim = new Simulation(track, 1); var rf = new Bots.Follower(Bots.RoundaboutPath(track), 8);
+            var rude = new LessonRun(lesson, rudeSim); rude.Observe();
+            while (!rude.Done && rudeSim.Tick < 5000)
+            {
+                var c = Bots.Speed(rudeSim.Ego.Speed, (rudeSim.Ego.Pos.X < -24 ? 58 : 24) / 3.6);
+                rudeSim.Step(new VehicleInput(c.Throttle, c.Brake, rf.Steer(rudeSim)));
+                rude.Observe();
+            }
+            Ok(rude.Events.Exists(e => e.Kind == LessonEventKind.RuleFault), "lesson: the rude driver is called out (" + rude.RulesLost + " rule points)");
+            Ok(rude.RulesLost > 0 && rude.RouteLost == 0, "lesson: the rule tally pays for it, the route tally does not - the route was right");
+            Ok(rash.CriticalFault && !rash.Passed, "lesson: a critical fault fails the lesson whatever the score");
+            var speedCall = faults.Find(e => e.RuleType == "max_speed");
+            Ok(LessonText.Say(speedCall, "sv") == "För fort. Här gäller 50 km/h.", "lesson: the speeding call-out names the limit");
+
+            // Miss the exit: go round the ring past it. The route tally pays; the next step is still judged.
+            var ring = track.Lanes["ring"];
+            var lost = new List<Vec2>(track.Lanes["approach"].Points);
+            for (int deg = 195; deg <= 450; deg += 15) lost.Add(ring.PointAt(deg * Math.PI / 180.0 * ring.Radius));
+            var wrongSim = new Simulation(track, 1); var wf = new Bots.Follower(lost, 8);
+            var wrong = new LessonRun(lesson, wrongSim); wrong.Observe();
+            while (!wrong.Done && wrongSim.Tick < 5000)
+            {
+                var c = Bots.Speed(wrongSim.Ego.Speed, 20 / 3.6);
+                wrongSim.Step(new VehicleInput(c.Throttle, c.Brake, wf.Steer(wrongSim)));
+                wrong.Observe();
+            }
+            var miss = wrong.Events.Find(e => e.Kind == LessonEventKind.StepMissed);
+            Ok(miss.StepId == "take_exit" && !miss.TimedOut, "lesson: driving past the exit is a wrong turn, not a timeout");
+            Ok(wrong.RouteLost >= lesson.MissedStepPoints && !wrong.Passed, "lesson: a missed exit costs route points and the lesson");
+            Ok(LessonText.Say(miss, "sv") == "Det där var fel väg.", "lesson: and the instructor says so");
+
+            LessonRun again = null;
+            Bots.Careful(track, 1, onTick: s => { if (again == null) again = new LessonRun(lesson, s); again.Observe(); });
+            bool sameLesson = again.Events.Count == good.Events.Count;
+            for (int i = 0; sameLesson && i < good.Events.Count; i++)
+                sameLesson = again.Events[i].Kind == good.Events[i].Kind && again.Events[i].T == good.Events[i].T && again.Events[i].StepId == good.Events[i].StepId;
+            Ok(sameLesson, "lesson: the same drive gives the same lesson, word for word");
+
+            // ---- road network and route planner: the instructor picks the route, the map decides what is legal
+            Ok(track.Network != null && track.Network.Junctions.Count == 1, "network: the first track has its roundabout as a junction");
+            var planned = RoutePlanner.Plan(track, 7);
+            Ok(planned != null && planned.Steps.Count == lesson.Steps.Count, "planner: on a one-exit roundabout it plans the hand-written lesson");
+            for (int i = 0; planned != null && i < planned.Steps.Count; i++)
+                Ok(planned.Steps[i].Instruction == lesson.Steps[i].Instruction && planned.Steps[i].Exit == lesson.Steps[i].Exit
+                   && planned.Steps[i].TargetZone == lesson.Steps[i].TargetZone
+                   && string.Join(",", planned.Steps[i].FailZones) == string.Join(",", lesson.Steps[i].FailZones)
+                   && planned.Steps[i].AnnounceZone == lesson.Steps[i].AnnounceZone,
+                   "planner: step " + (i + 1) + " matches the hand-written one");
+
+            var three = TrackLoader.Parse(File.ReadAllText(Path.Combine(root, "packages/sim-contracts/tracks/track.roundabout.threeexits.001.json")));
+            Ok(three.Network.MovesFrom("west_in").Count == 3, "network: the three-exit roundabout offers three moves from the approach");
+            var exitsSeen = new HashSet<int>();
+            for (uint sd = 1; sd <= 40; sd++) exitsSeen.Add(RoutePlanner.Plan(three, sd).Steps[0].Exit);
+            Ok(exitsSeen.Count == 3, "planner: over forty seeds the instructor asks for every exit");
+            var p1 = RoutePlanner.Plan(three, 11); var p2 = RoutePlanner.Plan(three, 11);
+            Ok(p1.Steps[0].Exit == p2.Steps[0].Exit && p1.Steps[1].TargetZone == p2.Steps[1].TargetZone, "planner: the same seed plans the same lesson");
+            uint seed2 = 1; while (RoutePlanner.Plan(three, seed2).Steps[0].Exit != 2) seed2++;
+            var ask2 = RoutePlanner.Plan(three, seed2);
+            var fz = new HashSet<string>(ask2.Steps[0].FailZones);
+            Ok(fz.SetEquals(new[] { "exit_s", "exit_n", "ring_full_circle" }), "planner: asked for exit 2, the other exits and going all the way round are wrong");
+            Ok(ask2.Steps[1].Instruction == Instruction.Finish && ask2.Steps[1].TargetZone == "fin_e", "planner: and the lesson ends on the road that exit leads to");
+            Ok(LessonText.VoiceProblems(three, ask2).Count == 0, "planner: a planned lesson only asks for lines that have clips");
+
+            string[] exitLanes = { null, "exit_south", "exit_east", "exit_north" };
+            for (int ex = 1; ex <= 3; ex++)
+            {
+                uint sd = 1; while (RoutePlanner.Plan(three, sd).Steps[0].Exit != ex) sd++;
+                var plan = RoutePlanner.Plan(three, sd);
+                LessonRun run = null;
+                Bots.Careful(three, 1, onTick: s => { if (run == null) run = new LessonRun(plan, s); run.Observe(); }, path: Bots.ExitPath(three, ex, exitLanes[ex]), ringKmh: 20);   // under the circulating car's 21.6, or three quarters of a lap ends in its boot
+                Ok(run.Passed && run.RouteLost == 0, "planned lesson: taking exit " + ex + " when asked passes (score " + run.Score + ")");
+            }
+            {
+                uint sd = 1; while (RoutePlanner.Plan(three, sd).Steps[0].Exit != 2) sd++;
+                var plan = RoutePlanner.Plan(three, sd);
+                LessonRun run = null;
+                Bots.Careful(three, 1, onTick: s => { if (run == null) run = new LessonRun(plan, s); run.Observe(); }, path: Bots.ExitPath(three, 1, "exit_south"), ringKmh: 20);
+                var m = run.Events.Find(e => e.Kind == LessonEventKind.StepMissed);
+                Ok(m.StepId == plan.Steps[0].Id && !m.TimedOut, "planned lesson: asked for exit 2, taking exit 1 is a wrong turn");
+                Ok(run.RouteLost >= plan.MissedStepPoints && run.RulesLost == 0 && !run.Passed, "planned lesson: it costs route points only, and the lesson");
+            }
+            {
+                // Drives past the finish zone of the track on the way to exit 2... no: the end zone must not stop a lesson.
+                uint sd = 1; while (RoutePlanner.Plan(three, sd).Steps[0].Exit != 3) sd++;
+                var plan = RoutePlanner.Plan(three, sd);
+                var sim3 = new Simulation(three, 1); var run = new LessonRun(plan, sim3);
+                Ok(!sim3.StopAtEndZone, "lesson: the instructor, not the track's end zone, decides when the drive is over");
+            }
+
+            // ---- the first block of the town: every route the instructor can plan must be drivable and passable
+            var town = TrackLoader.Parse(File.ReadAllText(Path.Combine(root, "packages/sim-contracts/tracks/track.town.block.001.json")));
+            Ok(town.Network.Junctions.Count == 4, "town: three junctions and a roundabout");
+            Ok(town.Signs.Count == 2 && town.Signs.TrueForAll(g => g.FactId.StartsWith("rf.") && g.HasLine), "town: two signs, each citing its rule fact and with its line on the road");
+            var longOpt = new PlanOptions { MinJunctions = 3 };
+            int full = 0;
+            for (uint sd = 1; sd <= 20; sd++) if (RoutePlanner.Plan(town, sd, longOpt).Steps.Count >= 4) full++;
+            Ok(full == 20, "town: asked for three decisions, the planner finds them for every seed (" + full + "/20)");
+
+            var finishes = new HashSet<string>(); int drives = 0, passes = 0; var failedSeeds = new List<string>();
+            for (uint sd = 1; sd <= 60; sd++)
+            {
+                var plan = RoutePlanner.Plan(town, sd, sd % 2 == 0 ? longOpt : null);
+                var tsim = new Simulation(town, 1); var trun = new LessonRun(plan, tsim); trun.Observe();
+                Bots.Polite(tsim, Bots.TownPath(plan), s => trun.Observe());
+                drives++;
+                if (trun.Passed && trun.RouteLost == 0 && trun.RulesLost == 0) { passes++; finishes.Add(plan.Steps[plan.Steps.Count - 1].TargetZone); }
+                else failedSeeds.Add(sd + ":" + string.Join(">", plan.Steps.ConvertAll(x => x.TargetZone)) + " score " + trun.Score
+                    + " [" + string.Join(",", trun.Events.FindAll(e => e.Kind == LessonEventKind.RuleFault || e.Kind == LessonEventKind.StepMissed).ConvertAll(e => e.Kind + ":" + (e.RuleId ?? e.StepId))) + "]");
+            }
+            Ok(passes == drives, "town: a polite driver passes every planned lesson (" + passes + "/" + drives + ") " + string.Join(" | ", failedSeeds));
+            Ok(finishes.Count == 9, "town: and between them the lessons end at every one of the nine finishes (" + finishes.Count + ")");
+
+            // The spoken distance is to the junction, not to the zone past it.
+            {
+                var plan = RoutePlanner.Plan(town, 3, longOpt);
+                var tsim = new Simulation(town, 1); var trun = new LessonRun(plan, tsim); trun.Observe();
+                Bots.Polite(tsim, Bots.TownPath(plan), s => trun.Observe());
+                var first = trun.Events.Find(e => e.Kind == LessonEventKind.Instruction);
+                Ok(first.DistanceM >= 50 && first.DistanceM <= 60, "town: the first direction is given about 60 m before the junction (" + first.DistanceM + " m)");
+                Ok(LessonText.VoiceProblems(town, plan).Count == 0, "town: planned lessons only ask for lines with clips");
+            }
+
+            // Högerregeln: straight on in front of the car from the right is a critical fault...
+            {
+                var plan = RoutePlanner.Plan(town, 1, longOpt);
+                var tsim = new Simulation(town, 1); var trun = new LessonRun(plan, tsim); trun.Observe();
+                var f = new Bots.Follower(Bots.TownPath(plan).Points, 6);
+                while (!trun.Done && tsim.Tick < 9000)
+                {
+                    var c = Bots.Speed(tsim.Ego.Speed, (tsim.Ego.Pos.X < -60 ? 40 : 20) / 3.6);
+                    tsim.Step(new VehicleInput(c.Throttle, c.Brake, f.Steer(tsim))); trun.Observe();
+                }
+                var hf = trun.Events.Find(e => e.Kind == LessonEventKind.RuleFault && e.RuleId == "yield_a_right");
+                Ok(hf.FactId == "rf.trafikregler.foretrade.hogerregel", "town: driving across in front of the car from the right is a högerregel fault");
+                Ok(!trun.Passed, "town: and fails the lesson");
+            }
+            // ...but turning right, away from its path, is not: the rule must not fire on a move that does not cross it.
+            {
+                uint sd = 1; while (RoutePlanner.Plan(town, sd).Steps[0].TargetZone != "a_right") sd++;
+                var plan = RoutePlanner.Plan(town, sd);
+                var tsim = new Simulation(town, 1); var trun = new LessonRun(plan, tsim); trun.Observe();
+                var path = Bots.TownPath(plan); var f = new Bots.Follower(path.Points, 6);
+                while (!trun.Done && tsim.Tick < 9000)
+                {
+                    double tk = path.Kmh[f.Progress];
+                    var c = Bots.Speed(tsim.Ego.Speed, (tsim.Ego.Pos.X < -110 ? 40 : Math.Min(tk, 15)) / 3.6);
+                    tsim.Step(new VehicleInput(c.Throttle, c.Brake, f.Steer(tsim))); trun.Observe();
+                }
+                Ok(!trun.Events.Exists(e => e.RuleId == "yield_a_right"), "town: turning right away from the car's path is not a högerregel fault");
+                Ok(trun.Passed, "town: and that lesson passes (score " + trun.Score + ")");
+            }
+
+            // Väjningsplikt (B1) at junction B: the car comes from the LEFT, where högerregeln would not make you wait.
+            // That difference is the lesson, so it is tested directly: put the ego just short of B as that car arrives.
+            {
+                var sim = new Simulation(town, 1);
+                var bNpc = town.Npcs.Find(n => n.Id == "npc_b_from_left");
+                double arrives = bNpc.SpawnT + (80 - 0) / (bNpc.SpeedKmh / 3.6);           // reaches y = 0
+                sim.Tick = (int)Math.Round((arrives - 1.9) / Simulation.Dt);
+                sim.Ego = new VehicleState { Pos = new Vec2(70, 0), Heading = 0, Speed = 8 };
+                for (int i = 0; i < 300 && !sim.Done; i++) sim.Step(new VehicleInput(0.3, 0, 0));
+                var bf = sim.Faults.Find(x => x.RuleId == "yield_b_sign");
+                Ok(bf.FactId == "rf.trafikregler.vagmarken.b1-vajningsplikt", "signs: at the B1 sign, driving on in front of a car from the left is a väjningsplikt fault");
+            }
+            // Stopplikt at C: rolling through is a fault even with nobody coming; a full stop first is not.
+            {
+                var sim = new Simulation(town, 1);
+                sim.Ego = new VehicleState { Pos = new Vec2(150, 0), Heading = 0, Speed = 7 };
+                for (int i = 0; i < 400 && !sim.Done; i++) sim.Step(Bots.Speed(sim.Ego.Speed, 25 / 3.6));
+                Ok(sim.Faults.Exists(x => x.RuleId == "stop_c" && x.FactId == "rf.trafikregler.foretrade.stopplikt"), "signs: rolling through the stop line is a stopplikt fault");
+                var calm = new Simulation(town, 1);
+                calm.Ego = new VehicleState { Pos = new Vec2(150, 0), Heading = 0, Speed = 7 };
+                bool haltedAtLine = false;
+                for (int i = 0; i < 1200 && !calm.Done; i++)
+                {
+                    bool inStop = town.Zones["c_stop"].Contains(calm.Ego.Pos);
+                    if (inStop && calm.Ego.Speed <= Simulation.StopSpeed) haltedAtLine = true;
+                    calm.Step(inStop && !haltedAtLine ? new VehicleInput(0, 0.7, 0) : Bots.Speed(calm.Ego.Speed, (haltedAtLine ? 20 : 12) / 3.6));
+                }
+                Ok(haltedAtLine && !calm.Faults.Exists(x => x.RuleId == "stop_c"), "signs: a full stop inside the zone, then on, is not a fault");
+                var ev = new LessonEvent { Kind = LessonEventKind.RuleFault, RuleType = "must_stop" };
+                Ok(LessonText.Say(ev, "sv") == "Du har stopplikt här. Stanna helt vid linjen.", "signs: the instructor names the stop sign");
+            }
+
+            string threeJson = File.ReadAllText(Path.Combine(root, "packages/sim-contracts/tracks/track.roundabout.threeexits.001.json"));
+            foreach (var (mut, why) in new (Func<string, string>, string)[] {
+                (j => j.Replace("\"lane\": \"exit_south\"", "\"lane\": \"nowhere\""), "a road on a lane that does not exist"),
+                (j => j.Replace("\"to\": \"north_out\"", "\"to\": \"nowhere\""), "a move to a road that does not exist"),
+                (j => j.Replace("\"zone\": \"exit_n\"", "\"zone\": \"nowhere\""), "a move proven by a zone that does not exist"),
+                (j => j.Replace("\"exit\": 3", "\"exit\": 2"), "two moves announced the same way"),
+                (j => j.Replace("\"kind\": \"roundabout\"", "\"kind\": \"junction\""), "numbered exits on a plain junction"),
+                (j => j.Replace("\"start_road\": \"west_in\"", "\"start_road\": \"nowhere\""), "a start road that does not exist") })
+            {
+                bool threw = false;
+                try { TrackLoader.Parse(mut(threeJson)); } catch (TrackFormatException) { threw = true; }
+                Ok(threw, "network loader rejects " + why);
+            }
+
+            // ---- the voice: a closed set of recorded lines, kept in step with the code
+            var phraseFile = Path.Combine(root, "packages/sim-contracts/voice/phrases.json");
+            var sb = new System.Text.StringBuilder();
+            sb.Append("{\n  \"schema\": \"drivesim.voice/1\",\n  \"note\": \"Generated by SimCore.Tests --write-voice from LessonText.Phrases. One clip per key: apps/unity/Assets/DriveSim/Voice/Resources/voice/<lang>/<key>.mp3, made by scripts/generate-voice.js.\",\n  \"languages\": {");
+            string[] langs = { "sv", "en" };
+            for (int li = 0; li < langs.Length; li++)
+            {
+                sb.Append(li == 0 ? "\n" : ",\n").Append("    \"").Append(langs[li]).Append("\": {");
+                bool first = true;
+                foreach (var kv in LessonText.Phrases(langs[li]))
+                {
+                    sb.Append(first ? "\n" : ",\n").Append("      ").Append(Json.Write(kv.Key)).Append(": ").Append(Json.Write(kv.Value));
+                    first = false;
+                }
+                sb.Append("\n    }");
+            }
+            sb.Append("\n  }\n}\n");
+            string phrasesNow = sb.ToString();
+            if (Array.IndexOf(args, "--write-voice") >= 0) { Directory.CreateDirectory(Path.GetDirectoryName(phraseFile)); File.WriteAllText(phraseFile, phrasesNow); }
+            Ok(File.Exists(phraseFile) && File.ReadAllText(phraseFile) == phrasesNow,
+               "voice: packages/sim-contracts/voice/phrases.json matches LessonText (rerun SimCore.Tests with --write-voice)");
+            var svPhrases = LessonText.Phrases("sv");
+            Ok(svPhrases.Count == LessonText.Phrases("en").Count, "voice: Swedish and English have the same set of lines");
+            Ok(svPhrases["ins-roundabout_exit-1-d40"] == "Om 40 meter, i rondellen, ta första avfarten.", "voice: keys name the line they hold");
+            foreach (var kv in svPhrases) Ok(!System.Text.RegularExpressions.Regex.IsMatch(kv.Value, "poäng"), "voice: the score is shown, never spoken (" + kv.Key + ")");
+            var heard = new List<LessonRun> { good, rash, wrong, rude };
+            foreach (var run in heard)
+                foreach (var e in run.Events)
+                    Ok(svPhrases.ContainsKey(LessonText.Key(e)), "voice: every line a lesson actually said has a clip (" + LessonText.Key(e) + ")");
+            foreach (var tf in Directory.GetFiles(Path.Combine(root, "packages/sim-contracts/tracks"), "*.json"))
+            {
+                var tr = TrackLoader.Parse(File.ReadAllText(tf));
+                Ok(LessonText.VoiceProblems(tr, null).Count == 0, "voice: " + Path.GetFileName(tf) + " only uses spoken speed limits");
+                foreach (var lf in Directory.GetFiles(Path.Combine(root, "packages/sim-contracts/lessons"), "*.json"))
+                {
+                    string lj = File.ReadAllText(lf);
+                    if (!lj.Contains("\"" + tr.Id + "\"")) continue;
+                    var problems = LessonText.VoiceProblems(tr, LessonLoader.Parse(lj, tr));
+                    Ok(problems.Count == 0, "voice: " + Path.GetFileName(lf) + " asks only for lines that exist " + string.Join("; ", problems));
+                }
+            }
+
+            foreach (var (mut, why) in new (Func<string, string>, string)[] {
+                (j => j.Replace("\"exit_zone\"", "\"nowhere\""), "a step on a zone the map does not have"),
+                (j => j.Replace("track.roundabout.yield.001", "track.other.001"), "a lesson for a different track"),
+                (j => j.Replace("\"finish\",\n      \"announce_m\"", "\"follow_road\",\n      \"announce_m\""), "a lesson that never finishes"),
+                (j => j.Replace("roundabout_exit", "teleport"), "an unknown instruction"),
+                (j => j.Replace("\"exit\": 1", "\"exit\": 0"), "exit number 0"),
+                (j => j.Replace("\"min_score\": 75", "\"min_score\": 101"), "a pass mark over 100") })
+            {
+                bool threw = false;
+                try { LessonLoader.Parse(mut(lessonJson), track); } catch (LessonFormatException) { threw = true; }
+                Ok(threw, "lesson loader rejects " + why);
+            }
+
+            // ---- touch controls (Controls.cs): the maths behind the on-screen wheel, tilt and blinkers
+            Near(InputShaping.WheelSteer(0), 0, 1e-12, "wheel: centred is straight");
+            Near(InputShaping.WheelSteer(60), 0.5, 1e-12, "wheel: half way counter-clockwise is half left");
+            Near(InputShaping.WheelSteer(-500), -1, 1e-12, "wheel: past full lock clamps to full right");
+            Near(InputShaping.WheelSteer(double.NaN), 0, 0, "wheel: NaN steers straight");
+            Near(InputShaping.TiltSteer(0.03), 0, 0, "tilt: inside the dead zone is straight");
+            Near(InputShaping.TiltSteer(InputShaping.TiltDeadZoneG + 1e-9), 0, 1e-6, "tilt: starts from zero at the dead zone edge, no jump");
+            Near(InputShaping.TiltSteer(0.9), -1, 1e-12, "tilt: right edge down steers full right");
+            Near(InputShaping.TiltSteer(-0.9), 1, 1e-12, "tilt: left edge down steers full left");
+            Ok(InputShaping.TiltSteer(0.2) < 0 && InputShaping.TiltSteer(0.2) > -1, "tilt: partial tilt is partial steer");
+            Near(InputShaping.DeltaDeg(1, 0, 0, 1), 90, 1e-9, "wheel: a quarter turn counter-clockwise is +90");
+            Near(InputShaping.DeltaDeg(-1, 0.01, -1, -0.01), 1.146, 0.01, "wheel: crossing the back of the circle stays small, no 360 jump");
+            {
+                double sum = 0;
+                double px = 1, py = 0;
+                for (int k = 1; k <= 8; k++)   // finger goes round 1.5 turns clockwise in 45° steps
+                {
+                    double a = -k * 67.5 * Math.PI / 180;
+                    sum += InputShaping.DeltaDeg(px, py, Math.Cos(a), Math.Sin(a));
+                    px = Math.Cos(a); py = Math.Sin(a);
+                }
+                Near(sum, -540, 1e-6, "wheel: summed deltas follow a thumb past 180 degrees");
+            }
+            {
+                var b = new Blinker();
+                b.Press(Indicator.Left);
+                Ok(b.State == Indicator.Left, "blinker: left stalk switches left on");
+                b.Observe(-0.8); b.Observe(0);
+                Ok(b.State == Indicator.Left, "blinker: steering the other way does not cancel it");
+                b.Observe(0.2); b.Observe(0.05);
+                Ok(b.State == Indicator.Left, "blinker: a small wiggle does not cancel it");
+                b.Observe(0.6); b.Observe(0.3);
+                Ok(b.State == Indicator.Left, "blinker: still on mid-turn");
+                b.Observe(0.05);
+                Ok(b.State == Indicator.Off, "blinker: cancels when the wheel comes back after the turn");
+                b.Press(Indicator.Right); b.Press(Indicator.Left);
+                Ok(b.State == Indicator.Left, "blinker: the other stalk switches over");
+                b.Observe(0.9);
+                b.Press(Indicator.Left);
+                Ok(b.State == Indicator.Off, "blinker: the same stalk again switches it off");
+                b.Press(Indicator.Left); b.Observe(0.0);
+                Ok(b.State == Indicator.Left, "blinker: pressing again starts unarmed, an earlier turn does not cancel it");
+                b.Observe(double.NaN);
+                Ok(b.State == Indicator.Left, "blinker: NaN input is ignored");
+            }
+            Ok(Enum.IsDefined(typeof(ControlScheme), 0) && (int)ControlScheme.Tilt == 2, "controls: saved scheme numbers are stable (append only)");
+
             Console.WriteLine(failed == 0
-                ? "✔ SimCore OK – " + n + " assertions (json, rng parity with JS, track loader, vehicle vs catalog stopping distances, rules, scoring, determinism, replay)"
+                ? "✔ SimCore OK – " + n + " assertions (json, rng parity with JS, track loader, vehicle vs catalog stopping distances, rules, scoring, determinism, replay, lessons)"
                 : "✖ SimCore: " + failed + " of " + n + " assertions failed");
             Environment.Exit(failed == 0 ? 0 : 1);
         }

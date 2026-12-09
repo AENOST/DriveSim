@@ -1,0 +1,212 @@
+// Builds the sandbox scene from code, so nobody has to wire cubes, prefabs and camera offsets by hand.
+// Menu: DriveSim -> Build sandbox scene. Safe to run again: it replaces the scene and its own assets.
+//
+// This exists because the hand-built version is easy to get subtly wrong. The camera offset in particular:
+// parent a camera to the car body and the body's scale multiplies every offset you give it.
+using System.IO;
+using DriveSim.Game;
+using DriveSim.Sim;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace DriveSim.EditorTools
+{
+    public static class SandboxSceneBuilder
+    {
+        const string SceneDir = "Assets/DriveSim/Scenes";
+        const string ScenePath = SceneDir + "/TrackSandbox.unity";
+        const string PrefabDir = "Assets/DriveSim/Prefabs";
+        const string NpcPrefabPath = PrefabDir + "/Npc.prefab";
+        const string MaterialDir = "Assets/DriveSim/Materials";
+        const string TrackFileName = "track.town.block.001.json";
+
+        // Metres, 1:1 with the sim. Length lies on z: TrackRunner sets the root's rotation to 90 - heading,
+        // so local +z points along travel. Everything is measured up from the road, which is y = 0.
+        const float CarWidth = 1.80f;
+        const float CarLength = 4.50f;
+        const float WheelRadius = 0.33f;
+        const float WheelWidth = 0.22f;
+        // Taken from the simulation rather than typed again, so the drawn wheelbase cannot drift from the
+        // one the maths turns the car on.
+        static readonly float WheelBase = (float)new VehicleParams().WheelBase;
+        // The car is drawn with its REAR AXLE on the origin, because that is what VehicleState.Pos means.
+        // Centring the body here instead makes the car pivot about its middle like a board-game piece.
+        static readonly float BodyCentreZ = WheelBase * 0.5f;
+
+        [MenuItem("DriveSim/Build sandbox scene")]
+        public static void Build()
+        {
+            // Runs straight away. Deferring through EditorApplication.delayCall was there to get the save
+            // prompt out of the menu's IMGUI callback; with the prompt gone it bought nothing and added a
+            // way for the click to do nothing at all - a queued delegate is dropped by a domain reload.
+            Debug.Log("Sandbox scene: menu item clicked.");
+            // No "save your open scene?" prompt. It was the one modal in the path, it is what triggered the
+            // OnGUIDepth complaint, and a prompt that can silently swallow the whole build is worse than
+            // losing a throwaway scene. Save your work before running this.
+            try { Construct(); }
+            catch (System.Exception ex)
+            {
+                // Without this the only trace of a mid-build failure is a half-written scene.
+                Debug.LogError("Sandbox scene build FAILED: " + ex);
+                throw;
+            }
+        }
+
+        static void Construct()
+        {
+            Debug.Log("Sandbox scene: building...");
+            Directory.CreateDirectory(SceneDir);
+            Directory.CreateDirectory(PrefabDir);
+            Directory.CreateDirectory(MaterialDir);
+            AssetDatabase.Refresh();
+
+            Material egoMat = MakeMaterial("Ego", new Color(0.85f, 0.25f, 0.20f));
+            Material npcMat = MakeMaterial("Npc", new Color(0.20f, 0.45f, 0.85f));
+            Material groundMat = MakeMaterial("Ground", new Color(0.32f, 0.33f, 0.35f));
+            Material wheelMat = MakeMaterial("Wheel", new Color(0.09f, 0.09f, 0.10f));
+
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
+
+            // 600 x 600 m of ground at y = 0, which is road level for everything else here. The block spans
+            // about 400 x 160 m.
+            GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            ground.name = "Ground";
+            ground.transform.position = Vector3.zero;
+            ground.transform.localScale = new Vector3(60f, 1f, 60f);
+            Paint(ground, groundMat);
+
+            // The root is deliberately unscaled. Children inherit scale, so hanging the camera off a body
+            // scaled 1.8/1.4/4.5 would turn "7 m behind" into 31.5 m and skew its rotation with it.
+            var egoRoot = new GameObject("EgoRoot");
+            egoRoot.transform.position = Vector3.zero;
+
+            Transform[] frontHubs;
+            BuildCar(egoRoot.transform, egoMat, wheelMat, out frontHubs);
+
+            Camera cam = Camera.main;
+            if (cam != null)
+            {
+                cam.orthographic = false;
+                cam.fieldOfView = 60f;
+                cam.transform.SetParent(egoRoot.transform, false);
+                cam.transform.localPosition = new Vector3(0f, 2.6f, -6.4f);
+                cam.transform.localRotation = Quaternion.Euler(9f, 0f, 0f);
+            }
+
+            // The track itself: lanes and zones drawn from the same JSON the sim loads. Sits just above the
+            // ground plane so the road does not fight it for the same pixels.
+            var viewGo = new GameObject("TrackView");
+            viewGo.transform.position = new Vector3(0f, 0.02f, 0f);
+            TrackView view = viewGo.AddComponent<TrackView>();
+            view.TrackFile = TrackFileName;
+
+            GameObject npcPrefab = BuildNpcPrefab(npcMat, wheelMat);
+
+            var runnerGo = new GameObject("TrackRunner");
+            TrackRunner runner = runnerGo.AddComponent<TrackRunner>();
+            runner.TrackFile = TrackFileName;
+            runner.Seed = 1;
+            runner.EgoView = egoRoot.transform;
+            runner.NpcPrefab = npcPrefab;
+            runner.SteeredWheels = frontHubs;
+            // Pedals, steering (buttons / wheel / tilt, saved per device) and blinkers. The keyboard still works.
+            runner.Controls = runnerGo.AddComponent<TouchControls>();
+            // The instructor plans a new route through the block each run; LessonFile is the fallback when this is off.
+            runner.PlanRoute = true;
+            runner.LessonFile = "lesson.roundabout.exit.001.json";
+#if DRIVESIM_VOICE
+            // Clips are optional: missing ones are logged once and the line stays on screen.
+            var voice = runnerGo.AddComponent<VoicePlayer>();
+            voice.Runner = runner;
+#endif
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            AssetDatabase.SaveAssets();
+            Debug.Log("Sandbox scene built: " + ScenePath + " - open it and press Play.");
+        }
+
+        /// <summary>A car shape from primitives: body, cabin and four wheels. Returns the front hubs, which
+        /// TrackRunner turns to the simulation's road-wheel angle.</summary>
+        static void BuildCar(Transform root, Material paintMat, Material wheelMat, out Transform[] frontHubs)
+        {
+            GameObject body = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            body.name = "Body";
+            body.transform.SetParent(root, false);
+            body.transform.localScale = new Vector3(CarWidth, 0.70f, CarLength);
+            body.transform.localPosition = new Vector3(0f, 0.80f, BodyCentreZ);
+            Paint(body, paintMat);
+
+            GameObject cabin = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            cabin.name = "Cabin";
+            cabin.transform.SetParent(root, false);
+            cabin.transform.localScale = new Vector3(CarWidth * 0.88f, 0.60f, CarLength * 0.42f);
+            cabin.transform.localPosition = new Vector3(0f, 1.45f, BodyCentreZ - 0.20f);
+            Paint(cabin, paintMat);
+
+            // Rear axle on the origin, front axle one wheelbase ahead - the geometry the model integrates.
+            float track = CarWidth * 0.5f - WheelWidth * 0.5f;
+            frontHubs = new Transform[2];
+            frontHubs[0] = Wheel(root, wheelMat, "WheelFL", new Vector3(track, WheelRadius, WheelBase));
+            frontHubs[1] = Wheel(root, wheelMat, "WheelFR", new Vector3(-track, WheelRadius, WheelBase));
+            Wheel(root, wheelMat, "WheelRL", new Vector3(track, WheelRadius, 0f));
+            Wheel(root, wheelMat, "WheelRR", new Vector3(-track, WheelRadius, 0f));
+        }
+
+        /// <summary>A hub that can be steered, with the wheel mesh under it. The mesh carries the 90 degree
+        /// roll that lays a cylinder on its side, so steering the hub stays a clean yaw.</summary>
+        static Transform Wheel(Transform root, Material mat, string name, Vector3 localPos)
+        {
+            var hub = new GameObject(name);
+            hub.transform.SetParent(root, false);
+            hub.transform.localPosition = localPos;
+
+            GameObject tyre = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            tyre.name = "Tyre";
+            tyre.transform.SetParent(hub.transform, false);
+            tyre.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+            // A Unity cylinder is 1 across and 2 tall at scale 1, so height halves into the width.
+            tyre.transform.localScale = new Vector3(WheelRadius * 2f, WheelWidth * 0.5f, WheelRadius * 2f);
+            Paint(tyre, mat);
+            return hub.transform;
+        }
+
+        static GameObject BuildNpcPrefab(Material paintMat, Material wheelMat)
+        {
+            var temp = new GameObject("Npc");
+            Transform[] unusedHubs;
+            BuildCar(temp.transform, paintMat, wheelMat, out unusedHubs);
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(temp, NpcPrefabPath);
+            UnityEngine.Object.DestroyImmediate(temp);
+            return prefab;
+        }
+
+        static void Paint(GameObject go, Material mat)
+        {
+            if (mat == null) return;   // leave the default material rather than assigning null and going magenta
+            Renderer r = go.GetComponent<Renderer>();
+            if (r != null) r.sharedMaterial = mat;
+        }
+
+        static Material MakeMaterial(string name, Color colour)
+        {
+            string path = MaterialDir + "/" + name + ".mat";
+            Material existing = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (existing != null) { existing.color = colour; return existing; }
+
+            // Ask which pipeline is actually active rather than guessing from which shader exists: the URP
+            // package can be installed without being the active pipeline, and picking the wrong shader for
+            // the active one renders everything magenta.
+            bool scriptable = GraphicsSettings.currentRenderPipeline != null;
+            Shader shader = Shader.Find(scriptable ? "Universal Render Pipeline/Lit" : "Standard");
+            if (shader == null) shader = Shader.Find(scriptable ? "Standard" : "Universal Render Pipeline/Lit");
+            if (shader == null) { Debug.LogError("Sandbox scene: no usable shader found."); return null; }
+            var m = new Material(shader);
+            m.color = colour;
+            AssetDatabase.CreateAsset(m, path);
+            return m;
+        }
+    }
+}

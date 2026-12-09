@@ -40,6 +40,23 @@ bad(t => { t.end.zone = 'nowhere'; }, 'end zone missing');
 bad(t => { t.conditions.friction = 0; }, 'zero friction');
 bad(t => { t.map.lanes.push({ id: 'approach', points: [[0, 0], [1, 1]], speed_limit_kmh: 30 }); }, 'duplicate lane');
 bad(t => { t.pass.min_score = 101; }, 'min_score out of range');
+const netTrack = tracks.find(x => x.track.map.network && x.track.map.network.junctions[0].moves.length > 1);
+ok(!!netTrack, 'at least one track has a junction with a real choice');
+const badN = (mut, why) => { const t = JSON.parse(JSON.stringify(netTrack.track)); mut(t.map.network); ok(S.validateTrack(t, facts).length > 0, 'rejects network: ' + why); };
+badN(n => { n.roads[1].lane = 'nowhere'; }, 'road on an unknown lane');
+badN(n => { n.junctions[0].moves[0].to = 'nowhere'; }, 'move to an unknown road');
+badN(n => { n.junctions[0].moves[0].zone = 'nowhere'; }, 'move proven by an unknown zone');
+badN(n => { n.junctions[0].moves[1].exit = n.junctions[0].moves[0].exit; }, 'two moves announced the same way');
+badN(n => { n.junctions[0].kind = 'junction'; }, 'numbered exits on a plain junction');
+badN(n => { n.start_road = 'nowhere'; }, 'unknown start road');
+const signTrack = tracks.find(x => (x.track.map.signs || []).length > 0);
+ok(!!signTrack, 'at least one track has signs');
+const badS = (mut, why) => { const t = JSON.parse(JSON.stringify(signTrack.track)); mut(t); ok(S.validateTrack(t, facts).length > 0, 'rejects: ' + why); };
+badS(t => { t.map.signs[0].type = 'b99'; }, 'unknown sign type');
+badS(t => { delete t.map.signs[0].fact; }, 'a sign with no source');
+badS(t => { t.map.signs[0].fact = 'rf.trafikregler.nope.nope'; }, 'a sign citing an unknown fact');
+badS(t => { t.map.signs[0].line = [[0, 0]]; }, 'a one-point line');
+badS(t => { t.rules.find(r => r.type === 'must_stop').zone = 'nowhere'; }, 'must_stop on an unknown zone');
 const mediumId = list.find(f => f.confidence === 'medium');
 if (mediumId) bad(t => { t.learning_goals = [mediumId.id]; }, 'medium-confidence fact');
 
@@ -67,4 +84,50 @@ if (fs.existsSync(unityDir)) {
   for (const f of copies) ok(fs.readFileSync(path.join(unityDir, f), 'utf8') === fs.readFileSync(path.join(S.TRACK_DIR, f), 'utf8'), `${f}: the Unity copy matches the source`);
 }
 
-console.log(`✔ sim contracts OK – ${tracks.length} track(s), run-report shape, rng + stopping fixtures (${n} assertions)`);
+// ---- lessons (ADR-0014)
+const byId = new Map(tracks.map(t => [t.track.id, t.track]));
+const lessons = S.loadLessons();
+ok(lessons.length >= 1, 'at least one lesson');
+const lessonIds = new Set();
+for (const { file, lesson } of lessons) {
+  const errs = S.validateLesson(lesson, byId);
+  ok(errs.length === 0, `${file}:\n  ` + errs.join('\n  '));
+  ok(file === lesson.id + '.json', `${file} is named after its id`);
+  ok(!lessonIds.has(lesson.id), 'unique lesson ids'); lessonIds.add(lesson.id);
+}
+const goodL = JSON.parse(JSON.stringify(lessons[0].lesson));
+const badL = (mut, why) => { const l = JSON.parse(JSON.stringify(goodL)); mut(l); ok(S.validateLesson(l, byId).length > 0, 'rejects lesson: ' + why); };
+badL(l => { l.track = 'track.nope.001'; }, 'unknown track');
+badL(l => { l.steps[0].target_zone = 'nowhere'; }, 'step on an unknown zone');
+badL(l => { l.steps[0].fail_zones = ['nowhere']; }, 'unknown fail zone');
+badL(l => { l.steps[0].instruction = 'teleport'; }, 'unknown instruction');
+badL(l => { l.steps[0].exit = 0; }, 'exit 0');
+badL(l => { l.steps.pop(); }, 'no finish step');
+badL(l => { l.pass.min_score = 101; }, 'pass mark over 100');
+badL(l => { l.penalties.critical = 2.5; }, 'fractional penalty');
+const lessonCopies = path.join(__dirname, '..', 'apps/unity/Assets/StreamingAssets/lessons');
+if (fs.existsSync(lessonCopies)) {
+  const copies = fs.readdirSync(lessonCopies).filter(f => f.endsWith('.json')).sort();
+  ok(copies.join() === lessons.map(l => l.file).join(), 'Unity has a copy of every lesson and no extras');
+  for (const f of copies) ok(fs.readFileSync(path.join(lessonCopies, f), 'utf8') === fs.readFileSync(path.join(S.LESSON_DIR, f), 'utf8'), `${f}: the Unity copy matches the source`);
+}
+
+// ---- voice clips (made on Kirill's machine by scripts/generate-voice.js): none stale, none orphaned
+const phrases = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'packages/sim-contracts/voice/phrases.json'), 'utf8')).languages;
+const voiceDir = path.join(__dirname, '..', 'apps/unity/Assets/DriveSim/Voice/Resources/voice');
+let clips = 0;
+if (fs.existsSync(voiceDir)) {
+  for (const lang of fs.readdirSync(voiceDir).filter(d => fs.statSync(path.join(voiceDir, d)).isDirectory())) {
+    ok(!!phrases[lang], `voice: ${lang} is a language the instructor speaks`);
+    const dir = path.join(voiceDir, lang);
+    const mf = path.join(dir, 'manifest.json');
+    const manifest = fs.existsSync(mf) ? JSON.parse(fs.readFileSync(mf, 'utf8')) : { clips: {} };
+    for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.mp3'))) {
+      const k = f.slice(0, -4); clips++;
+      ok(phrases[lang] && k in phrases[lang], `voice: ${lang}/${f} belongs to a line that exists`);
+      ok(phrases[lang] && manifest.clips[k] === phrases[lang][k], `voice: ${lang}/${f} still says what the line says (rerun scripts/generate-voice.js)`);
+    }
+  }
+}
+
+console.log(`✔ sim contracts OK – ${tracks.length} track(s), ${lessons.length} lesson(s), ${clips} voice clip(s), run-report shape, rng + stopping fixtures (${n} assertions)`);

@@ -1,0 +1,1000 @@
+{
+  "schema": "drivesim.track/1",
+  "id": "track.town.block.001",
+  "version": 2,
+  "family": "urban",
+  "title": {
+    "sv": "Första kvarteret – högerregel, rondell, väjnings- och stopplikt",
+    "en": "The first block – right-hand rule, roundabout, give way and stop"
+  },
+  "learning_goals": [
+    "rf.trafikregler.foretrade.hogerregel",
+    "rf.trafikregler.vagmarken.b1-vajningsplikt",
+    "rf.trafikregler.foretrade.stopplikt",
+    "rf.trafikregler.cirkulationsplats.vajningsplikt",
+    "rf.trafikregler.cirkulationsplats.motsols",
+    "rf.trafikregler.hastighetsgranser.tattbebyggt"
+  ],
+  "conditions": {
+    "time": "day",
+    "weather": "clear",
+    "friction": 0.8
+  },
+  "map": {
+    "lanes": [
+      {
+        "id": "main_w",
+        "points": [
+          [
+            -150,
+            0
+          ],
+          [
+            -96,
+            0
+          ]
+        ],
+        "speed_limit_kmh": 50
+      },
+      {
+        "id": "main_mid",
+        "points": [
+          [
+            -84,
+            0
+          ],
+          [
+            -12,
+            0
+          ]
+        ],
+        "speed_limit_kmh": 50
+      },
+      {
+        "id": "ring",
+        "ring": {
+          "center": [
+            0,
+            0
+          ],
+          "radius": 12,
+          "ccw": true
+        },
+        "speed_limit_kmh": 30
+      },
+      {
+        "id": "main_e",
+        "points": [
+          [
+            12,
+            0
+          ],
+          [
+            84,
+            0
+          ]
+        ],
+        "speed_limit_kmh": 50
+      },
+      {
+        "id": "b_east",
+        "points": [
+          [
+            96,
+            0
+          ],
+          [
+            174,
+            0
+          ]
+        ],
+        "speed_limit_kmh": 50
+      },
+      {
+        "id": "kyrko_nb",
+        "points": [
+          [
+            -87,
+            -80
+          ],
+          [
+            -87,
+            80
+          ]
+        ],
+        "speed_limit_kmh": 50
+      },
+      {
+        "id": "a_south",
+        "points": [
+          [
+            -93,
+            -6
+          ],
+          [
+            -93,
+            -80
+          ]
+        ],
+        "speed_limit_kmh": 50
+      },
+      {
+        "id": "exit_south",
+        "points": [
+          [
+            0,
+            -12
+          ],
+          [
+            0,
+            -80
+          ]
+        ],
+        "speed_limit_kmh": 50
+      },
+      {
+        "id": "exit_north",
+        "points": [
+          [
+            0,
+            12
+          ],
+          [
+            0,
+            80
+          ]
+        ],
+        "speed_limit_kmh": 50
+      },
+      {
+        "id": "b_north",
+        "points": [
+          [
+            93,
+            6
+          ],
+          [
+            93,
+            80
+          ]
+        ],
+        "speed_limit_kmh": 50
+      },
+      {
+        "id": "b_south",
+        "points": [
+          [
+            87,
+            -6
+          ],
+          [
+            87,
+            -80
+          ]
+        ],
+        "speed_limit_kmh": 50
+      },
+      {
+        "id": "b_cross_sb",
+        "points": [
+          [
+            87,
+            80
+          ],
+          [
+            87,
+            -80
+          ]
+        ],
+        "speed_limit_kmh": 50
+      },
+      {
+        "id": "c_east",
+        "points": [
+          [
+            186,
+            0
+          ],
+          [
+            250,
+            0
+          ]
+        ],
+        "speed_limit_kmh": 50
+      },
+      {
+        "id": "c_cross_nb",
+        "points": [
+          [
+            183,
+            -80
+          ],
+          [
+            183,
+            80
+          ]
+        ],
+        "speed_limit_kmh": 50
+      },
+      {
+        "id": "c_south",
+        "points": [
+          [
+            177,
+            -6
+          ],
+          [
+            177,
+            -80
+          ]
+        ],
+        "speed_limit_kmh": 50
+      }
+    ],
+    "zones": [
+      {
+        "id": "speed_w",
+        "shape": "rect",
+        "min": [
+          -150,
+          -4
+        ],
+        "max": [
+          -96,
+          4
+        ]
+      },
+      {
+        "id": "speed_mid",
+        "shape": "rect",
+        "min": [
+          -84,
+          -4
+        ],
+        "max": [
+          -16,
+          4
+        ]
+      },
+      {
+        "id": "speed_e",
+        "shape": "rect",
+        "min": [
+          16,
+          -4
+        ],
+        "max": [
+          84,
+          4
+        ]
+      },
+      {
+        "id": "a_at",
+        "shape": "rect",
+        "min": [
+          -96,
+          -6
+        ],
+        "max": [
+          -84,
+          6
+        ]
+      },
+      {
+        "id": "a_conflict_zone",
+        "shape": "rect",
+        "min": [
+          -89,
+          -3
+        ],
+        "max": [
+          -85,
+          4
+        ]
+      },
+      {
+        "id": "a_left",
+        "shape": "rect",
+        "min": [
+          -91,
+          10
+        ],
+        "max": [
+          -83,
+          20
+        ]
+      },
+      {
+        "id": "a_right",
+        "shape": "rect",
+        "min": [
+          -97,
+          -20
+        ],
+        "max": [
+          -89,
+          -10
+        ]
+      },
+      {
+        "id": "a_straight",
+        "shape": "rect",
+        "min": [
+          -80,
+          -4
+        ],
+        "max": [
+          -70,
+          4
+        ]
+      },
+      {
+        "id": "rbt_entry",
+        "shape": "circle",
+        "center": [
+          -14,
+          0
+        ],
+        "radius": 4
+      },
+      {
+        "id": "exit_s",
+        "shape": "rect",
+        "min": [
+          -4,
+          -24
+        ],
+        "max": [
+          4,
+          -14
+        ]
+      },
+      {
+        "id": "exit_e",
+        "shape": "rect",
+        "min": [
+          14,
+          -4
+        ],
+        "max": [
+          24,
+          4
+        ]
+      },
+      {
+        "id": "exit_n",
+        "shape": "rect",
+        "min": [
+          -4,
+          14
+        ],
+        "max": [
+          4,
+          24
+        ]
+      },
+      {
+        "id": "ring_full_circle",
+        "shape": "rect",
+        "min": [
+          -14,
+          5
+        ],
+        "max": [
+          -5,
+          14
+        ]
+      },
+      {
+        "id": "b_at",
+        "shape": "rect",
+        "min": [
+          84,
+          -6
+        ],
+        "max": [
+          96,
+          6
+        ]
+      },
+      {
+        "id": "b_left",
+        "shape": "rect",
+        "min": [
+          89,
+          10
+        ],
+        "max": [
+          97,
+          20
+        ]
+      },
+      {
+        "id": "b_right",
+        "shape": "rect",
+        "min": [
+          83,
+          -20
+        ],
+        "max": [
+          91,
+          -10
+        ]
+      },
+      {
+        "id": "b_straight",
+        "shape": "rect",
+        "min": [
+          100,
+          -4
+        ],
+        "max": [
+          110,
+          4
+        ]
+      },
+      {
+        "id": "fin_an",
+        "shape": "circle",
+        "center": [
+          -87,
+          70
+        ],
+        "radius": 6
+      },
+      {
+        "id": "fin_as",
+        "shape": "circle",
+        "center": [
+          -93,
+          -70
+        ],
+        "radius": 6
+      },
+      {
+        "id": "fin_rs",
+        "shape": "circle",
+        "center": [
+          0,
+          -70
+        ],
+        "radius": 6
+      },
+      {
+        "id": "fin_rn",
+        "shape": "circle",
+        "center": [
+          0,
+          70
+        ],
+        "radius": 6
+      },
+      {
+        "id": "fin_bn",
+        "shape": "circle",
+        "center": [
+          93,
+          70
+        ],
+        "radius": 6
+      },
+      {
+        "id": "fin_bs",
+        "shape": "circle",
+        "center": [
+          87,
+          -70
+        ],
+        "radius": 6
+      },
+      {
+        "id": "speed_e2",
+        "shape": "rect",
+        "min": [
+          100,
+          -4
+        ],
+        "max": [
+          168,
+          4
+        ]
+      },
+      {
+        "id": "b_conflict_zone",
+        "shape": "rect",
+        "min": [
+          85,
+          -8
+        ],
+        "max": [
+          89,
+          3
+        ]
+      },
+      {
+        "id": "c_at",
+        "shape": "rect",
+        "min": [
+          174,
+          -6
+        ],
+        "max": [
+          186,
+          6
+        ]
+      },
+      {
+        "id": "c_stop",
+        "shape": "rect",
+        "min": [
+          169,
+          -4
+        ],
+        "max": [
+          175.5,
+          4
+        ]
+      },
+      {
+        "id": "c_conflict_zone",
+        "shape": "rect",
+        "min": [
+          181,
+          -3
+        ],
+        "max": [
+          185,
+          4
+        ]
+      },
+      {
+        "id": "c_left",
+        "shape": "rect",
+        "min": [
+          179,
+          10
+        ],
+        "max": [
+          187,
+          20
+        ]
+      },
+      {
+        "id": "c_right",
+        "shape": "rect",
+        "min": [
+          173,
+          -20
+        ],
+        "max": [
+          181,
+          -10
+        ]
+      },
+      {
+        "id": "c_straight",
+        "shape": "rect",
+        "min": [
+          190,
+          -4
+        ],
+        "max": [
+          200,
+          4
+        ]
+      },
+      {
+        "id": "fin_cn",
+        "shape": "circle",
+        "center": [
+          183,
+          70
+        ],
+        "radius": 6
+      },
+      {
+        "id": "fin_cs",
+        "shape": "circle",
+        "center": [
+          177,
+          -70
+        ],
+        "radius": 6
+      },
+      {
+        "id": "fin_ce",
+        "shape": "circle",
+        "center": [
+          240,
+          0
+        ],
+        "radius": 6
+      }
+    ],
+    "conflict_points": [
+      {
+        "id": "entry_conflict",
+        "pos": [
+          -12,
+          0
+        ]
+      },
+      {
+        "id": "a_cross",
+        "pos": [
+          -87,
+          0
+        ]
+      },
+      {
+        "id": "b_cross",
+        "pos": [
+          87,
+          0
+        ]
+      },
+      {
+        "id": "c_cross",
+        "pos": [
+          183,
+          0
+        ]
+      }
+    ],
+    "network": {
+      "start_road": "main_w",
+      "roads": [
+        {
+          "id": "main_w",
+          "lane": "main_w"
+        },
+        {
+          "id": "main_mid",
+          "lane": "main_mid"
+        },
+        {
+          "id": "main_e",
+          "lane": "main_e"
+        },
+        {
+          "id": "a_north",
+          "lane": "kyrko_nb",
+          "finish_zone": "fin_an"
+        },
+        {
+          "id": "a_south",
+          "lane": "a_south",
+          "finish_zone": "fin_as"
+        },
+        {
+          "id": "r_south",
+          "lane": "exit_south",
+          "finish_zone": "fin_rs"
+        },
+        {
+          "id": "r_north",
+          "lane": "exit_north",
+          "finish_zone": "fin_rn"
+        },
+        {
+          "id": "b_north",
+          "lane": "b_north",
+          "finish_zone": "fin_bn"
+        },
+        {
+          "id": "b_south",
+          "lane": "b_south",
+          "finish_zone": "fin_bs"
+        },
+        {
+          "id": "b_east",
+          "lane": "b_east"
+        },
+        {
+          "id": "c_north",
+          "lane": "c_cross_nb",
+          "finish_zone": "fin_cn"
+        },
+        {
+          "id": "c_south",
+          "lane": "c_south",
+          "finish_zone": "fin_cs"
+        },
+        {
+          "id": "c_east",
+          "lane": "c_east",
+          "finish_zone": "fin_ce"
+        }
+      ],
+      "junctions": [
+        {
+          "id": "a",
+          "kind": "junction",
+          "at_zone": "a_at",
+          "moves": [
+            {
+              "from": "main_w",
+              "to": "a_north",
+              "turn": "left",
+              "zone": "a_left"
+            },
+            {
+              "from": "main_w",
+              "to": "a_south",
+              "turn": "right",
+              "zone": "a_right"
+            },
+            {
+              "from": "main_w",
+              "to": "main_mid",
+              "turn": "straight",
+              "zone": "a_straight"
+            }
+          ]
+        },
+        {
+          "id": "rbt",
+          "kind": "roundabout",
+          "at_zone": "rbt_entry",
+          "fail_zones": [
+            "ring_full_circle"
+          ],
+          "moves": [
+            {
+              "from": "main_mid",
+              "to": "r_south",
+              "turn": "exit",
+              "exit": 1,
+              "zone": "exit_s"
+            },
+            {
+              "from": "main_mid",
+              "to": "main_e",
+              "turn": "exit",
+              "exit": 2,
+              "zone": "exit_e"
+            },
+            {
+              "from": "main_mid",
+              "to": "r_north",
+              "turn": "exit",
+              "exit": 3,
+              "zone": "exit_n"
+            }
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "junction",
+          "at_zone": "b_at",
+          "moves": [
+            {
+              "from": "main_e",
+              "to": "b_north",
+              "turn": "left",
+              "zone": "b_left"
+            },
+            {
+              "from": "main_e",
+              "to": "b_south",
+              "turn": "right",
+              "zone": "b_right"
+            },
+            {
+              "from": "main_e",
+              "to": "b_east",
+              "turn": "straight",
+              "zone": "b_straight"
+            }
+          ]
+        },
+        {
+          "id": "c",
+          "kind": "junction",
+          "at_zone": "c_at",
+          "moves": [
+            {
+              "from": "b_east",
+              "to": "c_north",
+              "turn": "left",
+              "zone": "c_left"
+            },
+            {
+              "from": "b_east",
+              "to": "c_south",
+              "turn": "right",
+              "zone": "c_right"
+            },
+            {
+              "from": "b_east",
+              "to": "c_east",
+              "turn": "straight",
+              "zone": "c_straight"
+            }
+          ]
+        }
+      ]
+    },
+    "signs": [
+      {
+        "id": "b1_at_b",
+        "type": "b1",
+        "pos": [
+          82,
+          -5
+        ],
+        "facing_deg": 180,
+        "line": [
+          [
+            84,
+            -4
+          ],
+          [
+            84,
+            4
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
+        "id": "b2_at_c",
+        "type": "b2",
+        "pos": [
+          173,
+          -5
+        ],
+        "facing_deg": 180,
+        "line": [
+          [
+            175.5,
+            -4
+          ],
+          [
+            175.5,
+            4
+          ]
+        ],
+        "fact": "rf.trafikregler.foretrade.stopplikt"
+      }
+    ]
+  },
+  "ego": {
+    "pos": [
+      -150,
+      0
+    ],
+    "heading_deg": 0,
+    "speed_kmh": 30
+  },
+  "npcs": [
+    {
+      "id": "npc_ring",
+      "lane": "ring",
+      "s0": 0,
+      "speed_kmh": 21.6,
+      "spawn_t": 0
+    },
+    {
+      "id": "npc_kyrko",
+      "lane": "kyrko_nb",
+      "s0": 30,
+      "speed_kmh": 30,
+      "spawn_t": 0
+    },
+    {
+      "id": "npc_b_from_left",
+      "lane": "b_cross_sb",
+      "s0": 0,
+      "speed_kmh": 30,
+      "spawn_t": 12
+    },
+    {
+      "id": "npc_c_from_right",
+      "lane": "c_cross_nb",
+      "s0": 0,
+      "speed_kmh": 30,
+      "spawn_t": 30
+    }
+  ],
+  "end": {
+    "zone": "fin_ce",
+    "timeout_s": 240
+  },
+  "rules": [
+    {
+      "id": "speed_w",
+      "type": "max_speed",
+      "zone": "speed_w",
+      "kmh": 50,
+      "tolerance_kmh": 3,
+      "fact": "rf.trafikregler.hastighetsgranser.tattbebyggt",
+      "severity": "major"
+    },
+    {
+      "id": "speed_mid",
+      "type": "max_speed",
+      "zone": "speed_mid",
+      "kmh": 50,
+      "tolerance_kmh": 3,
+      "fact": "rf.trafikregler.hastighetsgranser.tattbebyggt",
+      "severity": "major"
+    },
+    {
+      "id": "speed_e",
+      "type": "max_speed",
+      "zone": "speed_e",
+      "kmh": 50,
+      "tolerance_kmh": 3,
+      "fact": "rf.trafikregler.hastighetsgranser.tattbebyggt",
+      "severity": "major"
+    },
+    {
+      "id": "yield_a_right",
+      "type": "must_yield",
+      "zone": "a_conflict_zone",
+      "conflict_point": "a_cross",
+      "to_lane": "kyrko_nb",
+      "min_gap_s": 3.0,
+      "fact": "rf.trafikregler.foretrade.hogerregel",
+      "severity": "critical"
+    },
+    {
+      "id": "yield_entry",
+      "type": "must_yield",
+      "zone": "rbt_entry",
+      "conflict_point": "entry_conflict",
+      "to_lane": "ring",
+      "min_gap_s": 3.0,
+      "fact": "rf.trafikregler.cirkulationsplats.vajningsplikt",
+      "severity": "critical"
+    },
+    {
+      "id": "speed_e2",
+      "type": "max_speed",
+      "zone": "speed_e2",
+      "kmh": 50,
+      "tolerance_kmh": 3,
+      "fact": "rf.trafikregler.hastighetsgranser.tattbebyggt",
+      "severity": "major"
+    },
+    {
+      "id": "yield_b_sign",
+      "type": "must_yield",
+      "zone": "b_conflict_zone",
+      "conflict_point": "b_cross",
+      "to_lane": "b_cross_sb",
+      "min_gap_s": 3.0,
+      "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt",
+      "severity": "critical"
+    },
+    {
+      "id": "stop_c",
+      "type": "must_stop",
+      "zone": "c_stop",
+      "fact": "rf.trafikregler.foretrade.stopplikt",
+      "severity": "critical"
+    },
+    {
+      "id": "yield_c_after_stop",
+      "type": "must_yield",
+      "zone": "c_conflict_zone",
+      "conflict_point": "c_cross",
+      "to_lane": "c_cross_nb",
+      "min_gap_s": 3.0,
+      "fact": "rf.trafikregler.foretrade.stopplikt",
+      "severity": "critical"
+    }
+  ],
+  "scoring": {
+    "weights": {
+      "rules": 0.5,
+      "risk": 0.3,
+      "smooth": 0.1,
+      "eco": 0.1
+    }
+  },
+  "pass": {
+    "min_score": 75,
+    "no_critical_faults": true
+  }
+}

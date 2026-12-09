@@ -1,0 +1,40 @@
+{
+  "schema": "drivesim.lesson/1",
+  "id": "lesson.roundabout.exit.001",
+  "version": 1,
+  "kind": "area",
+  "track": "track.roundabout.yield.001",
+  "title": {
+    "sv": "Rondell – lämna företräde och ta rätt avfart",
+    "en": "Roundabout – give way and take the right exit"
+  },
+  "steps": [
+    {
+      "id": "take_exit",
+      "instruction": "roundabout_exit",
+      "exit": 1,
+      "announce_m": 45,
+      "announce_zone": "rbt_entry",
+      "target_zone": "exit_zone",
+      "fail_zones": [
+        "ring_past_exit"
+      ]
+    },
+    {
+      "id": "to_finish",
+      "instruction": "finish",
+      "announce_m": 40,
+      "target_zone": "finish"
+    }
+  ],
+  "penalties": {
+    "missed_step": 10,
+    "minor": 5,
+    "major": 10,
+    "critical": 25
+  },
+  "pass": {
+    "min_score": 75,
+    "fail_on_critical": true
+  }
+}

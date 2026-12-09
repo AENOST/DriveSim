@@ -348,6 +348,7 @@ footer p { margin-inline: auto; margin-block: 0; max-width: 66ch; }
 }
 .acctstrip > div { min-width: 0; flex: 1 1 220px; }
 .acctstrip p { margin: 0; text-align: start; }
+.acctbtns { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
 .greet { font-size: 1.2rem; font-weight: 800; letter-spacing: -.015em; }
 .acctstrip .hint { margin-top: .2rem; font-size: .86rem; }
 .dot-ok { color: var(--ok); }
@@ -411,19 +412,19 @@ footer p { margin-inline: auto; margin-block: 0; max-width: 66ch; }
 /* mode cards: responsive 2-column Bento grid on desktop, crisp stacked rows on mobile */
 .modes {
   display: grid;
-  gap: .85rem;
+  gap: .55rem;
   grid-template-columns: minmax(0, 1fr);
 }
 .mode {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: .95rem;
+  gap: .7rem;
   text-align: start;
   background: var(--card);
   border: 1.5px solid var(--line);
   border-radius: var(--radius);
-  padding: 1.05rem 1.15rem;
+  padding: .7rem .9rem;
   box-shadow: var(--shadow-sm);
   transition: transform .16s ease, border-color .16s ease, background .16s ease, box-shadow .16s ease;
 }
@@ -436,14 +437,14 @@ footer p { margin-inline: auto; margin-block: 0; max-width: 66ch; }
 .mode:active { transform: translateY(0); }
 
 .mode .icon {
-  font-size: 1.65rem;
-  width: 3.1rem;
-  height: 3.1rem;
+  font-size: 1.3rem;
+  width: 2.45rem;
+  height: 2.45rem;
   display: grid;
   place-items: center;
   background: var(--tint-exam);
   border: 1px solid color-mix(in srgb, var(--line-strong) 55%, transparent);
-  border-radius: 13px;
+  border-radius: 11px;
   flex: none;
   transition: transform .16s ease;
 }
@@ -462,17 +463,17 @@ footer p { margin-inline: auto; margin-block: 0; max-width: 66ch; }
 .mtxt { min-width: 0; }
 .mtxt strong {
   display: block;
-  font-size: 1.08rem;
+  font-size: .98rem;
   font-weight: 800;
   letter-spacing: -.015em;
-  line-height: 1.25;
+  line-height: 1.2;
 }
 .mtxt small {
   display: block;
-  margin-top: .2rem;
+  margin-top: .1rem;
   color: var(--muted);
-  font-size: .88rem;
-  line-height: 1.4;
+  font-size: .82rem;
+  line-height: 1.3;
 }
 
 .mbest {
@@ -480,10 +481,10 @@ footer p { margin-inline: auto; margin-block: 0; max-width: 66ch; }
   background: var(--card2);
   border: 1px solid var(--line);
   border-radius: var(--radius-pill);
-  padding: .28rem .72rem;
+  padding: .22rem .6rem;
   font-weight: 700;
   white-space: nowrap;
-  font-size: .84rem;
+  font-size: .78rem;
   transition: border-color .15s ease, background .15s ease;
 }
 .mode:hover .mbest {
@@ -494,7 +495,7 @@ footer p { margin-inline: auto; margin-block: 0; max-width: 66ch; }
 @media (min-width: 680px) {
   .modes {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: .95rem;
+    gap: .6rem;
   }
   .mode {
     grid-template-columns: auto minmax(0, 1fr);
@@ -503,8 +504,8 @@ footer p { margin-inline: auto; margin-block: 0; max-width: 66ch; }
       "icon badge"
       "text text";
     align-items: start;
-    gap: .85rem .9rem;
-    padding: 1.15rem 1.25rem 1.2rem;
+    gap: .55rem .65rem;
+    padding: .75rem .9rem .8rem;
   }
   .mode .icon { grid-area: icon; }
   .mode .mbest { grid-area: badge; justify-self: end; align-self: center; }
@@ -618,19 +619,12 @@ footer p { margin-inline: auto; margin-block: 0; max-width: 66ch; }
 }
 .arealist small.muted { display: block; margin-top: .3rem; font-size: .76rem; }
 
-/* XP / level card & weak topics */
-.hero {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 1.05rem 1.25rem;
-  margin-top: 1rem;
-  margin-bottom: 1rem;
-  box-shadow: var(--shadow-sm);
-}
-.tag { margin: 0 0 .75rem; font-size: .98rem; color: var(--muted); }
+/* XP / level (rows inside .statusbar) & weak topics */
+.tag { margin: 1rem 0; font-size: .98rem; color: var(--muted); text-align: center; }
 .levelrow { display: flex; justify-content: space-between; align-items: baseline; font-weight: 800; margin-bottom: .45rem; }
 .xp { color: var(--accentink); }
+/* The level sits in the same card as today's goal, so it needs a hairline of its own. */
+.sb-level { margin-top: .6rem; padding-top: .6rem; border-top: 1px solid var(--line); font-size: .92rem; }
 
 .weak {
   background: var(--card);
@@ -1362,7 +1356,7 @@ kbd {
 
 @media (max-width: 520px) {
   body { font-size: 15.5px; }
-  .mode { grid-template-columns: auto minmax(0, 1fr); gap: .75rem .85rem; }
+  .mode { grid-template-columns: auto minmax(0, 1fr); gap: .5rem .6rem; }
   .mbest { grid-column: 2; justify-self: start; }
   .runbar { grid-template-columns: 1fr auto; }
   .runbar .prog { grid-column: 1 / -1; order: 3; }

@@ -208,6 +208,7 @@
           </form>
         </div>
       </div>
+      <div class="tchat">${root.DSChat.teacherThreadHtml(tv.org, tv.picked)}</div>
     </div>`;
   }
 

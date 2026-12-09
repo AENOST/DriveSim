@@ -1,7 +1,7 @@
 /* DriveSim – game flow, scoring, progress (localStorage), settings + language picker. */
 (function () {
   'use strict';
-  const D = window.DS, B = window.Board, I = window.I18N, X = window.DSExam, PR = window.DSPractice, AC = window.DSAccount, ST = window.DSStart, SC = window.DSSchool;
+  const D = window.DS, B = window.Board, I = window.I18N, X = window.DSExam, PR = window.DSPractice, AC = window.DSAccount, ST = window.DSStart, SC = window.DSSchool, CH = window.DSChat;
   const app = document.getElementById('app');
   const KEY = 'drivesim.v1';
 
@@ -53,12 +53,15 @@
   function setMenuRows() {
     const su = k => t(D.UI.settingsUi[k]);
     const signedIn = SY.configured() && SY.signedIn();
+    const unread = CH.unreadCount();
     return [
       { page: 'account', title: su('account'), desc: su('descAccount') },
       // The school card and the teacher view both need an account: without one there is nothing to share.
       signedIn ? { page: 'school', title: t(D.UI.school.title), desc: su('descSchool') } : null,
+      signedIn ? { page: 'chat', title: t(D.UI.chat.title) + (unread ? ` (${unread})` : ''), desc: su('descChat') } : null,
       signedIn ? { act: 'teacher', title: t(D.UI.teacher.title), desc: su('descTeacher') } : null,
-      { page: 'app', title: su('appSec'), desc: su('descApp') }
+      { page: 'app', title: su('appSec'), desc: su('descApp') },
+      { page: 'about', title: t(D.UI.start.aboutTitle), desc: su('descAbout') }
     ].filter(Boolean);
   }
 
@@ -86,6 +89,8 @@
 
     else if (page === 'school') { title = t(D.UI.school.title); body = SC.learnerHtml(); }
 
+    else if (page === 'chat') { title = t(D.UI.chat.title); body = CH.learnerHtml(); }
+
     else if (page === 'app') {
       title = su('appSec');
       body = `<section class="setcard" aria-labelledby="themehead">
@@ -110,6 +115,8 @@
       </section>`;
     }
 
+    else if (page === 'about') { title = t(D.UI.start.aboutTitle); body = ST.aboutHtml(); }
+
     return `<section class="settings">
       <div class="setbar">
         <button class="ghost" data-act="back-menu">${arrow()} ${su('back')}</button>
@@ -128,6 +135,9 @@
     const f = focusCode ? app.querySelector(`[data-lang="${focusCode}"]`) : document.getElementById('sethead');
     if (f) f.focus();
     if (setPage === 'school') SC.refreshLearner(false);     // fetches once, then redraws
+    if (setPage === 'chat') CH.refreshThread();              // fetches org links + thread once, then redraws
+    if (setPage === null) CH.refreshMenu();                   // unread count for the menu row's badge
+    CH.paintBodies();                                         // message bodies are painted, never interpolated
   }
 
   /* One history entry per level inside settings, so the back gesture walks up instead of leaving the app.
@@ -158,6 +168,7 @@
     app.innerHTML = SC.teacherHtml();
     const h = document.getElementById('sethead');
     if (h) h.focus();
+    CH.paintBodies();   // no-op unless the detail panel embeds a learner's thread
   }
 
   /** Pull → merge → push the learner model. Never blocks the app; safe to call when signed out or offline. */
@@ -190,12 +201,13 @@
     leaveArea();
     if (board) { board.destroy(); board = null; }
     run = null;
-    const lvl = Math.floor(prog.xp / 150) + 1, into = prog.xp % 150;
+    CH.refreshMenu();   // unread count for the messages button; same call settings(null) makes for its own badge
     const weak = Object.entries(prog.topics).filter(([, v]) => v.t >= 3)
       .map(([k, v]) => [k, v.c / v.t]).filter(([, p]) => p < 0.8).sort((a, b) => a[1] - b[1]).slice(0, 3);
     const learner = PR.getLearner();
     app.innerHTML = `
       ${ST.top(learner)}
+      ${ST.bottom(learner)}
       <section class="modes">
         ${Object.keys(D.UI.modes).map(k => {
           const m = D.UI.modes[k], best = prog.best[k], due = k === 'weak' ? PR.dueNow() : 0;
@@ -209,12 +221,7 @@
           </button>`;
         }).join('')}
       </section>
-      ${ST.bottom(learner)}
-      <section class="hero">
-        <p class="tag">${ui('tag')}</p>
-        <div class="levelrow"><span class="lvl">${ui('level')} ${lvl}</span><span class="xp">${prog.xp} ${ui('xp')}</span></div>
-        <div class="bar"><i style="width:${(into / 150) * 100}%"></i></div>
-      </section>
+      <p class="tag">${ui('tag')}</p>
       ${weak.length ? `<section class="weak"><h3>${ui('weak')}</h3><ul>${weak.map(([k, p]) => `<li><span>${t(D.TOPICS[k])}</span><b>${Math.round(p * 100)}%</b></li>`).join('')}</ul></section>` : ''}
       <p class="hint keyshint">${ui('keys')}</p>`;
   }
@@ -499,9 +506,13 @@
 
   X.init({ app, t, ex: k => t(D.UI.ex[k]), prog, save, lang: () => lang, home, inExam: () => area === 'exam', isSettings: () => inSettings });
   PR.init({ app, t, prog, save, lang: () => lang, home, active: () => area === 'weak' || area === 'blitz', isSettings: () => inSettings, onSessionDone: () => { syncNow(false); } });
-  AC.init({ app, t, sync: SY, lang: () => lang, inSettings: () => inSettings, redraw: () => { if (inSettings) settings(setPage); }, syncNow, openSettings: () => settings('account'), onProfileChange: () => { SC.forget(); if (!inSettings && !area && !run) home(); } });
+  AC.init({ app, t, sync: SY, lang: () => lang, inSettings: () => inSettings, redraw: () => { if (inSettings) settings(setPage); }, syncNow, openSettings: () => settings('account'), onProfileChange: () => { SC.forget(); CH.forget(); if (!inSettings && !area && !run) home(); } });
   SC.init({ app, t, sync: SY, lang: () => lang, redraw: () => { if (inTeacher) teacherView(); else if (inSettings) settings(setPage); } });
-  ST.init({ app, t, sync: SY, lang: () => lang, displayName: () => AC.displayName(), openSettings: () => settings('account') });
+  // Unlike school.js's redraw, chat's unread count is also shown on the home page now (the messages
+  // button in ST.accountStrip), so a background refresh there needs to redraw home too, not just settings.
+  CH.init({ app, t, sync: SY, lang: () => lang, redraw: () => { if (inTeacher) teacherView(); else if (inSettings) settings(setPage); else if (!area && !run) home(); } });
+  ST.init({ app, t, sync: SY, lang: () => lang, displayName: () => AC.displayName(), xp: () => prog.xp,
+            openSettings: page => settings(page || 'account') });
   // Returning from an e-mail sign-in link: the session sits in the URL fragment. Remove it from the address bar first.
   const returnHash = location.hash;
   if (/access_token=|error_code=/.test(returnHash)) history.replaceState(null, '', location.pathname + location.search);
