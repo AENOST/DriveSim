@@ -8,7 +8,7 @@ const path = require('path');
 const FAMILIES = ['junction', 'roundabout', 'motorway', 'urban', 'rural', 'parking', 'conditions', 'special', 'vru', 'eco', 'risk'];
 const SEVERITIES = ['minor', 'major', 'critical'];
 const PREDICATES = ['max_speed', 'must_yield', 'min_following_time', 'must_stop'];
-const SIGN_TYPES = ['b1', 'b2'];
+const SIGN_TYPES = ['b1', 'b2', 'c31'];
 const FACT_RE = /^rf\.[a-z]+\.[a-z0-9-]+\.[a-z0-9-]+$/;
 
 const isNum = x => typeof x === 'number' && Number.isFinite(x);
@@ -84,6 +84,12 @@ function validateTrack(t, facts) {
     need(isPt(sg.pos) && isNum(sg.facing_deg), `sign ${sg.id}: needs pos and facing_deg`);
     if (sg.line !== undefined) need(Array.isArray(sg.line) && sg.line.length === 2 && sg.line.every(isPt), `sign ${sg.id}: line needs two points`);
     checkFact(sg.fact, `sign ${sg.id}`);
+    // c31: the sign names the max_speed rule it puts in force, cited to the same fact (mirrors TrackLoader).
+    if (sg.type === 'c31') {
+      const r = (t.rules || []).find(x => x.id === sg.rule);
+      need(!!r && r.type === 'max_speed', `sign ${sg.id}: rule ${sg.rule} is not a max_speed rule`);
+      if (r) need(r.fact === sg.fact, `sign ${sg.id}: its rule cites ${r.fact}, not the sign's fact ${sg.fact}`);
+    } else need(sg.rule === undefined, `sign ${sg.id}: only c31 signs name a rule`);
   });
 
   // Road network (ADR-0014): optional. Mirrors RoadNetwork.Build in SimCore.

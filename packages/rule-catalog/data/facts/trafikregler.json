@@ -209,6 +209,27 @@
     "review": "pending"
   },
   {
+    "id": "rf.trafikregler.vagmarken.c31-hastighetsbegransning",
+    "area": "trafikregler",
+    "topic": "vagmarken",
+    "statement": {
+      "sv": "Vägmärket Hastighetsbegränsning (C31) förbjuder att föra fordon med högre hastighet än den som anges på märket. Det gäller till nästa märke som anger en annan hastighetsbegränsning.",
+      "en": "The Speed limit sign (C31) prohibits driving faster than the speed shown on it. It applies until the next sign showing a different speed limit."
+    },
+    "source": {
+      "type": "VMF",
+      "ref": "2 kap. 8 § – märke C31 Hastighetsbegränsning",
+      "url": "https://lagen.nu/2007:90"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-09",
+      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+    },
+    "review": "pending",
+    "notes": "Validity also ends at C32 (tillfällig hastighetsbegränsning upphör), E7 (gågata) and E9 (gångfartsområde); not modelled in the sim."
+  },
+  {
     "id": "rf.trafikregler.vagmarken.indelning",
     "area": "trafikregler",
     "topic": "vagmarken",

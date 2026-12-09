@@ -358,18 +358,32 @@ namespace SimCore.Tests
             // ---- the first block of the town: every route the instructor can plan must be drivable and passable
             var town = TrackLoader.Parse(File.ReadAllText(Path.Combine(root, "packages/sim-contracts/tracks/track.town.block.001.json")));
             Ok(town.Network.Junctions.Count == 4, "town: three junctions and a roundabout");
-            Ok(town.Signs.Count == 2 && town.Signs.TrueForAll(g => g.FactId.StartsWith("rf.") && g.HasLine), "town: two signs, each citing its rule fact and with its line on the road");
+            Ok(town.Signs.FindAll(g => g.Type != "c31").TrueForAll(g => g.FactId.StartsWith("rf.") && g.HasLine) && town.Signs.FindAll(g => g.Type != "c31").Count == 2, "town: two priority signs, each citing its rule fact and with its line on the road");
+            var lim40 = town.Signs.Find(g => g.Id == "c31_40_b_east"); var lim50 = town.Signs.Find(g => g.Id == "c31_50_c_east");
+            Ok(lim40 != null && lim40.Kmh == 40 && lim50 != null && lim50.Kmh == 50, "town: speed-limit signs show the limit their rule enforces (40, 50)");
+            Ok(town.Signs.FindAll(g => g.Type == "c31").TrueForAll(g => g.FactId == "rf.trafikregler.vagmarken.c31-hastighetsbegransning"), "town: speed-limit signs cite the C31 fact");
             var longOpt = new PlanOptions { MinJunctions = 3 };
             int full = 0;
             for (uint sd = 1; sd <= 20; sd++) if (RoutePlanner.Plan(town, sd, longOpt).Steps.Count >= 4) full++;
             Ok(full == 20, "town: asked for three decisions, the planner finds them for every seed (" + full + "/20)");
 
             var finishes = new HashSet<string>(); int drives = 0, passes = 0; var failedSeeds = new List<string>();
+            int past40 = 0, told40 = 0, told40Early = 0, past50 = 0, told50 = 0, repeats = 0;
             for (uint sd = 1; sd <= 60; sd++)
             {
                 var plan = RoutePlanner.Plan(town, sd, sd % 2 == 0 ? longOpt : null);
                 var tsim = new Simulation(town, 1); var trun = new LessonRun(plan, tsim); trun.Observe();
-                Bots.Polite(tsim, Bots.TownPath(plan), s => trun.Observe());
+                double maxX = -1e9; var limitAtX = new List<KeyValuePair<double, double>>();
+                Bots.Polite(tsim, Bots.TownPath(plan), s =>
+                {
+                    int before = trun.Events.Count; trun.Observe();
+                    for (int k = before; k < trun.Events.Count; k++)
+                        if (trun.Events[k].Kind == LessonEventKind.SpeedLimit) limitAtX.Add(new KeyValuePair<double, double>(trun.Events[k].Kmh, s.Ego.Pos.X));
+                    if (Math.Abs(s.Ego.Pos.Y) < 4) maxX = Math.Max(maxX, s.Ego.Pos.X);
+                });
+                if (maxX > 102) { past40++; var e40 = limitAtX.Find(x => x.Key == 40); if (e40.Key == 40) { told40++; if (e40.Value < 100 && e40.Value >= 100 - LessonRun.LimitAnnounceM - 1) told40Early++; } }
+                if (maxX > 192) { past50++; if (limitAtX.Exists(x => x.Key == 50)) told50++; }
+                for (int k = 1; k < limitAtX.Count; k++) if (limitAtX[k].Key == limitAtX[k - 1].Key) repeats++;
                 drives++;
                 if (trun.Passed && trun.RouteLost == 0 && trun.RulesLost == 0) { passes++; finishes.Add(plan.Steps[plan.Steps.Count - 1].TargetZone); }
                 else failedSeeds.Add(sd + ":" + string.Join(">", plan.Steps.ConvertAll(x => x.TargetZone)) + " score " + trun.Score
@@ -377,6 +391,32 @@ namespace SimCore.Tests
             }
             Ok(passes == drives, "town: a polite driver passes every planned lesson (" + passes + "/" + drives + ") " + string.Join(" | ", failedSeeds));
             Ok(finishes.Count == 9, "town: and between them the lessons end at every one of the nine finishes (" + finishes.Count + ")");
+            Ok(past40 > 0 && told40 == past40, "limits: every lesson that drives past the 40 sign hears the limit (" + told40 + "/" + past40 + ")");
+            Ok(told40Early == told40, "limits: and hears it on the approach, before the sign, not after (" + told40Early + "/" + told40 + ")");
+            Ok(past50 > 0 && told50 == past50, "limits: back to 50 after junction C is announced too (" + told50 + "/" + past50 + ")");
+            Ok(repeats == 0, "limits: the same limit is never announced twice in a row");
+            {
+                var e = new LessonEvent { Kind = LessonEventKind.SpeedLimit, Kmh = 40 };
+                Ok(LessonText.Say(e, "sv") == "Här gäller 40 km/h." && LessonText.Key(e) == "limit-40", "limits: the instructor says 'Här gäller 40 km/h.' from clip limit-40");
+                Ok(LessonText.Phrases("sv").ContainsKey("limit-120") && LessonText.Phrases("en")["limit-30"] == "The speed limit here is 30 km/h.", "limits: every spoken limit has a line in both languages");
+                // A driver who keeps 50 past the 40 sign is faulted, citing the sign's fact.
+                var fast = new Simulation(town, 1);
+                fast.Ego.Pos = new Vec2(90, 0); fast.Ego.Heading = 0; fast.Ego.Speed = 50 / 3.6;
+                for (int k = 0; k < 200 && !fast.Done; k++) fast.Step(Bots.Speed(fast.Ego.Speed, 50 / 3.6));
+                Ok(fast.Faults.Exists(f => f.RuleId == "speed_e2" && f.FactId == "rf.trafikregler.vagmarken.c31-hastighetsbegransning"), "limits: 50 past the 40 sign is a speeding fault citing C31");
+            }
+            {
+                string townJson = File.ReadAllText(Path.Combine(root, "packages/sim-contracts/tracks/track.town.block.001.json"));
+                foreach (var mut in new[] {
+                    new KeyValuePair<string, string>("\"rule\": \"speed_e2\"", "\"rule\": \"yield_a_right\""),
+                    new KeyValuePair<string, string>("\"rule\": \"speed_e2\"", "\"rule\": \"nope\""),
+                    new KeyValuePair<string, string>("\"rule\": \"speed_e2\",", "") })
+                {
+                    bool threw = false;
+                    try { TrackLoader.Parse(townJson.Replace(mut.Key, mut.Value)); } catch (TrackFormatException) { threw = true; }
+                    Ok(threw, "limits: loader rejects a c31 sign with rule " + (mut.Value == "" ? "missing" : mut.Value));
+                }
+            }
 
             // The spoken distance is to the junction, not to the zone past it.
             {
