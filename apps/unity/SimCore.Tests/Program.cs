@@ -465,7 +465,9 @@ namespace SimCore.Tests
                 uint sd = 1; while (RoutePlanner.Plan(town, sd, noStop).Steps[0].TargetZone != "a_right") sd++;
                 var plan = RoutePlanner.Plan(town, sd, noStop);
                 var tsim = new Simulation(town, 1);
-                tsim.Tick = (int)Math.Round(13.5 / Simulation.Dt);   // start as the light at the first crossing turns green
+                // Wait, standing, for the second green at the first crossing: the lead car is long gone by then.
+                // (Not a Tick jump: careful NPCs carry state and must live through the wait.)
+                while (tsim.Time < 44.0) tsim.Step(new VehicleInput(0, 1, 0));
                 var trun = new LessonRun(plan, tsim); trun.Observe();
                 var path = Bots.TownPath(plan); var f = new Bots.Follower(path.Points, 6);
                 while (!trun.Done && tsim.Tick < 9000)
@@ -475,7 +477,7 @@ namespace SimCore.Tests
                     tsim.Step(new VehicleInput(c.Throttle, c.Brake, f.Steer(tsim))); trun.Observe();
                 }
                 Ok(!trun.Events.Exists(e => e.RuleId == "yield_a_right"), "town: turning right away from the car's path is not a högerregel fault");
-                Ok(trun.Passed, "town: and that lesson passes (score " + trun.Score + ")");
+                Ok(trun.Passed, "town: and that lesson passes (score " + trun.Score + ") " + string.Join(",", tsim.Faults.ConvertAll(x => x.RuleId + "@" + x.T.ToString("0.0"))));
             }
 
             // Väjningsplikt (B1) at junction B: the car comes from the LEFT, where högerregeln would not make you wait.
@@ -709,6 +711,44 @@ namespace SimCore.Tests
                     try { TrackLoader.Parse(tj.Replace(mut.Key, mut.Value)); } catch (TrackFormatException) { threw = true; }
                     Ok(threw, "signals: loader rejects " + mut.Value);
                 }
+            }
+
+            // ---- careful NPC drivers: keep distance, stop at red, wait for people on crossings
+            {
+                var cs = new Simulation(town, 1);
+                int lead = Array.FindIndex(cs.Npcs, q => q.Id == "npc_lead"), bE = Array.FindIndex(cs.Npcs, q => q.Id == "npc_b_east");
+                var bLane = town.Lanes["b_east_south"]; var xz = town.Zones["xw_b"]; var xwalk = town.Zones["xw_b_walk"];
+                bool ranRed = false, enteredOnPerson = false, bPassed = false, leadWaited = false, leadGone = false, wasIn = false;
+                double lastLeadFront = -1e9;
+                while (cs.Time < 150)
+                {
+                    cs.Step(new VehicleInput(0, 1, 0));   // the learner stands still at the start
+                    var L = cs.Npcs[lead];
+                    if (L.Active)
+                    {
+                        double front = L.Pos.X + 3.6;
+                        if (lastLeadFront < -123 && front >= -123 && L.Pos.Y > -1 && cs.Lights[0] != SignalLight.Green && cs.Lights[0] != SignalLight.Yellow) ranRed = true;
+                        if (cs.Lights[0] == SignalLight.Red && L.Speed < 0.05 && front < -123 && front > -126) leadWaited = true;
+                        lastLeadFront = front;
+                    }
+                    else if (cs.Time > 20) leadGone = true;
+                    var B = cs.Npcs[bE];
+                    if (B.Active)
+                    {
+                        Vec2 bf = bLane.PointAt(Math.Min(B.S + 3.6, bLane.Length));
+                        bool inNow = xz.Contains(bf);
+                        if (inNow && !wasIn)
+                            for (int k = 0; k < cs.Pedestrians.Length; k++) if (cs.Pedestrians[k].Active && xwalk.Contains(cs.Pedestrians[k].Pos)) enteredOnPerson = true;
+                        wasIn = inNow;
+                        if (B.Pos.X > 140) bPassed = true;
+                    }
+                }
+                Ok(leadWaited && !ranRed, "careful NPCs: the car ahead of the learner waits at the red light and never runs it");
+                Ok(leadGone, "careful NPCs: and drives on when it turns green");
+                Ok(!enteredOnPerson && bPassed, "careful NPCs: a car on the 40 stretch never drives onto the crossing while someone is on it, and does get past");
+                bool threw = false;
+                try { TrackLoader.Parse(File.ReadAllText(Path.Combine(root, "packages/sim-contracts/tracks/track.town.block.001.json")).Replace("\"drive\": \"careful\"", "\"drive\": \"reckless\"")); } catch (TrackFormatException) { threw = true; }
+                Ok(threw, "careful NPCs: loader rejects an unknown driving style");
             }
 
             // ---- touch controls (Controls.cs): the maths behind the on-screen wheel, tilt and blinkers

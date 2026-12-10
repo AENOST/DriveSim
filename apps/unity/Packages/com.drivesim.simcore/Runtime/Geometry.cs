@@ -92,6 +92,8 @@ namespace DriveSim.Sim
         public bool IsCircle;
         public Vec2 Center; public double Radius;      // circle
         public Vec2 Min, Max;                          // rect
+        /// <summary>The middle of the zone, for either shape.</summary>
+        public Vec2 Mid { get { return IsCircle ? Center : (Min + Max) * 0.5; } }
 
         public bool Contains(Vec2 p)
         {

@@ -13,7 +13,10 @@ namespace DriveSim.Game
     [ExecuteAlways]
     public sealed class CarBody : MonoBehaviour
     {
+        public enum Style { Saloon, Hatchback, Estate }
         public Color Paint = new Color(0.85f, 0.25f, 0.20f);
+        [Tooltip("Body shape. The learner's car is a hatchback; other road users get one picked from their id.")]
+        public Style Shape = Style.Hatchback;
         public float Length = 4.5f, Width = 1.8f;
         [Tooltip("Body centre along z, measured from the rear axle (the origin). Half the wheelbase looks right.")]
         public float CentreZ = 1.35f;
@@ -29,7 +32,7 @@ namespace DriveSim.Game
         static readonly Color AmberOff = new Color(0.45f, 0.32f, 0.12f);
 
         GameObject brakeOn, brakeOff;
-        readonly GameObject[] blinkL = new GameObject[2], blinkR = new GameObject[2];
+        readonly GameObject[] blinkL = new GameObject[3], blinkR = new GameObject[3];
 
         void OnEnable() { Rebuild(); }
 
@@ -43,14 +46,30 @@ namespace DriveSim.Game
             }
             float h = Length * 0.5f;
             // Side profile (z along the car, y up), going round: underside, nose, bonnet, beltline, boot, tail.
-            Vector2[] body =
+            // Side profiles (z along the car, y up), going round: underside, nose, bonnet, beltline, tail.
+            // The front is the same on every shape; the tail and the glasshouse make the difference.
+            Vector2[] body, cabin, roof;
+            switch (Shape)
             {
-                new Vector2(-h, 0.30f), new Vector2(h, 0.30f), new Vector2(h, 0.70f), new Vector2(h - 0.22f, 0.88f),
-                new Vector2(h - 1.05f, 1.00f), new Vector2(-h + 0.78f, 1.00f), new Vector2(-h + 0.18f, 0.94f), new Vector2(-h, 0.76f),
-            };
-            // Glasshouse: windscreen leans more than the rear window, like a real hatchback or saloon.
-            Vector2[] cabin = { new Vector2(-h + 0.80f, 1.00f), new Vector2(h - 1.07f, 1.00f), new Vector2(h - 1.75f, 1.40f), new Vector2(-h + 1.35f, 1.40f) };
-            Vector2[] roof = { new Vector2(-h + 1.33f, 1.39f), new Vector2(h - 1.73f, 1.39f), new Vector2(h - 1.78f, 1.46f), new Vector2(-h + 1.38f, 1.46f) };
+                case Style.Hatchback:
+                    body = new[] { new Vector2(-h, 0.30f), new Vector2(h, 0.30f), new Vector2(h, 0.70f), new Vector2(h - 0.22f, 0.88f),
+                                   new Vector2(h - 1.05f, 1.00f), new Vector2(-h + 0.12f, 1.00f), new Vector2(-h, 0.92f) };
+                    cabin = new[] { new Vector2(-h + 0.14f, 1.00f), new Vector2(h - 1.07f, 1.00f), new Vector2(h - 1.75f, 1.42f), new Vector2(-h + 0.42f, 1.42f) };
+                    roof = new[] { new Vector2(-h + 0.40f, 1.41f), new Vector2(h - 1.73f, 1.41f), new Vector2(h - 1.78f, 1.48f), new Vector2(-h + 0.48f, 1.48f) };
+                    break;
+                case Style.Estate:
+                    body = new[] { new Vector2(-h, 0.30f), new Vector2(h, 0.30f), new Vector2(h, 0.70f), new Vector2(h - 0.22f, 0.88f),
+                                   new Vector2(h - 1.05f, 1.00f), new Vector2(-h + 0.06f, 1.00f), new Vector2(-h, 0.94f) };
+                    cabin = new[] { new Vector2(-h + 0.08f, 1.00f), new Vector2(h - 1.07f, 1.00f), new Vector2(h - 1.75f, 1.43f), new Vector2(-h + 0.16f, 1.43f) };
+                    roof = new[] { new Vector2(-h + 0.14f, 1.42f), new Vector2(h - 1.73f, 1.42f), new Vector2(h - 1.78f, 1.49f), new Vector2(-h + 0.20f, 1.49f) };
+                    break;
+                default:   // Saloon: a separate boot behind a sloping rear window
+                    body = new[] { new Vector2(-h, 0.30f), new Vector2(h, 0.30f), new Vector2(h, 0.70f), new Vector2(h - 0.22f, 0.88f),
+                                   new Vector2(h - 1.05f, 1.00f), new Vector2(-h + 0.78f, 1.00f), new Vector2(-h + 0.18f, 0.94f), new Vector2(-h, 0.76f) };
+                    cabin = new[] { new Vector2(-h + 0.80f, 1.00f), new Vector2(h - 1.07f, 1.00f), new Vector2(h - 1.75f, 1.40f), new Vector2(-h + 1.35f, 1.40f) };
+                    roof = new[] { new Vector2(-h + 1.33f, 1.39f), new Vector2(h - 1.73f, 1.39f), new Vector2(h - 1.78f, 1.46f), new Vector2(-h + 1.38f, 1.46f) };
+                    break;
+            }
             Vector2[] skirt = { new Vector2(-h + 0.05f, 0.24f), new Vector2(h - 0.05f, 0.24f), new Vector2(h - 0.05f, 0.42f), new Vector2(-h + 0.05f, 0.42f) };
 
             Part("body", Extrude(body, Width), Lit(Paint));
@@ -82,7 +101,13 @@ namespace DriveSim.Game
             }
             Plate(new Vector3(0, 0.46f, cz + h + 0.075f), 0f);
             Plate(new Vector3(0, 0.72f, cz - h - 0.005f), 180f);
-            Detail("aerial", new Vector3(0, 1.58f, cz - 0.55f), new Vector3(0.015f, 0.24f, 0.015f), Trim);
+            Detail("aerial", new Vector3(0, 1.60f, cz - 0.55f), new Vector3(0.015f, 0.24f, 0.015f), Trim);
+            // Fog lamps low in the front bumper, and per shape: roof rails on an estate, a lip spoiler on a hatchback.
+            for (int s = -1; s <= 1; s += 2) Lamp("fog", new Vector3(s * (hw - 0.30f), 0.45f, cz + h + 0.045f), new Vector3(0.16f, 0.07f, 0.02f), new Color(0.95f, 0.95f, 0.9f));
+            if (Shape == Style.Estate)
+                for (int s = -1; s <= 1; s += 2) Detail("roof rail", new Vector3(s * (Width * 0.36f), 1.53f, cz - 0.45f), new Vector3(0.04f, 0.05f, 2.4f), Trim);
+            if (Shape == Style.Hatchback)
+                Detail("spoiler", new Vector3(0, 1.50f, cz - h + 0.50f), new Vector3(Width * 0.80f, 0.04f, 0.22f), Paint);
 
             float fz = CentreZ + h + 0.005f, rz = CentreZ - h - 0.005f, x = Width * 0.5f - 0.32f;
             for (int s = -1; s <= 1; s += 2) Lamp("head", new Vector3(s * x, 0.76f, fz), new Vector3(0.42f, 0.13f, 0.02f), Head);
@@ -102,6 +127,9 @@ namespace DriveSim.Game
             blinkL[1] = Lamp("blink RL", new Vector3(bx, 0.84f, rz + 0.06f), new Vector3(0.10f, 0.10f, 0.14f), Amber);
             blinkR[0] = Lamp("blink FR", new Vector3(-bx, 0.72f, fz - 0.06f), new Vector3(0.10f, 0.10f, 0.14f), Amber);
             blinkR[1] = Lamp("blink RR", new Vector3(-bx, 0.84f, rz + 0.06f), new Vector3(0.10f, 0.10f, 0.14f), Amber);
+            // Side repeaters on the front wings, so a blinking car reads from the side too.
+            blinkL[2] = Lamp("repeater L", new Vector3(bx + Mathf.Sign(bx) * 0.065f, 0.80f, CentreZ + 1.45f), new Vector3(0.02f, 0.05f, 0.12f), Amber);
+            blinkR[2] = Lamp("repeater R", new Vector3(-bx - Mathf.Sign(bx) * 0.065f, 0.80f, CentreZ + 1.45f), new Vector3(0.02f, 0.05f, 0.12f), Amber);
             foreach (var g in blinkL) g.GetComponent<Renderer>().sharedMaterial = Flat(AmberOff);
             foreach (var g in blinkR) g.GetComponent<Renderer>().sharedMaterial = Flat(AmberOff);
         }
@@ -119,6 +147,13 @@ namespace DriveSim.Game
 
         /// <summary>A traffic colour for another road user, picked from its id: same id, same colour, every run.
         /// Common car colours, so the street looks like a street.</summary>
+        /// <summary>A body shape for another road user, picked from its id like its colour.</summary>
+        public static Style TrafficShape(string id)
+        {
+            int h = 23; unchecked { foreach (char c in id ?? "") h = h * 37 + c; }
+            return (Style)((h & 0x7fffffff) % 3);
+        }
+
         public static Color TrafficColour(string id)
         {
             Color[] palette =

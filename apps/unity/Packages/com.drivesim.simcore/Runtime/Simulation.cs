@@ -85,21 +85,86 @@ namespace DriveSim.Sim
             rs = new RuleState[track.Rules.Count]; for (int i = 0; i < rs.Length; i++) rs[i] = new RuleState();
             contact = new bool[Npcs.Length]; nearMiss = new bool[Npcs.Length];
             Pedestrians = new PedestrianState[track.Pedestrians.Count]; pedContact = new bool[Pedestrians.Length];
-            UpdateNpcs(); UpdatePedestrians();
             Lights = new SignalLight[track.Signals.Count]; UpdateSignals();
+            UpdatePedestrians(); UpdateNpcs();   // careful NPCs look at lights and people, so those come first
         }
+
+        double[] npcS, npcV;   // careful NPCs carry state; fixed ones are recomputed from time
 
         void UpdateNpcs()
         {
+            if (npcS == null) { npcS = new double[Npcs.Length]; npcV = new double[Npcs.Length]; for (int i = 0; i < Npcs.Length; i++) { npcS[i] = Track.Npcs[i].S0; npcV[i] = Track.Npcs[i].Careful ? 0 : Track.Npcs[i].SpeedKmh / 3.6; } }   // careful NPCs pull away from standstill
             for (int i = 0; i < Npcs.Length; i++)
             {
                 var n = Track.Npcs[i]; var lane = Track.Lanes[n.Lane];
+                if (n.Careful) { UpdateCareful(i, n, lane); continue; }
                 double t = Time, v = n.SpeedKmh / 3.6;
                 bool active = t >= n.SpawnT;
                 double s = n.S0 + v * Math.Max(0, t - n.SpawnT);
                 if (!lane.IsRing && s > lane.Length) active = false;                 // left the map
                 Npcs[i] = new NpcState { Id = n.Id, Active = active, S = s, Speed = v, Pos = lane.PointAt(s) };
             }
+        }
+
+        /// <summary>The careful driver's ceiling on speed for what is ahead on its own lane.</summary>
+        const double NpcCarLength = 4.5, NpcAccel = 2.0, NpcBrake = 4.0, NpcComfortBrake = 2.5;
+
+        void UpdateCareful(int i, NpcSpec n, Lane lane)
+        {
+            bool active = Time >= n.SpawnT;
+            double s = npcS[i], v = npcV[i];
+            if (!active) { Npcs[i] = new NpcState { Id = n.Id, Active = false, S = s, Speed = v, Pos = lane.PointAt(s) }; return; }
+            double front = s + NpcCarLength * 0.8, limit = n.SpeedKmh / 3.6;
+            Func<double, double> stopBy = gap => Math.Sqrt(2 * NpcComfortBrake * Math.Max(0, gap));
+
+            // Signals whose stop line lies across this lane, ahead: stop on red and red+yellow, and on yellow
+            // unless already too close to stop - the same judgement the learner is held to.
+            for (int k = 0; k < Track.Signals.Count; k++)
+            {
+                var sg = Track.Signals[k];
+                Vec2 mid = (sg.LineA + sg.LineB) * 0.5;
+                double sl = lane.ProjectS(mid);
+                if (Vec2.Distance(lane.PointAt(sl), mid) > 4 || sl < front - 0.5) continue;
+                double gap = sl - front - 0.8;
+                SignalLight l = Lights[k];
+                if (l == SignalLight.Green) continue;
+                if (l == SignalLight.Yellow && gap < v * SignalReactionS + v * v / (2 * SignalStopDecel)) continue;
+                limit = Math.Min(limit, stopBy(gap));
+            }
+            // Crossings: wait while anyone is on the crossing or at its kerb edge.
+            foreach (var r in Track.Rules)
+            {
+                if (r.Type != "must_yield_pedestrian") continue;
+                var z = Track.Zones[r.Zone]; var walk = Track.Zones[r.WalkZone];
+                double sz = lane.ProjectS(z.Mid);
+                if (Vec2.Distance(lane.PointAt(sz), z.Mid) > 4 || sz < front - 3) continue;
+                bool someone = false;
+                for (int k = 0; k < Pedestrians.Length; k++) if (Pedestrians[k].Active && walk.Contains(Pedestrians[k].Pos)) { someone = true; break; }
+                if (someone) limit = Math.Min(limit, stopBy(sz - 3 - front));
+            }
+            // The car in front - another NPC on this lane, or the learner if they are on it - with a 2 s gap.
+            double lead = double.MaxValue;
+            for (int k = 0; k < Npcs.Length; k++)
+            {
+                if (k == i || !Npcs[k].Active || Track.Npcs[k].Lane != n.Lane) continue;
+                double ds = Npcs[k].S - s; if (lane.IsRing && ds < 0) ds += lane.Length;
+                if (ds > 0) lead = Math.Min(lead, ds);
+            }
+            double se = lane.ProjectS(Ego.Pos);
+            if (Vec2.Distance(lane.PointAt(se), Ego.Pos) < 2.5 && se > s) lead = Math.Min(lead, se - s);
+            if (lead < double.MaxValue)
+            {
+                double gap = lead - NpcCarLength - 2.0;
+                limit = Math.Min(limit, Math.Min(stopBy(gap), gap / 2.0 + 1.0));
+            }
+
+            double target = Math.Max(0, limit);
+            if (v < target) v = Math.Min(target, v + NpcAccel * Dt); else v = Math.Max(target, v - NpcBrake * Dt);
+            s += v * Dt;
+            if (lane.IsRing) s %= lane.Length;
+            bool gone = !lane.IsRing && s > lane.Length;
+            npcS[i] = s; npcV[i] = v;
+            Npcs[i] = new NpcState { Id = n.Id, Active = !gone, S = s, Speed = v, Pos = lane.PointAt(Math.Min(s, lane.Length)) };
         }
 
         /// <summary>Where a pedestrian is at time t: walking A->B, waiting, walking B->A, waiting, ... from spawn_t.
@@ -140,7 +205,7 @@ namespace DriveSim.Sim
             Recorder.Record(Tick, input);
             Ego = VehicleModel.Step(Ego, input, Track.Friction, Dt, Params);
             Tick++;
-            UpdateNpcs(); UpdatePedestrians(); UpdateSignals();
+            UpdateSignals(); UpdatePedestrians(); UpdateNpcs();
             EvaluateRules();
             CheckContacts();
             Metrics(input);
