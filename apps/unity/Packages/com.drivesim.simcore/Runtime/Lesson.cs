@@ -312,7 +312,7 @@ namespace DriveSim.Sim
         static readonly string[] Names = { "follow_road", "turn_left", "turn_right", "roundabout_exit", "finish", "straight", "stop_here" };
         static readonly string[] OrdSv = { "första", "andra", "tredje", "fjärde", "femte", "sjätte" };
         static readonly string[] OrdEn = { "first", "second", "third", "fourth", "fifth", "sixth" };
-        static readonly string[] FaultTypes = { "max_speed", "must_yield", "min_following_time", "must_stop", "collision", "must_yield_pedestrian", "hit_pedestrian" };
+        static readonly string[] FaultTypes = { "max_speed", "must_yield", "min_following_time", "must_stop", "collision", "must_yield_pedestrian", "hit_pedestrian", "must_stop_at_signal" };
 
         public static string InstructionName(Instruction i) { return Names[(int)i]; }
 
@@ -489,6 +489,7 @@ namespace DriveSim.Sim
                 case "min_following_time": return sv ? "Håll längre avstånd till bilen framför." : "Keep a longer distance to the car in front.";
                 case "must_stop": return sv ? "Du har stopplikt här. Stanna helt vid linjen." : "There is a stop sign here. Come to a full stop at the line.";
                 case "collision": return sv ? "Krock." : "Collision.";
+                case "must_stop_at_signal": return sv ? "Stanna vid stopplinjen när det är rött, och vid gult om du hinner." : "Stop at the line on red, and on yellow if you can stop in time.";
                 case "hit_pedestrian": return sv ? "Du körde på en gående!" : "You hit a pedestrian!";
                 case "must_yield_pedestrian": return sv ? "Du måste släppa fram gående vid övergångsstället." : "Give way to people on the crossing or about to step onto it.";
             }

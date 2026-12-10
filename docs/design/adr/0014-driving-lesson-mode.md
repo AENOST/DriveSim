@@ -187,4 +187,14 @@ körlektionen" or "Gå till huvudmenyn"; the instructor stays quiet until the le
 game's own for now (new lesson, settings) and says plainly that inside the app it will lead back to the app.
 After the verdict: drive again, or main menu.
 
+**Traffic lights, 2026-12-10.** New sourced fact `rf.trafikregler.trafiksignal.rott-gult` (VMF 3 kap. 5–6 §§,
+primary text): red and red+yellow mean do not pass the stop line; yellow means the same unless the car was too
+close to stop safely when it turned. Tracks gain `signals`: a three-light head with a stop line and a fixed cycle
+in the legal order (red, red+yellow, green, yellow), a pure function of time; phases are range-checked (yellow
+3-6 s) because a too-short yellow is a trap, not a lesson. Rule `must_stop_at_signal` judges the front bumper
+crossing the stop line: red is critical; yellow is major, but only if, when it turned, the car was farther from the
+line than 0.7 s of reaction plus braking at 3.5 m/s² - an onset the sim did not see gets the benefit of the doubt.
+Town block: a signal-controlled crossing 27 m after the start, where people cross on the cars' red. Placed on a
+street without NPC cars, because NPC cars cannot stop for lights yet; a signalled junction waits for that.
+
 Not built yet: blinker scoring, a first-person camera (Kirill, 2026-12-09: wanted as a choice later, not now), and a device build.

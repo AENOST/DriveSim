@@ -55,6 +55,7 @@ namespace DriveSim.Game
         [Tooltip("Seconds a remark (Bra., a fault, a new limit) stays before it fades.")]
         public float RemarkSeconds = 3f;
         readonly List<Transform> npcViews = new List<Transform>(); readonly List<Transform> pedViews = new List<Transform>();
+        readonly List<Renderer[]> signalLamps = new List<Renderer[]>();   // per signal: red, yellow, green
         double accumulator;
         string error;
 
@@ -101,7 +102,8 @@ namespace DriveSim.Game
         {
             SetPaused(false);
             foreach (var v in npcViews) if (v != null) Destroy(v.gameObject);
-            npcViews.Clear(); foreach (var v in pedViews) if (v != null) Destroy(v.gameObject); pedViews.Clear(); direction = remarkText = null;
+            npcViews.Clear(); foreach (var v in pedViews) if (v != null) Destroy(v.gameObject); pedViews.Clear();
+            foreach (var lamps in signalLamps) if (lamps.Length > 0 && lamps[0] != null) Destroy(lamps[0].transform.parent.gameObject); signalLamps.Clear(); direction = remarkText = null;
             sim = null; lesson = null; Report = null; error = null; Waiting = false;
             eventsSeen = 0; accumulator = 0; clock = 0; Aborted = false;
             if (Restarted != null) Restarted();
@@ -142,6 +144,7 @@ namespace DriveSim.Game
                     npcViews.Add(go.transform);
                 }
             foreach (var pd in track.Pedestrians) pedViews.Add(MakePedestrian(pd.Id));
+            foreach (var sg in track.Signals) signalLamps.Add(MakeSignal(sg));
             StartLesson();
             Draw();
             // Wait at the start menu. Nothing moves and the instructor stays quiet until StartDriving().
@@ -157,6 +160,42 @@ namespace DriveSim.Game
             if (Controls != null) Controls.Suspended = false;
             if (lesson != null) lesson.Observe();
             Speak();
+        }
+
+        // A vehicle signal: pole, black housing, red over yellow over green facing the traffic it governs.
+        Renderer[] MakeSignal(TrafficSignal sg)
+        {
+            var root = new GameObject("signal:" + sg.Id).transform;
+            root.SetParent(transform, false);
+            root.position = new Vector3((float)sg.Pos.X, 0f, (float)sg.Pos.Y);
+            root.rotation = Quaternion.Euler(0f, 90f - (float)sg.FacingDeg, 0f);
+            Part(root, PrimitiveType.Cylinder, new Vector3(0, 1.5f, 0), new Vector3(0.12f, 1.5f, 0.12f), new Color(0.25f, 0.27f, 0.29f));
+            Part(root, PrimitiveType.Cube, new Vector3(0, 3.35f, 0), new Vector3(0.38f, 1.05f, 0.26f), new Color(0.08f, 0.08f, 0.09f));
+            var lamps = new Renderer[3];
+            for (int k = 0; k < 3; k++)
+            {
+                var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                Destroy(go.GetComponent<Collider>());
+                go.transform.SetParent(root, false);
+                go.transform.localPosition = new Vector3(0, 3.67f - k * 0.32f, 0.12f);
+                go.transform.localScale = new Vector3(0.24f, 0.24f, 0.08f);
+                lamps[k] = go.GetComponent<Renderer>();
+            }
+            return lamps;
+        }
+
+        static readonly Color[] LampOn = { new Color(1f, 0.12f, 0.08f), new Color(1f, 0.75f, 0.05f), new Color(0.15f, 0.95f, 0.35f) };
+        static readonly Color[] LampOff = { new Color(0.22f, 0.05f, 0.05f), new Color(0.22f, 0.17f, 0.04f), new Color(0.04f, 0.18f, 0.08f) };
+        static readonly Dictionary<Color, Material> lampMats = new Dictionary<Color, Material>();
+        static Material LampMat(Color c)
+        {
+            Material m;
+            if (lampMats.TryGetValue(c, out m) && m != null) return m;
+            bool srp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline != null;
+            Shader s = Shader.Find(srp ? "Universal Render Pipeline/Unlit" : "Unlit/Color");   // unlit: a lit lamp glows in shade
+            m = new Material(s) { color = c };
+            lampMats[c] = m;
+            return m;
         }
 
         // A person, built from primitives in the town's style: legs, coat, head. Clothes picked from the id, so
@@ -269,6 +308,14 @@ namespace DriveSim.Game
                 float deg = -(float)(sim.Ego.SteerAngle * Mathf.Rad2Deg);
                 for (int i = 0; i < SteeredWheels.Length; i++)
                     if (SteeredWheels[i] != null) SteeredWheels[i].localRotation = Quaternion.Euler(0f, deg, 0f);
+            }
+            for (int i = 0; i < signalLamps.Count && i < sim.Lights.Length; i++)
+            {
+                SignalLight l = sim.Lights[i];
+                bool r = l == SignalLight.Red || l == SignalLight.RedYellow, y = l == SignalLight.Yellow || l == SignalLight.RedYellow, g = l == SignalLight.Green;
+                signalLamps[i][0].sharedMaterial = LampMat(r ? LampOn[0] : LampOff[0]);
+                signalLamps[i][1].sharedMaterial = LampMat(y ? LampOn[1] : LampOff[1]);
+                signalLamps[i][2].sharedMaterial = LampMat(g ? LampOn[2] : LampOff[2]);
             }
             for (int i = 0; i < pedViews.Count && i < sim.Pedestrians.Length; i++)
             {
