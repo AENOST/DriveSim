@@ -103,7 +103,8 @@ with sync_playwright() as p:
     check('first sync pushed the guest progress (guest → account)', len(server['puts']) == 1 and server['puts'][0]['p_state']['answered'] == 3 and server['puts'][0]['p_expected_rev'] == 0)
     st = server['puts'][0]['p_state']
     check('the document sent has exactly the expected sections',
-          sorted(st.keys()) == ['answered', 'attempts', 'days', 'last', 'seen', 'srs', 'thetas', 'v'] and st['v'] == 3)
+          sorted(st.keys()) == ['answered', 'attempts', 'days', 'last', 'levels', 'seen', 'srs', 'thetas', 'v'] and st['v'] == 4)
+    check('and an empty roadmap level map (no levels played yet, nothing invented)', st['levels'] == {})
     check('and a day history the server will accept', all(len(k) == 10 and k[4] == '-' and isinstance(v, int) and v > 0 for k, v in st['days'].items()))
     check('local progress is intact after the first sync', json.loads(pg.evaluate("localStorage.getItem('drivesim.learner.v1')"))['answered'] == 3)
     stored = pg.evaluate("localStorage.getItem('drivesim.auth.v1')")
