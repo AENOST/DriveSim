@@ -1,14 +1,19 @@
 'use strict';
 /* Learner model: everything the adaptive modes know about one learner, as plain JSON (safe to store in
  * localStorage now and in Supabase later). Pure and immutable – every function returns a NEW learner.
- *   { v:3, thetas:{topic:θ}, attempts:{topic:n}, srs:{factId:{ease,interval,reps,due}}, last:{factId:ms},
- *     seen:[itemId], answered:n, days:{"YYYY-MM-DD":answersThatDay} }
+ *   { v:4, thetas:{topic:θ}, attempts:{topic:n}, srs:{factId:{ease,interval,reps,due}}, last:{factId:ms},
+ *     seen:[itemId], answered:n, days:{"YYYY-MM-DD":answersThatDay}, levels:{levelId:{best,passed,attempts}} }
  * `last` = when each fact was last reviewed (ms); it lets merge() decide which of two devices saw a fact most recently.
  * `days` drives the streak and the daily goal. Dates are LOCAL to the device that answered: a learner's "today"
  * is the one on their own clock, not UTC. Kept to the most recent MAX_DAYS so the document stays bounded.
- * v1 (no `last`) and v2 (no `days`) documents are upgraded on load.
+ * `levels` is the roadmap's (roadmap.js) record of what has been played: per level id, the best score ever
+ * reached (0–100), whether it has ever been passed, and how many times it has been attempted. The roadmap's
+ * level-unlock logic is a pure function of this map (roadmap.js statuses()) — nothing about "unlocked" is
+ * stored here, only what was actually answered.
+ * v1 (no `last`), v2 (no `days`) and v3 (no `levels`) documents are upgraded on load.
  * Each answered question updates (1) the Elo/1PL skill θ of its topic (rating.js) and (2) the spaced-repetition
- * state of every rule fact the question covers (srs.js). */
+ * state of every rule fact the question covers (srs.js), whichever mode it was answered in — Svagpunktsträning,
+ * Blixtprov, Provläge or a roadmap level all feed the same model. */
 const rating = require('./rating.js');
 const srs = require('./srs.js');
 const practice = require('./practice.js');
@@ -21,6 +26,7 @@ const MIN_TOPIC_ANSWERS = 3;
 /** How much day history to keep. Long enough for a streak worth having, short enough to stay small. */
 const MAX_DAYS = 90;
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+const LEVEL_ID_RE = /^rm\.[a-z]+\.(l\d{2}|exam)$/;
 
 /** The local calendar day of a timestamp, as YYYY-MM-DD. Local, not UTC: at 00:30 in Sweden it is already today. */
 function dayKey(now) {
@@ -38,7 +44,7 @@ function trimDays(days) {
   return out;
 }
 
-const emptyLearner = () => ({ v: 3, thetas: {}, attempts: {}, srs: {}, last: {}, seen: [], answered: 0, days: {} });
+const emptyLearner = () => ({ v: 4, thetas: {}, attempts: {}, srs: {}, last: {}, seen: [], answered: 0, days: {}, levels: {} });
 
 /** Accept whatever was stored (possibly corrupt or from an older version) and return a valid learner. */
 function sanitize(raw) {
@@ -61,6 +67,13 @@ function sanitize(raw) {
     if (DAY_RE.test(k) && num(v) && v > 0) days[k] = Math.min(1e5, Math.floor(v));
   }
   L.days = trimDays(days);
+  const levels = {};
+  for (const [k, v] of Object.entries(raw.levels || {})) {
+    if (v && LEVEL_ID_RE.test(k) && num(v.best) && num(v.attempts) && v.attempts >= 0) {
+      levels[k] = { best: Math.max(0, Math.min(100, Math.round(v.best))), passed: !!v.passed, attempts: Math.min(1e5, Math.floor(v.attempts)) };
+    }
+  }
+  L.levels = levels;
   return L;
 }
 
@@ -72,12 +85,26 @@ function record(learner, item, correct, now) {
   const key = dayKey(now);
   const days = Object.assign({}, learner.days, { [key]: ((learner.days || {})[key] || 0) + 1 });
   return {
-    v: 3, thetas: r.thetas, attempts: r.attempts, srs: nextSrs,
+    v: 4, thetas: r.thetas, attempts: r.attempts, srs: nextSrs,
     last: Object.assign({}, learner.last, ...item.fact_ids.map(f => ({ [f]: now }))),
     seen: learner.seen.includes(item.id) ? learner.seen : learner.seen.concat([item.id]),
     answered: learner.answered + 1,
-    days: trimDays(days)
+    days: trimDays(days),
+    levels: learner.levels || {}
   };
+}
+
+/** Record one roadmap level attempt (roadmap.js): `percent` is 0–100, `passed` whether it cleared
+ * PASS_PERCENT. The best score and pass flag only ever improve — a worse retry cannot undo a pass, and a
+ * level stays completed once it has been. `attempts` is a genuine count of real attempts, never a guess. */
+function recordLevel(learner, levelId, percent, passed) {
+  const prev = (learner.levels || {})[levelId];
+  const next = {
+    best: Math.max(prev ? prev.best : 0, Math.round(percent)),
+    passed: !!(prev && prev.passed) || !!passed,
+    attempts: (prev ? prev.attempts : 0) + 1
+  };
+  return Object.assign({}, learner, { levels: Object.assign({}, learner.levels, { [levelId]: next }) });
 }
 
 /** Item ids for a Svagpunktsträning session: due facts first, then the weakest topics, plus a little exploration. */
@@ -132,7 +159,19 @@ function merge(a, b) {
   const days = {};
   for (const k of new Set([...Object.keys(a.days), ...Object.keys(b.days)])) days[k] = Math.max(a.days[k] || 0, b.days[k] || 0);
   out.days = trimDays(days);
+  // Levels: the best score and the pass flag only ever grow (same reasoning as days above — max keeps a
+  // repeated sync idempotent), so merging twice, or in either order, can never cost a learner a pass.
+  const levels = {};
+  for (const k of new Set([...Object.keys(a.levels), ...Object.keys(b.levels)])) {
+    const la = a.levels[k], lb = b.levels[k];
+    levels[k] = {
+      best: Math.max(la ? la.best : 0, lb ? lb.best : 0),
+      passed: !!(la && la.passed) || !!(lb && lb.passed),
+      attempts: Math.max(la ? la.attempts : 0, lb ? lb.attempts : 0)
+    };
+  }
+  out.levels = levels;
   return out;
 }
 
-module.exports = { MIN_ANSWERS_FOR_READINESS, MIN_TOPIC_ANSWERS, MAX_DAYS, dayKey, emptyLearner, sanitize, merge, record, nextSession, weakTopics, dueCount, readinessOf };
+module.exports = { MIN_ANSWERS_FOR_READINESS, MIN_TOPIC_ANSWERS, MAX_DAYS, dayKey, emptyLearner, sanitize, merge, record, recordLevel, nextSession, weakTopics, dueCount, readinessOf };

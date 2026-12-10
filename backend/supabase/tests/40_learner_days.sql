@@ -29,7 +29,7 @@ declare base jsonb := '{"v":3,"thetas":{},"attempts":{},"srs":{},"last":{},"seen
           '{"days":{"2026-12-04":-2}}'::jsonb,           -- negative
           '{"days":{"2026-12-04":1.5}}'::jsonb,          -- not whole
           '{"days":{"2026-12-04":100001}}'::jsonb,       -- absurd
-          '{"v":4}'::jsonb,                              -- unknown version
+          '{"v":5}'::jsonb,                              -- unknown version (v4 is valid as of 20261210000001)
           '{"weeks":{}}'::jsonb                          -- unknown key
         ];
         b jsonb; rev int;

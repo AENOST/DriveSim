@@ -130,7 +130,16 @@ Read these. Every line is a bug that shipped or nearly shipped.
 PROVLÄGE: 65 questions, pass at 52, 50 minutes. Areas `{fordon:13, miljo:7, trafiksakerhet:17,
 trafikregler:22, personliga:6}`; difficulty mix `{1:0.25, 2:0.5, 3:0.25}`; 15 draw cells.
 Rating: `PRIOR_B = {1:-1, 2:0, 3:1}`, `probCorrect(θ,b) = σ(θ−b)`, K decays 0.8 → 0.15 over ~12 answers.
-Learner document v3: `{v:3, thetas, attempts, srs, last, seen, answered, days}`; `days` merges by max
-per day (commutative and idempotent), capped at 90 local-date keys.
+Learner document v4: `{v:4, thetas, attempts, srs, last, seen, answered, days, levels}`; `days` merges by
+max per day (commutative and idempotent), capped at 90 local-date keys. `levels` is the roadmap/level-map
+progress, keyed by level id (`rm.<area>.l<NN>` or `rm.<area>.exam`): `{best, passed, attempts}` per key,
+merged by max-best / OR-passed / max-attempts (same commutative, idempotent shape as `days`). v2/v3
+documents remain valid and simply have no `levels`; `validate_learner_state` accepts `v in (2,3,4)`.
+Roadmap (`packages/core/src/roadmap.js`): one chapter per populated area (blueprint order), each chapter
+built from `chunk()`-ing that area's items (sorted by difficulty then id) into 5–8-question levels plus
+one deterministic trailing chapter-test level (`sampleExam`, `EXAM_SIZE = 15`, same difficulty-mix
+apportionment as PROVLÄGE). `PASS_PERCENT = 80`. Levels unlock in one continuous path (not per-chapter):
+level N+1 is `available` iff level N's recorded `passed` is true; `status` is always derived live from
+`levels` via `roadmap.statuses()` — no separate unlock flag is ever stored, per the never-invent-data rule.
 Live bank: 314 items, checksum `e8ba4cb54a74466d63456e9089160078`, identical in the test DB and the
 live project. None human-reviewed yet — that is the honest state, say so.
