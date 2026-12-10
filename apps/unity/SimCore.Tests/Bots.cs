@@ -308,5 +308,23 @@ namespace SimCore.Tests
             }
             return p;
         }
+
+        /// <summary>The path a planned lesson on track.town.storgatan.001 asks for: right-hand lanes 1.75 m either side
+        /// of each centre line, left turns swung close to the middle (TrF 3 kap. 26 §) and into the side road's right lane.</summary>
+        public static RoutePath StorgatanPath(Lesson plan)
+        {
+            const double o = 1.75;
+            var p = new RoutePath().To(new Vec2(-225, -o), 40);
+            foreach (var st in plan.Steps)
+            {
+                double c = st.TargetZone.StartsWith("j1") ? -100 : st.TargetZone.StartsWith("j2") ? 60 : 170;
+                if (st.TargetZone.EndsWith("_straight")) p.To(new Vec2(c + 20, -o), 40);
+                else if (st.TargetZone.EndsWith("_left")) p.To(new Vec2(c + o - 7, -o), 15).Arc(new Vec2(c + o - 7, 7 - o), 7, -90, 0, 15).To(new Vec2(c + o, 110), 25);
+                else if (st.TargetZone.EndsWith("_right")) p.To(new Vec2(c - o - 5, -o), 15).Arc(new Vec2(c - o - 5, -o - 5), 5, 90, 0, 12).To(new Vec2(c - o, -110), 25);
+            }
+            var last = plan.Steps[plan.Steps.Count - 1].TargetZone;
+            if (last == "fin_se") p.To(new Vec2(270, -o), 35);
+            return p;
+        }
 }
 }

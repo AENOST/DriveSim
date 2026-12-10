@@ -20,7 +20,8 @@ namespace DriveSim.EditorTools
         const string PrefabDir = "Assets/DriveSim/Prefabs";
         const string NpcPrefabPath = PrefabDir + "/Npc.prefab";
         const string MaterialDir = "Assets/DriveSim/Materials";
-        const string TrackFileName = "track.town.block.001.json";
+        // Storgatan (two-way streets, 2026-12-10) is the default; the first block keeps its own menu entry.
+        const string TownTrack = "track.town.storgatan.001.json", FirstBlockTrack = "track.town.block.001.json";
 
         // Metres, 1:1 with the sim. Length lies on z: TrackRunner sets the root's rotation to 90 - heading,
         // so local +z points along travel. Everything is measured up from the road, which is y = 0.
@@ -36,7 +37,12 @@ namespace DriveSim.EditorTools
         static readonly float BodyCentreZ = WheelBase * 0.5f;
 
         [MenuItem("DriveSim/Build sandbox scene")]
-        public static void Build()
+        public static void Build() { BuildWith(TownTrack); }
+
+        [MenuItem("DriveSim/Build sandbox scene (first block)")]
+        public static void BuildFirstBlock() { BuildWith(FirstBlockTrack); }
+
+        static void BuildWith(string trackFile)
         {
             // Runs straight away. Deferring through EditorApplication.delayCall was there to get the save
             // prompt out of the menu's IMGUI callback; with the prompt gone it bought nothing and added a
@@ -102,19 +108,19 @@ namespace DriveSim.EditorTools
             var viewGo = new GameObject("TrackView");
             viewGo.transform.position = new Vector3(0f, 0.02f, 0f);
             TrackView view = viewGo.AddComponent<TrackView>();
-            view.TrackFile = TrackFileName;
+            view.TrackFile = trackFile;
 
             // Pavements, houses, trees and lamps, placed from where the roads are. Decoration only.
             var townGo = new GameObject("Town");
             TownDressing town = townGo.AddComponent<TownDressing>();
-            town.TrackFile = TrackFileName;
+            town.TrackFile = trackFile;
             town.LaneWidth = view.LaneWidth;
 
             GameObject npcPrefab = BuildNpcPrefab(npcMat, wheelMat);
 
             var runnerGo = new GameObject("TrackRunner");
             TrackRunner runner = runnerGo.AddComponent<TrackRunner>();
-            runner.TrackFile = TrackFileName;
+            runner.TrackFile = trackFile;
             runner.Seed = 1;
             runner.EgoView = egoRoot.transform;
             runner.NpcPrefab = npcPrefab;

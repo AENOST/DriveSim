@@ -78,6 +78,17 @@ badS(t => { c31(t).rule = 'yield_a_right'; }, 'a c31 sign pointing at a non-spee
 badS(t => { c31(t).rule = 'nope'; }, 'a c31 sign pointing at a rule that does not exist');
 badS(t => { t.rules.find(r => r.id === c31(t).rule).fact = 'rf.trafikregler.hastighetsgranser.tattbebyggt'; }, 'a c31 sign whose rule cites another fact');
 badS(t => { t.map.signs.find(s => s.type === 'b1').rule = 'speed_e2'; }, 'a b1 sign naming a rule');
+// two-way streets: carriageways and keep_right
+const twoWay = tracks.find(x => (x.track.map.carriageways || []).length > 0);
+ok(!!twoWay && twoWay.track.rules.some(r => r.type === 'keep_right'), 'a two-way town judges keeping right');
+ok(twoWay.track.rules.filter(r => r.type === 'keep_right').every(r => r.fact === 'rf.trafikregler.korfalt.hoger'), 'keep_right cites TrF 3 kap. 7 §');
+const badW = (mut, why) => { const t = JSON.parse(JSON.stringify(twoWay.track)); mut(t); ok(S.validateTrack(t, facts).length > 0, 'rejects: ' + why); };
+badW(t => { t.map.carriageways[0].width = 3; }, 'a 3 m wide two-way street');
+badW(t => { t.map.carriageways[0].centre_line = 'wavy'; }, 'an unknown centre line');
+badW(t => { t.map.carriageways[0].points = [[0, 0]]; }, 'a one-point carriageway');
+badW(t => { t.map.carriageways[1].id = t.map.carriageways[0].id; }, 'two carriageways with one id');
+badW(t => { delete t.map.carriageways; }, 'keep_right with no road to keep right on');
+badW(t => { t.map.carriageways.forEach(c => { c.centre_line = 'none'; }); }, 'keep_right on roads with no middle');
 badS(t => { t.rules.find(r => r.type === 'must_stop').zone = 'nowhere'; }, 'must_stop on an unknown zone');
 const mediumId = list.find(f => f.confidence === 'medium');
 if (mediumId) bad(t => { t.learning_goals = [mediumId.id]; }, 'medium-confidence fact');

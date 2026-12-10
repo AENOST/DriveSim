@@ -60,6 +60,30 @@ namespace DriveSim.Sim
         }
     }
 
+    public enum CentreLine { None, Dashed, Solid }
+
+    /// <summary>A two-way road surface (ADR-0014, two-way streets): its centreline, how wide it is and the marking down
+    /// the middle. Lanes are where cars drive; a carriageway is what the learner sees, and what keep_right is judged
+    /// against - right of the middle in the direction of travel. A track with carriageways draws them instead of lanes.</summary>
+    public sealed class Carriageway
+    {
+        public string Id; public Lane Line; public double Width; public CentreLine Centre;
+
+        /// <summary>Signed metres from the centreline, positive to the left of the carriageway's own direction, and
+        /// whether p lies on the surface at all (within the width and between the ends).</summary>
+        public bool Offset(Vec2 p, out double left, out Vec2 tangent)
+        {
+            double s = Line.ProjectS(p), len = Line.Length;
+            Vec2 c = Line.PointAt(s), q = Line.PointAt(Math.Min(len, s + 0.5)), b = Line.PointAt(Math.Max(0, s - 0.5));
+            Vec2 d = q - b; double dl = d.Length;
+            tangent = dl > 1e-9 ? d * (1.0 / dl) : new Vec2(1, 0);
+            Vec2 r = p - c;
+            left = tangent.X * r.Y - tangent.Y * r.X;
+            double along = (p.X - c.X) * tangent.X + (p.Y - c.Y) * tangent.Y;   // beyond an end, the foot is the end point
+            return Math.Abs(left) <= Width / 2 && Math.Abs(along) < 0.5;
+        }
+    }
+
     public sealed class NpcSpec
     {
         public string Id, Lane;
@@ -88,7 +112,8 @@ namespace DriveSim.Sim
         public List<PedestrianSpec> Pedestrians = new List<PedestrianSpec>();
         public List<Crossing> Crossings = new List<Crossing>();
         public List<TrafficSignal> Signals = new List<TrafficSignal>();
-        public RoadNetwork Network;      // optional (ADR-0014): roads and junctions a route can be planned on
+        public List<Carriageway> Carriageways = new List<Carriageway>();
+        public RoadNetwork Network;     // optional (ADR-0014): roads and junctions a route can be planned on
     }
 
     public sealed class TrackFormatException : Exception
@@ -99,7 +124,7 @@ namespace DriveSim.Sim
 
     public static class TrackLoader
     {
-        static readonly string[] Predicates = { "max_speed", "must_yield", "min_following_time", "must_stop", "must_yield_pedestrian", "must_stop_at_signal" };
+        static readonly string[] Predicates = { "max_speed", "must_yield", "min_following_time", "must_stop", "must_yield_pedestrian", "must_stop_at_signal", "keep_right" };
         static readonly string[] SignTypes = { "b1", "b2", "c31" };
 
         public static Track Parse(string json)
@@ -276,6 +301,26 @@ namespace DriveSim.Sim
                         problems.Add(at + ": phases out of range (red, green >= 5 s; yellow 3-6 s; red+yellow 1-3 s)");
                     t.Signals.Add(sg);
                 }
+            object cws;
+            if (map.TryGetValue("carriageways", out cws))
+                foreach (var co in Json.Arr(cws, "carriageways"))
+                {
+                    var cd = Json.Obj(co, "carriageway");
+                    var cw = new Carriageway { Id = Json.Str(Json.Get(cd, "id", "carriageway"), "carriageway.id") };
+                    string at = "carriageway " + cw.Id;
+                    var pa = Json.Arr(Json.Get(cd, "points", at), "points");
+                    if (pa.Count < 2) { problems.Add(at + ": needs at least 2 points"); continue; }
+                    var pts = new Vec2[pa.Count];
+                    for (int i = 0; i < pa.Count; i++) pts[i] = Pt(pa[i], at + " point");
+                    cw.Line = Lane.Polyline(cw.Id, 0, pts);
+                    cw.Width = Json.Num(Json.Get(cd, "width", at), "width");
+                    if (cw.Width < 5 || cw.Width > 12) problems.Add(at + ": width must be 5-12 m");
+                    string cl = Json.Str(Json.Get(cd, "centre_line", at), "centre_line");
+                    if (cl == "dashed") cw.Centre = CentreLine.Dashed; else if (cl == "solid") cw.Centre = CentreLine.Solid;
+                    else if (cl != "none") problems.Add(at + ": centre_line must be dashed, solid or none");
+                    if (t.Carriageways.Exists(x => x.Id == cw.Id)) problems.Add("duplicate carriageway " + cw.Id);
+                    t.Carriageways.Add(cw);
+                }
             object net;
             if (map.TryGetValue("network", out net)) t.Network = RoadNetwork.Build(Json.Obj(net, "network"), t, problems);
 
@@ -358,6 +403,11 @@ namespace DriveSim.Sim
                     if (!t.Zones.ContainsKey(rs.Zone)) problems.Add("rule " + rs.Id + ": unknown zone " + rs.Zone);
                     if (!t.Zones.ContainsKey(rs.WalkZone)) problems.Add("rule " + rs.Id + ": unknown walk_zone " + rs.WalkZone);
                     if (t.Crossings.Count == 0) problems.Add("rule " + rs.Id + ": a pedestrian rule needs a crossing drawn on the map");
+                }
+                else if (rs.Type == "keep_right")
+                {
+                    // TrF 3 kap. 7 §: right of the middle in the direction of travel. Needs a road with a middle.
+                    if (!t.Carriageways.Exists(x => x.Centre != CentreLine.None)) problems.Add("rule " + rs.Id + ": keep_right needs a carriageway with a centre line");
                 }
                 else if (rs.Type == "must_stop")
                 {

@@ -7,7 +7,7 @@ const path = require('path');
 
 const FAMILIES = ['junction', 'roundabout', 'motorway', 'urban', 'rural', 'parking', 'conditions', 'special', 'vru', 'eco', 'risk'];
 const SEVERITIES = ['minor', 'major', 'critical'];
-const PREDICATES = ['max_speed', 'must_yield', 'min_following_time', 'must_stop', 'must_yield_pedestrian', 'must_stop_at_signal'];
+const PREDICATES = ['max_speed', 'must_yield', 'min_following_time', 'must_stop', 'must_yield_pedestrian', 'must_stop_at_signal', 'keep_right'];
 const SIGN_TYPES = ['b1', 'b2', 'c31'];
 const FACT_RE = /^rf\.[a-z]+\.[a-z0-9-]+\.[a-z0-9-]+$/;
 
@@ -79,6 +79,7 @@ function validateTrack(t, facts) {
       need(zones.has(r.zone) && (m.signals || []).some(sg => sg.id === r.signal), `rule ${r.id}: must_stop_at_signal needs zone and an existing signal`);
       if (r.yellow_severity !== undefined) need(SEVERITIES.includes(r.yellow_severity), `rule ${r.id}: bad yellow_severity`);
     }
+    if (r.type === 'keep_right') need((m.carriageways || []).some(cw => cw.centre_line && cw.centre_line !== 'none'), `rule ${r.id}: keep_right needs a carriageway with a centre line`);
     if (r.type === 'must_yield_pedestrian') {
       need(zones.has(r.zone) && zones.has(r.walk_zone), `rule ${r.id}: must_yield_pedestrian needs zone and walk_zone`);
       need((m.crossings || []).length > 0, `rule ${r.id}: a pedestrian rule needs a crossing drawn on the map`);
@@ -110,6 +111,14 @@ function validateTrack(t, facts) {
     need(isNum(p.red_s) && p.red_s >= 5 && isNum(p.green_s) && p.green_s >= 5 && isNum(p.yellow_s) && p.yellow_s >= 3 && p.yellow_s <= 6
       && isNum(p.red_yellow_s) && p.red_yellow_s >= 1 && p.red_yellow_s <= 3 && (p.offset_s === undefined || isNum(p.offset_s)),
       `signal ${sg.id}: phases out of range (red, green >= 5 s; yellow 3-6 s; red+yellow 1-3 s)`);
+  });
+  // Carriageways (ADR-0014, two-way streets): the road surface as drawn, with the marking down the middle.
+  const cwIds = new Set();
+  (m.carriageways || []).forEach(cw => {
+    need(typeof cw.id === 'string' && !cwIds.has(cw.id), `carriageway id missing or duplicate: ${cw.id}`); cwIds.add(cw.id);
+    need(Array.isArray(cw.points) && cw.points.length >= 2 && cw.points.every(isPt), `carriageway ${cw.id}: needs at least 2 points`);
+    need(isNum(cw.width) && cw.width >= 5 && cw.width <= 12, `carriageway ${cw.id}: width must be 5-12 m`);
+    need(['dashed', 'solid', 'none'].includes(cw.centre_line), `carriageway ${cw.id}: centre_line must be dashed, solid or none`);
   });
   const xwIds = new Set();
   (m.crossings || []).forEach(x => {
