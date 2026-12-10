@@ -178,4 +178,13 @@ Town block: one crossing between junction A and the roundabout, one on the 40 st
 because NPC cars cannot yet stop for people. Details may not stand where people walk to a crossing. New clip:
 `fault-must_yield_pedestrian`.
 
+**Lesson flow, 2026-12-10.** Kirill: hitting someone must fail the lesson at once; crossings should be busier;
+every run should open with a start menu. Hitting a pedestrian is now its own fault (`hit_pedestrian`) and ends
+the lesson on the spot, not passed, with the instructor saying why. Each crossing has two or three people who
+cross in groups, leaving gaps a careful driver can use (a schedule with no gaps made the test driver wait 80 s),
+plus people strolling on the pavements away from the crossings. Before every run a start menu offers "Starta
+körlektionen" or "Gå till huvudmenyn"; the instructor stays quiet until the lesson starts. The main menu is the
+game's own for now (new lesson, settings) and says plainly that inside the app it will lead back to the app.
+After the verdict: drive again, or main menu.
+
 Not built yet: blinker scoring, a first-person camera (Kirill, 2026-12-09: wanted as a choice later, not now), and a device build.

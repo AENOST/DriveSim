@@ -151,6 +151,7 @@ namespace DriveSim.Sim
         public int Points;               // points lost by this event (0 when none)
         public bool TimedOut;            // StepMissed because the run ran out of time
         public bool NotStopped;          // StepMissed because the car drove out of a stop_here zone without stopping
+        public bool HitPedestrian;       // Finished early: the learner hit a pedestrian
         public bool Passed; public int Score;   // Finished
     }
 
@@ -166,7 +167,7 @@ namespace DriveSim.Sim
         public int Score { get { return Math.Max(0, 100 - RouteLost - RulesLost); } }
         public bool Passed { get { return passed; } }
 
-        int cur, faultsSeen; bool announced, started, finished, passed, inStopZone;
+        int cur, faultsSeen; bool announced, started, finished, passed, inStopZone, hitPedestrian;
         readonly bool[] missed;
         readonly List<Sign> limitSigns = new List<Sign>(); readonly bool[] inLimit; double lastLimit;
 
@@ -198,12 +199,24 @@ namespace DriveSim.Sim
                 int pts = f.Severity == Severity.Critical ? Lesson.CriticalPoints : f.Severity == Severity.Major ? Lesson.MajorPoints : Lesson.MinorPoints;
                 RulesLost += pts;
                 if (f.Severity == Severity.Critical) CriticalFault = true;
+                if (f.RuleId == Simulation.HitPedestrian) hitPedestrian = true;
                 Emit(new LessonEvent
                 {
                     Kind = LessonEventKind.RuleFault, StepId = cur < Lesson.Steps.Count ? Lesson.Steps[cur].Id : null,
                     RuleId = f.RuleId, RuleType = spec != null ? spec.Type : f.RuleId, FactId = f.FactId,
                     Severity = f.Severity, Kmh = spec != null ? spec.Kmh : 0, Points = pts
                 });
+            }
+
+            // Hitting a person ends the lesson there and then, failed (Kirill, 2026-12-10). A real driving test would
+            // stop at that moment too; carrying on to collect "Bra." afterwards would teach the wrong thing.
+            if (hitPedestrian)
+            {
+                for (int i = cur; i < Lesson.Steps.Count; i++) missed[i] = true;
+                cur = Lesson.Steps.Count;
+                finished = true; passed = false;
+                Emit(new LessonEvent { Kind = LessonEventKind.Finished, Passed = false, Score = Score, HitPedestrian = true });
+                return;
             }
 
             // Speed-limit signs: said as the car passes the sign, which is where the limit starts. An announcement
@@ -299,7 +312,7 @@ namespace DriveSim.Sim
         static readonly string[] Names = { "follow_road", "turn_left", "turn_right", "roundabout_exit", "finish", "straight", "stop_here" };
         static readonly string[] OrdSv = { "första", "andra", "tredje", "fjärde", "femte", "sjätte" };
         static readonly string[] OrdEn = { "first", "second", "third", "fourth", "fifth", "sixth" };
-        static readonly string[] FaultTypes = { "max_speed", "must_yield", "min_following_time", "must_stop", "collision", "must_yield_pedestrian" };
+        static readonly string[] FaultTypes = { "max_speed", "must_yield", "min_following_time", "must_stop", "collision", "must_yield_pedestrian", "hit_pedestrian" };
 
         public static string InstructionName(Instruction i) { return Names[(int)i]; }
 
@@ -330,6 +343,7 @@ namespace DriveSim.Sim
                     string lim = e.Kmh.ToString("0", System.Globalization.CultureInfo.InvariantCulture);
                     return sv ? "Här gäller " + lim + " km/h." : "The speed limit here is " + lim + " km/h.";
                 case LessonEventKind.Finished:
+                    if (e.HitPedestrian) return sv ? "Du körde på en gående. Lektionen avbryts och är inte godkänd." : "You hit a pedestrian. The lesson stops here and is not passed.";
                     if (e.Passed) return sv ? "Bra kört. Övningslektionen är godkänd." : "Well driven. Practice lesson passed.";
                     return sv ? "Övningslektionen blev inte godkänd. Vi tar den igen." : "Practice lesson not passed. Let's do it again.";
             }
@@ -350,7 +364,7 @@ namespace DriveSim.Sim
                 case LessonEventKind.RuleFault:
                     string t = Array.IndexOf(FaultTypes, e.RuleType) >= 0 ? e.RuleType : "other";
                     return "fault-" + t + (t == "max_speed" ? "-" + ((int)Math.Round(e.Kmh)).ToString(System.Globalization.CultureInfo.InvariantCulture) : "");
-                case LessonEventKind.Finished: return e.Passed ? "finish-pass" : "finish-fail";
+                case LessonEventKind.Finished: return e.HitPedestrian ? "finish-hit_pedestrian" : e.Passed ? "finish-pass" : "finish-fail";
                 case LessonEventKind.SpeedLimit: return "limit-" + ((int)Math.Round(e.Kmh)).ToString(System.Globalization.CultureInfo.InvariantCulture);
             }
             return "";
@@ -405,6 +419,7 @@ namespace DriveSim.Sim
             all.Add(new LessonEvent { Kind = LessonEventKind.StepMissed, NotStopped = true });
             all.Add(new LessonEvent { Kind = LessonEventKind.Finished, Passed = true });
             all.Add(new LessonEvent { Kind = LessonEventKind.Finished, Passed = false });
+            all.Add(new LessonEvent { Kind = LessonEventKind.Finished, Passed = false, HitPedestrian = true });
             var dists = new List<int> { 0 };
             for (int d = 20; d <= MaxAnnounceM; d += 10) dists.Add(d);     // RoundTo10 never yields 10
             foreach (Instruction ins in Enum.GetValues(typeof(Instruction)))
@@ -474,6 +489,7 @@ namespace DriveSim.Sim
                 case "min_following_time": return sv ? "Håll längre avstånd till bilen framför." : "Keep a longer distance to the car in front.";
                 case "must_stop": return sv ? "Du har stopplikt här. Stanna helt vid linjen." : "There is a stop sign here. Come to a full stop at the line.";
                 case "collision": return sv ? "Krock." : "Collision.";
+                case "hit_pedestrian": return sv ? "Du körde på en gående!" : "You hit a pedestrian!";
                 case "must_yield_pedestrian": return sv ? "Du måste släppa fram gående vid övergångsstället." : "Give way to people on the crossing or about to step onto it.";
             }
             return sv ? "Där bröt du mot en trafikregel." : "That broke a traffic rule.";

@@ -5,6 +5,7 @@
     "sv": {
       "done": "Bra.",
       "fault-collision": "Krock.",
+      "fault-hit_pedestrian": "Du körde på en gående!",
       "fault-max_speed-100": "För fort. Här gäller 100 km/h.",
       "fault-max_speed-110": "För fort. Här gäller 110 km/h.",
       "fault-max_speed-120": "För fort. Här gäller 120 km/h.",
@@ -22,6 +23,7 @@
       "fault-must_yield_pedestrian": "Du måste släppa fram gående vid övergångsstället.",
       "fault-other": "Där bröt du mot en trafikregel.",
       "finish-fail": "Övningslektionen blev inte godkänd. Vi tar den igen.",
+      "finish-hit_pedestrian": "Du körde på en gående. Lektionen avbryts och är inte godkänd.",
       "finish-pass": "Bra kört. Övningslektionen är godkänd.",
       "ins-finish-d0": "Kör fram till målet.",
       "ins-finish-d100": "Om 100 meter, kör fram till målet.",
@@ -282,6 +284,7 @@
     "en": {
       "done": "Good.",
       "fault-collision": "Collision.",
+      "fault-hit_pedestrian": "You hit a pedestrian!",
       "fault-max_speed-100": "Too fast. The limit here is 100 km/h.",
       "fault-max_speed-110": "Too fast. The limit here is 110 km/h.",
       "fault-max_speed-120": "Too fast. The limit here is 120 km/h.",
@@ -299,6 +302,7 @@
       "fault-must_yield_pedestrian": "Give way to people on the crossing or about to step onto it.",
       "fault-other": "That broke a traffic rule.",
       "finish-fail": "Practice lesson not passed. Let's do it again.",
+      "finish-hit_pedestrian": "You hit a pedestrian. The lesson stops here and is not passed.",
       "finish-pass": "Well driven. Practice lesson passed.",
       "ins-finish-d0": "Drive on to the finish.",
       "ins-finish-d100": "In 100 metres, drive on to the finish.",

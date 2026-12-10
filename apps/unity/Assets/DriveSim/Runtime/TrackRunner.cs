@@ -60,10 +60,14 @@ namespace DriveSim.Game
 
         public Simulation Sim { get { return sim; } }
         public bool Paused { get; private set; }
+        /// <summary>Set up and drawn, but not started: the start menu is up (before every run, Kirill 2026-12-10).</summary>
+        public bool Waiting { get; private set; }
+        /// <summary>Steps in the planned route, for the start menu. 0 when there is no lesson.</summary>
+        public int PlannedSteps { get { return lesson != null ? lesson.Lesson.Steps.Count : 0; } }
         /// <summary>Stopped from the menu. An aborted lesson is neither passed nor failed and produces no report.</summary>
         public bool Aborted { get; private set; }
         /// <summary>The lesson (or free drive) has ended by itself or been aborted.</summary>
-        public bool Over { get { return Aborted || sim == null || sim.Done || (lesson != null && lesson.Done); } }
+        public bool Over { get { return !Waiting && (Aborted || sim == null || sim.Done || (lesson != null && lesson.Done)); } }
         float clock;   // lesson time on screen: stands still while paused, so a line does not fade behind the menu
         public RunReport Report { get; private set; }
         public LessonRun Lesson { get { return lesson; } }
@@ -86,7 +90,7 @@ namespace DriveSim.Game
 
         public void SetPaused(bool on)
         {
-            if (Over) on = false;
+            if (Over || Waiting) on = false;
             Paused = on;
             if (Controls != null) Controls.Suspended = on;
             AudioListener.pause = on;
@@ -98,7 +102,7 @@ namespace DriveSim.Game
             SetPaused(false);
             foreach (var v in npcViews) if (v != null) Destroy(v.gameObject);
             npcViews.Clear(); foreach (var v in pedViews) if (v != null) Destroy(v.gameObject); pedViews.Clear(); direction = remarkText = null;
-            sim = null; lesson = null; Report = null; error = null;
+            sim = null; lesson = null; Report = null; error = null; Waiting = false;
             eventsSeen = 0; accumulator = 0; clock = 0; Aborted = false;
             if (Restarted != null) Restarted();
             Begin();
@@ -140,6 +144,19 @@ namespace DriveSim.Game
             foreach (var pd in track.Pedestrians) pedViews.Add(MakePedestrian(pd.Id));
             StartLesson();
             Draw();
+            // Wait at the start menu. Nothing moves and the instructor stays quiet until StartDriving().
+            Waiting = true;
+            if (Controls != null) Controls.Suspended = true;
+        }
+
+        /// <summary>"Starta körlektionen": the instructor's first words, and the clock starts.</summary>
+        public void StartDriving()
+        {
+            if (!Waiting) return;
+            Waiting = false;
+            if (Controls != null) Controls.Suspended = false;
+            if (lesson != null) lesson.Observe();
+            Speak();
         }
 
         // A person, built from primitives in the town's style: legs, coat, head. Clothes picked from the id, so
@@ -170,6 +187,7 @@ namespace DriveSim.Game
 
         void Update()
         {
+            if (Waiting) { if (Input.GetKeyDown(KeyCode.Return)) StartDriving(); return; }
             if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P)) SetPaused(!Paused);
             if (Paused || Over) return;
             clock += Time.deltaTime;
@@ -199,9 +217,7 @@ namespace DriveSim.Game
                 Lesson planned = track.Network != null ? RoutePlanner.Plan(track, seed, new PlanOptions { MinJunctions = MinDecisions }) : null;
                 if (planned == null) { error = "This track has no road network a route can be planned on."; Debug.LogError(error); return; }
                 Debug.Log("Planned route, seed " + seed + ": " + planned.Steps.Count + " steps");
-                lesson = new LessonRun(planned, sim);
-                lesson.Observe();
-                Speak();
+                lesson = new LessonRun(planned, sim);   // first Observe (the intro) waits for StartDriving
                 return;
             }
             if (string.IsNullOrEmpty(LessonFile)) return;
@@ -209,11 +225,9 @@ namespace DriveSim.Game
             try
             {
                 lesson = new LessonRun(LessonLoader.Parse(File.ReadAllText(path), track), sim);
-                lesson.Observe();
             }
             catch (LessonFormatException ex) { error = ex.Message; Debug.LogError(error); lesson = null; }
             catch (IOException ex) { error = "Could not read " + path + ": " + ex.Message; Debug.LogError(error); lesson = null; }
-            Speak();
         }
 
         // Turns new lesson events into lines. Several can land in one frame ("Bra." then the next direction); they go
@@ -260,7 +274,9 @@ namespace DriveSim.Game
             {
                 var pd = sim.Pedestrians[i];
                 // Waiting means standing on the pavement (12 cm up); walking means on the road.
-                pedViews[i].position = new Vector3((float)pd.Pos.X, pd.Active ? 0f : 0.12f, (float)pd.Pos.Y);
+                // A small bob in step while walking, so people read as walking rather than sliding.
+                float bob = pd.Active ? Mathf.Abs(Mathf.Sin((float)sim.Time * 7f + i)) * 0.06f : 0f;
+                pedViews[i].position = new Vector3((float)pd.Pos.X, (pd.Active ? 0f : 0.12f) + bob, (float)pd.Pos.Y);
                 pedViews[i].rotation = Quaternion.Euler(0f, 90f - (float)(pd.Heading * Mathf.Rad2Deg), 0f);
             }
             for (int i = 0; i < npcViews.Count && i < sim.Npcs.Length; i++)

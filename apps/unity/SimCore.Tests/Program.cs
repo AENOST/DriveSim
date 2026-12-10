@@ -612,7 +612,8 @@ namespace SimCore.Tests
 
             // ---- pedestrian crossings (TrF 3 kap. 61 §): give way to people on the crossing or about to step onto it
             {
-                Ok(town.Crossings.Count == 2 && town.Pedestrians.Count == 2, "crossings: the town has two zebras and two people using them");
+                Ok(town.Crossings.Count == 2 && town.Pedestrians.FindAll(q => q.Id.StartsWith("ped_")).Count >= 5 && town.Pedestrians.FindAll(q => q.Id.StartsWith("walk_")).Count >= 3,
+                   "crossings: the town has two zebras, several people using them and people strolling on the pavements");
                 var ped = town.Pedestrians.Find(q => q.Id == "ped_mid");
                 Ok(!Simulation.PedestrianAt(ped, 5.9).Active, "crossings: nobody walks before their start time");
                 var midWalk = Simulation.PedestrianAt(ped, ped.SpawnT + ped.WalkS / 2);
@@ -640,6 +641,20 @@ namespace SimCore.Tests
                 var kindX = approach(true);
                 Ok(!kindX.Faults.Exists(x => x.RuleId == "yield_ped_mid") && kindX.Collisions == 0 && kindX.Ego.Pos.X > -40,
                    "crossings: a driver who waits for the pedestrian has no fault, no collision, and does get across");
+                {
+                    // Hitting someone ends the lesson on the spot, not passed (Kirill, 2026-12-10).
+                    var hplan = RoutePlanner.Plan(town, 3);
+                    var hs = new Simulation(town, 1);
+                    var hr = new LessonRun(hplan, hs); hr.Observe();
+                    hs.Tick = (int)Math.Round((ped.SpawnT + 3.0) / Simulation.Dt);
+                    hs.Ego.Pos = new Vec2(-62, 0); hs.Ego.Heading = 0; hs.Ego.Speed = 30 / 3.6;
+                    for (int k = 0; k < 400 && !hr.Done; k++) { hs.Step(Bots.Speed(hs.Ego.Speed, 30 / 3.6)); hr.Observe(); }
+                    var fin = hr.Events.Find(x => x.Kind == LessonEventKind.Finished);
+                    Ok(hs.Faults.Exists(x => x.RuleId == Simulation.HitPedestrian), "crossings: driving through a person is a hit, not just a yield fault");
+                    Ok(hr.Done && !hr.Passed && fin.HitPedestrian && hs.Ego.Pos.X < -30, "crossings: and the lesson ends right there, not passed");
+                    Ok(LessonText.Say(fin, "sv").StartsWith("Du körde på en gående. Lektionen avbryts och är inte godkänd.") && LessonText.Key(fin) == "finish-hit_pedestrian",
+                       "crossings: the instructor says the lesson stops and why");
+                }
                 var e = new LessonEvent { Kind = LessonEventKind.RuleFault, RuleType = "must_yield_pedestrian" };
                 Ok(LessonText.Say(e, "sv") == "Du måste släppa fram gående vid övergångsstället." && LessonText.Key(e) == "fault-must_yield_pedestrian",
                    "crossings: the instructor says why");
@@ -647,7 +662,7 @@ namespace SimCore.Tests
                 string tj = File.ReadAllText(Path.Combine(root, "packages/sim-contracts/tracks/track.town.block.001.json"));
                 foreach (var mut in new[] {
                     new KeyValuePair<string, string>("\"walk_zone\": \"xw_mid_walk\"", "\"walk_zone\": \"nowhere\""),
-                    new KeyValuePair<string, string>("\"period_s\": 24", "\"period_s\": 5"),
+                    new KeyValuePair<string, string>("\"period_s\": 30", "\"period_s\": 5"),
                     new KeyValuePair<string, string>("\"width\": 4", "\"width\": 12"),
                     new KeyValuePair<string, string>("\"speed_kmh\": 4.5", "\"speed_kmh\": 40") })
                 {

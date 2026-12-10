@@ -284,7 +284,9 @@ function validateDetails(d, tracksById) {
     need(!onRoad, `${at}: on or too close to the road (keep ${(ROAD_HALF_WIDTH + 0.3 + r).toFixed(1)} m from a lane centreline)`);
     const nearSign = signs.find(sg => pts.some(p => Math.hypot(p[0] - sg.pos[0], p[1] - sg.pos[1]) < 2.5 + r));
     need(!nearSign, `${at}: too close to sign ${nearSign && nearSign.id} - a traffic sign must stay in plain view`);
-    const peds = (track.map && track.map.pedestrians) || [];
+    // Only people who walk over a road need their way to the crossing kept clear; pavement strollers walk round.
+    const peds = ((track.map && track.map.pedestrians) || []).filter(pd => Array.isArray(pd.path) && pd.path.length === 2 &&
+      [0, 0.25, 0.5, 0.75, 1].some(f => roadDistance(track, [pd.path[0][0] + (pd.path[1][0] - pd.path[0][0]) * f, pd.path[0][1] + (pd.path[1][1] - pd.path[0][1]) * f]) < ROAD_HALF_WIDTH));
     const onWalk = peds.find(pd => pts.some(p => {
       const [a, b] = pd.path, abx = b[0] - a[0], aby = b[1] - a[1], L2 = abx * abx + aby * aby;
       const tt = Math.max(0, Math.min(1, ((p[0] - a[0]) * abx + (p[1] - a[1]) * aby) / L2));
