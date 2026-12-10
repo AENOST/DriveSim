@@ -10,6 +10,7 @@ namespace DriveSim.Sim
     public sealed class RuleSpec
     {
         public string Id, Type, FactId, Zone, ConflictPoint, ToLane, WalkZone;   // WalkZone: must_yield_pedestrian
+        public string Signal; public Severity YellowSeverity = Severity.Major;   // must_stop_at_signal
         public Severity Severity;
         public double Kmh, ToleranceKmh, MinGapS, MinS;
     }
@@ -39,6 +40,26 @@ namespace DriveSim.Sim
         public string Id; public Vec2 A, B; public double Width;
     }
 
+    public enum SignalLight { Red, RedYellow, Green, Yellow }
+
+    /// <summary>A three-light vehicle signal (VMF 3 kap.) on a fixed cycle, in the legal order red, red+yellow,
+    /// green, yellow, red. A pure function of time: offset_s is how far into the red phase the cycle is at t = 0.</summary>
+    public sealed class TrafficSignal
+    {
+        public string Id; public Vec2 Pos; public double FacingDeg; public Vec2 LineA, LineB;
+        public double RedS, RedYellowS, GreenS, YellowS, OffsetS;
+        public double CycleS { get { return RedS + RedYellowS + GreenS + YellowS; } }
+
+        public SignalLight At(double t)
+        {
+            double c = CycleS, x = ((t + OffsetS) % c + c) % c;
+            if (x < RedS) return SignalLight.Red;
+            x -= RedS; if (x < RedYellowS) return SignalLight.RedYellow;
+            x -= RedYellowS; if (x < GreenS) return SignalLight.Green;
+            return SignalLight.Yellow;
+        }
+    }
+
     public sealed class NpcSpec
     {
         public string Id, Lane;
@@ -62,6 +83,7 @@ namespace DriveSim.Sim
         public List<Sign> Signs = new List<Sign>();
         public List<PedestrianSpec> Pedestrians = new List<PedestrianSpec>();
         public List<Crossing> Crossings = new List<Crossing>();
+        public List<TrafficSignal> Signals = new List<TrafficSignal>();
         public RoadNetwork Network;      // optional (ADR-0014): roads and junctions a route can be planned on
     }
 
@@ -73,7 +95,7 @@ namespace DriveSim.Sim
 
     public static class TrackLoader
     {
-        static readonly string[] Predicates = { "max_speed", "must_yield", "min_following_time", "must_stop", "must_yield_pedestrian" };
+        static readonly string[] Predicates = { "max_speed", "must_yield", "min_following_time", "must_stop", "must_yield_pedestrian", "must_stop_at_signal" };
         static readonly string[] SignTypes = { "b1", "b2", "c31" };
 
         public static Track Parse(string json)
@@ -84,6 +106,15 @@ namespace DriveSim.Sim
             catch (JsonException ex) { problems.Add(ex.Message); }
             if (problems.Count > 0 || t == null) throw new TrackFormatException(problems);
             return t;
+        }
+
+        static bool ParseSeverity(string s, out Severity v)
+        {
+            v = Severity.Minor;
+            if (s == "minor") return true;
+            if (s == "major") { v = Severity.Major; return true; }
+            if (s == "critical") { v = Severity.Critical; return true; }
+            return false;
         }
 
         static Vec2 Pt(object o, string what)
@@ -218,6 +249,29 @@ namespace DriveSim.Sim
                     if (x.Width < 2 || x.Width > 8) problems.Add("crossing " + x.Id + ": width must be 2-8 m");
                     t.Crossings.Add(x);
                 }
+            object sigs;
+            if (map.TryGetValue("signals", out sigs))
+                foreach (var so in Json.Arr(sigs, "signals"))
+                {
+                    var sd = Json.Obj(so, "signal");
+                    var sg = new TrafficSignal { Id = Json.Str(Json.Get(sd, "id", "signal"), "signal.id") };
+                    string at = "signal " + sg.Id;
+                    sg.Pos = Pt(Json.Get(sd, "pos", at), "pos");
+                    sg.FacingDeg = Json.Num(Json.Get(sd, "facing_deg", at), "facing_deg");
+                    var la = Json.Arr(Json.Get(sd, "stop_line", at), "stop_line");
+                    if (la.Count != 2) { problems.Add(at + ": stop_line needs two points"); continue; }
+                    sg.LineA = Pt(la[0], "stop_line[0]"); sg.LineB = Pt(la[1], "stop_line[1]");
+                    var ph = Json.Obj(Json.Get(sd, "phases", at), "phases");
+                    sg.RedS = Json.Num(Json.Get(ph, "red_s", at), "red_s");
+                    sg.RedYellowS = Json.Num(Json.Get(ph, "red_yellow_s", at), "red_yellow_s");
+                    sg.GreenS = Json.Num(Json.Get(ph, "green_s", at), "green_s");
+                    sg.YellowS = Json.Num(Json.Get(ph, "yellow_s", at), "yellow_s");
+                    object off; sg.OffsetS = ph.TryGetValue("offset_s", out off) ? Json.Num(off, "offset_s") : 0;
+                    // Short phases are a trap, not a lesson: a yellow under 3 s cannot be stopped for from 50 km/h.
+                    if (sg.RedS < 5 || sg.GreenS < 5 || sg.YellowS < 3 || sg.YellowS > 6 || sg.RedYellowS < 1 || sg.RedYellowS > 3)
+                        problems.Add(at + ": phases out of range (red, green >= 5 s; yellow 3-6 s; red+yellow 1-3 s)");
+                    t.Signals.Add(sg);
+                }
             object net;
             if (map.TryGetValue("network", out net)) t.Network = RoadNetwork.Build(Json.Obj(net, "network"), t, problems);
 
@@ -273,6 +327,17 @@ namespace DriveSim.Sim
                     if (!t.ConflictPoints.ContainsKey(rs.ConflictPoint)) problems.Add("rule " + rs.Id + ": unknown conflict point " + rs.ConflictPoint);
                     if (!t.Lanes.ContainsKey(rs.ToLane)) problems.Add("rule " + rs.Id + ": unknown lane " + rs.ToLane);
                     if (rs.MinGapS <= 0) problems.Add("rule " + rs.Id + ": min_gap_s must be > 0");
+                }
+                else if (rs.Type == "must_stop_at_signal")
+                {
+                    // VMF 3 kap. 6 §: red (and red+yellow) - do not pass the stop line; yellow - the same, unless the car
+                    // was too close to stop safely when it turned. `zone` starts at the stop line.
+                    rs.Zone = Json.Str(Json.Get(o, "zone", "rule " + rs.Id), "zone");
+                    rs.Signal = Json.Str(Json.Get(o, "signal", "rule " + rs.Id), "signal");
+                    object ys;
+                    if (o.TryGetValue("yellow_severity", out ys)) { Severity yv; if (ParseSeverity(Json.Str(ys, "yellow_severity"), out yv)) rs.YellowSeverity = yv; else problems.Add("rule " + rs.Id + ": bad yellow_severity"); }
+                    if (!t.Zones.ContainsKey(rs.Zone)) problems.Add("rule " + rs.Id + ": unknown zone " + rs.Zone);
+                    if (!t.Signals.Exists(x => x.Id == rs.Signal)) problems.Add("rule " + rs.Id + ": unknown signal " + rs.Signal);
                 }
                 else if (rs.Type == "must_yield_pedestrian")
                 {

@@ -14,7 +14,8 @@
     "rf.trafikregler.cirkulationsplats.vajningsplikt",
     "rf.trafikregler.cirkulationsplats.motsols",
     "rf.trafikregler.hastighetsgranser.tattbebyggt",
-    "rf.trafikregler.overgangsstalle.obevakat"
+    "rf.trafikregler.overgangsstalle.obevakat",
+    "rf.trafikregler.trafiksignal.rott-gult"
   ],
   "conditions": {
     "time": "day",
@@ -670,6 +671,18 @@
           137,
           5.5
         ]
+      },
+      {
+        "id": "sig_w_zone",
+        "shape": "rect",
+        "min": [
+          -123,
+          -3.5
+        ],
+        "max": [
+          -117,
+          3.5
+        ]
       }
     ],
     "conflict_points": [
@@ -964,6 +977,18 @@
           3.5
         ],
         "width": 4
+      },
+      {
+        "id": "xs_w",
+        "a": [
+          -120,
+          -3.5
+        ],
+        "b": [
+          -120,
+          3.5
+        ],
+        "width": 4
       }
     ],
     "pedestrians": [
@@ -1094,6 +1119,65 @@
         "speed_kmh": 5,
         "spawn_t": 2,
         "period_s": 50
+      },
+      {
+        "id": "ped_sig1",
+        "path": [
+          [
+            -120,
+            -6
+          ],
+          [
+            -120,
+            6
+          ]
+        ],
+        "speed_kmh": 5,
+        "spawn_t": 1,
+        "period_s": 30.5
+      },
+      {
+        "id": "ped_sig2",
+        "path": [
+          [
+            -119,
+            6
+          ],
+          [
+            -119,
+            -6
+          ]
+        ],
+        "speed_kmh": 5.5,
+        "spawn_t": 1.5,
+        "period_s": 30.5
+      }
+    ],
+    "signals": [
+      {
+        "id": "sig_w",
+        "pos": [
+          -124,
+          -5
+        ],
+        "facing_deg": 180,
+        "stop_line": [
+          [
+            -123,
+            -3.5
+          ],
+          [
+            -123,
+            3.5
+          ]
+        ],
+        "phases": {
+          "red_s": 12,
+          "red_yellow_s": 1.5,
+          "green_s": 14,
+          "yellow_s": 3,
+          "offset_s": 0
+        }
       }
     ]
   },
@@ -1247,6 +1331,15 @@
       "walk_zone": "xw_b_walk",
       "fact": "rf.trafikregler.overgangsstalle.obevakat",
       "severity": "critical"
+    },
+    {
+      "id": "signal_w",
+      "type": "must_stop_at_signal",
+      "zone": "sig_w_zone",
+      "signal": "sig_w",
+      "fact": "rf.trafikregler.trafiksignal.rott-gult",
+      "severity": "critical",
+      "yellow_severity": "major"
     }
   ],
   "scoring": {

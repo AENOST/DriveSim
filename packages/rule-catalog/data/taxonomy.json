@@ -117,6 +117,10 @@
         "sv": "Vägmärken",
         "en": "Road signs"
       },
+      "trafiksignal": {
+        "sv": "Trafiksignaler",
+        "en": "Traffic lights"
+      },
       "overgangsstalle": {
         "sv": "Övergångsställe och cykelpassage",
         "en": "Pedestrian and cycle crossings"

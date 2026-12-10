@@ -464,7 +464,9 @@ namespace SimCore.Tests
                 var noStop = new PlanOptions { StopAtFinish = false };   // about högerregeln, not the stop
                 uint sd = 1; while (RoutePlanner.Plan(town, sd, noStop).Steps[0].TargetZone != "a_right") sd++;
                 var plan = RoutePlanner.Plan(town, sd, noStop);
-                var tsim = new Simulation(town, 1); var trun = new LessonRun(plan, tsim); trun.Observe();
+                var tsim = new Simulation(town, 1);
+                tsim.Tick = (int)Math.Round(13.5 / Simulation.Dt);   // start as the light at the first crossing turns green
+                var trun = new LessonRun(plan, tsim); trun.Observe();
                 var path = Bots.TownPath(plan); var f = new Bots.Follower(path.Points, 6);
                 while (!trun.Done && tsim.Tick < 9000)
                 {
@@ -612,7 +614,7 @@ namespace SimCore.Tests
 
             // ---- pedestrian crossings (TrF 3 kap. 61 §): give way to people on the crossing or about to step onto it
             {
-                Ok(town.Crossings.Count == 2 && town.Pedestrians.FindAll(q => q.Id.StartsWith("ped_")).Count >= 5 && town.Pedestrians.FindAll(q => q.Id.StartsWith("walk_")).Count >= 3,
+                Ok(town.Crossings.Count >= 2 && town.Pedestrians.FindAll(q => q.Id.StartsWith("ped_")).Count >= 5 && town.Pedestrians.FindAll(q => q.Id.StartsWith("walk_")).Count >= 3,
                    "crossings: the town has two zebras, several people using them and people strolling on the pavements");
                 var ped = town.Pedestrians.Find(q => q.Id == "ped_mid");
                 Ok(!Simulation.PedestrianAt(ped, 5.9).Active, "crossings: nobody walks before their start time");
@@ -669,6 +671,43 @@ namespace SimCore.Tests
                     bool threw = false;
                     try { TrackLoader.Parse(tj.Replace(mut.Key, mut.Value)); } catch (TrackFormatException) { threw = true; }
                     Ok(threw, "crossings: loader rejects " + mut.Value);
+                }
+            }
+
+            // ---- traffic signals (VMF 3 kap. 5-6 §§)
+            {
+                var sig = town.Signals.Find(x => x.Id == "sig_w");
+                Ok(sig != null && sig.At(0) == SignalLight.Red && sig.At(12.5) == SignalLight.RedYellow && sig.At(14) == SignalLight.Green
+                   && sig.At(28) == SignalLight.Yellow && sig.At(30.6) == SignalLight.Red,
+                   "signals: the cycle runs red, red+yellow, green, yellow, red, as the law orders it");
+                Func<double, double, double, Simulation> drive = (startT, frontToLine, kmh) =>
+                {
+                    var sm = new Simulation(town, 1);
+                    sm.Tick = (int)Math.Round(startT / Simulation.Dt);
+                    sm.Ego.Pos = new Vec2(-123 - frontToLine - 3.6, 0); sm.Ego.Heading = 0; sm.Ego.Speed = kmh / 3.6;
+                    for (int k = 0; k < 160 && !sm.Done; k++) sm.Step(Bots.Speed(sm.Ego.Speed, kmh / 3.6));
+                    return sm;
+                };
+                Func<Simulation, Fault> sf = sm => sm.Faults.Find(x => x.RuleId == "signal_w");
+                var red = drive(1, 10, 30);
+                Ok(sf(red).RuleId == "signal_w" && sf(red).Severity == Severity.Critical && sf(red).FactId == "rf.trafikregler.trafiksignal.rott-gult",
+                   "signals: driving over the stop line on red is critical, citing VMF 3:6");
+                Ok(sf(drive(15, 10, 40)).RuleId == null, "signals: on green there is nothing to judge");
+                Ok(sf(drive(27.4, 15, 50)).RuleId == null, "signals: too close to stop when it turned yellow - going on is right");
+                var late = drive(27.4, 40, 50);
+                Ok(sf(late).RuleId == "signal_w" && sf(late).Severity == Severity.Major, "signals: far enough to stop when it turned yellow, but went on - a major fault");
+                var e = new LessonEvent { Kind = LessonEventKind.RuleFault, RuleType = "must_stop_at_signal" };
+                Ok(LessonText.Say(e, "sv") == "Stanna vid stopplinjen när det är rött, och vid gult om du hinner." && LessonText.Key(e) == "fault-must_stop_at_signal",
+                   "signals: the instructor says what the light meant");
+                string tj = File.ReadAllText(Path.Combine(root, "packages/sim-contracts/tracks/track.town.block.001.json"));
+                foreach (var mut in new[] {
+                    new KeyValuePair<string, string>("\"yellow_s\": 3", "\"yellow_s\": 2"),
+                    new KeyValuePair<string, string>("\"signal\": \"sig_w\"", "\"signal\": \"nope\""),
+                    new KeyValuePair<string, string>("\"yellow_severity\": \"major\"", "\"yellow_severity\": \"huge\"") })
+                {
+                    bool threw = false;
+                    try { TrackLoader.Parse(tj.Replace(mut.Key, mut.Value)); } catch (TrackFormatException) { threw = true; }
+                    Ok(threw, "signals: loader rejects " + mut.Value);
                 }
             }
 
