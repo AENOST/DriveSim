@@ -38,8 +38,19 @@
     cooldownTimer = setInterval(() => {
       st.cooldown -= 1;
       if (st.cooldown <= 0) { st.cooldown = 0; clearInterval(cooldownTimer); cooldownTimer = null; }
-      if (ctx) ctx.redraw();
+      paintCooldown();
     }, 1000);
+  }
+  /* The tick changes one button, so it updates that button and nothing else. It used to call ctx.redraw(),
+   * which rebuilds the whole settings panel every second for a minute after a sign-in mail was requested:
+   * the code field was emptied, the "use a code instead" section collapsed and focus jumped to the heading
+   * while someone was typing the code, and any later field (the delete-account word) was wiped the same way.
+   * The next full render reads st.cooldown anyway, so a page that isn't showing the button needs nothing. */
+  function paintCooldown() {
+    const btn = ctx && ctx.app.querySelector('[data-acct-form="start"] button[type="submit"]');
+    if (!btn || st.busy) return;
+    btn.disabled = st.cooldown > 0;
+    btn.textContent = st.cooldown ? ac('sendWait').replace('{s}', st.cooldown) : ac('sendCode');
   }
 
   /** Always offered: a guest can have a name too. After signing in we ask for one if the account has none. */
@@ -289,6 +300,9 @@
     ctx = c;
     ctx.app.addEventListener('click', e => { const a = e.target.closest('[data-acct]'); if (a && ctx.inSettings()) { e.preventDefault(); onAction(a.dataset.acct); } });
     ctx.app.addEventListener('submit', e => { const f = e.target.closest('[data-acct-form]'); if (f) { e.preventDefault(); onSubmit(f); } });
+    // The delete form renders its field from st.deleteAccountInput, so keep that current as it is typed:
+    // a redraw from elsewhere (a sync finishing, say) then puts the word back instead of erasing it.
+    ctx.app.addEventListener('input', e => { if (e.target.id === 'acctDelWord') st.deleteAccountInput = e.target.value; });
   }
 
   root.DSAccount = { init, html, handleLink, displayName: localName };
