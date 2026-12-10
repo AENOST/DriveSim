@@ -13,12 +13,15 @@ like, and what will go wrong.
 Honest inventory, because every plan below depends on it.
 
 **Working and tested.** The theory-test app: PROVLÄGE (65 q, pass 52, 50 min), Blixtprov, weak-point
-practice with spaced repetition, an Elo/1PL learner model, exact Poisson-binomial readiness. Passwordless
-e-mail sign-in with guest→account merge and learner-state sync. Display names validated in the database.
-Light/dark theme applied before first paint. A daily streak. Settings as a menu of sub-pages. The complete
-driving-school authorisation model — invite codes, learner-only consent, immediate revocation, an access log
-the learner can read, a server-derived readiness figure. Two-way learner↔school messages (backend only).
-284 SQL assertions, 11 Node suites, 6 Playwright suites, all green in CI.
+practice with spaced repetition, an Elo/1PL learner model, exact Poisson-binomial readiness. A learning
+roadmap / level map — chapters by topic, 5–8-question levels plus a chapter test, single-path unlock on
+≥80%, replayable, feeding the same learner model/streak/readiness as every other mode (see S1.5 below).
+Passwordless e-mail sign-in with guest→account merge and learner-state sync. Display names validated in
+the database. Light/dark theme applied before first paint. A daily streak. Settings as a menu of
+sub-pages. The complete driving-school authorisation model — invite codes, learner-only consent,
+immediate revocation, an access log the learner can read, a server-derived readiness figure. Two-way
+learner↔school messages (backend only). 284+ SQL assertions, 11 Node suites, 6 Playwright suites, all
+green in CI.
 
 **Honestly weak.**
 1. **Answers are scored in the browser.** The bank ships to the client with its answer keys in
@@ -116,6 +119,38 @@ is still null on that re-entrant pass. Recorded as a new line in CLAUDE.md's Sca
 `school.py` — their fake servers predate this feature and 404'd the moment the real settings menu started
 polling for unread counts; not a chat-specific gap, just the first time a change to `app.js` touched every
 suite that opens the settings menu while signed in.
+
+---
+
+## S1.5 — Learning roadmap / level map ☑ *done, 10 Dec*
+
+**Why.** Kirill asked for a guided path from basic rules to the exam: sequential chapters, short levels,
+single-path unlock on passing, real recorded scores only, replayable, counted toward the same progress
+the other modes feed.
+
+**Shipped.** `packages/core/src/roadmap.js` (pure: chapter/level construction, deterministic chapter-test
+sampling, `statuses()` deriving locked/available/completed live from recorded `levels` data — no unlock
+flag is ever stored, per §4's never-invent-data rule). `apps/web/js/roadmap.js` (new mode module: map,
+level intro, question runner, result screen, wired into `app.js`'s `area` state machine alongside exam
+and practice). Learner document bumped to v4, adding `levels: {id → {best, passed, attempts}}`
+(`packages/core/src/learner.js`: `recordLevel`, sanitize/merge support — same commutative, idempotent
+shape as `days`). New migration `20261210000001_learner_levels.sql` extends
+`validate_learner_state` to accept v4 and the `levels` shape; v2/v3 documents remain valid. Every
+roadmap answer also calls the existing `L.record()`, so theta, SRS, daily streak and readiness are
+unaffected by which mode produced the answer. Bilingual (sv/en) throughout, `tests/i18n.js` green.
+
+**Verified.** `npm test` (1667 core assertions including a new roadmap suite + learner-levels suite),
+full `backend/supabase/tests/run.sh` (including new `45_learner_levels.sql`) against local Postgres 16,
+and a manual Playwright walkthrough: map renders one chapter per area, failing a level keeps it
+available and does not advance, passing unlocks exactly the next level with the real score recorded,
+progress survives a reload. All pre-existing modes and Playwright suites (`smoke`, `startpage`, `sync`,
+`exam`, `practice`, `school`, `account`, `chat`) still pass — no regressions.
+
+**Honestly deferred — this PR is the foundation, not the finish.** No Playwright e2e suite
+(`tests/e2e/roadmap.py`) yet for the new mode; the map/level/result screens use only minimal `data-`
+attribute markup and no CSS of their own (`.rmmap`, `.rmchapter`, `.rmlevel`, `.rmintro`, `.rmrun`,
+`.rmresult` are new, unstyled hooks) — visual design of the map is explicitly a later, separate pass for
+the Visual lane (friend + Gemini), per Kirill's own framing of the request.
 
 ---
 

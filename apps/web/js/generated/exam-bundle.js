@@ -402,14 +402,19 @@
   defs['./learner.js'] = function (module, exports, require) {
     /* Learner model: everything the adaptive modes know about one learner, as plain JSON (safe to store in
      * localStorage now and in Supabase later). Pure and immutable – every function returns a NEW learner.
-     *   { v:3, thetas:{topic:θ}, attempts:{topic:n}, srs:{factId:{ease,interval,reps,due}}, last:{factId:ms},
-     *     seen:[itemId], answered:n, days:{"YYYY-MM-DD":answersThatDay} }
+     *   { v:4, thetas:{topic:θ}, attempts:{topic:n}, srs:{factId:{ease,interval,reps,due}}, last:{factId:ms},
+     *     seen:[itemId], answered:n, days:{"YYYY-MM-DD":answersThatDay}, levels:{levelId:{best,passed,attempts}} }
      * `last` = when each fact was last reviewed (ms); it lets merge() decide which of two devices saw a fact most recently.
      * `days` drives the streak and the daily goal. Dates are LOCAL to the device that answered: a learner's "today"
      * is the one on their own clock, not UTC. Kept to the most recent MAX_DAYS so the document stays bounded.
-     * v1 (no `last`) and v2 (no `days`) documents are upgraded on load.
+     * `levels` is the roadmap's (roadmap.js) record of what has been played: per level id, the best score ever
+     * reached (0–100), whether it has ever been passed, and how many times it has been attempted. The roadmap's
+     * level-unlock logic is a pure function of this map (roadmap.js statuses()) — nothing about "unlocked" is
+     * stored here, only what was actually answered.
+     * v1 (no `last`), v2 (no `days`) and v3 (no `levels`) documents are upgraded on load.
      * Each answered question updates (1) the Elo/1PL skill θ of its topic (rating.js) and (2) the spaced-repetition
-     * state of every rule fact the question covers (srs.js). */
+     * state of every rule fact the question covers (srs.js), whichever mode it was answered in — Svagpunktsträning,
+     * Blixtprov, Provläge or a roadmap level all feed the same model. */
     const rating = require('./rating.js');
     const srs = require('./srs.js');
     const practice = require('./practice.js');
@@ -422,6 +427,7 @@
     /** How much day history to keep. Long enough for a streak worth having, short enough to stay small. */
     const MAX_DAYS = 90;
     const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+    const LEVEL_ID_RE = /^rm\.[a-z]+\.(l\d{2}|exam)$/;
     
     /** The local calendar day of a timestamp, as YYYY-MM-DD. Local, not UTC: at 00:30 in Sweden it is already today. */
     function dayKey(now) {
@@ -439,7 +445,7 @@
       return out;
     }
     
-    const emptyLearner = () => ({ v: 3, thetas: {}, attempts: {}, srs: {}, last: {}, seen: [], answered: 0, days: {} });
+    const emptyLearner = () => ({ v: 4, thetas: {}, attempts: {}, srs: {}, last: {}, seen: [], answered: 0, days: {}, levels: {} });
     
     /** Accept whatever was stored (possibly corrupt or from an older version) and return a valid learner. */
     function sanitize(raw) {
@@ -462,6 +468,13 @@
         if (DAY_RE.test(k) && num(v) && v > 0) days[k] = Math.min(1e5, Math.floor(v));
       }
       L.days = trimDays(days);
+      const levels = {};
+      for (const [k, v] of Object.entries(raw.levels || {})) {
+        if (v && LEVEL_ID_RE.test(k) && num(v.best) && num(v.attempts) && v.attempts >= 0) {
+          levels[k] = { best: Math.max(0, Math.min(100, Math.round(v.best))), passed: !!v.passed, attempts: Math.min(1e5, Math.floor(v.attempts)) };
+        }
+      }
+      L.levels = levels;
       return L;
     }
     
@@ -473,12 +486,26 @@
       const key = dayKey(now);
       const days = Object.assign({}, learner.days, { [key]: ((learner.days || {})[key] || 0) + 1 });
       return {
-        v: 3, thetas: r.thetas, attempts: r.attempts, srs: nextSrs,
+        v: 4, thetas: r.thetas, attempts: r.attempts, srs: nextSrs,
         last: Object.assign({}, learner.last, ...item.fact_ids.map(f => ({ [f]: now }))),
         seen: learner.seen.includes(item.id) ? learner.seen : learner.seen.concat([item.id]),
         answered: learner.answered + 1,
-        days: trimDays(days)
+        days: trimDays(days),
+        levels: learner.levels || {}
       };
+    }
+    
+    /** Record one roadmap level attempt (roadmap.js): `percent` is 0–100, `passed` whether it cleared
+     * PASS_PERCENT. The best score and pass flag only ever improve — a worse retry cannot undo a pass, and a
+     * level stays completed once it has been. `attempts` is a genuine count of real attempts, never a guess. */
+    function recordLevel(learner, levelId, percent, passed) {
+      const prev = (learner.levels || {})[levelId];
+      const next = {
+        best: Math.max(prev ? prev.best : 0, Math.round(percent)),
+        passed: !!(prev && prev.passed) || !!passed,
+        attempts: (prev ? prev.attempts : 0) + 1
+      };
+      return Object.assign({}, learner, { levels: Object.assign({}, learner.levels, { [levelId]: next }) });
     }
     
     /** Item ids for a Svagpunktsträning session: due facts first, then the weakest topics, plus a little exploration. */
@@ -533,10 +560,22 @@
       const days = {};
       for (const k of new Set([...Object.keys(a.days), ...Object.keys(b.days)])) days[k] = Math.max(a.days[k] || 0, b.days[k] || 0);
       out.days = trimDays(days);
+      // Levels: the best score and the pass flag only ever grow (same reasoning as days above — max keeps a
+      // repeated sync idempotent), so merging twice, or in either order, can never cost a learner a pass.
+      const levels = {};
+      for (const k of new Set([...Object.keys(a.levels), ...Object.keys(b.levels)])) {
+        const la = a.levels[k], lb = b.levels[k];
+        levels[k] = {
+          best: Math.max(la ? la.best : 0, lb ? lb.best : 0),
+          passed: !!(la && la.passed) || !!(lb && lb.passed),
+          attempts: Math.max(la ? la.attempts : 0, lb ? lb.attempts : 0)
+        };
+      }
+      out.levels = levels;
       return out;
     }
     
-    module.exports = { MIN_ANSWERS_FOR_READINESS, MIN_TOPIC_ANSWERS, MAX_DAYS, dayKey, emptyLearner, sanitize, merge, record, nextSession, weakTopics, dueCount, readinessOf };
+    module.exports = { MIN_ANSWERS_FOR_READINESS, MIN_TOPIC_ANSWERS, MAX_DAYS, dayKey, emptyLearner, sanitize, merge, record, recordLevel, nextSession, weakTopics, dueCount, readinessOf };
     
   };
   defs['./progress.js'] = function (module, exports, require) {
@@ -694,11 +733,143 @@
     module.exports = { validateDisplayName, normalizeDisplayName, MIN, MAX, MAX_DOTS, RESERVED, HIDDEN_RE };
     
   };
+  defs['./roadmap.js'] = function (module, exports, require) {
+    /* The learning roadmap: a level map from the first, easiest questions to a per-area "chapter test",
+     * covering the whole bank in order. Pure function of the bank (no learner data here) plus a second, pure
+     * function of a learner's recorded level results (statuses()) — together they are everything the roadmap
+     * screen needs to draw the map and decide what is playable.
+     *
+     * Shape: one chapter per official area (same order as the exam blueprint — AREAS in blueprint.js), each
+     * chapter a run of short levels (5–8 items, easiest difficulty first within the chapter) plus one
+     * chapter-test level at the end that samples across the whole area. The whole roadmap is ONE path:
+     * level N+1 unlocks only once level N has been passed, levels and chapter tests alike. A chapter's levels
+     * do not stand on their own — the path runs straight through every chapter in turn.
+     *
+     * Level/exam ids are stable and deterministic (`rm.<area>.lNN` / `rm.<area>.exam`) so a learner's recorded
+     * best score always lines up with the same set of questions, on any device, after any bank update that
+     * does not change that area's item count. */
+    const { AREAS, apportion } = require('./blueprint.js');
+    
+    /** A level is "passed" at this percentage correct or better. */
+    const PASS_PERCENT = 80;
+    const MIN_LEVEL_SIZE = 5;
+    const MAX_LEVEL_SIZE = 8;
+    /** How many questions a chapter test draws, capped by how many the area actually has. */
+    const EXAM_SIZE = 15;
+    /** Same shape as PROVLAGE's difficultyMix (blueprint.js) — a chapter test should look like a mini exam. */
+    const EXAM_DIFFICULTY_MIX = { 1: 0.25, 2: 0.5, 3: 0.25 };
+    
+    const levelId = (area, index) => `rm.${area}.l${String(index).padStart(2, '0')}`;
+    const examId = area => `rm.${area}.exam`;
+    
+    /** Split a sorted array into runs of `lo`–`hi` items, as even as possible. A trailing run smaller than
+     * `lo` (only possible when the pool does not divide evenly) is folded into the one before it rather than
+     * shipped as a near-empty level — a slightly longer last level reads better than a two-question one. */
+    function chunk(items, lo, hi) {
+      lo = lo === undefined ? MIN_LEVEL_SIZE : lo;
+      hi = hi === undefined ? MAX_LEVEL_SIZE : hi;
+      const n = items.length;
+      if (n === 0) return [];
+      const count = Math.max(1, Math.ceil(n / hi));
+      const base = Math.floor(n / count), extra = n % count;
+      const out = [];
+      let i = 0;
+      for (let c = 0; c < count; c++) {
+        const size = base + (c < extra ? 1 : 0);
+        out.push(items.slice(i, i + size));
+        i += size;
+      }
+      if (out.length > 1 && out[out.length - 1].length < lo) {
+        const last = out.pop();
+        out[out.length - 1] = out[out.length - 1].concat(last);
+      }
+      return out;
+    }
+    
+    /** A deterministic sample of one area for its chapter test: same difficulty mix as a real exam, same
+     * items every time (sorted by id, not drawn by seed) so "redo the chapter test" means the same test. */
+    function sampleExam(items) {
+      const n = Math.min(EXAM_SIZE, items.length);
+      const byId = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+      const byDiff = { 1: [], 2: [], 3: [] };
+      items.forEach(q => { (byDiff[q.difficulty] || byDiff[2]).push(q); });
+      Object.values(byDiff).forEach(arr => arr.sort(byId));
+      const want = apportion(EXAM_DIFFICULTY_MIX, n);
+      const out = [];
+      [1, 2, 3].forEach(d => out.push(...byDiff[d].slice(0, Math.min(want[d], byDiff[d].length))));
+      if (out.length < n) {
+        const used = new Set(out.map(q => q.id));
+        const rest = items.filter(q => !used.has(q.id)).sort(byId);
+        out.push(...rest.slice(0, n - out.length));
+      }
+      return out.sort(byId);
+    }
+    
+    /** Build the whole roadmap from the live bank. `items` should be the full, live question bank. */
+    function build(items) {
+      const chapters = AREAS.filter(area => items.some(q => q.area === area)).map(area => {
+        const pool = items.filter(q => q.area === area);
+        const byDiffThenId = (a, b) => (a.difficulty - b.difficulty) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+        const sorted = pool.slice().sort(byDiffThenId);
+        const levels = chunk(sorted).map((g, i) => ({ id: levelId(area, i), area, index: i, kind: 'level', itemIds: g.map(q => q.id) }));
+        levels.push({ id: examId(area), area, index: levels.length, kind: 'exam', itemIds: sampleExam(pool).map(q => q.id) });
+        return { area, levels };
+      });
+      return { chapters };
+    }
+    
+    /** Every level across every chapter, in path order (one continuous route from the first chapter to the last). */
+    const flatten = roadmap => roadmap.chapters.reduce((out, c) => out.concat(c.levels), []);
+    
+    /** correct/total as a 0–100 integer, the unit levels are scored and stored in. */
+    const percent = (correct, total) => (total ? Math.round((correct / total) * 100) : 0);
+    const isPass = pct => pct >= PASS_PERCENT;
+    
+    /**
+     * Status of every level for one learner, derived fresh from recorded results every time — nothing about
+     * "unlocked" is stored on its own, so the map can never drift from what was actually passed.
+     * @param {object} roadmap      from build()
+     * @param {object} levelsState  learner.levels: {levelId: {best, passed, attempts}} (learner.js)
+     * @returns {Array<{level, status:'locked'|'available'|'completed', best:(number|null), attempts:number}>}
+     */
+    function statuses(roadmap, levelsState) {
+      const L = levelsState || {};
+      let open = true; // the first level in the path is always reachable
+      return flatten(roadmap).map(level => {
+        const rec = L[level.id];
+        const passedHere = !!(rec && rec.passed);
+        const status = !open ? 'locked' : passedHere ? 'completed' : 'available';
+        open = open && passedHere; // the NEXT level only opens once this one has been passed
+        return { level, status, best: rec ? rec.best : null, attempts: rec ? rec.attempts : 0 };
+      });
+    }
+    
+    /** Per-chapter rollup for the map screen (how far into each chapter the learner has gotten). */
+    function chapterSummaries(roadmap, levelsState) {
+      const rows = new Map(statuses(roadmap, levelsState).map(r => [r.level.id, r]));
+      return roadmap.chapters.map(c => {
+        const levels = c.levels.map(l => rows.get(l.id));
+        return { area: c.area, levels, total: levels.length, completed: levels.filter(r => r.status === 'completed').length };
+      });
+    }
+    
+    /** The next level the learner has not yet completed (where to send "Continue"), or null if everything is done. */
+    function nextUp(roadmap, levelsState) {
+      const row = statuses(roadmap, levelsState).find(r => r.status !== 'completed');
+      return row ? row.level : null;
+    }
+    
+    module.exports = {
+      PASS_PERCENT, MIN_LEVEL_SIZE, MAX_LEVEL_SIZE, EXAM_SIZE, EXAM_DIFFICULTY_MIX,
+      levelId, examId, chunk, sampleExam, build, flatten, percent, isPass, statuses, chapterSummaries, nextUp
+    };
+    
+  };
   defs['./index.js'] = function (module, exports, require) {
     module.exports = Object.assign({},
       require('./rng.js'), require('./blueprint.js'), require('./exam.js'), require('./scoring.js'),
       { rating: require('./rating.js'), srs: require('./srs.js'), practice: require('./practice.js'), learner: require('./learner.js'), readiness: require('./readiness.js').readiness,
-        progress: require('./progress.js'), profile: require('./profile.js') });
+        progress: require('./progress.js'), profile: require('./profile.js'), roadmap: require('./roadmap.js') });
     
   };
   const cache = {};

@@ -35,7 +35,7 @@ function stampIndex(bundle) {
 }
 
 const coreDir = path.join(root, 'packages', 'core', 'src');
-const coreFiles = ['rng', 'blueprint', 'exam', 'scoring', 'rating', 'srs', 'practice', 'readiness', 'learner', 'progress', 'profile', 'index'];
+const coreFiles = ['rng', 'blueprint', 'exam', 'scoring', 'rating', 'srs', 'practice', 'readiness', 'learner', 'progress', 'profile', 'roadmap', 'index'];
 
 function build() {
   const Bank = require(path.join(root, 'packages', 'question-bank', 'src', 'index.js'));

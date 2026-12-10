@@ -1,7 +1,7 @@
 /* DriveSim – game flow, scoring, progress (localStorage), settings + language picker. */
 (function () {
   'use strict';
-  const D = window.DS, B = window.Board, I = window.I18N, X = window.DSExam, PR = window.DSPractice, AC = window.DSAccount, ST = window.DSStart, SC = window.DSSchool, CH = window.DSChat;
+  const D = window.DS, B = window.Board, I = window.I18N, X = window.DSExam, PR = window.DSPractice, RM = window.DSRoadmap, AC = window.DSAccount, ST = window.DSStart, SC = window.DSSchool, CH = window.DSChat;
   const app = document.getElementById('app');
   const KEY = 'drivesim.v1';
 
@@ -40,7 +40,8 @@
   /** Show whatever the player was on (home, a round in progress, or its result). */
   function rerender() {
     inSettings = false; inTeacher = false;
-    if (area === 'exam') X.render(); else if (area) PR.render(); else if (!run) home(); else if (run.done) result(); else show(true);
+    if (area === 'exam') X.render(); else if (area === 'roadmap') RM.render(); else if (area) PR.render();
+    else if (!run) home(); else if (run.done) result(); else show(true);
   }
 
   /* ---------- settings ---------- */
@@ -189,9 +190,9 @@
   }
   document.getElementById('settingsBtn').addEventListener('click', () => { if (!inSettings) { pushPage(null); settings(null); } });
 
-  /** Leave Provläge / Svagpunktsträning / Blixtprov (stops their clocks). */
+  /** Leave Provläge / Svagpunktsträning / Blixtprov / the roadmap (stops Provläge's and Blixtprov's clocks). */
   function leaveArea() {
-    if (area === 'exam') X.leave(); else if (area) PR.leave();
+    if (area === 'exam') X.leave(); else if (area === 'roadmap') RM.leave(); else if (area) PR.leave();
     area = null;
   }
 
@@ -465,10 +466,10 @@
   /* ---------- events ---------- */
   app.addEventListener('click', e => {
     const m = e.target.closest('[data-mode]');
-    if (m && ['exam', 'weak', 'blitz'].includes(m.dataset.mode)) {
+    if (m && ['exam', 'weak', 'blitz', 'roadmap'].includes(m.dataset.mode)) {
       inSettings = false; run = null; leaveArea(); if (board) { board.destroy(); board = null; }
       area = m.dataset.mode;
-      if (area === 'exam') X.open(); else PR.open(area);
+      if (area === 'exam') X.open(); else if (area === 'roadmap') RM.open(); else PR.open(area);
       return;
     }
     if (m) { start(m.dataset.mode); return; }
@@ -506,6 +507,7 @@
 
   X.init({ app, t, ex: k => t(D.UI.ex[k]), prog, save, lang: () => lang, home, inExam: () => area === 'exam', isSettings: () => inSettings });
   PR.init({ app, t, prog, save, lang: () => lang, home, active: () => area === 'weak' || area === 'blitz', isSettings: () => inSettings, onSessionDone: () => { syncNow(false); } });
+  RM.init({ app, t, prog, save, lang: () => lang, home, active: () => area === 'roadmap', isSettings: () => inSettings, onSessionDone: () => { syncNow(false); } });
   AC.init({ app, t, sync: SY, lang: () => lang, inSettings: () => inSettings, redraw: () => { if (inSettings) settings(setPage); }, syncNow, openSettings: () => settings('account'), onProfileChange: () => { SC.forget(); CH.forget(); if (!inSettings && !area && !run) home(); } });
   SC.init({ app, t, sync: SY, lang: () => lang, redraw: () => { if (inTeacher) teacherView(); else if (inSettings) settings(setPage); } });
   // Unlike school.js's redraw, chat's unread count is also shown on the home page now (the messages
