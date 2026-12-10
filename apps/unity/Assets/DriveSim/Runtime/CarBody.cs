@@ -1,0 +1,163 @@
+// A low-poly car body built in code (ADR-0014, "look", 2026-12-09): a real side profile - bonnet, windscreen,
+// roof, rear window, boot - instead of two boxes, with dark glass, headlights, tail lights that brighten when
+// braking, and four blinker lamps that flash with the learner's indicator. Cosmetic only.
+//
+// Built at runtime (and in the editor) rather than saved as a mesh asset, the same way TrackView draws the road,
+// so the sandbox builder never has to manage generated assets. The car's origin is the rear axle, as everywhere
+// else in the project; CentreZ is where the middle of the body sits relative to it.
+using DriveSim.Sim;
+using UnityEngine;
+
+namespace DriveSim.Game
+{
+    [ExecuteAlways]
+    public sealed class CarBody : MonoBehaviour
+    {
+        public Color Paint = new Color(0.85f, 0.25f, 0.20f);
+        public float Length = 4.5f, Width = 1.8f;
+        [Tooltip("Body centre along z, measured from the rear axle (the origin). Half the wheelbase looks right.")]
+        public float CentreZ = 1.35f;
+        [Tooltip("The learner's controls, for blinkers and brake lights. Empty on other road users.")]
+        public TouchControls Controls;
+
+        static readonly Color Glass = new Color(0.10f, 0.13f, 0.17f);
+        static readonly Color Trim = new Color(0.12f, 0.12f, 0.13f);
+        static readonly Color Head = new Color(1.0f, 0.97f, 0.85f);
+        static readonly Color TailDim = new Color(0.55f, 0.05f, 0.05f);
+        static readonly Color TailBright = new Color(1.0f, 0.12f, 0.10f);
+        static readonly Color Amber = new Color(1.0f, 0.62f, 0.05f);
+        static readonly Color AmberOff = new Color(0.45f, 0.32f, 0.12f);
+
+        GameObject brakeOn, brakeOff;
+        readonly GameObject[] blinkL = new GameObject[2], blinkR = new GameObject[2];
+
+        void OnEnable() { Rebuild(); }
+
+        [ContextMenu("Rebuild")]
+        public void Rebuild()
+        {
+            for (int i = transform.childCount - 1; i >= 0; i--)
+            {
+                var g = transform.GetChild(i).gameObject;
+                if (Application.isPlaying) Destroy(g); else DestroyImmediate(g);
+            }
+            float h = Length * 0.5f;
+            // Side profile (z along the car, y up), going round: underside, nose, bonnet, beltline, boot, tail.
+            Vector2[] body =
+            {
+                new Vector2(-h, 0.30f), new Vector2(h, 0.30f), new Vector2(h, 0.70f), new Vector2(h - 0.22f, 0.88f),
+                new Vector2(h - 1.05f, 1.00f), new Vector2(-h + 0.78f, 1.00f), new Vector2(-h + 0.18f, 0.94f), new Vector2(-h, 0.76f),
+            };
+            // Glasshouse: windscreen leans more than the rear window, like a real hatchback or saloon.
+            Vector2[] cabin = { new Vector2(-h + 0.80f, 1.00f), new Vector2(h - 1.07f, 1.00f), new Vector2(h - 1.75f, 1.40f), new Vector2(-h + 1.35f, 1.40f) };
+            Vector2[] roof = { new Vector2(-h + 1.33f, 1.39f), new Vector2(h - 1.73f, 1.39f), new Vector2(h - 1.78f, 1.46f), new Vector2(-h + 1.38f, 1.46f) };
+            Vector2[] skirt = { new Vector2(-h + 0.05f, 0.24f), new Vector2(h - 0.05f, 0.24f), new Vector2(h - 0.05f, 0.42f), new Vector2(-h + 0.05f, 0.42f) };
+
+            Part("body", Extrude(body, Width), Lit(Paint));
+            Part("glass", Extrude(cabin, Width * 0.86f), Lit(Glass));
+            Part("roof", Extrude(roof, Width * 0.87f), Lit(Paint));
+            Part("trim", Extrude(skirt, Width + 0.02f), Lit(Trim));
+
+            float fz = CentreZ + h + 0.005f, rz = CentreZ - h - 0.005f, x = Width * 0.5f - 0.32f;
+            for (int s = -1; s <= 1; s += 2) Lamp("head", new Vector3(s * x, 0.76f, fz), new Vector3(0.42f, 0.13f, 0.02f), Head);
+            brakeOff = new GameObject("tail (off)"); brakeOff.transform.SetParent(transform, false);
+            brakeOn = new GameObject("tail (braking)"); brakeOn.transform.SetParent(transform, false);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                Lamp("tail", new Vector3(s * x, 0.84f, rz), new Vector3(0.40f, 0.14f, 0.02f), TailDim).transform.SetParent(brakeOff.transform, true);
+                Lamp("tail", new Vector3(s * x, 0.84f, rz), new Vector3(0.40f, 0.14f, 0.02f), TailBright).transform.SetParent(brakeOn.transform, true);
+            }
+            brakeOn.SetActive(false);
+            // Blinkers at the four corners, wrapping round so they show from the side too.
+            float bx = Width * 0.5f - 0.06f;
+            blinkL[0] = Lamp("blink FL", new Vector3(bx, 0.72f, fz - 0.06f), new Vector3(0.10f, 0.10f, 0.14f), Amber);
+            blinkL[1] = Lamp("blink RL", new Vector3(bx, 0.84f, rz + 0.06f), new Vector3(0.10f, 0.10f, 0.14f), Amber);
+            blinkR[0] = Lamp("blink FR", new Vector3(-bx, 0.72f, fz - 0.06f), new Vector3(0.10f, 0.10f, 0.14f), Amber);
+            blinkR[1] = Lamp("blink RR", new Vector3(-bx, 0.84f, rz + 0.06f), new Vector3(0.10f, 0.10f, 0.14f), Amber);
+            foreach (var g in blinkL) g.GetComponent<Renderer>().sharedMaterial = Flat(AmberOff);
+            foreach (var g in blinkR) g.GetComponent<Renderer>().sharedMaterial = Flat(AmberOff);
+        }
+
+        void Update()
+        {
+            if (Controls == null || brakeOn == null) return;
+            bool braking = Controls.Current.Brake > 0.05;
+            brakeOn.SetActive(braking); brakeOff.SetActive(!braking);
+            bool flash = Mathf.Repeat(Time.time * 1.5f, 1f) < 0.5f;   // same rate as the on-screen blinker
+            Material on = Flat(Amber), off = Flat(AmberOff);
+            foreach (var g in blinkL) g.GetComponent<Renderer>().sharedMaterial = Controls.Indicator == Indicator.Left && flash ? on : off;
+            foreach (var g in blinkR) g.GetComponent<Renderer>().sharedMaterial = Controls.Indicator == Indicator.Right && flash ? on : off;
+        }
+
+        // ---- building
+
+        void Part(string name, Mesh m, Material mat)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(transform, false);
+            go.transform.localPosition = new Vector3(0f, 0f, CentreZ);
+            go.AddComponent<MeshFilter>().sharedMesh = m;
+            go.AddComponent<MeshRenderer>().sharedMaterial = mat;
+        }
+
+        GameObject Lamp(string name, Vector3 centre, Vector3 size, Color c)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = name;
+            var col = go.GetComponent<Collider>();
+            if (col != null) { if (Application.isPlaying) Destroy(col); else DestroyImmediate(col); }
+            go.transform.SetParent(transform, false);
+            go.transform.localPosition = centre;
+            go.transform.localScale = size;
+            go.GetComponent<Renderer>().sharedMaterial = Flat(c);   // unlit: lamps glow in shade too
+            return go;
+        }
+
+        /// <summary>A convex side profile (z, y) pushed out to the given width, faceted for the low-poly look.</summary>
+        static Mesh Extrude(Vector2[] prof, float width)
+        {
+            var v = new System.Collections.Generic.List<Vector3>();
+            var t = new System.Collections.Generic.List<int>();
+            float hx = width * 0.5f;
+            System.Action<Vector3, Vector3, Vector3> tri = (a, b, c) => { int i = v.Count; v.Add(a); v.Add(b); v.Add(c); t.Add(i); t.Add(i + 1); t.Add(i + 2); };
+            // The profile runs anticlockwise seen from +x; Unity draws clockwise faces, so the +x side is reversed.
+            for (int k = 1; k + 1 < prof.Length; k++)
+            {
+                Vector3 a = new Vector3(hx, prof[0].y, prof[0].x), b = new Vector3(hx, prof[k].y, prof[k].x), c = new Vector3(hx, prof[k + 1].y, prof[k + 1].x);
+                tri(a, c, b);
+                tri(new Vector3(-hx, a.y, a.z), new Vector3(-hx, b.y, b.z), new Vector3(-hx, c.y, c.z));
+            }
+            for (int k = 0; k < prof.Length; k++)
+            {
+                Vector2 p = prof[k], q = prof[(k + 1) % prof.Length];
+                Vector3 p0 = new Vector3(-hx, p.y, p.x), p1 = new Vector3(hx, p.y, p.x), q0 = new Vector3(-hx, q.y, q.x), q1 = new Vector3(hx, q.y, q.x);
+                tri(p0, q1, q0); tri(p0, p1, q1);   // outward, since the profile runs anticlockwise
+            }
+            var m = new Mesh { name = "car part" };
+            m.SetVertices(v); m.SetTriangles(t, 0);
+            m.RecalculateNormals(); m.RecalculateBounds();
+            return m;
+        }
+
+        // ---- materials (shared across all cars)
+
+        static readonly System.Collections.Generic.Dictionary<Color, Material> lit = new System.Collections.Generic.Dictionary<Color, Material>();
+        static readonly System.Collections.Generic.Dictionary<Color, Material> flat = new System.Collections.Generic.Dictionary<Color, Material>();
+
+        static Material Lit(Color c) { return Get(lit, c, "Lit"); }
+        static Material Flat(Color c) { return Get(flat, c, "Unlit"); }
+
+        static Material Get(System.Collections.Generic.Dictionary<Color, Material> cache, Color c, string kind)
+        {
+            Material m;
+            if (cache.TryGetValue(c, out m) && m != null) return m;
+            bool srp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline != null;
+            Shader s = Shader.Find(srp ? "Universal Render Pipeline/" + kind : kind == "Lit" ? "Standard" : "Unlit/Color");
+            if (s == null) s = Shader.Find("Standard");
+            m = new Material(s) { name = "CarBody " + kind, hideFlags = HideFlags.DontSave, color = c };
+            if (kind == "Lit" && m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", c == Glass ? 0.85f : 0.55f);
+            cache[c] = m;
+            return m;
+        }
+    }
+}

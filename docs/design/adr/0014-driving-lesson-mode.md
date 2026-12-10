@@ -138,4 +138,14 @@ and sounded as if it applied there: a limit is now said as the car passes the si
 whatever was being spoken: lines now carry a priority (direction/verdict over fault/missed/limit over "Bra."), and a
 newer line of equal or higher priority cuts the current one off.
 
-Not built yet: blinker lamps on the car, blinker scoring, a first-person camera (Kirill, 2026-12-09: wanted as a choice later, not now), and a device build.
+**Look, first pass, 2026-12-09.** Kirill wants one style between low-poly, realistic and cartoon (three switchable
+styles would weigh the app down). `TownDressing` dresses any track from where its roads are: pavements with kerbs,
+cut wherever they would lie on another road (so corners open at junctions without the track naming them), houses
+in rows facing the streets in Swedish facade colours with gable roofs, windows and doors, a second row in some
+blocks, trees and street lamps along the pavements, trees in the roundabout island. Seeded from the track id, so a
+track always gets the same town; one merged mesh per colour, so it stays a few dozen draw calls on a phone.
+`CarBody` replaces the two boxes with a real side profile, dark glass, headlights, tail lights that brighten when
+braking and four blinker lamps driven by the learner's indicator. Placement was checked in a top-down render of the
+same rules; the 3D result has not been seen by me. Menus and touch controls keep the placeholder look for now.
+
+Not built yet: blinker scoring, designed menus and touch controls, a first-person camera (Kirill, 2026-12-09: wanted as a choice later, not now), and a device build.
