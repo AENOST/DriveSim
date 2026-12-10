@@ -94,8 +94,10 @@ namespace DriveSim.Game
                 Lamp("tail", new Vector3(s * x, 0.84f, rz), new Vector3(0.40f, 0.14f, 0.02f), TailBright).transform.SetParent(brakeOn.transform, true);
             }
             brakeOn.SetActive(false);
-            // Blinkers at the four corners, wrapping round so they show from the side too.
-            float bx = Width * 0.5f - 0.06f;
+            // Blinkers at the four corners, wrapping round so they show from the side too. Unity is left-handed:
+            // with the car facing +z, its LEFT side is -x. (They were the wrong way round until Kirill saw the
+            // right lamps flash for a left signal, 2026-12-10.)
+            float bx = -(Width * 0.5f - 0.06f);
             blinkL[0] = Lamp("blink FL", new Vector3(bx, 0.72f, fz - 0.06f), new Vector3(0.10f, 0.10f, 0.14f), Amber);
             blinkL[1] = Lamp("blink RL", new Vector3(bx, 0.84f, rz + 0.06f), new Vector3(0.10f, 0.10f, 0.14f), Amber);
             blinkR[0] = Lamp("blink FR", new Vector3(-bx, 0.72f, fz - 0.06f), new Vector3(0.10f, 0.10f, 0.14f), Amber);
