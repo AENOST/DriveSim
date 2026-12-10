@@ -887,10 +887,14 @@ namespace SimCore.Tests
                     var f = new Bots.Follower(go.Points, 6);
                     while (s.Time < 200 && !turned)
                     {
-                        bool green = s.Lights[0] == SignalLight.Green;
+                        // Green now and still green after the turn: an oncoming car then has no reason to stop.
+                        bool green = s.Lights[0] == SignalLight.Green && sg.Signals[0].At(s.Time + 5) == SignalLight.Green;
                         int onc = -1;
                         for (int k = 0; k < s.Npcs.Length; k++)
-                            if (s.Npcs[k].Active && sg.Npcs[k].Lane == "wb" && s.Npcs[k].Speed > 5 && s.Npcs[k].Pos.X > -98 && s.Npcs[k].Pos.X < -80) onc = k;
+                            if (s.Npcs[k].Active && sg.Npcs[k].Lane == "wb" && s.Npcs[k].Speed > 5 && s.Npcs[k].Pos.X > -90 && s.Npcs[k].Pos.X < -72) onc = k;
+                        // Stay behind the car ahead (it turns right at these lights) until it has gone.
+                        bool leadThere = s.Npcs[0].Active && s.Npcs[0].Pos.Y > -12 && s.Npcs[0].Pos.X < -95;
+                        if (leadThere) { var hc = Bots.Speed(s.Ego.Speed, s.Ego.Pos.X > -135 ? 0 : 8); s.Step(new VehicleInput(hc.Throttle, s.Ego.Pos.X > -135 ? 1 : hc.Brake, f.Steer(s))); continue; }
                         if (s.Ego.Pos.X > -112 && green && onc >= 0) turned = true;
                         else { var c = Bots.Speed(s.Ego.Speed, s.Ego.Pos.X > -113 ? 0 : 8); s.Step(new VehicleInput(c.Throttle, s.Ego.Pos.X > -112.5 ? 1 : c.Brake, f.Steer(s))); }
                     }
@@ -915,6 +919,65 @@ namespace SimCore.Tests
                     }
                     Ok(!stuckInside && waitedAtOwn > 0, "signals: oncoming cars never stop inside the crossroads at the other direction's stop line");
                 }
+            }
+
+            // ---- NPCs that turn (Storgatan): slow for the corner, blink, and a left turner waits for the learner
+            {
+                string sgJson = File.ReadAllText(Path.Combine(root, "packages/sim-contracts/tracks/track.town.storgatan.001.json"));
+                var sg = TrackLoader.Parse(sgJson);
+                var turners = new List<int>();
+                for (int k = 0; k < sg.Npcs.Count; k++) if (sg.Npcs[k].Lane.Contains("_j")) turners.Add(k);
+                Ok(turners.Count >= 6, "npc turns: Storgatan has cars that turn (" + turners.Count + ")");
+                var ts = new Simulation(sg, 1); ts.StopAtEndZone = false;
+                double fastestInCorner = 0; var blinked = new HashSet<string>(); bool wrongBlink = false;
+                while (ts.Time < 200)
+                {
+                    ts.Step(new VehicleInput(0, 1, 0));
+                    foreach (int k in turners)
+                    {
+                        var n = ts.Npcs[k]; if (!n.Active) continue;
+                        var ln = sg.Lanes[sg.Npcs[k].Lane];
+                        // In the corner: where the lane's heading is changing fastest.
+                        double ta0 = Math.Atan2((ln.PointAt(n.S + 1) - ln.PointAt(n.S)).Y, (ln.PointAt(n.S + 1) - ln.PointAt(n.S)).X);
+                        double ta1 = Math.Atan2((ln.PointAt(n.S + 2) - ln.PointAt(n.S + 1)).Y, (ln.PointAt(n.S + 2) - ln.PointAt(n.S + 1)).X);
+                        double dh = Math.Abs(ta1 - ta0); if (dh > Math.PI) dh = 2 * Math.PI - dh;
+                        if (dh > 0.05 && n.S + 2 < ln.Length) fastestInCorner = Math.Max(fastestInCorner, n.Speed * 3.6);
+                        if (n.Turn != Indicator.Off) blinked.Add(sg.Npcs[k].Id);
+                        bool left = sg.Npcs[k].Lane.Contains("left");
+                        if ((n.Turn == Indicator.Left && !left) || (n.Turn == Indicator.Right && left)) wrongBlink = true;
+                    }
+                }
+                Ok(fastestInCorner > 5 && fastestInCorner < 22, "npc turns: careful cars take a corner at walking-to-cycling pace, not 50 (" + fastestInCorner.ToString("0") + " km/h at most)");
+                int startedTurning = 0; foreach (int k in turners) if (blinked.Contains(sg.Npcs[k].Id)) startedTurning++;
+                Ok(!wrongBlink && startedTurning >= 6, "npc turns: they blink, and on the side they turn to (" + startedTurning + " blinked)");
+
+                // The learner drives straight through Parkvägen at 35 km/h, at many different moments: a car turning
+                // left from the oncoming lane must never be in the way (TrF 3 kap. 24 § is for it as well).
+                string moved = sgJson.Replace("\"ego\": {\n    \"pos\": [\n      -225.0,", "\"ego\": {\n    \"pos\": [\n      110.0,");
+                Ok(moved != sgJson, "npc turns: test setup moves the learner to just before Parkvägen");
+                double closest = double.MaxValue; int waitedForLearner = 0, runs = 0;
+                for (double hold = 0; hold <= 120; hold += 1.5)
+                {
+                    var tr = TrackLoader.Parse(moved); var x = new Simulation(tr, 1); x.StopAtEndZone = false; runs++;
+                    bool sawWait = false;
+                    while (x.Ego.Pos.X < 200 && x.Time < hold + 40)
+                    {
+                        bool go = x.Time >= hold;
+                        var c = Bots.Speed(x.Ego.Speed, go ? 35 / 3.6 : 0);
+                        x.Step(new VehicleInput(c.Throttle, go ? c.Brake : 1, 0));
+                        if (!go) continue;
+                        for (int k = 0; k < x.Npcs.Length; k++)
+                        {
+                            if (!x.Npcs[k].Active || tr.Npcs[k].Lane != "wb_j3_left") continue;
+                            // Moving cars only: one standing mid-junction waiting to turn is meant to be close by.
+                            if (x.Npcs[k].Speed > 1.0 && x.Npcs[k].Pos.Y < 1.2) { double dd = Vec2.Distance(x.Npcs[k].Pos, x.Ego.Pos + new Vec2(1.35, 0)); closest = Math.Min(closest, dd); }
+                            if (x.Npcs[k].Speed < 0.2 && x.Npcs[k].Pos.X > 168 && x.Npcs[k].Pos.X < 178 && x.Ego.Pos.X < 172 && x.Ego.Pos.X > 130) sawWait = true;
+                        }
+                    }
+                    if (sawWait) waitedForLearner++;
+                }
+                Ok(closest > 6.0, "npc turns: a left-turning car never drives across close in front of a learner going straight on (closest while turning " + closest.ToString("0.0") + " m, " + runs + " runs)");
+                Ok(waitedForLearner > 0, "npc turns: and sometimes it visibly waits mid-junction for the learner (" + waitedForLearner + " runs)");
             }
 
             Ok(Enum.IsDefined(typeof(ControlScheme), 0) && (int)ControlScheme.Tilt == 2, "controls: saved scheme numbers are stable (append only)");

@@ -61,6 +61,16 @@ function validateTrack(t, facts) {
     need(lanes.has(n.lane), `npc ${n.id}: unknown lane ${n.lane}`);
     need(isNum(n.s0) && n.s0 >= 0 && isNum(n.speed_kmh) && n.speed_kmh >= 0 && isNum(n.spawn_t) && n.spawn_t >= 0, `npc ${n.id}: bad numbers`);
     need(n.drive === undefined || n.drive === 'fixed' || n.drive === 'careful', `npc ${n.id}: drive must be fixed or careful`);
+    // NPCs that turn (ADR-0014): where a careful NPC must let others go first.
+    if (n.yield !== undefined) {
+      need(Array.isArray(n.yield), `npc ${n.id}: yield must be a list`);
+      need(n.drive === 'careful', `npc ${n.id}: only a careful NPC can yield`);
+      (Array.isArray(n.yield) ? n.yield : []).forEach(y => {
+        need(y && (y.to === 'ego' || lanes.has(y.to)), `npc ${n.id}: yields to unknown lane ${y && y.to}`);
+        need(y && isPt(y.at), `npc ${n.id}: yield.at must be a point`);
+        need(y && isNum(y.gap_s) && y.gap_s >= 1 && y.gap_s <= 15, `npc ${n.id}: yield gap_s must be 1-15`);
+      });
+    }
   });
   need(t.end && zones.has(t.end.zone) && isNum(t.end.timeout_s) && t.end.timeout_s > 0, 'end needs an existing zone and a timeout');
 

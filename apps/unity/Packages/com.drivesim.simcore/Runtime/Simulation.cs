@@ -33,6 +33,8 @@ namespace DriveSim.Sim
     public struct NpcState
     {
         public string Id; public bool Active; public Vec2 Pos; public double Speed; public double S;
+        /// <summary>The indicator this car would show: a turn of more than 45° within the next 35 m of its lane.</summary>
+        public Indicator Turn;
     }
 
     public struct PedestrianState
@@ -105,12 +107,70 @@ namespace DriveSim.Sim
                 bool active = t >= n.SpawnT;
                 double s = n.S0 + v * Math.Max(0, t - n.SpawnT);
                 if (!lane.IsRing && s > lane.Length) active = false;                 // left the map
-                Npcs[i] = new NpcState { Id = n.Id, Active = active, S = s, Speed = v, Pos = lane.PointAt(s) };
+                Npcs[i] = new NpcState { Id = n.Id, Active = active, S = s, Speed = v, Pos = lane.PointAt(s), Turn = TurnAhead(lane, s) };
             }
         }
 
+        static double TangentAngle(Lane lane, double s)
+        {
+            double a = Math.Max(0, Math.Min(lane.Length - 0.2, s)), b = a + 0.2;
+            if (lane.IsRing) b %= lane.Length;
+            Vec2 d = lane.PointAt(b) - lane.PointAt(a);
+            return Math.Atan2(d.Y, d.X);
+        }
+
+        /// <summary>Left, right or off: how the lane bends over the next 35 m (ahead of the turn, and through it
+        /// until the last 45°). Positive heading change is to the left in track coordinates.</summary>
+        public static Indicator TurnAhead(Lane lane, double s)
+        {
+            if (lane.IsRing) return Indicator.Off;   // roundabouts: the planner's business, not a lane's shape
+            double h0 = TangentAngle(lane, s), best = 0;
+            for (double d = 2; d <= 35; d += 3)
+            {
+                if (s + d > lane.Length) break;
+                double dh = TangentAngle(lane, s + d) - h0;
+                while (dh > Math.PI) dh -= 2 * Math.PI; while (dh < -Math.PI) dh += 2 * Math.PI;
+                if (Math.Abs(dh) > Math.Abs(best)) best = dh;
+            }
+            return best > Math.PI / 4 ? Indicator.Left : best < -Math.PI / 4 ? Indicator.Right : Indicator.Off;
+        }
+
+        /// <summary>Is NPC k's own lane going through point p (within 2 m)? If so, how far along it p lies.</summary>
+        bool Through(int k, Vec2 p, out double sAt)
+        {
+            var lane = Track.Lanes[Track.Npcs[k].Lane];
+            sAt = lane.ProjectS(p);
+            return Vec2.Distance(lane.PointAt(sAt), p) <= 2.0;
+        }
+
+        /// <summary>Seconds until NPC k's front reaches p along its own lane; 0 if it is on it now, +inf if it has
+        /// passed p or does not go there.</summary>
+        double ArrivalS(int k, Vec2 p)
+        {
+            double sAt;
+            if (!Npcs[k].Active || !Through(k, p, out sAt)) return double.PositiveInfinity;
+            var lane = Track.Lanes[Track.Npcs[k].Lane];
+            double ahead = sAt - Npcs[k].S;
+            if (lane.IsRing) { double L = lane.Length; ahead = ((ahead % L) + L) % L; }
+            if (ahead < -NpcCarLength) return double.PositiveInfinity;   // clear of it
+            if (ahead < NpcCarLength * 0.8) return 0;                    // on it
+            return (ahead - NpcCarLength * 0.8) / Math.Max(Npcs[k].Speed, 0.5);
+        }
+
         /// <summary>The careful driver's ceiling on speed for what is ahead on its own lane.</summary>
-        const double NpcCarLength = 4.5, NpcAccel = 2.0, NpcBrake = 4.0, NpcComfortBrake = 2.5;
+        const double NpcCarLength = 4.5, NpcAccel = 2.0, NpcBrake = 4.0, NpcComfortBrake = 2.5, NpcCornerAccel = 2.5;
+
+        static Vec2 Dir(Lane lane, double s) { double a = TangentAngle(lane, s); return new Vec2(Math.Cos(a), Math.Sin(a)); }
+
+        /// <summary>A turning lane that begins on another lane counts as that lane for yielding: a westbound car
+        /// that later turns is still westbound traffic until it does.</summary>
+        bool LaneStartsAs(string laneId, string baseId)
+        {
+            Lane a = Track.Lanes[laneId], b = Track.Lanes[baseId];
+            if (a.IsRing || b.IsRing) return false;
+            Vec2 p = a.PointAt(0); double sb = b.ProjectS(p);
+            return Vec2.Distance(b.PointAt(sb), p) < 0.5;
+        }
 
         void UpdateCareful(int i, NpcSpec n, Lane lane)
         {
@@ -150,13 +210,58 @@ namespace DriveSim.Sim
                 for (int k = 0; k < Pedestrians.Length; k++) if (Pedestrians[k].Active && walk.Contains(Pedestrians[k].Pos)) { someone = true; break; }
                 if (someone) limit = Math.Min(limit, stopBy(sz - 3 - front));
             }
-            // The car in front - another NPC on this lane, or the learner if they are on it - with a 2 s gap.
+            // Bends ahead: slow to a speed the corner allows (2.5 m/s² sideways), braking gently on the way in.
+            if (!lane.IsRing)
+                for (double d = 0; d <= 45 && s + d + 3 <= lane.Length; d += 3)
+                {
+                    double dh = TangentAngle(lane, s + d + 3) - TangentAngle(lane, s + d);
+                    while (dh > Math.PI) dh -= 2 * Math.PI; while (dh < -Math.PI) dh += 2 * Math.PI;
+                    double k = Math.Abs(dh) / 3.0;
+                    if (k < 0.01) continue;
+                    double vc = Math.Sqrt(NpcCornerAccel / k);
+                    limit = Math.Min(limit, Math.Sqrt(vc * vc + 2 * NpcComfortBrake * Math.Max(0, d - NpcCarLength * 0.5)));
+                }
+            // Where it must let others go first (a left turn across oncoming traffic): wait 4 m short of the
+            // point while anyone heading for it would get there within gap_s. Once the nose is past the waiting
+            // place it is committed and goes - stopping in the other lane would be worse.
+            foreach (var y in n.Yields)
+            {
+                double sp = lane.ProjectS(y.At), wait = sp - 4 - front;
+                if (Vec2.Distance(lane.PointAt(sp), y.At) > 2 || wait < -0.5) continue;
+                bool someone = false;
+                if (y.To == "ego")
+                {
+                    Vec2 h = new Vec2(Math.Cos(Ego.Heading), Math.Sin(Ego.Heading)), d = y.At - Ego.Pos;
+                    double along = d.X * h.X + d.Y * h.Y, side = Math.Abs(d.X * h.Y - d.Y * h.X);
+                    someone = side < 3 && along > -4 && (along < 8 || along / Math.Max(Ego.Speed, 0.5) < y.GapS);
+                }
+                else
+                    for (int k = 0; k < Npcs.Length && !someone; k++)
+                        if (k != i && LaneStartsAs(Track.Npcs[k].Lane, y.To))
+                            someone = ArrivalS(k, y.At) < y.GapS;
+                if (someone) limit = Math.Min(limit, stopBy(wait));
+            }
+            // The car in front, with a 2 s gap: any other NPC ahead on this NPC's own path going the same way (a car
+            // on another lane id shares the road before or after a turn), or the learner if they are on it. Anything
+            // standing across the path - a car mid-turn - counts too, with no gap but a stop short of it.
             double lead = double.MaxValue;
+            Vec2 myDir = Dir(lane, s);
             for (int k = 0; k < Npcs.Length; k++)
             {
-                if (k == i || !Npcs[k].Active || Track.Npcs[k].Lane != n.Lane) continue;
-                double ds = Npcs[k].S - s; if (lane.IsRing && ds < 0) ds += lane.Length;
-                if (ds > 0) lead = Math.Min(lead, ds);
+                if (k == i || !Npcs[k].Active) continue;
+                double ds;
+                if (Track.Npcs[k].Lane == n.Lane) { ds = Npcs[k].S - s; if (lane.IsRing && ds < 0) ds += lane.Length; }
+                else
+                {
+                    double sk = lane.ProjectS(Npcs[k].Pos);
+                    double off = Vec2.Distance(lane.PointAt(sk), Npcs[k].Pos);
+                    Vec2 kDir = Dir(Track.Lanes[Track.Npcs[k].Lane], Npcs[k].S);
+                    double same = myDir.X * kDir.X + myDir.Y * kDir.Y;
+                    if (off > (same > 0.5 ? 2.2 : 1.8) || same < -0.3) continue;   // oncoming, or not on this path
+                    ds = sk - s;
+                    if (ds > 0 && ds < 40) ds += same > 0.5 ? 0 : -2.0;
+                }
+                if (ds > 0 && ds < 80) lead = Math.Min(lead, ds);
             }
             double se = lane.ProjectS(Ego.Pos);
             if (Vec2.Distance(lane.PointAt(se), Ego.Pos) < 2.5 && se > s) lead = Math.Min(lead, se - s);
@@ -172,7 +277,7 @@ namespace DriveSim.Sim
             if (lane.IsRing) s %= lane.Length;
             bool gone = !lane.IsRing && s > lane.Length;
             npcS[i] = s; npcV[i] = v;
-            Npcs[i] = new NpcState { Id = n.Id, Active = !gone, S = s, Speed = v, Pos = lane.PointAt(Math.Min(s, lane.Length)) };
+            Npcs[i] = new NpcState { Id = n.Id, Active = !gone, S = s, Speed = v, Pos = lane.PointAt(Math.Min(s, lane.Length)), Turn = TurnAhead(lane, s) };
         }
 
         /// <summary>Where a pedestrian is at time t: walking A->B, waiting, walking B->A, waiting, ... from spawn_t.
@@ -381,11 +486,17 @@ namespace DriveSim.Sim
         // The ego enters the yield zone: is a road user on `to_lane` closer to the conflict point than min_gap_s?
         void CheckYield(RuleSpec spec)
         {
-            var lane = Track.Lanes[spec.ToLane]; Vec2 cp = Track.ConflictPoints[spec.ConflictPoint];
-            double sCp = lane.ProjectS(cp);
+            Vec2 cp = Track.ConflictPoints[spec.ConflictPoint];
             for (int i = 0; i < Npcs.Length; i++)
             {
-                if (!Npcs[i].Active || Track.Npcs[i].Lane != spec.ToLane || Npcs[i].Speed < 0.1) continue;
+                // Road users on to_lane, and any whose lane starts as to_lane and still goes through the conflict
+                // point - a westbound car that will turn later is westbound traffic until it does.
+                string own = Track.Npcs[i].Lane;
+                if (!Npcs[i].Active || Npcs[i].Speed < 0.1) continue;
+                if (own != spec.ToLane && !LaneStartsAs(own, spec.ToLane)) continue;
+                var lane = Track.Lanes[own];
+                double sCp = lane.ProjectS(cp);
+                if (own != spec.ToLane && Vec2.Distance(lane.PointAt(sCp), cp) > 2.0) continue;   // turns off before
                 double ahead = sCp - Npcs[i].S;
                 if (lane.IsRing) { double L = lane.Length; ahead = ((ahead % L) + L) % L; }
                 if (ahead < 0) continue;                                        // already past the conflict point

@@ -234,4 +234,20 @@ when it turned red (it now drives on). Known weak spots: `min_following_time` wo
 as "the car in front", so the new town does not use it yet; NPCs never turn; the right-hand-rule cars are fixed
 and could in principle meet a careful car the learner has slowed down.
 
+**NPCs that turn, 2026-12-10.** A turning NPC is a careful NPC on a lane that bends: the lane is drawn through the
+corner as a polyline (straight, a 5.5-6.5 m arc, straight). Careful NPCs now slow for bends ahead (2.5 m/s²
+sideways, braking gently on the way in), show their indicator from 35 m before a turn of more than 45° until the
+last of it (`NpcState.Turn`, drawn on their own lamps), and may carry `yield`: points on their way where they wait
+4 m short while anyone heading for it - another lane's traffic, or the learner - would arrive within `gap_s`;
+past the waiting place they are committed and go. "The car in front" is now found by geometry, not by lane id, so
+a car that will turn and a car that will not still queue behind each other, and a car standing across the path
+mid-turn is stopped for. `must_yield` rules count a turning car as `to_lane` traffic until it turns off (its lane
+starts as `to_lane` and still goes through the conflict point). Storgatan: the car ahead now turns right at the
+lights; of the oncoming cars, every third turns right into the school street and every fourth turns left at
+Parkvägen across the learner's lane, giving way to the learner and to eastbound cars. The left-turn yield zones
+for the learner now begin at y = -1 m (the rear axle as the car swings out), because judged at the oncoming lane
+itself the oncoming car had usually gone by. Weak spots: a learner drifting more than 0.75 m left while going
+straight through a junction would enter that zone and be judged as turning; turning NPCs never yield to
+pedestrians except at a zebra; left turners meeting each other are not handled.
+
 Not built yet: blinker scoring, a first-person camera (Kirill, 2026-12-09: wanted as a choice later, not now), and a device build.
