@@ -36,7 +36,7 @@
   --field-edge: #1c3f2a;
   --white: #ffffff;
   --stroke-dark: #131b24;
-  --car-outline: #131b24;
+  --car-outline: #0c1218;
   --focus: var(--yellow);
   --accentink: #ffd74a;      /* high-contrast gold for text in dark mode */
   --tint-exam: #204468;
@@ -87,7 +87,7 @@ html[data-theme="light"] {
   --field-edge: #1e452e;
   --white: #ffffff;
   --stroke-dark: #23201b;
-  --car-outline: #f3ecdd;
+  --car-outline: #fbf7ed;
   --focus: #004982;          /* yellow on cream is unreadable as a focus ring */
   --accentink: #004982;      /* 7.8:1 on --card */
   --tint-exam: #d4dfe8;
@@ -280,6 +280,40 @@ footer p { margin-inline: auto; margin-block: 0; max-width: 66ch; }
 .ghost:hover:not(:disabled) { color: var(--ink); border-color: var(--line-strong); background: var(--card2); }
 .ghost.small { padding: .36rem .82rem; font-size: .88rem; }
 
+/* Back / Return-to-menu navigation buttons: higher visual prominence in both themes without competing with .primary CTA. */
+.ghost[data-act="home"],
+.ghost[data-act="back-settings"],
+.ghost[data-act="back-menu"],
+.ghost[data-ex="menu"],
+.ghost[data-pr="menu"] {
+  background: color-mix(in srgb, var(--accentink) 12%, var(--card));
+  border: 1.5px solid color-mix(in srgb, var(--accentink) 55%, var(--line-strong));
+  color: var(--ink);
+  font-weight: 700;
+  padding: .48rem 1.05rem;
+  box-shadow: var(--shadow-sm);
+  transition: color .14s ease, border-color .14s ease, background .14s ease, transform .12s ease, box-shadow .14s ease;
+}
+.ghost[data-act="home"]:hover:not(:disabled),
+.ghost[data-act="back-settings"]:hover:not(:disabled),
+.ghost[data-act="back-menu"]:hover:not(:disabled),
+.ghost[data-ex="menu"]:hover:not(:disabled),
+.ghost[data-pr="menu"]:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accentink) 22%, var(--card));
+  border-color: var(--accentink);
+  color: var(--ink);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+.ghost[data-act="home"] .arrow,
+.ghost[data-act="back-settings"] .arrow,
+.ghost[data-act="back-menu"] .arrow,
+.ghost[data-ex="menu"] .arrow,
+.ghost[data-pr="menu"] .arrow {
+  color: var(--accentink);
+  font-weight: 800;
+}
+
 .linkbtn {
   background: none;
   border: 0;
@@ -307,30 +341,39 @@ footer p { margin-inline: auto; margin-block: 0; max-width: 66ch; }
   transition: width .45s cubic-bezier(.22, 1, .36, 1);
 }
 
-/* Little car driving ahead of the progress fill, wheels resting on the bottom edge of the bar. */
+/* Little car driving ahead of the progress fill, wheels resting on the bottom edge of the bar.
+ * padding-inline-end reserves the car's width inside the track so 0% starts flush and 100% never overflows.
+ * ::before renders a crisp vector outline (filter:drop-shadow on a masked element is clipped by mask), ::after draws the body. */
 .run .prog, .exam .prog {
   overflow: visible;
   position: relative;
+  padding-inline-end: 34px;
 }
-.exam .prog { margin-top: .7rem; }
+.exam .prog { margin-top: .85rem; }
 .run .prog i, .exam .prog i { position: relative; }
+.run .prog i::before, .exam .prog i::before,
 .run .prog i::after, .exam .prog i::after {
   content: "";
   position: absolute;
-  inset-inline-end: -25px;
-  bottom: -1px;
-  width: 26px;
-  height: 13px;
-  background-color: var(--accentink);
+  inset-inline-end: -34px;
+  bottom: -2px;
+  width: 34px;
+  height: 18px;
   pointer-events: none;
-  filter:
-    drop-shadow(1px 0 0 var(--car-outline))
-    drop-shadow(-1px 0 0 var(--car-outline))
-    drop-shadow(0 1px 0 var(--car-outline))
-    drop-shadow(0 -1px 0 var(--car-outline));
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 14'%3E%3Cpath fill='black' fill-rule='evenodd' d='M3 10.5H25c1.1 0 2-.9 2-2V7.6c0-.9-.7-1.7-1.6-1.9L21.5 5 18.4 1.8c-.6-.6-1.4-.9-2.2-.9H9.5c-1 0-1.9.5-2.5 1.3L4.7 5.2 2.4 5.7C1.5 5.9 1 6.7 1 7.6v.9c0 1.1.9 2 2 2Zm5.2-5.4 1.7-2.4h3.3v2.4H8.2Zm6.1-2.4h2.1l2.7 2.4h-4.8V2.7Z'/%3E%3Ccircle cx='7.5' cy='11.5' r='2.5' fill='black'/%3E%3Ccircle cx='20.5' cy='11.5' r='2.5' fill='black'/%3E%3C/svg%3E") center bottom / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 14'%3E%3Cpath fill='black' fill-rule='evenodd' d='M3 10.5H25c1.1 0 2-.9 2-2V7.6c0-.9-.7-1.7-1.6-1.9L21.5 5 18.4 1.8c-.6-.6-1.4-.9-2.2-.9H9.5c-1 0-1.9.5-2.5 1.3L4.7 5.2 2.4 5.7C1.5 5.9 1 6.7 1 7.6v.9c0 1.1.9 2 2 2Zm5.2-5.4 1.7-2.4h3.3v2.4H8.2Zm6.1-2.4h2.1l2.7 2.4h-4.8V2.7Z'/%3E%3Ccircle cx='7.5' cy='11.5' r='2.5' fill='black'/%3E%3Ccircle cx='20.5' cy='11.5' r='2.5' fill='black'/%3E%3C/svg%3E") center bottom / contain no-repeat;
 }
+.run .prog i::before, .exam .prog i::before {
+  z-index: 1;
+  background-color: var(--car-outline);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 18'%3E%3Cg fill='black' stroke='black' stroke-width='2.8' stroke-linejoin='round'%3E%3Cpath d='M5 13H29c1.2 0 2.2-.9 2.2-2.1v-1c0-1-.7-1.8-1.7-2L25.2 7 21.8 3.5c-.7-.7-1.5-1-2.5-1h-7.2c-1.1 0-2.1.5-2.7 1.4L6.8 7.1 4.4 7.7C3.4 7.9 2.8 8.7 2.8 9.7v1.1C2.8 12 3.8 13 5 13Z'/%3E%3Ccircle cx='10' cy='14' r='2.6'/%3E%3Ccircle cx='24' cy='14' r='2.6'/%3E%3C/g%3E%3C/svg%3E") center bottom / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 18'%3E%3Cg fill='black' stroke='black' stroke-width='2.8' stroke-linejoin='round'%3E%3Cpath d='M5 13H29c1.2 0 2.2-.9 2.2-2.1v-1c0-1-.7-1.8-1.7-2L25.2 7 21.8 3.5c-.7-.7-1.5-1-2.5-1h-7.2c-1.1 0-2.1.5-2.7 1.4L6.8 7.1 4.4 7.7C3.4 7.9 2.8 8.7 2.8 9.7v1.1C2.8 12 3.8 13 5 13Z'/%3E%3Ccircle cx='10' cy='14' r='2.6'/%3E%3Ccircle cx='24' cy='14' r='2.6'/%3E%3C/g%3E%3C/svg%3E") center bottom / contain no-repeat;
+}
+.run .prog i::after, .exam .prog i::after {
+  z-index: 2;
+  background-color: var(--accentink);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 18'%3E%3Cpath fill='black' fill-rule='evenodd' d='M5 13H29c1.2 0 2.2-.9 2.2-2.1v-1c0-1-.7-1.8-1.7-2L25.2 7 21.8 3.5c-.7-.7-1.5-1-2.5-1h-7.2c-1.1 0-2.1.5-2.7 1.4L6.8 7.1 4.4 7.7C3.4 7.9 2.8 8.7 2.8 9.7v1.1C2.8 12 3.8 13 5 13Zm5.8-5.8 1.9-2.7h3.6v2.7h-5.5Zm6.8-2.7h2.3l2.9 2.7h-5.2V4.5Z'/%3E%3Ccircle cx='10' cy='14' r='2.6' fill='black'/%3E%3Ccircle cx='24' cy='14' r='2.6' fill='black'/%3E%3C/svg%3E") center bottom / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 18'%3E%3Cpath fill='black' fill-rule='evenodd' d='M5 13H29c1.2 0 2.2-.9 2.2-2.1v-1c0-1-.7-1.8-1.7-2L25.2 7 21.8 3.5c-.7-.7-1.5-1-2.5-1h-7.2c-1.1 0-2.1.5-2.7 1.4L6.8 7.1 4.4 7.7C3.4 7.9 2.8 8.7 2.8 9.7v1.1C2.8 12 3.8 13 5 13Zm5.8-5.8 1.9-2.7h3.6v2.7h-5.5Zm6.8-2.7h2.3l2.9 2.7h-5.2V4.5Z'/%3E%3Ccircle cx='10' cy='14' r='2.6' fill='black'/%3E%3Ccircle cx='24' cy='14' r='2.6' fill='black'/%3E%3C/svg%3E") center bottom / contain no-repeat;
+}
+[dir="rtl"] .run .prog i::before, [dir="rtl"] .exam .prog i::before,
 [dir="rtl"] .run .prog i::after, [dir="rtl"] .exam .prog i::after {
   transform: scaleX(-1);
 }
