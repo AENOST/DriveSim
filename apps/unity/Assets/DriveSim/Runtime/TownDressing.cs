@@ -46,6 +46,7 @@ namespace DriveSim.Game
         readonly Dictionary<Color, Batch> batches = new Dictionary<Color, Batch>();
         readonly Dictionary<Color, Material> mats = new Dictionary<Color, Material>();
         readonly List<Vector2> segA = new List<Vector2>(), segB = new List<Vector2>();
+        readonly List<float> segHw = new List<float>();   // half the road's width, per segment
         readonly List<Vector3> placed = new List<Vector3>();   // x, z, radius of anything standing
         System.Random rng;
 
@@ -62,15 +63,18 @@ namespace DriveSim.Game
             catch (IOException ex) { Debug.LogError("TownDressing: could not read " + path + ": " + ex.Message, this); return; }
 
             rng = new System.Random(Hash(track.Id));
-            foreach (var kv in track.Lanes) CollectRoad(kv.Value);
+            // The streets: a two-way track's carriageways at their own widths, or an older track's lanes at LaneWidth.
+            var roads = new List<KeyValuePair<Lane, float>>();
+            if (track.Carriageways.Count > 0) foreach (var cw in track.Carriageways) roads.Add(new KeyValuePair<Lane, float>(cw.Line, (float)cw.Width * 0.5f));
+            else foreach (var kv in track.Lanes) roads.Add(new KeyValuePair<Lane, float>(kv.Value, LaneWidth * 0.5f));
+            foreach (var r in roads) CollectRoad(r.Key, r.Value);
 
-            float hw = LaneWidth * 0.5f;
             int i = 0;
-            foreach (var kv in track.Lanes) Pavements(kv.Value, hw, i++);
+            foreach (var r in roads) Pavements(r.Key, r.Value, i++);
             Details(track);   // first, so trees and houses keep clear of what the details author placed
-            foreach (var kv in track.Lanes) if (kv.Value.IsRing) IslandTrees(kv.Value, hw);
-            foreach (var kv in track.Lanes) StreetFurniture(kv.Value, hw);
-            Houses(track, hw);
+            foreach (var r in roads) if (r.Key.IsRing) IslandTrees(r.Key, r.Value);
+            foreach (var r in roads) StreetFurniture(r.Key, r.Value);
+            Houses(roads);
             Flush();
         }
 
@@ -79,12 +83,12 @@ namespace DriveSim.Game
             var doomed = new List<GameObject>();
             foreach (Transform c in transform) doomed.Add(c.gameObject);
             foreach (GameObject g in doomed) { if (Application.isPlaying) Destroy(g); else DestroyImmediate(g); }
-            batches.Clear(); segA.Clear(); segB.Clear(); placed.Clear();
+            batches.Clear(); segA.Clear(); segB.Clear(); segHw.Clear(); placed.Clear();
         }
 
         // ---- where the roads are
 
-        void CollectRoad(Lane lane)
+        void CollectRoad(Lane lane, float hw)
         {
             int n = Mathf.Max(8, (int)(lane.Length / 2.0));
             Vector2 prev = P(lane.PointAt(0));
@@ -93,22 +97,22 @@ namespace DriveSim.Game
                 double s = lane.Length * k / n;
                 if (lane.IsRing && k == n) s = 0;
                 Vector2 cur = P(lane.PointAt(System.Math.Min(s, lane.Length)));
-                segA.Add(prev); segB.Add(cur); prev = cur;
+                segA.Add(prev); segB.Add(cur); segHw.Add(hw); prev = cur;
             }
         }
 
-        /// <summary>Distance from p to the nearest road centreline.</summary>
-        float RoadDistance(Vector2 p)
+        /// <summary>Metres from p to the nearest road's edge: negative on a road, 0 at the kerb line.</summary>
+        float RoadEdge(Vector2 p)
         {
             float best = float.MaxValue;
             for (int k = 0; k < segA.Count; k++)
             {
                 Vector2 a = segA[k], ab = segB[k] - a;
                 float t = ab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude) : 0f;
-                float d = (a + ab * t - p).sqrMagnitude;
+                float d = (a + ab * t - p).magnitude - segHw[k];
                 if (d < best) best = d;
             }
-            return Mathf.Sqrt(best);
+            return best;
         }
 
         bool Free(Vector2 p, float r)
@@ -145,8 +149,8 @@ namespace DriveSim.Game
                         ai = a + ra * inner; ao = a + ra * outer; bi = b + rb * inner; bo = b + rb * outer;
                     }
                     Vector2 mid = (a + b) * 0.5f + left * (inner + outer) * 0.5f;
-                    if (RoadDistance(mid) < hw + PavementWidth * 0.5f - 0.05f) continue;   // lies on another road
-                    if (RoadDistance(ao) < hw - 0.05f || RoadDistance(bo) < hw - 0.05f) continue;
+                    if (RoadEdge(mid) < PavementWidth * 0.5f - 0.05f) continue;   // lies on another road
+                    if (RoadEdge(ao) < -0.05f || RoadEdge(bo) < -0.05f) continue;
                     // Unity draws clockwise faces; which order is clockwise flips with the side of the road.
                     var top = Get(Pavement); var kerb = Get(Kerb);
                     if (side < 0)
@@ -178,7 +182,7 @@ namespace DriveSim.Game
                 for (int side = -1; side <= 1; side += 2)
                 {
                     Vector2 p = a + left * side * off;
-                    if (RoadDistance(p) < hw + 0.8f || !Free(p, 1.5f)) continue;
+                    if (RoadEdge(p) < 0.8f || !Free(p, 1.5f)) continue;
                     if (lamp && side < 0) Lamp(p, -side * left);
                     else if (rng.NextDouble() < 0.7) Tree(p, 0.8f + (float)rng.NextDouble() * 0.5f);
                 }
@@ -220,16 +224,15 @@ namespace DriveSim.Game
 
         // ---- houses
 
-        void Houses(Track track, float hw)
+        void Houses(List<KeyValuePair<Lane, float>> roads)
         {
             // Houses stand in rows along the streets, fronts to the road, with random widths and gaps - that is
             // what makes it read as a town rather than boxes scattered on grass. A second row behind the first
             // fills some of the blocks. A spot is kept only if the whole footprint stays off every road and
             // pavement and clear of what already stands (trees, lamps, other houses).
-            float setback = hw + PavementWidth + 1.5f;
-            foreach (var kv in track.Lanes)
+            foreach (var road in roads)
             {
-                Lane lane = kv.Value;
+                Lane lane = road.Key; float setback = road.Value + PavementWidth + 1.5f;
                 if (lane.IsRing) continue;
                 for (int row = 0; row < 2; row++)
                     for (int side = -1; side <= 1; side += 2)
@@ -244,20 +247,20 @@ namespace DriveSim.Game
                             Vector2 d = (b - a).normalized, left = new Vector2(-d.y, d.x) * side;
                             float off = setback + depth * 0.5f + row * (depth + 7f);
                             Vector2 p = a + left * off;
-                            if (row == 0 || rng.NextDouble() < 0.6) TryHouse(p, d, left, w, depth, setback);
+                            if (row == 0 || rng.NextDouble() < 0.6) TryHouse(p, d, left, w, depth, PavementWidth + 1.5f);
                             s += w + 1.5 + rng.NextDouble() * 3.5;
                         }
                     }
             }
         }
 
-        void TryHouse(Vector2 p, Vector2 along, Vector2 out_, float w, float depth, float setback)
+        void TryHouse(Vector2 p, Vector2 along, Vector2 out_, float w, float depth, float clearOfKerb)
         {
             float radius = Mathf.Sqrt(w * w + depth * depth) * 0.5f;
             if (!Free(p, radius * 0.8f)) return;
             for (int cx = -1; cx <= 1; cx += 2)
                 for (int cy = -1; cy <= 1; cy += 2)
-                    if (RoadDistance(p + along * (w * 0.5f * cx) + out_ * (depth * 0.5f * cy)) < setback) return;
+                    if (RoadEdge(p + along * (w * 0.5f * cx) + out_ * (depth * 0.5f * cy)) < clearOfKerb) return;
             placed.Add(new Vector3(p.x, p.y, radius * 0.8f));
             float yaw = Mathf.Atan2(along.x, along.y) * Mathf.Rad2Deg;
             House(p, yaw, w, depth, 1 + rng.Next(3));

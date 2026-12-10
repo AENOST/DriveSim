@@ -48,6 +48,8 @@ namespace DriveSim.Sim
         /// <summary>Fault id for hitting a pedestrian.</summary>
         public const string HitPedestrian = "hit_pedestrian";
         public const double StopSpeed = 0.05;   // m/s: a complete stop, not a roll
+        /// <summary>keep_right: how far left of the centreline the middle of the car may be before it counts.</summary>
+        public const double KeepRightSlackM = 0.5;
 
         public readonly Track Track; public readonly uint Seed;
         public readonly VehicleParams Params = new VehicleParams();
@@ -90,10 +92,11 @@ namespace DriveSim.Sim
         }
 
         double[] npcS, npcV;   // careful NPCs carry state; fixed ones are recomputed from time
+        int[] npcGoing;        // a signal a careful NPC decided to drive through on yellow: it keeps going when it turns red
 
         void UpdateNpcs()
         {
-            if (npcS == null) { npcS = new double[Npcs.Length]; npcV = new double[Npcs.Length]; for (int i = 0; i < Npcs.Length; i++) { npcS[i] = Track.Npcs[i].S0; npcV[i] = Track.Npcs[i].Careful ? 0 : Track.Npcs[i].SpeedKmh / 3.6; } }   // careful NPCs pull away from standstill
+            if (npcS == null) { npcS = new double[Npcs.Length]; npcV = new double[Npcs.Length]; for (int i = 0; i < Npcs.Length; i++) { npcS[i] = Track.Npcs[i].S0; npcV[i] = Track.Npcs[i].Careful ? 0 : Track.Npcs[i].SpeedKmh / 3.6; } npcGoing = new int[Npcs.Length]; for (int i = 0; i < Npcs.Length; i++) npcGoing[i] = -1; }   // careful NPCs pull away from standstill
             for (int i = 0; i < Npcs.Length; i++)
             {
                 var n = Track.Npcs[i]; var lane = Track.Lanes[n.Lane];
@@ -124,11 +127,16 @@ namespace DriveSim.Sim
                 var sg = Track.Signals[k];
                 Vec2 mid = (sg.LineA + sg.LineB) * 0.5;
                 double sl = lane.ProjectS(mid);
-                if (Vec2.Distance(lane.PointAt(sl), mid) > 4 || sl < front - 0.5) continue;
+                // The line has to lie across this lane, not just near it: on a two-way street the oncoming
+                // direction's stop line is 3.5 m away and belongs to someone else.
+                if (SegmentDistance(lane.PointAt(sl), sg.LineA, sg.LineB) > 1.0) continue;
+                if (sl < front - 0.5) { if (npcGoing[i] == k) npcGoing[i] = -1; continue; }
                 double gap = sl - front - 0.8;
                 SignalLight l = Lights[k];
                 if (l == SignalLight.Green) continue;
-                if (l == SignalLight.Yellow && gap < v * SignalReactionS + v * v / (2 * SignalStopDecel)) continue;
+                // Too close to stop when it turned yellow: drive on, and do not then brake in the junction at red.
+                if (npcGoing[i] == k) continue;
+                if (l == SignalLight.Yellow && gap < v * SignalReactionS + v * v / (2 * SignalStopDecel)) { npcGoing[i] = k; continue; }
                 limit = Math.Min(limit, stopBy(gap));
             }
             // Crossings: wait while anyone is on the crossing or at its kerb edge.
@@ -183,6 +191,13 @@ namespace DriveSim.Sim
             if (phase < walk) { st.Active = true; st.Pos = from + d * (phase / walk); }
             else st.Pos = to;   // standing at the far kerb until the next walk
             return st;
+        }
+
+        static double SegmentDistance(Vec2 p, Vec2 a, Vec2 b)
+        {
+            Vec2 ab = b - a, ap = p - a; double l2 = ab.X * ab.X + ab.Y * ab.Y;
+            double k = l2 <= 0 ? 0 : Math.Max(0, Math.Min(1, (ap.X * ab.X + ap.Y * ab.Y) / l2));
+            return Vec2.Distance(p, a + ab * k);
         }
 
         void UpdateSignals() { for (int i = 0; i < Lights.Length; i++) Lights[i] = Track.Signals[i].At(Time); }
@@ -308,6 +323,31 @@ namespace DriveSim.Sim
                             if (Pedestrians[i].Active && walk.Contains(Pedestrians[i].Pos)) { AddFault(spec.Id, spec.FactId, spec.Severity); break; }
                     }
                     st.InZone = inZ;
+                }
+                else if (spec.Type == "keep_right")
+                {
+                    // TrF 3 kap. 7 §. The middle of the car more than half a metre left of the centreline, for a
+                    // second, on a road with a middle. Not judged where two carriageways overlap (a junction: the
+                    // turn itself) or across the road rather than along it. Back on the right side re-arms it.
+                    bool wrong = false, right = false;
+                    Vec2 h = new Vec2(Math.Cos(Ego.Heading), Math.Sin(Ego.Heading)), mid = Ego.Pos + h * 1.35;
+                    Carriageway on = null; double left = 0; Vec2 tan = h; int count = 0;
+                    foreach (var cw in Track.Carriageways)
+                    {
+                        double l; Vec2 tg;
+                        if (cw.Offset(mid, out l, out tg)) { count++; on = cw; left = l; tan = tg; }
+                    }
+                    if (count == 1 && on.Centre != CentreLine.None)
+                    {
+                        double along = h.X * tan.X + h.Y * tan.Y;
+                        if (Math.Abs(along) > 0.7)
+                        {
+                            double side = along > 0 ? left : -left;   // positive = left of the middle, the way the car is going
+                            wrong = side > KeepRightSlackM; right = side < 0;
+                        }
+                    }
+                    if (wrong) { st.Over += Dt; if (st.Over >= 1.0 && !st.Faulted) { st.Faulted = true; AddFault(spec.Id, spec.FactId, spec.Severity); } }
+                    else { st.Over = 0; if (right) st.Faulted = false; }
                 }
                 else if (spec.Type == "must_stop")
                 {

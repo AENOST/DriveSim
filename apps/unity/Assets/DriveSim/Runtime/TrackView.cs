@@ -1,8 +1,9 @@
 // Draws the track you are driving on, from the same JSON the simulation runs on. Nothing here feeds the
 // sim: if the drawing and the rules ever disagree, the drawing is wrong.
 //
-// Lane width is the one number on screen that is not in the track data - the schema has centrelines, not
-// widths - so it is a drawing choice, not a measurement. Everything else comes from the file.
+// Lane width is the one number on screen that is not in the track data for the older tracks - their schema has
+// centrelines, not widths - so it is a drawing choice there. A track with carriageways (two-way streets) gives
+// its own widths, and those are drawn instead of the lanes. Everything else comes from the file.
 using System.Collections.Generic;
 using System.IO;
 using DriveSim.Sim;
@@ -57,7 +58,10 @@ namespace DriveSim.Game
             var ruled = new HashSet<string>();
             foreach (RuleSpec r in track.Rules) if (!string.IsNullOrEmpty(r.Zone)) ruled.Add(r.Zone);
 
-            foreach (KeyValuePair<string, Lane> kv in track.Lanes) DrawLane(kv.Key, kv.Value);
+            // Two-way streets draw their road surface; their lanes are only where the cars drive, 1.75 m either side
+            // of the middle, and drawing those as roads would put a road on each half of the street.
+            if (track.Carriageways.Count > 0) foreach (Carriageway cw in track.Carriageways) DrawCarriageway(cw, track.Carriageways);
+            else foreach (KeyValuePair<string, Lane> kv in track.Lanes) DrawLane(kv.Key, kv.Value);
             foreach (Sign sg in track.Signs) DrawSign(sg);
             foreach (Crossing x in track.Crossings) DrawCrossing(x);
             // Traffic signals: the stop line is road paint, drawn here; the lights change, so TrackRunner draws those.
@@ -107,6 +111,95 @@ namespace DriveSim.Game
                     new Vector3((float)lane.Center.X, 0f, (float)lane.Center.Y));
                 imr.sharedMaterial = IslandMaterial();
                 imr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+        }
+
+        /// <summary>A two-way street: asphalt the width the track gives, edge lines, and the centre line - dashed
+        /// 3 m on, 9 m off (Swedish mittlinje), or solid. Paint stops where another street crosses: no edge line
+        /// across a junction mouth, no centre line through the junction.</summary>
+        void DrawCarriageway(Carriageway cw, List<Carriageway> all)
+        {
+            Lane line = cw.Line;
+            float hw = (float)cw.Width * 0.5f;
+            var go = new GameObject("carriageway:" + cw.Id);
+            go.transform.SetParent(transform, false);
+            var mf = go.AddComponent<MeshFilter>();
+            var mr = go.AddComponent<MeshRenderer>();
+            mf.sharedMesh = StripMesh(line, hw, Mathf.Max(2, (int)(line.Length / 2.0)));
+            mr.sharedMaterial = RoadMaterial();
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+            var verts = new List<Vector3>(); var tris = new List<int>();
+            const double step = 0.5;
+            System.Func<Vec2, bool> crossed = p =>
+            {
+                foreach (var o in all) { double l; Vec2 t; if (o != cw && o.Offset(p, out l, out t)) return true; }
+                return false;
+            };
+            // Edge lines, one strip per unbroken run on each side.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                double runStart = -1;
+                for (double s = 0; s <= line.Length + 1e-6; s += step)
+                {
+                    bool paint = !crossed(Edge(line, s, side * (hw + 0.2))) && s < line.Length - 1e-6;
+                    if (paint && runStart < 0) runStart = s;
+                    if (!paint && runStart >= 0) { Paint(verts, tris, line, runStart, s, side * (hw - 0.15), 0.14f); runStart = -1; }
+                }
+                if (runStart >= 0) Paint(verts, tris, line, runStart, line.Length, side * (hw - 0.15), 0.14f);
+            }
+            // The centre line, kept a metre clear of any street crossing it.
+            if (cw.Centre != CentreLine.None)
+            {
+                double on = cw.Centre == CentreLine.Dashed ? 3 : line.Length, period = cw.Centre == CentreLine.Dashed ? 12 : line.Length;
+                for (double s0 = 1; s0 < line.Length - 1; s0 += period)
+                {
+                    double s1 = System.Math.Min(s0 + on, line.Length - 1);
+                    double a = -1;
+                    for (double s = s0; s <= s1 + 1e-6; s += step)
+                    {
+                        bool clear = !crossed(line.PointAt(s - 1)) && !crossed(line.PointAt(System.Math.Min(line.Length, s + 1))) && !crossed(Edge(line, s, hw + 0.2)) && !crossed(Edge(line, s, -hw - 0.2));
+                        if (clear && a < 0) a = s;
+                        if ((!clear || s + step > s1 + 1e-6) && a >= 0) { double b = clear ? s1 : s - step; if (b - a > 0.4) Paint(verts, tris, line, a, b, 0, 0.12f); a = -1; }
+                    }
+                }
+            }
+            if (verts.Count == 0) return;
+            var paintGo = new GameObject("markings");
+            paintGo.transform.SetParent(go.transform, false);
+            var m = new Mesh { name = "markings" };
+            if (verts.Count > 65000) m.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            m.SetVertices(verts); m.SetTriangles(tris, 0); m.RecalculateNormals(); m.RecalculateBounds();
+            paintGo.AddComponent<MeshFilter>().sharedMesh = m;
+            var pr = paintGo.AddComponent<MeshRenderer>();
+            pr.sharedMaterial = Flat(Marking);
+            pr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+
+        /// <summary>The point offset metres to the left (positive) of the line at arc length s.</summary>
+        static Vec2 Edge(Lane line, double s, double offset)
+        {
+            s = System.Math.Max(0, System.Math.Min(line.Length, s));
+            Vec2 a = line.PointAt(System.Math.Max(0, s - 0.05)), b = line.PointAt(System.Math.Min(line.Length, s + 0.05)), d = b - a;
+            double l = d.Length; if (l < 1e-9) return line.PointAt(s);
+            return line.PointAt(s) + new Vec2(-d.Y / l, d.X / l) * offset;
+        }
+
+        /// <summary>A painted strip along the line from s0 to s1, offset sideways, as quads in one shared mesh.</summary>
+        static void Paint(List<Vector3> verts, List<int> tris, Lane line, double s0, double s1, double offset, float width)
+        {
+            int n = System.Math.Max(1, (int)System.Math.Ceiling((s1 - s0) / 4.0));
+            for (int i = 0; i < n; i++)
+            {
+                double a = s0 + (s1 - s0) * i / n, b = s0 + (s1 - s0) * (i + 1) / n;
+                Vec2 pa = Edge(line, a, offset - width / 2), qa = Edge(line, a, offset + width / 2);
+                Vec2 pb = Edge(line, b, offset - width / 2), qb = Edge(line, b, offset + width / 2);
+                int k = verts.Count;
+                verts.Add(new Vector3((float)pa.X, 0.025f, (float)pa.Y)); verts.Add(new Vector3((float)qa.X, 0.025f, (float)qa.Y));
+                verts.Add(new Vector3((float)pb.X, 0.025f, (float)pb.Y)); verts.Add(new Vector3((float)qb.X, 0.025f, (float)qb.Y));
+                // Both windings, as for the road strips.
+                tris.Add(k); tris.Add(k + 2); tris.Add(k + 1); tris.Add(k + 1); tris.Add(k + 2); tris.Add(k + 3);
+                tris.Add(k); tris.Add(k + 1); tris.Add(k + 2); tris.Add(k + 1); tris.Add(k + 3); tris.Add(k + 2);
             }
         }
 

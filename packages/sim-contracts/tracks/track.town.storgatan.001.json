@@ -1,0 +1,1376 @@
+{
+  "schema": "drivesim.track/1",
+  "id": "track.town.storgatan.001",
+  "version": 1,
+  "family": "urban",
+  "title": {
+    "sv": "Storgatan – mötande trafik, trafikljus, vänstersväng och högerregel",
+    "en": "Storgatan – oncoming traffic, traffic lights, left turns and the right-hand rule"
+  },
+  "learning_goals": [
+    "rf.trafikregler.korfalt.hoger",
+    "rf.trafikregler.mote.hoger",
+    "rf.trafikregler.svangning.forvissa",
+    "rf.trafikregler.svangning.vanstersvang",
+    "rf.trafikregler.trafiksignal.rott-gult",
+    "rf.trafikregler.foretrade.hogerregel",
+    "rf.trafikregler.overgangsstalle.obevakat",
+    "rf.trafikregler.hastighetsgranser.tattbebyggt",
+    "rf.trafikregler.vagmarken.c31-hastighetsbegransning"
+  ],
+  "conditions": {
+    "time": "day",
+    "weather": "clear",
+    "friction": 0.8
+  },
+  "map": {
+    "lanes": [
+      {
+        "id": "eb",
+        "speed_limit_kmh": 50,
+        "points": [
+          [
+            -230.0,
+            -1.75
+          ],
+          [
+            290.0,
+            -1.75
+          ]
+        ]
+      },
+      {
+        "id": "wb",
+        "speed_limit_kmh": 50,
+        "points": [
+          [
+            290.0,
+            1.75
+          ],
+          [
+            -230.0,
+            1.75
+          ]
+        ]
+      },
+      {
+        "id": "k_nb",
+        "speed_limit_kmh": 50,
+        "points": [
+          [
+            -98.25,
+            -140.0
+          ],
+          [
+            -98.25,
+            140.0
+          ]
+        ]
+      },
+      {
+        "id": "k_sb",
+        "speed_limit_kmh": 50,
+        "points": [
+          [
+            -101.75,
+            140.0
+          ],
+          [
+            -101.75,
+            -140.0
+          ]
+        ]
+      },
+      {
+        "id": "s_nb",
+        "speed_limit_kmh": 30,
+        "points": [
+          [
+            61.75,
+            0
+          ],
+          [
+            61.75,
+            140.0
+          ]
+        ]
+      },
+      {
+        "id": "p_nb",
+        "speed_limit_kmh": 50,
+        "points": [
+          [
+            171.75,
+            -140.0
+          ],
+          [
+            171.75,
+            140.0
+          ]
+        ]
+      },
+      {
+        "id": "p_sb",
+        "speed_limit_kmh": 50,
+        "points": [
+          [
+            168.25,
+            140.0
+          ],
+          [
+            168.25,
+            -140.0
+          ]
+        ]
+      }
+    ],
+    "carriageways": [
+      {
+        "id": "storgatan",
+        "points": [
+          [
+            -230.0,
+            0
+          ],
+          [
+            290.0,
+            0
+          ]
+        ],
+        "width": 7.0,
+        "centre_line": "dashed"
+      },
+      {
+        "id": "kyrkogatan",
+        "points": [
+          [
+            -100.0,
+            -140.0
+          ],
+          [
+            -100.0,
+            140.0
+          ]
+        ],
+        "width": 7.0,
+        "centre_line": "dashed"
+      },
+      {
+        "id": "skolgatan",
+        "points": [
+          [
+            60.0,
+            0
+          ],
+          [
+            60.0,
+            140.0
+          ]
+        ],
+        "width": 7.0,
+        "centre_line": "dashed"
+      },
+      {
+        "id": "parkvagen",
+        "points": [
+          [
+            170.0,
+            -140.0
+          ],
+          [
+            170.0,
+            140.0
+          ]
+        ],
+        "width": 7.0,
+        "centre_line": "dashed"
+      }
+    ],
+    "zones": [
+      {
+        "id": "speed_st",
+        "shape": "rect",
+        "min": [
+          -235.0,
+          -3.5
+        ],
+        "max": [
+          295.0,
+          3.5
+        ]
+      },
+      {
+        "id": "speed_k",
+        "shape": "rect",
+        "min": [
+          -103.5,
+          3.5
+        ],
+        "max": [
+          -96.5,
+          145.0
+        ]
+      },
+      {
+        "id": "speed_k_s",
+        "shape": "rect",
+        "min": [
+          -103.5,
+          -145.0
+        ],
+        "max": [
+          -96.5,
+          -3.5
+        ]
+      },
+      {
+        "id": "speed_skola",
+        "shape": "rect",
+        "min": [
+          56.5,
+          8
+        ],
+        "max": [
+          63.5,
+          145.0
+        ]
+      },
+      {
+        "id": "speed_p",
+        "shape": "rect",
+        "min": [
+          166.5,
+          3.5
+        ],
+        "max": [
+          173.5,
+          145.0
+        ]
+      },
+      {
+        "id": "speed_p_s",
+        "shape": "rect",
+        "min": [
+          166.5,
+          -145.0
+        ],
+        "max": [
+          173.5,
+          -3.5
+        ]
+      },
+      {
+        "id": "j1_at",
+        "shape": "rect",
+        "min": [
+          -105.0,
+          -5
+        ],
+        "max": [
+          -95.0,
+          5
+        ]
+      },
+      {
+        "id": "j1_left",
+        "shape": "rect",
+        "min": [
+          -101.0,
+          10
+        ],
+        "max": [
+          -95.5,
+          20
+        ]
+      },
+      {
+        "id": "j1_straight",
+        "shape": "rect",
+        "min": [
+          -92.0,
+          -3.5
+        ],
+        "max": [
+          -82.0,
+          0.5
+        ]
+      },
+      {
+        "id": "j1_oncoming",
+        "shape": "rect",
+        "min": [
+          -103.5,
+          0.2
+        ],
+        "max": [
+          -96.5,
+          3.5
+        ]
+      },
+      {
+        "id": "j1_right",
+        "shape": "rect",
+        "min": [
+          -104.5,
+          -20
+        ],
+        "max": [
+          -99.0,
+          -10
+        ]
+      },
+      {
+        "id": "j2_at",
+        "shape": "rect",
+        "min": [
+          55.0,
+          -5
+        ],
+        "max": [
+          65.0,
+          5
+        ]
+      },
+      {
+        "id": "j2_left",
+        "shape": "rect",
+        "min": [
+          59.0,
+          10
+        ],
+        "max": [
+          64.5,
+          20
+        ]
+      },
+      {
+        "id": "j2_straight",
+        "shape": "rect",
+        "min": [
+          68.0,
+          -3.5
+        ],
+        "max": [
+          78.0,
+          0.5
+        ]
+      },
+      {
+        "id": "j2_oncoming",
+        "shape": "rect",
+        "min": [
+          56.5,
+          0.2
+        ],
+        "max": [
+          63.5,
+          3.5
+        ]
+      },
+      {
+        "id": "j3_at",
+        "shape": "rect",
+        "min": [
+          165.0,
+          -5
+        ],
+        "max": [
+          175.0,
+          5
+        ]
+      },
+      {
+        "id": "j3_left",
+        "shape": "rect",
+        "min": [
+          169.0,
+          10
+        ],
+        "max": [
+          174.5,
+          20
+        ]
+      },
+      {
+        "id": "j3_straight",
+        "shape": "rect",
+        "min": [
+          178.0,
+          -3.5
+        ],
+        "max": [
+          188.0,
+          0.5
+        ]
+      },
+      {
+        "id": "j3_oncoming",
+        "shape": "rect",
+        "min": [
+          166.5,
+          0.2
+        ],
+        "max": [
+          173.5,
+          3.5
+        ]
+      },
+      {
+        "id": "j3_right",
+        "shape": "rect",
+        "min": [
+          165.5,
+          -20
+        ],
+        "max": [
+          171.0,
+          -10
+        ]
+      },
+      {
+        "id": "j3_from_right",
+        "shape": "rect",
+        "min": [
+          168.6,
+          -3.5
+        ],
+        "max": [
+          174.0,
+          3.5
+        ]
+      },
+      {
+        "id": "sig_eb_zone",
+        "shape": "rect",
+        "min": [
+          -106.0,
+          -3.5
+        ],
+        "max": [
+          -100.0,
+          0.5
+        ]
+      },
+      {
+        "id": "xw_st",
+        "shape": "rect",
+        "min": [
+          -22,
+          -3.5
+        ],
+        "max": [
+          -18,
+          0
+        ]
+      },
+      {
+        "id": "xw_st_walk",
+        "shape": "rect",
+        "min": [
+          -22,
+          -5.5
+        ],
+        "max": [
+          -18,
+          5.5
+        ]
+      },
+      {
+        "id": "xw_skola",
+        "shape": "rect",
+        "min": [
+          60.0,
+          43
+        ],
+        "max": [
+          63.5,
+          47
+        ]
+      },
+      {
+        "id": "xw_skola_walk",
+        "shape": "rect",
+        "min": [
+          54.5,
+          43
+        ],
+        "max": [
+          65.5,
+          47
+        ]
+      },
+      {
+        "id": "fin_kn",
+        "shape": "rect",
+        "min": [
+          -100.0,
+          65
+        ],
+        "max": [
+          -96.5,
+          95
+        ]
+      },
+      {
+        "id": "fin_ks",
+        "shape": "rect",
+        "min": [
+          -103.5,
+          -95
+        ],
+        "max": [
+          -100.0,
+          -65
+        ]
+      },
+      {
+        "id": "fin_sn",
+        "shape": "rect",
+        "min": [
+          60.0,
+          75
+        ],
+        "max": [
+          63.5,
+          105
+        ]
+      },
+      {
+        "id": "fin_pn",
+        "shape": "rect",
+        "min": [
+          170.0,
+          65
+        ],
+        "max": [
+          173.5,
+          95
+        ]
+      },
+      {
+        "id": "fin_ps",
+        "shape": "rect",
+        "min": [
+          166.5,
+          -95
+        ],
+        "max": [
+          170.0,
+          -65
+        ]
+      },
+      {
+        "id": "fin_se",
+        "shape": "rect",
+        "min": [
+          235,
+          -3.5
+        ],
+        "max": [
+          265,
+          0
+        ]
+      }
+    ],
+    "conflict_points": [
+      {
+        "id": "j1_onc",
+        "pos": [
+          -100.0,
+          1.75
+        ]
+      },
+      {
+        "id": "j2_onc",
+        "pos": [
+          60.0,
+          1.75
+        ]
+      },
+      {
+        "id": "j3_onc",
+        "pos": [
+          170.0,
+          1.75
+        ]
+      },
+      {
+        "id": "j3_right",
+        "pos": [
+          171.75,
+          -1.75
+        ]
+      }
+    ],
+    "network": {
+      "start_road": "st_w",
+      "roads": [
+        {
+          "id": "st_w",
+          "lane": "eb"
+        },
+        {
+          "id": "st_mid",
+          "lane": "eb"
+        },
+        {
+          "id": "st_e",
+          "lane": "eb"
+        },
+        {
+          "id": "kn",
+          "lane": "k_nb",
+          "finish_zone": "fin_kn"
+        },
+        {
+          "id": "ks",
+          "lane": "k_sb",
+          "finish_zone": "fin_ks"
+        },
+        {
+          "id": "sn",
+          "lane": "s_nb",
+          "finish_zone": "fin_sn"
+        },
+        {
+          "id": "pn",
+          "lane": "p_nb",
+          "finish_zone": "fin_pn"
+        },
+        {
+          "id": "ps",
+          "lane": "p_sb",
+          "finish_zone": "fin_ps"
+        },
+        {
+          "id": "se",
+          "lane": "eb",
+          "finish_zone": "fin_se"
+        }
+      ],
+      "junctions": [
+        {
+          "id": "j1",
+          "kind": "junction",
+          "at_zone": "j1_at",
+          "moves": [
+            {
+              "from": "st_w",
+              "to": "kn",
+              "turn": "left",
+              "zone": "j1_left"
+            },
+            {
+              "from": "st_w",
+              "to": "ks",
+              "turn": "right",
+              "zone": "j1_right"
+            },
+            {
+              "from": "st_w",
+              "to": "st_mid",
+              "turn": "straight",
+              "zone": "j1_straight"
+            }
+          ]
+        },
+        {
+          "id": "j2",
+          "kind": "junction",
+          "at_zone": "j2_at",
+          "moves": [
+            {
+              "from": "st_mid",
+              "to": "sn",
+              "turn": "left",
+              "zone": "j2_left"
+            },
+            {
+              "from": "st_mid",
+              "to": "st_e",
+              "turn": "straight",
+              "zone": "j2_straight"
+            }
+          ]
+        },
+        {
+          "id": "j3",
+          "kind": "junction",
+          "at_zone": "j3_at",
+          "moves": [
+            {
+              "from": "st_e",
+              "to": "pn",
+              "turn": "left",
+              "zone": "j3_left"
+            },
+            {
+              "from": "st_e",
+              "to": "ps",
+              "turn": "right",
+              "zone": "j3_right"
+            },
+            {
+              "from": "st_e",
+              "to": "se",
+              "turn": "straight",
+              "zone": "j3_straight"
+            }
+          ]
+        }
+      ]
+    },
+    "signs": [
+      {
+        "id": "c31_30_skola",
+        "type": "c31",
+        "pos": [
+          64.8,
+          9
+        ],
+        "facing_deg": 270,
+        "rule": "speed_skola",
+        "fact": "rf.trafikregler.vagmarken.c31-hastighetsbegransning"
+      }
+    ],
+    "crossings": [
+      {
+        "id": "xw_st",
+        "a": [
+          -20,
+          -3.5
+        ],
+        "b": [
+          -20,
+          3.5
+        ],
+        "width": 4
+      },
+      {
+        "id": "xw_skola",
+        "a": [
+          56.5,
+          45
+        ],
+        "b": [
+          63.5,
+          45
+        ],
+        "width": 4
+      }
+    ],
+    "pedestrians": [
+      {
+        "id": "ped_st1",
+        "path": [
+          [
+            -20.5,
+            -6
+          ],
+          [
+            -20.5,
+            6
+          ]
+        ],
+        "speed_kmh": 4.5,
+        "spawn_t": 5,
+        "period_s": 34
+      },
+      {
+        "id": "ped_st2",
+        "path": [
+          [
+            -19.5,
+            6
+          ],
+          [
+            -19.5,
+            -6
+          ]
+        ],
+        "speed_kmh": 5,
+        "spawn_t": 6,
+        "period_s": 34
+      },
+      {
+        "id": "ped_st3",
+        "path": [
+          [
+            -20,
+            -6
+          ],
+          [
+            -20,
+            6
+          ]
+        ],
+        "speed_kmh": 4,
+        "spawn_t": 22,
+        "period_s": 68
+      },
+      {
+        "id": "ped_skola1",
+        "path": [
+          [
+            54.0,
+            44.5
+          ],
+          [
+            66.0,
+            44.5
+          ]
+        ],
+        "speed_kmh": 4,
+        "spawn_t": 3,
+        "period_s": 28
+      },
+      {
+        "id": "ped_skola2",
+        "path": [
+          [
+            54.0,
+            45.5
+          ],
+          [
+            66.0,
+            45.5
+          ]
+        ],
+        "speed_kmh": 3.5,
+        "spawn_t": 4,
+        "period_s": 28
+      },
+      {
+        "id": "walk_st_n",
+        "path": [
+          [
+            -60,
+            6.5
+          ],
+          [
+            20,
+            6.5
+          ]
+        ],
+        "speed_kmh": 4.5,
+        "spawn_t": 0,
+        "period_s": 70
+      },
+      {
+        "id": "walk_st_s",
+        "path": [
+          [
+            120,
+            -6.5
+          ],
+          [
+            0,
+            -6.5
+          ]
+        ],
+        "speed_kmh": 4,
+        "spawn_t": 2,
+        "period_s": 115
+      },
+      {
+        "id": "walk_p",
+        "path": [
+          [
+            176.5,
+            20
+          ],
+          [
+            176.5,
+            100
+          ]
+        ],
+        "speed_kmh": 4.5,
+        "spawn_t": 1,
+        "period_s": 70
+      }
+    ],
+    "signals": [
+      {
+        "id": "sig_eb",
+        "pos": [
+          -106.5,
+          -4.6
+        ],
+        "facing_deg": 180,
+        "stop_line": [
+          [
+            -106.0,
+            -3.5
+          ],
+          [
+            -106.0,
+            0
+          ]
+        ],
+        "phases": {
+          "red_s": 17,
+          "red_yellow_s": 1.5,
+          "green_s": 12,
+          "yellow_s": 3,
+          "offset_s": 0
+        }
+      },
+      {
+        "id": "sig_wb",
+        "pos": [
+          -93.5,
+          4.6
+        ],
+        "facing_deg": 0,
+        "stop_line": [
+          [
+            -94.0,
+            0
+          ],
+          [
+            -94.0,
+            3.5
+          ]
+        ],
+        "phases": {
+          "red_s": 17,
+          "red_yellow_s": 1.5,
+          "green_s": 12,
+          "yellow_s": 3,
+          "offset_s": 0
+        }
+      },
+      {
+        "id": "sig_nb",
+        "pos": [
+          -95.4,
+          -6.5
+        ],
+        "facing_deg": 270,
+        "stop_line": [
+          [
+            -100.0,
+            -6
+          ],
+          [
+            -96.5,
+            -6
+          ]
+        ],
+        "phases": {
+          "red_s": 18.5,
+          "red_yellow_s": 1.5,
+          "green_s": 10.5,
+          "yellow_s": 3,
+          "offset_s": 18
+        }
+      },
+      {
+        "id": "sig_sb",
+        "pos": [
+          -104.6,
+          6.5
+        ],
+        "facing_deg": 90,
+        "stop_line": [
+          [
+            -103.5,
+            6
+          ],
+          [
+            -100.0,
+            6
+          ]
+        ],
+        "phases": {
+          "red_s": 18.5,
+          "red_yellow_s": 1.5,
+          "green_s": 10.5,
+          "yellow_s": 3,
+          "offset_s": 18
+        }
+      }
+    ]
+  },
+  "ego": {
+    "pos": [
+      -225.0,
+      -1.75
+    ],
+    "heading_deg": 0,
+    "speed_kmh": 0
+  },
+  "npcs": [
+    {
+      "id": "lead",
+      "lane": "eb",
+      "s0": 30,
+      "speed_kmh": 45,
+      "spawn_t": 0,
+      "drive": "careful"
+    },
+    {
+      "id": "onc01",
+      "lane": "wb",
+      "s0": 0,
+      "speed_kmh": 50,
+      "spawn_t": 0,
+      "drive": "careful"
+    },
+    {
+      "id": "onc02",
+      "lane": "wb",
+      "s0": 0,
+      "speed_kmh": 50,
+      "spawn_t": 9,
+      "drive": "careful"
+    },
+    {
+      "id": "onc03",
+      "lane": "wb",
+      "s0": 0,
+      "speed_kmh": 50,
+      "spawn_t": 21,
+      "drive": "careful"
+    },
+    {
+      "id": "onc04",
+      "lane": "wb",
+      "s0": 0,
+      "speed_kmh": 50,
+      "spawn_t": 33,
+      "drive": "careful"
+    },
+    {
+      "id": "onc05",
+      "lane": "wb",
+      "s0": 0,
+      "speed_kmh": 50,
+      "spawn_t": 47,
+      "drive": "careful"
+    },
+    {
+      "id": "onc06",
+      "lane": "wb",
+      "s0": 0,
+      "speed_kmh": 50,
+      "spawn_t": 60,
+      "drive": "careful"
+    },
+    {
+      "id": "onc07",
+      "lane": "wb",
+      "s0": 0,
+      "speed_kmh": 50,
+      "spawn_t": 74,
+      "drive": "careful"
+    },
+    {
+      "id": "onc08",
+      "lane": "wb",
+      "s0": 0,
+      "speed_kmh": 50,
+      "spawn_t": 88,
+      "drive": "careful"
+    },
+    {
+      "id": "onc09",
+      "lane": "wb",
+      "s0": 0,
+      "speed_kmh": 50,
+      "spawn_t": 104,
+      "drive": "careful"
+    },
+    {
+      "id": "onc10",
+      "lane": "wb",
+      "s0": 0,
+      "speed_kmh": 50,
+      "spawn_t": 120,
+      "drive": "careful"
+    },
+    {
+      "id": "onc11",
+      "lane": "wb",
+      "s0": 0,
+      "speed_kmh": 50,
+      "spawn_t": 138,
+      "drive": "careful"
+    },
+    {
+      "id": "onc12",
+      "lane": "wb",
+      "s0": 0,
+      "speed_kmh": 50,
+      "spawn_t": 156,
+      "drive": "careful"
+    },
+    {
+      "id": "onc13",
+      "lane": "wb",
+      "s0": 0,
+      "speed_kmh": 50,
+      "spawn_t": 175,
+      "drive": "careful"
+    },
+    {
+      "id": "onc14",
+      "lane": "wb",
+      "s0": 0,
+      "speed_kmh": 50,
+      "spawn_t": 195,
+      "drive": "careful"
+    },
+    {
+      "id": "k_n1",
+      "lane": "k_nb",
+      "s0": 0,
+      "speed_kmh": 40,
+      "spawn_t": 0,
+      "drive": "careful"
+    },
+    {
+      "id": "k_n2",
+      "lane": "k_nb",
+      "s0": 0,
+      "speed_kmh": 40,
+      "spawn_t": 28,
+      "drive": "careful"
+    },
+    {
+      "id": "k_n3",
+      "lane": "k_nb",
+      "s0": 0,
+      "speed_kmh": 40,
+      "spawn_t": 60,
+      "drive": "careful"
+    },
+    {
+      "id": "k_n4",
+      "lane": "k_nb",
+      "s0": 0,
+      "speed_kmh": 40,
+      "spawn_t": 95,
+      "drive": "careful"
+    },
+    {
+      "id": "k_n5",
+      "lane": "k_nb",
+      "s0": 0,
+      "speed_kmh": 40,
+      "spawn_t": 130,
+      "drive": "careful"
+    },
+    {
+      "id": "k_s1",
+      "lane": "k_sb",
+      "s0": 0,
+      "speed_kmh": 40,
+      "spawn_t": 12,
+      "drive": "careful"
+    },
+    {
+      "id": "k_s2",
+      "lane": "k_sb",
+      "s0": 0,
+      "speed_kmh": 40,
+      "spawn_t": 45,
+      "drive": "careful"
+    },
+    {
+      "id": "k_s3",
+      "lane": "k_sb",
+      "s0": 0,
+      "speed_kmh": 40,
+      "spawn_t": 78,
+      "drive": "careful"
+    },
+    {
+      "id": "k_s4",
+      "lane": "k_sb",
+      "s0": 0,
+      "speed_kmh": 40,
+      "spawn_t": 112,
+      "drive": "careful"
+    },
+    {
+      "id": "k_s5",
+      "lane": "k_sb",
+      "s0": 0,
+      "speed_kmh": 40,
+      "spawn_t": 150,
+      "drive": "careful"
+    },
+    {
+      "id": "p_n1",
+      "lane": "p_nb",
+      "s0": 0,
+      "speed_kmh": 30,
+      "spawn_t": 14
+    },
+    {
+      "id": "p_n2",
+      "lane": "p_nb",
+      "s0": 0,
+      "speed_kmh": 30,
+      "spawn_t": 70
+    },
+    {
+      "id": "p_n3",
+      "lane": "p_nb",
+      "s0": 0,
+      "speed_kmh": 30,
+      "spawn_t": 130
+    },
+    {
+      "id": "p_n4",
+      "lane": "p_nb",
+      "s0": 0,
+      "speed_kmh": 30,
+      "spawn_t": 184
+    }
+  ],
+  "end": {
+    "zone": "fin_se",
+    "timeout_s": 300
+  },
+  "rules": [
+    {
+      "id": "speed_st",
+      "type": "max_speed",
+      "zone": "speed_st",
+      "kmh": 50,
+      "tolerance_kmh": 3,
+      "fact": "rf.trafikregler.hastighetsgranser.tattbebyggt",
+      "severity": "major"
+    },
+    {
+      "id": "speed_k",
+      "type": "max_speed",
+      "zone": "speed_k",
+      "kmh": 50,
+      "tolerance_kmh": 3,
+      "fact": "rf.trafikregler.hastighetsgranser.tattbebyggt",
+      "severity": "major"
+    },
+    {
+      "id": "speed_k_s",
+      "type": "max_speed",
+      "zone": "speed_k_s",
+      "kmh": 50,
+      "tolerance_kmh": 3,
+      "fact": "rf.trafikregler.hastighetsgranser.tattbebyggt",
+      "severity": "major"
+    },
+    {
+      "id": "speed_p",
+      "type": "max_speed",
+      "zone": "speed_p",
+      "kmh": 50,
+      "tolerance_kmh": 3,
+      "fact": "rf.trafikregler.hastighetsgranser.tattbebyggt",
+      "severity": "major"
+    },
+    {
+      "id": "speed_p_s",
+      "type": "max_speed",
+      "zone": "speed_p_s",
+      "kmh": 50,
+      "tolerance_kmh": 3,
+      "fact": "rf.trafikregler.hastighetsgranser.tattbebyggt",
+      "severity": "major"
+    },
+    {
+      "id": "speed_skola",
+      "type": "max_speed",
+      "zone": "speed_skola",
+      "kmh": 30,
+      "tolerance_kmh": 3,
+      "fact": "rf.trafikregler.vagmarken.c31-hastighetsbegransning",
+      "severity": "major"
+    },
+    {
+      "id": "keep_right",
+      "type": "keep_right",
+      "fact": "rf.trafikregler.korfalt.hoger",
+      "severity": "major"
+    },
+    {
+      "id": "signal_j1",
+      "type": "must_stop_at_signal",
+      "zone": "sig_eb_zone",
+      "signal": "sig_eb",
+      "fact": "rf.trafikregler.trafiksignal.rott-gult",
+      "severity": "critical",
+      "yellow_severity": "major"
+    },
+    {
+      "id": "yield_ped_st",
+      "type": "must_yield_pedestrian",
+      "zone": "xw_st",
+      "walk_zone": "xw_st_walk",
+      "fact": "rf.trafikregler.overgangsstalle.obevakat",
+      "severity": "critical"
+    },
+    {
+      "id": "yield_ped_skola",
+      "type": "must_yield_pedestrian",
+      "zone": "xw_skola",
+      "walk_zone": "xw_skola_walk",
+      "fact": "rf.trafikregler.overgangsstalle.obevakat",
+      "severity": "critical"
+    },
+    {
+      "id": "yield_j3_right",
+      "type": "must_yield",
+      "zone": "j3_from_right",
+      "conflict_point": "j3_right",
+      "to_lane": "p_nb",
+      "min_gap_s": 3.0,
+      "fact": "rf.trafikregler.foretrade.hogerregel",
+      "severity": "critical"
+    },
+    {
+      "id": "yield_j1_left",
+      "type": "must_yield",
+      "zone": "j1_oncoming",
+      "conflict_point": "j1_onc",
+      "to_lane": "wb",
+      "min_gap_s": 3.0,
+      "fact": "rf.trafikregler.svangning.forvissa",
+      "severity": "critical"
+    },
+    {
+      "id": "yield_j2_left",
+      "type": "must_yield",
+      "zone": "j2_oncoming",
+      "conflict_point": "j2_onc",
+      "to_lane": "wb",
+      "min_gap_s": 3.0,
+      "fact": "rf.trafikregler.svangning.forvissa",
+      "severity": "critical"
+    },
+    {
+      "id": "yield_j3_left",
+      "type": "must_yield",
+      "zone": "j3_oncoming",
+      "conflict_point": "j3_onc",
+      "to_lane": "wb",
+      "min_gap_s": 3.0,
+      "fact": "rf.trafikregler.svangning.forvissa",
+      "severity": "critical"
+    }
+  ],
+  "scoring": {
+    "weights": {
+      "rules": 0.5,
+      "risk": 0.3,
+      "smooth": 0.1,
+      "eco": 0.1
+    }
+  },
+  "pass": {
+    "min_score": 75,
+    "no_critical_faults": true
+  }
+}

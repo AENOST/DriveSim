@@ -215,4 +215,23 @@ visible); the chase camera is no longer bolted to the car - it trails the car's 
 second so a turn swings across the picture, eases its position, and widens its view a little with speed. The
 vehicle model itself (kinematic bicycle, rate-limited steering, grip-capped yaw) is unchanged.
 
+**Two-way streets and oncoming traffic, 2026-12-10.** Kirill chose a new, larger town built two-way from the
+start over rewriting the first block, and wanted the wrong side of the road to cost points only with a source.
+Tracks gain `carriageways`: the road surface as drawn (centreline, width 5-12 m, centre line dashed, solid or
+none). Lanes stay where cars drive - here 1.75 m either side of the middle - and a track with carriageways draws
+them instead of its lanes, so the older tracks look exactly as before. New rule `keep_right` cites the existing
+`rf.trafikregler.korfalt.hoger` (TrF 3 kap. 7 §): the middle of the car more than 0.5 m left of the centre line,
+in its own direction, for a full second; not judged where two carriageways overlap (the turn itself), or across a
+road rather than along it; back on the right side re-arms it. Major, not critical. Left turns across oncoming
+traffic are `must_yield` rules citing `rf.trafikregler.svangning.forvissa` (TrF 3 kap. 24 §). New track
+`track.town.storgatan.001`: Storgatan east-west with a signalled crossroads (four heads on one cycle, never green
+together, all-red between), a T-junction to a 30 school street with its own zebra, a crossroads under the
+right-hand rule, a zebra, a careful car ahead and a steady stream of careful oncoming cars, careful cross traffic
+at the lights, and fixed cars from the right at the last crossroads timed so no two NPCs meet. Two careful-NPC
+bugs surfaced and are fixed for every track: an NPC obeyed a stop line 3.5 m away in the other direction's lane
+(a line now has to lie across the NPC's own lane), and an NPC that committed to a yellow braked in the junction
+when it turned red (it now drives on). Known weak spots: `min_following_time` would count an oncoming car ahead
+as "the car in front", so the new town does not use it yet; NPCs never turn; the right-hand-rule cars are fixed
+and could in principle meet a careful car the learner has slowed down.
+
 Not built yet: blinker scoring, a first-person camera (Kirill, 2026-12-09: wanted as a choice later, not now), and a device build.
