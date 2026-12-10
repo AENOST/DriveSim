@@ -92,9 +92,12 @@ namespace DriveSim.EditorTools
             {
                 cam.orthographic = false;
                 cam.fieldOfView = 60f;
-                cam.transform.SetParent(egoRoot.transform, false);
-                cam.transform.localPosition = new Vector3(0f, 2.6f, -6.4f);
-                cam.transform.localRotation = Quaternion.Euler(9f, 0f, 0f);
+                // Not parented: ChaseCamera follows with a little lag, so turns swing the picture like a real camera.
+                cam.transform.SetParent(null, false);
+                cam.transform.position = new Vector3(0f, 2.6f, -6.4f);
+                var chase = cam.GetComponent<ChaseCamera>();
+                if (chase == null) chase = cam.gameObject.AddComponent<ChaseCamera>();
+                chase.Target = egoRoot.transform;
             }
 
             // The track itself: lanes and zones drawn from the same JSON the sim loads. Sits just above the
@@ -124,6 +127,10 @@ namespace DriveSim.EditorTools
             // The learner's car shows their blinkers and brake lights.
             CarBody egoBody = egoRoot.GetComponentInChildren<CarBody>();
             if (egoBody != null) egoBody.Controls = runner.Controls;
+            // Body lean, nose dip and rolling wheels, read from the sim.
+            var feel = egoRoot.AddComponent<CarFeel>();
+            feel.Runner = runner; feel.Body = egoBody != null ? egoBody.transform : null; feel.WheelRadius = WheelRadius;
+            if (cam != null) cam.GetComponent<ChaseCamera>().Runner = runner;
             // Pause button and the settings menu (language, voice, volume, text, steering, restart, stop).
             runnerGo.AddComponent<PauseMenu>().Runner = runner;
             // The instructor plans a new route through the block each run; LessonFile is the fallback when this is off.
