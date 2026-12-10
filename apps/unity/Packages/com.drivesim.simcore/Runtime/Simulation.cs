@@ -45,6 +45,8 @@ namespace DriveSim.Sim
         public const double Dt = 0.02;       // 50 Hz, fixed
         public const int SimVersion = 1;
         public const double CollisionDist = 2.5, NearMissDist = 6.0;
+        /// <summary>Fault id for hitting a pedestrian.</summary>
+        public const string HitPedestrian = "hit_pedestrian";
         public const double StopSpeed = 0.05;   // m/s: a complete stop, not a roll
 
         public readonly Track Track; public readonly uint Seed;
@@ -161,7 +163,8 @@ namespace DriveSim.Sim
             {
                 if (!Pedestrians[i].Active) { pedContact[i] = false; continue; }
                 double d = DistanceToCar(Pedestrians[i].Pos);
-                if (d < 1.1 && !pedContact[i]) { pedContact[i] = true; Collisions++; AddFault("collision", null, Severity.Critical); }
+                // Its own fault id, not "collision": hitting a person ends a driving lesson on the spot (LessonRun).
+                if (d < 1.1 && !pedContact[i]) { pedContact[i] = true; Collisions++; AddFault(HitPedestrian, null, Severity.Critical); }
                 else if (d > 2.0) pedContact[i] = false;
             }
             for (int i = 0; i < Npcs.Length; i++)
