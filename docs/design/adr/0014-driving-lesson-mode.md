@@ -208,4 +208,11 @@ with fog lamps, side repeaters that blink with the indicator, roof rails on esta
 and five-spoke rims. Still no oncoming traffic: a road is one lane centreline, so two-way roads need a lane model
 change first.
 
+**Driving feel, 2026-12-10.** Kirill found the turns flat. Visual only, so the sim's path, scoring and replays are
+untouched: the body leans out of corners from the real lateral acceleration (speed x yaw rate) through a spring and
+damper, dips under braking and squats pulling away; the wheels roll with speed (the five-spoke rims make that
+visible); the chase camera is no longer bolted to the car - it trails the car's heading by about a third of a
+second so a turn swings across the picture, eases its position, and widens its view a little with speed. The
+vehicle model itself (kinematic bicycle, rate-limited steering, grip-capped yaw) is unchanged.
+
 Not built yet: blinker scoring, a first-person camera (Kirill, 2026-12-09: wanted as a choice later, not now), and a device build.
