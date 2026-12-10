@@ -369,7 +369,7 @@ namespace SimCore.Tests
             Ok(full == 20, "town: asked for three decisions, the planner finds them for every seed (" + full + "/20)");
 
             var finishes = new HashSet<string>(); int drives = 0, passes = 0; var failedSeeds = new List<string>();
-            int past40 = 0, told40 = 0, told40Early = 0, past50 = 0, told50 = 0, repeats = 0;
+            int past40 = 0, told40 = 0, told40AtSign = 0, past50 = 0, told50 = 0, repeats = 0;
             for (uint sd = 1; sd <= 60; sd++)
             {
                 var plan = RoutePlanner.Plan(town, sd, sd % 2 == 0 ? longOpt : null);
@@ -383,7 +383,7 @@ namespace SimCore.Tests
                         if (trun.Events[k].Kind == LessonEventKind.SpeedLimit) limitAtX.Add(new KeyValuePair<double, double>(trun.Events[k].Kmh, s.Ego.Pos.X));
                     if (Math.Abs(s.Ego.Pos.Y) < 4) maxX = Math.Max(maxX, s.Ego.Pos.X);
                 }, 9000, plan.Steps[plan.Steps.Count - 1].TargetZone);
-                if (maxX > 102) { past40++; var e40 = limitAtX.Find(x => x.Key == 40); if (e40.Key == 40) { told40++; if (e40.Value < 100 && e40.Value >= 100 - LessonRun.LimitAnnounceM - 1) told40Early++; } }
+                if (maxX > 102) { past40++; var e40 = limitAtX.Find(x => x.Key == 40); if (e40.Key == 40) { told40++; if (e40.Value >= 100 && e40.Value <= 103) told40AtSign++; } }
                 if (maxX > 192) { past50++; if (limitAtX.Exists(x => x.Key == 50)) told50++; }
                 for (int k = 1; k < limitAtX.Count; k++) if (limitAtX[k].Key == limitAtX[k - 1].Key) repeats++;
                 drives++;
@@ -394,12 +394,16 @@ namespace SimCore.Tests
             Ok(passes == drives, "town: a polite driver passes every planned lesson (" + passes + "/" + drives + ") " + string.Join(" | ", failedSeeds));
             Ok(finishes.Count == 9, "town: and between them the lessons end at every one of the nine finishes (" + finishes.Count + ")");
             Ok(past40 > 0 && told40 == past40, "limits: every lesson that drives past the 40 sign hears the limit (" + told40 + "/" + past40 + ")");
-            Ok(told40Early == told40, "limits: and hears it on the approach, before the sign, not after (" + told40Early + "/" + told40 + ")");
+            Ok(told40AtSign == told40, "limits: and hears it as it passes the sign - not earlier, inside junction B (" + told40AtSign + "/" + told40 + ")");
             Ok(past50 > 0 && told50 == past50, "limits: back to 50 after junction C is announced too (" + told50 + "/" + past50 + ")");
             Ok(repeats == 0, "limits: the same limit is never announced twice in a row");
             {
                 var e = new LessonEvent { Kind = LessonEventKind.SpeedLimit, Kmh = 40 };
                 Ok(LessonText.Say(e, "sv") == "Här gäller 40 km/h." && LessonText.Key(e) == "limit-40", "limits: the instructor says 'Här gäller 40 km/h.' from clip limit-40");
+                Ok(LessonText.Priority(new LessonEvent { Kind = LessonEventKind.Instruction }) > LessonText.Priority(new LessonEvent { Kind = LessonEventKind.StepDone })
+                   && LessonText.Priority(new LessonEvent { Kind = LessonEventKind.Instruction }) > LessonText.Priority(new LessonEvent { Kind = LessonEventKind.SpeedLimit })
+                   && LessonText.Priority(new LessonEvent { Kind = LessonEventKind.Finished }) == LessonText.Priority(new LessonEvent { Kind = LessonEventKind.Instruction }),
+                   "voice: a direction outranks 'Bra.' and a limit, so it is never queued behind them");
                 Ok(LessonText.Phrases("sv").ContainsKey("limit-120") && LessonText.Phrases("en")["limit-30"] == "The speed limit here is 30 km/h.", "limits: every spoken limit has a line in both languages");
                 // A driver who keeps 50 past the 40 sign is faulted, citing the sign's fact.
                 var fast = new Simulation(town, 1);

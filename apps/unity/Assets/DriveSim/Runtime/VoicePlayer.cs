@@ -24,7 +24,11 @@ namespace DriveSim.Game
         public int MaxQueued = 2;
 
         AudioSource source;
-        readonly Queue<string> queue = new Queue<string>();
+        // Waiting lines and their LessonText.Priority. A newer line drops waiting ones that matter no more than it,
+        // and cuts off the one being spoken if that one matters no more either - so a new direction is heard now,
+        // not after "Bra." or after the direction it replaces (Kirill, 2026-12-09).
+        readonly List<KeyValuePair<string, int>> queue = new List<KeyValuePair<string, int>>();
+        int playingPriority = -1;
         readonly HashSet<string> missing = new HashSet<string>();
 
         void Awake() { source = GetComponent<AudioSource>(); source.playOnAwake = false; Apply(); }
@@ -51,14 +55,17 @@ namespace DriveSim.Game
         void OnSaid(LessonEvent e, string text)
         {
             if (!VoiceOn) return;
-            queue.Enqueue(LessonText.Key(e));
-            while (queue.Count > MaxQueued) queue.Dequeue();
+            int p = LessonText.Priority(e);
+            queue.RemoveAll(q => q.Value <= p);
+            queue.Add(new KeyValuePair<string, int>(LessonText.Key(e), p));
+            while (queue.Count > MaxQueued) queue.RemoveAt(0);
+            if (source.isPlaying && p >= playingPriority) source.Stop();
         }
 
         void Update()
         {
             if (source.isPlaying || queue.Count == 0) return;
-            string key = queue.Dequeue();
+            string key = queue[0].Key; playingPriority = queue[0].Value; queue.RemoveAt(0);
             string lang = Runner != null ? Runner.Language : "sv";
             var clip = Resources.Load<AudioClip>("voice/" + lang + "/" + key);
             if (clip == null)
