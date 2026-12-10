@@ -92,6 +92,16 @@ namespace DriveSim.Sim
         /// tests are built on. "careful": drives like a real road user - keeps its distance, stops at red and
         /// yellow, waits for people on crossings (ADR-0014, 2026-12-10).</summary>
         public bool Careful;
+        /// <summary>Careful NPCs only: where on its own way it must let others go first - a left turn across
+        /// oncoming traffic, say. It waits a few metres short of the point while anyone heading for it would arrive
+        /// within GapS (ADR-0014, NPCs that turn, 2026-12-10).</summary>
+        public List<NpcYield> Yields = new List<NpcYield>();
+    }
+
+    public sealed class NpcYield
+    {
+        /// <summary>A lane id, or "ego" for the learner.</summary>
+        public string To; public Vec2 At; public double GapS;
     }
 
     public sealed class Track
@@ -347,6 +357,17 @@ namespace DriveSim.Sim
                         string dv = Json.Str(drive, "drive");
                         if (dv == "careful") spec.Careful = true; else if (dv != "fixed") problems.Add("npc " + spec.Id + ": drive must be fixed or careful");
                     }
+                    object ys;
+                    if (n.TryGetValue("yield", out ys))
+                        foreach (var yo in Json.Arr(ys, "yield"))
+                        {
+                            var y = Json.Obj(yo, "yield");
+                            var ny = new NpcYield { To = Json.Str(Json.Get(y, "to", "npc " + spec.Id + " yield"), "to"), At = Pt(Json.Get(y, "at", "npc " + spec.Id + " yield"), "yield.at"), GapS = Json.Num(Json.Get(y, "gap_s", "npc " + spec.Id + " yield"), "gap_s") };
+                            if (ny.To != "ego" && !t.Lanes.ContainsKey(ny.To)) problems.Add("npc " + spec.Id + ": yields to unknown lane " + ny.To);
+                            if (ny.GapS < 1 || ny.GapS > 15) problems.Add("npc " + spec.Id + ": yield gap_s must be 1-15");
+                            spec.Yields.Add(ny);
+                        }
+                    if (spec.Yields.Count > 0 && !spec.Careful) problems.Add("npc " + spec.Id + ": only a careful NPC can yield");
                     if (!t.Lanes.ContainsKey(spec.Lane)) problems.Add("npc " + spec.Id + ": unknown lane " + spec.Lane);
                     if (spec.S0 < 0 || spec.SpeedKmh < 0 || spec.SpawnT < 0) problems.Add("npc " + spec.Id + ": negative value");
                     t.Npcs.Add(spec);

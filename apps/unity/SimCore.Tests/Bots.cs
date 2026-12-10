@@ -264,11 +264,14 @@ namespace SimCore.Tests
 
         static bool Clear(Simulation sim, RuleSpec r)
         {
-            var lane = sim.Track.Lanes[r.ToLane]; double sCp = lane.ProjectS(sim.Track.ConflictPoints[r.ConflictPoint]);
+            Vec2 cp = sim.Track.ConflictPoints[r.ConflictPoint];
             for (int i = 0; i < sim.Npcs.Length; i++)
             {
                 var n = sim.Npcs[i];
-                if (!n.Active || sim.Track.Npcs[i].Lane != r.ToLane) continue;
+                if (!n.Active) continue;
+                // Cars on to_lane, and cars whose own (turning) lane still goes through the conflict point.
+                var lane = sim.Track.Lanes[sim.Track.Npcs[i].Lane]; double sCp = lane.ProjectS(cp);
+                if (sim.Track.Npcs[i].Lane != r.ToLane && Vec2.Distance(lane.PointAt(sCp), cp) > 2.0) continue;
                 double ahead = sCp - n.S;
                 if (lane.IsRing) ahead = ((ahead % lane.Length) + lane.Length) % lane.Length;
                 if (ahead >= -2 && ahead / Math.Max(n.Speed, 0.1) < 5.5) return false;
