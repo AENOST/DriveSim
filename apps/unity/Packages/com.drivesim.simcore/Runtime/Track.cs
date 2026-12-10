@@ -9,7 +9,7 @@ namespace DriveSim.Sim
 
     public sealed class RuleSpec
     {
-        public string Id, Type, FactId, Zone, ConflictPoint, ToLane;
+        public string Id, Type, FactId, Zone, ConflictPoint, ToLane, WalkZone;   // WalkZone: must_yield_pedestrian
         public Severity Severity;
         public double Kmh, ToleranceKmh, MinGapS, MinS;
     }
@@ -22,6 +22,21 @@ namespace DriveSim.Sim
         public string RuleId; public double Kmh;   // c31 only: the max_speed rule the sign puts in force, and its limit
         public Vec2 Pos; public double FacingDeg;   // the way the face looks, in sim degrees (0 = east)
         public bool HasLine; public Vec2 LineA, LineB;   // the give-way or stop line on the road, if any
+    }
+
+    /// <summary>A person walking across the road on a fixed timetable (ADR-0014, pedestrian crossings). Walks from A to
+    /// B, waits out the rest of the period, walks back B to A, and so on: a pure function of time, like the NPC cars.</summary>
+    public sealed class PedestrianSpec
+    {
+        public string Id; public Vec2 A, B; public double SpeedKmh, SpawnT, PeriodS;
+        public double WalkS { get { return Vec2.Distance(A, B) / (SpeedKmh / 3.6); } }
+    }
+
+    /// <summary>A zebra crossing as drawn: the centre line across the road (A to B) and how wide the stripes run along it.
+    /// The rule is a separate must_yield_pedestrian rule; this is what makes it fair - the learner can see it.</summary>
+    public sealed class Crossing
+    {
+        public string Id; public Vec2 A, B; public double Width;
     }
 
     public sealed class NpcSpec
@@ -45,6 +60,8 @@ namespace DriveSim.Sim
         public double WRules, WRisk, WSmooth, WEco;
         public int PassMinScore; public bool PassNoCritical;
         public List<Sign> Signs = new List<Sign>();
+        public List<PedestrianSpec> Pedestrians = new List<PedestrianSpec>();
+        public List<Crossing> Crossings = new List<Crossing>();
         public RoadNetwork Network;      // optional (ADR-0014): roads and junctions a route can be planned on
     }
 
@@ -56,7 +73,7 @@ namespace DriveSim.Sim
 
     public static class TrackLoader
     {
-        static readonly string[] Predicates = { "max_speed", "must_yield", "min_following_time", "must_stop" };
+        static readonly string[] Predicates = { "max_speed", "must_yield", "min_following_time", "must_stop", "must_yield_pedestrian" };
         static readonly string[] SignTypes = { "b1", "b2", "c31" };
 
         public static Track Parse(string json)
@@ -172,6 +189,35 @@ namespace DriveSim.Sim
                     if (sg.Type != "c31" && sg.RuleId != null) problems.Add("sign " + sg.Id + ": only c31 signs name a rule");
                     t.Signs.Add(sg);
                 }
+            object peds;
+            if (map.TryGetValue("pedestrians", out peds))
+                foreach (var po in Json.Arr(peds, "pedestrians"))
+                {
+                    var pd = Json.Obj(po, "pedestrian");
+                    var ps = new PedestrianSpec { Id = Json.Str(Json.Get(pd, "id", "pedestrian"), "pedestrian.id") };
+                    var path = Json.Arr(Json.Get(pd, "path", "pedestrian " + ps.Id), "path");
+                    if (path.Count != 2) { problems.Add("pedestrian " + ps.Id + ": path needs two points"); continue; }
+                    ps.A = Pt(path[0], "path[0]"); ps.B = Pt(path[1], "path[1]");
+                    ps.SpeedKmh = Json.Num(Json.Get(pd, "speed_kmh", "pedestrian " + ps.Id), "speed_kmh");
+                    ps.SpawnT = Json.Num(Json.Get(pd, "spawn_t", "pedestrian " + ps.Id), "spawn_t");
+                    ps.PeriodS = Json.Num(Json.Get(pd, "period_s", "pedestrian " + ps.Id), "period_s");
+                    if (ps.SpeedKmh <= 0 || ps.SpeedKmh > 15) { problems.Add("pedestrian " + ps.Id + ": speed_kmh must be in (0, 15]"); continue; }
+                    if (Vec2.Distance(ps.A, ps.B) < 1) { problems.Add("pedestrian " + ps.Id + ": path shorter than 1 m"); continue; }
+                    if (ps.SpawnT < 0) problems.Add("pedestrian " + ps.Id + ": spawn_t must be >= 0");
+                    if (ps.PeriodS < ps.WalkS + 1) problems.Add("pedestrian " + ps.Id + ": period_s must leave at least 1 s after the walk");
+                    t.Pedestrians.Add(ps);
+                }
+            object xws;
+            if (map.TryGetValue("crossings", out xws))
+                foreach (var xo in Json.Arr(xws, "crossings"))
+                {
+                    var xd = Json.Obj(xo, "crossing");
+                    var x = new Crossing { Id = Json.Str(Json.Get(xd, "id", "crossing"), "crossing.id") };
+                    x.A = Pt(Json.Get(xd, "a", "crossing " + x.Id), "a"); x.B = Pt(Json.Get(xd, "b", "crossing " + x.Id), "b");
+                    x.Width = Json.Num(Json.Get(xd, "width", "crossing " + x.Id), "width");
+                    if (x.Width < 2 || x.Width > 8) problems.Add("crossing " + x.Id + ": width must be 2-8 m");
+                    t.Crossings.Add(x);
+                }
             object net;
             if (map.TryGetValue("network", out net)) t.Network = RoadNetwork.Build(Json.Obj(net, "network"), t, problems);
 
@@ -227,6 +273,16 @@ namespace DriveSim.Sim
                     if (!t.ConflictPoints.ContainsKey(rs.ConflictPoint)) problems.Add("rule " + rs.Id + ": unknown conflict point " + rs.ConflictPoint);
                     if (!t.Lanes.ContainsKey(rs.ToLane)) problems.Add("rule " + rs.Id + ": unknown lane " + rs.ToLane);
                     if (rs.MinGapS <= 0) problems.Add("rule " + rs.Id + ": min_gap_s must be > 0");
+                }
+                else if (rs.Type == "must_yield_pedestrian")
+                {
+                    // Väjningsplikt mot gående på obevakat övergångsställe: entering `zone` (the crossing on the road)
+                    // while anyone is in `walk_zone` (the crossing plus the kerb edges - "on it, or about to step on").
+                    rs.Zone = Json.Str(Json.Get(o, "zone", "rule " + rs.Id), "zone");
+                    rs.WalkZone = Json.Str(Json.Get(o, "walk_zone", "rule " + rs.Id), "walk_zone");
+                    if (!t.Zones.ContainsKey(rs.Zone)) problems.Add("rule " + rs.Id + ": unknown zone " + rs.Zone);
+                    if (!t.Zones.ContainsKey(rs.WalkZone)) problems.Add("rule " + rs.Id + ": unknown walk_zone " + rs.WalkZone);
+                    if (t.Crossings.Count == 0) problems.Add("rule " + rs.Id + ": a pedestrian rule needs a crossing drawn on the map");
                 }
                 else if (rs.Type == "must_stop")
                 {

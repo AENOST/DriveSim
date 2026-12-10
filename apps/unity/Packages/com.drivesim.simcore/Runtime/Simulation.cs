@@ -35,6 +35,11 @@ namespace DriveSim.Sim
         public string Id; public bool Active; public Vec2 Pos; public double Speed; public double S;
     }
 
+    public struct PedestrianState
+    {
+        public string Id; public bool Active; public Vec2 Pos; public double Heading;
+    }
+
     public sealed class Simulation
     {
         public const double Dt = 0.02;       // 50 Hz, fixed
@@ -48,6 +53,7 @@ namespace DriveSim.Sim
         public readonly List<Fault> Faults = new List<Fault>();
         public VehicleState Ego;
         public NpcState[] Npcs;
+        public PedestrianState[] Pedestrians;
         public int Tick;
         public bool Finished, TimedOut;
         /// <summary>End the run on entering the track's end zone. A lesson turns this off and ends the run itself.</summary>
@@ -57,7 +63,7 @@ namespace DriveSim.Sim
         public double SumPosAccelSq, SumJerkSq; public int HarshBrakes, SteerReversals, Collisions, NearMisses;
 
         class RuleState { public bool InZone, Faulted, Stopped; public double Over; public double LastFault = -1e9; }
-        readonly RuleState[] rs; readonly bool[] contact, nearMiss, hardBraking = new bool[1];
+        readonly RuleState[] rs; readonly bool[] contact, nearMiss, hardBraking = new bool[1]; bool[] pedContact;
         uint hash = 0x811c9dc5u; double prevAccel; int lastSteerSign; bool started;
 
         public double Time { get { return Tick * Dt; } }
@@ -71,7 +77,8 @@ namespace DriveSim.Sim
             Npcs = new NpcState[track.Npcs.Count];
             rs = new RuleState[track.Rules.Count]; for (int i = 0; i < rs.Length; i++) rs[i] = new RuleState();
             contact = new bool[Npcs.Length]; nearMiss = new bool[Npcs.Length];
-            UpdateNpcs();
+            Pedestrians = new PedestrianState[track.Pedestrians.Count]; pedContact = new bool[Pedestrians.Length];
+            UpdateNpcs(); UpdatePedestrians();
         }
 
         void UpdateNpcs()
@@ -87,6 +94,29 @@ namespace DriveSim.Sim
             }
         }
 
+        /// <summary>Where a pedestrian is at time t: walking A->B, waiting, walking B->A, waiting, ... from spawn_t.
+        /// Public and pure so a driver (or a test) can look ahead, as a real driver watches the kerb.</summary>
+        public static PedestrianState PedestrianAt(PedestrianSpec p, double t)
+        {
+            var st = new PedestrianState { Id = p.Id };
+            double since = t - p.SpawnT;
+            if (since < 0) { st.Pos = p.A; return st; }
+            int cycle = (int)Math.Floor(since / p.PeriodS);
+            double phase = since - cycle * p.PeriodS, walk = p.WalkS;
+            bool back = (cycle & 1) == 1;
+            Vec2 from = back ? p.B : p.A, to = back ? p.A : p.B;
+            Vec2 d = to - from;
+            st.Heading = Math.Atan2(d.Y, d.X);
+            if (phase < walk) { st.Active = true; st.Pos = from + d * (phase / walk); }
+            else st.Pos = to;   // standing at the far kerb until the next walk
+            return st;
+        }
+
+        void UpdatePedestrians()
+        {
+            for (int i = 0; i < Pedestrians.Length; i++) Pedestrians[i] = PedestrianAt(Track.Pedestrians[i], Time);
+        }
+
         void AddFault(string rule, string fact, Severity sev)
         {
             Faults.Add(new Fault { T = Time, RuleId = rule, FactId = fact, Severity = sev });
@@ -100,7 +130,7 @@ namespace DriveSim.Sim
             Recorder.Record(Tick, input);
             Ego = VehicleModel.Step(Ego, input, Track.Friction, Dt, Params);
             Tick++;
-            UpdateNpcs();
+            UpdateNpcs(); UpdatePedestrians();
             EvaluateRules();
             CheckContacts();
             Metrics(input);
@@ -115,8 +145,25 @@ namespace DriveSim.Sim
             unchecked { for (int b = 0; b < 8; b++) { hash ^= (uint)((q >> (8 * b)) & 0xff); hash *= 0x01000193u; } }
         }
 
+        /// <summary>Shortest distance from p to the car's centreline, rear bumper to front bumper (the car's origin is
+        /// its rear axle, so the body runs from 0.9 m behind it to 3.6 m ahead).</summary>
+        public double DistanceToCar(Vec2 p)
+        {
+            Vec2 h = new Vec2(Math.Cos(Ego.Heading), Math.Sin(Ego.Heading));
+            Vec2 a = Ego.Pos - h * 0.9, b = Ego.Pos + h * 3.6, ab = b - a, ap = p - a;
+            double t = Math.Max(0, Math.Min(1, (ap.X * ab.X + ap.Y * ab.Y) / (ab.X * ab.X + ab.Y * ab.Y)));
+            return Vec2.Distance(p, a + ab * t);
+        }
+
         void CheckContacts()
         {
+            for (int i = 0; i < Pedestrians.Length; i++)
+            {
+                if (!Pedestrians[i].Active) { pedContact[i] = false; continue; }
+                double d = DistanceToCar(Pedestrians[i].Pos);
+                if (d < 1.1 && !pedContact[i]) { pedContact[i] = true; Collisions++; AddFault("collision", null, Severity.Critical); }
+                else if (d > 2.0) pedContact[i] = false;
+            }
             for (int i = 0; i < Npcs.Length; i++)
             {
                 if (!Npcs[i].Active) { contact[i] = false; continue; }
@@ -147,6 +194,20 @@ namespace DriveSim.Sim
                 {
                     bool inZ = Track.Zones[spec.Zone].Contains(Ego.Pos);
                     if (inZ && !st.InZone) CheckYield(spec);
+                    st.InZone = inZ;
+                }
+                else if (spec.Type == "must_yield_pedestrian")
+                {
+                    // Entering the crossing while someone is on it or about to step onto it (TrF 3 kap. 61 §).
+                    // Judged at the moment the car enters, once per entry: a pedestrian who steps out in front of a
+                    // car already on the crossing is not the driver's fault.
+                    bool inZ = Track.Zones[spec.Zone].Contains(Ego.Pos) || Track.Zones[spec.Zone].Contains(Ego.Pos + new Vec2(Math.Cos(Ego.Heading), Math.Sin(Ego.Heading)) * 3.6);
+                    if (inZ && !st.InZone)
+                    {
+                        var walk = Track.Zones[spec.WalkZone];
+                        for (int i = 0; i < Pedestrians.Length; i++)
+                            if (Pedestrians[i].Active && walk.Contains(Pedestrians[i].Pos)) { AddFault(spec.Id, spec.FactId, spec.Severity); break; }
+                    }
                     st.InZone = inZ;
                 }
                 else if (spec.Type == "must_stop")

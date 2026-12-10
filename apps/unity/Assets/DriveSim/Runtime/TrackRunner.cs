@@ -54,7 +54,7 @@ namespace DriveSim.Game
         public float LineSeconds = 4f;
         [Tooltip("Seconds a remark (Bra., a fault, a new limit) stays before it fades.")]
         public float RemarkSeconds = 3f;
-        readonly List<Transform> npcViews = new List<Transform>();
+        readonly List<Transform> npcViews = new List<Transform>(); readonly List<Transform> pedViews = new List<Transform>();
         double accumulator;
         string error;
 
@@ -97,7 +97,7 @@ namespace DriveSim.Game
         {
             SetPaused(false);
             foreach (var v in npcViews) if (v != null) Destroy(v.gameObject);
-            npcViews.Clear(); direction = remarkText = null;
+            npcViews.Clear(); foreach (var v in pedViews) if (v != null) Destroy(v.gameObject); pedViews.Clear(); direction = remarkText = null;
             sim = null; lesson = null; Report = null; error = null;
             eventsSeen = 0; accumulator = 0; clock = 0; Aborted = false;
             if (Restarted != null) Restarted();
@@ -137,8 +137,35 @@ namespace DriveSim.Game
                     go.name = "npc:" + n.Id;
                     npcViews.Add(go.transform);
                 }
+            foreach (var pd in track.Pedestrians) pedViews.Add(MakePedestrian(pd.Id));
             StartLesson();
             Draw();
+        }
+
+        // A person, built from primitives in the town's style: legs, coat, head. Clothes picked from the id, so
+        // the same person looks the same every run. Cosmetic: the sim only knows a point and a heading.
+        Transform MakePedestrian(string id)
+        {
+            Color[] coats = { new Color(0.15f, 0.30f, 0.55f), new Color(0.65f, 0.20f, 0.18f), new Color(0.85f, 0.65f, 0.20f), new Color(0.25f, 0.45f, 0.30f) };
+            int h = 17; unchecked { foreach (char ch in id) h = h * 31 + ch; }
+            var root = new GameObject("pedestrian:" + id).transform;
+            root.SetParent(transform, false);
+            Part(root, PrimitiveType.Cube, new Vector3(0, 0.45f, 0), new Vector3(0.32f, 0.9f, 0.2f), new Color(0.18f, 0.18f, 0.22f));   // legs
+            Part(root, PrimitiveType.Cube, new Vector3(0, 1.22f, 0), new Vector3(0.46f, 0.66f, 0.28f), coats[(h & 0x7fffffff) % coats.Length]);
+            Part(root, PrimitiveType.Sphere, new Vector3(0, 1.70f, 0), new Vector3(0.24f, 0.26f, 0.24f), new Color(0.86f, 0.69f, 0.56f));
+            return root;
+        }
+
+        static void Part(Transform parent, PrimitiveType type, Vector3 pos, Vector3 scale, Color c)
+        {
+            var go = GameObject.CreatePrimitive(type);
+            Destroy(go.GetComponent<Collider>());
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = pos; go.transform.localScale = scale;
+            var r = go.GetComponent<Renderer>();
+            bool srp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline != null;
+            Shader s = Shader.Find(srp ? "Universal Render Pipeline/Lit" : "Standard");
+            if (s != null) r.material = new Material(s) { color = c };
         }
 
         void Update()
@@ -228,6 +255,13 @@ namespace DriveSim.Game
                 float deg = -(float)(sim.Ego.SteerAngle * Mathf.Rad2Deg);
                 for (int i = 0; i < SteeredWheels.Length; i++)
                     if (SteeredWheels[i] != null) SteeredWheels[i].localRotation = Quaternion.Euler(0f, deg, 0f);
+            }
+            for (int i = 0; i < pedViews.Count && i < sim.Pedestrians.Length; i++)
+            {
+                var pd = sim.Pedestrians[i];
+                // Waiting means standing on the pavement (12 cm up); walking means on the road.
+                pedViews[i].position = new Vector3((float)pd.Pos.X, pd.Active ? 0f : 0.12f, (float)pd.Pos.Y);
+                pedViews[i].rotation = Quaternion.Euler(0f, 90f - (float)(pd.Heading * Mathf.Rad2Deg), 0f);
             }
             for (int i = 0; i < npcViews.Count && i < sim.Npcs.Length; i++)
             {

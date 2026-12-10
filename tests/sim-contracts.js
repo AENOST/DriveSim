@@ -56,6 +56,14 @@ badS(t => { t.map.signs[0].type = 'b99'; }, 'unknown sign type');
 badS(t => { delete t.map.signs[0].fact; }, 'a sign with no source');
 badS(t => { t.map.signs[0].fact = 'rf.trafikregler.nope.nope'; }, 'a sign citing an unknown fact');
 badS(t => { t.map.signs[0].line = [[0, 0]]; }, 'a one-point line');
+// pedestrian crossings
+ok((signTrack.track.map.crossings || []).length >= 1 && (signTrack.track.map.pedestrians || []).length >= 1, 'the town has a crossing and someone walking over it');
+badS(t => { t.rules.find(r => r.type === 'must_yield_pedestrian').walk_zone = 'nowhere'; }, 'a pedestrian rule with an unknown walk zone');
+badS(t => { delete t.map.crossings; }, 'a pedestrian rule with no crossing drawn');
+badS(t => { t.map.pedestrians[0].period_s = 2; }, 'a pedestrian period shorter than the walk');
+badS(t => { t.map.pedestrians[0].speed_kmh = 40; }, 'a pedestrian at 40 km/h');
+badS(t => { t.map.pedestrians[0].path = [[0, 0]]; }, 'a pedestrian path with one point');
+badS(t => { t.map.crossings[0].width = 12; }, 'a 12 m wide crossing');
 const c31 = t => t.map.signs.find(s => s.type === 'c31');
 ok(!!c31(signTrack.track), 'the sign track has a speed-limit sign');
 badS(t => { delete c31(t).rule; }, 'a c31 sign with no rule');
@@ -155,6 +163,7 @@ for (const { file, details } of allDetails) {
   badD(d => { d.props.push({ type: 'shop_sign', pos: [-120, -40], text: '<b>Hej</b>' }); }, 'a shop sign with markup');
   badD(d => { d.props.push({ type: 'bench', pos: [-120, -40], text: 'Hej' }); }, 'text on something that is not a shop sign');
   badD(d => { d.props.push({ type: 'tree', pos: [-120, -40], scale: 5 }); }, 'a giant tree');
+  badD(d => { const pd = t.map.pedestrians[0]; d.props.push({ type: 'bin', pos: [pd.path[0][0] + 0.3, pd.path[0][1] - 0.5] }); }, 'a bin where people walk to the crossing');
   badD(d => { d.props.push({ type: 'bin', pos: [-120, -40], color: 'red' }); }, 'a colour that is not #rrggbb');
   badD(d => { d.props.push({ type: 'bench', pos: t.ego.pos.map((v, i) => v + (i ? 4.5 : 0)) }); }, 'a prop where the learner starts');
   badD(d => { for (let i = 0; i < 801; i++) d.props.push({ type: 'bin', pos: [-120 - (i % 20), -40 - Math.floor(i / 20)] }); }, 'more than 800 props');

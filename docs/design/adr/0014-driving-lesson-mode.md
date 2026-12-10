@@ -166,4 +166,16 @@ detail can never stop a lesson loading. Brief: `docs/agents/briefs/unity-details
 grille, wheel arches, door seams and handles, mirrors, B-pillars, an aerial, alloy rims and made-up Swedish plates;
 other road users get common car colours picked from their id.
 
+**Pedestrian crossings, 2026-12-10.** First of the four content items Kirill picked (crossings, traffic lights,
+priority road and one-way, a larger town). Backed by the existing high-confidence fact
+`rf.trafikregler.overgangsstalle.obevakat` (TrF 3 kap. 61 §). Tracks gain `crossings` (the zebra, drawn) and
+`pedestrians` (people on a timetable: walk A to B, wait, walk back - a pure function of time like the NPC cars, so
+runs stay deterministic and a driver can look ahead). Rule `must_yield_pedestrian`: entering the crossing (front
+bumper) while anyone is on it or within the kerb edges is a **critical** fault - the real driving test fails it too.
+Judged once per entry, so a pedestrian who steps out in front of a car already on the crossing is not the
+driver's fault. Pedestrians can be hit (critical collision, measured against the car's body, not its rear axle).
+Town block: one crossing between junction A and the roundabout, one on the 40 stretch; no NPC car drives either,
+because NPC cars cannot yet stop for people. Details may not stand where people walk to a crossing. New clip:
+`fault-must_yield_pedestrian`.
+
 Not built yet: blinker scoring, a first-person camera (Kirill, 2026-12-09: wanted as a choice later, not now), and a device build.
