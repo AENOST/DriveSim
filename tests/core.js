@@ -4,7 +4,7 @@ const assert = require('assert');
 const core = require('../packages/core/src/index.js');
 const Bank = require('../packages/question-bank/src/index.js');
 const items = Bank.load();
-const { PROVLAGE, BLIXT, AREAS, assemble, overlap, score, secondsLeft, rating, srs, practice, readiness, rng, shuffle } = core;
+const { PROVLAGE, BLIXT, AREAS, assemble, overlap, score, secondsLeft, rating, srs, practice, readiness, rng, shuffle, roadmap } = core;
 let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; };
 const eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
@@ -237,9 +237,11 @@ eq(assemble({ items, blueprint: BLIXT, seed: 'b' }).itemIds.length, 10, 'Blixtpr
     eq(learner.merge(null, phone), learner.sanitize(phone), 'garbage on one side is ignored');
     // older documents are upgraded on load
     const v1 = { v: 1, thetas: { a: 1 }, attempts: { a: 5 }, srs: {}, seen: [], answered: 5 };
-    eq(learner.sanitize(v1).v, 3, 'v1 documents are upgraded'); eq(learner.sanitize(v1).last, {}, 'with an empty last map');
+    eq(learner.sanitize(v1).v, 4, 'v1 documents are upgraded'); eq(learner.sanitize(v1).last, {}, 'with an empty last map');
     const v2 = { v: 2, thetas: {}, attempts: {}, srs: {}, last: {}, seen: [], answered: 5 };
     eq(learner.sanitize(v2).days, {}, 'v2 documents gain an empty day history');
+    const v3 = { v: 3, thetas: {}, attempts: {}, srs: {}, last: {}, seen: [], answered: 5, days: {} };
+    eq(learner.sanitize(v3).levels, {}, 'v3 documents gain an empty level map');
   }
 
   // sanitize: corrupt storage never breaks the app
@@ -391,4 +393,107 @@ eq(assemble({ items, blueprint: BLIXT, seed: 'b' }).itemIds.length, 10, 'Blixtpr
   for (let p = 0; p <= 1.0001; p += 0.01) { const s = stageFor(p); ok(s.index >= prev, 'stage never goes backwards as readiness rises'); prev = s.index; }
 }
 
-console.log(`✔ core OK – ${n} assertions (exam assembly, scoring, rating, spaced repetition, practice picker, readiness, display names, licence progress, streak and daily goal)`);
+// ---- learning roadmap (chapters & levels)
+{
+  const rm = roadmap.build(items);
+  eq(rm.chapters.map(c => c.area), AREAS.filter(a => items.some(q => q.area === a)), 'one chapter per area, in blueprint order');
+
+  rm.chapters.forEach(c => {
+    const regular = c.levels.slice(0, -1), exam = c.levels[c.levels.length - 1];
+    eq(exam.kind, 'exam', 'the last level of every chapter is its chapter test');
+    ok(regular.every(l => l.kind === 'level'), 'every other level is a regular level');
+    regular.forEach(l => ok(l.itemIds.length >= roadmap.MIN_LEVEL_SIZE && l.itemIds.length <= roadmap.MAX_LEVEL_SIZE + roadmap.MIN_LEVEL_SIZE - 1,
+      `${l.id} has a sane number of questions (got ${l.itemIds.length})`));
+    ok(exam.itemIds.length > 0 && exam.itemIds.length <= roadmap.EXAM_SIZE, 'the chapter test is capped at EXAM_SIZE');
+    eq(new Set(exam.itemIds).size, exam.itemIds.length, 'no duplicate items in a chapter test');
+    // regular levels run easiest-first: a level's hardest item is never easier than the next level's easiest
+    for (let i = 1; i < regular.length; i++) {
+      const prevMax = Math.max(...regular[i - 1].itemIds.map(id => byId.get(id).difficulty));
+      const curMin = Math.min(...regular[i].itemIds.map(id => byId.get(id).difficulty));
+      ok(curMin >= prevMax || prevMax - curMin <= 1, `${regular[i].id} is not easier than the level before it`);
+    }
+  });
+  eq(roadmap.build(items), rm, 'the roadmap is a pure, deterministic function of the bank');
+  const allLevelIds = roadmap.flatten(rm).map(l => l.id);
+  eq(new Set(allLevelIds).size, allLevelIds.length, 'every level id is unique across the whole roadmap');
+  // every item in the bank is covered by exactly its area's regular levels (the chapter test only samples)
+  rm.chapters.forEach(c => {
+    const covered = c.levels.slice(0, -1).flatMap(l => l.itemIds);
+    eq(covered.slice().sort(), items.filter(q => q.area === c.area).map(q => q.id).sort(), `${c.area}'s regular levels cover every item in the area exactly once`);
+  });
+
+  // chunk(): the building block behind level sizes
+  for (let n2 = 1; n2 <= 40; n2++) {
+    const parts = roadmap.chunk(Array.from({ length: n2 }, (_, i) => i));
+    eq(parts.flat(), Array.from({ length: n2 }, (_, i) => i), `chunk(${n2}) keeps every item, in order`);
+    ok(parts.every(p => p.length >= Math.min(n2, 2)), `chunk(${n2}) has no near-empty run`);
+  }
+
+  // percent / pass
+  eq(roadmap.percent(0, 0), 0, 'percent of an empty level is 0, not NaN');
+  eq(roadmap.percent(4, 5), 80, '4/5 is 80%');
+  ok(roadmap.isPass(80) && !roadmap.isPass(79), 'the pass line is exactly PASS_PERCENT');
+
+  // statuses(): a learner with no progress at all
+  const fresh = roadmap.statuses(rm, {});
+  eq(fresh[0].status, 'available', 'the very first level is always open');
+  ok(fresh.slice(1).every(r => r.status === 'locked'), 'everything after it is locked until the first is passed');
+  eq(roadmap.nextUp(rm, {}), fresh[0].level, 'nextUp points at the first level for a brand new learner');
+
+  // passing a level opens exactly the next one, nothing more
+  const first = fresh[0].level.id, second = fresh[1].level.id;
+  const afterOne = roadmap.statuses(rm, { [first]: { best: 90, passed: true, attempts: 1 } });
+  eq(afterOne[0].status, 'completed', 'a passed level shows as completed');
+  eq(afterOne[0].best, 90, 'its best score is the real recorded score, never fabricated');
+  eq(afterOne[1].status, 'available', 'passing level 1 opens level 2');
+  ok(afterOne.slice(2).every(r => r.status === 'locked'), 'but nothing further opens yet');
+
+  // a failed attempt keeps the level available (replayable) and does not advance the path
+  const afterFail = roadmap.statuses(rm, { [first]: { best: 40, passed: false, attempts: 2 } });
+  eq(afterFail[0].status, 'available', 'a level under the pass mark stays available, not completed');
+  eq(afterFail[0].best, 40, 'the real best score is kept even on a fail');
+  eq(afterFail[1].status, 'locked', 'and the next level stays locked');
+
+  // a pass can never be taken away by a later, worse retry (recordLevel below); statuses() itself only
+  // reads what is given it, so this is really a learner.js guarantee — checked there.
+  eq(roadmap.chapterSummaries(rm, { [first]: { best: 100, passed: true, attempts: 1 } })[0].completed, 1,
+    'chapterSummaries counts completed levels per chapter');
+
+  // deterministic sampling: same bank in, same chapter test out, regardless of item order
+  const shuffledItems = shuffle(items, rng('shuffle-for-roadmap-test'));
+  eq(roadmap.build(shuffledItems), rm, 'item order in the bank does not change the roadmap');
+}
+
+// ---- learner.js: recording and merging roadmap-level progress
+{
+  const Lv = core.learner;
+  let l = Lv.emptyLearner();
+  eq(l.levels, {}, 'a fresh learner has no level history');
+  l = Lv.recordLevel(l, 'rm.fordon.l00', 40, false);
+  eq(l.levels['rm.fordon.l00'], { best: 40, passed: false, attempts: 1 }, 'first attempt is recorded as-is');
+  l = Lv.recordLevel(l, 'rm.fordon.l00', 90, true);
+  eq(l.levels['rm.fordon.l00'], { best: 90, passed: true, attempts: 2 }, 'a better, passing retry raises the best score and sets passed');
+  l = Lv.recordLevel(l, 'rm.fordon.l00', 50, false);
+  eq(l.levels['rm.fordon.l00'], { best: 90, passed: true, attempts: 3 }, 'a worse retry cannot undo a pass or lower the best score');
+
+  // sanitize clamps / drops bad level entries, same spirit as thetas/srs above
+  const dirtyLevels = Lv.sanitize({ levels: {
+    'rm.fordon.l00': { best: 150, passed: true, attempts: 2 },     // best out of range, clamped to 100
+    'rm.fordon.l01': { best: -5, passed: false, attempts: 1 },     // best out of range, clamped to 0
+    'not-a-level-id': { best: 50, passed: true, attempts: 1 },     // bad id, dropped
+    'rm.fordon.exam': { best: 'x', passed: true, attempts: 1 }     // non-numeric best, dropped
+  } }).levels;
+  eq(dirtyLevels, { 'rm.fordon.l00': { best: 100, passed: true, attempts: 2 }, 'rm.fordon.l01': { best: 0, passed: false, attempts: 1 } },
+    'well-formed entries survive sanitize, with best clamped to 0–100');
+
+  // merge: best and passed only ever grow (same reasoning as days/srs above)
+  const phoneL = { levels: { 'rm.fordon.l00': { best: 60, passed: false, attempts: 2 } } };
+  const laptopL = { levels: { 'rm.fordon.l00': { best: 90, passed: true, attempts: 1 }, 'rm.fordon.l01': { best: 70, passed: false, attempts: 1 } } };
+  const mergedL = Lv.merge(phoneL, laptopL);
+  eq(mergedL.levels['rm.fordon.l00'], { best: 90, passed: true, attempts: 2 }, 'merge keeps the higher best, the pass, and the higher attempt count');
+  eq(mergedL.levels['rm.fordon.l01'], { best: 70, passed: false, attempts: 1 }, 'a level only one side has played comes through untouched');
+  eq(Lv.merge(phoneL, laptopL), Lv.merge(laptopL, phoneL), 'merging levels is commutative');
+  eq(Lv.merge(mergedL, phoneL).levels, mergedL.levels, 'merging levels is idempotent');
+}
+
+console.log(`✔ core OK – ${n} assertions (exam assembly, scoring, rating, spaced repetition, practice picker, readiness, display names, licence progress, streak and daily goal, learning roadmap)`);
