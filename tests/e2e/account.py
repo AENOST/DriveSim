@@ -29,8 +29,27 @@ def sign_in(pg):
     setpage(pg, 'account')
     pg.fill('#acctEmail', 'kirill@example.test')
     pg.click('[data-acct-form=start] button[type=submit]'); pg.wait_for_timeout(150)
-    pg.click('details summary'); pg.fill('#acctCode', '123456')
+    # Type the code the way a person does, then pause past a resend-countdown tick before submitting. The
+    # countdown used to rebuild the whole panel every second, emptying this field and collapsing <details>.
+    pg.click('details summary'); pg.click('#acctCode'); pg.keyboard.type('123', delay=40)
+    pg.wait_for_timeout(1300)
+    check('a resend-countdown tick leaves the half-typed code, the open section and the focus alone',
+          pg.locator('#acctCode').input_value() == '123' and
+          pg.evaluate("document.querySelector('details').open") and
+          pg.evaluate("document.activeElement.id") == 'acctCode')
+    pg.keyboard.type('456', delay=40)
     pg.click('[data-acct-form=verify] button[type=submit]'); pg.wait_for_timeout(400)
+
+def wait_until(pg, cond, ms=5000):
+    # Poll instead of a fixed sleep after anything that goes through the fake server: on a slow CI runner the
+    # response can take longer than a fixed sleep, which then reads the page too early. (The CI flake this
+    # suite had was mainly the app's countdown wiping the typed word, fixed in account.js; this guards the
+    # other half.) Route handlers only run while Playwright is pumping events, which
+    # wait_for_timeout does, so server[] state updates between polls. Returns quietly; the check() that
+    # follows is what decides pass/fail, so this never weakens an assertion.
+    for _ in range(ms // 50):
+        if cond(): return
+        pg.wait_for_timeout(50)
 
 server = {'signed_in': False, 'export_calls': 0, 'delete_calls': 0, 'deleted': False, 'refuse_delete': None}
 EXPORT_DOC = {
@@ -140,7 +159,9 @@ with sync_playwright() as p:
         # fall back: the word is shown right after "Skriv"/"Type" as bold text inside the label
         word = pg.locator('label[for=acctDelWord] b').inner_text()
     pg.fill('#acctDelWord', word)
-    pg.click('[data-acct-form=delete-account] button[type=submit]'); pg.wait_for_timeout(300)
+    pg.click('[data-acct-form=delete-account] button[type=submit]')
+    wait_until(pg, lambda: server['delete_calls'] >= 1 and
+               ('körskola' in pg.inner_text('#app') or 'driving school' in pg.inner_text('#app')))
     check('the server refusing (55000) is surfaced as a specific, non-generic message',
           server['delete_calls'] == 1 and not server['deleted'] and
           ('körskola' in pg.inner_text('#app') or 'driving school' in pg.inner_text('#app')))
@@ -151,13 +172,36 @@ with sync_playwright() as p:
     # should not force retyping the word), so this is a resubmit, not a fresh click into the dialog.
     check('the dialog is still open after a refusal, word intact', pg.locator('#acctDelWord').input_value() == word)
     server['refuse_delete'] = None
-    pg.click('[data-acct-form=delete-account] button[type=submit]'); pg.wait_for_timeout(400)
+    pg.click('[data-acct-form=delete-account] button[type=submit]')
+    wait_until(pg, lambda: server['deleted'] and pg.locator('#acctEmail').count() == 1)
     check('account_delete is called exactly once more on success', server['delete_calls'] == 2 and server['deleted'])
     check('the panel confirms the deletion', 'raderat' in pg.inner_text('#app') or 'deleted' in pg.inner_text('#app').lower())
     check('the stored session is dropped', pg.evaluate("localStorage.getItem('drivesim.auth.v1')") is None)
     check('and the panel falls back to the sign-in form', pg.locator('#acctEmail').count() == 1)
     check('local learning progress in this browser is untouched by the server-side delete',
           pg.evaluate("localStorage.getItem('drivesim.learner.v1')") is not None)
+
+    # ---------- 5) the resend countdown still counts, in place, without disturbing what is being typed.
+    # A fresh page so the module state (and its timer) starts clean; the session above was deleted, so this
+    # page starts signed out.
+    pg2 = ctx.new_page()
+    pg2.goto(url); pg2.wait_for_timeout(300)
+    setpage(pg2, 'account')
+    pg2.fill('#acctEmail', 'kirill@example.test')
+    pg2.click('[data-acct-form=start] button[type=submit]'); pg2.wait_for_timeout(200)
+    pg2.click('[data-acct=other]'); pg2.wait_for_timeout(100)
+    send = pg2.locator('[data-acct-form=start] button[type=submit]')
+    first = send.inner_text()
+    pg2.click('#acctEmail'); pg2.keyboard.press('Control+A'); pg2.keyboard.type('ny@exa', delay=30)
+    pg2.wait_for_timeout(2200)
+    later = send.inner_text()
+    secs = lambda s: int(''.join(ch for ch in s if ch.isdigit()) or -1)
+    check('back on the e-mail step the send button is disabled and shows a countdown',
+          send.is_disabled() and ('Vänta' in first or 'Wait' in first) and 0 < secs(first) <= 60)
+    check('the countdown keeps counting down (painted in place, not frozen)', 0 < secs(later) < secs(first))
+    check('and a half-typed address keeps its text and the focus through the ticks',
+          pg2.locator('#acctEmail').input_value() == 'ny@exa' and pg2.evaluate("document.activeElement.id") == 'acctEmail')
+    pg2.close()
 
     pg.close(); ctx.close(); b.close()
 
