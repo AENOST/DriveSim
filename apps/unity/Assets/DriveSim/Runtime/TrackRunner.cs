@@ -131,6 +131,9 @@ namespace DriveSim.Game
                 foreach (var n in track.Npcs)
                 {
                     var go = Instantiate(NpcPrefab, transform);
+                    // Other road users get a colour of their own, picked from the NPC id so it is the same every run.
+                    var body = go.GetComponentInChildren<CarBody>();
+                    if (body != null) { body.Paint = CarBody.TrafficColour(n.Id); body.Rebuild(); }
                     go.name = "npc:" + n.Id;
                     npcViews.Add(go.transform);
                 }

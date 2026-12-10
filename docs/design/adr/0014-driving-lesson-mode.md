@@ -157,4 +157,13 @@ controls; "Bra.", faults and new limits in a smaller card near the top, edged gr
 (`LessonText.Tone`), so a remark never covers a direction. Layout checked in a mock render at 2400x1080; not seen
 in Unity by me.
 
+**Details from the Visual lane, and a more detailed car, 2026-12-10.** Kirill asked whether his friend's Gemini
+could add detail. `drivesim.details/1` is a decoration-only file per track (benches, bus shelters, shop signs,
+hedges, fences and twelve other prop types) that the Visual lane authors and `TownDressing` draws. CI enforces
+that nothing reaches the sim: props stay off the road, clear of traffic signs and the start, unknown fields are
+rejected, and shop-sign text cannot read like a traffic sign or a speed. Unity reads the file leniently, so a bad
+detail can never stop a lesson loading. Brief: `docs/agents/briefs/unity-details.md`. The car gained bumpers,
+grille, wheel arches, door seams and handles, mirrors, B-pillars, an aerial, alloy rims and made-up Swedish plates;
+other road users get common car colours picked from their id.
+
 Not built yet: blinker scoring, a first-person camera (Kirill, 2026-12-09: wanted as a choice later, not now), and a device build.

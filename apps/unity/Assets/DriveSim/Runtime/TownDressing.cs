@@ -23,6 +23,8 @@ namespace DriveSim.Game
         public float LaneWidth = 7f;
         public float PavementWidth = 3f;
         public float KerbHeight = 0.12f;
+        [Tooltip("Decoration authored for this track under Assets/StreamingAssets/details (drivesim.details/1). Empty = the track id without 'track.' plus .json. A missing file is fine: the town is just plainer.")]
+        public string DetailsFile = "";
 
         static readonly Color Pavement = new Color(0.62f, 0.62f, 0.60f);
         static readonly Color Kerb = new Color(0.78f, 0.78f, 0.76f);
@@ -65,6 +67,7 @@ namespace DriveSim.Game
             float hw = LaneWidth * 0.5f;
             int i = 0;
             foreach (var kv in track.Lanes) Pavements(kv.Value, hw, i++);
+            Details(track);   // first, so trees and houses keep clear of what the details author placed
             foreach (var kv in track.Lanes) if (kv.Value.IsRing) IslandTrees(kv.Value, hw);
             foreach (var kv in track.Lanes) StreetFurniture(kv.Value, hw);
             Houses(track, hw);
@@ -293,6 +296,172 @@ namespace DriveSim.Game
                     }
             }
         }
+
+        // ---- authored details (drivesim.details/1)
+        // The contract is enforced in CI by packages/sim-contracts (validateDetails): off the road, away from signs,
+        // plain shop-sign text. Here the file is read leniently - a prop this build does not know is skipped with a
+        // warning, never an error - because decoration must never be able to stop a lesson from loading.
+
+        void Details(Track track)
+        {
+            string file = string.IsNullOrEmpty(DetailsFile) ? track.Id.Replace("track.", "") + ".json" : DetailsFile;
+            string path = Path.Combine(Application.streamingAssetsPath, "details", file);
+            if (!File.Exists(path)) return;
+            List<object> props;
+            try
+            {
+                var root = Json.Obj(Json.Parse(File.ReadAllText(path)), "details");
+                if (Json.Str(Json.Get(root, "schema", "details"), "schema") != "drivesim.details/1" || Json.Str(Json.Get(root, "track", "details"), "track") != track.Id)
+                { Debug.LogWarning("TownDressing: " + file + " is not drivesim.details/1 for " + track.Id + "; skipped", this); return; }
+                props = Json.Arr(Json.Get(root, "props", "details"), "props");
+            }
+            catch (System.Exception ex) { Debug.LogWarning("TownDressing: could not read " + file + ": " + ex.Message, this); return; }
+
+            int skipped = 0;
+            foreach (var po in props)
+            {
+                try { if (!Prop(Json.Obj(po, "prop"))) skipped++; }
+                catch (JsonException) { skipped++; }
+            }
+            if (skipped > 0) Debug.LogWarning("TownDressing: skipped " + skipped + " detail(s) this build cannot draw", this);
+        }
+
+        bool Prop(Dictionary<string, object> d)
+        {
+            string type = Json.Str(Json.Get(d, "type", "prop"), "type");
+            var pa = Json.Arr(Json.Get(d, "pos", "prop"), "pos");
+            Vector2 p = new Vector2((float)Json.Num(pa[0], "x"), (float)Json.Num(pa[1], "y"));
+            object o;
+            // Track degrees: 0 = east, counter-clockwise. Unity yaw: 0 = +z (north), clockwise.
+            float yaw = d.TryGetValue("facing_deg", out o) ? 90f - (float)Json.Num(o, "facing_deg") : 0f;
+            float sc = d.TryGetValue("scale", out o) ? Mathf.Clamp((float)Json.Num(o, "scale"), 0.5f, 2f) : 1f;
+            Color? tint = null;
+            Color parsed;
+            if (d.TryGetValue("color", out o) && ColorUtility.TryParseHtmlString(Json.Str(o, "color"), out parsed)) tint = parsed;
+            Color wood = new Color(0.55f, 0.38f, 0.22f), metal = new Color(0.30f, 0.32f, 0.34f), stone = new Color(0.70f, 0.69f, 0.66f);
+            Quaternion q = Quaternion.Euler(0, yaw, 0);
+            System.Func<float, float, Vector2> local = (x, z) => { Vector3 v = q * new Vector3(x * sc, 0, z * sc); return p + new Vector2(v.x, v.z); };
+
+            switch (type)
+            {
+                case "bench":
+                    Box(Get(tint ?? wood), V(local(0, 0), 0.42f * sc), 1.8f * sc, 0.08f * sc, 0.45f * sc, yaw);
+                    Box(Get(tint ?? wood), V(local(0, -0.22f), 0.5f * sc), 1.8f * sc, 0.45f * sc, 0.06f * sc, yaw);
+                    Box(Get(metal), V(local(-0.8f, 0), 0), 0.06f * sc, 0.42f * sc, 0.45f * sc, yaw);
+                    Box(Get(metal), V(local(0.8f, 0), 0), 0.06f * sc, 0.42f * sc, 0.45f * sc, yaw);
+                    break;
+                case "picnic_table":
+                    Box(Get(tint ?? wood), V(local(0, 0), 0.72f * sc), 1.8f * sc, 0.06f * sc, 0.8f * sc, yaw);
+                    Box(Get(tint ?? wood), V(local(0, 0.65f), 0.42f * sc), 1.8f * sc, 0.06f * sc, 0.3f * sc, yaw);
+                    Box(Get(tint ?? wood), V(local(0, -0.65f), 0.42f * sc), 1.8f * sc, 0.06f * sc, 0.3f * sc, yaw);
+                    Box(Get(metal), V(local(0, 0), 0), 0.1f * sc, 0.72f * sc, 0.1f * sc, yaw);
+                    break;
+                case "bin": Box(Get(tint ?? new Color(0.20f, 0.36f, 0.24f)), V(p, 0), 0.5f * sc, 0.9f * sc, 0.5f * sc, yaw); break;
+                case "bollard": Box(Get(tint ?? metal), V(p, 0), 0.18f * sc, 0.9f * sc, 0.18f * sc, 45f); break;
+                case "planter":
+                    Box(Get(tint ?? stone), V(p, 0), 1.2f * sc, 0.5f * sc, 1.2f * sc, yaw);
+                    Crown(Get(Leaves[1]), V(p, 0.45f * sc), 0.55f * sc, 0.8f * sc);
+                    break;
+                case "flowerbed":
+                    Box(Get(new Color(0.35f, 0.26f, 0.18f)), V(p, 0), 2.6f * sc, 0.12f * sc, 1.6f * sc, yaw);
+                    for (int k = 0; k < 6; k++) Crown(Get(k % 2 == 0 ? (tint ?? new Color(0.85f, 0.35f, 0.55f)) : Leaves[0]), V(local(-1f + k * 0.4f, (k % 2) * 0.4f - 0.2f), 0.1f * sc), 0.22f * sc, 0.35f * sc);
+                    break;
+                case "bike_rack":
+                    for (int k = 0; k < 4; k++) Box(Get(tint ?? metal), V(local(-0.75f + k * 0.5f, 0), 0), 0.05f * sc, 0.8f * sc, 0.7f * sc, yaw);
+                    break;
+                case "bus_shelter":
+                    Box(Get(tint ?? metal), V(local(0, -0.7f), 0), 3.4f * sc, 2.4f * sc, 0.08f * sc, yaw);                 // back wall
+                    Box(Get(new Color(0.75f, 0.85f, 0.90f)), V(local(-1.65f, 0), 0), 0.06f * sc, 2.4f * sc, 1.4f * sc, yaw); // glass ends
+                    Box(Get(new Color(0.75f, 0.85f, 0.90f)), V(local(1.65f, 0), 0), 0.06f * sc, 2.4f * sc, 1.4f * sc, yaw);
+                    Box(Get(tint ?? metal), V(local(0, -0.1f), 2.4f * sc), 3.6f * sc, 0.12f * sc, 1.6f * sc, yaw);       // roof
+                    Box(Get(wood), V(local(0, -0.45f), 0.45f * sc), 2.4f * sc, 0.06f * sc, 0.4f * sc, yaw);              // seat
+                    break;
+                case "kiosk":
+                    Box(Get(tint ?? new Color(0.82f, 0.63f, 0.31f)), V(p, 0), 2.6f * sc, 2.5f * sc, 2.2f * sc, yaw);
+                    Roof(Get(Roofs[1]), V(p, 2.5f * sc), 2.6f * sc, 0.8f * sc, 2.8f * sc, yaw + 90f);
+                    Box(Get(Window), V(local(0, 1.12f), 1.0f * sc), 1.6f * sc, 0.9f * sc, 0.04f * sc, yaw);
+                    break;
+                case "fountain":
+                    Box(Get(stone), V(p, 0), 3.6f * sc, 0.5f * sc, 3.6f * sc, yaw);
+                    Box(Get(new Color(0.35f, 0.55f, 0.75f)), V(p, 0.01f), 3.1f * sc, 0.46f * sc, 3.1f * sc, yaw);
+                    Box(Get(stone), V(p, 0.4f * sc), 0.5f * sc, 1.4f * sc, 0.5f * sc, yaw);
+                    break;
+                case "flagpole":
+                    Box(Get(new Color(0.9f, 0.9f, 0.9f)), V(p, 0), 0.1f * sc, 7f * sc, 0.1f * sc, 0f);
+                    Box(Get(tint ?? new Color(0.0f, 0.32f, 0.58f)), V(local(0.75f, 0), 5.8f * sc), 1.5f * sc, 0.9f * sc, 0.03f * sc, yaw);
+                    break;
+                case "mailbox":
+                    Box(Get(metal), V(p, 0), 0.08f * sc, 1.0f * sc, 0.08f * sc, 0f);
+                    Box(Get(tint ?? new Color(0.99f, 0.80f, 0.0f)), V(p, 1.0f * sc), 0.45f * sc, 0.35f * sc, 0.35f * sc, yaw);
+                    break;
+                case "tree": Tree(p, 0.8f * sc); return true;   // Tree() adds its own footprint
+                case "hedge":
+                case "fence":
+                {
+                    var ta = Json.Arr(Json.Get(d, "to", "prop"), "to");
+                    Vector2 b = new Vector2((float)Json.Num(ta[0], "x"), (float)Json.Num(ta[1], "y"));
+                    Vector2 mid = (p + b) * 0.5f, dir = b - p;
+                    float len = dir.magnitude, segYaw = Mathf.Atan2(dir.x, dir.y) * Mathf.Rad2Deg;
+                    if (len < 0.1f) return false;
+                    if (type == "hedge") Box(Get(tint ?? Leaves[2]), V(mid, 0), 0.9f * sc, 1.2f * sc, len, segYaw);
+                    else
+                    {
+                        Color fc = tint ?? new Color(0.92f, 0.90f, 0.85f);
+                        Box(Get(fc), V(mid, 0.45f * sc), 0.05f * sc, 0.1f * sc, len, segYaw);
+                        Box(Get(fc), V(mid, 0.85f * sc), 0.05f * sc, 0.1f * sc, len, segYaw);
+                        int posts = Mathf.Max(2, (int)(len / 2f) + 1);
+                        for (int k = 0; k < posts; k++) Box(Get(fc), V(Vector2.Lerp(p, b, k / (float)(posts - 1)), 0), 0.1f * sc, 1.05f * sc, 0.1f * sc, segYaw);
+                    }
+                    for (float t = 0; t <= 1f; t += 2f / Mathf.Max(2f, len)) { Vector2 c = Vector2.Lerp(p, b, t); placed.Add(new Vector3(c.x, c.y, 0.8f)); }
+                    return true;
+                }
+                case "shop_sign":
+                {
+                    Color sc2 = tint ?? new Color(0.56f, 0.14f, 0.11f);
+                    Box(Get(metal), V(local(-0.5f, 0), 0), 0.08f * sc, 2.6f * sc, 0.08f * sc, 0f);
+                    Box(Get(metal), V(local(0.5f, 0), 0), 0.08f * sc, 2.6f * sc, 0.08f * sc, 0f);
+                    Box(Get(sc2), V(p, 1.9f * sc), 1.4f * sc, 0.6f * sc, 0.08f * sc, yaw);
+                    object txt;
+                    if (d.TryGetValue("text", out txt)) Label(Json.Str(txt, "text"), V(local(0, 0.05f), 2.2f * sc), yaw, sc);
+                    break;
+                }
+                default: return false;
+            }
+            placed.Add(new Vector3(p.x, p.y, 1.2f * sc));
+            return true;
+        }
+
+        // Shop-sign text: a legacy TextMesh with the built-in font, white on the board, on both faces.
+        void Label(string text, Vector3 pos, float yaw, float sc)
+        {
+            for (int side = 0; side < 2; side++)
+            {
+                var go = new GameObject("label");
+                go.transform.SetParent(transform, false);
+                Vector3 normal = Quaternion.Euler(0, yaw, 0) * Vector3.forward * (side == 0 ? 0.05f : -0.05f) * sc;
+                go.transform.position = pos + normal;
+                go.transform.rotation = Quaternion.Euler(0, yaw + (side == 0 ? 180f : 0f), 0);
+                var tm = go.AddComponent<TextMesh>();
+                Font f = BuiltinFont();
+                if (f == null) { Destroy0(go); return; }   // no font in this build: a blank board beats an error
+                tm.font = f;
+                go.GetComponent<MeshRenderer>().sharedMaterial = f.material;
+                tm.text = text; tm.anchor = TextAnchor.MiddleCenter; tm.alignment = TextAlignment.Center;
+                tm.characterSize = 0.06f * sc; tm.fontSize = 48; tm.color = Color.white;
+            }
+        }
+
+        static Font font;
+        static Font BuiltinFont()
+        {
+            if (font != null) return font;
+            // Unity 2022.2+ ships LegacyRuntime.ttf; older versions called it Arial.ttf.
+            try { font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); } catch (System.ArgumentException) { }
+            if (font == null) try { font = Resources.GetBuiltinResource<Font>("Arial.ttf"); } catch (System.ArgumentException) { }
+            return font;
+        }
+
+        static void Destroy0(GameObject g) { if (Application.isPlaying) Destroy(g); else DestroyImmediate(g); }
 
         // ---- shapes
 
