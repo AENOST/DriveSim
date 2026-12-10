@@ -121,6 +121,51 @@ if (fs.existsSync(lessonCopies)) {
   for (const f of copies) ok(fs.readFileSync(path.join(lessonCopies, f), 'utf8') === fs.readFileSync(path.join(S.LESSON_DIR, f), 'utf8'), `${f}: the Unity copy matches the source`);
 }
 
+// ---- details (decoration another lane may author; ADR-0014, docs/agents/briefs/unity-details.md)
+const allDetails = S.loadDetails();
+ok(allDetails.length >= 1, 'at least one details file (the starter example)');
+for (const { file, details } of allDetails) {
+  const errs = S.validateDetails(details, byId);
+  ok(errs.length === 0, `${file}:\n  ` + errs.join('\n  '));
+  ok(file === details.track.replace(/^track\./, '') + '.json', `${file} is named after its track (track. prefix dropped)`);
+}
+{
+  const good = JSON.parse(JSON.stringify(allDetails[0].details));
+  ok(S.validateDetails(good, byId).length === 0, 'details: the starter set is valid');
+  const badD = (mut, why) => { const d = JSON.parse(JSON.stringify(good)); mut(d); ok(S.validateDetails(d, byId).length > 0, 'rejects details: ' + why); };
+  const t = byId.get(good.track);
+  badD(d => { d.schema = 'drivesim.details/2'; }, 'wrong schema');
+  badD(d => { d.track = 'track.nope.001'; }, 'unknown track');
+  badD(d => { d.author = ''; }, 'no author');
+  badD(d => { d.props.push({ type: 'bench', pos: [-60, 0] }); }, 'a bench in the middle of the road');
+  badD(d => { d.props.push({ type: 'bench', pos: [-60, 4.0] }); }, 'a bench whose footprint reaches the road');
+  badD(d => { d.props.push({ type: 'hedge', pos: [-60, 8], to: [-60, -8] }); }, 'a hedge across the road');
+  {
+    // A small prop just off the road but beside a sign must fail for the sign, not for the road.
+    const sg = t.map.signs.find(s => s.type === 'c31');
+    const d = JSON.parse(JSON.stringify(good)); d.props.push({ type: 'bollard', pos: [sg.pos[0] + 1, sg.pos[1] - 0.5] });
+    const errs = S.validateDetails(d, byId);
+    ok(errs.some(m => /sign/.test(m)) && !errs.some(m => /road/.test(m)), 'rejects details: a bollard in front of a traffic sign, for the sign');
+  }
+  badD(d => { d.props.push({ type: 'ufo', pos: [-120, -40] }); }, 'an unknown type');
+  badD(d => { d.props.push({ type: 'bench', pos: [-120, -40], speed_kmh: 30 }); }, 'an unknown field (nothing may smuggle in sim data)');
+  badD(d => { d.props.push({ type: 'shop_sign', pos: [-120, -40], text: 'STOP' }); }, 'a shop sign saying STOP');
+  badD(d => { d.props.push({ type: 'shop_sign', pos: [-120, -40], text: '30' }); }, 'a shop sign that is just a number');
+  badD(d => { d.props.push({ type: 'shop_sign', pos: [-120, -40], text: 'Max 50 km/h' }); }, 'a shop sign with a speed');
+  badD(d => { d.props.push({ type: 'shop_sign', pos: [-120, -40], text: '<b>Hej</b>' }); }, 'a shop sign with markup');
+  badD(d => { d.props.push({ type: 'bench', pos: [-120, -40], text: 'Hej' }); }, 'text on something that is not a shop sign');
+  badD(d => { d.props.push({ type: 'tree', pos: [-120, -40], scale: 5 }); }, 'a giant tree');
+  badD(d => { d.props.push({ type: 'bin', pos: [-120, -40], color: 'red' }); }, 'a colour that is not #rrggbb');
+  badD(d => { d.props.push({ type: 'bench', pos: t.ego.pos.map((v, i) => v + (i ? 4.5 : 0)) }); }, 'a prop where the learner starts');
+  badD(d => { for (let i = 0; i < 801; i++) d.props.push({ type: 'bin', pos: [-120 - (i % 20), -40 - Math.floor(i / 20)] }); }, 'more than 800 props');
+}
+const detailCopies = path.join(__dirname, '..', 'apps/unity/Assets/StreamingAssets/details');
+if (fs.existsSync(detailCopies)) {
+  const copies = fs.readdirSync(detailCopies).filter(f => f.endsWith('.json')).sort();
+  ok(copies.join() === allDetails.map(d => d.file).join(), 'Unity has a copy of every details file and no extras');
+  for (const f of copies) ok(fs.readFileSync(path.join(detailCopies, f), 'utf8') === fs.readFileSync(path.join(S.DETAILS_DIR, f), 'utf8'), `${f}: the Unity details copy matches the source`);
+}
+
 // ---- voice clips (made on Kirill's machine by scripts/generate-voice.js): none stale, none orphaned
 const phrases = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'packages/sim-contracts/voice/phrases.json'), 'utf8')).languages;
 const voiceDir = path.join(__dirname, '..', 'apps/unity/Assets/DriveSim/Voice/Resources/voice');

@@ -66,6 +66,7 @@ namespace DriveSim.EditorTools
             Material npcMat = MakeMaterial("Npc", new Color(0.20f, 0.45f, 0.85f));
             Material groundMat = MakeMaterial("Ground", new Color(0.40f, 0.52f, 0.31f));   // grass: the town sits in green, not grey
             Material wheelMat = MakeMaterial("Wheel", new Color(0.09f, 0.09f, 0.10f));
+            rimMat = MakeMaterial("Rim", new Color(0.72f, 0.74f, 0.76f));   // light alloy rims, so the wheels read as wheels
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
 
@@ -163,6 +164,8 @@ namespace DriveSim.EditorTools
 
         /// <summary>A hub that can be steered, with the wheel mesh under it. The mesh carries the 90 degree
         /// roll that lays a cylinder on its side, so steering the hub stays a clean yaw.</summary>
+        static Material rimMat;
+
         static Transform Wheel(Transform root, Material mat, string name, Vector3 localPos)
         {
             var hub = new GameObject(name);
@@ -176,6 +179,14 @@ namespace DriveSim.EditorTools
             // A Unity cylinder is 1 across and 2 tall at scale 1, so height halves into the width.
             tyre.transform.localScale = new Vector3(WheelRadius * 2f, WheelWidth * 0.5f, WheelRadius * 2f);
             Paint(tyre, mat);
+            // The rim: a lighter disc a touch wider than the tyre, so it shows on both faces.
+            GameObject rim = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            rim.name = "Rim";
+            rim.transform.SetParent(hub.transform, false);
+            rim.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+            rim.transform.localScale = new Vector3(WheelRadius * 1.25f, WheelWidth * 0.5f + 0.006f, WheelRadius * 1.25f);
+            Paint(rim, rimMat);
+            UnityEngine.Object.DestroyImmediate(rim.GetComponent<Collider>());
             return hub.transform;
         }
 

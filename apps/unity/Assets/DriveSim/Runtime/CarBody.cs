@@ -58,6 +58,32 @@ namespace DriveSim.Game
             Part("roof", Extrude(roof, Width * 0.87f), Lit(Paint));
             Part("trim", Extrude(skirt, Width + 0.02f), Lit(Trim));
 
+            // Details that make it read as a car up close: bumpers, grille, wheel arches, door seams, handles,
+            // B-pillars, mirrors, Swedish plates and an aerial. All small boxes, merged per material by Unity's
+            // batching rather than by hand - a car is a handful of draw calls.
+            float cz = CentreZ, hw = Width * 0.5f;
+            Detail("bumper F", new Vector3(0, 0.50f, cz + h - 0.04f), new Vector3(Width + 0.04f, 0.22f, 0.12f), Trim);
+            Detail("bumper R", new Vector3(0, 0.52f, cz - h + 0.04f), new Vector3(Width + 0.04f, 0.22f, 0.12f), Trim);
+            Detail("grille", new Vector3(0, 0.72f, cz + h + 0.004f), new Vector3(0.62f, 0.16f, 0.02f), Trim);
+            foreach (float az in new[] { 0f, CentreZ * 2f })   // over the rear and the front axle
+                for (int s = -1; s <= 1; s += 2)
+                    Detail("arch", new Vector3(s * (hw + 0.012f), 0.60f, az), new Vector3(0.03f, 0.10f, 0.95f), Trim);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                float sx = s * (hw + 0.006f);
+                Detail("seam front door", new Vector3(sx, 0.66f, cz + 0.62f), new Vector3(0.012f, 0.62f, 0.018f), Trim);
+                Detail("seam rear door", new Vector3(sx, 0.66f, cz - 0.42f), new Vector3(0.012f, 0.62f, 0.018f), Trim);
+                Detail("seam boot", new Vector3(sx, 0.66f, cz - 1.45f), new Vector3(0.012f, 0.62f, 0.018f), Trim);
+                Detail("handle", new Vector3(sx, 0.86f, cz + 0.30f), new Vector3(0.025f, 0.035f, 0.16f), Trim);
+                Detail("handle", new Vector3(sx, 0.86f, cz - 0.72f), new Vector3(0.025f, 0.035f, 0.16f), Trim);
+                Detail("b-pillar", new Vector3(s * (Width * 0.43f + 0.006f), 1.19f, cz - 0.10f), new Vector3(0.02f, 0.40f, 0.10f), Paint);
+                Detail("mirror", new Vector3(s * (hw + 0.10f), 1.02f, cz + 0.98f), new Vector3(0.20f, 0.12f, 0.10f), Paint);
+                Detail("mirror glass", new Vector3(s * (hw + 0.10f), 1.02f, cz + 0.925f), new Vector3(0.17f, 0.09f, 0.012f), Glass);
+            }
+            Plate(new Vector3(0, 0.46f, cz + h + 0.075f), 0f);
+            Plate(new Vector3(0, 0.72f, cz - h - 0.005f), 180f);
+            Detail("aerial", new Vector3(0, 1.58f, cz - 0.55f), new Vector3(0.015f, 0.24f, 0.015f), Trim);
+
             float fz = CentreZ + h + 0.005f, rz = CentreZ - h - 0.005f, x = Width * 0.5f - 0.32f;
             for (int s = -1; s <= 1; s += 2) Lamp("head", new Vector3(s * x, 0.76f, fz), new Vector3(0.42f, 0.13f, 0.02f), Head);
             brakeOff = new GameObject("tail (off)"); brakeOff.transform.SetParent(transform, false);
@@ -89,7 +115,66 @@ namespace DriveSim.Game
             foreach (var g in blinkR) g.GetComponent<Renderer>().sharedMaterial = Controls.Indicator == Indicator.Right && flash ? on : off;
         }
 
+        /// <summary>A traffic colour for another road user, picked from its id: same id, same colour, every run.
+        /// Common car colours, so the street looks like a street.</summary>
+        public static Color TrafficColour(string id)
+        {
+            Color[] palette =
+            {
+                new Color(0.86f, 0.86f, 0.84f), new Color(0.12f, 0.12f, 0.13f), new Color(0.55f, 0.57f, 0.60f), new Color(0.15f, 0.28f, 0.52f),
+                new Color(0.62f, 0.10f, 0.10f), new Color(0.22f, 0.36f, 0.30f), new Color(0.80f, 0.78f, 0.70f), new Color(0.35f, 0.38f, 0.42f),
+            };
+            int h = 17; unchecked { foreach (char c in id ?? "") h = h * 31 + c; }
+            return palette[(h & 0x7fffffff) % palette.Length];
+        }
+
         // ---- building
+
+        void Detail(string name, Vector3 centre, Vector3 size, Color c)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = name;
+            var col = go.GetComponent<Collider>();
+            if (col != null) { if (Application.isPlaying) Destroy(col); else DestroyImmediate(col); }
+            go.transform.SetParent(transform, false);
+            go.transform.localPosition = centre;
+            go.transform.localScale = size;
+            go.GetComponent<Renderer>().sharedMaterial = Lit(c);
+        }
+
+        // A Swedish plate: white with the blue EU band on the left, and three letters, three digits. The text is made
+        // up from nothing real - "DRV 516" on every car - so no real registration ends up in the game.
+        void Plate(Vector3 centre, float yaw)
+        {
+            var plate = new GameObject("plate");
+            plate.transform.SetParent(transform, false);
+            plate.transform.localPosition = centre;
+            plate.transform.localRotation = Quaternion.Euler(0, yaw, 0);
+            Sub(plate.transform, new Vector3(0, 0, 0), new Vector3(0.52f, 0.11f, 0.01f), Flat(new Color(0.96f, 0.96f, 0.94f)));
+            Sub(plate.transform, new Vector3(-0.235f, 0, 0.002f), new Vector3(0.05f, 0.11f, 0.008f), Flat(new Color(0.0f, 0.2f, 0.6f)));
+            Font f = null;
+            try { f = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); } catch (System.ArgumentException) { }
+            if (f == null) try { f = Resources.GetBuiltinResource<Font>("Arial.ttf"); } catch (System.ArgumentException) { }
+            if (f == null) return;
+            var t = new GameObject("plate text");
+            t.transform.SetParent(plate.transform, false);
+            t.transform.localPosition = new Vector3(0.02f, 0, 0.007f);
+            t.transform.localRotation = Quaternion.Euler(0, 180f, 0);   // TextMesh reads from -z; the plate faces +z
+            var tm = t.AddComponent<TextMesh>();
+            tm.font = f; t.GetComponent<MeshRenderer>().sharedMaterial = f.material;
+            tm.text = "DRV 516"; tm.anchor = TextAnchor.MiddleCenter; tm.alignment = TextAlignment.Center;
+            tm.characterSize = 0.012f; tm.fontSize = 64; tm.color = new Color(0.08f, 0.08f, 0.08f);
+        }
+
+        void Sub(Transform parent, Vector3 pos, Vector3 size, Material m)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            var col = go.GetComponent<Collider>();
+            if (col != null) { if (Application.isPlaying) Destroy(col); else DestroyImmediate(col); }
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = pos; go.transform.localScale = size;
+            go.GetComponent<Renderer>().sharedMaterial = m;
+        }
 
         void Part(string name, Mesh m, Material mat)
         {

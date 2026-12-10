@@ -1,0 +1,166 @@
+{
+  "schema": "drivesim.details/1",
+  "track": "track.town.block.001",
+  "author": "Claude (starter set, so the format has a working example)",
+  "props": [
+    {
+      "type": "bench",
+      "pos": [
+        -60,
+        5.6
+      ],
+      "facing_deg": -90,
+      "note": "facing the road"
+    },
+    {
+      "type": "bin",
+      "pos": [
+        -57.5,
+        5.8
+      ]
+    },
+    {
+      "type": "bench",
+      "pos": [
+        -30,
+        5.6
+      ],
+      "facing_deg": -90
+    },
+    {
+      "type": "bus_shelter",
+      "pos": [
+        -40,
+        -6.4
+      ],
+      "facing_deg": 90,
+      "note": "Kyrkogatan stop"
+    },
+    {
+      "type": "planter",
+      "pos": [
+        110,
+        5.4
+      ],
+      "color": "#c0563f"
+    },
+    {
+      "type": "planter",
+      "pos": [
+        118,
+        5.4
+      ],
+      "color": "#c0563f"
+    },
+    {
+      "type": "shop_sign",
+      "pos": [
+        126,
+        5.8
+      ],
+      "facing_deg": -90,
+      "text": "Konditori",
+      "color": "#8f241c"
+    },
+    {
+      "type": "bike_rack",
+      "pos": [
+        134,
+        5.6
+      ],
+      "facing_deg": 0
+    },
+    {
+      "type": "fountain",
+      "pos": [
+        -125,
+        -26
+      ]
+    },
+    {
+      "type": "flowerbed",
+      "pos": [
+        -118,
+        -20
+      ],
+      "color": "#d65a8a"
+    },
+    {
+      "type": "hedge",
+      "pos": [
+        20,
+        8.0
+      ],
+      "to": [
+        40,
+        8.0
+      ]
+    },
+    {
+      "type": "fence",
+      "pos": [
+        44,
+        -8.0
+      ],
+      "to": [
+        64,
+        -8.0
+      ],
+      "color": "#ebe6d9"
+    },
+    {
+      "type": "flagpole",
+      "pos": [
+        -20,
+        -7.5
+      ],
+      "color": "#005293"
+    },
+    {
+      "type": "mailbox",
+      "pos": [
+        60,
+        5.4
+      ],
+      "color": "#fecb00"
+    },
+    {
+      "type": "kiosk",
+      "pos": [
+        140,
+        -8.6
+      ],
+      "facing_deg": 90,
+      "color": "#d1a14f"
+    },
+    {
+      "type": "picnic_table",
+      "pos": [
+        -130,
+        -18
+      ]
+    },
+    {
+      "type": "tree",
+      "pos": [
+        -112,
+        -30
+      ],
+      "scale": 1.4
+    },
+    {
+      "type": "bollard",
+      "pos": [
+        -70,
+        4.2
+      ]
+    },
+    {
+      "type": "bollard",
+      "pos": [
+        -66,
+        4.2
+      ]
+    }
+  ]
+}

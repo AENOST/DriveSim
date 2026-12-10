@@ -186,7 +186,89 @@ function validateLesson(l, tracksById) {
 const LESSON_DIR = path.join(__dirname, '..', 'lessons');
 const loadLessons = () => (fs.existsSync(LESSON_DIR) ? fs.readdirSync(LESSON_DIR) : []).filter(f => f.endsWith('.json')).sort().map(f => ({ file: f, lesson: JSON.parse(fs.readFileSync(path.join(LESSON_DIR, f), 'utf8')) }));
 
+// ---- details (ADR-0014): decoration another lane - Kirill's friend's Gemini - can author for a track.
+// Pure looks: nothing here can reach the simulation, the rules or the score, and the checks below keep it off the
+// road, away from signs and free of text that could pass for a traffic sign. See docs/agents/briefs/unity-details.md.
+const DETAIL_TYPES = ['bench', 'picnic_table', 'bin', 'bollard', 'planter', 'flowerbed', 'bike_rack', 'bus_shelter',
+  'kiosk', 'fountain', 'flagpole', 'mailbox', 'tree', 'hedge', 'fence', 'shop_sign'];
+const SEGMENT_TYPES = ['hedge', 'fence'];
+// Footprint radius in metres at scale 1, used to keep a prop's whole footprint off the road.
+const DETAIL_RADIUS = { bench: 1.0, picnic_table: 1.2, bin: 0.4, bollard: 0.2, planter: 0.7, flowerbed: 1.5, bike_rack: 1.2,
+  bus_shelter: 2.0, kiosk: 1.8, fountain: 2.0, flagpole: 0.3, mailbox: 0.3, tree: 1.6, hedge: 0.5, fence: 0.15, shop_sign: 0.6 };
+const ROAD_HALF_WIDTH = 3.5;      // TrackView.LaneWidth / 2: where the drawn road ends
+const MAX_DETAILS = 800;
+// Shop-sign text: plain words. Nothing that reads like a traffic sign or a speed.
+const SIGN_TEXT_RE = /^[A-Za-zÅÄÖåäöÉéÜü0-9 &'.,!-]{1,24}$/;
+const LOOKS_LIKE_TRAFFIC = /stop|stanna|km\/h|väj|vaj|förbud|forbud|parkering|enkelriktat|huvudled|^[0-9 ]+$/i;
+
+function roadDistance(track, p) {
+  let best = Infinity;
+  const seg = (a, b) => {
+    const abx = b[0] - a[0], aby = b[1] - a[1], L2 = abx * abx + aby * aby;
+    const t = L2 > 1e-12 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * abx + (p[1] - a[1]) * aby) / L2)) : 0;
+    best = Math.min(best, Math.hypot(a[0] + abx * t - p[0], a[1] + aby * t - p[1]));
+  };
+  for (const l of (track.map && track.map.lanes) || []) {
+    if (l.ring) best = Math.min(best, Math.abs(Math.hypot(p[0] - l.ring.center[0], p[1] - l.ring.center[1]) - l.ring.radius));
+    else for (let i = 1; i < l.points.length; i++) seg(l.points[i - 1], l.points[i]);
+  }
+  return best;
+}
+
+/** @returns {string[]} problems. `tracksById` = Map track id → track. */
+function validateDetails(d, tracksById) {
+  const e = [];
+  const need = (c, m) => { if (!c) e.push(m); };
+  if (!d || typeof d !== 'object') return ['details must be an object'];
+  need(d.schema === 'drivesim.details/1', 'schema must be drivesim.details/1');
+  const track = tracksById && tracksById.get(d.track);
+  need(!!track, `unknown track ${d.track}`);
+  need(typeof d.author === 'string' && d.author.length > 0 && d.author.length <= 80, 'author: who made this, 1-80 characters');
+  need(Array.isArray(d.props), 'props must be an array');
+  const props = Array.isArray(d.props) ? d.props : [];
+  need(props.length <= MAX_DETAILS, `at most ${MAX_DETAILS} props (keeps the town light on a phone)`);
+  if (!track) return e;
+  const signs = (track.map && track.map.signs) || [];
+  props.forEach((pr, i) => {
+    const at = `prop ${i}${pr && pr.type ? ' (' + pr.type + ')' : ''}`;
+    if (!pr || typeof pr !== 'object') { e.push(`${at}: must be an object`); return; }
+    const allowed = new Set(['type', 'pos', 'to', 'facing_deg', 'scale', 'color', 'text', 'note']);
+    Object.keys(pr).forEach(k => need(allowed.has(k), `${at}: unknown field ${k}`));
+    need(DETAIL_TYPES.includes(pr.type), `${at}: unknown type (allowed: ${DETAIL_TYPES.join(', ')})`);
+    need(isPt(pr.pos), `${at}: pos must be [x, y]`);
+    const segment = SEGMENT_TYPES.includes(pr.type);
+    need(segment ? isPt(pr.to) : pr.to === undefined, segment ? `${at}: a ${pr.type} needs to: [x, y]` : `${at}: only hedge and fence have to`);
+    if (pr.facing_deg !== undefined) need(isNum(pr.facing_deg) && Math.abs(pr.facing_deg) <= 360, `${at}: facing_deg -360..360`);
+    if (pr.scale !== undefined) need(isNum(pr.scale) && pr.scale >= 0.5 && pr.scale <= 2, `${at}: scale 0.5..2`);
+    if (pr.color !== undefined) need(/^#[0-9a-fA-F]{6}$/.test(pr.color), `${at}: color must be #rrggbb`);
+    if (pr.note !== undefined) need(typeof pr.note === 'string' && pr.note.length <= 120, `${at}: note up to 120 characters`);
+    if (pr.type === 'shop_sign') {
+      need(typeof pr.text === 'string' && SIGN_TEXT_RE.test(pr.text), `${at}: text 1-24 plain characters`);
+      need(typeof pr.text !== 'string' || !LOOKS_LIKE_TRAFFIC.test(pr.text), `${at}: text must not read like a traffic sign or a speed`);
+    } else need(pr.text === undefined, `${at}: only shop_sign has text`);
+    if (!isPt(pr.pos) || (segment && !isPt(pr.to))) return;
+    const r = (DETAIL_RADIUS[pr.type] || 1) * (pr.scale || 1);
+    const pts = [pr.pos];
+    if (segment) {
+      const L = Math.hypot(pr.to[0] - pr.pos[0], pr.to[1] - pr.pos[1]);
+      need(L >= 0.5 && L <= 60, `${at}: length 0.5-60 m`);
+      const n = Math.max(1, Math.ceil(L / 0.5));
+      for (let k = 1; k <= n; k++) pts.push([pr.pos[0] + (pr.to[0] - pr.pos[0]) * k / n, pr.pos[1] + (pr.to[1] - pr.pos[1]) * k / n]);
+    }
+    const onRoad = pts.some(p => roadDistance(track, p) < ROAD_HALF_WIDTH + 0.3 + r);
+    need(!onRoad, `${at}: on or too close to the road (keep ${(ROAD_HALF_WIDTH + 0.3 + r).toFixed(1)} m from a lane centreline)`);
+    const nearSign = signs.find(sg => pts.some(p => Math.hypot(p[0] - sg.pos[0], p[1] - sg.pos[1]) < 2.5 + r));
+    need(!nearSign, `${at}: too close to sign ${nearSign && nearSign.id} - a traffic sign must stay in plain view`);
+    const ego = track.ego && track.ego.pos;
+    if (ego) need(Math.hypot(pr.pos[0] - ego[0], pr.pos[1] - ego[1]) >= 6, `${at}: too close to where the learner's car starts`);
+  });
+  return e;
+}
+
+const DETAILS_DIR = path.join(__dirname, '..', 'details');
+const loadDetails = () => (fs.existsSync(DETAILS_DIR) ? fs.readdirSync(DETAILS_DIR) : []).filter(f => f.endsWith('.json')).sort().map(f => ({ file: f, details: JSON.parse(fs.readFileSync(path.join(DETAILS_DIR, f), 'utf8')) }));
+
 const TRACK_DIR = path.join(__dirname, '..', 'tracks');
 const loadTracks = () => fs.readdirSync(TRACK_DIR).filter(f => f.endsWith('.json')).sort().map(f => ({ file: f, track: JSON.parse(fs.readFileSync(path.join(TRACK_DIR, f), 'utf8')) }));
 
-module.exports = { SIGN_TYPES, validateTrack, validateRunReport, validateLesson, loadTracks, loadLessons, TRACK_DIR, LESSON_DIR, INSTRUCTIONS, FAMILIES, SEVERITIES, PREDICATES };
+module.exports = { SIGN_TYPES, DETAIL_TYPES, validateDetails, loadDetails, DETAILS_DIR, roadDistance, validateTrack, validateRunReport, validateLesson, loadTracks, loadLessons, TRACK_DIR, LESSON_DIR, INSTRUCTIONS, FAMILIES, SEVERITIES, PREDICATES };

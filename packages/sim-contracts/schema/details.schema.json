@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "drivesim.details/1",
+  "title": "DriveSim track details (decoration only)",
+  "description": "Benches, planters, shop signs and other props for one track. Pure looks: nothing here reaches the simulation, the rules or the score. src/index.js validateDetails enforces this shape plus the placement rules (off the road, away from traffic signs, away from the start, no text that reads like a traffic sign). Brief for authors: docs/agents/briefs/unity-details.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "track", "author", "props"],
+  "properties": {
+    "schema": { "const": "drivesim.details/1" },
+    "track": { "type": "string", "description": "Id of the track these details belong to, e.g. track.town.block.001. The file is named after it without the track. prefix." },
+    "author": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "props": {
+      "type": "array",
+      "maxItems": 800,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "pos"],
+        "properties": {
+          "type": { "enum": ["bench", "picnic_table", "bin", "bollard", "planter", "flowerbed", "bike_rack", "bus_shelter", "kiosk", "fountain", "flagpole", "mailbox", "tree", "hedge", "fence", "shop_sign"] },
+          "pos": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2, "description": "[x, y] in metres, same coordinates as the track (x east, y north)." },
+          "to": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2, "description": "hedge and fence only: the other end." },
+          "facing_deg": { "type": "number", "minimum": -360, "maximum": 360, "description": "The way the front faces. 0 = east, 90 = north, -90 = south, 180 = west." },
+          "scale": { "type": "number", "minimum": 0.5, "maximum": 2 },
+          "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+          "text": { "type": "string", "minLength": 1, "maxLength": 24, "description": "shop_sign only. Plain words; nothing that reads like a traffic sign or a speed." },
+          "note": { "type": "string", "maxLength": 120, "description": "For people reading the file; not drawn." }
+        }
+      }
+    }
+  }
+}
