@@ -2,7 +2,7 @@
 // the corner that stops the car and opens the menu; language, voice on/off, text on/off, voice volume and steering;
 // restart and abort. Settings are saved on the device (GameSettings).
 //
-// Look is a placeholder (IMGUI boxes and buttons, sized from the screen's DPI) - styling is open. IMGUI buttons take
+// Look: GameUI, the web app's dark palette (2026-12-10). IMGUI buttons take
 // touches on phones because Unity turns the first finger into mouse events, but that is not yet tried on a device.
 using DriveSim.Sim;
 using UnityEngine;
@@ -13,35 +13,36 @@ namespace DriveSim.Game
     {
         public TrackRunner Runner;
 
-        GUIStyle title, label, button, on, hint;
         float unit;
+        GUIStyle centred;
 
         void OnGUI()
         {
             if (Runner == null) return;
-            Styles();
+            unit = GameUI.Unit;
+            GUIStyle title = GameUI.Title, label = GameUI.Label, button = GameUI.Button, hint = GameUI.Muted_;
             bool sv = GameSettings.Language != "en";
 
             if (Runner.Over)
             {
                 // When the lesson is over, by itself or aborted, the only thing left to do is drive again.
-                if (GUI.Button(new Rect(10f, 34f, unit * 2.2f, unit * 0.6f), sv ? "Kör igen" : "Drive again", button)) Runner.Restart();
+                if (GUI.Button(new Rect(10f, 10f, unit * 2.6f, unit * 0.75f), sv ? "Kör igen" : "Drive again", GameUI.Selected)) Runner.Restart();
                 return;
             }
             if (!Runner.Paused)
             {
-                if (GUI.Button(new Rect(10f, 34f, unit * 1.4f, unit * 0.6f), sv ? "II  Paus" : "II  Pause", button)) Runner.SetPaused(true);
+                if (GUI.Button(new Rect(10f, 10f, unit * 2.0f, unit * 0.75f), sv ? "II  Paus" : "II  Pause", GameUI.Pill)) Runner.SetPaused(true);
                 return;
             }
 
             // Dim the scene behind the menu so it reads as stopped.
             Color keep = GUI.color;
-            GUI.color = new Color(0f, 0f, 0f, 0.55f);
+            GUI.color = GameUI.Alpha(GameUI.Bg, 0.6f);
             GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
             GUI.color = keep;
 
-            float w = Mathf.Min(Screen.width - 40f, unit * 9f), h = Mathf.Min(Screen.height - 40f, unit * 8.2f);
-            GUILayout.BeginArea(new Rect((Screen.width - w) / 2f, (Screen.height - h) / 2f, w, h), GUI.skin.box);
+            float w = Mathf.Min(Screen.width - 40f, unit * 11f), h = Mathf.Min(Screen.height - 40f, unit * 9.6f);
+            GUILayout.BeginArea(new Rect((Screen.width - w) / 2f, (Screen.height - h) / 2f, w, h), GameUI.CardStyle);
             GUILayout.Label(sv ? "Paus" : "Paused", title);
 
             Row(sv ? "Språk" : "Language", () =>
@@ -59,7 +60,7 @@ namespace DriveSim.Game
             {
                 float vol = GameSettings.Volume;
                 if (GUILayout.Button("−", button, GUILayout.Width(unit))) GameSettings.Volume = vol - 0.1f;
-                GUILayout.Label(Mathf.RoundToInt(vol * 100f) + " %", label, GUILayout.Width(unit * 1.4f));
+                GUILayout.Label(Mathf.RoundToInt(vol * 100f) + " %", (centred ?? (centred = new GUIStyle(label) { alignment = TextAnchor.MiddleCenter })), GUILayout.Width(unit * 1.4f), GUILayout.Height(unit * 0.95f));
                 if (GUILayout.Button("+", button, GUILayout.Width(unit))) GameSettings.Volume = vol + 0.1f;
             });
             Row(sv ? "Text" : "Text", () =>
@@ -82,7 +83,7 @@ namespace DriveSim.Game
 
             GUILayout.FlexibleSpace();
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button(sv ? "Fortsätt" : "Resume", button)) Runner.SetPaused(false);
+            if (GUILayout.Button(sv ? "Fortsätt" : "Resume", GameUI.Selected)) Runner.SetPaused(false);
             if (GUILayout.Button(sv ? "Starta om" : "Restart", button)) Runner.Restart();
             if (GUILayout.Button(sv ? "Avbryt lektionen" : "Stop lesson", button)) Runner.Abort();
             GUILayout.EndHorizontal();
@@ -93,7 +94,7 @@ namespace DriveSim.Game
         void Row(string name, System.Action controls)
         {
             GUILayout.BeginHorizontal();
-            GUILayout.Label(name, label, GUILayout.Width(unit * 2f));
+            GUILayout.Label(name, GameUI.Label, GUILayout.Width(unit * 2.2f), GUILayout.Height(unit * 0.95f));
             controls();
             GUILayout.EndHorizontal();
             GUILayout.Space(unit * 0.12f);
@@ -102,26 +103,8 @@ namespace DriveSim.Game
         // A button that shows whether it is the current choice. Returns true when pressed.
         bool Choice(string text, bool selected)
         {
-            return GUILayout.Button(selected ? "● " + text : text, selected ? on : button);
+            return GUILayout.Button(text, selected ? GameUI.Selected : GameUI.Button);   // the chosen one is yellow, like the app
         }
 
-        void Styles()
-        {
-            float dpi = Screen.dpi > 0 ? Screen.dpi : 160f;
-            unit = Mathf.Clamp(dpi * 0.4f, 44f, Screen.height / 9f);
-            if (title == null)
-            {
-                title = new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
-                label = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleLeft };
-                button = new GUIStyle(GUI.skin.button);
-                on = new GUIStyle(GUI.skin.button) { fontStyle = FontStyle.Bold };
-                hint = new GUIStyle(GUI.skin.label) { wordWrap = true, fontStyle = FontStyle.Italic };
-            }
-            title.fontSize = Mathf.RoundToInt(unit * 0.5f);
-            label.fontSize = button.fontSize = on.fontSize = Mathf.RoundToInt(unit * 0.32f);
-            hint.fontSize = Mathf.RoundToInt(unit * 0.26f);
-            button.fixedHeight = on.fixedHeight = unit * 0.8f;
-            label.fixedHeight = unit * 0.8f;
-        }
     }
 }

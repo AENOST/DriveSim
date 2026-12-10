@@ -404,6 +404,17 @@ namespace SimCore.Tests
                    && LessonText.Priority(new LessonEvent { Kind = LessonEventKind.Instruction }) > LessonText.Priority(new LessonEvent { Kind = LessonEventKind.SpeedLimit })
                    && LessonText.Priority(new LessonEvent { Kind = LessonEventKind.Finished }) == LessonText.Priority(new LessonEvent { Kind = LessonEventKind.Instruction }),
                    "voice: a direction outranks 'Bra.' and a limit, so it is never queued behind them");
+                Ok(LessonText.Channel(new LessonEvent { Kind = LessonEventKind.Instruction }) == LineChannel.Direction
+                   && LessonText.Channel(new LessonEvent { Kind = LessonEventKind.StepDone }) == LineChannel.Remark
+                   && LessonText.Channel(new LessonEvent { Kind = LessonEventKind.RuleFault }) == LineChannel.Remark
+                   && LessonText.Channel(new LessonEvent { Kind = LessonEventKind.SpeedLimit }) == LineChannel.Remark
+                   && LessonText.Channel(new LessonEvent { Kind = LessonEventKind.Finished }) == LineChannel.Direction,
+                   "screen: directions and remarks go to separate places, so a remark never covers a direction");
+                Ok(LessonText.Tone(new LessonEvent { Kind = LessonEventKind.StepDone }) == LineTone.Good
+                   && LessonText.Tone(new LessonEvent { Kind = LessonEventKind.RuleFault }) == LineTone.Bad
+                   && LessonText.Tone(new LessonEvent { Kind = LessonEventKind.StepMissed }) == LineTone.Bad
+                   && LessonText.Tone(new LessonEvent { Kind = LessonEventKind.SpeedLimit }) == LineTone.Info,
+                   "screen: remarks are coloured good, bad or information");
                 Ok(LessonText.Phrases("sv").ContainsKey("limit-120") && LessonText.Phrases("en")["limit-30"] == "The speed limit here is 30 km/h.", "limits: every spoken limit has a line in both languages");
                 // A driver who keeps 50 past the 40 sign is faulted, citing the sign's fact.
                 var fast = new Simulation(town, 1);

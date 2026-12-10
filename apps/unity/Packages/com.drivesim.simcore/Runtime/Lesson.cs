@@ -136,6 +136,9 @@ namespace DriveSim.Sim
         }
     }
 
+    public enum LineChannel { Direction, Remark }
+    public enum LineTone { Info, Good, Bad }
+
     public enum LessonEventKind { Start, Instruction, StepDone, StepMissed, RuleFault, Finished, SpeedLimit }   // append only
 
     public struct LessonEvent
@@ -358,6 +361,29 @@ namespace DriveSim.Sim
         /// priority cuts the current one off: a direction must not wait behind "Bra." or behind an older direction,
         /// or it is heard after the junction (Kirill, 2026-12-09: "dialogen hinner inte byta").
         /// </summary>
+        /// <summary>Where a line goes on screen. Directions (what to do next) and remarks (how it went) have their own
+        /// places, so a "Bra." or a fault never covers the direction the learner is following (Kirill, 2026-12-10).</summary>
+        public static LineChannel Channel(LessonEvent e)
+        {
+            switch (e.Kind)
+            {
+                case LessonEventKind.Start: case LessonEventKind.Instruction: case LessonEventKind.Finished: return LineChannel.Direction;
+                default: return LineChannel.Remark;
+            }
+        }
+
+        /// <summary>The colour a remark is shown in: good (green), bad (red) or information (neutral).</summary>
+        public static LineTone Tone(LessonEvent e)
+        {
+            switch (e.Kind)
+            {
+                case LessonEventKind.StepDone: return LineTone.Good;
+                case LessonEventKind.StepMissed: case LessonEventKind.RuleFault: return LineTone.Bad;
+                case LessonEventKind.Finished: return e.Passed ? LineTone.Good : LineTone.Bad;
+                default: return LineTone.Info;
+            }
+        }
+
         public static int Priority(LessonEvent e)
         {
             switch (e.Kind)
