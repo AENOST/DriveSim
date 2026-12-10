@@ -213,6 +213,18 @@ namespace SimCore.Tests
                     target = Math.Min(target, Math.Sqrt(2 * 1.8 * Math.Max(0, d - 1.5)));
                     if (d < 2.0) hold = true;
                 }
+                // Keep a safe distance to a car ahead on the same line (a careful NPC stopping at a light, say).
+                for (int k = 0; k < sim.Npcs.Length; k++)
+                {
+                    if (!sim.Npcs[k].Active) continue;
+                    Vec2 dv = sim.Npcs[k].Pos - sim.Ego.Pos;
+                    double ch = Math.Cos(sim.Ego.Heading), sh = Math.Sin(sim.Ego.Heading);
+                    double along = dv.X * ch + dv.Y * sh, side = Math.Abs(-dv.X * sh + dv.Y * ch);
+                    if (along <= 0 || along > 40 || side > 2.2) continue;
+                    double gap = along - 4.5;   // our front bumper to their rear bumper
+                    target = Math.Min(target, Math.Sqrt(2 * 2.5 * Math.Max(0, gap - 2.5)));
+                    if (gap < 3.0) hold = true;
+                }
                 foreach (var r in signals)
                 {
                     // Go only if the light will be green from arrival until the car is through; otherwise stop at the line.

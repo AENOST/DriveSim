@@ -67,6 +67,7 @@ namespace DriveSim.EditorTools
             Material groundMat = MakeMaterial("Ground", new Color(0.40f, 0.52f, 0.31f));   // grass: the town sits in green, not grey
             Material wheelMat = MakeMaterial("Wheel", new Color(0.09f, 0.09f, 0.10f));
             rimMat = MakeMaterial("Rim", new Color(0.72f, 0.74f, 0.76f));   // light alloy rims, so the wheels read as wheels
+            wheelHubMat = MakeMaterial("Spoke", new Color(0.86f, 0.87f, 0.88f));
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
 
@@ -165,7 +166,7 @@ namespace DriveSim.EditorTools
 
         /// <summary>A hub that can be steered, with the wheel mesh under it. The mesh carries the 90 degree
         /// roll that lays a cylinder on its side, so steering the hub stays a clean yaw.</summary>
-        static Material rimMat;
+        static Material rimMat, wheelHubMat;
 
         static Transform Wheel(Transform root, Material mat, string name, Vector3 localPos)
         {
@@ -188,6 +189,19 @@ namespace DriveSim.EditorTools
             rim.transform.localScale = new Vector3(WheelRadius * 1.25f, WheelWidth * 0.5f + 0.006f, WheelRadius * 1.25f);
             Paint(rim, rimMat);
             UnityEngine.Object.DestroyImmediate(rim.GetComponent<Collider>());
+            // Five spokes on each face of the rim, dark between them, so a turning wheel is visible as turning.
+            for (int side = -1; side <= 1; side += 2)
+                for (int k = 0; k < 5; k++)
+                {
+                    GameObject spoke = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    spoke.name = "Spoke";
+                    spoke.transform.SetParent(hub.transform, false);
+                    spoke.transform.localRotation = Quaternion.Euler(k * 72f, 0f, 0f);
+                    spoke.transform.localPosition = new Vector3(side * (WheelWidth * 0.5f + 0.012f), 0f, 0f) + spoke.transform.localRotation * new Vector3(0, WheelRadius * 0.28f, 0);
+                    spoke.transform.localScale = new Vector3(0.012f, WheelRadius * 0.55f, 0.05f);
+                    Paint(spoke, wheelHubMat);
+                    UnityEngine.Object.DestroyImmediate(spoke.GetComponent<Collider>());
+                }
             return hub.transform;
         }
 

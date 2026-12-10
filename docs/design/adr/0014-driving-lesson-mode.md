@@ -197,4 +197,15 @@ line than 0.7 s of reaction plus braking at 3.5 m/s² - an onset the sim did not
 Town block: a signal-controlled crossing 27 m after the start, where people cross on the cars' red. Placed on a
 street without NPC cars, because NPC cars cannot stop for lights yet; a signalled junction waits for that.
 
+**Careful NPC drivers, and more car detail, 2026-12-10.** NPC cars may now be `"drive": "careful"`: they pull away
+from standstill, keep a 2 s gap to the car ahead (another NPC or the learner), stop at red and red+yellow, stop on
+yellow unless too close (the learner's own yardstick), and wait while anyone is on a crossing. They carry state,
+so unlike fixed NPCs they are not a function of time - a test that jumps the clock must drive through the wait
+instead. Fixed NPCs are unchanged, so every older track and test behaves as before. Town block: a car ahead of
+the learner at the start that stops at the light and turns off at junction A, and one on the 40 stretch that
+waits for people at the crossing. Cars now come in three shapes (saloon, hatchback, estate) picked from the id,
+with fog lamps, side repeaters that blink with the indicator, roof rails on estates, a lip spoiler on hatchbacks
+and five-spoke rims. Still no oncoming traffic: a road is one lane centreline, so two-way roads need a lane model
+change first.
+
 Not built yet: blinker scoring, a first-person camera (Kirill, 2026-12-09: wanted as a choice later, not now), and a device build.

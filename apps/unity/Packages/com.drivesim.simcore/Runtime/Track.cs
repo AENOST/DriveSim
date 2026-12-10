@@ -64,6 +64,10 @@ namespace DriveSim.Sim
     {
         public string Id, Lane;
         public double S0, SpeedKmh, SpawnT;
+        /// <summary>"fixed" (default): a pure function of time at constant speed - what the older tracks and their
+        /// tests are built on. "careful": drives like a real road user - keeps its distance, stops at red and
+        /// yellow, waits for people on crossings (ADR-0014, 2026-12-10).</summary>
+        public bool Careful;
     }
 
     public sealed class Track
@@ -292,6 +296,12 @@ namespace DriveSim.Sim
                         S0 = Json.Num(Json.Get(n, "s0", "npc"), "s0"), SpeedKmh = Json.Num(Json.Get(n, "speed_kmh", "npc"), "speed_kmh"),
                         SpawnT = Json.Num(Json.Get(n, "spawn_t", "npc"), "spawn_t")
                     };
+                    object drive;
+                    if (n.TryGetValue("drive", out drive))
+                    {
+                        string dv = Json.Str(drive, "drive");
+                        if (dv == "careful") spec.Careful = true; else if (dv != "fixed") problems.Add("npc " + spec.Id + ": drive must be fixed or careful");
+                    }
                     if (!t.Lanes.ContainsKey(spec.Lane)) problems.Add("npc " + spec.Id + ": unknown lane " + spec.Lane);
                     if (spec.S0 < 0 || spec.SpeedKmh < 0 || spec.SpawnT < 0) problems.Add("npc " + spec.Id + ": negative value");
                     t.Npcs.Add(spec);
