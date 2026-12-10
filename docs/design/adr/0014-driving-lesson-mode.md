@@ -148,4 +148,13 @@ track always gets the same town; one merged mesh per colour, so it stays a few d
 braking and four blinker lamps driven by the learner's indicator. Placement was checked in a top-down render of the
 same rules; the 3D result has not been seen by me. Menus and touch controls keep the placeholder look for now.
 
-Not built yet: blinker scoring, designed menus and touch controls, a first-person camera (Kirill, 2026-12-09: wanted as a choice later, not now), and a device build.
+**Game UI and separated instructor lines, 2026-12-10.** Everything drawn over the lesson uses one look, `GameUI`:
+the web app's dark palette as Kirill's friend left it in style.css (dark cards, yellow for the chosen option and
+pressed controls, green/red for good/bad), rounded panels made in code. Pedals look like pedals - a narrow, tall
+accelerator and a wider brake, ribbed - and with the steering buttons they are half see-through. Directions and
+remarks have their own places (`LessonText.Channel`): the direction being followed at the bottom, between the
+controls; "Bra.", faults and new limits in a smaller card near the top, edged green, red or blue
+(`LessonText.Tone`), so a remark never covers a direction. Layout checked in a mock render at 2400x1080; not seen
+in Unity by me.
+
+Not built yet: blinker scoring, a first-person camera (Kirill, 2026-12-09: wanted as a choice later, not now), and a device build.

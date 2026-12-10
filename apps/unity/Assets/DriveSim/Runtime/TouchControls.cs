@@ -2,7 +2,7 @@
 // buttons, a wheel or phone tilt, and two blinker stalks. All the maths (wheel angle, tilt, blinker self-cancel)
 // is in SimCore's Controls.cs and tested headless; this file only reads fingers and draws.
 //
-// Layout and look are placeholders: plain IMGUI boxes, sized from the screen's DPI. Styling is open.
+// Look: GameUI, the web app's dark palette - half see-through pedals and buttons (Kirill, 2026-12-10).
 // Not yet run on a phone. The tilt axes are worked out from Unity's documented device axes, not measured.
 using DriveSim.Sim;
 using UnityEngine;
@@ -23,6 +23,10 @@ namespace DriveSim.Game
         public Indicator Indicator { get { return blinker.State; } }
         /// <summary>Set while the pause menu is open: fingers are the menu's, and the car gets no input.</summary>
         public bool Suspended;
+        /// <summary>Pixels the controls take at each side of the bottom of the screen, so the instructor's card
+        /// can sit between them instead of under a pedal. Zero when the controls are not drawn.</summary>
+        public float SideReserve { get { return Visible && !Suspended ? sideReserve : 0f; } }
+        float sideReserve;
 
         readonly Blinker blinker = new Blinker();
         int wheelFinger = NoFinger;
@@ -35,7 +39,7 @@ namespace DriveSim.Game
         Vector2 wheelC;
         float wheelRadius, unit;
         Texture2D wheelTex;
-        GUIStyle boxStyle;
+        GUIStyle labelStyle, arrowStyle;
 
         bool Visible { get { return Application.isMobilePlatform || ShowInEditor; } }
 
@@ -152,12 +156,15 @@ namespace DriveSim.Game
             unit = Mathf.Clamp(dpi * 0.55f, 60f, h / 5f);   // ~14 mm, never more than a fifth of the screen
             float m = unit * 0.3f;
 
-            gasR = new Rect(w - m - unit, h - m - unit * 1.6f, unit, unit * 1.6f);
-            brakeR = new Rect(gasR.x - m - unit * 1.2f, h - m - unit * 1.1f, unit * 1.2f, unit * 1.1f);
+            // Like a real car: a narrow, tall accelerator and a wider, lower brake beside it.
+            gasR = new Rect(w - m - unit * 0.85f, h - m - unit * 1.75f, unit * 0.85f, unit * 1.75f);
+            brakeR = new Rect(gasR.x - m - unit * 1.3f, h - m - unit * 1.15f, unit * 1.3f, unit * 1.15f);
             leftR = new Rect(m, h - m - unit * 1.2f, unit * 1.2f, unit * 1.2f);
             rightR = new Rect(leftR.xMax + m, leftR.y, leftR.width, leftR.height);
             wheelRadius = unit * 1.3f;
             wheelC = new Vector2(m + wheelRadius, h - m - wheelRadius);
+            float leftEdge = Scheme == ControlScheme.Wheel ? m + wheelRadius * 2f : Scheme == ControlScheme.Buttons ? rightR.xMax : 0f;
+            sideReserve = Mathf.Max(leftEdge, w - brakeR.x) + m;
             blinkLR = new Rect(w / 2f - m / 2f - unit, m, unit, unit * 0.6f);
             blinkRR = new Rect(w / 2f + m / 2f, m, unit, unit * 0.6f);
         }
@@ -165,40 +172,56 @@ namespace DriveSim.Game
         void OnGUI()
         {
             if (!Visible || Suspended) return;
-            if (boxStyle == null)
+            if (labelStyle == null)
             {
-                boxStyle = new GUIStyle(GUI.skin.box) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
                 wheelTex = MakeWheel(256);
+                labelStyle = new GUIStyle(GameUI.Muted_) { alignment = TextAnchor.LowerCenter, fontStyle = FontStyle.Bold, wordWrap = false };
+                arrowStyle = new GUIStyle(GameUI.Label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
             }
-            boxStyle.fontSize = Mathf.RoundToInt(unit * 0.22f);
+            labelStyle.fontSize = Mathf.RoundToInt(unit * 0.18f);
+            arrowStyle.fontSize = Mathf.RoundToInt(unit * 0.42f);
             bool sv = Language != "en";
-            Color normal = GUI.color, down = new Color(0.6f, 1f, 0.6f, 1f);
+            Color keep = GUI.color;
 
-            GUI.color = brake ? down : normal; GUI.Box(brakeR, sv ? "BROMS" : "BRAKE", boxStyle);
-            GUI.color = gas ? down : normal; GUI.Box(gasR, "GAS", boxStyle);
+            // Pedals: half see-through so the town shows through; yellow while pressed, like the app's accent.
+            GUI.DrawTexture(brakeR, GameUI.Pedal(brake));
+            labelStyle.normal.textColor = brake ? GameUI.YellowInk : GameUI.Muted;   // stays readable on yellow
+            GUI.Label(new Rect(brakeR.x, brakeR.y, brakeR.width, brakeR.height - unit * 0.08f), sv ? "BROMS" : "BRAKE", labelStyle);
+            GUI.DrawTexture(gasR, GameUI.Pedal(gas));
+            labelStyle.normal.textColor = gas ? GameUI.YellowInk : GameUI.Muted;
+            GUI.Label(new Rect(gasR.x, gasR.y, gasR.width, gasR.height - unit * 0.08f), "GAS", labelStyle);
 
             if (Scheme == ControlScheme.Buttons)
             {
-                GUI.color = left ? down : normal; GUI.Box(leftR, "◀", boxStyle);
-                GUI.color = right ? down : normal; GUI.Box(rightR, "▶", boxStyle);
+                GUI.DrawTexture(leftR, GameUI.Disc(left)); GUI.Label(leftR, "◀", arrowStyle);
+                GUI.DrawTexture(rightR, GameUI.Disc(right)); GUI.Label(rightR, "▶", arrowStyle);
             }
             else if (Scheme == ControlScheme.Wheel)
             {
-                GUI.color = wheelFinger != NoFinger ? down : normal;
-                Matrix4x4 keep = GUI.matrix;
+                GUI.color = wheelFinger != NoFinger ? GameUI.Yellow : GameUI.Alpha(GameUI.Ink, 0.75f);
+                Matrix4x4 m = GUI.matrix;
                 // Screen-up counter-clockwise is positive in the maths; GUI rotation is clockwise-positive.
                 GUIUtility.RotateAroundPivot(-wheelDeg, wheelC);
                 GUI.DrawTexture(new Rect(wheelC.x - wheelRadius, wheelC.y - wheelRadius, wheelRadius * 2f, wheelRadius * 2f), wheelTex);
-                GUI.matrix = keep;
+                GUI.matrix = m;
+                GUI.color = keep;
             }
 
-            // Blinkers flash at 1.5 Hz while on, roughly a real car's rate.
+            // Blinkers flash at 1.5 Hz while on, roughly a real car's rate, in the app's green.
             bool flash = Mathf.Repeat(Time.time * 1.5f, 1f) < 0.5f;
-            Color on = new Color(0.3f, 1f, 0.3f, 1f);
-            GUI.color = blinker.State == Indicator.Left && flash ? on : normal; GUI.Box(blinkLR, "◀", boxStyle);
-            GUI.color = blinker.State == Indicator.Right && flash ? on : normal; GUI.Box(blinkRR, "▶", boxStyle);
+            Blink(blinkLR, "◀", blinker.State == Indicator.Left, flash);
+            Blink(blinkRR, "▶", blinker.State == Indicator.Right, flash);
+            GUI.color = keep;
+        }
 
-            GUI.color = normal;
+        void Blink(Rect r, string arrow, bool on, bool flash)
+        {
+            GUI.Box(r, GUIContent.none, GameUI.Pill);
+            Color keep = GUI.color;
+            if (on && flash) GUI.color = GameUI.Ok;
+            else if (on) GUI.color = GameUI.OkInk;
+            GUI.Label(r, arrow, arrowStyle);
+            GUI.color = keep;
         }
 
         // A ring with three spokes and a marker at the top, so the wheel's turn is visible.

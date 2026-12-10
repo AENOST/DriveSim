@@ -46,12 +46,14 @@ namespace DriveSim.Game
         Track track;
         LessonRun lesson;
         int eventsSeen;
-        // What the instructor said and when (Time.time). Lines fade out after LineSeconds so old directions do not
-        // sit on screen while the learner is already doing the next thing - Kirill found the old text distracting.
-        readonly List<KeyValuePair<string, float>> lines = new List<KeyValuePair<string, float>>();
-        [Tooltip("Seconds an instructor line stays on screen before it fades. The verdict at the end stays.")]
+        // What the instructor said, split by LessonText.Channel: the direction being followed (bottom) and the latest
+        // remark - "Bra.", a fault, a new limit (top) - so one never covers the other (Kirill, 2026-12-10). Each
+        // fades after a few seconds of lesson time; the verdict at the end stays.
+        string direction, remarkText; float directionAt, remarkAt; LineTone remarkTone; bool directionIsVerdict;
+        [Tooltip("Seconds a direction stays on screen before it fades. The verdict at the end stays.")]
         public float LineSeconds = 4f;
-        GUIStyle lineStyle, oldLineStyle, scoreStyle;
+        [Tooltip("Seconds a remark (Bra., a fault, a new limit) stays before it fades.")]
+        public float RemarkSeconds = 3f;
         readonly List<Transform> npcViews = new List<Transform>();
         double accumulator;
         string error;
@@ -95,7 +97,7 @@ namespace DriveSim.Game
         {
             SetPaused(false);
             foreach (var v in npcViews) if (v != null) Destroy(v.gameObject);
-            npcViews.Clear(); lines.Clear();
+            npcViews.Clear(); direction = remarkText = null;
             sim = null; lesson = null; Report = null; error = null;
             eventsSeen = 0; accumulator = 0; clock = 0; Aborted = false;
             if (Restarted != null) Restarted();
@@ -108,7 +110,7 @@ namespace DriveSim.Game
             SetPaused(false);
             Aborted = true;
             if (Restarted != null) Restarted();   // stop any line still waiting to be spoken
-            lines.Clear();
+            direction = remarkText = null;
             Debug.Log("Lesson aborted by the learner - not graded, no report.");
         }
 
@@ -184,8 +186,8 @@ namespace DriveSim.Game
             Speak();
         }
 
-        // Turns new lesson events into lines. Several can land in one frame ("Bra." then the next direction), so the
-        // one before the newest is kept too - smaller and dimmer - until it fades.
+        // Turns new lesson events into lines. Several can land in one frame ("Bra." then the next direction); they go
+        // to different places on screen, so both are readable.
         void Speak()
         {
             if (lesson == null) return;
@@ -194,8 +196,9 @@ namespace DriveSim.Game
                 var e = lesson.Events[eventsSeen];
                 string text = LessonText.Say(e, Language);
                 if (string.IsNullOrEmpty(text)) continue;
-                lines.Add(new KeyValuePair<string, float>(text, clock));
-                if (lines.Count > 2) lines.RemoveAt(0);
+                if (LessonText.Channel(e) == LineChannel.Direction)
+                { direction = text; directionAt = clock; directionIsVerdict = e.Kind == LessonEventKind.Finished; }
+                else { remarkText = text; remarkAt = clock; remarkTone = LessonText.Tone(e); }
                 Debug.Log("[Instructor] " + text);
                 if (InstructorSaid != null) InstructorSaid(e, text);
             }
@@ -235,55 +238,58 @@ namespace DriveSim.Game
             }
         }
 
-        // Full for LineSeconds, then a one-second fade. The final verdict never fades.
-        float LineAlpha(float saidAt, bool verdict)
-        {
-            if (verdict) return 1f;
-            float age = clock - saidAt;
-            return Mathf.Clamp01(1f - (age - LineSeconds));
-        }
+        // Full for `seconds`, then a one-second fade.
+        float Fade(float saidAt, float seconds) { return Mathf.Clamp01(1f - (clock - saidAt - seconds)); }
 
         void OnGUI()
         {
-            if (error != null) { GUI.Label(new Rect(10, 10, 900, 60), "Track error: " + error); return; }
+            if (error != null) { GUI.Label(new Rect(10, 10, 900, 60), "Track error: " + error, GameUI.Label); return; }
             if (sim == null) return;
-            GUI.Label(new Rect(10, 10, 400, 20), string.Format("{0:0} km/h   t {1:0.0}s   faults {2}", sim.Ego.Speed * 3.6, sim.Time, sim.Faults.Count));
-            if (Report != null && lesson == null) GUI.Label(new Rect(10, 30, 600, 20), string.Format("Score {0} ({1})", Report.Score, Report.Passed ? "pass" : "fail"));
+            float u = GameUI.Unit;
+            bool sv = Language != "en";
+            // Speed, top left, under the pause button.
+            GUI.Label(new Rect(10f, 10f + u * 0.85f, u * 2.4f, u * 0.65f), string.Format("{0:0} km/h", sim.Ego.Speed * 3.6), GameUI.Pill);
+            if (Report != null && lesson == null)
+                GUI.Label(new Rect(10f, 10f + u * 1.6f, u * 4f, u * 0.65f), string.Format("Score {0} ({1})", Report.Score, Report.Passed ? "pass" : "fail"), GameUI.Pill);
             if (lesson == null) return;
+
+            // Between the pedals and the steering, never under them.
+            float side = Controls != null ? Mathf.Max(20f, Controls.SideReserve) : 20f;
+            float w = Mathf.Min(Screen.width - 2f * side, u * 13f), x = (Screen.width - w) / 2f;
+            Rect bottom = new Rect(x, Screen.height - u * 1.9f - 10f, w, u * 1.9f);
             if (Aborted)
             {
-                if (lineStyle == null) lineStyle = new GUIStyle(GUI.skin.box) { fontSize = 22, wordWrap = true, alignment = TextAnchor.MiddleCenter };
-                float aw = Mathf.Min(Screen.width - 40, 720);
-                GUI.Box(new Rect((Screen.width - aw) / 2, Screen.height - 96, aw, 76),
-                    Language != "en" ? "Lektionen avbröts. Den räknas inte som godkänd eller underkänd." : "Lesson stopped. It counts as neither passed nor failed.", lineStyle);
+                GUI.Label(bottom, sv ? "Lektionen avbröts. Den räknas inte som godkänd eller underkänd." : "Lesson stopped. It counts as neither passed nor failed.", GameUI.CardText);
                 return;
             }
 
-            if (lineStyle == null)
+            // Score, top right.
+            Rect sr = new Rect(Screen.width - u * 4.2f - 10f, 10f, u * 4.2f, u * 1.35f);
+            GUI.Box(sr, GUIContent.none, GameUI.CardStyle);
+            GUI.Label(new Rect(sr.x + u * 0.3f, sr.y + u * 0.08f, sr.width - u * 0.6f, u * 0.65f), (sv ? "Poäng " : "Score ") + lesson.Score, GameUI.Title);
+            GUI.Label(new Rect(sr.x + u * 0.3f, sr.y + u * 0.7f, sr.width - u * 0.6f, u * 0.55f),
+                string.Format(sv ? "Rutt −{0} · Regler −{1}" : "Route −{0} · Rules −{1}", lesson.RouteLost, lesson.RulesLost), GameUI.Muted_);
+
+            if (!ShowInstructorText) return;
+            Color keep = GUI.color;
+            if (direction != null)
             {
-                lineStyle = new GUIStyle(GUI.skin.box) { fontSize = 22, wordWrap = true, alignment = TextAnchor.MiddleCenter };
-                scoreStyle = new GUIStyle(GUI.skin.label) { fontSize = 16, alignment = TextAnchor.UpperRight };
+                float a = directionIsVerdict ? 1f : Fade(directionAt, LineSeconds);
+                if (a > 0f) { GUI.color = GameUI.Alpha(keep, keep.a * a); GUI.Label(bottom, direction, GameUI.CardText); }
             }
-            bool sv = Language != "en";
-            GUI.Label(new Rect(Screen.width - 360, 10, 350, 70), string.Format(sv ? "Poäng {0}\nRutt −{1}   Regler −{2}" : "Score {0}\nRoute −{1}   Rules −{2}",
-                lesson.Score, lesson.RouteLost, lesson.RulesLost), scoreStyle);
-            if (ShowInstructorText && lines.Count > 0)
+            if (remarkText != null)
             {
-                if (oldLineStyle == null) oldLineStyle = new GUIStyle(lineStyle) { fontSize = 16 };
-                float w = Mathf.Min(Screen.width - 40, 720), x = (Screen.width - w) / 2;
-                Color keep = GUI.color;
-                for (int i = 0; i < lines.Count; i++)
+                float a = Fade(remarkAt, RemarkSeconds);
+                if (a > 0f)
                 {
-                    bool newest = i == lines.Count - 1;
-                    float alpha = LineAlpha(lines[i].Value, newest && lesson.Done);
-                    if (alpha <= 0f) continue;
-                    if (!newest) alpha *= 0.55f;
-                    GUI.color = new Color(keep.r, keep.g, keep.b, keep.a * alpha);
-                    if (newest) GUI.Box(new Rect(x, Screen.height - 96, w, 76), lines[i].Key, lineStyle);
-                    else GUI.Box(new Rect(x + w * 0.1f, Screen.height - 132, w * 0.8f, 32), lines[i].Key, oldLineStyle);
+                    GUI.color = GameUI.Alpha(keep, keep.a * a);
+                    var st = GameUI.Remark;
+                    st.normal.background = GameUI.RemarkBackground(remarkTone);
+                    float rw = Mathf.Min(Screen.width - 40f, u * 7.5f);
+                    GUI.Label(new Rect((Screen.width - rw) / 2f, Screen.height * 0.2f, rw, u * 1.2f), remarkText, st);
                 }
-                GUI.color = keep;
             }
+            GUI.color = keep;
         }
     }
 }
