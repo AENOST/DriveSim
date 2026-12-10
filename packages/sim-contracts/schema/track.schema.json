@@ -98,7 +98,7 @@
         "lanes",
         "zones"
       ],
-      "description": "lanes: polyline {points} or ring {center,radius,ccw}; zones: rect {min,max} or circle {center,radius}; conflict_points: named positions; signs (optional): [{id, type: b1|b2, pos, facing_deg, line?: [[x,y],[x,y]], fact}]; network (optional, ADR-0014): {start_road, roads:[{id, lane, finish_zone?}], junctions:[{id, kind: junction|roundabout, at_zone, moves:[{from, to, turn: left|right|straight|exit, exit?, zone}], fail_zones?}]}"
+      "description": "lanes: polyline {points} or ring {center,radius,ccw}; zones: rect {min,max} or circle {center,radius}; conflict_points: named positions; signs (optional): [{id, type: b1|b2|c31, pos, facing_deg, line?: [[x,y],[x,y]], rule? (c31 only), fact}]; crossings (optional): [{id, a, b, width}] zebra centre line across the road; pedestrians (optional): [{id, path: [[x,y],[x,y]], speed_kmh, spawn_t, period_s}] walking A->B, waiting, B->A on a timetable; network (optional, ADR-0014): {start_road, roads:[{id, lane, finish_zone?}], junctions:[{id, kind: junction|roundabout, at_zone, moves:[{from, to, turn: left|right|straight|exit, exit?, zone}], fail_zones?}]}"
     },
     "ego": {
       "type": "object",
@@ -123,7 +123,7 @@
     "rules": {
       "type": "array",
       "minItems": 1,
-      "description": "Predicates from the fixed vocabulary: max_speed, must_yield, min_following_time. Each fault references a RuleFact (`fact`)."
+      "description": "Predicates from the fixed vocabulary: max_speed, must_yield, min_following_time, must_stop, must_yield_pedestrian (zone = the crossing on the road, walk_zone = the crossing plus the kerb edges). Each fault references a RuleFact (`fact`)."
     },
     "scoring": {
       "type": "object",

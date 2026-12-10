@@ -13,7 +13,8 @@
     "rf.trafikregler.foretrade.stopplikt",
     "rf.trafikregler.cirkulationsplats.vajningsplikt",
     "rf.trafikregler.cirkulationsplats.motsols",
-    "rf.trafikregler.hastighetsgranser.tattbebyggt"
+    "rf.trafikregler.hastighetsgranser.tattbebyggt",
+    "rf.trafikregler.overgangsstalle.obevakat"
   ],
   "conditions": {
     "time": "day",
@@ -621,6 +622,54 @@
           236,
           4
         ]
+      },
+      {
+        "id": "xw_mid",
+        "shape": "rect",
+        "min": [
+          -47,
+          -3.5
+        ],
+        "max": [
+          -43,
+          3.5
+        ]
+      },
+      {
+        "id": "xw_mid_walk",
+        "shape": "rect",
+        "min": [
+          -47,
+          -5.5
+        ],
+        "max": [
+          -43,
+          5.5
+        ]
+      },
+      {
+        "id": "xw_b",
+        "shape": "rect",
+        "min": [
+          133,
+          -3.5
+        ],
+        "max": [
+          137,
+          3.5
+        ]
+      },
+      {
+        "id": "xw_b_walk",
+        "shape": "rect",
+        "min": [
+          133,
+          -5.5
+        ],
+        "max": [
+          137,
+          5.5
+        ]
       }
     ],
     "conflict_points": [
@@ -890,6 +939,66 @@
         "rule": "speed_ce",
         "fact": "rf.trafikregler.vagmarken.c31-hastighetsbegransning"
       }
+    ],
+    "crossings": [
+      {
+        "id": "xw_mid",
+        "a": [
+          -45,
+          -3.5
+        ],
+        "b": [
+          -45,
+          3.5
+        ],
+        "width": 4
+      },
+      {
+        "id": "xw_b",
+        "a": [
+          135,
+          -3.5
+        ],
+        "b": [
+          135,
+          3.5
+        ],
+        "width": 4
+      }
+    ],
+    "pedestrians": [
+      {
+        "id": "ped_mid",
+        "path": [
+          [
+            -45,
+            -6
+          ],
+          [
+            -45,
+            6
+          ]
+        ],
+        "speed_kmh": 4.5,
+        "spawn_t": 6,
+        "period_s": 24
+      },
+      {
+        "id": "ped_b",
+        "path": [
+          [
+            135,
+            6
+          ],
+          [
+            135,
+            -6
+          ]
+        ],
+        "speed_kmh": 4,
+        "spawn_t": 3,
+        "period_s": 20
+      }
     ]
   },
   "ego": {
@@ -1025,6 +1134,22 @@
       "to_lane": "c_cross_nb",
       "min_gap_s": 3.0,
       "fact": "rf.trafikregler.foretrade.stopplikt",
+      "severity": "critical"
+    },
+    {
+      "id": "yield_ped_mid",
+      "type": "must_yield_pedestrian",
+      "zone": "xw_mid",
+      "walk_zone": "xw_mid_walk",
+      "fact": "rf.trafikregler.overgangsstalle.obevakat",
+      "severity": "critical"
+    },
+    {
+      "id": "yield_ped_b",
+      "type": "must_yield_pedestrian",
+      "zone": "xw_b",
+      "walk_zone": "xw_b_walk",
+      "fact": "rf.trafikregler.overgangsstalle.obevakat",
       "severity": "critical"
     }
   ],

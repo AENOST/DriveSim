@@ -7,7 +7,7 @@ const path = require('path');
 
 const FAMILIES = ['junction', 'roundabout', 'motorway', 'urban', 'rural', 'parking', 'conditions', 'special', 'vru', 'eco', 'risk'];
 const SEVERITIES = ['minor', 'major', 'critical'];
-const PREDICATES = ['max_speed', 'must_yield', 'min_following_time', 'must_stop'];
+const PREDICATES = ['max_speed', 'must_yield', 'min_following_time', 'must_stop', 'must_yield_pedestrian'];
 const SIGN_TYPES = ['b1', 'b2', 'c31'];
 const FACT_RE = /^rf\.[a-z]+\.[a-z0-9-]+\.[a-z0-9-]+$/;
 
@@ -74,6 +74,31 @@ function validateTrack(t, facts) {
     if (r.type === 'must_yield') need(zones.has(r.zone) && cps.has(r.conflict_point) && lanes.has(r.to_lane) && isNum(r.min_gap_s) && r.min_gap_s > 0, `rule ${r.id}: must_yield needs zone, conflict_point, to_lane, min_gap_s`);
     if (r.type === 'min_following_time') need(isNum(r.min_s) && r.min_s > 0, `rule ${r.id}: min_following_time needs min_s`);
     if (r.type === 'must_stop') need(zones.has(r.zone), `rule ${r.id}: must_stop needs an existing zone`);
+    if (r.type === 'must_yield_pedestrian') {
+      need(zones.has(r.zone) && zones.has(r.walk_zone), `rule ${r.id}: must_yield_pedestrian needs zone and walk_zone`);
+      need((m.crossings || []).length > 0, `rule ${r.id}: a pedestrian rule needs a crossing drawn on the map`);
+    }
+  });
+
+  // Pedestrians and crossings (ADR-0014). Mirrors TrackLoader: a timetable walker, and the zebra that makes the
+  // pedestrian rule fair to judge - it has to be visible.
+  const pedIds = new Set();
+  (m.pedestrians || []).forEach(p => {
+    need(typeof p.id === 'string' && !pedIds.has(p.id), `pedestrian id missing or duplicate: ${p.id}`); pedIds.add(p.id);
+    const okPath = Array.isArray(p.path) && p.path.length === 2 && p.path.every(isPt);
+    need(okPath, `pedestrian ${p.id}: path needs two points`);
+    need(isNum(p.speed_kmh) && p.speed_kmh > 0 && p.speed_kmh <= 15, `pedestrian ${p.id}: speed_kmh must be in (0, 15]`);
+    need(isNum(p.spawn_t) && p.spawn_t >= 0, `pedestrian ${p.id}: spawn_t must be >= 0`);
+    if (okPath && isNum(p.speed_kmh) && p.speed_kmh > 0) {
+      const len = Math.hypot(p.path[1][0] - p.path[0][0], p.path[1][1] - p.path[0][1]);
+      need(len >= 1, `pedestrian ${p.id}: path shorter than 1 m`);
+      need(isNum(p.period_s) && p.period_s >= len / (p.speed_kmh / 3.6) + 1, `pedestrian ${p.id}: period_s must leave at least 1 s after the walk`);
+    }
+  });
+  const xwIds = new Set();
+  (m.crossings || []).forEach(x => {
+    need(typeof x.id === 'string' && !xwIds.has(x.id), `crossing id missing or duplicate: ${x.id}`); xwIds.add(x.id);
+    need(isPt(x.a) && isPt(x.b) && isNum(x.width) && x.width >= 2 && x.width <= 8, `crossing ${x.id}: needs a, b and width 2-8 m`);
   });
 
   // Signs (ADR-0014): content, not decoration - each must stand for a high-confidence rule fact.
@@ -259,6 +284,13 @@ function validateDetails(d, tracksById) {
     need(!onRoad, `${at}: on or too close to the road (keep ${(ROAD_HALF_WIDTH + 0.3 + r).toFixed(1)} m from a lane centreline)`);
     const nearSign = signs.find(sg => pts.some(p => Math.hypot(p[0] - sg.pos[0], p[1] - sg.pos[1]) < 2.5 + r));
     need(!nearSign, `${at}: too close to sign ${nearSign && nearSign.id} - a traffic sign must stay in plain view`);
+    const peds = (track.map && track.map.pedestrians) || [];
+    const onWalk = peds.find(pd => pts.some(p => {
+      const [a, b] = pd.path, abx = b[0] - a[0], aby = b[1] - a[1], L2 = abx * abx + aby * aby;
+      const tt = Math.max(0, Math.min(1, ((p[0] - a[0]) * abx + (p[1] - a[1]) * aby) / L2));
+      return Math.hypot(a[0] + abx * tt - p[0], a[1] + aby * tt - p[1]) < 1.5 + r;
+    }));
+    need(!onWalk, `${at}: in the way of pedestrian ${onWalk && onWalk.id} - people walk to the crossing there`);
     const ego = track.ego && track.ego.pos;
     if (ego) need(Math.hypot(pr.pos[0] - ego[0], pr.pos[1] - ego[1]) >= 6, `${at}: too close to where the learner's car starts`);
   });

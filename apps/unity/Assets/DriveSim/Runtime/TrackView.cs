@@ -59,6 +59,7 @@ namespace DriveSim.Game
 
             foreach (KeyValuePair<string, Lane> kv in track.Lanes) DrawLane(kv.Key, kv.Value);
             foreach (Sign sg in track.Signs) DrawSign(sg);
+            foreach (Crossing x in track.Crossings) DrawCrossing(x);
             foreach (KeyValuePair<string, Zone> kv in track.Zones)
                 DrawZone(kv.Key, kv.Value, ruled.Contains(kv.Key) ? ZoneColour : IdleZoneColour);
         }
@@ -440,6 +441,20 @@ namespace DriveSim.Game
                 Vector3 p0 = a + along * d, p1 = a + along * (d + tooth);
                 Vector3 apex = (p0 + p1) / 2 + towardDriver * depth;
                 RoadPoly(parent, "tooth", new[] { p0, p1, apex });
+            }
+        }
+
+        // A zebra crossing: white bars half a metre wide with half-metre gaps, running along the road, laid across it
+        // from kerb to kerb. Drawn because the pedestrian rule is only fair if the learner can see where it applies.
+        void DrawCrossing(Crossing x)
+        {
+            Vector3 a = new Vector3((float)x.A.X, 0.03f, (float)x.A.Y), b = new Vector3((float)x.B.X, 0.03f, (float)x.B.Y);
+            Vector3 across = b - a; float len = across.magnitude; across /= len;
+            Vector3 alongRoad = new Vector3(across.z, 0, -across.x) * ((float)x.Width / 2f);
+            for (float d = 0.25f; d <= len - 0.25f + 1e-3f; d += 1.0f)
+            {
+                Vector3 c = a + across * d;   // bar centre; each bar is 0.5 m across, so 0.5 m gaps between them
+                Bar(transform, c - alongRoad, c + alongRoad, 0.5f);
             }
         }
 

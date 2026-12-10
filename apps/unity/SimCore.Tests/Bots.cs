@@ -136,12 +136,19 @@ namespace SimCore.Tests
             var f = new Follower(path.Points, 6);
             var yields = new List<RuleSpec>(); var cleared = new HashSet<string>();
             var stops = new List<RuleSpec>(); var stopped = new HashSet<string>();
+            var crossings = new List<RuleSpec>(); var crossed = new HashSet<string>();
             foreach (var r in sim.Track.Rules)
             {
                 if (r.Type == "must_stop")
                 {
                     var sz = sim.Track.Zones[r.Zone];
                     foreach (var p in path.Points) if (sz.DistanceTo(p) < 1.0) { stops.Add(r); break; }
+                    continue;
+                }
+                if (r.Type == "must_yield_pedestrian")
+                {
+                    var xz = sim.Track.Zones[r.Zone];
+                    foreach (var p in path.Points) if (xz.DistanceTo(p) < 1.0) { crossings.Add(r); break; }
                     continue;
                 }
                 if (r.Type != "must_yield") continue;
@@ -187,10 +194,36 @@ namespace SimCore.Tests
                     target = Math.Min(target, Math.Sqrt(2 * 1.8 * Math.Max(0, d - 1.5)));
                     if (d < 2.0) hold = true;
                 }
+                foreach (var r in crossings)
+                {
+                    // A careful driver watches the kerb: is anyone on the crossing, or will be by the time I get there?
+                    if (crossed.Contains(r.Id)) continue;
+                    var z = sim.Track.Zones[r.Zone];
+                    Vec2 front = sim.Ego.Pos + new Vec2(Math.Cos(sim.Ego.Heading), Math.Sin(sim.Ego.Heading)) * 3.6;
+                    if (z.Contains(front)) { crossed.Add(r.Id); continue; }
+                    double d = z.DistanceTo(front);
+                    if (d > 30 || PedestriansClear(sim, r, d)) continue;
+                    target = Math.Min(target, Math.Sqrt(2 * 1.8 * Math.Max(0, d - 1.5)));
+                    if (d < 2.0) hold = true;
+                }
                 var c = hold ? new VehicleInput(0, 0.6, 0) : Speed(sim.Ego.Speed, target);
                 sim.Step(new VehicleInput(c.Throttle, c.Brake, steer));
                 if (onTick != null) onTick(sim);
             }
+        }
+
+        // Nobody in the walk zone from now until well after the car would have crossed it.
+        static bool PedestriansClear(Simulation sim, RuleSpec r, double dist)
+        {
+            var walk = sim.Track.Zones[r.WalkZone];
+            double v = Math.Max(sim.Ego.Speed, 2.0), until = sim.Time + (dist + 9) / v + 1.0;
+            foreach (var p in sim.Track.Pedestrians)
+                for (double t = sim.Time; t <= until; t += 0.25)
+                {
+                    var st = Simulation.PedestrianAt(p, t);
+                    if (st.Active && walk.Contains(st.Pos)) return false;
+                }
+            return true;
         }
 
         static bool Clear(Simulation sim, RuleSpec r)

@@ -610,6 +610,53 @@ namespace SimCore.Tests
                 Ok(ok2, "stop: loader accepts stop_here as the last step");
             }
 
+            // ---- pedestrian crossings (TrF 3 kap. 61 §): give way to people on the crossing or about to step onto it
+            {
+                Ok(town.Crossings.Count == 2 && town.Pedestrians.Count == 2, "crossings: the town has two zebras and two people using them");
+                var ped = town.Pedestrians.Find(q => q.Id == "ped_mid");
+                Ok(!Simulation.PedestrianAt(ped, 5.9).Active, "crossings: nobody walks before their start time");
+                var midWalk = Simulation.PedestrianAt(ped, ped.SpawnT + ped.WalkS / 2);
+                Ok(midWalk.Active && Math.Abs(midWalk.Pos.Y) < 0.01 && Math.Abs(midWalk.Pos.X + 45) < 1e-9, "crossings: half way through the walk they are in the middle of the road");
+                var waiting = Simulation.PedestrianAt(ped, ped.SpawnT + ped.WalkS + 2);
+                Ok(!waiting.Active && Math.Abs(waiting.Pos.Y - 6) < 1e-9, "crossings: then they wait at the far kerb, off the road");
+                var back = Simulation.PedestrianAt(ped, ped.SpawnT + ped.PeriodS + 1);
+                Ok(back.Active && back.Pos.Y < 6 && back.Pos.Y > 4, "crossings: and next time they walk back the other way");
+
+                // A driver who keeps going while someone is crossing: faulted, citing the crossing fact, as critical.
+                Func<bool, Simulation> approach = polite =>
+                {
+                    var sm = new Simulation(town, 1);
+                    sm.Tick = (int)Math.Round((ped.SpawnT + 3.0) / Simulation.Dt);
+                    sm.Ego.Pos = new Vec2(-62, 0); sm.Ego.Heading = 0; sm.Ego.Speed = 30 / 3.6;
+                    var rp = new Bots.RoutePath().To(new Vec2(-62, 0), 30).To(new Vec2(-20, 0), 30);
+                    if (polite) Bots.Polite(sm, rp, null, sm.Tick + 1500);
+                    else for (int k = 0; k < 300 && !sm.Done; k++) sm.Step(Bots.Speed(sm.Ego.Speed, 30 / 3.6));
+                    return sm;
+                };
+                var rudeX = approach(false);
+                var pf = rudeX.Faults.Find(x => x.RuleId == "yield_ped_mid");
+                Ok(pf.RuleId == "yield_ped_mid" && pf.FactId == "rf.trafikregler.overgangsstalle.obevakat" && pf.Severity == Severity.Critical,
+                   "crossings: driving onto the crossing while someone is on it is a critical fault citing TrF 3:61");
+                var kindX = approach(true);
+                Ok(!kindX.Faults.Exists(x => x.RuleId == "yield_ped_mid") && kindX.Collisions == 0 && kindX.Ego.Pos.X > -40,
+                   "crossings: a driver who waits for the pedestrian has no fault, no collision, and does get across");
+                var e = new LessonEvent { Kind = LessonEventKind.RuleFault, RuleType = "must_yield_pedestrian" };
+                Ok(LessonText.Say(e, "sv") == "Du måste släppa fram gående vid övergångsstället." && LessonText.Key(e) == "fault-must_yield_pedestrian",
+                   "crossings: the instructor says why");
+
+                string tj = File.ReadAllText(Path.Combine(root, "packages/sim-contracts/tracks/track.town.block.001.json"));
+                foreach (var mut in new[] {
+                    new KeyValuePair<string, string>("\"walk_zone\": \"xw_mid_walk\"", "\"walk_zone\": \"nowhere\""),
+                    new KeyValuePair<string, string>("\"period_s\": 24", "\"period_s\": 5"),
+                    new KeyValuePair<string, string>("\"width\": 4", "\"width\": 12"),
+                    new KeyValuePair<string, string>("\"speed_kmh\": 4.5", "\"speed_kmh\": 40") })
+                {
+                    bool threw = false;
+                    try { TrackLoader.Parse(tj.Replace(mut.Key, mut.Value)); } catch (TrackFormatException) { threw = true; }
+                    Ok(threw, "crossings: loader rejects " + mut.Value);
+                }
+            }
+
             // ---- touch controls (Controls.cs): the maths behind the on-screen wheel, tilt and blinkers
             Near(InputShaping.WheelSteer(0), 0, 1e-12, "wheel: centred is straight");
             Near(InputShaping.WheelSteer(60), 0.5, 1e-12, "wheel: half way counter-clockwise is half left");
