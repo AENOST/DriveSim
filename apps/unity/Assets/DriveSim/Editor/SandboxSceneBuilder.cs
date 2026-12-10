@@ -156,10 +156,11 @@ namespace DriveSim.EditorTools
             // Rear axle on the origin, front axle one wheelbase ahead - the geometry the model integrates.
             float track = CarWidth * 0.5f - WheelWidth * 0.5f;
             frontHubs = new Transform[2];
-            frontHubs[0] = Wheel(root, wheelMat, "WheelFL", new Vector3(track, WheelRadius, WheelBase));
-            frontHubs[1] = Wheel(root, wheelMat, "WheelFR", new Vector3(-track, WheelRadius, WheelBase));
-            Wheel(root, wheelMat, "WheelRL", new Vector3(track, WheelRadius, 0f));
-            Wheel(root, wheelMat, "WheelRR", new Vector3(-track, WheelRadius, 0f));
+            // Facing +z in left-handed Unity, the car's left is -x.
+            frontHubs[0] = Wheel(root, wheelMat, "WheelFL", new Vector3(-track, WheelRadius, WheelBase));
+            frontHubs[1] = Wheel(root, wheelMat, "WheelFR", new Vector3(track, WheelRadius, WheelBase));
+            Wheel(root, wheelMat, "WheelRL", new Vector3(-track, WheelRadius, 0f));
+            Wheel(root, wheelMat, "WheelRR", new Vector3(track, WheelRadius, 0f));
         }
 
         /// <summary>A hub that can be steered, with the wheel mesh under it. The mesh carries the 90 degree
