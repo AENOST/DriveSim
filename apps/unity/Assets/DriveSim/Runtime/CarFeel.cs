@@ -23,8 +23,7 @@ namespace DriveSim.Game
 
         struct Spun { public Transform T; public Vector3 Pos; public Quaternion Rot; }
         Spun[] spun;
-        float roll, rollV, pitch, pitchV, spin, prevHeading;
-        bool primed;
+        float roll, rollV, pitch, pitchV, spin, accel;
 
         void Start()
         {
@@ -41,10 +40,10 @@ namespace DriveSim.Game
             if (Runner == null || Runner.Sim == null) return;
             var ego = Runner.Sim.Ego;
             float dt = Mathf.Max(Time.deltaTime, 1e-4f);
-            float heading = (float)ego.Heading, v = (float)ego.Speed;
-            if (!primed) { prevHeading = heading; primed = true; }
-            float yawRate = Mathf.DeltaAngle(prevHeading * Mathf.Rad2Deg, heading * Mathf.Rad2Deg) * Mathf.Deg2Rad / dt;
-            prevHeading = heading;
+            float v = (float)ego.Speed;
+            // Yaw rate over the last sim step, not this frame: at 60 fps some frames carry no step and the next
+            // carries two, and a per-frame rate made the lean twitch (Kirill: "hackar").
+            float yawRate = Runner.EgoYawRate;
             bool moving = !Runner.Paused && !Runner.Waiting;
             if (!moving) yawRate = 0f;
 
@@ -52,7 +51,10 @@ namespace DriveSim.Game
             // (car facing +z) is a negative roll about z.
             float latAcc = v * yawRate;
             float targetRoll = Mathf.Clamp(-latAcc * RollPerG, -MaxRoll, MaxRoll);
-            float targetPitch = Mathf.Clamp((float)ego.Accel * -PitchPerG, -MaxPitch, MaxPitch);   // braking = nose down
+            // The pedals are on or off, so the sim's acceleration jumps; a real car's weight takes a moment to
+            // shift. Ease the acceleration in over about a tenth of a second before the springs see it.
+            accel = Mathf.Lerp(accel, (float)ego.Accel, 1f - Mathf.Exp(-dt / 0.12f));
+            float targetPitch = Mathf.Clamp(accel * -PitchPerG, -MaxPitch, MaxPitch);   // braking = nose down
             if (!moving) targetPitch = 0f;
             Spring(ref roll, ref rollV, targetRoll, dt);
             Spring(ref pitch, ref pitchV, targetPitch, dt);
