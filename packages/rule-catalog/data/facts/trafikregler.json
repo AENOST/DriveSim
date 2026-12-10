@@ -230,6 +230,27 @@
     "notes": "Validity also ends at C32 (tillfällig hastighetsbegränsning upphör), E7 (gågata) and E9 (gångfartsområde); not modelled in the sim."
   },
   {
+    "id": "rf.trafikregler.trafiksignal.rott-gult",
+    "area": "trafikregler",
+    "topic": "trafiksignal",
+    "statement": {
+      "sv": "Vid fast rött sken från en trafiksignal får fordon inte passera stopplinjen eller, om sådan saknas, signalen. Rött och gult samtidigt betyder detsamma. Fast gult sken betyder också stopp, utom för ett fordon som när signalen slår om från grönt är så nära att det inte kan stannas på ett trafiksäkert sätt.",
+      "en": "On a steady red signal, vehicles must not pass the stop line or, if there is none, the signal. Red and yellow together mean the same. A steady yellow also means stop, except for a vehicle that is so close when the signal changes from green that it cannot stop safely."
+    },
+    "source": {
+      "type": "VMF",
+      "ref": "3 kap. 5–6 §§ – fordonssignaler",
+      "url": "https://lagen.nu/2007:90"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-10",
+      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+    },
+    "review": "pending",
+    "notes": "Signal order (3 kap. 5 §): red, red+yellow, green, yellow, red. Green means vehicles may continue (6 §)."
+  },
+  {
     "id": "rf.trafikregler.vagmarken.indelning",
     "area": "trafikregler",
     "topic": "vagmarken",

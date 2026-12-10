@@ -55,15 +55,20 @@ namespace DriveSim.Game
         [Tooltip("Seconds a remark (Bra., a fault, a new limit) stays before it fades.")]
         public float RemarkSeconds = 3f;
         readonly List<Transform> npcViews = new List<Transform>(); readonly List<Transform> pedViews = new List<Transform>();
+        readonly List<Renderer[]> signalLamps = new List<Renderer[]>();   // per signal: red, yellow, green
         double accumulator;
         string error;
 
         public Simulation Sim { get { return sim; } }
         public bool Paused { get; private set; }
+        /// <summary>Set up and drawn, but not started: the start menu is up (before every run, Kirill 2026-12-10).</summary>
+        public bool Waiting { get; private set; }
+        /// <summary>Steps in the planned route, for the start menu. 0 when there is no lesson.</summary>
+        public int PlannedSteps { get { return lesson != null ? lesson.Lesson.Steps.Count : 0; } }
         /// <summary>Stopped from the menu. An aborted lesson is neither passed nor failed and produces no report.</summary>
         public bool Aborted { get; private set; }
         /// <summary>The lesson (or free drive) has ended by itself or been aborted.</summary>
-        public bool Over { get { return Aborted || sim == null || sim.Done || (lesson != null && lesson.Done); } }
+        public bool Over { get { return !Waiting && (Aborted || sim == null || sim.Done || (lesson != null && lesson.Done)); } }
         float clock;   // lesson time on screen: stands still while paused, so a line does not fade behind the menu
         public RunReport Report { get; private set; }
         public LessonRun Lesson { get { return lesson; } }
@@ -86,7 +91,7 @@ namespace DriveSim.Game
 
         public void SetPaused(bool on)
         {
-            if (Over) on = false;
+            if (Over || Waiting) on = false;
             Paused = on;
             if (Controls != null) Controls.Suspended = on;
             AudioListener.pause = on;
@@ -97,8 +102,9 @@ namespace DriveSim.Game
         {
             SetPaused(false);
             foreach (var v in npcViews) if (v != null) Destroy(v.gameObject);
-            npcViews.Clear(); foreach (var v in pedViews) if (v != null) Destroy(v.gameObject); pedViews.Clear(); direction = remarkText = null;
-            sim = null; lesson = null; Report = null; error = null;
+            npcViews.Clear(); foreach (var v in pedViews) if (v != null) Destroy(v.gameObject); pedViews.Clear();
+            foreach (var lamps in signalLamps) if (lamps.Length > 0 && lamps[0] != null) Destroy(lamps[0].transform.parent.gameObject); signalLamps.Clear(); direction = remarkText = null;
+            sim = null; lesson = null; Report = null; error = null; Waiting = false;
             eventsSeen = 0; accumulator = 0; clock = 0; Aborted = false;
             if (Restarted != null) Restarted();
             Begin();
@@ -131,15 +137,65 @@ namespace DriveSim.Game
                 foreach (var n in track.Npcs)
                 {
                     var go = Instantiate(NpcPrefab, transform);
-                    // Other road users get a colour of their own, picked from the NPC id so it is the same every run.
+                    // Other road users get a colour and body shape of their own, picked from the NPC id so they are the same every run.
                     var body = go.GetComponentInChildren<CarBody>();
-                    if (body != null) { body.Paint = CarBody.TrafficColour(n.Id); body.Rebuild(); }
+                    if (body != null) { body.Paint = CarBody.TrafficColour(n.Id); body.Shape = CarBody.TrafficShape(n.Id); body.Rebuild(); }
                     go.name = "npc:" + n.Id;
                     npcViews.Add(go.transform);
                 }
             foreach (var pd in track.Pedestrians) pedViews.Add(MakePedestrian(pd.Id));
+            foreach (var sg in track.Signals) signalLamps.Add(MakeSignal(sg));
             StartLesson();
             Draw();
+            // Wait at the start menu. Nothing moves and the instructor stays quiet until StartDriving().
+            Waiting = true;
+            if (Controls != null) Controls.Suspended = true;
+        }
+
+        /// <summary>"Starta körlektionen": the instructor's first words, and the clock starts.</summary>
+        public void StartDriving()
+        {
+            if (!Waiting) return;
+            Waiting = false;
+            if (Controls != null) Controls.Suspended = false;
+            if (lesson != null) lesson.Observe();
+            Speak();
+        }
+
+        // A vehicle signal: pole, black housing, red over yellow over green facing the traffic it governs.
+        Renderer[] MakeSignal(TrafficSignal sg)
+        {
+            var root = new GameObject("signal:" + sg.Id).transform;
+            root.SetParent(transform, false);
+            root.position = new Vector3((float)sg.Pos.X, 0f, (float)sg.Pos.Y);
+            root.rotation = Quaternion.Euler(0f, 90f - (float)sg.FacingDeg, 0f);
+            Part(root, PrimitiveType.Cylinder, new Vector3(0, 1.5f, 0), new Vector3(0.12f, 1.5f, 0.12f), new Color(0.25f, 0.27f, 0.29f));
+            Part(root, PrimitiveType.Cube, new Vector3(0, 3.35f, 0), new Vector3(0.38f, 1.05f, 0.26f), new Color(0.08f, 0.08f, 0.09f));
+            var lamps = new Renderer[3];
+            for (int k = 0; k < 3; k++)
+            {
+                var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                Destroy(go.GetComponent<Collider>());
+                go.transform.SetParent(root, false);
+                go.transform.localPosition = new Vector3(0, 3.67f - k * 0.32f, 0.12f);
+                go.transform.localScale = new Vector3(0.24f, 0.24f, 0.08f);
+                lamps[k] = go.GetComponent<Renderer>();
+            }
+            return lamps;
+        }
+
+        static readonly Color[] LampOn = { new Color(1f, 0.12f, 0.08f), new Color(1f, 0.75f, 0.05f), new Color(0.15f, 0.95f, 0.35f) };
+        static readonly Color[] LampOff = { new Color(0.22f, 0.05f, 0.05f), new Color(0.22f, 0.17f, 0.04f), new Color(0.04f, 0.18f, 0.08f) };
+        static readonly Dictionary<Color, Material> lampMats = new Dictionary<Color, Material>();
+        static Material LampMat(Color c)
+        {
+            Material m;
+            if (lampMats.TryGetValue(c, out m) && m != null) return m;
+            bool srp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline != null;
+            Shader s = Shader.Find(srp ? "Universal Render Pipeline/Unlit" : "Unlit/Color");   // unlit: a lit lamp glows in shade
+            m = new Material(s) { color = c };
+            lampMats[c] = m;
+            return m;
         }
 
         // A person, built from primitives in the town's style: legs, coat, head. Clothes picked from the id, so
@@ -170,6 +226,7 @@ namespace DriveSim.Game
 
         void Update()
         {
+            if (Waiting) { if (Input.GetKeyDown(KeyCode.Return)) StartDriving(); return; }
             if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P)) SetPaused(!Paused);
             if (Paused || Over) return;
             clock += Time.deltaTime;
@@ -199,9 +256,7 @@ namespace DriveSim.Game
                 Lesson planned = track.Network != null ? RoutePlanner.Plan(track, seed, new PlanOptions { MinJunctions = MinDecisions }) : null;
                 if (planned == null) { error = "This track has no road network a route can be planned on."; Debug.LogError(error); return; }
                 Debug.Log("Planned route, seed " + seed + ": " + planned.Steps.Count + " steps");
-                lesson = new LessonRun(planned, sim);
-                lesson.Observe();
-                Speak();
+                lesson = new LessonRun(planned, sim);   // first Observe (the intro) waits for StartDriving
                 return;
             }
             if (string.IsNullOrEmpty(LessonFile)) return;
@@ -209,11 +264,9 @@ namespace DriveSim.Game
             try
             {
                 lesson = new LessonRun(LessonLoader.Parse(File.ReadAllText(path), track), sim);
-                lesson.Observe();
             }
             catch (LessonFormatException ex) { error = ex.Message; Debug.LogError(error); lesson = null; }
             catch (IOException ex) { error = "Could not read " + path + ": " + ex.Message; Debug.LogError(error); lesson = null; }
-            Speak();
         }
 
         // Turns new lesson events into lines. Several can land in one frame ("Bra." then the next direction); they go
@@ -256,11 +309,21 @@ namespace DriveSim.Game
                 for (int i = 0; i < SteeredWheels.Length; i++)
                     if (SteeredWheels[i] != null) SteeredWheels[i].localRotation = Quaternion.Euler(0f, deg, 0f);
             }
+            for (int i = 0; i < signalLamps.Count && i < sim.Lights.Length; i++)
+            {
+                SignalLight l = sim.Lights[i];
+                bool r = l == SignalLight.Red || l == SignalLight.RedYellow, y = l == SignalLight.Yellow || l == SignalLight.RedYellow, g = l == SignalLight.Green;
+                signalLamps[i][0].sharedMaterial = LampMat(r ? LampOn[0] : LampOff[0]);
+                signalLamps[i][1].sharedMaterial = LampMat(y ? LampOn[1] : LampOff[1]);
+                signalLamps[i][2].sharedMaterial = LampMat(g ? LampOn[2] : LampOff[2]);
+            }
             for (int i = 0; i < pedViews.Count && i < sim.Pedestrians.Length; i++)
             {
                 var pd = sim.Pedestrians[i];
                 // Waiting means standing on the pavement (12 cm up); walking means on the road.
-                pedViews[i].position = new Vector3((float)pd.Pos.X, pd.Active ? 0f : 0.12f, (float)pd.Pos.Y);
+                // A small bob in step while walking, so people read as walking rather than sliding.
+                float bob = pd.Active ? Mathf.Abs(Mathf.Sin((float)sim.Time * 7f + i)) * 0.06f : 0f;
+                pedViews[i].position = new Vector3((float)pd.Pos.X, (pd.Active ? 0f : 0.12f) + bob, (float)pd.Pos.Y);
                 pedViews[i].rotation = Quaternion.Euler(0f, 90f - (float)(pd.Heading * Mathf.Rad2Deg), 0f);
             }
             for (int i = 0; i < npcViews.Count && i < sim.Npcs.Length; i++)

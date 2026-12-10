@@ -464,7 +464,11 @@ namespace SimCore.Tests
                 var noStop = new PlanOptions { StopAtFinish = false };   // about högerregeln, not the stop
                 uint sd = 1; while (RoutePlanner.Plan(town, sd, noStop).Steps[0].TargetZone != "a_right") sd++;
                 var plan = RoutePlanner.Plan(town, sd, noStop);
-                var tsim = new Simulation(town, 1); var trun = new LessonRun(plan, tsim); trun.Observe();
+                var tsim = new Simulation(town, 1);
+                // Wait, standing, for the second green at the first crossing: the lead car is long gone by then.
+                // (Not a Tick jump: careful NPCs carry state and must live through the wait.)
+                while (tsim.Time < 44.0) tsim.Step(new VehicleInput(0, 1, 0));
+                var trun = new LessonRun(plan, tsim); trun.Observe();
                 var path = Bots.TownPath(plan); var f = new Bots.Follower(path.Points, 6);
                 while (!trun.Done && tsim.Tick < 9000)
                 {
@@ -473,7 +477,7 @@ namespace SimCore.Tests
                     tsim.Step(new VehicleInput(c.Throttle, c.Brake, f.Steer(tsim))); trun.Observe();
                 }
                 Ok(!trun.Events.Exists(e => e.RuleId == "yield_a_right"), "town: turning right away from the car's path is not a högerregel fault");
-                Ok(trun.Passed, "town: and that lesson passes (score " + trun.Score + ")");
+                Ok(trun.Passed, "town: and that lesson passes (score " + trun.Score + ") " + string.Join(",", tsim.Faults.ConvertAll(x => x.RuleId + "@" + x.T.ToString("0.0"))));
             }
 
             // Väjningsplikt (B1) at junction B: the car comes from the LEFT, where högerregeln would not make you wait.
@@ -612,7 +616,8 @@ namespace SimCore.Tests
 
             // ---- pedestrian crossings (TrF 3 kap. 61 §): give way to people on the crossing or about to step onto it
             {
-                Ok(town.Crossings.Count == 2 && town.Pedestrians.Count == 2, "crossings: the town has two zebras and two people using them");
+                Ok(town.Crossings.Count >= 2 && town.Pedestrians.FindAll(q => q.Id.StartsWith("ped_")).Count >= 5 && town.Pedestrians.FindAll(q => q.Id.StartsWith("walk_")).Count >= 3,
+                   "crossings: the town has two zebras, several people using them and people strolling on the pavements");
                 var ped = town.Pedestrians.Find(q => q.Id == "ped_mid");
                 Ok(!Simulation.PedestrianAt(ped, 5.9).Active, "crossings: nobody walks before their start time");
                 var midWalk = Simulation.PedestrianAt(ped, ped.SpawnT + ped.WalkS / 2);
@@ -640,6 +645,20 @@ namespace SimCore.Tests
                 var kindX = approach(true);
                 Ok(!kindX.Faults.Exists(x => x.RuleId == "yield_ped_mid") && kindX.Collisions == 0 && kindX.Ego.Pos.X > -40,
                    "crossings: a driver who waits for the pedestrian has no fault, no collision, and does get across");
+                {
+                    // Hitting someone ends the lesson on the spot, not passed (Kirill, 2026-12-10).
+                    var hplan = RoutePlanner.Plan(town, 3);
+                    var hs = new Simulation(town, 1);
+                    var hr = new LessonRun(hplan, hs); hr.Observe();
+                    hs.Tick = (int)Math.Round((ped.SpawnT + 3.0) / Simulation.Dt);
+                    hs.Ego.Pos = new Vec2(-62, 0); hs.Ego.Heading = 0; hs.Ego.Speed = 30 / 3.6;
+                    for (int k = 0; k < 400 && !hr.Done; k++) { hs.Step(Bots.Speed(hs.Ego.Speed, 30 / 3.6)); hr.Observe(); }
+                    var fin = hr.Events.Find(x => x.Kind == LessonEventKind.Finished);
+                    Ok(hs.Faults.Exists(x => x.RuleId == Simulation.HitPedestrian), "crossings: driving through a person is a hit, not just a yield fault");
+                    Ok(hr.Done && !hr.Passed && fin.HitPedestrian && hs.Ego.Pos.X < -30, "crossings: and the lesson ends right there, not passed");
+                    Ok(LessonText.Say(fin, "sv").StartsWith("Du körde på en gående. Lektionen avbryts och är inte godkänd.") && LessonText.Key(fin) == "finish-hit_pedestrian",
+                       "crossings: the instructor says the lesson stops and why");
+                }
                 var e = new LessonEvent { Kind = LessonEventKind.RuleFault, RuleType = "must_yield_pedestrian" };
                 Ok(LessonText.Say(e, "sv") == "Du måste släppa fram gående vid övergångsstället." && LessonText.Key(e) == "fault-must_yield_pedestrian",
                    "crossings: the instructor says why");
@@ -647,7 +666,7 @@ namespace SimCore.Tests
                 string tj = File.ReadAllText(Path.Combine(root, "packages/sim-contracts/tracks/track.town.block.001.json"));
                 foreach (var mut in new[] {
                     new KeyValuePair<string, string>("\"walk_zone\": \"xw_mid_walk\"", "\"walk_zone\": \"nowhere\""),
-                    new KeyValuePair<string, string>("\"period_s\": 24", "\"period_s\": 5"),
+                    new KeyValuePair<string, string>("\"period_s\": 30", "\"period_s\": 5"),
                     new KeyValuePair<string, string>("\"width\": 4", "\"width\": 12"),
                     new KeyValuePair<string, string>("\"speed_kmh\": 4.5", "\"speed_kmh\": 40") })
                 {
@@ -655,6 +674,81 @@ namespace SimCore.Tests
                     try { TrackLoader.Parse(tj.Replace(mut.Key, mut.Value)); } catch (TrackFormatException) { threw = true; }
                     Ok(threw, "crossings: loader rejects " + mut.Value);
                 }
+            }
+
+            // ---- traffic signals (VMF 3 kap. 5-6 §§)
+            {
+                var sig = town.Signals.Find(x => x.Id == "sig_w");
+                Ok(sig != null && sig.At(0) == SignalLight.Red && sig.At(12.5) == SignalLight.RedYellow && sig.At(14) == SignalLight.Green
+                   && sig.At(28) == SignalLight.Yellow && sig.At(30.6) == SignalLight.Red,
+                   "signals: the cycle runs red, red+yellow, green, yellow, red, as the law orders it");
+                Func<double, double, double, Simulation> drive = (startT, frontToLine, kmh) =>
+                {
+                    var sm = new Simulation(town, 1);
+                    sm.Tick = (int)Math.Round(startT / Simulation.Dt);
+                    sm.Ego.Pos = new Vec2(-123 - frontToLine - 3.6, 0); sm.Ego.Heading = 0; sm.Ego.Speed = kmh / 3.6;
+                    for (int k = 0; k < 160 && !sm.Done; k++) sm.Step(Bots.Speed(sm.Ego.Speed, kmh / 3.6));
+                    return sm;
+                };
+                Func<Simulation, Fault> sf = sm => sm.Faults.Find(x => x.RuleId == "signal_w");
+                var red = drive(1, 10, 30);
+                Ok(sf(red).RuleId == "signal_w" && sf(red).Severity == Severity.Critical && sf(red).FactId == "rf.trafikregler.trafiksignal.rott-gult",
+                   "signals: driving over the stop line on red is critical, citing VMF 3:6");
+                Ok(sf(drive(15, 10, 40)).RuleId == null, "signals: on green there is nothing to judge");
+                Ok(sf(drive(27.4, 15, 50)).RuleId == null, "signals: too close to stop when it turned yellow - going on is right");
+                var late = drive(27.4, 40, 50);
+                Ok(sf(late).RuleId == "signal_w" && sf(late).Severity == Severity.Major, "signals: far enough to stop when it turned yellow, but went on - a major fault");
+                var e = new LessonEvent { Kind = LessonEventKind.RuleFault, RuleType = "must_stop_at_signal" };
+                Ok(LessonText.Say(e, "sv") == "Stanna vid stopplinjen när det är rött, och vid gult om du hinner." && LessonText.Key(e) == "fault-must_stop_at_signal",
+                   "signals: the instructor says what the light meant");
+                string tj = File.ReadAllText(Path.Combine(root, "packages/sim-contracts/tracks/track.town.block.001.json"));
+                foreach (var mut in new[] {
+                    new KeyValuePair<string, string>("\"yellow_s\": 3", "\"yellow_s\": 2"),
+                    new KeyValuePair<string, string>("\"signal\": \"sig_w\"", "\"signal\": \"nope\""),
+                    new KeyValuePair<string, string>("\"yellow_severity\": \"major\"", "\"yellow_severity\": \"huge\"") })
+                {
+                    bool threw = false;
+                    try { TrackLoader.Parse(tj.Replace(mut.Key, mut.Value)); } catch (TrackFormatException) { threw = true; }
+                    Ok(threw, "signals: loader rejects " + mut.Value);
+                }
+            }
+
+            // ---- careful NPC drivers: keep distance, stop at red, wait for people on crossings
+            {
+                var cs = new Simulation(town, 1);
+                int lead = Array.FindIndex(cs.Npcs, q => q.Id == "npc_lead"), bE = Array.FindIndex(cs.Npcs, q => q.Id == "npc_b_east");
+                var bLane = town.Lanes["b_east_south"]; var xz = town.Zones["xw_b"]; var xwalk = town.Zones["xw_b_walk"];
+                bool ranRed = false, enteredOnPerson = false, bPassed = false, leadWaited = false, leadGone = false, wasIn = false;
+                double lastLeadFront = -1e9;
+                while (cs.Time < 150)
+                {
+                    cs.Step(new VehicleInput(0, 1, 0));   // the learner stands still at the start
+                    var L = cs.Npcs[lead];
+                    if (L.Active)
+                    {
+                        double front = L.Pos.X + 3.6;
+                        if (lastLeadFront < -123 && front >= -123 && L.Pos.Y > -1 && cs.Lights[0] != SignalLight.Green && cs.Lights[0] != SignalLight.Yellow) ranRed = true;
+                        if (cs.Lights[0] == SignalLight.Red && L.Speed < 0.05 && front < -123 && front > -126) leadWaited = true;
+                        lastLeadFront = front;
+                    }
+                    else if (cs.Time > 20) leadGone = true;
+                    var B = cs.Npcs[bE];
+                    if (B.Active)
+                    {
+                        Vec2 bf = bLane.PointAt(Math.Min(B.S + 3.6, bLane.Length));
+                        bool inNow = xz.Contains(bf);
+                        if (inNow && !wasIn)
+                            for (int k = 0; k < cs.Pedestrians.Length; k++) if (cs.Pedestrians[k].Active && xwalk.Contains(cs.Pedestrians[k].Pos)) enteredOnPerson = true;
+                        wasIn = inNow;
+                        if (B.Pos.X > 140) bPassed = true;
+                    }
+                }
+                Ok(leadWaited && !ranRed, "careful NPCs: the car ahead of the learner waits at the red light and never runs it");
+                Ok(leadGone, "careful NPCs: and drives on when it turns green");
+                Ok(!enteredOnPerson && bPassed, "careful NPCs: a car on the 40 stretch never drives onto the crossing while someone is on it, and does get past");
+                bool threw = false;
+                try { TrackLoader.Parse(File.ReadAllText(Path.Combine(root, "packages/sim-contracts/tracks/track.town.block.001.json")).Replace("\"drive\": \"careful\"", "\"drive\": \"reckless\"")); } catch (TrackFormatException) { threw = true; }
+                Ok(threw, "careful NPCs: loader rejects an unknown driving style");
             }
 
             // ---- touch controls (Controls.cs): the maths behind the on-screen wheel, tilt and blinkers

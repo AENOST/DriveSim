@@ -60,6 +60,9 @@ namespace DriveSim.Game
             foreach (KeyValuePair<string, Lane> kv in track.Lanes) DrawLane(kv.Key, kv.Value);
             foreach (Sign sg in track.Signs) DrawSign(sg);
             foreach (Crossing x in track.Crossings) DrawCrossing(x);
+            // Traffic signals: the stop line is road paint, drawn here; the lights change, so TrackRunner draws those.
+            foreach (TrafficSignal sg in track.Signals)
+                Bar(transform, new Vector3((float)sg.LineA.X, 0.03f, (float)sg.LineA.Y), new Vector3((float)sg.LineB.X, 0.03f, (float)sg.LineB.Y), 0.4f);
             foreach (KeyValuePair<string, Zone> kv in track.Zones)
                 DrawZone(kv.Key, kv.Value, ruled.Contains(kv.Key) ? ZoneColour : IdleZoneColour);
         }

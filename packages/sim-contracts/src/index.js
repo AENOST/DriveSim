@@ -7,7 +7,7 @@ const path = require('path');
 
 const FAMILIES = ['junction', 'roundabout', 'motorway', 'urban', 'rural', 'parking', 'conditions', 'special', 'vru', 'eco', 'risk'];
 const SEVERITIES = ['minor', 'major', 'critical'];
-const PREDICATES = ['max_speed', 'must_yield', 'min_following_time', 'must_stop', 'must_yield_pedestrian'];
+const PREDICATES = ['max_speed', 'must_yield', 'min_following_time', 'must_stop', 'must_yield_pedestrian', 'must_stop_at_signal'];
 const SIGN_TYPES = ['b1', 'b2', 'c31'];
 const FACT_RE = /^rf\.[a-z]+\.[a-z0-9-]+\.[a-z0-9-]+$/;
 
@@ -60,6 +60,7 @@ function validateTrack(t, facts) {
     need(typeof n.id === 'string' && !npcIds.has(n.id), `npc id missing or duplicate: ${n.id}`); npcIds.add(n.id);
     need(lanes.has(n.lane), `npc ${n.id}: unknown lane ${n.lane}`);
     need(isNum(n.s0) && n.s0 >= 0 && isNum(n.speed_kmh) && n.speed_kmh >= 0 && isNum(n.spawn_t) && n.spawn_t >= 0, `npc ${n.id}: bad numbers`);
+    need(n.drive === undefined || n.drive === 'fixed' || n.drive === 'careful', `npc ${n.id}: drive must be fixed or careful`);
   });
   need(t.end && zones.has(t.end.zone) && isNum(t.end.timeout_s) && t.end.timeout_s > 0, 'end needs an existing zone and a timeout');
 
@@ -74,6 +75,10 @@ function validateTrack(t, facts) {
     if (r.type === 'must_yield') need(zones.has(r.zone) && cps.has(r.conflict_point) && lanes.has(r.to_lane) && isNum(r.min_gap_s) && r.min_gap_s > 0, `rule ${r.id}: must_yield needs zone, conflict_point, to_lane, min_gap_s`);
     if (r.type === 'min_following_time') need(isNum(r.min_s) && r.min_s > 0, `rule ${r.id}: min_following_time needs min_s`);
     if (r.type === 'must_stop') need(zones.has(r.zone), `rule ${r.id}: must_stop needs an existing zone`);
+    if (r.type === 'must_stop_at_signal') {
+      need(zones.has(r.zone) && (m.signals || []).some(sg => sg.id === r.signal), `rule ${r.id}: must_stop_at_signal needs zone and an existing signal`);
+      if (r.yellow_severity !== undefined) need(SEVERITIES.includes(r.yellow_severity), `rule ${r.id}: bad yellow_severity`);
+    }
     if (r.type === 'must_yield_pedestrian') {
       need(zones.has(r.zone) && zones.has(r.walk_zone), `rule ${r.id}: must_yield_pedestrian needs zone and walk_zone`);
       need((m.crossings || []).length > 0, `rule ${r.id}: a pedestrian rule needs a crossing drawn on the map`);
@@ -94,6 +99,17 @@ function validateTrack(t, facts) {
       need(len >= 1, `pedestrian ${p.id}: path shorter than 1 m`);
       need(isNum(p.period_s) && p.period_s >= len / (p.speed_kmh / 3.6) + 1, `pedestrian ${p.id}: period_s must leave at least 1 s after the walk`);
     }
+  });
+  // Traffic signals (VMF 3 kap.): a fixed cycle in the legal order. Mirrors TrackLoader's ranges.
+  const sigIds = new Set();
+  (m.signals || []).forEach(sg => {
+    need(typeof sg.id === 'string' && !sigIds.has(sg.id), `signal id missing or duplicate: ${sg.id}`); sigIds.add(sg.id);
+    need(isPt(sg.pos) && isNum(sg.facing_deg), `signal ${sg.id}: needs pos and facing_deg`);
+    need(Array.isArray(sg.stop_line) && sg.stop_line.length === 2 && sg.stop_line.every(isPt), `signal ${sg.id}: stop_line needs two points`);
+    const p = sg.phases || {};
+    need(isNum(p.red_s) && p.red_s >= 5 && isNum(p.green_s) && p.green_s >= 5 && isNum(p.yellow_s) && p.yellow_s >= 3 && p.yellow_s <= 6
+      && isNum(p.red_yellow_s) && p.red_yellow_s >= 1 && p.red_yellow_s <= 3 && (p.offset_s === undefined || isNum(p.offset_s)),
+      `signal ${sg.id}: phases out of range (red, green >= 5 s; yellow 3-6 s; red+yellow 1-3 s)`);
   });
   const xwIds = new Set();
   (m.crossings || []).forEach(x => {
@@ -253,7 +269,8 @@ function validateDetails(d, tracksById) {
   const props = Array.isArray(d.props) ? d.props : [];
   need(props.length <= MAX_DETAILS, `at most ${MAX_DETAILS} props (keeps the town light on a phone)`);
   if (!track) return e;
-  const signs = (track.map && track.map.signs) || [];
+  // Traffic signals count as signs here: they must stay in plain view too.
+  const signs = [...((track.map && track.map.signs) || []), ...((track.map && track.map.signals) || [])];
   props.forEach((pr, i) => {
     const at = `prop ${i}${pr && pr.type ? ' (' + pr.type + ')' : ''}`;
     if (!pr || typeof pr !== 'object') { e.push(`${at}: must be an object`); return; }
@@ -284,7 +301,9 @@ function validateDetails(d, tracksById) {
     need(!onRoad, `${at}: on or too close to the road (keep ${(ROAD_HALF_WIDTH + 0.3 + r).toFixed(1)} m from a lane centreline)`);
     const nearSign = signs.find(sg => pts.some(p => Math.hypot(p[0] - sg.pos[0], p[1] - sg.pos[1]) < 2.5 + r));
     need(!nearSign, `${at}: too close to sign ${nearSign && nearSign.id} - a traffic sign must stay in plain view`);
-    const peds = (track.map && track.map.pedestrians) || [];
+    // Only people who walk over a road need their way to the crossing kept clear; pavement strollers walk round.
+    const peds = ((track.map && track.map.pedestrians) || []).filter(pd => Array.isArray(pd.path) && pd.path.length === 2 &&
+      [0, 0.25, 0.5, 0.75, 1].some(f => roadDistance(track, [pd.path[0][0] + (pd.path[1][0] - pd.path[0][0]) * f, pd.path[0][1] + (pd.path[1][1] - pd.path[0][1]) * f]) < ROAD_HALF_WIDTH));
     const onWalk = peds.find(pd => pts.some(p => {
       const [a, b] = pd.path, abx = b[0] - a[0], aby = b[1] - a[1], L2 = abx * abx + aby * aby;
       const tt = Math.max(0, Math.min(1, ((p[0] - a[0]) * abx + (p[1] - a[1]) * aby) / L2));

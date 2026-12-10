@@ -45,6 +45,8 @@ namespace DriveSim.Sim
         public const double Dt = 0.02;       // 50 Hz, fixed
         public const int SimVersion = 1;
         public const double CollisionDist = 2.5, NearMissDist = 6.0;
+        /// <summary>Fault id for hitting a pedestrian.</summary>
+        public const string HitPedestrian = "hit_pedestrian";
         public const double StopSpeed = 0.05;   // m/s: a complete stop, not a roll
 
         public readonly Track Track; public readonly uint Seed;
@@ -54,6 +56,10 @@ namespace DriveSim.Sim
         public VehicleState Ego;
         public NpcState[] Npcs;
         public PedestrianState[] Pedestrians;
+        /// <summary>What each of Track.Signals shows right now.</summary>
+        public SignalLight[] Lights;
+        /// <summary>Braking a careful driver can count on when a signal turns yellow, and the time to react.</summary>
+        public const double SignalStopDecel = 3.5, SignalReactionS = 0.7;
         public int Tick;
         public bool Finished, TimedOut;
         /// <summary>End the run on entering the track's end zone. A lesson turns this off and ends the run itself.</summary>
@@ -62,7 +68,8 @@ namespace DriveSim.Sim
         // metrics for scoring
         public double SumPosAccelSq, SumJerkSq; public int HarshBrakes, SteerReversals, Collisions, NearMisses;
 
-        class RuleState { public bool InZone, Faulted, Stopped; public double Over; public double LastFault = -1e9; }
+        // CouldStop is only set when a yellow onset was seen; an unseen onset gets the benefit of the doubt.
+        class RuleState { public bool InZone, Faulted, Stopped, CouldStop; public double Over; public double LastFault = -1e9; public SignalLight Light = SignalLight.Red; }
         readonly RuleState[] rs; readonly bool[] contact, nearMiss, hardBraking = new bool[1]; bool[] pedContact;
         uint hash = 0x811c9dc5u; double prevAccel; int lastSteerSign; bool started;
 
@@ -78,20 +85,86 @@ namespace DriveSim.Sim
             rs = new RuleState[track.Rules.Count]; for (int i = 0; i < rs.Length; i++) rs[i] = new RuleState();
             contact = new bool[Npcs.Length]; nearMiss = new bool[Npcs.Length];
             Pedestrians = new PedestrianState[track.Pedestrians.Count]; pedContact = new bool[Pedestrians.Length];
-            UpdateNpcs(); UpdatePedestrians();
+            Lights = new SignalLight[track.Signals.Count]; UpdateSignals();
+            UpdatePedestrians(); UpdateNpcs();   // careful NPCs look at lights and people, so those come first
         }
+
+        double[] npcS, npcV;   // careful NPCs carry state; fixed ones are recomputed from time
 
         void UpdateNpcs()
         {
+            if (npcS == null) { npcS = new double[Npcs.Length]; npcV = new double[Npcs.Length]; for (int i = 0; i < Npcs.Length; i++) { npcS[i] = Track.Npcs[i].S0; npcV[i] = Track.Npcs[i].Careful ? 0 : Track.Npcs[i].SpeedKmh / 3.6; } }   // careful NPCs pull away from standstill
             for (int i = 0; i < Npcs.Length; i++)
             {
                 var n = Track.Npcs[i]; var lane = Track.Lanes[n.Lane];
+                if (n.Careful) { UpdateCareful(i, n, lane); continue; }
                 double t = Time, v = n.SpeedKmh / 3.6;
                 bool active = t >= n.SpawnT;
                 double s = n.S0 + v * Math.Max(0, t - n.SpawnT);
                 if (!lane.IsRing && s > lane.Length) active = false;                 // left the map
                 Npcs[i] = new NpcState { Id = n.Id, Active = active, S = s, Speed = v, Pos = lane.PointAt(s) };
             }
+        }
+
+        /// <summary>The careful driver's ceiling on speed for what is ahead on its own lane.</summary>
+        const double NpcCarLength = 4.5, NpcAccel = 2.0, NpcBrake = 4.0, NpcComfortBrake = 2.5;
+
+        void UpdateCareful(int i, NpcSpec n, Lane lane)
+        {
+            bool active = Time >= n.SpawnT;
+            double s = npcS[i], v = npcV[i];
+            if (!active) { Npcs[i] = new NpcState { Id = n.Id, Active = false, S = s, Speed = v, Pos = lane.PointAt(s) }; return; }
+            double front = s + NpcCarLength * 0.8, limit = n.SpeedKmh / 3.6;
+            Func<double, double> stopBy = gap => Math.Sqrt(2 * NpcComfortBrake * Math.Max(0, gap));
+
+            // Signals whose stop line lies across this lane, ahead: stop on red and red+yellow, and on yellow
+            // unless already too close to stop - the same judgement the learner is held to.
+            for (int k = 0; k < Track.Signals.Count; k++)
+            {
+                var sg = Track.Signals[k];
+                Vec2 mid = (sg.LineA + sg.LineB) * 0.5;
+                double sl = lane.ProjectS(mid);
+                if (Vec2.Distance(lane.PointAt(sl), mid) > 4 || sl < front - 0.5) continue;
+                double gap = sl - front - 0.8;
+                SignalLight l = Lights[k];
+                if (l == SignalLight.Green) continue;
+                if (l == SignalLight.Yellow && gap < v * SignalReactionS + v * v / (2 * SignalStopDecel)) continue;
+                limit = Math.Min(limit, stopBy(gap));
+            }
+            // Crossings: wait while anyone is on the crossing or at its kerb edge.
+            foreach (var r in Track.Rules)
+            {
+                if (r.Type != "must_yield_pedestrian") continue;
+                var z = Track.Zones[r.Zone]; var walk = Track.Zones[r.WalkZone];
+                double sz = lane.ProjectS(z.Mid);
+                if (Vec2.Distance(lane.PointAt(sz), z.Mid) > 4 || sz < front - 3) continue;
+                bool someone = false;
+                for (int k = 0; k < Pedestrians.Length; k++) if (Pedestrians[k].Active && walk.Contains(Pedestrians[k].Pos)) { someone = true; break; }
+                if (someone) limit = Math.Min(limit, stopBy(sz - 3 - front));
+            }
+            // The car in front - another NPC on this lane, or the learner if they are on it - with a 2 s gap.
+            double lead = double.MaxValue;
+            for (int k = 0; k < Npcs.Length; k++)
+            {
+                if (k == i || !Npcs[k].Active || Track.Npcs[k].Lane != n.Lane) continue;
+                double ds = Npcs[k].S - s; if (lane.IsRing && ds < 0) ds += lane.Length;
+                if (ds > 0) lead = Math.Min(lead, ds);
+            }
+            double se = lane.ProjectS(Ego.Pos);
+            if (Vec2.Distance(lane.PointAt(se), Ego.Pos) < 2.5 && se > s) lead = Math.Min(lead, se - s);
+            if (lead < double.MaxValue)
+            {
+                double gap = lead - NpcCarLength - 2.0;
+                limit = Math.Min(limit, Math.Min(stopBy(gap), gap / 2.0 + 1.0));
+            }
+
+            double target = Math.Max(0, limit);
+            if (v < target) v = Math.Min(target, v + NpcAccel * Dt); else v = Math.Max(target, v - NpcBrake * Dt);
+            s += v * Dt;
+            if (lane.IsRing) s %= lane.Length;
+            bool gone = !lane.IsRing && s > lane.Length;
+            npcS[i] = s; npcV[i] = v;
+            Npcs[i] = new NpcState { Id = n.Id, Active = !gone, S = s, Speed = v, Pos = lane.PointAt(Math.Min(s, lane.Length)) };
         }
 
         /// <summary>Where a pedestrian is at time t: walking A->B, waiting, walking B->A, waiting, ... from spawn_t.
@@ -112,6 +185,8 @@ namespace DriveSim.Sim
             return st;
         }
 
+        void UpdateSignals() { for (int i = 0; i < Lights.Length; i++) Lights[i] = Track.Signals[i].At(Time); }
+
         void UpdatePedestrians()
         {
             for (int i = 0; i < Pedestrians.Length; i++) Pedestrians[i] = PedestrianAt(Track.Pedestrians[i], Time);
@@ -130,7 +205,7 @@ namespace DriveSim.Sim
             Recorder.Record(Tick, input);
             Ego = VehicleModel.Step(Ego, input, Track.Friction, Dt, Params);
             Tick++;
-            UpdateNpcs(); UpdatePedestrians();
+            UpdateSignals(); UpdatePedestrians(); UpdateNpcs();
             EvaluateRules();
             CheckContacts();
             Metrics(input);
@@ -161,7 +236,8 @@ namespace DriveSim.Sim
             {
                 if (!Pedestrians[i].Active) { pedContact[i] = false; continue; }
                 double d = DistanceToCar(Pedestrians[i].Pos);
-                if (d < 1.1 && !pedContact[i]) { pedContact[i] = true; Collisions++; AddFault("collision", null, Severity.Critical); }
+                // Its own fault id, not "collision": hitting a person ends a driving lesson on the spot (LessonRun).
+                if (d < 1.1 && !pedContact[i]) { pedContact[i] = true; Collisions++; AddFault(HitPedestrian, null, Severity.Critical); }
                 else if (d > 2.0) pedContact[i] = false;
             }
             for (int i = 0; i < Npcs.Length; i++)
@@ -194,6 +270,29 @@ namespace DriveSim.Sim
                 {
                     bool inZ = Track.Zones[spec.Zone].Contains(Ego.Pos);
                     if (inZ && !st.InZone) CheckYield(spec);
+                    st.InZone = inZ;
+                }
+                else if (spec.Type == "must_stop_at_signal")
+                {
+                    // VMF 3 kap. 6 §. Judged as the front bumper crosses into `zone` (the stop line onwards):
+                    // red or red+yellow -> the rule's severity; yellow -> YellowSeverity, but only if the car could
+                    // have stopped when the light turned (distance to the line vs. reaction + braking at 3.5 m/s²).
+                    int si = Track.Signals.FindIndex(x => x.Id == spec.Signal);
+                    SignalLight light = Lights[si];
+                    var zone = Track.Zones[spec.Zone];
+                    Vec2 front = Ego.Pos + new Vec2(Math.Cos(Ego.Heading), Math.Sin(Ego.Heading)) * 3.6;
+                    if (light == SignalLight.Yellow && st.Light == SignalLight.Green)
+                    {
+                        double v = Ego.Speed, need = v * SignalReactionS + v * v / (2 * SignalStopDecel);
+                        st.CouldStop = zone.DistanceTo(front) > need;
+                    }
+                    st.Light = light;
+                    bool inZ = zone.Contains(front) || zone.Contains(Ego.Pos);
+                    if (inZ && !st.InZone)
+                    {
+                        if (light == SignalLight.Red || light == SignalLight.RedYellow) AddFault(spec.Id, spec.FactId, spec.Severity);
+                        else if (light == SignalLight.Yellow && st.CouldStop) AddFault(spec.Id, spec.FactId, spec.YellowSeverity);
+                    }
                     st.InZone = inZ;
                 }
                 else if (spec.Type == "must_yield_pedestrian")

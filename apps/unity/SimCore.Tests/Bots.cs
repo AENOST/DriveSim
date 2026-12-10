@@ -137,12 +137,19 @@ namespace SimCore.Tests
             var yields = new List<RuleSpec>(); var cleared = new HashSet<string>();
             var stops = new List<RuleSpec>(); var stopped = new HashSet<string>();
             var crossings = new List<RuleSpec>(); var crossed = new HashSet<string>();
+            var signals = new List<RuleSpec>(); var passed = new HashSet<string>();
             foreach (var r in sim.Track.Rules)
             {
                 if (r.Type == "must_stop")
                 {
                     var sz = sim.Track.Zones[r.Zone];
                     foreach (var p in path.Points) if (sz.DistanceTo(p) < 1.0) { stops.Add(r); break; }
+                    continue;
+                }
+                if (r.Type == "must_stop_at_signal")
+                {
+                    var gz = sim.Track.Zones[r.Zone];
+                    foreach (var p in path.Points) if (gz.DistanceTo(p) < 1.0) { signals.Add(r); break; }
                     continue;
                 }
                 if (r.Type == "must_yield_pedestrian")
@@ -205,6 +212,35 @@ namespace SimCore.Tests
                     if (d > 30 || PedestriansClear(sim, r, d)) continue;
                     target = Math.Min(target, Math.Sqrt(2 * 1.8 * Math.Max(0, d - 1.5)));
                     if (d < 2.0) hold = true;
+                }
+                // Keep a safe distance to a car ahead on the same line (a careful NPC stopping at a light, say).
+                for (int k = 0; k < sim.Npcs.Length; k++)
+                {
+                    if (!sim.Npcs[k].Active) continue;
+                    Vec2 dv = sim.Npcs[k].Pos - sim.Ego.Pos;
+                    double ch = Math.Cos(sim.Ego.Heading), sh = Math.Sin(sim.Ego.Heading);
+                    double along = dv.X * ch + dv.Y * sh, side = Math.Abs(-dv.X * sh + dv.Y * ch);
+                    if (along <= 0 || along > 40 || side > 2.2) continue;
+                    double gap = along - 4.5;   // our front bumper to their rear bumper
+                    target = Math.Min(target, Math.Sqrt(2 * 2.5 * Math.Max(0, gap - 2.5)));
+                    if (gap < 3.0) hold = true;
+                }
+                foreach (var r in signals)
+                {
+                    // Go only if the light will be green from arrival until the car is through; otherwise stop at the line.
+                    if (passed.Contains(r.Id)) continue;
+                    var z = sim.Track.Zones[r.Zone];
+                    Vec2 front = sim.Ego.Pos + new Vec2(Math.Cos(sim.Ego.Heading), Math.Sin(sim.Ego.Heading)) * 3.6;
+                    if (z.Contains(front)) { passed.Add(r.Id); continue; }
+                    double d = z.DistanceTo(front);
+                    if (d > 40) continue;
+                    var sig = sim.Track.Signals.Find(x => x.Id == r.Signal);
+                    double v = Math.Max(sim.Ego.Speed, 3.0), arrive = sim.Time + d / v, through = arrive + 12.0 / v;
+                    bool go = true;
+                    for (double t = sim.Time; t <= through; t += 0.25) if (sig.At(t) != SignalLight.Green) { go = false; break; }
+                    if (go) continue;
+                    target = Math.Min(target, Math.Sqrt(2 * 1.8 * Math.Max(0, d - 1.0)));
+                    if (d < 1.5) hold = true;
                 }
                 var c = hold ? new VehicleInput(0, 0.6, 0) : Speed(sim.Ego.Speed, target);
                 sim.Step(new VehicleInput(c.Throttle, c.Brake, steer));
