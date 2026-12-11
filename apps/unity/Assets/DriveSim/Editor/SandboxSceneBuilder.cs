@@ -51,7 +51,7 @@ namespace DriveSim.EditorTools
             // No "save your open scene?" prompt. It was the one modal in the path, it is what triggered the
             // OnGUIDepth complaint, and a prompt that can silently swallow the whole build is worse than
             // losing a throwaway scene. Save your work before running this.
-            try { Construct(); }
+            try { Construct(trackFile); }
             catch (System.Exception ex)
             {
                 // Without this the only trace of a mid-build failure is a half-written scene.
@@ -60,7 +60,7 @@ namespace DriveSim.EditorTools
             }
         }
 
-        static void Construct()
+        static void Construct(string trackFile)
         {
             Debug.Log("Sandbox scene: building...");
             Directory.CreateDirectory(SceneDir);
