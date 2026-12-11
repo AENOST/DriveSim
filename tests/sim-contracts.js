@@ -100,6 +100,15 @@ const headed = t => t.rules.find(r => r.heading_deg !== undefined);
 ok(!!headed(twoWay.track), 'the grid town gives junction rules a heading (which approach they belong to)');
 badW(t => { headed(t).heading_tol_deg = 120; }, 'a 120° heading window');
 badW(t => { const r = t.rules.find(q => q.type === 'max_speed'); r.heading_deg = 0; }, 'a heading on a speed limit');
+// the bigger town: roundabouts (ring carriageways), speed bumps, a bus with stops
+ok(twoWay.track.map.carriageways.some(c => c.ring) && (twoWay.track.map.bumps || []).length > 0, 'the town has roundabouts and speed bumps');
+ok(twoWay.track.npcs.some(n => n.length_m > 6 && Array.isArray(n.stops) && n.stops.length > 0), 'a bus runs and stops at its stops');
+badW(t => { t.map.carriageways.find(c => c.ring).ring.radius = 3; }, 'a roundabout with a 3 m ring');
+badW(t => { t.map.bumps[0].width = 30; }, 'a 30 m wide speed bump');
+badW(t => { t.map.bumps.push(Object.assign({}, t.map.bumps[0])); }, 'two bumps with one id');
+badW(t => { t.npcs.find(n => n.stops).stops[0].wait_s = 0; }, 'a bus stop with no waiting');
+badW(t => { t.npcs.find(n => n.stops).length_m = 40; }, 'a 40 m long vehicle');
+badW(t => { const n = t.npcs.find(q => !q.stops); n.stops = [{ at: [0, 0], wait_s: 5 }]; n.drive = 'fixed'; delete n.yield; }, 'a fixed-time NPC with stops');
 badS(t => { t.rules.find(r => r.type === 'must_stop').zone = 'nowhere'; }, 'must_stop on an unknown zone');
 const mediumId = list.find(f => f.confidence === 'medium');
 if (mediumId) bad(t => { t.learning_goals = [mediumId.id]; }, 'medium-confidence fact');

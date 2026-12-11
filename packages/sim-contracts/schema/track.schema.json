@@ -98,7 +98,7 @@
         "lanes",
         "zones"
       ],
-      "description": "lanes: polyline {points} or ring {center,radius,ccw}; zones: rect {min,max} or circle {center,radius}; conflict_points: named positions; signs (optional): [{id, type: b1|b2|c31, pos, facing_deg, line?: [[x,y],[x,y]], rule? (c31 only), fact}]; crossings (optional): [{id, a, b, width}] zebra centre line across the road; pedestrians (optional): [{id, path: [[x,y],[x,y]], speed_kmh, spawn_t, period_s}] walking A->B, waiting, B->A on a timetable; carriageways (optional, two-way streets): [{id, points, width 5-12, centre_line: dashed|solid|none}] the road surface as drawn - a track with carriageways draws them instead of its lanes, and keep_right is judged against their centre line; network (optional, ADR-0014): {start_road, roads:[{id, lane, finish_zone?}], junctions:[{id, kind: junction|roundabout, at_zone, moves:[{from, to, turn: left|right|straight|exit, exit?, zone}], fail_zones?}]}"
+      "description": "lanes: polyline {points} or ring {center,radius,ccw}; zones: rect {min,max} or circle {center,radius}; conflict_points: named positions; signs (optional): [{id, type: b1|b2|c31, pos, facing_deg, line?: [[x,y],[x,y]], rule? (c31 only), fact}]; crossings (optional): [{id, a, b, width}] zebra centre line across the road; pedestrians (optional): [{id, path: [[x,y],[x,y]], speed_kmh, spawn_t, period_s}] walking A->B, waiting, B->A on a timetable; carriageways (optional, two-way streets): [{id, points | ring:{center, radius 6-40}, width 5-12, centre_line: dashed|solid|none}] (a ring is a roundabout, driven counter-clockwise) the road surface as drawn - a track with carriageways draws them instead of its lanes, and keep_right is judged against their centre line; network (optional, ADR-0014): {start_road, roads:[{id, lane, finish_zone?}], junctions:[{id, kind: junction|roundabout, at_zone, moves:[{from, to, turn: left|right|straight|exit, exit?, zone}], fail_zones?}]} bumps (optional): [{id, at, heading_deg, width 2-12}] speed bumps - they slow careful NPCs to 20 km/h and shake the view; no rule is scored on them (no catalogue fact)."
     },
     "ego": {
       "type": "object",
@@ -110,7 +110,7 @@
     },
     "npcs": {
       "type": "array",
-      "description": "Scripted road users that follow a lane at constant speed: {id, lane, s0 (m along the lane), speed_kmh, spawn_t (s)} Careful NPCs may carry yield: [{to: lane id or \"ego\", at: [x,y], gap_s 1-15}] - they wait 4 m short of the point while that traffic would arrive within gap_s."
+      "description": "Scripted road users that follow a lane at constant speed: {id, lane, s0 (m along the lane), speed_kmh, spawn_t (s)} Careful NPCs may carry yield: [{to: lane id or \"ego\", at: [x,y], gap_s 1-15}] - they wait 4 m short of the point while that traffic would arrive within gap_s. Careful NPCs may also carry stops: [{at, wait_s 0-60}] (a bus) and length_m 3-14 (default 4.5)."
     },
     "end": {
       "type": "object",

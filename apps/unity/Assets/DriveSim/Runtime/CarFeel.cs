@@ -23,7 +23,10 @@ namespace DriveSim.Game
 
         struct Spun { public Transform T; public Vector3 Pos; public Quaternion Rot; }
         Spun[] spun;
-        float roll, rollV, pitch, pitchV, spin, accel;
+        float roll, rollV, pitch, pitchV, spin, accel, heave, heaveV;
+        bool frontOn, rearOn;
+        [Tooltip("How hard a speed bump kicks the body up, per km/h of speed over it.")]
+        public float BumpKickPerKmh = 0.012f;
 
         void Start()
         {
@@ -56,15 +59,31 @@ namespace DriveSim.Game
             accel = Mathf.Lerp(accel, (float)ego.Accel, 1f - Mathf.Exp(-dt / 0.12f));
             float targetPitch = Mathf.Clamp(accel * -PitchPerG, -MaxPitch, MaxPitch);   // braking = nose down
             if (!moving) targetPitch = 0f;
+            // Speed bumps: each axle that rolls onto one kicks the body up and pitches it - harder the faster you go,
+            // so taking a bump at 40 feels like it should. Nothing is scored on it (the catalogue has no fact).
+            Vector2 h2 = new Vector2(Mathf.Cos((float)ego.Heading), Mathf.Sin((float)ego.Heading));
+            Vector2 rear = new Vector2((float)ego.Pos.X, (float)ego.Pos.Y), front = rear + h2 * 2.7f;
+            bool fOn = false, rOn = false;
+            foreach (var b in Runner.Sim.Track.Bumps)
+            {
+                float bh = (float)b.HeadingDeg * Mathf.Deg2Rad; Vector2 bd = new Vector2(Mathf.Cos(bh), Mathf.Sin(bh)), bc = new Vector2((float)b.At.X, (float)b.At.Y);
+                System.Func<Vector2, bool> on = q => Mathf.Abs(Vector2.Dot(q - bc, bd)) < 0.9f && Mathf.Abs(bd.x * (q - bc).y - bd.y * (q - bc).x) < (float)b.Width / 2f;
+                fOn |= on(front); rOn |= on(rear);
+            }
+            float kmhNow = Mathf.Abs(v) * 3.6f;
+            if (fOn && !frontOn) { heaveV += kmhNow * BumpKickPerKmh * 6f; pitchV -= kmhNow * 0.35f; }
+            if (rOn && !rearOn) { heaveV += kmhNow * BumpKickPerKmh * 6f; pitchV += kmhNow * 0.35f; }
+            frontOn = fOn; rearOn = rOn;
             Spring(ref roll, ref rollV, targetRoll, dt);
             Spring(ref pitch, ref pitchV, targetPitch, dt);
+            Spring(ref heave, ref heaveV, 0f, dt);
             if (Body != null)
             {
                 // Lean about a point near the axles' height, not the body's origin on the road.
                 var pivot = new Vector3(0f, 0.55f, 1.35f);   // the middle of the car (half the wheelbase ahead of the rear axle)
                 Quaternion q = Quaternion.Euler(pitch, 0f, roll);
                 Body.localRotation = q;
-                Body.localPosition = pivot - q * pivot;
+                Body.localPosition = pivot - q * pivot + Vector3.up * Mathf.Clamp(heave, -0.08f, 0.25f);
             }
 
             if (moving) spin += v * dt / WheelRadius * Mathf.Rad2Deg;

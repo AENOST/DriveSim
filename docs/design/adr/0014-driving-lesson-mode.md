@@ -265,4 +265,27 @@ its path from the network for any planned lesson. Weak spots: still nothing abou
 catalogue has no fact for it); give-way judging is by time-to-conflict at zone entry, which can be lenient to a
 learner who creeps in slowly; no huvudled signs (B4) - priority is shown only by the side streets' B1 signs.
 
+**Give way both ways, wider streets, 2026-12-11.** Kirill, first drive: waiting at a B1 line, the car with right of
+way stood waiting for him. Cause: an NPC's `yield` to "ego" fired for any learner pointing at the point from close
+by - including one waiting, pointed across, at their own give-way line. It now fires only when the learner moves
+with one of the streams the NPC gives way to at that point (within 60°). A test parks the learner at all twelve B1
+lines in turn: before the fix a car stood 113 s; now none stands more than 6 s. And turning, he had to swing into
+the other lane: streets are now 9 m (4.5 m lanes), and keep_right is not judged within 8 m of another street, where
+a turn settles into its lane.
+
+**A town with more going on, 2026-12-11.** Kirill asked for more roundabouts, more streets, more buildings, speed
+bumps, more traffic and more life. Storgatan now has 18 junctions: two roundabouts on Storgatan (R1, R2, ring
+carriageways with `ring: {center, radius}`, give way to the ring citing TrF 3 kap. 22 §), Västergatan and
+Östergatan at the edges, and two 30 km/h residential streets (Lindvägen, Björkvägen) with speed bumps. Bumps are
+map features, not rules: the catalogue has no fact about them, so nothing is scored - they slow careful NPCs to
+20 km/h and kick the car's body in the view, harder the faster you take them. A bus (`length_m: 10`) runs along
+Storgatan and stands at its two stops (`stops: [{at, wait_s}]`); long vehicles are measured to their rear for
+following gaps and to their body line for contact. 21 NPC routes (73 cars), more zebras and pavement walkers,
+and a starter details file (bus shelters, a square with a fountain, shops, a school). Houses rise towards the
+middle of town. Two NPC deadlocks found by probing and fixed for every track: a car giving way counted the cars
+queued behind it as traffic it had to wait for; and arrival times now assume a slow car accelerates to its own
+speed instead of a fixed fraction of it. Weak spots: the bus has no rule of its own (3 kap. 45 § - giving a bus
+way when it signals out - is in the catalogue but not judged yet); NPCs do not overtake a standing bus; buildings
+are still procedural boxes.
+
 Not built yet: blinker scoring, a first-person camera (Kirill, 2026-12-09: wanted as a choice later, not now), and a device build.

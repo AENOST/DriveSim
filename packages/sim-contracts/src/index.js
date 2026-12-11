@@ -61,6 +61,11 @@ function validateTrack(t, facts) {
     need(lanes.has(n.lane), `npc ${n.id}: unknown lane ${n.lane}`);
     need(isNum(n.s0) && n.s0 >= 0 && isNum(n.speed_kmh) && n.speed_kmh >= 0 && isNum(n.spawn_t) && n.spawn_t >= 0, `npc ${n.id}: bad numbers`);
     need(n.drive === undefined || n.drive === 'fixed' || n.drive === 'careful', `npc ${n.id}: drive must be fixed or careful`);
+    if (n.stops !== undefined) {
+      need(Array.isArray(n.stops) && n.drive === 'careful', `npc ${n.id}: only a careful NPC can stop at stops`);
+      (Array.isArray(n.stops) ? n.stops : []).forEach(st => need(st && isPt(st.at) && isNum(st.wait_s) && st.wait_s > 0 && st.wait_s <= 60, `npc ${n.id}: a stop needs at and wait_s 0-60`));
+    }
+    need(n.length_m === undefined || (isNum(n.length_m) && n.length_m >= 3 && n.length_m <= 14), `npc ${n.id}: length_m must be 3-14`);
     // NPCs that turn (ADR-0014): where a careful NPC must let others go first.
     if (n.yield !== undefined) {
       need(Array.isArray(n.yield), `npc ${n.id}: yield must be a list`);
@@ -132,9 +137,19 @@ function validateTrack(t, facts) {
   const cwIds = new Set();
   (m.carriageways || []).forEach(cw => {
     need(typeof cw.id === 'string' && !cwIds.has(cw.id), `carriageway id missing or duplicate: ${cw.id}`); cwIds.add(cw.id);
-    need(Array.isArray(cw.points) && cw.points.length >= 2 && cw.points.every(isPt), `carriageway ${cw.id}: needs at least 2 points`);
+    if (cw.ring !== undefined) {
+      // a roundabout's ring road (driven counter-clockwise)
+      need(cw.ring && isPt(cw.ring.center) && isNum(cw.ring.radius) && cw.ring.radius >= 6 && cw.ring.radius <= 40, `carriageway ${cw.id}: ring needs a center and a radius of 6-40 m`);
+    } else need(Array.isArray(cw.points) && cw.points.length >= 2 && cw.points.every(isPt), `carriageway ${cw.id}: needs at least 2 points`);
     need(isNum(cw.width) && cw.width >= 5 && cw.width <= 12, `carriageway ${cw.id}: width must be 5-12 m`);
     need(['dashed', 'solid', 'none'].includes(cw.centre_line), `carriageway ${cw.id}: centre_line must be dashed, solid or none`);
+  });
+  // Speed bumps: no rule is scored on them (the catalogue has no fact); they slow careful NPCs and shake the car.
+  const bumpIds = new Set();
+  (m.bumps || []).forEach(bp => {
+    need(typeof bp.id === 'string' && !bumpIds.has(bp.id), `bump id missing or duplicate: ${bp.id}`); bumpIds.add(bp.id);
+    need(isPt(bp.at) && isNum(bp.heading_deg), `bump ${bp.id}: needs at and heading_deg`);
+    need(isNum(bp.width) && bp.width >= 2 && bp.width <= 12, `bump ${bp.id}: width must be 2-12 m`);
   });
   const xwIds = new Set();
   (m.crossings || []).forEach(x => {

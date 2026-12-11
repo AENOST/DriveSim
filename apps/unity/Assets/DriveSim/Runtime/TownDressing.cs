@@ -47,6 +47,7 @@ namespace DriveSim.Game
         readonly Dictionary<Color, Material> mats = new Dictionary<Color, Material>();
         readonly List<Vector2> segA = new List<Vector2>(), segB = new List<Vector2>();
         readonly List<float> segHw = new List<float>();   // half the road's width, per segment
+        Vector2 townCentre;
         readonly List<Vector3> placed = new List<Vector3>();   // x, z, radius of anything standing
         System.Random rng;
 
@@ -68,6 +69,11 @@ namespace DriveSim.Game
             if (track.Carriageways.Count > 0) foreach (var cw in track.Carriageways) roads.Add(new KeyValuePair<Lane, float>(cw.Line, (float)cw.Width * 0.5f));
             else foreach (var kv in track.Lanes) roads.Add(new KeyValuePair<Lane, float>(kv.Value, LaneWidth * 0.5f));
             foreach (var r in roads) CollectRoad(r.Key, r.Value);
+            // The middle of town: the average of the junctions, or of the streets if there is no network.
+            townCentre = Vector2.zero; int nc = 0;
+            if (track.Network != null) foreach (var j in track.Network.Junctions) { if (track.Zones.ContainsKey(j.AtZone)) { townCentre += P(track.Zones[j.AtZone].Mid); nc++; } }
+            if (nc == 0) foreach (var r in roads) { townCentre += P(r.Key.PointAt(r.Key.Length / 2)); nc++; }
+            if (nc > 0) townCentre /= nc;
 
             int i = 0;
             foreach (var r in roads) Pavements(r.Key, r.Value, i++);
@@ -263,7 +269,10 @@ namespace DriveSim.Game
                     if (RoadEdge(p + along * (w * 0.5f * cx) + out_ * (depth * 0.5f * cy)) < clearOfKerb) return;
             placed.Add(new Vector3(p.x, p.y, radius * 0.8f));
             float yaw = Mathf.Atan2(along.x, along.y) * Mathf.Rad2Deg;
-            House(p, yaw, w, depth, 1 + rng.Next(3));
+            // Taller in the middle of town, villas at the edges: 2-5 floors near the centre, 1-2 far out.
+            float far = (p - townCentre).magnitude;
+            int floors = far < 180f ? 2 + rng.Next(4) : far < 320f ? 1 + rng.Next(3) : 1 + rng.Next(2);
+            House(p, yaw, w, depth, floors);
         }
 
         void House(Vector2 p, float yaw, float w, float depth, int floors)

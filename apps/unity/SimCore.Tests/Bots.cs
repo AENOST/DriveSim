@@ -41,7 +41,8 @@ namespace SimCore.Tests
             public double Steer(Simulation sim)
             {
                 int near = progress; double best = double.MaxValue;
-                for (int i = progress; i < path.Count; i++) { double d = Vec2.Distance(sim.Ego.Pos, path[i]); if (d < best) { best = d; near = i; } }
+                // Only the next stretch: a route that comes back the same way later must not be mistaken for here.
+                for (int i = progress; i < path.Count && i < progress + 40; i++) { double d = Vec2.Distance(sim.Ego.Pos, path[i]); if (d < best) { best = d; near = i; } }
                 progress = near;
                 int tgt = near;
                 while (tgt < path.Count - 1 && Vec2.Distance(sim.Ego.Pos, path[tgt]) < lookahead) tgt++;
@@ -116,6 +117,8 @@ namespace SimCore.Tests
                 }
                 Points.Add(p); Kmh.Add(kmh); return this;
             }
+            /// <summary>Index of the first point of the final leg (NetworkPath sets it).</summary>
+            public int LastLeg;
             public RoutePath Arc(Vec2 centre, double r, double fromDeg, double toDeg, double kmh)
             {
                 int n = Math.Max(2, (int)Math.Ceiling(Math.Abs(toDeg - fromDeg) / 10.0));
@@ -131,7 +134,7 @@ namespace SimCore.Tests
         /// <summary>A driver who follows the path at its target speeds, slows ahead of tighter bits, and at every
         /// must_yield zone the path runs through stops short until the road user it must yield to is well clear.
         /// It knows the rules the track lists and nothing else - which is the point.</summary>
-        public static void Polite(Simulation sim, RoutePath path, Action<Simulation> onTick, int maxTicks = 9000, string stopZone = null)
+        public static void Polite(Simulation sim, RoutePath path, Action<Simulation> onTick, int maxTicks = 9000, string stopZone = null, int stopFromPoint = 0)
         {
             var f = new Follower(path.Points, 6);
             var yields = new List<RuleSpec>(); var cleared = new HashSet<string>();
@@ -182,7 +185,8 @@ namespace SimCore.Tests
                     }
                     else { double d = z.DistanceTo(sim.Ego.Pos); if (d < 30) target = Math.Min(target, Math.Max(1.5, Math.Sqrt(2 * 1.2 * d))); }
                 }
-                if (stopZone != null)
+                // Only from stopFromPoint on: a route can pass its finish road earlier (round a block and back).
+                if (stopZone != null && f.Progress >= stopFromPoint)
                 {
                     // "Stanna vid vägkanten": brake into the zone and stay stopped.
                     var z = sim.Track.Zones[stopZone];
@@ -345,6 +349,24 @@ namespace SimCore.Tests
                 Lane a = laneOf(road), b = laneOf(mv.To);
                 Vec2 da = a.PointAt(a.Length) - a.PointAt(0), db = b.PointAt(b.Length) - b.PointAt(0);
                 da = da * (1 / da.Length); db = db * (1 / db.Length);
+                Junction jn = null; foreach (var jj in t.Network.Junctions) if (jj.Moves.Contains(mv)) jn = jj;
+                if (jn != null && jn.Kind == "roundabout")
+                {
+                    // Into the ring, counter-clockwise round to the exit, out: the same geometry the town's cars use.
+                    Carriageway ring = t.Carriageways.Find(c => c.Line.IsRing && Vec2.Distance(c.Line.Center, t.Zones[jn.AtZone].Mid) < 1);
+                    Vec2 c0 = ring.Line.Center; double R = ring.Line.Radius, outR = R + ring.Width / 2;
+                    Func<Lane, double> off = l => { Vec2 q = l.PointAt(0), dl = l.PointAt(l.Length) - q; dl = dl * (1 / dl.Length); return (q - c0).X * dl.Y - (q - c0).Y * dl.X; };
+                    double oa = off(a), ob = off(b);   // how far right of the centre each lane runs
+                    Vec2 ra = new Vec2(da.Y, -da.X), rb = new Vec2(db.Y, -db.X);
+                    double kk = Math.Sqrt(R * R - oa * oa), kb = Math.Sqrt(R * R - ob * ob);
+                    Vec2 pin = c0 - da * kk + ra * oa, pout = c0 + db * kb + rb * ob;
+                    p.To(c0 - da * (outR + 12) + ra * oa, kmh(a)).To(c0 - da * (outR + 4) + ra * oa, 18).To(pin, 15);
+                    double a1 = Math.Atan2(pin.Y - c0.Y, pin.X - c0.X), a2 = Math.Atan2(pout.Y - c0.Y, pout.X - c0.X);
+                    while (a2 <= a1 + 0.2) a2 += 2 * Math.PI;
+                    p.Arc(c0, R, a1 * 180 / Math.PI, a2 * 180 / Math.PI, 17);
+                    p.To(c0 + db * (outR + 6) + rb * ob, 20);
+                    road = mv.To; continue;
+                }
                 double cross = da.X * db.Y - da.Y * db.X;
                 if (Math.Abs(cross) > 0.5)
                 {
@@ -354,7 +376,7 @@ namespace SimCore.Tests
                     Vec2 corner = a0 + da * tt;
                     double r = cross > 0 ? 7.0 : 5.5, v = cross > 0 ? 18 : 15;
                     Vec2 t1 = corner + da * (-r), centre = t1 + db * r;
-                    p.To(t1 + da * (-6), kmh(a)).To(t1, v);
+                    p.To(t1 + da * (-30), kmh(a)).To(t1 + da * (-12), 22).To(t1, v);   // room to slow down
                     double a1 = Math.Atan2(t1.Y - centre.Y, t1.X - centre.X) * 180 / Math.PI;
                     double a2 = a1 + (cross > 0 ? 90 : -90);
                     p.Arc(centre, r, a1, a2, v);
@@ -367,6 +389,7 @@ namespace SimCore.Tests
             var fz = t.Network.Roads[road].FinishZone;
             Vec2 end = last.PointAt(last.Length);
             if (fz != null) { var z = t.Zones[fz]; end = last.PointAt(Math.Min(last.Length, last.ProjectS(z.Mid) + 25)); }
+            p.LastLeg = p.Points.Count;   // the stop zone counts only from here: the route may pass it earlier
             p.To(end, kmh(last));
             return p;
         }
