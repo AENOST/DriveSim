@@ -149,6 +149,13 @@ namespace DriveSim.Game
             if (NpcPrefab != null)
                 foreach (var n in track.Npcs)
                 {
+                    if (n.LengthM > 6)
+                    {
+                        // A bus: its own body, no car prefab.
+                        var bus = BusBody.Build(n.Id, (float)n.LengthM, transform);
+                        npcViews.Add(bus.transform); npcBodies.Add(null);
+                        continue;
+                    }
                     var go = Instantiate(NpcPrefab, transform);
                     // Other road users get a colour and body shape of their own, picked from the NPC id so they are the same every run.
                     var body = go.GetComponentInChildren<CarBody>();

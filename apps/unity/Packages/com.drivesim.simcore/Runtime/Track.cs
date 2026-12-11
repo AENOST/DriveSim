@@ -108,7 +108,19 @@ namespace DriveSim.Sim
         /// oncoming traffic, say. It waits a few metres short of the point while anyone heading for it would arrive
         /// within GapS (ADR-0014, NPCs that turn, 2026-12-10).</summary>
         public List<NpcYield> Yields = new List<NpcYield>();
+        /// <summary>Careful NPCs only: places it stops at for a while - a bus at its stops (2026-12-11).</summary>
+        public List<NpcStop> Stops = new List<NpcStop>();
+        /// <summary>Body length in metres; 4.5 for a car, about 10 for a town bus. The body runs from 3.6 m ahead of
+        /// the NPC's reference point back to LengthM behind its front, as the learner's car does.</summary>
+        public double LengthM = 4.5;
     }
+
+    public sealed class NpcStop { public Vec2 At; public double WaitS; }
+
+    /// <summary>A speed bump (farthinder) across a street: where, which way the street runs, how deep along the road.
+    /// It slows careful NPCs to BumpKmh and makes the car's body bounce in the view. No rule is scored on it: the
+    /// catalogue holds no fact about speed bumps, so the limit that matters stays the signed one.</summary>
+    public sealed class Bump { public string Id; public Vec2 At; public double HeadingDeg, Width; public const double BumpKmh = 20; }
 
     public sealed class NpcYield
     {
@@ -135,6 +147,7 @@ namespace DriveSim.Sim
         public List<Crossing> Crossings = new List<Crossing>();
         public List<TrafficSignal> Signals = new List<TrafficSignal>();
         public List<Carriageway> Carriageways = new List<Carriageway>();
+        public List<Bump> Bumps = new List<Bump>();
         public RoadNetwork Network;     // optional (ADR-0014): roads and junctions a route can be planned on
     }
 
@@ -330,11 +343,23 @@ namespace DriveSim.Sim
                     var cd = Json.Obj(co, "carriageway");
                     var cw = new Carriageway { Id = Json.Str(Json.Get(cd, "id", "carriageway"), "carriageway.id") };
                     string at = "carriageway " + cw.Id;
-                    var pa = Json.Arr(Json.Get(cd, "points", at), "points");
-                    if (pa.Count < 2) { problems.Add(at + ": needs at least 2 points"); continue; }
-                    var pts = new Vec2[pa.Count];
-                    for (int i = 0; i < pa.Count; i++) pts[i] = Pt(pa[i], at + " point");
-                    cw.Line = Lane.Polyline(cw.Id, 0, pts);
+                    object ringO;
+                    if (cd.TryGetValue("ring", out ringO))
+                    {
+                        // A roundabout's ring road: a circle, driven counter-clockwise (TrF 3 kap. 13 §).
+                        var rg = Json.Obj(ringO, at + " ring");
+                        double rad = Json.Num(Json.Get(rg, "radius", at), "radius");
+                        if (rad < 6 || rad > 40) problems.Add(at + ": ring radius must be 6-40 m");
+                        cw.Line = Lane.Ring(cw.Id, 0, Pt(Json.Get(rg, "center", at), "center"), rad, true);
+                    }
+                    else
+                    {
+                        var pa = Json.Arr(Json.Get(cd, "points", at), "points");
+                        if (pa.Count < 2) { problems.Add(at + ": needs at least 2 points"); continue; }
+                        var pts = new Vec2[pa.Count];
+                        for (int i = 0; i < pa.Count; i++) pts[i] = Pt(pa[i], at + " point");
+                        cw.Line = Lane.Polyline(cw.Id, 0, pts);
+                    }
                     cw.Width = Json.Num(Json.Get(cd, "width", at), "width");
                     if (cw.Width < 5 || cw.Width > 12) problems.Add(at + ": width must be 5-12 m");
                     string cl = Json.Str(Json.Get(cd, "centre_line", at), "centre_line");
@@ -342,6 +367,18 @@ namespace DriveSim.Sim
                     else if (cl != "none") problems.Add(at + ": centre_line must be dashed, solid or none");
                     if (t.Carriageways.Exists(x => x.Id == cw.Id)) problems.Add("duplicate carriageway " + cw.Id);
                     t.Carriageways.Add(cw);
+                }
+            object bumpsO;
+            if (map.TryGetValue("bumps", out bumpsO))
+                foreach (var bo in Json.Arr(bumpsO, "bumps"))
+                {
+                    var bd = Json.Obj(bo, "bump");
+                    var b = new Bump { Id = Json.Str(Json.Get(bd, "id", "bump"), "bump.id") };
+                    b.At = Pt(Json.Get(bd, "at", "bump " + b.Id), "bump.at");
+                    b.HeadingDeg = Json.Num(Json.Get(bd, "heading_deg", "bump " + b.Id), "heading_deg");
+                    b.Width = Json.Num(Json.Get(bd, "width", "bump " + b.Id), "width");
+                    if (b.Width < 2 || b.Width > 12) problems.Add("bump " + b.Id + ": width must be 2-12 m");
+                    t.Bumps.Add(b);
                 }
             object net;
             if (map.TryGetValue("network", out net)) t.Network = RoadNetwork.Build(Json.Obj(net, "network"), t, problems);
@@ -380,6 +417,22 @@ namespace DriveSim.Sim
                             spec.Yields.Add(ny);
                         }
                     if (spec.Yields.Count > 0 && !spec.Careful) problems.Add("npc " + spec.Id + ": only a careful NPC can yield");
+                    object stops;
+                    if (n.TryGetValue("stops", out stops))
+                        foreach (var so in Json.Arr(stops, "stops"))
+                        {
+                            var sd = Json.Obj(so, "stop");
+                            var ns = new NpcStop { At = Pt(Json.Get(sd, "at", "npc " + spec.Id + " stop"), "stop.at"), WaitS = Json.Num(Json.Get(sd, "wait_s", "npc " + spec.Id + " stop"), "wait_s") };
+                            if (ns.WaitS <= 0 || ns.WaitS > 60) problems.Add("npc " + spec.Id + ": stop wait_s must be 0-60");
+                            spec.Stops.Add(ns);
+                        }
+                    if (spec.Stops.Count > 0 && !spec.Careful) problems.Add("npc " + spec.Id + ": only a careful NPC can stop at stops");
+                    object len;
+                    if (n.TryGetValue("length_m", out len))
+                    {
+                        spec.LengthM = Json.Num(len, "length_m");
+                        if (spec.LengthM < 3 || spec.LengthM > 14) problems.Add("npc " + spec.Id + ": length_m must be 3-14");
+                    }
                     if (!t.Lanes.ContainsKey(spec.Lane)) problems.Add("npc " + spec.Id + ": unknown lane " + spec.Lane);
                     if (spec.S0 < 0 || spec.SpeedKmh < 0 || spec.SpawnT < 0) problems.Add("npc " + spec.Id + ": negative value");
                     t.Npcs.Add(spec);

@@ -62,6 +62,7 @@ namespace DriveSim.Game
             // of the middle, and drawing those as roads would put a road on each half of the street.
             if (track.Carriageways.Count > 0) foreach (Carriageway cw in track.Carriageways) DrawCarriageway(cw, track.Carriageways);
             else foreach (KeyValuePair<string, Lane> kv in track.Lanes) DrawLane(kv.Key, kv.Value);
+            foreach (Bump b in track.Bumps) DrawBump(b);
             foreach (Sign sg in track.Signs) DrawSign(sg);
             foreach (Crossing x in track.Crossings) DrawCrossing(x);
             // Traffic signals: the stop line is road paint, drawn here; the lights change, so TrackRunner draws those.
@@ -174,6 +175,33 @@ namespace DriveSim.Game
             var pr = paintGo.AddComponent<MeshRenderer>();
             pr.sharedMaterial = Flat(Marking);
             pr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+
+        /// <summary>A speed bump: a low hump of asphalt across the street with white wedges painted on it, as
+        /// Swedish farthinder are marked.</summary>
+        void DrawBump(Bump b)
+        {
+            var go = new GameObject("bump:" + b.Id);
+            go.transform.SetParent(transform, false);
+            go.transform.localPosition = new Vector3((float)b.At.X, 0f, (float)b.At.Y);
+            go.transform.localRotation = Quaternion.Euler(0f, 90f - (float)b.HeadingDeg, 0f);
+            var hump = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            Destroy(hump.GetComponent<Collider>());
+            hump.transform.SetParent(go.transform, false);
+            // A flattened cylinder lying across the road reads as a rounded hump 1.8 m long and 8 cm high.
+            hump.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+            hump.transform.localScale = new Vector3(0.16f, (float)b.Width / 2f, 1.8f);
+            hump.GetComponent<Renderer>().sharedMaterial = RoadMaterial();
+            for (int k = -2; k <= 2; k++)
+            {
+                var w = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                Destroy(w.GetComponent<Collider>());
+                w.transform.SetParent(go.transform, false);
+                w.transform.localPosition = new Vector3(k * (float)b.Width / 5.5f, 0.085f, 0f);
+                w.transform.localRotation = Quaternion.Euler(0f, 45f, 0f);
+                w.transform.localScale = new Vector3(0.35f, 0.01f, 0.35f);
+                w.GetComponent<Renderer>().sharedMaterial = Flat(Marking);
+            }
         }
 
         /// <summary>The point offset metres to the left (positive) of the line at arc length s.</summary>

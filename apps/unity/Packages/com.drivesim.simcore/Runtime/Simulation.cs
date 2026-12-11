@@ -97,10 +97,12 @@ namespace DriveSim.Sim
 
         double[] npcS, npcV;   // careful NPCs carry state; fixed ones are recomputed from time
         int[] npcGoing;        // a signal a careful NPC decided to drive through on yellow: it keeps going when it turns red
+        int[] npcNextStop; double[] npcDwell;   // careful NPCs with stops (a bus): the next stop, and time left there
+        bool[] npcBlocked;     // standing right behind something: it is not about to arrive anywhere
 
         void UpdateNpcs()
         {
-            if (npcS == null) { npcS = new double[Npcs.Length]; npcV = new double[Npcs.Length]; for (int i = 0; i < Npcs.Length; i++) { npcS[i] = Track.Npcs[i].S0; npcV[i] = Track.Npcs[i].Careful ? 0 : Track.Npcs[i].SpeedKmh / 3.6; } npcGoing = new int[Npcs.Length]; for (int i = 0; i < Npcs.Length; i++) npcGoing[i] = -1; }   // careful NPCs pull away from standstill
+            if (npcS == null) { npcS = new double[Npcs.Length]; npcV = new double[Npcs.Length]; for (int i = 0; i < Npcs.Length; i++) { npcS[i] = Track.Npcs[i].S0; npcV[i] = Track.Npcs[i].Careful ? 0 : Track.Npcs[i].SpeedKmh / 3.6; } npcGoing = new int[Npcs.Length]; for (int i = 0; i < Npcs.Length; i++) npcGoing[i] = -1; npcNextStop = new int[Npcs.Length]; npcDwell = new double[Npcs.Length]; npcBlocked = new bool[Npcs.Length]; }   // careful NPCs pull away from standstill
             for (int i = 0; i < Npcs.Length; i++)
             {
                 var n = Track.Npcs[i]; var lane = Track.Lanes[n.Lane];
@@ -151,14 +153,20 @@ namespace DriveSim.Sim
         {
             double sAt;
             if (!Npcs[k].Active || !Through(k, p, out sAt)) return double.PositiveInfinity;
+            // Standing right behind something (the learner in the junction, say): it is not coming yet.
+            if (npcBlocked != null && npcBlocked[k]) return double.PositiveInfinity;
             var lane = Track.Lanes[Track.Npcs[k].Lane];
             double ahead = sAt - Npcs[k].S;
             if (lane.IsRing) { double L = lane.Length; ahead = ((ahead % L) + L) % L; }
             if (ahead < -NpcCarLength) return double.PositiveInfinity;   // clear of it
             if (ahead < NpcCarLength * 0.8) return 0;                    // on it
-            // A car that has slowed (behind someone, or pulling away) will speed up again: estimate with at least
-            // 60% of the speed it drives at, so a yielding car does not pull out in front of it.
-            return (ahead - NpcCarLength * 0.8) / Math.Max(Npcs[k].Speed, Math.Max(0.5, Track.Npcs[k].SpeedKmh / 3.6 * 0.6));
+            // A car going slower than it wants to (pulling away, or behind someone) will speed up: assume it does, at
+            // full acceleration up to its own speed - so a yielding car neither pulls out in front of one that is
+            // speeding up nor waits for ever for one standing still far up the road.
+            double dist = ahead - NpcCarLength * 0.8, v0 = Npcs[k].Speed, vmax = Math.Max(v0, Track.Npcs[k].SpeedKmh / 3.6);
+            double tAcc = (vmax - v0) / NpcAccel, dAcc = v0 * tAcc + 0.5 * NpcAccel * tAcc * tAcc;
+            if (dist <= dAcc) return (-v0 + Math.Sqrt(v0 * v0 + 2 * NpcAccel * dist)) / NpcAccel;
+            return tAcc + (dist - dAcc) / Math.Max(vmax, 0.5);
         }
 
         /// <summary>The careful driver's ceiling on speed for what is ahead on its own lane.</summary>
@@ -173,7 +181,6 @@ namespace DriveSim.Sim
                 if (y.To == "ego" || Vec2.Distance(y.At, p) > 0.5) continue;
                 any = true;
                 Lane b = Track.Lanes[y.To];
-                if (b.IsRing) return true;
                 Vec2 db = Dir(b, b.ProjectS(p));
                 if (h.X * db.X + h.Y * db.Y > 0.5) return true;
             }
@@ -189,7 +196,7 @@ namespace DriveSim.Sim
         {
             if (laneId == baseId) return true;
             Lane a = Track.Lanes[laneId], b = Track.Lanes[baseId];
-            if (a.IsRing || b.IsRing) return false;
+            if (a.IsRing) return false;   // b may be a roundabout's ring: a route rounding it is ring traffic there
             double sa = a.ProjectS(p), sb = b.ProjectS(p);
             if (Vec2.Distance(a.PointAt(sa), p) > 2.0) return false;
             Vec2 da = Dir(a, sa), db = Dir(b, sb);
@@ -203,6 +210,32 @@ namespace DriveSim.Sim
             if (!active) { Npcs[i] = new NpcState { Id = n.Id, Active = false, S = s, Speed = v, Pos = lane.PointAt(s) }; return; }
             double front = s + NpcCarLength * 0.8, limit = n.SpeedKmh / 3.6;
             Func<double, double> stopBy = gap => Math.Sqrt(2 * NpcComfortBrake * Math.Max(0, gap));
+
+            // A bus at its stops: pull in and stand there wait_s, then go on to the next.
+            if (npcNextStop[i] < n.Stops.Count)
+            {
+                var st = n.Stops[npcNextStop[i]];
+                double sp = lane.ProjectS(st.At), toStop = sp - front;
+                if (Vec2.Distance(lane.PointAt(sp), st.At) > 3 || toStop < -2) npcNextStop[i]++;   // not on its way, or passed
+                else if (toStop < 0.6 && v < 0.2)
+                {
+                    if (npcDwell[i] <= 0) npcDwell[i] = st.WaitS;
+                    npcDwell[i] -= Dt;
+                    if (npcDwell[i] <= 0) npcNextStop[i]++;
+                    else limit = 0;
+                }
+                else limit = Math.Min(limit, stopBy(toStop));
+            }
+            // Speed bumps ahead: over them at BumpKmh, slowing gently on the way.
+            foreach (var b in Track.Bumps)
+            {
+                double sb = lane.ProjectS(b.At);
+                if (Vec2.Distance(lane.PointAt(sb), b.At) > b.Width / 2 + 0.5) continue;
+                double d = sb - front;
+                if (d < -n.LengthM - 1 || d > 60) continue;
+                double vb = Bump.BumpKmh / 3.6;
+                limit = Math.Min(limit, Math.Sqrt(vb * vb + 2 * NpcComfortBrake * Math.Max(0, d)));
+            }
 
             // Signals whose stop line lies across this lane, ahead: stop on red and red+yellow, and on yellow
             // unless already too close to stop - the same judgement the learner is held to.
@@ -262,21 +295,38 @@ namespace DriveSim.Sim
                     // yields to at this point. A learner waiting at their own give-way line, pointing across, is not
                     // (Kirill, 2026-12-11: the car with right of way stood waiting for him while he waited for it).
                     if (someone && !EgoIsTrafficOf(n, y.At, h)) someone = false;
+                    // A learner standing still is letting it go (two cars turning left in front of each other at the
+                    // lights, each waiting for the other, locked up in testing). Its own path check still stops it
+                    // for a learner actually in the way.
+                    if (someone && Math.Abs(Ego.Speed) < 0.5 && along < 6) someone = false;
                 }
                 else
                     for (int k = 0; k < Npcs.Length && !someone; k++)
-                        if (k != i && SameTrafficAt(Track.Npcs[k].Lane, y.To, y.At))
-                            someone = ArrivalS(k, y.At) < y.GapS;
+                    {
+                        if (k == i || !Npcs[k].Active) continue;
+                        // Cheap test first: a car more than gap_s at its top speed (plus slack) away cannot arrive in time.
+                        double reach = y.GapS * Track.Npcs[k].SpeedKmh / 3.6 + 15, ex = Npcs[k].Pos.X - y.At.X, ey = Npcs[k].Pos.Y - y.At.Y;
+                        if (ex * ex + ey * ey > reach * reach) continue;
+                        if (!SameTrafficAt(Track.Npcs[k].Lane, y.To, y.At)) continue;
+                        // Not a car queued behind this one on its own way: it will only get there after it.
+                        double sk = lane.ProjectS(Npcs[k].Pos);
+                        if (sk < s && Vec2.Distance(lane.PointAt(sk), Npcs[k].Pos) < 1.0) continue;
+                        someone = ArrivalS(k, y.At) < y.GapS;
+                    }
                 if (someone) limit = Math.Min(limit, stopBy(wait));
             }
             // The car in front, with a 2 s gap: any other NPC ahead on this NPC's own path going the same way (a car
             // on another lane id shares the road before or after a turn), or the learner if they are on it. Anything
             // standing across the path - a car mid-turn - counts too, with no gap but a stop short of it.
-            double lead = double.MaxValue;
+            double lead = double.MaxValue, leadLen = NpcCarLength;
             Vec2 myDir = Dir(lane, s);
+            Vec2 here = lane.PointAt(Math.Min(s, lane.Length));
             for (int k = 0; k < Npcs.Length; k++)
             {
                 if (k == i || !Npcs[k].Active) continue;
+                // Cheap test first: nothing beyond 85 m can be "the car in front" within the 80 m looked at.
+                double dx = Npcs[k].Pos.X - here.X, dy = Npcs[k].Pos.Y - here.Y;
+                if (dx * dx + dy * dy > 85 * 85) continue;
                 double ds;
                 if (Track.Npcs[k].Lane == n.Lane) { ds = Npcs[k].S - s; if (lane.IsRing && ds < 0) ds += lane.Length; }
                 else
@@ -291,13 +341,15 @@ namespace DriveSim.Sim
                     ds = sk - s;
                     if (ds > 0 && ds < 40) ds += same > 0.5 ? 0 : -2.0;
                 }
-                if (ds > 0 && ds < 80) lead = Math.Min(lead, ds);
+                // A long vehicle ahead (a bus) reaches further back: measure to its rear, not a car's.
+                if (ds > 0 && ds < 80 && ds - Track.Npcs[k].LengthM < lead - leadLen) { lead = ds; leadLen = Track.Npcs[k].LengthM; }
             }
             double se = lane.ProjectS(Ego.Pos);
-            if (Vec2.Distance(lane.PointAt(se), Ego.Pos) < 2.5 && se > s) lead = Math.Min(lead, se - s);
+            if (Vec2.Distance(lane.PointAt(se), Ego.Pos) < 2.5 && se > s && se - s - NpcCarLength < lead - leadLen) { lead = se - s; leadLen = NpcCarLength; }
+            npcBlocked[i] = lead < double.MaxValue && lead - leadLen - 2.0 < 1.0 && v < 0.3;
             if (lead < double.MaxValue)
             {
-                double gap = lead - NpcCarLength - 2.0;
+                double gap = lead - leadLen - 2.0;
                 limit = Math.Min(limit, Math.Min(stopBy(gap), gap / 2.0 + 1.0));
             }
 
@@ -403,6 +455,15 @@ namespace DriveSim.Sim
             {
                 if (!Npcs[i].Active) { contact[i] = false; continue; }
                 double d = Vec2.Distance(Ego.Pos, Npcs[i].Pos);
+                if (Track.Npcs[i].LengthM > 6)
+                {
+                    // A bus is long: the learner can run into its side or back far from its reference point. Measure
+                    // from the middle of the learner's car to the bus's body line, and count contact a bit closer.
+                    var ln = Track.Lanes[Track.Npcs[i].Lane]; double sN = Npcs[i].S;
+                    Vec2 fr = ln.PointAt(Math.Min(ln.Length, sN + 3.6)), rr = ln.PointAt(Math.Max(0, sN + 3.6 - Track.Npcs[i].LengthM));
+                    Vec2 m = Ego.Pos + new Vec2(Math.Cos(Ego.Heading), Math.Sin(Ego.Heading)) * 1.35;
+                    d = SegmentDistance(m, rr, fr) + 0.5;
+                }
                 if (d < CollisionDist && !contact[i]) { contact[i] = true; Collisions++; AddFault("collision", null, Severity.Critical); }
                 else if (d >= CollisionDist * 1.5) contact[i] = false;
                 if (d < NearMissDist && !nearMiss[i]) { nearMiss[i] = true; NearMisses++; }

@@ -1,0 +1,334 @@
+{
+  "schema": "drivesim.details/1",
+  "track": "track.town.storgatan.001",
+  "author": "Claude (starter set for the bigger town; Gemini/friend may add and restyle)",
+  "props": [
+    {
+      "type": "bus_shelter",
+      "pos": [
+        200,
+        8.3
+      ],
+      "facing_deg": 270,
+      "note": "bus stop Storgatan östra"
+    },
+    {
+      "type": "bin",
+      "pos": [
+        203.2,
+        7.0
+      ]
+    },
+    {
+      "type": "bench",
+      "pos": [
+        196.5,
+        7.2
+      ],
+      "facing_deg": 270
+    },
+    {
+      "type": "bus_shelter",
+      "pos": [
+        -55,
+        8.3
+      ],
+      "facing_deg": 270,
+      "note": "bus stop Storgatan centrum"
+    },
+    {
+      "type": "bin",
+      "pos": [
+        -51.8,
+        7.0
+      ]
+    },
+    {
+      "type": "bench",
+      "pos": [
+        -58.5,
+        7.2
+      ],
+      "facing_deg": 270
+    },
+    {
+      "type": "fountain",
+      "pos": [
+        -20,
+        112
+      ],
+      "note": "Torget"
+    },
+    {
+      "type": "flowerbed",
+      "pos": [
+        -28,
+        112
+      ],
+      "color": "#d9534f"
+    },
+    {
+      "type": "flowerbed",
+      "pos": [
+        -12,
+        112
+      ],
+      "color": "#d9534f"
+    },
+    {
+      "type": "flowerbed",
+      "pos": [
+        -20,
+        104
+      ],
+      "color": "#d9534f"
+    },
+    {
+      "type": "flowerbed",
+      "pos": [
+        -20,
+        120
+      ],
+      "color": "#d9534f"
+    },
+    {
+      "type": "bench",
+      "pos": [
+        -26,
+        106
+      ],
+      "facing_deg": 45
+    },
+    {
+      "type": "bench",
+      "pos": [
+        -14,
+        106
+      ],
+      "facing_deg": 135
+    },
+    {
+      "type": "bench",
+      "pos": [
+        -26,
+        118
+      ],
+      "facing_deg": -45
+    },
+    {
+      "type": "bench",
+      "pos": [
+        -14,
+        118
+      ],
+      "facing_deg": -135
+    },
+    {
+      "type": "tree",
+      "pos": [
+        -34,
+        98
+      ]
+    },
+    {
+      "type": "tree",
+      "pos": [
+        -6,
+        98
+      ]
+    },
+    {
+      "type": "tree",
+      "pos": [
+        -34,
+        126
+      ]
+    },
+    {
+      "type": "tree",
+      "pos": [
+        -6,
+        126
+      ]
+    },
+    {
+      "type": "kiosk",
+      "pos": [
+        -34,
+        104
+      ],
+      "facing_deg": 0,
+      "note": "Torget kiosk"
+    },
+    {
+      "type": "shop_sign",
+      "pos": [
+        -70,
+        7.6
+      ],
+      "facing_deg": 270,
+      "text": "Bageri",
+      "color": "#8f241c"
+    },
+    {
+      "type": "planter",
+      "pos": [
+        -66,
+        7.0
+      ],
+      "color": "#c0563f"
+    },
+    {
+      "type": "shop_sign",
+      "pos": [
+        -35,
+        7.6
+      ],
+      "facing_deg": 270,
+      "text": "Apotek",
+      "color": "#2e7d32"
+    },
+    {
+      "type": "planter",
+      "pos": [
+        -31,
+        7.0
+      ],
+      "color": "#c0563f"
+    },
+    {
+      "type": "shop_sign",
+      "pos": [
+        10,
+        7.6
+      ],
+      "facing_deg": 270,
+      "text": "Café",
+      "color": "#6d4c41"
+    },
+    {
+      "type": "planter",
+      "pos": [
+        14,
+        7.0
+      ],
+      "color": "#c0563f"
+    },
+    {
+      "type": "shop_sign",
+      "pos": [
+        35,
+        7.6
+      ],
+      "facing_deg": 270,
+      "text": "Blommor",
+      "color": "#ad1457"
+    },
+    {
+      "type": "planter",
+      "pos": [
+        39,
+        7.0
+      ],
+      "color": "#c0563f"
+    },
+    {
+      "type": "flagpole",
+      "pos": [
+        72,
+        95
+      ],
+      "note": "Skolan"
+    },
+    {
+      "type": "bike_rack",
+      "pos": [
+        72,
+        60
+      ],
+      "facing_deg": 90
+    },
+    {
+      "type": "bike_rack",
+      "pos": [
+        72,
+        66
+      ],
+      "facing_deg": 90
+    },
+    {
+      "type": "tree",
+      "pos": [
+        -230,
+        88
+      ]
+    },
+    {
+      "type": "tree",
+      "pos": [
+        -205,
+        88
+      ]
+    },
+    {
+      "type": "tree",
+      "pos": [
+        -155,
+        88
+      ]
+    },
+    {
+      "type": "tree",
+      "pos": [
+        -130,
+        88
+      ]
+    },
+    {
+      "type": "picnic_table",
+      "pos": [
+        -190,
+        92
+      ],
+      "facing_deg": 0
+    },
+    {
+      "type": "picnic_table",
+      "pos": [
+        -165,
+        92
+      ],
+      "facing_deg": 0
+    },
+    {
+      "type": "bollard",
+      "pos": [
+        -90,
+        -7.6
+      ]
+    },
+    {
+      "type": "bollard",
+      "pos": [
+        -110,
+        -7.6
+      ]
+    },
+    {
+      "type": "mailbox",
+      "pos": [
+        80,
+        -7.2
+      ],
+      "facing_deg": 90
+    },
+    {
+      "type": "mailbox",
+      "pos": [
+        -150,
+        -7.2
+      ],
+      "facing_deg": 90
+    }
+  ]
+}
