@@ -35,7 +35,7 @@ namespace DriveSim.Game
             transform.rotation = Quaternion.LookRotation(Target.position + Vector3.up * LookHeight + fwd * LookAhead - transform.position, Vector3.up);
             if (cam != null && Runner != null && Runner.Sim != null)
             {
-                float kmh = (float)Runner.Sim.Ego.Speed * 3.6f;
+                float kmh = Mathf.Abs((float)Runner.Sim.Ego.Speed) * 3.6f;
                 cam.fieldOfView = Mathf.Lerp(FovSlow, FovFast, Mathf.Clamp01(kmh / 70f));
             }
         }

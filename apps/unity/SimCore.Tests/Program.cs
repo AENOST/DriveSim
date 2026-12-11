@@ -1013,6 +1013,43 @@ namespace SimCore.Tests
                 }
             }
 
+            // ---- Reverse gear (2026-12-11)
+            {
+                var rvp = new VehicleParams(); double dtv = Simulation.Dt;
+                var st = new VehicleState { Pos = new Vec2(0, 0), Heading = 0 };
+                for (int k = 0; k < 500; k++) st = VehicleModel.Step(st, new VehicleInput(1, 0, 0, true), 0.8, dtv, rvp);
+                Ok(st.Speed < -4.0 && st.Speed >= -rvp.ReverseMaxSpeed - 0.05 && st.Pos.X < -20, "reverse: from standstill the car backs up, capped near 15 km/h (" + (st.Speed * 3.6).ToString("0.0") + " km/h, x " + st.Pos.X.ToString("0") + ")");
+                var br = st;
+                for (int k = 0; k < 200; k++) br = VehicleModel.Step(br, new VehicleInput(0, 1, 0, true), 0.8, dtv, rvp);
+                Ok(br.Speed == 0, "reverse: braking while backing stops the car and does not send it forwards");
+                var fw = new VehicleState { Pos = new Vec2(0, 0), Heading = 0, Speed = 10 };
+                var fw1 = VehicleModel.Step(fw, new VehicleInput(1, 0, 0, true), 0.8, dtv, rvp);
+                Ok(fw1.Speed < 10 && fw1.Speed > 9.9, "reverse: selecting R while rolling forwards does not pull backwards (the car only coasts)");
+                for (int k = 0; k < 400; k++) fw1 = VehicleModel.Step(fw1, new VehicleInput(0, 1, 0, true), 0.8, dtv, rvp);
+                var fw2 = fw1; for (int k = 0; k < 100; k++) fw2 = VehicleModel.Step(fw2, new VehicleInput(1, 0, 0, true), 0.8, dtv, rvp);
+                Ok(fw1.Speed == 0 && fw2.Speed < -1, "reverse: once stopped, the same gear backs up");
+                var dr = st; for (int k = 0; k < 50; k++) dr = VehicleModel.Step(dr, new VehicleInput(1, 0, 0, false), 0.8, dtv, rvp);
+                Ok(dr.Speed < -3, "reverse: drive gear while still rolling backwards does not pull forwards either");
+                var tl = new VehicleState { Pos = new Vec2(0, 0), Heading = 0 };
+                for (int k = 0; k < 300; k++) tl = VehicleModel.Step(tl, new VehicleInput(1, 0, 1, true), 0.8, dtv, rvp);
+                Ok(tl.Heading < -0.3, "reverse: wheel turned left while backing turns the car's nose to the right, as in a real car");
+                // Forwards is bit-for-bit what it was: same inputs, same state, with or without the reverse code path.
+                var ra1 = new VehicleState { Pos = new Vec2(0, 0) }; var ra2 = ra1;
+                for (int k = 0; k < 600; k++)
+                {
+                    var inp = new VehicleInput(k % 90 < 50 ? 1 : 0, k % 90 >= 70 ? 0.6 : 0, Math.Sin(k * 0.03));
+                    ra1 = VehicleModel.Step(ra1, inp, 0.8, dtv, rvp); ra2 = VehicleModel.Step(ra2, new VehicleInput(inp.Throttle, inp.Brake, inp.Steer, false), 0.8, dtv, rvp);
+                }
+                Ok(ra1.Pos.X == ra2.Pos.X && ra1.Speed == ra2.Speed && ra1.Speed >= 0, "reverse: driving forwards is unchanged and never goes below 0 km/h");
+                // The input log records a gear change, so a replay reproduces a reversing manoeuvre.
+                var trk = TrackLoader.Parse(File.ReadAllText(Path.Combine(root, "packages/sim-contracts/tracks/track.town.block.001.json")));
+                var rs = new Simulation(trk, 7);
+                for (int k = 0; k < 300; k++) rs.Step(new VehicleInput(k < 100 ? 1 : 0, k >= 100 && k < 200 ? 1 : 0, 0));
+                for (int k = 0; k < 200; k++) rs.Step(new VehicleInput(0.7, 0, 0.4, true));
+                var rp = Replay.Run(trk, 7, rs.Recorder.Frames, rs.Tick);
+                Ok(rp.StateHash == rs.StateHash && rs.Ego.Speed < -1, "reverse: a run with reversing replays to the same state");
+            }
+
             Ok(Enum.IsDefined(typeof(ControlScheme), 0) && (int)ControlScheme.Tilt == 2, "controls: saved scheme numbers are stable (append only)");
 
             Console.WriteLine(failed == 0

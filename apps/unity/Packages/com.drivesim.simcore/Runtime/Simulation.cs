@@ -24,7 +24,7 @@ namespace DriveSim.Sim
             if (Frames.Count > 0)
             {
                 var l = Frames[Frames.Count - 1].Input;
-                if (l.Throttle == i.Throttle && l.Brake == i.Brake && l.Steer == i.Steer) return;
+                if (l.Throttle == i.Throttle && l.Brake == i.Brake && l.Steer == i.Steer && l.Reverse == i.Reverse) return;
             }
             Frames.Add(new InputFrame { Tick = tick, Input = i });
         }
@@ -396,7 +396,7 @@ namespace DriveSim.Sim
                 {
                     bool inZ = Track.Zones[spec.Zone].Contains(Ego.Pos);
                     if (!inZ) { st.Over = 0; st.Faulted = false; }
-                    else if (Ego.Speed * 3.6 > spec.Kmh + spec.ToleranceKmh)
+                    else if (Math.Abs(Ego.Speed) * 3.6 > spec.Kmh + spec.ToleranceKmh)
                     {
                         st.Over += Dt;
                         if (st.Over >= 0.5 && !st.Faulted) { st.Faulted = true; AddFault(spec.Id, spec.FactId, spec.Severity); }
@@ -423,7 +423,7 @@ namespace DriveSim.Sim
                     Vec2 front = Ego.Pos + new Vec2(Math.Cos(Ego.Heading), Math.Sin(Ego.Heading)) * 3.6;
                     if (light == SignalLight.Yellow && st.Light == SignalLight.Green)
                     {
-                        double v = Ego.Speed, need = v * SignalReactionS + v * v / (2 * SignalStopDecel);
+                        double v = Math.Abs(Ego.Speed), need = v * SignalReactionS + v * v / (2 * SignalStopDecel);
                         st.CouldStop = zone.DistanceTo(front) > need;
                     }
                     st.Light = light;
@@ -479,7 +479,7 @@ namespace DriveSim.Sim
                     // Stopplikt: the wheels must stop inside the zone before the line. Leaving the zone without having
                     // stopped is the fault, whichever way the driver then goes.
                     bool inZ = Track.Zones[spec.Zone].Contains(Ego.Pos);
-                    if (inZ && Ego.Speed <= StopSpeed) st.Stopped = true;
+                    if (inZ && Math.Abs(Ego.Speed) <= StopSpeed) st.Stopped = true;
                     if (!inZ && st.InZone && !st.Stopped) AddFault(spec.Id, spec.FactId, spec.Severity);
                     if (!inZ && st.InZone) st.Stopped = false;
                     st.InZone = inZ;

@@ -164,7 +164,8 @@ namespace DriveSim.Game
             Draw();
             // Wait at the start menu. Nothing moves and the instructor stays quiet until StartDriving().
             Waiting = true;
-            if (Controls != null) Controls.Suspended = true;
+            keyReverse = false;
+            if (Controls != null) { Controls.Suspended = true; Controls.ResetGear(); }   // every lesson starts in drive
         }
 
         /// <summary>"Starta körlektionen": the instructor's first words, and the clock starts.</summary>
@@ -289,12 +290,15 @@ namespace DriveSim.Game
             }
         }
 
+        bool keyReverse;
+
         VehicleInput ReadInput()
         {
             if (Controls != null) return Controls.Current;
             float steer = Input.GetAxisRaw("Horizontal") * -1f;        // sim: positive steer = left
             float v = Input.GetAxisRaw("Vertical");
-            return new VehicleInput(Mathf.Max(0f, v), Mathf.Max(0f, -v), steer);
+            if (Input.GetKeyDown(KeyCode.R)) keyReverse = !keyReverse;
+            return new VehicleInput(Mathf.Max(0f, v), Mathf.Max(0f, -v), steer, keyReverse);
         }
 
         void Remember()
@@ -373,7 +377,7 @@ namespace DriveSim.Game
             float u = GameUI.Unit;
             bool sv = Language != "en";
             // Speed, top left, under the pause button.
-            GUI.Label(new Rect(10f, 10f + u * 0.85f, u * 2.4f, u * 0.65f), string.Format("{0:0} km/h", sim.Ego.Speed * 3.6), GameUI.Pill);
+            GUI.Label(new Rect(10f, 10f + u * 0.85f, u * 2.4f, u * 0.65f), string.Format(sim.Ego.Speed < -0.05 ? "R {0:0} km/h" : "{0:0} km/h", System.Math.Abs(sim.Ego.Speed) * 3.6), GameUI.Pill);
             if (Report != null && lesson == null)
                 GUI.Label(new Rect(10f, 10f + u * 1.6f, u * 4f, u * 0.65f), string.Format("Score {0} ({1})", Report.Score, Report.Passed ? "pass" : "fail"), GameUI.Pill);
             if (lesson == null) return;

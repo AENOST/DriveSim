@@ -7,10 +7,14 @@ namespace DriveSim.Sim
     public struct VehicleInput
     {
         public double Throttle, Brake, Steer;   // 0..1, 0..1, -1..1 (positive = left)
-        public VehicleInput(double throttle, double brake, double steer) { Throttle = throttle; Brake = brake; Steer = steer; }
+        /// <summary>Reverse gear (2026-12-11). The throttle then drives backwards, but only once the car has
+        /// stopped rolling forwards - as in a real car, you stop before you change direction.</summary>
+        public bool Reverse;
+        public VehicleInput(double throttle, double brake, double steer) { Throttle = throttle; Brake = brake; Steer = steer; Reverse = false; }
+        public VehicleInput(double throttle, double brake, double steer, bool reverse) { Throttle = throttle; Brake = brake; Steer = steer; Reverse = reverse; }
         public VehicleInput Clamped()
         {
-            return new VehicleInput(Clamp(Throttle, 0, 1), Clamp(Brake, 0, 1), Clamp(Steer, -1, 1));
+            return new VehicleInput(Clamp(Throttle, 0, 1), Clamp(Brake, 0, 1), Clamp(Steer, -1, 1), Reverse);
         }
         static double Clamp(double v, double lo, double hi) { return double.IsNaN(v) ? 0 : (v < lo ? lo : (v > hi ? hi : v)); }
     }
@@ -23,6 +27,7 @@ namespace DriveSim.Sim
     /// </summary>
     public struct VehicleState
     {
+        /// <summary>Speed is signed: negative while reversing. Rules that ask "how fast" use its size.</summary>
         public Vec2 Pos; public double Heading, Speed, Accel;   // rad, m/s, m/s^2 (last step, signed)
         public double SteerAngle;                               // rad, current road-wheel angle (positive = left)
     }
@@ -40,6 +45,8 @@ namespace DriveSim.Sim
         public double Gravity = 9.81;
         public double DragCoeff = 0.0004;        // 1/m
         public double RollingDecel = 0.15;       // m/s^2 coasting
+        public double ReverseAccel = 1.5;        // m/s^2: reverse is a short, low gear
+        public double ReverseMaxSpeed = 4.2;     // m/s, about 15 km/h
     }
 
     public static class VehicleModel
@@ -48,11 +55,32 @@ namespace DriveSim.Sim
         {
             var inp = raw.Clamped();
             double grip = friction * p.Gravity;                          // max longitudinal acceleration the tyres can transmit
-            double drive = Math.Min(inp.Throttle * p.MaxAccel, grip);
-            double brake = inp.Brake * grip;
-            double a = drive - brake - p.DragCoeff * s.Speed * s.Speed - (s.Speed > 0.01 ? p.RollingDecel : 0.0);
-            double v = s.Speed + a * dt;
-            if (v < 0) { v = 0; a = -s.Speed / dt; }                      // no reversing in v1
+            double v, a;
+            if (!inp.Reverse && s.Speed >= 0)
+            {
+                // Forwards, exactly as before reverse existed (bit for bit: recorded runs replay unchanged).
+                double drive = Math.Min(inp.Throttle * p.MaxAccel, grip);
+                double brake = inp.Brake * grip;
+                a = drive - brake - p.DragCoeff * s.Speed * s.Speed - (s.Speed > 0.01 ? p.RollingDecel : 0.0);
+                v = s.Speed + a * dt;
+                if (v < 0) { v = 0; a = -s.Speed / dt; }                  // brakes stop the car, they do not reverse it
+            }
+            else
+            {
+                // Reverse gear, or rolling backwards. The gear only pulls when the car is standing or already going
+                // its way; rolling the other way the throttle does nothing and the driver must brake to a stop.
+                double dir = inp.Reverse ? -1 : 1;
+                bool engaged = s.Speed * dir > -0.05;
+                double drive = engaged ? Math.Min(inp.Throttle * (inp.Reverse ? p.ReverseAccel : p.MaxAccel), grip) : 0;
+                if (inp.Reverse && -s.Speed >= p.ReverseMaxSpeed) drive = 0;
+                double sp = Math.Abs(s.Speed);
+                // Brakes, drag and rolling resistance act against the motion: they can stop the car, never turn it.
+                double resist = inp.Brake * grip + p.DragCoeff * sp * sp + (sp > 0.01 ? p.RollingDecel : 0.0);
+                v = s.Speed + dir * drive * dt;
+                double m = v > 0 ? 1 : (v < 0 ? -1 : 0);
+                if (m != 0) { double vr = v - m * resist * dt; v = vr * m < 0 ? 0 : vr; }
+                a = (v - s.Speed) / dt;
+            }
             // steering authority falls with speed; lateral grip caps the yaw rate (understeer on ice)
             double maxDelta = p.MaxSteerRad / (1.0 + (v / p.SteerSpeedRef) * (v / p.SteerSpeedRef));
             double target = inp.Steer * maxDelta;
@@ -64,7 +92,7 @@ namespace DriveSim.Sim
             // Speeding up shrinks the authority, so an angle held from slower may now be out of range.
             if (delta > maxDelta) delta = maxDelta; else if (delta < -maxDelta) delta = -maxDelta;
             double yaw = v / p.WheelBase * Math.Tan(delta);
-            double yawMax = grip / Math.Max(v, 1.0);                      // v * yaw <= mu * g
+            double yawMax = grip / Math.Max(Math.Abs(v), 1.0);            // |v * yaw| <= mu * g
             if (yaw > yawMax) yaw = yawMax; else if (yaw < -yawMax) yaw = -yawMax;
             double h = s.Heading + yaw * dt;
             var n = new VehicleState
