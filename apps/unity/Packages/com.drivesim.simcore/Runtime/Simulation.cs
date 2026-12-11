@@ -154,7 +154,9 @@ namespace DriveSim.Sim
             if (lane.IsRing) { double L = lane.Length; ahead = ((ahead % L) + L) % L; }
             if (ahead < -NpcCarLength) return double.PositiveInfinity;   // clear of it
             if (ahead < NpcCarLength * 0.8) return 0;                    // on it
-            return (ahead - NpcCarLength * 0.8) / Math.Max(Npcs[k].Speed, 0.5);
+            // A car that has slowed (behind someone, or pulling away) will speed up again: estimate with at least
+            // 60% of the speed it drives at, so a yielding car does not pull out in front of it.
+            return (ahead - NpcCarLength * 0.8) / Math.Max(Npcs[k].Speed, Math.Max(0.5, Track.Npcs[k].SpeedKmh / 3.6 * 0.6));
         }
 
         /// <summary>The careful driver's ceiling on speed for what is ahead on its own lane.</summary>
@@ -162,14 +164,18 @@ namespace DriveSim.Sim
 
         static Vec2 Dir(Lane lane, double s) { double a = TangentAngle(lane, s); return new Vec2(Math.Cos(a), Math.Sin(a)); }
 
-        /// <summary>A turning lane that begins on another lane counts as that lane for yielding: a westbound car
-        /// that later turns is still westbound traffic until it does.</summary>
-        bool LaneStartsAs(string laneId, string baseId)
+        /// <summary>Is a car on laneId, where it passes p, traffic of baseId? Yes if it is that lane, or if its own lane
+        /// runs through p (within 2 m) going the same way baseId goes there - a route that turns onto a street, or
+        /// off it later, is that street's traffic while it is on it.</summary>
+        bool SameTrafficAt(string laneId, string baseId, Vec2 p)
         {
+            if (laneId == baseId) return true;
             Lane a = Track.Lanes[laneId], b = Track.Lanes[baseId];
             if (a.IsRing || b.IsRing) return false;
-            Vec2 p = a.PointAt(0); double sb = b.ProjectS(p);
-            return Vec2.Distance(b.PointAt(sb), p) < 0.5;
+            double sa = a.ProjectS(p), sb = b.ProjectS(p);
+            if (Vec2.Distance(a.PointAt(sa), p) > 2.0) return false;
+            Vec2 da = Dir(a, sa), db = Dir(b, sb);
+            return da.X * db.X + da.Y * db.Y > 0.7;   // within ~45°: a car already rounding the corner still counts
         }
 
         void UpdateCareful(int i, NpcSpec n, Lane lane)
@@ -237,7 +243,7 @@ namespace DriveSim.Sim
                 }
                 else
                     for (int k = 0; k < Npcs.Length && !someone; k++)
-                        if (k != i && LaneStartsAs(Track.Npcs[k].Lane, y.To))
+                        if (k != i && SameTrafficAt(Track.Npcs[k].Lane, y.To, y.At))
                             someone = ArrivalS(k, y.At) < y.GapS;
                 if (someone) limit = Math.Min(limit, stopBy(wait));
             }
@@ -257,7 +263,9 @@ namespace DriveSim.Sim
                     double off = Vec2.Distance(lane.PointAt(sk), Npcs[k].Pos);
                     Vec2 kDir = Dir(Track.Lanes[Track.Npcs[k].Lane], Npcs[k].S);
                     double same = myDir.X * kDir.X + myDir.Y * kDir.Y;
-                    if (off > (same > 0.5 ? 2.2 : 1.8) || same < -0.3) continue;   // oncoming, or not on this path
+                    // Not on this path (an oncoming car is 3.5 m away in its own lane). A car on the path pointing any
+                    // other way - mid-turn across it, or the wrong way round - is something to stop for.
+                    if (off > (same > 0.5 ? 2.2 : 1.8)) continue;
                     ds = sk - s;
                     if (ds > 0 && ds < 40) ds += same > 0.5 ? 0 : -2.0;
                 }
@@ -296,6 +304,15 @@ namespace DriveSim.Sim
             if (phase < walk) { st.Active = true; st.Pos = from + d * (phase / walk); }
             else st.Pos = to;   // standing at the far kerb until the next walk
             return st;
+        }
+
+        /// <summary>Does the car point the way this rule's approach goes? Always true for a rule without a heading.</summary>
+        bool HeadingOk(RuleSpec spec)
+        {
+            if (double.IsNaN(spec.HeadingDeg)) return true;
+            double d = Ego.Heading * 180 / Math.PI - spec.HeadingDeg;
+            d = ((d % 360) + 540) % 360 - 180;
+            return Math.Abs(d) <= spec.HeadingTolDeg;
         }
 
         static double SegmentDistance(Vec2 p, Vec2 a, Vec2 b)
@@ -388,8 +405,11 @@ namespace DriveSim.Sim
                 }
                 else if (spec.Type == "must_yield")
                 {
+                    // Judged once per visit to the zone: on entry, or - with a heading - the first moment inside while
+                    // the car points that approach's way (a left turn swings into its zone gradually).
                     bool inZ = Track.Zones[spec.Zone].Contains(Ego.Pos);
-                    if (inZ && !st.InZone) CheckYield(spec);
+                    if (!inZ) st.Stopped = false;
+                    else if (!st.Stopped && HeadingOk(spec)) { st.Stopped = true; CheckYield(spec); }
                     st.InZone = inZ;
                 }
                 else if (spec.Type == "must_stop_at_signal")
@@ -408,7 +428,7 @@ namespace DriveSim.Sim
                     }
                     st.Light = light;
                     bool inZ = zone.Contains(front) || zone.Contains(Ego.Pos);
-                    if (inZ && !st.InZone)
+                    if (inZ && !st.InZone && HeadingOk(spec))
                     {
                         if (light == SignalLight.Red || light == SignalLight.RedYellow) AddFault(spec.Id, spec.FactId, spec.Severity);
                         else if (light == SignalLight.Yellow && st.CouldStop) AddFault(spec.Id, spec.FactId, spec.YellowSeverity);
@@ -493,10 +513,9 @@ namespace DriveSim.Sim
                 // point - a westbound car that will turn later is westbound traffic until it does.
                 string own = Track.Npcs[i].Lane;
                 if (!Npcs[i].Active || Npcs[i].Speed < 0.1) continue;
-                if (own != spec.ToLane && !LaneStartsAs(own, spec.ToLane)) continue;
+                if (!SameTrafficAt(own, spec.ToLane, cp)) continue;   // turns off before, or another street's traffic
                 var lane = Track.Lanes[own];
                 double sCp = lane.ProjectS(cp);
-                if (own != spec.ToLane && Vec2.Distance(lane.PointAt(sCp), cp) > 2.0) continue;   // turns off before
                 double ahead = sCp - Npcs[i].S;
                 if (lane.IsRing) { double L = lane.Length; ahead = ((ahead % L) + L) % L; }
                 if (ahead < 0) continue;                                        // already past the conflict point

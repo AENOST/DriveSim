@@ -96,6 +96,10 @@ badW(t => { turner(t).yield[0].to = 'nowhere'; }, 'an NPC yielding to an unknown
 badW(t => { turner(t).yield[0].gap_s = 0; }, 'an NPC yield gap of 0 s');
 badW(t => { turner(t).yield[0].at = [1]; }, 'an NPC yield point that is not a point');
 badW(t => { turner(t).drive = 'fixed'; }, 'a fixed-time NPC that is meant to yield');
+const headed = t => t.rules.find(r => r.heading_deg !== undefined);
+ok(!!headed(twoWay.track), 'the grid town gives junction rules a heading (which approach they belong to)');
+badW(t => { headed(t).heading_tol_deg = 120; }, 'a 120° heading window');
+badW(t => { const r = t.rules.find(q => q.type === 'max_speed'); r.heading_deg = 0; }, 'a heading on a speed limit');
 badS(t => { t.rules.find(r => r.type === 'must_stop').zone = 'nowhere'; }, 'must_stop on an unknown zone');
 const mediumId = list.find(f => f.confidence === 'medium');
 if (mediumId) bad(t => { t.learning_goals = [mediumId.id]; }, 'medium-confidence fact');

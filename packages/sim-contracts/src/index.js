@@ -77,6 +77,12 @@ function validateTrack(t, facts) {
   need(Array.isArray(t.rules) && t.rules.length >= 1, 'at least one rule');
   const ruleIds = new Set();
   (t.rules || []).forEach(r => {
+    // heading_deg (optional): which approach a must_yield / must_stop_at_signal rule belongs to.
+    if (r.heading_deg !== undefined) {
+      need(isNum(r.heading_deg), `rule ${r.id}: heading_deg must be a number`);
+      need(r.type === 'must_yield' || r.type === 'must_stop_at_signal', `rule ${r.id}: heading_deg only applies to must_yield and must_stop_at_signal`);
+      need(r.heading_tol_deg === undefined || (isNum(r.heading_tol_deg) && r.heading_tol_deg > 0 && r.heading_tol_deg <= 90), `rule ${r.id}: heading_tol_deg must be 1-90`);
+    }
     need(typeof r.id === 'string' && !ruleIds.has(r.id), `rule id missing or duplicate: ${r.id}`); ruleIds.add(r.id);
     need(PREDICATES.includes(r.type), `rule ${r.id}: unknown predicate ${r.type}`);
     need(SEVERITIES.includes(r.severity), `rule ${r.id}: bad severity`);

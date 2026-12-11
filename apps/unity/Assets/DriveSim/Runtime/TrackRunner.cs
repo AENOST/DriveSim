@@ -33,6 +33,8 @@ namespace DriveSim.Game
         public uint RouteSeed = 0;
         [Tooltip("Ask the planner for at least this many decisions (junctions) before the finish.")]
         public int MinDecisions = 3;
+        [Tooltip("At most this many decisions in a planned route.")]
+        public int MaxDecisions = 5;
         [Tooltip("sv or en. Overwritten from GameSettings on start and whenever the learner changes it.")] public string Language = "sv";
         [Tooltip("Print what the instructor says. Overwritten from GameSettings, like Language.")]
         public bool ShowInstructorText = true;
@@ -253,7 +255,7 @@ namespace DriveSim.Game
             if (PlanRoute)
             {
                 uint seed = RouteSeed != 0 ? RouteSeed : (uint)UnityEngine.Random.Range(1, int.MaxValue);
-                Lesson planned = track.Network != null ? RoutePlanner.Plan(track, seed, new PlanOptions { MinJunctions = MinDecisions }) : null;
+                Lesson planned = track.Network != null ? RoutePlanner.Plan(track, seed, new PlanOptions { MinJunctions = MinDecisions, Junctions = Mathf.Max(MinDecisions, MaxDecisions), AvoidEarlyDeadEnds = true }) : null;
                 if (planned == null) { error = "This track has no road network a route can be planned on."; Debug.LogError(error); return; }
                 Debug.Log("Planned route, seed " + seed + ": " + planned.Steps.Count + " steps");
                 lesson = new LessonRun(planned, sim);   // first Observe (the intro) waits for StartDriving

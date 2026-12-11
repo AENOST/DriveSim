@@ -148,8 +148,7 @@ namespace SimCore.Tests
                 }
                 if (r.Type == "must_stop_at_signal")
                 {
-                    var gz = sim.Track.Zones[r.Zone];
-                    foreach (var p in path.Points) if (gz.DistanceTo(p) < 1.0) { signals.Add(r); break; }
+                    if (Applies(sim.Track.Zones[r.Zone], r, path.Points)) signals.Add(r);
                     continue;
                 }
                 if (r.Type == "must_yield_pedestrian")
@@ -159,8 +158,7 @@ namespace SimCore.Tests
                     continue;
                 }
                 if (r.Type != "must_yield") continue;
-                var z = sim.Track.Zones[r.Zone];
-                foreach (var p in path.Points) if (z.DistanceTo(p) < 1.0) { yields.Add(r); break; }
+                if (Applies(sim.Track.Zones[r.Zone], r, path.Points)) yields.Add(r);
             }
             while (!sim.Done && sim.Tick < maxTicks)
             {
@@ -248,6 +246,22 @@ namespace SimCore.Tests
             }
         }
 
+        /// <summary>Does the path run through the rule's zone - and, for a rule with a heading, while pointing that
+        /// rule's way? (The sim judges such a rule only then; a driver crossing the junction another way ignores it.)</summary>
+        static bool Applies(Zone z, RuleSpec r, List<Vec2> pts)
+        {
+            for (int i = 0; i + 1 < pts.Count; i++)
+            {
+                if (z.DistanceTo(pts[i]) >= 1.0) continue;
+                if (double.IsNaN(r.HeadingDeg)) return true;
+                Vec2 d = pts[i + 1] - pts[i];
+                double h = Math.Atan2(d.Y, d.X) * 180 / Math.PI - r.HeadingDeg;
+                h = ((h % 360) + 540) % 360 - 180;
+                if (Math.Abs(h) <= r.HeadingTolDeg) return true;
+            }
+            return false;
+        }
+
         // Nobody in the walk zone from now until well after the car would have crossed it.
         static bool PedestriansClear(Simulation sim, RuleSpec r, double dist)
         {
@@ -312,21 +326,48 @@ namespace SimCore.Tests
             return p;
         }
 
-        /// <summary>The path a planned lesson on track.town.storgatan.001 asks for: right-hand lanes 1.75 m either side
-        /// of each centre line, left turns swung close to the middle (TrF 3 kap. 26 §) and into the side road's right lane.</summary>
-        public static RoutePath StorgatanPath(Lesson plan)
+        /// <summary>The path a planned lesson asks for on a grid of straight two-way streets (track.town.storgatan.001):
+        /// along each road's lane, rounding each corner with a 5.5 m (right) or 7 m (left) arc, at a little under
+        /// the street's limit, and on to the middle of the finish zone.</summary>
+        public static RoutePath NetworkPath(Track t, Lesson plan)
         {
-            const double o = 1.75;
-            var p = new RoutePath().To(new Vec2(-225, -o), 40);
+            var p = new RoutePath();
+            string road = t.Network.StartRoad;
+            Func<string, Lane> laneOf = r => t.Lanes[t.Network.Roads[r].Lane];
+            Func<Lane, double> kmh = l => (l.SpeedLimitKmh > 0 ? l.SpeedLimitKmh : 40) - 4;
+            Vec2 at = t.EgoPos; p.To(at, kmh(laneOf(road)));
             foreach (var st in plan.Steps)
             {
-                double c = st.TargetZone.StartsWith("j1") ? -100 : st.TargetZone.StartsWith("j2") ? 60 : 170;
-                if (st.TargetZone.EndsWith("_straight")) p.To(new Vec2(c + 20, -o), 40);
-                else if (st.TargetZone.EndsWith("_left")) p.To(new Vec2(c + o - 7, -o), 15).Arc(new Vec2(c + o - 7, 7 - o), 7, -90, 0, 15).To(new Vec2(c + o, 110), 25);
-                else if (st.TargetZone.EndsWith("_right")) p.To(new Vec2(c - o - 5, -o), 15).Arc(new Vec2(c - o - 5, -o - 5), 5, 90, 0, 12).To(new Vec2(c - o, -110), 25);
+                if (st.Id == "finish") break;
+                Move mv = null;
+                foreach (var kv in t.Network.MovesFrom(road)) if (kv.Value.Zone == st.TargetZone) mv = kv.Value;
+                if (mv == null) throw new InvalidOperationException("no move into " + st.TargetZone + " from " + road);
+                Lane a = laneOf(road), b = laneOf(mv.To);
+                Vec2 da = a.PointAt(a.Length) - a.PointAt(0), db = b.PointAt(b.Length) - b.PointAt(0);
+                da = da * (1 / da.Length); db = db * (1 / db.Length);
+                double cross = da.X * db.Y - da.Y * db.X;
+                if (Math.Abs(cross) > 0.5)
+                {
+                    // Corner = where the two lane lines meet.
+                    Vec2 a0 = a.PointAt(0), b0 = b.PointAt(0);
+                    double tt = ((b0.X - a0.X) * db.Y - (b0.Y - a0.Y) * db.X) / (da.X * db.Y - da.Y * db.X);
+                    Vec2 corner = a0 + da * tt;
+                    double r = cross > 0 ? 7.0 : 5.5, v = cross > 0 ? 18 : 15;
+                    Vec2 t1 = corner + da * (-r), centre = t1 + db * r;
+                    p.To(t1 + da * (-6), kmh(a)).To(t1, v);
+                    double a1 = Math.Atan2(t1.Y - centre.Y, t1.X - centre.X) * 180 / Math.PI;
+                    double a2 = a1 + (cross > 0 ? 90 : -90);
+                    p.Arc(centre, r, a1, a2, v);
+                    at = corner + db * r;
+                }
+                road = mv.To;
             }
-            var last = plan.Steps[plan.Steps.Count - 1].TargetZone;
-            if (last == "fin_se") p.To(new Vec2(270, -o), 35);
+            // On along the last road to the finish zone (or to the end of the lane).
+            Lane last = laneOf(road);
+            var fz = t.Network.Roads[road].FinishZone;
+            Vec2 end = last.PointAt(last.Length);
+            if (fz != null) { var z = t.Zones[fz]; end = last.PointAt(Math.Min(last.Length, last.ProjectS(z.Mid) + 25)); }
+            p.To(end, kmh(last));
             return p;
         }
 }

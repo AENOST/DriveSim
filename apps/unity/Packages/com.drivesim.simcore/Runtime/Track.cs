@@ -11,6 +11,10 @@ namespace DriveSim.Sim
     {
         public string Id, Type, FactId, Zone, ConflictPoint, ToLane, WalkZone;   // WalkZone: must_yield_pedestrian
         public string Signal; public Severity YellowSeverity = Severity.Major;   // must_stop_at_signal
+        /// <summary>Optional, must_yield and must_stop_at_signal: judged only while the car points this way (track
+        /// degrees, 0 = east), within HeadingTolDeg. A junction approached from four sides has four sets of rules on
+        /// overlapping ground; the heading says which approach a rule belongs to. NaN = any heading.</summary>
+        public double HeadingDeg = double.NaN, HeadingTolDeg = 45;
         public Severity Severity;
         public double Kmh, ToleranceKmh, MinGapS, MinS;
     }
@@ -389,6 +393,14 @@ namespace DriveSim.Sim
                 string sev = Json.Str(Json.Get(o, "severity", "rule " + rs.Id), "severity");
                 if (sev == "minor") rs.Severity = Severity.Minor; else if (sev == "major") rs.Severity = Severity.Major; else if (sev == "critical") rs.Severity = Severity.Critical;
                 else problems.Add("rule " + rs.Id + ": bad severity " + sev);
+                object hd;
+                if (o.TryGetValue("heading_deg", out hd))
+                {
+                    rs.HeadingDeg = Json.Num(hd, "heading_deg");
+                    object ht; if (o.TryGetValue("heading_tol_deg", out ht)) rs.HeadingTolDeg = Json.Num(ht, "heading_tol_deg");
+                    if (rs.HeadingTolDeg <= 0 || rs.HeadingTolDeg > 90) problems.Add("rule " + rs.Id + ": heading_tol_deg must be 1-90");
+                    if (rs.Type != "must_yield" && rs.Type != "must_stop_at_signal") problems.Add("rule " + rs.Id + ": heading_deg only applies to must_yield and must_stop_at_signal");
+                }
                 if (rs.Type == "max_speed")
                 {
                     rs.Zone = Json.Str(Json.Get(o, "zone", "rule " + rs.Id), "zone"); rs.Kmh = Json.Num(Json.Get(o, "kmh", "rule " + rs.Id), "kmh"); rs.ToleranceKmh = Json.Num(Json.Get(o, "tolerance_kmh", "rule " + rs.Id), "tolerance_kmh");
