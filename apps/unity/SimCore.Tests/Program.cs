@@ -801,17 +801,17 @@ namespace SimCore.Tests
                 string sgPath = Path.Combine(root, "packages/sim-contracts/tracks/track.town.storgatan.001.json");
                 string sgJson = File.ReadAllText(sgPath);
                 var sg = TrackLoader.Parse(sgJson);
-                Func<double, double, double, string> egoAt = (x, y, h) => sgJson.Replace("\"ego\": {\n    \"pos\": [\n      -325.0,\n      -1.75\n    ],\n    \"heading_deg\": 0,",
+                Func<double, double, double, string> egoAt = (x, y, h) => sgJson.Replace("\"ego\": {\n    \"pos\": [\n      -325.0,\n      -2.25\n    ],\n    \"heading_deg\": 0,",
                     "\"ego\": {\n    \"pos\": [\n      " + x.ToString(System.Globalization.CultureInfo.InvariantCulture) + ",\n      " + y.ToString(System.Globalization.CultureInfo.InvariantCulture) + "\n    ],\n    \"heading_deg\": " + h.ToString(System.Globalization.CultureInfo.InvariantCulture) + ",");
                 Ok(egoAt(0, 0, 0) != sgJson, "storgatan: test setup can move the learner's start");
-                Ok(sg.Carriageways.Count == 6 && sg.Carriageways.TrueForAll(c => c.Centre == CentreLine.Dashed && c.Width == 7), "storgatan: six two-way streets, 7 m wide, dashed down the middle");
+                Ok(sg.Carriageways.Count == 6 && sg.Carriageways.TrueForAll(c => c.Centre == CentreLine.Dashed && c.Width == 9), "storgatan: six two-way streets, 9 m wide, dashed down the middle");
                 Ok(sg.Network.Junctions.Count == 8 && sg.Network.Roads.Count >= 40, "storgatan: a grid - eight junctions, " + sg.Network.Roads.Count + " road stretches");
                 bool forty = sg.Rules.TrueForAll(r => r.Type != "max_speed" || (r.Zone == "speed_skolgatan" ? r.Kmh == 30 : r.Kmh == 40));
                 Ok(forty && sg.Rules.Exists(r => r.Type == "max_speed" && r.Kmh == 30), "storgatan: 40 km/h in town (signed, C31), 30 on the school street");
                 Ok(sg.Signs.Exists(x => x.Type == "c31" && x.RuleId == "speed_storgatan" && x.Kmh == 40) && sg.Signs.FindAll(x => x.Type == "b1").Count == 12, "storgatan: a 40 sign where the lesson starts, and B1 at the twelve give-way approaches");
                 {
                     int rejected = 0;
-                    var muts = new[] { new[] { "\"width\": 7.0", "\"width\": 3.0" }, new[] { "\"centre_line\": \"dashed\"", "\"centre_line\": \"wavy\"" },
+                    var muts = new[] { new[] { "\"width\": 9.0", "\"width\": 3.0" }, new[] { "\"centre_line\": \"dashed\"", "\"centre_line\": \"wavy\"" },
                                        new[] { "\"carriageways\"", "\"carriageways_gone\"" }, new[] { "\"heading_tol_deg\": 45", "\"heading_tol_deg\": 120" } };
                     foreach (var mt in muts)
                     {
@@ -829,7 +829,7 @@ namespace SimCore.Tests
                 }
                 Ok(sg.Signals.Count == 4 && !clash && allRed >= 2.0, "storgatan: the lights never give crossing directions green together, with all-red between (" + allRed.ToString("0.0") + " s)");
                 var stg = sg.Carriageways.Find(c => c.Id == "storgatan"); double lft; Vec2 tg;
-                Ok(stg.Offset(new Vec2(0, -1.75), out lft, out tg) && Math.Abs(lft + 1.75) < 1e-9 && !stg.Offset(new Vec2(0, 5), out lft, out tg), "keep_right: the eastbound lane is 1.75 m right of Storgatan's middle; the pavement is not on it");
+                Ok(stg.Offset(new Vec2(0, -2.25), out lft, out tg) && Math.Abs(lft + 2.25) < 1e-9 && !stg.Offset(new Vec2(0, 6), out lft, out tg), "keep_right: the eastbound lane is 2.25 m right of Storgatan's middle; the pavement is not on it");
 
                 // Routes vary: many different walks through the grid, every junction used, ending all over town.
                 var routes = new HashSet<string>(); var junctionsUsed = new HashSet<string>(); var ends = new HashSet<string>();
@@ -872,8 +872,8 @@ namespace SimCore.Tests
                 // keep_right: two trips into the oncoming lane are two faults; hugging the middle is fine.
                 {
                     var s = new Simulation(sg, 1); s.StopAtEndZone = false;
-                    Bots.Polite(s, new Bots.RoutePath().To(new Vec2(-325, -1.75), 30).To(new Vec2(-305, 1.75), 30).To(new Vec2(-270, 1.75), 30)
-                        .To(new Vec2(-260, -1.75), 30).To(new Vec2(-250, -1.75), 30).To(new Vec2(-240, 1.75), 30).To(new Vec2(-215, 1.75), 30), null, 3000);
+                    Bots.Polite(s, new Bots.RoutePath().To(new Vec2(-325, -2.25), 30).To(new Vec2(-305, 2.25), 30).To(new Vec2(-270, 2.25), 30)
+                        .To(new Vec2(-260, -2.25), 30).To(new Vec2(-250, -2.25), 30).To(new Vec2(-240, 2.25), 30).To(new Vec2(-215, 2.25), 30), null, 3000);
                     var kr = s.Faults.FindAll(f => f.RuleId == "keep_right");
                     Ok(kr.Count == 2 && kr[0].FactId == "rf.trafikregler.korfalt.hoger" && kr[0].Severity == Severity.Major, "keep_right: two trips into the oncoming lane are two major faults, citing the keep-right fact (" + kr.Count + ")");
                     var e = new LessonEvent { Kind = LessonEventKind.RuleFault, RuleType = "keep_right" };
@@ -886,7 +886,7 @@ namespace SimCore.Tests
                 // Straight on along Storgatan through J3 (where Storgatan has priority), at many moments: never a
                 // give-way fault - the rules for the other approaches lie on the same ground but point other ways.
                 {
-                    var tr = TrackLoader.Parse(egoAt(110, -1.75, 0)); int faultRuns = 0; var seen = new HashSet<string>();
+                    var tr = TrackLoader.Parse(egoAt(110, -2.25, 0)); int faultRuns = 0; var seen = new HashSet<string>();
                     for (double hold = 0; hold <= 120; hold += 3)
                     {
                         var x = new Simulation(tr, 1); x.StopAtEndZone = false;
@@ -903,7 +903,7 @@ namespace SimCore.Tests
 
                 // B1: straight out of Parkvägen across Storgatan without looking is a fault, at some moment.
                 {
-                    var tr = TrackLoader.Parse(egoAt(168.25, 60, 270)); int b1 = 0; string fact = null;
+                    var tr = TrackLoader.Parse(egoAt(167.75, 60, 270)); int b1 = 0; string fact = null;
                     for (double hold = 0; hold <= 90; hold += 3)
                     {
                         var x = new Simulation(tr, 1); x.StopAtEndZone = false;
@@ -918,11 +918,42 @@ namespace SimCore.Tests
                     Ok(b1 > 0 && fact == "rf.trafikregler.vagmarken.b1-vajningsplikt", "B1: crossing Storgatan from Parkvägen in front of traffic is a fault citing B1 Väjningsplikt (" + b1 + " of 31 runs)");
                 }
 
+                // The learner waits at each B1 line in turn: traffic with right of way - including cars turning left
+                // across - must not stand waiting for the learner, who is waiting for them (Kirill, 2026-12-11).
+                {
+                    double longest = 0; string who = ""; int approaches = 0;
+                    foreach (var r in sg.Rules)
+                    {
+                        if (r.Zone == null || !r.Zone.StartsWith("giveway_") || !r.Id.EndsWith("_e") && !r.Id.EndsWith("_n")) continue;   // once per approach
+                        string jid = r.Zone.Substring(8, 2); double ang = r.HeadingDeg * Math.PI / 180;
+                        Vec2 c = sg.Zones[jid + "_at"].Mid, d = new Vec2(Math.Cos(ang), Math.Sin(ang)), rt = new Vec2(d.Y, -d.X);
+                        Vec2 at = c + d * (-(4.5 + 0.7) - 4.0) + rt * 2.25;
+                        string js = egoAt(at.X, at.Y, r.HeadingDeg);
+                        var tr = TrackLoader.Parse(js); var x = new Simulation(tr, 1); x.StopAtEndZone = false; approaches++;
+                        var still = new double[x.Npcs.Length];
+                        while (x.Time < 160)
+                        {
+                            x.Step(new VehicleInput(0, 1, 0));
+                            for (int k = 0; k < x.Npcs.Length; k++)
+                            {
+                                var n = x.Npcs[k];
+                                // Right of way here: on the crossing street, not on the learner's own.
+                                Lane ln = tr.Lanes[tr.Npcs[k].Lane]; Vec2 nd = ln.PointAt(n.S + 0.5) - ln.PointAt(n.S);
+                                bool crossing = Math.Abs(nd.X * d.X + nd.Y * d.Y) < 0.3 * nd.Length;
+                                bool near = n.Active && crossing && Vec2.Distance(n.Pos, c) < 16 && n.Speed < 0.1;
+                                still[k] = near ? still[k] + Simulation.Dt : 0;
+                                if (still[k] > longest) { longest = still[k]; who = tr.Npcs[k].Id + " at " + jid; }
+                            }
+                        }
+                    }
+                    Ok(approaches >= 10 && longest < 6, "give way: at every B1 line (" + approaches + "), traffic with right of way does not stand waiting for the learner waiting there (longest " + longest.ToString("0.0") + " s, " + who + ")");
+                }
+
                 // Left turn at the lights across an oncoming car: a fault (TrF 3 kap. 24 §).
                 {
                     var s = new Simulation(sg, 1); s.StopAtEndZone = false;
-                    var go = new Bots.RoutePath().To(new Vec2(-325, -1.75), 40).To(new Vec2(-106, -1.75), 40);
-                    var turn = new Bots.RoutePath().To(new Vec2(-108, -1.75), 20).To(new Vec2(-105.25, -1.75), 20).Arc(new Vec2(-105.25, 5.25), 7, -90, 0, 20).To(new Vec2(-98.25, 60), 25);
+                    var go = new Bots.RoutePath().To(new Vec2(-325, -2.25), 40).To(new Vec2(-106, -2.25), 40);
+                    var turn = new Bots.RoutePath().To(new Vec2(-108, -2.25), 20).To(new Vec2(-104.75, -2.25), 20).Arc(new Vec2(-104.75, 4.75), 7, -90, 0, 20).To(new Vec2(-97.75, 60), 25);
                     var f = new Bots.Follower(go.Points, 6); bool turned = false;
                     var sigEb = sg.Signals.Find(x => x.Id == "sig_j1_e"); int sigIdx = sg.Signals.IndexOf(sigEb);
                     while (s.Time < 300 && !turned)
@@ -931,7 +962,7 @@ namespace SimCore.Tests
                         int onc = -1;
                         for (int k = 0; k < s.Npcs.Length; k++)
                         {
-                            if (!s.Npcs[k].Active || s.Npcs[k].Speed < 5 || s.Npcs[k].Pos.X < -90 || s.Npcs[k].Pos.X > -72 || Math.Abs(s.Npcs[k].Pos.Y - 1.75) > 0.3) continue;
+                            if (!s.Npcs[k].Active || s.Npcs[k].Speed < 5 || s.Npcs[k].Pos.X < -90 || s.Npcs[k].Pos.X > -72 || Math.Abs(s.Npcs[k].Pos.Y - 2.25) > 0.3) continue;
                             var ln = sg.Lanes[sg.Npcs[k].Lane]; double sk = ln.ProjectS(s.Npcs[k].Pos);
                             if (ln.PointAt(sk + 1).X < s.Npcs[k].Pos.X) onc = k;   // heading west, towards the junction
                         }
@@ -952,7 +983,7 @@ namespace SimCore.Tests
                         s.Step(new VehicleInput(0, 1, 0));
                         for (int k = 0; k < s.Npcs.Length; k++)
                         {
-                            if (!s.Npcs[k].Active || s.Npcs[k].Speed >= 0.1 || Math.Abs(s.Npcs[k].Pos.Y - 1.75) > 0.3) continue;
+                            if (!s.Npcs[k].Active || s.Npcs[k].Speed >= 0.1 || Math.Abs(s.Npcs[k].Pos.Y - 2.25) > 0.3) continue;
                             if (s.Npcs[k].Pos.X < -95.5 && s.Npcs[k].Pos.X > -104) stuckInside = true;
                             if (s.Npcs[k].Pos.X > -95.5 && s.Npcs[k].Pos.X < -86) waitedAtOwn++;
                         }
@@ -989,7 +1020,7 @@ namespace SimCore.Tests
 
                     // The learner drives straight through J3 at 35 km/h at many moments: a car turning left from the
                     // oncoming lane never cuts across close in front, and sometimes visibly waits.
-                    var tr = TrackLoader.Parse(egoAt(0, -1.75, 0));
+                    var tr = TrackLoader.Parse(egoAt(0, -2.25, 0));
                     double closest = double.MaxValue; int waitedForLearner = 0, runs = 0;
                     for (double hold = 0; hold <= 150; hold += 1.5)
                     {
@@ -1002,7 +1033,7 @@ namespace SimCore.Tests
                             for (int k = 0; k < x.Npcs.Length; k++)
                             {
                                 if (!x.Npcs[k].Active || tr.Npcs[k].Lane != "r_st_j3") continue;
-                                if (x.Npcs[k].Speed > 1.0 && x.Npcs[k].Pos.Y < 1.2 && x.Npcs[k].Pos.X > x.Ego.Pos.X + 3.6) closest = Math.Min(closest, Vec2.Distance(x.Npcs[k].Pos, x.Ego.Pos + new Vec2(1.35, 0)));
+                                if (x.Npcs[k].Speed > 1.0 && x.Npcs[k].Pos.Y < 1.7 && x.Npcs[k].Pos.X > x.Ego.Pos.X + 3.6) closest = Math.Min(closest, Vec2.Distance(x.Npcs[k].Pos, x.Ego.Pos + new Vec2(1.35, 0)));
                                 if (x.Npcs[k].Speed < 0.2 && x.Npcs[k].Pos.X > 166 && x.Npcs[k].Pos.X < 180 && x.Ego.Pos.X < 172 && x.Ego.Pos.X > 100) sawWait = true;
                             }
                         }

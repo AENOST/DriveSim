@@ -265,4 +265,12 @@ its path from the network for any planned lesson. Weak spots: still nothing abou
 catalogue has no fact for it); give-way judging is by time-to-conflict at zone entry, which can be lenient to a
 learner who creeps in slowly; no huvudled signs (B4) - priority is shown only by the side streets' B1 signs.
 
+**Give way both ways, wider streets, 2026-12-11.** Kirill, first drive: waiting at a B1 line, the car with right of
+way stood waiting for him. Cause: an NPC's `yield` to "ego" fired for any learner pointing at the point from close
+by - including one waiting, pointed across, at their own give-way line. It now fires only when the learner moves
+with one of the streams the NPC gives way to at that point (within 60°). A test parks the learner at all twelve B1
+lines in turn: before the fix a car stood 113 s; now none stands more than 6 s. And turning, he had to swing into
+the other lane: streets are now 9 m (4.5 m lanes), and keep_right is not judged within 8 m of another street, where
+a turn settles into its lane.
+
 Not built yet: blinker scoring, a first-person camera (Kirill, 2026-12-09: wanted as a choice later, not now), and a device build.

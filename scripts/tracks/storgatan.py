@@ -4,7 +4,7 @@
 Run from the repo root:  python3 scripts/tracks/storgatan.py
 then copy the result to apps/unity/Assets/StreamingAssets/tracks/ (npm test checks the copies match).
 
-The town is a grid of two-way streets, every one 7 m wide with 3.5 m lanes either side of a dashed centre line:
+The town is a grid of two-way streets, every one 9 m wide with 4.5 m lanes either side of a dashed centre line:
 
     Nygatan  (y=160)   -230 ------ J4 ------ J5 ------ J6 ------ 290
                                    |         |         |
@@ -25,8 +25,8 @@ fact (nothing about reversing, say) there is no rule.
 """
 import json, math, os, sys
 
-O = 1.75                      # lane centre from the street's centre line
-W = 7.0                       # carriageway width
+O = 2.25                      # lane centre from the street's centre line (4.5 m lanes: room to turn in)
+W = 9.0                       # carriageway width
 YS0, YN = 0.0, 160.0          # Storgatan, Nygatan
 XK, XS2, XP = -100.0, 60.0, 170.0   # Kyrkogatan, Skolgatan, Parkvägen
 YSO = -140.0                  # Södergatan
@@ -120,7 +120,7 @@ for st in STREETS:
             if length >= 70 and not (st == "storgatan" and d == E and k == 0):
                 a0, a1 = (length - 45, length - 15) if nb == "end" else (30, 60)
                 zid = "fin_" + rid
-                zones.append(local_rect(zid, pa, d, (a0, a1), (-3.5, 0)))
+                zones.append(local_rect(zid, pa, d, (a0, a1), (-W / 2, 0)))
                 road["finish_zone"] = zid
             roads.append(road)
             if na != "end": road_from_into[(na, d, "out")] = rid
@@ -128,11 +128,11 @@ for st in STREETS:
 
 junctions = []
 for jid, (c, sts, arms, kind, giveway) in JUNCTIONS.items():
-    zones.append(rect(jid + "_at", add(c, (-5, -5)), add(c, (5, 5))))
+    zones.append(rect(jid + "_at", add(c, (-6, -6)), add(c, (6, 6))))
     exits = {}
     for d in arms:   # an exit leaves the junction towards arm d
         zid = "%s_to_%s" % (jid, {E: "e", N: "n", Wd: "w", S: "s"}[d])
-        zones.append(local_rect(zid, c, d, (10, 20), (-3.5, 0)))
+        zones.append(local_rect(zid, c, d, (11, 21), (-W / 2, 0)))
         exits[d] = zid
     moves = []
     for arm in arms:
@@ -152,16 +152,17 @@ network = {"start_road": "storgatan_e0", "roads": roads, "junctions": junctions}
 C31 = "rf.trafikregler.vagmarken.c31-hastighetsbegransning"
 for st, s in STREETS.items():
     a, b = s["ext"]
-    if st == "skolgatan": p, q = (s["at"] - 3.5, a + 8), (s["at"] + 3.5, b - 8)   # clear of both junctions
-    elif s["horizontal"]: p, q = (a - 5, s["at"] - 3.5), (b + 5, s["at"] + 3.5)
-    else: p, q = (s["at"] - 3.5, a - 5), (s["at"] + 3.5, b + 5)
+    h = W / 2
+    if st == "skolgatan": p, q = (s["at"] - h, a + 8), (s["at"] + h, b - 8)   # clear of both junctions
+    elif s["horizontal"]: p, q = (a - 5, s["at"] - h), (b + 5, s["at"] + h)
+    else: p, q = (s["at"] - h, a - 5), (s["at"] + h, b + 5)
     zones.append(rect("speed_" + st, p, q))
     rules.append({"id": "speed_" + st, "type": "max_speed", "zone": "speed_" + st, "kmh": s["kmh"],
                   "tolerance_kmh": 3, "fact": C31, "severity": "major"})
 rules.append({"id": "keep_right", "type": "keep_right", "fact": "rf.trafikregler.korfalt.hoger", "severity": "major"})
 
 def sign_c31(i, at, d, rule):
-    p = add(at, right(d), 4.8)
+    p = add(at, right(d), W / 2 + 1.3)
     signs.append({"id": i, "type": "c31", "pos": r3(p), "facing_deg": (ANG[d] + 180) % 360, "rule": rule, "fact": C31})
 sign_c31("c31_start", (ST[0] + 22, YS0), E, "speed_storgatan")
 sign_c31("c31_skola_n", (XS2, YS0 + 12), N, "speed_skolgatan")
@@ -177,11 +178,11 @@ signals = []
 c1 = JUNCTIONS["j1"][0]
 for d, ph in ((E, EW), (Wd, EW), (N, NS), (S, NS)):
     sid = "sig_j1_" + {E: "e", N: "n", Wd: "w", S: "s"}[d]
-    line_c = add(c1, d, -6)
-    signals.append({"id": sid, "pos": r3(add(add(c1, d, -6.5), right(d), 4.6)), "facing_deg": (ANG[d] + 180) % 360,
-                    "stop_line": [r3(add(line_c, right(d), 3.5)), r3(line_c)], "phases": ph})
+    line_c = add(c1, d, -7)
+    signals.append({"id": sid, "pos": r3(add(add(c1, d, -7.5), right(d), W / 2 + 1.1)), "facing_deg": (ANG[d] + 180) % 360,
+                    "stop_line": [r3(add(line_c, right(d), W / 2)), r3(line_c)], "phases": ph})
     zid = sid + "_zone"
-    zones.append(local_rect(zid, c1, d, (-6, 0), (-3.5, 0.5)))
+    zones.append(local_rect(zid, c1, d, (-7, 0), (-W / 2, 0.5)))
     rules.append({"id": "signal_j1_" + str(ANG[d]), "type": "must_stop_at_signal", "zone": zid, "signal": sid,
                   "heading_deg": ANG[d], "heading_tol_deg": 45,
                   "fact": "rf.trafikregler.trafiksignal.rott-gult", "severity": "critical", "yellow_severity": "major"})
@@ -195,13 +196,13 @@ for jid, (c, sts, arms, kind, giveway) in JUNCTIONS.items():
         tag = "%s_%d" % (jid, ANG[d])
         if arm in giveway:
             # B1: give way to traffic on the crossing street, both ways (TrF 3 kap. 18 §, sign B1).
-            line_c = add(c, d, -4.2)
-            signs.append({"id": "b1_" + tag, "type": "b1", "pos": r3(add(add(c, d, -5.5), right(d), 4.8)),
+            line_c = add(c, d, -W / 2 - 0.7)
+            signs.append({"id": "b1_" + tag, "type": "b1", "pos": r3(add(add(c, d, -W / 2 - 2), right(d), W / 2 + 1.3)),
                           "facing_deg": (ANG[d] + 180) % 360,
-                          "line": [r3(add(line_c, right(d), 3.5)), r3(line_c)],
+                          "line": [r3(add(line_c, right(d), W / 2)), r3(line_c)],
                           "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"})
             zid = "giveway_" + tag
-            zones.append(local_rect(zid, c, d, (-6.5, -1.5), (-3.5, 0)))
+            zones.append(local_rect(zid, c, d, (-W / 2 - 3, -2), (-W / 2, 0)))
             mine_x = add(c, right(d), O)               # my lane's line through the junction
             for od in street_dirs(other):
                 ol = lane_of[(other, od)]
@@ -218,7 +219,7 @@ for jid, (c, sts, arms, kind, giveway) in JUNCTIONS.items():
             if d not in arms: continue                 # no road ahead, nobody coming the other way
             onc = lane_of[(my_street, neg(d))]
             zid = "leftturn_" + tag
-            zones.append(local_rect(zid, c, d, (-3.5, 3.5), (-1.0, 3.5)))
+            zones.append(local_rect(zid, c, d, (-W / 2, W / 2), (-1.0, W / 2)))
             rules.append({"id": "yield_left_" + tag, "type": "must_yield", "zone": zid,
                           "conflict_point": cp("cp_left_" + tag, add(c, left(d), O)), "to_lane": onc, "min_gap_s": 3.0,
                           "heading_deg": (ANG[d] + 60) % 360, "heading_tol_deg": 40,
@@ -227,15 +228,16 @@ for jid, (c, sts, arms, kind, giveway) in JUNCTIONS.items():
 # Zebra crossings, and people using them and the pavements.
 crossings, pedestrians = [], []
 def zebra(i, c, horizontal_street, people):
-    if horizontal_street: a, b = (c[0], c[1] - 3.5), (c[0], c[1] + 3.5); road = rect(i, (c[0] - 2, c[1] - 3.5), (c[0] + 2, c[1] + 3.5)); walk = rect(i + "_walk", (c[0] - 2, c[1] - 5.5), (c[0] + 2, c[1] + 5.5))
-    else: a, b = (c[0] - 3.5, c[1]), (c[0] + 3.5, c[1]); road = rect(i, (c[0] - 3.5, c[1] - 2), (c[0] + 3.5, c[1] + 2)); walk = rect(i + "_walk", (c[0] - 5.5, c[1] - 2), (c[0] + 5.5, c[1] + 2))
+    h = W / 2
+    if horizontal_street: a, b = (c[0], c[1] - h), (c[0], c[1] + h); road = rect(i, (c[0] - 2, c[1] - h), (c[0] + 2, c[1] + h)); walk = rect(i + "_walk", (c[0] - 2, c[1] - h - 2), (c[0] + 2, c[1] + h + 2))
+    else: a, b = (c[0] - h, c[1]), (c[0] + h, c[1]); road = rect(i, (c[0] - h, c[1] - 2), (c[0] + h, c[1] + 2)); walk = rect(i + "_walk", (c[0] - h - 2, c[1] - 2), (c[0] + h + 2, c[1] + 2))
     crossings.append({"id": i, "a": r3(a), "b": r3(b), "width": 4})
     zones.extend([road, walk])
     rules.append({"id": "yield_ped_" + i, "type": "must_yield_pedestrian", "zone": i, "walk_zone": i + "_walk",
                   "fact": "rf.trafikregler.overgangsstalle.obevakat", "severity": "critical"})
     for k, (off, kmh, t0, period, flip) in enumerate(people):
-        if horizontal_street: p, q = (c[0] + off, c[1] - 6), (c[0] + off, c[1] + 6)
-        else: p, q = (c[0] - 6, c[1] + off), (c[0] + 6, c[1] + off)
+        if horizontal_street: p, q = (c[0] + off, c[1] - W / 2 - 2.5), (c[0] + off, c[1] + W / 2 + 2.5)
+        else: p, q = (c[0] - W / 2 - 2.5, c[1] + off), (c[0] + W / 2 + 2.5, c[1] + off)
         if flip: p, q = q, p
         pedestrians.append({"id": "%s_p%d" % (i, k + 1), "path": [r3(p), r3(q)], "speed_kmh": kmh, "spawn_t": t0, "period_s": period})
 zebra("xw_storgatan", (-20, YS0), True, [(-0.5, 4.5, 5, 34, False), (0.5, 5, 6, 34, True), (0, 4, 22, 68, False)])
@@ -244,9 +246,9 @@ zebra("xw_skola", (XS2, 45), False, [(-0.5, 4, 3, 28, False), (0.5, 3.5, 4, 28, 
 zebra("xw_skola_n", (XS2, 115), False, [(0, 4, 15, 40, True)])
 zebra("xw_nygatan", (-30, YN), True, [(0, 4.5, 8, 38, False), (0.5, 4, 26, 76, True)])
 zebra("xw_sodergatan", (40, YSO), True, [(0, 4.5, 10, 42, True)])
-for i, path, kmh, t0, per in (("walk_st_n", [(-60, 6.5), (20, 6.5)], 4.5, 0, 70), ("walk_st_s", [(120, -6.5), (0, -6.5)], 4, 2, 115),
-                              ("walk_p", [(XP + 6.5, 20), (XP + 6.5, 140)], 4.5, 1, 110), ("walk_ny", [(-200, YN + 6.5), (-120, YN + 6.5)], 4, 5, 80),
-                              ("walk_k", [(XK - 6.5, 30), (XK - 6.5, 130)], 4.5, 9, 90)):
+for i, path, kmh, t0, per in (("walk_st_n", [(-60, W / 2 + 3), (20, W / 2 + 3)], 4.5, 0, 70), ("walk_st_s", [(120, -(W / 2 + 3)), (0, -(W / 2 + 3))], 4, 2, 115),
+                              ("walk_p", [(XP + W / 2 + 3, 20), (XP + W / 2 + 3, 140)], 4.5, 1, 110), ("walk_ny", [(-200, YN + W / 2 + 3), (-120, YN + W / 2 + 3)], 4, 5, 80),
+                              ("walk_k", [(XK - W / 2 - 3, 30), (XK - W / 2 - 3, 130)], 4.5, 9, 90)):
     pedestrians.append({"id": i, "path": [r3(p) for p in path], "speed_kmh": kmh, "spawn_t": t0, "period_s": per})
 
 # ---- other road users: careful drivers on routes through the grid, turning, blinking and giving way

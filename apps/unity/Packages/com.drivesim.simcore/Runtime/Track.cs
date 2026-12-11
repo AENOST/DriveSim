@@ -86,6 +86,14 @@ namespace DriveSim.Sim
             double along = (p.X - c.X) * tangent.X + (p.Y - c.Y) * tangent.Y;   // beyond an end, the foot is the end point
             return Math.Abs(left) <= Width / 2 && Math.Abs(along) < 0.5;
         }
+
+        /// <summary>Within margin metres of this carriageway's surface (sideways and past its ends).</summary>
+        public bool Near(Vec2 p, double margin)
+        {
+            double s = Line.ProjectS(p);
+            Vec2 c = Line.PointAt(s);
+            return Vec2.Distance(c, p) <= Width / 2 + margin;
+        }
     }
 
     public sealed class NpcSpec

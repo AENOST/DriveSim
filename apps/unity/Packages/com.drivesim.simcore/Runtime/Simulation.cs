@@ -52,6 +52,8 @@ namespace DriveSim.Sim
         public const double StopSpeed = 0.05;   // m/s: a complete stop, not a roll
         /// <summary>keep_right: how far left of the centreline the middle of the car may be before it counts.</summary>
         public const double KeepRightSlackM = 0.5;
+        /// <summary>keep_right is not judged this close to another street: where a turn finishes.</summary>
+        public const double KeepRightJunctionGraceM = 8.0;
 
         public readonly Track Track; public readonly uint Seed;
         public readonly VehicleParams Params = new VehicleParams();
@@ -162,6 +164,22 @@ namespace DriveSim.Sim
         /// <summary>The careful driver's ceiling on speed for what is ahead on its own lane.</summary>
         const double NpcCarLength = 4.5, NpcAccel = 2.0, NpcBrake = 4.0, NpcComfortBrake = 2.5, NpcCornerAccel = 2.5;
 
+        /// <summary>Is the learner, pointing h, moving with one of the streams of traffic NPC n yields to at p?</summary>
+        bool EgoIsTrafficOf(NpcSpec n, Vec2 p, Vec2 h)
+        {
+            bool any = false;
+            foreach (var y in n.Yields)
+            {
+                if (y.To == "ego" || Vec2.Distance(y.At, p) > 0.5) continue;
+                any = true;
+                Lane b = Track.Lanes[y.To];
+                if (b.IsRing) return true;
+                Vec2 db = Dir(b, b.ProjectS(p));
+                if (h.X * db.X + h.Y * db.Y > 0.5) return true;
+            }
+            return !any;   // an "ego" yield with no lane beside it: as before, any learner heading there
+        }
+
         static Vec2 Dir(Lane lane, double s) { double a = TangentAngle(lane, s); return new Vec2(Math.Cos(a), Math.Sin(a)); }
 
         /// <summary>Is a car on laneId, where it passes p, traffic of baseId? Yes if it is that lane, or if its own lane
@@ -240,6 +258,10 @@ namespace DriveSim.Sim
                     Vec2 h = new Vec2(Math.Cos(Ego.Heading), Math.Sin(Ego.Heading)), d = y.At - Ego.Pos;
                     double along = d.X * h.X + d.Y * h.Y, side = Math.Abs(d.X * h.Y - d.Y * h.X);
                     someone = side < 3 && along > -4 && (along < 8 || along / Math.Max(Ego.Speed, 0.5) < y.GapS);
+                    // Only if the learner is the traffic this car gives way to - driving along one of the lanes it
+                    // yields to at this point. A learner waiting at their own give-way line, pointing across, is not
+                    // (Kirill, 2026-12-11: the car with right of way stood waiting for him while he waited for it).
+                    if (someone && !EgoIsTrafficOf(n, y.At, h)) someone = false;
                 }
                 else
                     for (int k = 0; k < Npcs.Length && !someone; k++)
@@ -462,7 +484,11 @@ namespace DriveSim.Sim
                         double l; Vec2 tg;
                         if (cw.Offset(mid, out l, out tg)) { count++; on = cw; left = l; tan = tg; }
                     }
-                    if (count == 1 && on.Centre != CentreLine.None)
+                    // ... nor in the few metres after a junction, where a turn ends: a car rounding a corner settles
+                    // into its lane there (Kirill, 2026-12-11: turning, he crossed into the other lane to get into his).
+                    bool nearJunction = false;
+                    if (count == 1) foreach (var cw in Track.Carriageways) if (cw != on && cw.Near(mid, KeepRightJunctionGraceM)) nearJunction = true;
+                    if (count == 1 && !nearJunction && on.Centre != CentreLine.None)
                     {
                         double along = h.X * tan.X + h.Y * tan.Y;
                         if (Math.Abs(along) > 0.7)
