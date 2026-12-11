@@ -21,6 +21,8 @@ namespace DriveSim.Game
         /// <summary>This frame's input, already combined with the keyboard (the keyboard wins when pressed).</summary>
         public VehicleInput Current { get; private set; }
         public Indicator Indicator { get { return blinker.State; } }
+        /// <summary>Reverse gear selected (the D/R button, or R on a keyboard).</summary>
+        public bool Reverse { get; private set; }
         /// <summary>Set while the pause menu is open: fingers are the menu's, and the car gets no input.</summary>
         public bool Suspended;
         /// <summary>Pixels the controls take at each side of the bottom of the screen, so the instructor's card
@@ -35,7 +37,7 @@ namespace DriveSim.Game
         float wheelDeg;
         bool gas, brake, left, right;
 
-        Rect gasR, brakeR, leftR, rightR, blinkLR, blinkRR;
+        Rect gasR, brakeR, leftR, rightR, blinkLR, blinkRR, gearR;
         Vector2 wheelC;
         float wheelRadius, unit;
         Texture2D wheelTex;
@@ -82,11 +84,13 @@ namespace DriveSim.Game
             double throttle = gas ? 1 : 0, brk = brake ? 1 : 0;
             if (kv > 0f) throttle = kv;
             if (kv < 0f) brk = -kv;
-            if (Suspended) { Current = new VehicleInput(0, 0, 0); return; }
+            if (Suspended) { Current = new VehicleInput(0, 0, 0, Reverse); return; }
             if (Input.GetKeyDown(KeyCode.Q)) blinker.Press(Indicator.Left);
             if (Input.GetKeyDown(KeyCode.E)) blinker.Press(Indicator.Right);
+            if (Input.GetKeyDown(KeyCode.R)) Reverse = !Reverse;   // R: reverse gear on and off
 
-            Current = new VehicleInput(throttle, brk, steer);
+            // Gas drives the way the gear points; the car itself refuses until it has stopped rolling the other way.
+            Current = new VehicleInput(throttle, brk, steer, Reverse);
             blinker.Observe(steer);
         }
 
@@ -126,7 +130,11 @@ namespace DriveSim.Game
             if (!began) return;
             if (Hit(blinkLR, p, pad)) blinker.Press(Indicator.Left);
             if (Hit(blinkRR, p, pad)) blinker.Press(Indicator.Right);
+            if (Hit(gearR, p, pad)) Reverse = !Reverse;
         }
+
+        /// <summary>Back to drive, for a new lesson.</summary>
+        public void ResetGear() { Reverse = false; }
 
         public void SetScheme(ControlScheme s)
         {
@@ -167,6 +175,8 @@ namespace DriveSim.Game
             sideReserve = Mathf.Max(leftEdge, w - brakeR.x) + m;
             blinkLR = new Rect(w / 2f - m / 2f - unit, m, unit, unit * 0.6f);
             blinkRR = new Rect(w / 2f + m / 2f, m, unit, unit * 0.6f);
+            // The gear selector sits above the brake, where a thumb finds it between stops.
+            gearR = new Rect(brakeR.x + (brakeR.width - unit * 0.9f) / 2f, brakeR.y - m - unit * 0.6f, unit * 0.9f, unit * 0.6f);
         }
 
         void OnGUI()
@@ -190,6 +200,11 @@ namespace DriveSim.Game
             GUI.DrawTexture(gasR, GameUI.Pedal(gas));
             labelStyle.normal.textColor = gas ? GameUI.YellowInk : GameUI.Muted;
             GUI.Label(new Rect(gasR.x, gasR.y, gasR.width, gasR.height - unit * 0.08f), "GAS", labelStyle);
+            // Gear: D for drive, R for reverse - yellow while in reverse, so it is hard to forget.
+            GUI.Box(gearR, GUIContent.none, GameUI.Pill);
+            GUI.color = Reverse ? GameUI.Yellow : keep;
+            GUI.Label(gearR, Reverse ? "R" : "D", arrowStyle);
+            GUI.color = keep;
 
             if (Scheme == ControlScheme.Buttons)
             {

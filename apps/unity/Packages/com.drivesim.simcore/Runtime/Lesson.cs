@@ -260,7 +260,7 @@ namespace DriveSim.Sim
                     // "Stanna här" is done only by stopping inside the zone - the same standstill as stopplikt.
                     // Rolling through and out the other side is a miss, and the instructor says why.
                     bool inside = done;
-                    done = inside && Sim.Ego.Speed <= Simulation.StopSpeed;
+                    done = inside && Math.Abs(Sim.Ego.Speed) <= Simulation.StopSpeed;
                     if (!done && inside) { inStopZone = true; break; }
                     if (!done && inStopZone) { inStopZone = false; Miss(cur, false, true); cur++; announced = false; continue; }
                 }

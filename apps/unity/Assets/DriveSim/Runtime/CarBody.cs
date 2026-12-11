@@ -31,7 +31,7 @@ namespace DriveSim.Game
         static readonly Color Amber = new Color(1.0f, 0.62f, 0.05f);
         static readonly Color AmberOff = new Color(0.45f, 0.32f, 0.12f);
 
-        GameObject brakeOn, brakeOff;
+        GameObject brakeOn, brakeOff, reverseLamp;
         readonly GameObject[] blinkL = new GameObject[3], blinkR = new GameObject[3];
 
         void OnEnable() { Rebuild(); }
@@ -119,6 +119,9 @@ namespace DriveSim.Game
                 Lamp("tail", new Vector3(s * x, 0.84f, rz), new Vector3(0.40f, 0.14f, 0.02f), TailBright).transform.SetParent(brakeOn.transform, true);
             }
             brakeOn.SetActive(false);
+            // A reversing lamp, lit in reverse gear: white, low beside the number plate.
+            reverseLamp = Lamp("reverse", new Vector3(-x * 0.55f, 0.62f, rz), new Vector3(0.16f, 0.08f, 0.02f), new Color(1f, 1f, 0.95f));
+            reverseLamp.SetActive(false);
             // Blinkers at the four corners, wrapping round so they show from the side too. Unity is left-handed:
             // with the car facing +z, its LEFT side is -x. (They were the wrong way round until Kirill saw the
             // right lamps flash for a left signal, 2026-12-10.)
@@ -146,6 +149,7 @@ namespace DriveSim.Game
             {
                 bool braking = Controls.Current.Brake > 0.05;
                 brakeOn.SetActive(braking); brakeOff.SetActive(!braking);
+                if (reverseLamp != null && reverseLamp.activeSelf != Controls.Reverse) reverseLamp.SetActive(Controls.Reverse);
             }
             bool flash = Mathf.Repeat(Time.time * 1.5f, 1f) < 0.5f;   // same rate as the on-screen blinker
             if (ind == shown && flash == flashOn) return;                 // nothing changed: leave the materials alone
