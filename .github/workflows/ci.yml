@@ -26,14 +26,16 @@ jobs:
   simcore:
     name: 3D simulation core (C#)
     runs-on: ubuntu-latest
+    # The town lessons are heavy (73 cars); a hang must fail, not run for the 6 h default.
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '8.0.x'
       # SimCore.Tests has no NuGet dependencies (see its nuget.config), so this never touches the network.
-      - run: dotnet build apps/unity/SimCore.Tests -p:UseAppHost=false --nologo
-      - run: dotnet apps/unity/SimCore.Tests/bin/Debug/net8.0/SimCore.Tests.dll
+      - run: dotnet build apps/unity/SimCore.Tests -c Release -p:UseAppHost=false --nologo
+      - run: dotnet apps/unity/SimCore.Tests/bin/Release/net8.0/SimCore.Tests.dll
 
   secrets:
     name: Secret scan (gitleaks)
