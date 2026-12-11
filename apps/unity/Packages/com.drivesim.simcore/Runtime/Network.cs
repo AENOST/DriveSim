@@ -131,6 +131,10 @@ namespace DriveSim.Sim
         public int PassMinScore = 75; public bool FailOnCritical = true;
         /// <summary>End with "stanna vid vägkanten" (a full stop inside the finish zone) instead of just reaching it.</summary>
         public bool StopAtFinish = true;
+        /// <summary>Until MinJunctions decisions are made, only pick moves onto roads that lead on to another junction
+        /// (when there are any), so a walk does not end at the edge of the map after one turn. Off by default: older
+        /// tracks keep their lessons for a given seed.</summary>
+        public bool AvoidEarlyDeadEnds = false;
     }
 
     public static class RoutePlanner
@@ -170,6 +174,11 @@ namespace DriveSim.Sim
             {
                 var moves = t.Network.MovesFrom(road);
                 if (moves.Count == 0) break;
+                if (opt.AvoidEarlyDeadEnds && i < opt.MinJunctions - 1)
+                {
+                    var onward = moves.FindAll(mv => t.Network.MovesFrom(mv.Value.To).Count > 0);
+                    if (onward.Count > 0) moves = onward;
+                }
                 var pick = moves[(int)(rng.Next() * moves.Count)];
                 var fail = new List<string>(pick.Key.FailZones);
                 foreach (var other in pick.Key.Moves) if (other.From == road && other != pick.Value) fail.Add(other.Zone);

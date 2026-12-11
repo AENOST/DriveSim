@@ -11,6 +11,10 @@ namespace DriveSim.Sim
     {
         public string Id, Type, FactId, Zone, ConflictPoint, ToLane, WalkZone;   // WalkZone: must_yield_pedestrian
         public string Signal; public Severity YellowSeverity = Severity.Major;   // must_stop_at_signal
+        /// <summary>Optional, must_yield and must_stop_at_signal: judged only while the car points this way (track
+        /// degrees, 0 = east), within HeadingTolDeg. A junction approached from four sides has four sets of rules on
+        /// overlapping ground; the heading says which approach a rule belongs to. NaN = any heading.</summary>
+        public double HeadingDeg = double.NaN, HeadingTolDeg = 45;
         public Severity Severity;
         public double Kmh, ToleranceKmh, MinGapS, MinS;
     }
@@ -92,6 +96,16 @@ namespace DriveSim.Sim
         /// tests are built on. "careful": drives like a real road user - keeps its distance, stops at red and
         /// yellow, waits for people on crossings (ADR-0014, 2026-12-10).</summary>
         public bool Careful;
+        /// <summary>Careful NPCs only: where on its own way it must let others go first - a left turn across
+        /// oncoming traffic, say. It waits a few metres short of the point while anyone heading for it would arrive
+        /// within GapS (ADR-0014, NPCs that turn, 2026-12-10).</summary>
+        public List<NpcYield> Yields = new List<NpcYield>();
+    }
+
+    public sealed class NpcYield
+    {
+        /// <summary>A lane id, or "ego" for the learner.</summary>
+        public string To; public Vec2 At; public double GapS;
     }
 
     public sealed class Track
@@ -347,6 +361,17 @@ namespace DriveSim.Sim
                         string dv = Json.Str(drive, "drive");
                         if (dv == "careful") spec.Careful = true; else if (dv != "fixed") problems.Add("npc " + spec.Id + ": drive must be fixed or careful");
                     }
+                    object ys;
+                    if (n.TryGetValue("yield", out ys))
+                        foreach (var yo in Json.Arr(ys, "yield"))
+                        {
+                            var y = Json.Obj(yo, "yield");
+                            var ny = new NpcYield { To = Json.Str(Json.Get(y, "to", "npc " + spec.Id + " yield"), "to"), At = Pt(Json.Get(y, "at", "npc " + spec.Id + " yield"), "yield.at"), GapS = Json.Num(Json.Get(y, "gap_s", "npc " + spec.Id + " yield"), "gap_s") };
+                            if (ny.To != "ego" && !t.Lanes.ContainsKey(ny.To)) problems.Add("npc " + spec.Id + ": yields to unknown lane " + ny.To);
+                            if (ny.GapS < 1 || ny.GapS > 15) problems.Add("npc " + spec.Id + ": yield gap_s must be 1-15");
+                            spec.Yields.Add(ny);
+                        }
+                    if (spec.Yields.Count > 0 && !spec.Careful) problems.Add("npc " + spec.Id + ": only a careful NPC can yield");
                     if (!t.Lanes.ContainsKey(spec.Lane)) problems.Add("npc " + spec.Id + ": unknown lane " + spec.Lane);
                     if (spec.S0 < 0 || spec.SpeedKmh < 0 || spec.SpawnT < 0) problems.Add("npc " + spec.Id + ": negative value");
                     t.Npcs.Add(spec);
@@ -368,6 +393,14 @@ namespace DriveSim.Sim
                 string sev = Json.Str(Json.Get(o, "severity", "rule " + rs.Id), "severity");
                 if (sev == "minor") rs.Severity = Severity.Minor; else if (sev == "major") rs.Severity = Severity.Major; else if (sev == "critical") rs.Severity = Severity.Critical;
                 else problems.Add("rule " + rs.Id + ": bad severity " + sev);
+                object hd;
+                if (o.TryGetValue("heading_deg", out hd))
+                {
+                    rs.HeadingDeg = Json.Num(hd, "heading_deg");
+                    object ht; if (o.TryGetValue("heading_tol_deg", out ht)) rs.HeadingTolDeg = Json.Num(ht, "heading_tol_deg");
+                    if (rs.HeadingTolDeg <= 0 || rs.HeadingTolDeg > 90) problems.Add("rule " + rs.Id + ": heading_tol_deg must be 1-90");
+                    if (rs.Type != "must_yield" && rs.Type != "must_stop_at_signal") problems.Add("rule " + rs.Id + ": heading_deg only applies to must_yield and must_stop_at_signal");
+                }
                 if (rs.Type == "max_speed")
                 {
                     rs.Zone = Json.Str(Json.Get(o, "zone", "rule " + rs.Id), "zone"); rs.Kmh = Json.Num(Json.Get(o, "kmh", "rule " + rs.Id), "kmh"); rs.ToleranceKmh = Json.Num(Json.Get(o, "tolerance_kmh", "rule " + rs.Id), "tolerance_kmh");

@@ -796,124 +796,220 @@ namespace SimCore.Tests
                 b.Observe(double.NaN);
                 Ok(b.State == Indicator.Left, "blinker: NaN input is ignored");
             }
-            // ---- Storgatan: two-way streets, oncoming traffic, a signalled crossroads, left turns, högerregel
+            // ---- Storgatan: a grid of two-way streets - lights, give way, a school street, oncoming and turning traffic
             {
                 string sgPath = Path.Combine(root, "packages/sim-contracts/tracks/track.town.storgatan.001.json");
-                var sg = TrackLoader.Parse(File.ReadAllText(sgPath));
-                Ok(sg.Carriageways.Count == 4 && sg.Carriageways.TrueForAll(c => c.Centre == CentreLine.Dashed && c.Width == 7), "storgatan: four two-way streets, 7 m wide, dashed down the middle");
-                Ok(sg.Signals.Count == 4, "storgatan: a signal for each of the four approaches to the crossroads");
+                string sgJson = File.ReadAllText(sgPath);
+                var sg = TrackLoader.Parse(sgJson);
+                Func<double, double, double, string> egoAt = (x, y, h) => sgJson.Replace("\"ego\": {\n    \"pos\": [\n      -325.0,\n      -1.75\n    ],\n    \"heading_deg\": 0,",
+                    "\"ego\": {\n    \"pos\": [\n      " + x.ToString(System.Globalization.CultureInfo.InvariantCulture) + ",\n      " + y.ToString(System.Globalization.CultureInfo.InvariantCulture) + "\n    ],\n    \"heading_deg\": " + h.ToString(System.Globalization.CultureInfo.InvariantCulture) + ",");
+                Ok(egoAt(0, 0, 0) != sgJson, "storgatan: test setup can move the learner's start");
+                Ok(sg.Carriageways.Count == 6 && sg.Carriageways.TrueForAll(c => c.Centre == CentreLine.Dashed && c.Width == 7), "storgatan: six two-way streets, 7 m wide, dashed down the middle");
+                Ok(sg.Network.Junctions.Count == 8 && sg.Network.Roads.Count >= 40, "storgatan: a grid - eight junctions, " + sg.Network.Roads.Count + " road stretches");
+                bool forty = sg.Rules.TrueForAll(r => r.Type != "max_speed" || (r.Zone == "speed_skolgatan" ? r.Kmh == 30 : r.Kmh == 40));
+                Ok(forty && sg.Rules.Exists(r => r.Type == "max_speed" && r.Kmh == 30), "storgatan: 40 km/h in town (signed, C31), 30 on the school street");
+                Ok(sg.Signs.Exists(x => x.Type == "c31" && x.RuleId == "speed_storgatan" && x.Kmh == 40) && sg.Signs.FindAll(x => x.Type == "b1").Count == 12, "storgatan: a 40 sign where the lesson starts, and B1 at the twelve give-way approaches");
                 {
-                    string sgJson = File.ReadAllText(sgPath); int rejected = 0;
-                    var muts = new[] {
-                        new[] { "\"width\": 7.0", "\"width\": 3.0" }, new[] { "\"centre_line\": \"dashed\"", "\"centre_line\": \"wavy\"" },
-                        new[] { "\"carriageways\"", "\"carriageways_gone\"" } };
+                    int rejected = 0;
+                    var muts = new[] { new[] { "\"width\": 7.0", "\"width\": 3.0" }, new[] { "\"centre_line\": \"dashed\"", "\"centre_line\": \"wavy\"" },
+                                       new[] { "\"carriageways\"", "\"carriageways_gone\"" }, new[] { "\"heading_tol_deg\": 45", "\"heading_tol_deg\": 120" } };
                     foreach (var mt in muts)
                     {
                         int at = sgJson.IndexOf(mt[0]);
                         try { TrackLoader.Parse(sgJson.Substring(0, at) + mt[1] + sgJson.Substring(at + mt[0].Length)); } catch (TrackFormatException) { rejected++; }
                     }
-                    Ok(rejected == 3, "storgatan: the loader rejects a 3 m street, an unknown centre line, and keep_right with no carriageway (" + rejected + "/3)");
+                    Ok(rejected == 4, "storgatan: the loader rejects a 3 m street, an unknown centre line, keep_right with no carriageway, a 120° heading window (" + rejected + "/4)");
                 }
-                // The two directions at the crossroads are never green (or yellow) at the same time, and there is a
-                // moment of all-red between them.
                 bool clash = false; double allRed = 0;
+                var sigE = sg.Signals.Find(x => x.Id == "sig_j1_e"); var sigN = sg.Signals.Find(x => x.Id == "sig_j1_n");
                 for (double tt = 0; tt < 34; tt += 0.05)
                 {
-                    bool ew = sg.Signals[0].At(tt) == SignalLight.Green || sg.Signals[0].At(tt) == SignalLight.Yellow;
-                    bool ns = sg.Signals[2].At(tt) == SignalLight.Green || sg.Signals[2].At(tt) == SignalLight.Yellow;
-                    if (ew && ns) clash = true;
-                    if (!ew && !ns) allRed += 0.05;
+                    bool ew = sigE.At(tt) == SignalLight.Green || sigE.At(tt) == SignalLight.Yellow, ns = sigN.At(tt) == SignalLight.Green || sigN.At(tt) == SignalLight.Yellow;
+                    if (ew && ns) clash = true; if (!ew && !ns) allRed += 0.05;
                 }
-                Ok(!clash && allRed >= 2.0, "storgatan: crossing directions never have green or yellow together, with all-red between (" + allRed.ToString("0.0") + " s per cycle)");
+                Ok(sg.Signals.Count == 4 && !clash && allRed >= 2.0, "storgatan: the lights never give crossing directions green together, with all-red between (" + allRed.ToString("0.0") + " s)");
+                var stg = sg.Carriageways.Find(c => c.Id == "storgatan"); double lft; Vec2 tg;
+                Ok(stg.Offset(new Vec2(0, -1.75), out lft, out tg) && Math.Abs(lft + 1.75) < 1e-9 && !stg.Offset(new Vec2(0, 5), out lft, out tg), "keep_right: the eastbound lane is 1.75 m right of Storgatan's middle; the pavement is not on it");
 
-                // Left of the middle, right of the middle: the keep_right geometry itself.
-                var stg = sg.Carriageways.Find(c => c.Id == "storgatan");
-                double lft; Vec2 tg;
-                Ok(stg.Offset(new Vec2(0, -1.75), out lft, out tg) && Math.Abs(lft + 1.75) < 1e-9, "keep_right: the eastbound lane is 1.75 m right of Storgatan's middle");
-                Ok(!stg.Offset(new Vec2(0, 5), out lft, out tg), "keep_right: the pavement is not on the carriageway");
-
-                var plans = new List<Lesson>(); int sgDrives = 0, sgPasses = 0; var fails = new List<string>(); var ends = new HashSet<string>();
-                double npcGap = double.MaxValue; string npcGapAt = "";
-                for (uint sd = 1; sd <= 40; sd++)
+                // Routes vary: many different walks through the grid, every junction used, ending all over town.
+                var routes = new HashSet<string>(); var junctionsUsed = new HashSet<string>(); var ends = new HashSet<string>();
+                var opts = new PlanOptions { MinJunctions = 3, Junctions = 5, AvoidEarlyDeadEnds = true };
+                for (uint sd = 1; sd <= 200; sd++)
                 {
-                    var plan = RoutePlanner.Plan(sg, sd, sd % 2 == 0 ? new PlanOptions { MinJunctions = 2 } : null);
+                    var plan = RoutePlanner.Plan(sg, sd * 2654435761u, opts);   // spread seeds, as the game's random ones are
+                    routes.Add(string.Join(">", plan.Steps.ConvertAll(x => x.TargetZone)));
+                    foreach (var x in plan.Steps) if (x.TargetZone.Contains("_to_")) junctionsUsed.Add(x.TargetZone.Substring(0, 2));
+                    ends.Add(plan.Steps[plan.Steps.Count - 1].TargetZone);
+                }
+                Ok(routes.Count >= 35 && junctionsUsed.Count == 8 && ends.Count >= 15, "storgatan: lessons vary - " + routes.Count + " different routes in 200, all 8 junctions used, " + ends.Count + " different places to stop");
+
+                // A polite driver passes every planned lesson; other road users never drive into each other.
+                int sgDrives = 0, sgPasses = 0; var fails = new List<string>();
+                double npcGap = double.MaxValue; string npcGapAt = "";
+                for (uint sd = 1; sd <= 30; sd++)
+                {
+                    var plan = RoutePlanner.Plan(sg, sd, opts);
                     var s = new Simulation(sg, 1); var run = new LessonRun(plan, s); run.Observe();
-                    Bots.Polite(s, Bots.StorgatanPath(plan), x =>
+                    Bots.Polite(s, Bots.NetworkPath(sg, plan), x =>
                     {
                         if (!run.Done) run.Observe();
-                        for (int i = 0; i < x.Npcs.Length; i++) for (int j = i + 1; j < x.Npcs.Length; j++)
+                        for (int a = 0; a < x.Npcs.Length; a++) for (int b = a + 1; b < x.Npcs.Length; b++)
                         {
-                            if (!x.Npcs[i].Active || !x.Npcs[j].Active || sg.Npcs[i].Lane == sg.Npcs[j].Lane) continue;
-                            double d = Vec2.Distance(x.Npcs[i].Pos, x.Npcs[j].Pos);
-                            if (d < npcGap) { npcGap = d; npcGapAt = sg.Npcs[i].Id + "/" + sg.Npcs[j].Id + "@" + x.Time.ToString("0.0") + " seed " + sd; }
+                            if (!x.Npcs[a].Active || !x.Npcs[b].Active || sg.Npcs[a].Lane == sg.Npcs[b].Lane) continue;
+                            double d = Vec2.Distance(x.Npcs[a].Pos, x.Npcs[b].Pos);
+                            if (d < npcGap) { npcGap = d; npcGapAt = sg.Npcs[a].Id + "/" + sg.Npcs[b].Id + "@" + x.Time.ToString("0.0") + " seed " + sd; }
                         }
-                    }, 15000, plan.Steps[plan.Steps.Count - 1].TargetZone);
+                    }, 21000, plan.Steps[plan.Steps.Count - 1].TargetZone);
                     sgDrives++;
-                    if (run.Passed && run.RouteLost == 0 && run.RulesLost == 0) { sgPasses++; ends.Add(plan.Steps[plan.Steps.Count - 1].TargetZone); }
-                    else fails.Add(sd + ":" + string.Join(">", plan.Steps.ConvertAll(x => x.TargetZone)) + " score " + run.Score + " ["
-                        + string.Join(",", run.Events.FindAll(e => e.Kind == LessonEventKind.RuleFault || e.Kind == LessonEventKind.StepMissed).ConvertAll(e => e.Kind + ":" + (e.RuleId ?? e.StepId) + "@" + s.Time.ToString("0"))) + "]");
+                    if (run.Passed && run.RouteLost == 0 && run.RulesLost == 0) sgPasses++;
+                    else fails.Add(sd + ":" + string.Join(">", plan.Steps.ConvertAll(x => x.TargetZone)) + " score " + run.Score + " t=" + s.Time.ToString("0") + " ["
+                        + string.Join(",", run.Events.FindAll(e => e.Kind == LessonEventKind.RuleFault || e.Kind == LessonEventKind.StepMissed).ConvertAll(e => e.Kind + ":" + (e.RuleId ?? e.StepId))) + "]");
                 }
                 Ok(sgPasses == sgDrives, "storgatan: a polite driver passes every planned lesson (" + sgPasses + "/" + sgDrives + ") " + string.Join(" | ", fails));
-                Ok(ends.Count == 6, "storgatan: and between them the lessons end at all six finishes (" + ends.Count + ")");
                 Ok(npcGap > Simulation.CollisionDist, "storgatan: no two other road users ever drive into each other (closest " + npcGap.ToString("0.0") + " m, " + npcGapAt + ")");
                 Ok(LessonText.VoiceProblems(sg, RoutePlanner.Plan(sg, 1)).Count == 0, "storgatan: lessons only ask for lines with clips");
 
-                // Driving down the oncoming lane is a keep_right fault, citing TrF 3 kap. 7 §; drifting back re-arms it.
+                // keep_right: two trips into the oncoming lane are two faults; hugging the middle is fine.
                 {
                     var s = new Simulation(sg, 1); s.StopAtEndZone = false;
-                    var wrongSide = new Bots.RoutePath().To(new Vec2(-225, -1.75), 30).To(new Vec2(-205, 1.75), 30).To(new Vec2(-170, 1.75), 30)
-                        .To(new Vec2(-160, -1.75), 30).To(new Vec2(-150, -1.75), 30).To(new Vec2(-140, 1.75), 30).To(new Vec2(-115, 1.75), 30);
-                    Bots.Polite(s, wrongSide, null, 3000);
+                    Bots.Polite(s, new Bots.RoutePath().To(new Vec2(-325, -1.75), 30).To(new Vec2(-305, 1.75), 30).To(new Vec2(-270, 1.75), 30)
+                        .To(new Vec2(-260, -1.75), 30).To(new Vec2(-250, -1.75), 30).To(new Vec2(-240, 1.75), 30).To(new Vec2(-215, 1.75), 30), null, 3000);
                     var kr = s.Faults.FindAll(f => f.RuleId == "keep_right");
-                    Ok(kr.Count == 2 && kr[0].FactId == "rf.trafikregler.korfalt.hoger" && kr[0].Severity == Severity.Major,
-                       "keep_right: two trips into the oncoming lane are two major faults, citing the keep-right fact (" + kr.Count + ")");
+                    Ok(kr.Count == 2 && kr[0].FactId == "rf.trafikregler.korfalt.hoger" && kr[0].Severity == Severity.Major, "keep_right: two trips into the oncoming lane are two major faults, citing the keep-right fact (" + kr.Count + ")");
                     var e = new LessonEvent { Kind = LessonEventKind.RuleFault, RuleType = "keep_right" };
                     Ok(LessonText.Say(e, "sv") == "Håll till höger. Du körde på fel sida av vägen." && LessonText.Key(e) == "fault-keep_right", "keep_right: the instructor says so, from clip fault-keep_right");
+                    var h = new Simulation(sg, 1); h.StopAtEndZone = false;
+                    Bots.Polite(h, new Bots.RoutePath().To(new Vec2(-325, -0.6), 30).To(new Vec2(-230, -0.6), 30), null, 3000);
+                    Ok(!h.Faults.Exists(f => f.RuleId == "keep_right"), "keep_right: close to the middle but on the right side is fine");
                 }
+
+                // Straight on along Storgatan through J3 (where Storgatan has priority), at many moments: never a
+                // give-way fault - the rules for the other approaches lie on the same ground but point other ways.
                 {
-                    // Hugging the centre line (still right of it) is not a fault; neither is a turn through a junction.
-                    var s = new Simulation(sg, 1); s.StopAtEndZone = false;
-                    Bots.Polite(s, new Bots.RoutePath().To(new Vec2(-225, -0.6), 30).To(new Vec2(-130, -0.6), 30), null, 3000);
-                    Ok(!s.Faults.Exists(f => f.RuleId == "keep_right"), "keep_right: close to the middle but on the right side is fine");
-                }
-                {
-                    // Turning left across a car coming the other way is a fault (TrF 3 kap. 24 §).
-                    uint sd = 1; while (RoutePlanner.Plan(sg, sd).Steps[0].TargetZone != "j1_left") sd++;
-                    var s = new Simulation(sg, 1); s.StopAtEndZone = false;
-                    var go = new Bots.RoutePath().To(new Vec2(-225, -1.75), 40).To(new Vec2(-106, -1.75), 40);
-                    var turn = new Bots.RoutePath().To(new Vec2(-108, -1.75), 20).To(new Vec2(-106.25, -1.75), 20).Arc(new Vec2(-105.25, 5.25), 7, -90, 0, 20).To(new Vec2(-98.25, 60), 25);
-                    bool turned = false;
-                    // Wait for a moment on green with an oncoming car close, then turn in front of it.
-                    var f = new Bots.Follower(go.Points, 6);
-                    while (s.Time < 200 && !turned)
+                    var tr = TrackLoader.Parse(egoAt(110, -1.75, 0)); int faultRuns = 0; var seen = new HashSet<string>();
+                    for (double hold = 0; hold <= 120; hold += 3)
                     {
-                        bool green = s.Lights[0] == SignalLight.Green;
+                        var x = new Simulation(tr, 1); x.StopAtEndZone = false;
+                        while (x.Ego.Pos.X < 200 && x.Time < hold + 30)
+                        {
+                            bool go = x.Time >= hold; var c = Bots.Speed(x.Ego.Speed, go ? 35 / 3.6 : 0);
+                            x.Step(new VehicleInput(c.Throttle, go ? c.Brake : 1, 0));
+                        }
+                        var bad = x.Faults.FindAll(f => f.RuleId.StartsWith("yield_") && !f.RuleId.StartsWith("yield_ped"));
+                        if (bad.Count > 0) { faultRuns++; foreach (var f in bad) seen.Add(f.RuleId); }
+                    }
+                    Ok(faultRuns == 0, "heading: driving straight on a priority road is never judged as turning or giving way (" + string.Join(",", seen) + ")");
+                }
+
+                // B1: straight out of Parkvägen across Storgatan without looking is a fault, at some moment.
+                {
+                    var tr = TrackLoader.Parse(egoAt(168.25, 60, 270)); int b1 = 0; string fact = null;
+                    for (double hold = 0; hold <= 90; hold += 3)
+                    {
+                        var x = new Simulation(tr, 1); x.StopAtEndZone = false;
+                        while (x.Ego.Pos.Y > -40 && x.Time < hold + 30)
+                        {
+                            bool go = x.Time >= hold; var c = Bots.Speed(x.Ego.Speed, go ? 30 / 3.6 : 0);
+                            x.Step(new VehicleInput(c.Throttle, go ? c.Brake : 1, 0));
+                        }
+                        int fi = x.Faults.FindIndex(q => q.RuleId.StartsWith("yield_j3_270_"));
+                        if (fi >= 0) { b1++; fact = x.Faults[fi].FactId; }
+                    }
+                    Ok(b1 > 0 && fact == "rf.trafikregler.vagmarken.b1-vajningsplikt", "B1: crossing Storgatan from Parkvägen in front of traffic is a fault citing B1 Väjningsplikt (" + b1 + " of 31 runs)");
+                }
+
+                // Left turn at the lights across an oncoming car: a fault (TrF 3 kap. 24 §).
+                {
+                    var s = new Simulation(sg, 1); s.StopAtEndZone = false;
+                    var go = new Bots.RoutePath().To(new Vec2(-325, -1.75), 40).To(new Vec2(-106, -1.75), 40);
+                    var turn = new Bots.RoutePath().To(new Vec2(-108, -1.75), 20).To(new Vec2(-105.25, -1.75), 20).Arc(new Vec2(-105.25, 5.25), 7, -90, 0, 20).To(new Vec2(-98.25, 60), 25);
+                    var f = new Bots.Follower(go.Points, 6); bool turned = false;
+                    var sigEb = sg.Signals.Find(x => x.Id == "sig_j1_e"); int sigIdx = sg.Signals.IndexOf(sigEb);
+                    while (s.Time < 300 && !turned)
+                    {
+                        bool green = s.Lights[sigIdx] == SignalLight.Green && sigEb.At(s.Time + 5) == SignalLight.Green;
                         int onc = -1;
                         for (int k = 0; k < s.Npcs.Length; k++)
-                            if (s.Npcs[k].Active && sg.Npcs[k].Lane == "wb" && s.Npcs[k].Speed > 5 && s.Npcs[k].Pos.X > -98 && s.Npcs[k].Pos.X < -80) onc = k;
+                        {
+                            if (!s.Npcs[k].Active || s.Npcs[k].Speed < 5 || s.Npcs[k].Pos.X < -90 || s.Npcs[k].Pos.X > -72 || Math.Abs(s.Npcs[k].Pos.Y - 1.75) > 0.3) continue;
+                            var ln = sg.Lanes[sg.Npcs[k].Lane]; double sk = ln.ProjectS(s.Npcs[k].Pos);
+                            if (ln.PointAt(sk + 1).X < s.Npcs[k].Pos.X) onc = k;   // heading west, towards the junction
+                        }
+                        bool leadThere = s.Npcs[0].Active && s.Npcs[0].Pos.Y > -12 && s.Npcs[0].Pos.X < -95;
+                        if (leadThere) { var hc = Bots.Speed(s.Ego.Speed, s.Ego.Pos.X > -135 ? 0 : 8); s.Step(new VehicleInput(hc.Throttle, s.Ego.Pos.X > -135 ? 1 : hc.Brake, f.Steer(s))); continue; }
                         if (s.Ego.Pos.X > -112 && green && onc >= 0) turned = true;
                         else { var c = Bots.Speed(s.Ego.Speed, s.Ego.Pos.X > -113 ? 0 : 8); s.Step(new VehicleInput(c.Throttle, s.Ego.Pos.X > -112.5 ? 1 : c.Brake, f.Steer(s))); }
                     }
-                    // An impatient driver: follows the turn at 20 km/h and looks at nothing.
                     var ft = new Bots.Follower(turn.Points, 6);
                     for (int k = 0; turned && k < 400; k++) { var c = Bots.Speed(s.Ego.Speed, 20 / 3.6); s.Step(new VehicleInput(c.Throttle, c.Brake, ft.Steer(s))); }
-                    Ok(turned && s.Faults.Exists(x => x.RuleId == "yield_j1_left" && x.FactId == "rf.trafikregler.svangning.forvissa"), "left turn: cutting across an oncoming car is a fault, citing TrF 3 kap. 24 § (" + string.Join(",", s.Faults.ConvertAll(x => x.RuleId)) + ")");
+                    Ok(turned && s.Faults.Exists(x => x.RuleId == "yield_left_j1_0" && x.FactId == "rf.trafikregler.svangning.forvissa"), "left turn: cutting across an oncoming car at the lights is a fault, citing TrF 3 kap. 24 § (" + string.Join(",", s.Faults.ConvertAll(x => x.RuleId)) + ")");
                 }
                 {
-                    // An oncoming careful car waits at its own red light, not at the one for the other direction.
-                    var s = new Simulation(sg, 1); s.StopAtEndZone = false;
-                    bool stuckInside = false; int waitedAtOwn = 0;
-                    while (s.Time < 120)
+                    // Westbound cars wait at their own stop line, never inside the crossroads at the other direction's.
+                    var s = new Simulation(sg, 1); s.StopAtEndZone = false; bool stuckInside = false; int waitedAtOwn = 0;
+                    while (s.Time < 150)
                     {
                         s.Step(new VehicleInput(0, 1, 0));
                         for (int k = 0; k < s.Npcs.Length; k++)
                         {
-                            if (!s.Npcs[k].Active || sg.Npcs[k].Lane != "wb" || s.Npcs[k].Speed >= 0.1) continue;
-                            if (s.Npcs[k].Pos.X < -95.5 && s.Npcs[k].Pos.X > -108) stuckInside = true;
+                            if (!s.Npcs[k].Active || s.Npcs[k].Speed >= 0.1 || Math.Abs(s.Npcs[k].Pos.Y - 1.75) > 0.3) continue;
+                            if (s.Npcs[k].Pos.X < -95.5 && s.Npcs[k].Pos.X > -104) stuckInside = true;
                             if (s.Npcs[k].Pos.X > -95.5 && s.Npcs[k].Pos.X < -86) waitedAtOwn++;
                         }
                     }
-                    Ok(!stuckInside && waitedAtOwn > 0, "signals: oncoming cars never stop inside the crossroads at the other direction's stop line");
+                    Ok(!stuckInside && waitedAtOwn > 0, "signals: oncoming cars wait at their own line, not inside the crossroads");
+                }
+
+                // NPCs that turn: slow for the corner, blink on the right side, and a left turner waits for the learner.
+                {
+                    var turners = new List<int>();
+                    for (int k = 0; k < sg.Npcs.Count; k++) if (sg.Lanes[sg.Npcs[k].Lane].Length > 0 && sg.Npcs[k].Lane.StartsWith("r_") && sgJson.Contains("\"id\": \"" + sg.Npcs[k].Lane + "\"") && sg.Lanes[sg.Npcs[k].Lane].PointAt(0).X != sg.Lanes[sg.Npcs[k].Lane].PointAt(sg.Lanes[sg.Npcs[k].Lane].Length).X && sg.Lanes[sg.Npcs[k].Lane].PointAt(0).Y != sg.Lanes[sg.Npcs[k].Lane].PointAt(sg.Lanes[sg.Npcs[k].Lane].Length).Y) turners.Add(k);
+                    Ok(turners.Count >= 15, "npc turns: plenty of cars that turn somewhere (" + turners.Count + ")");
+                    var onlyRight = new HashSet<string> { "r_lead", "r_st_sk", "r_pk_s" }; var onlyLeft = new HashSet<string> { "r_st_j3", "r_ky_s", "r_ny_e" };
+                    var ts = new Simulation(sg, 1); ts.StopAtEndZone = false;
+                    double fastestInCorner = 0; var blinked = new HashSet<string>(); bool wrongBlink = false;
+                    while (ts.Time < 200)
+                    {
+                        ts.Step(new VehicleInput(0, 1, 0));
+                        foreach (int k in turners)
+                        {
+                            var n = ts.Npcs[k]; if (!n.Active) continue;
+                            var ln = sg.Lanes[sg.Npcs[k].Lane];
+                            double ta0 = Math.Atan2((ln.PointAt(n.S + 1) - ln.PointAt(n.S)).Y, (ln.PointAt(n.S + 1) - ln.PointAt(n.S)).X);
+                            double ta1 = Math.Atan2((ln.PointAt(n.S + 2) - ln.PointAt(n.S + 1)).Y, (ln.PointAt(n.S + 2) - ln.PointAt(n.S + 1)).X);
+                            double dh = Math.Abs(ta1 - ta0); if (dh > Math.PI) dh = 2 * Math.PI - dh;
+                            if (dh > 0.05 && n.S + 2 < ln.Length) fastestInCorner = Math.Max(fastestInCorner, n.Speed * 3.6);
+                            if (n.Turn != Indicator.Off) blinked.Add(sg.Npcs[k].Lane);
+                            string lane = sg.Npcs[k].Lane;
+                            if ((n.Turn == Indicator.Left && onlyRight.Contains(lane)) || (n.Turn == Indicator.Right && onlyLeft.Contains(lane))) wrongBlink = true;
+                        }
+                    }
+                    Ok(fastestInCorner > 5 && fastestInCorner < 22, "npc turns: careful cars take a corner at walking-to-cycling pace (" + fastestInCorner.ToString("0") + " km/h at most)");
+                    Ok(!wrongBlink && blinked.Count >= 6, "npc turns: they blink, and on the side they turn to (" + blinked.Count + " routes blinked)");
+
+                    // The learner drives straight through J3 at 35 km/h at many moments: a car turning left from the
+                    // oncoming lane never cuts across close in front, and sometimes visibly waits.
+                    var tr = TrackLoader.Parse(egoAt(0, -1.75, 0));
+                    double closest = double.MaxValue; int waitedForLearner = 0, runs = 0;
+                    for (double hold = 0; hold <= 150; hold += 1.5)
+                    {
+                        var x = new Simulation(tr, 1); x.StopAtEndZone = false; runs++; bool sawWait = false;
+                        while (x.Ego.Pos.X < 200 && x.Time < hold + 45)
+                        {
+                            bool go = x.Time >= hold; var c = Bots.Speed(x.Ego.Speed, go ? 35 / 3.6 : 0);
+                            x.Step(new VehicleInput(c.Throttle, go ? c.Brake : 1, 0));
+                            if (!go) continue;
+                            for (int k = 0; k < x.Npcs.Length; k++)
+                            {
+                                if (!x.Npcs[k].Active || tr.Npcs[k].Lane != "r_st_j3") continue;
+                                if (x.Npcs[k].Speed > 1.0 && x.Npcs[k].Pos.Y < 1.2 && x.Npcs[k].Pos.X > x.Ego.Pos.X + 3.6) closest = Math.Min(closest, Vec2.Distance(x.Npcs[k].Pos, x.Ego.Pos + new Vec2(1.35, 0)));
+                                if (x.Npcs[k].Speed < 0.2 && x.Npcs[k].Pos.X > 166 && x.Npcs[k].Pos.X < 180 && x.Ego.Pos.X < 172 && x.Ego.Pos.X > 100) sawWait = true;
+                            }
+                        }
+                        if (sawWait) waitedForLearner++;
+                    }
+                    Ok(closest > 6.0, "npc turns: a left-turning car never drives across close in front of a learner going straight on (closest while turning in front " + closest.ToString("0.0") + " m, " + runs + " runs)");
+                    Ok(waitedForLearner > 0, "npc turns: and sometimes it visibly waits mid-junction for the learner (" + waitedForLearner + " runs)");
                 }
             }
 

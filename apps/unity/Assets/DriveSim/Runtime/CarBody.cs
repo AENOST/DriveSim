@@ -134,15 +134,25 @@ namespace DriveSim.Game
             foreach (var g in blinkR) g.GetComponent<Renderer>().sharedMaterial = Flat(AmberOff);
         }
 
+        /// <summary>Other road users: the indicator the sim says this car shows (NpcState.Turn). Set by the runner.</summary>
+        [System.NonSerialized] public Indicator Signal;
+        Indicator shown = (Indicator)(-1); bool flashOn;
+
         void Update()
         {
-            if (Controls == null || brakeOn == null) return;
-            bool braking = Controls.Current.Brake > 0.05;
-            brakeOn.SetActive(braking); brakeOff.SetActive(!braking);
+            if (blinkL[0] == null) return;
+            Indicator ind = Controls != null ? Controls.Indicator : Signal;
+            if (Controls != null && brakeOn != null)
+            {
+                bool braking = Controls.Current.Brake > 0.05;
+                brakeOn.SetActive(braking); brakeOff.SetActive(!braking);
+            }
             bool flash = Mathf.Repeat(Time.time * 1.5f, 1f) < 0.5f;   // same rate as the on-screen blinker
+            if (ind == shown && flash == flashOn) return;                 // nothing changed: leave the materials alone
+            shown = ind; flashOn = flash;
             Material on = Flat(Amber), off = Flat(AmberOff);
-            foreach (var g in blinkL) g.GetComponent<Renderer>().sharedMaterial = Controls.Indicator == Indicator.Left && flash ? on : off;
-            foreach (var g in blinkR) g.GetComponent<Renderer>().sharedMaterial = Controls.Indicator == Indicator.Right && flash ? on : off;
+            foreach (var g in blinkL) g.GetComponent<Renderer>().sharedMaterial = ind == Indicator.Left && flash ? on : off;
+            foreach (var g in blinkR) g.GetComponent<Renderer>().sharedMaterial = ind == Indicator.Right && flash ? on : off;
         }
 
         /// <summary>A traffic colour for another road user, picked from its id: same id, same colour, every run.

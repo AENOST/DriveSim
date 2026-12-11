@@ -61,12 +61,28 @@ function validateTrack(t, facts) {
     need(lanes.has(n.lane), `npc ${n.id}: unknown lane ${n.lane}`);
     need(isNum(n.s0) && n.s0 >= 0 && isNum(n.speed_kmh) && n.speed_kmh >= 0 && isNum(n.spawn_t) && n.spawn_t >= 0, `npc ${n.id}: bad numbers`);
     need(n.drive === undefined || n.drive === 'fixed' || n.drive === 'careful', `npc ${n.id}: drive must be fixed or careful`);
+    // NPCs that turn (ADR-0014): where a careful NPC must let others go first.
+    if (n.yield !== undefined) {
+      need(Array.isArray(n.yield), `npc ${n.id}: yield must be a list`);
+      need(n.drive === 'careful', `npc ${n.id}: only a careful NPC can yield`);
+      (Array.isArray(n.yield) ? n.yield : []).forEach(y => {
+        need(y && (y.to === 'ego' || lanes.has(y.to)), `npc ${n.id}: yields to unknown lane ${y && y.to}`);
+        need(y && isPt(y.at), `npc ${n.id}: yield.at must be a point`);
+        need(y && isNum(y.gap_s) && y.gap_s >= 1 && y.gap_s <= 15, `npc ${n.id}: yield gap_s must be 1-15`);
+      });
+    }
   });
   need(t.end && zones.has(t.end.zone) && isNum(t.end.timeout_s) && t.end.timeout_s > 0, 'end needs an existing zone and a timeout');
 
   need(Array.isArray(t.rules) && t.rules.length >= 1, 'at least one rule');
   const ruleIds = new Set();
   (t.rules || []).forEach(r => {
+    // heading_deg (optional): which approach a must_yield / must_stop_at_signal rule belongs to.
+    if (r.heading_deg !== undefined) {
+      need(isNum(r.heading_deg), `rule ${r.id}: heading_deg must be a number`);
+      need(r.type === 'must_yield' || r.type === 'must_stop_at_signal', `rule ${r.id}: heading_deg only applies to must_yield and must_stop_at_signal`);
+      need(r.heading_tol_deg === undefined || (isNum(r.heading_tol_deg) && r.heading_tol_deg > 0 && r.heading_tol_deg <= 90), `rule ${r.id}: heading_tol_deg must be 1-90`);
+    }
     need(typeof r.id === 'string' && !ruleIds.has(r.id), `rule id missing or duplicate: ${r.id}`); ruleIds.add(r.id);
     need(PREDICATES.includes(r.type), `rule ${r.id}: unknown predicate ${r.type}`);
     need(SEVERITIES.includes(r.severity), `rule ${r.id}: bad severity`);

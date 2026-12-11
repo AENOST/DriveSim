@@ -33,6 +33,8 @@ namespace DriveSim.Game
         public uint RouteSeed = 0;
         [Tooltip("Ask the planner for at least this many decisions (junctions) before the finish.")]
         public int MinDecisions = 3;
+        [Tooltip("At most this many decisions in a planned route.")]
+        public int MaxDecisions = 5;
         [Tooltip("sv or en. Overwritten from GameSettings on start and whenever the learner changes it.")] public string Language = "sv";
         [Tooltip("Print what the instructor says. Overwritten from GameSettings, like Language.")]
         public bool ShowInstructorText = true;
@@ -55,6 +57,7 @@ namespace DriveSim.Game
         [Tooltip("Seconds a remark (Bra., a fault, a new limit) stays before it fades.")]
         public float RemarkSeconds = 3f;
         readonly List<Transform> npcViews = new List<Transform>(); readonly List<Transform> pedViews = new List<Transform>();
+        readonly List<CarBody> npcBodies = new List<CarBody>();
         readonly List<Renderer[]> signalLamps = new List<Renderer[]>();   // per signal: red, yellow, green
         double accumulator;
         string error;
@@ -112,7 +115,7 @@ namespace DriveSim.Game
         {
             SetPaused(false);
             foreach (var v in npcViews) if (v != null) Destroy(v.gameObject);
-            npcViews.Clear(); foreach (var v in pedViews) if (v != null) Destroy(v.gameObject); pedViews.Clear(); pedFigures.Clear(); havePrev = false;
+            npcViews.Clear(); npcBodies.Clear(); foreach (var v in pedViews) if (v != null) Destroy(v.gameObject); pedViews.Clear(); pedFigures.Clear(); havePrev = false;
             foreach (var lamps in signalLamps) if (lamps.Length > 0 && lamps[0] != null) Destroy(lamps[0].transform.parent.gameObject); signalLamps.Clear(); direction = remarkText = null;
             sim = null; lesson = null; Report = null; error = null; Waiting = false;
             eventsSeen = 0; accumulator = 0; clock = 0; Aborted = false;
@@ -151,7 +154,7 @@ namespace DriveSim.Game
                     var body = go.GetComponentInChildren<CarBody>();
                     if (body != null) { body.Paint = CarBody.TrafficColour(n.Id); body.Shape = CarBody.TrafficShape(n.Id); body.Rebuild(); }
                     go.name = "npc:" + n.Id;
-                    npcViews.Add(go.transform);
+                    npcViews.Add(go.transform); npcBodies.Add(body);
                 }
             foreach (var pd in track.Pedestrians) { var fig = PedestrianFigure.Build(pd.Id, transform); pedFigures.Add(fig); pedViews.Add(fig.transform); }
             npcPrev = new Vec2[track.Npcs.Count]; npcPrevOn = new bool[track.Npcs.Count];
@@ -252,7 +255,7 @@ namespace DriveSim.Game
             if (PlanRoute)
             {
                 uint seed = RouteSeed != 0 ? RouteSeed : (uint)UnityEngine.Random.Range(1, int.MaxValue);
-                Lesson planned = track.Network != null ? RoutePlanner.Plan(track, seed, new PlanOptions { MinJunctions = MinDecisions }) : null;
+                Lesson planned = track.Network != null ? RoutePlanner.Plan(track, seed, new PlanOptions { MinJunctions = MinDecisions, Junctions = Mathf.Max(MinDecisions, MaxDecisions), AvoidEarlyDeadEnds = true }) : null;
                 if (planned == null) { error = "This track has no road network a route can be planned on."; Debug.LogError(error); return; }
                 Debug.Log("Planned route, seed " + seed + ": " + planned.Steps.Count + " steps");
                 lesson = new LessonRun(planned, sim);   // first Observe (the intro) waits for StartDriving
@@ -348,6 +351,7 @@ namespace DriveSim.Game
             for (int i = 0; i < npcViews.Count && i < sim.Npcs.Length; i++)
             {
                 npcViews[i].gameObject.SetActive(sim.Npcs[i].Active);
+                if (i < npcBodies.Count && npcBodies[i] != null) npcBodies[i].Signal = sim.Npcs[i].Turn;   // they blink before they turn
                 bool fresh = !running || !npcPrevOn[i];   // just appeared: no previous step to blend from
                 var to = fresh ? new Vector3((float)sim.Npcs[i].Pos.X, 0f, (float)sim.Npcs[i].Pos.Y) : Lerp(npcPrev[i], sim.Npcs[i].Pos, k);
                 // NpcState carries no heading, so point the car along the way it moved over the last step - the
