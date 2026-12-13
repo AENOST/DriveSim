@@ -1429,3 +1429,113 @@ kbd {
 .srtxt small { color: var(--muted); font-size: .85rem; }
 .srgo { color: var(--muted); font-size: 1.2rem; }
 [dir="rtl"] .srgo { transform: scaleX(-1); }
+
+/* ---------- learning roadmap: the map and the start-page strip (roadmap.js) ----------
+ * BASELINE by the Core lane, written so the Visual lane can replace any of it. The contract is the data-
+ * attributes, not these classes; see docs/agents/roadmap-hooks.md. The look is driven by the --rm-*
+ * variables below, so a new palette or node size is a change to these lines only. */
+.rmmap, .rm-home {
+  --rm-node: 2.6rem;              /* level button size */
+  --rm-gap: .95rem;               /* space between nodes = length of the line between them */
+  --rm-line-w: 4px;               /* thickness of the road */
+  --rm-rail: .62rem;              /* where the vertical road runs, from the start edge of a chapter */
+  --rm-indent: 1.8rem;            /* how far a chapter's nodes sit from that edge */
+  --rm-done: var(--ok);           /* passed levels and the road behind them */
+  --rm-open: var(--accentink);    /* open, not yet passed */
+  --rm-current: var(--yellow);    /* the next level to play */
+  --rm-locked: var(--line-strong);/* not open yet (also dashed, so it is never told by colour alone) */
+  --rm-node-bg: var(--card);
+  --rm-done-ink: var(--stroke-dark);  /* text on a passed node: dark on the dark theme's bright green... */
+  --rm-best-pass: var(--okink);       /* a best score that passed */
+  --rm-best-short: var(--muted);      /* a best score that is still under the pass mark */
+}
+html[data-theme="light"] .rmmap, html[data-theme="light"] .rm-home { --rm-done-ink: var(--white); } /* ...white on the light theme's deep green */
+
+/* the route: one vertical road down the chapters, each chapter's levels branching off it */
+.rm-summary { margin: .2rem 0 .8rem; color: var(--muted); font-weight: 700; }
+.rm-route, .rm-steps, .rm-home-route { list-style: none; margin: 0; padding: 0; }
+.rm-route { margin-top: 1rem; }
+.rm-chapter { position: relative; padding-inline-start: var(--rm-indent); padding-bottom: 1.5rem; }
+.rm-chapter::before {             /* the road, from this chapter's marker down to the next one */
+  content: ""; position: absolute; top: .55rem; bottom: 0;
+  inset-inline-start: calc(var(--rm-rail) - var(--rm-line-w) / 2);
+  border-inline-start: var(--rm-line-w) solid var(--rm-open);
+}
+.rm-chapter::after {              /* the chapter marker on the road */
+  content: ""; position: absolute; top: .3rem; width: 1.05rem; height: 1.05rem; border-radius: 50%;
+  inset-inline-start: calc(var(--rm-rail) - .525rem);
+  background: var(--rm-node-bg); border: 3px solid var(--rm-open); box-sizing: border-box;
+}
+.rm-chapter:last-child { padding-bottom: 0; }
+.rm-chapter[data-rmchapter-state="done"]::before { border-inline-start-color: var(--rm-done); }
+.rm-chapter[data-rmchapter-state="done"]::after { background: var(--rm-done); border-color: var(--rm-done); }
+.rm-chapter[data-rmchapter-state="locked"]::before { border-inline-start-style: dashed; border-inline-start-color: var(--rm-locked); }
+.rm-chapter[data-rmchapter-state="locked"]::after { border-style: dashed; border-color: var(--rm-locked); }
+.rm-chapter-head { margin: 0 0 .7rem; font-size: 1.05rem; font-weight: 800; }
+.rm-chapter-head small { color: var(--muted); font-weight: 700; margin-inline-start: .3rem; }
+
+.rm-steps { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: var(--rm-gap); row-gap: 1rem; }
+.rm-step { position: relative; display: flex; flex-direction: column; align-items: center; min-width: var(--rm-node); }
+.rm-step::before {                /* the road into this level from the one before (or from the chapter road) */
+  content: ""; position: absolute; top: calc(var(--rm-node) / 2 - var(--rm-line-w) / 2);
+  inset-inline-end: 100%; width: var(--rm-gap); height: var(--rm-line-w); background: var(--rm-done);
+}
+.rm-step:first-child::before { width: calc(var(--rm-indent) - var(--rm-rail)); }
+.rm-step[data-rmstatus="locked"]::before {
+  background: repeating-linear-gradient(90deg, var(--rm-locked) 0 6px, transparent 6px 10px);
+}
+
+.rm-node {
+  position: relative; width: var(--rm-node); height: var(--rm-node); padding: 0;
+  display: grid; place-items: center; border-radius: 50%;
+  background: var(--rm-node-bg); color: var(--ink); border: 3px solid var(--rm-open);
+  font-weight: 800; font-size: .95rem; line-height: 1; cursor: pointer;
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.rm-node:hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.rm-step[data-rmkind="exam"] .rm-node { border-radius: var(--radius-sm); width: calc(var(--rm-node) * 1.2); }
+.rm-step[data-rmstatus="completed"] .rm-node { background: var(--rm-done); border-color: var(--rm-done); color: var(--rm-done-ink); }
+.rm-step[data-rmstatus="locked"] .rm-node {
+  border-style: dashed; border-color: var(--rm-locked); color: var(--muted); background: var(--track); cursor: not-allowed;
+}
+.rm-step[data-rmstatus="locked"] .rm-node::after {   /* a lock as well as the dashes: not colour alone */
+  content: "🔒"; position: absolute; inset-inline-end: -.35rem; bottom: -.3rem; font-size: .62rem;
+}
+.rm-step[data-rmcurrent] .rm-node { box-shadow: 0 0 0 4px var(--rm-current); animation: rm-here 1.8s ease-in-out infinite; }
+@keyframes rm-here { 50% { box-shadow: 0 0 0 7px var(--rm-current); } }
+.rm-best { margin-top: .2rem; font-size: .72rem; font-weight: 800; color: var(--rm-best-short); }
+.rm-step[data-rmstatus="completed"] .rm-best { color: var(--rm-best-pass); }
+
+/* the start-page strip: the same road, one stop per chapter */
+.rm-home {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 1.1rem clamp(1.05rem, 3vw, 1.5rem); margin: 1rem 0; box-shadow: var(--shadow-sm);
+}
+.rm-home h2 { margin: 0 0 .2rem; font-size: 1.15rem; font-weight: 800; }
+.rm-home .rm-summary { margin: 0; }
+.rm-home-route { display: flex; gap: .15rem; margin: 1rem 0 .7rem; }
+.rm-home-chapter {
+  position: relative; flex: 1 1 0; min-width: 0; padding-top: 1.55rem; text-align: center;
+  font-size: .74rem; line-height: 1.25; overflow-wrap: break-word; color: var(--muted);
+}
+.rm-home-chapter::before {        /* the road between the stops */
+  content: ""; position: absolute; top: .5rem; inset-inline: 0; height: var(--rm-line-w); background: var(--rm-done);
+}
+.rm-home-chapter:first-child::before { inset-inline-start: 50%; }
+.rm-home-chapter:last-child::before { inset-inline-end: 50%; }
+.rm-home-chapter[data-rmchapter-state="locked"]::before {
+  background: repeating-linear-gradient(90deg, var(--rm-locked) 0 6px, transparent 6px 10px);
+}
+.rm-home-dot {
+  position: absolute; top: 0; inset-inline-start: 50%; transform: translateX(-50%); z-index: 1;
+  width: 1.1rem; height: 1.1rem; border-radius: 50%; box-sizing: border-box;
+  background: var(--rm-node-bg); border: 3px solid var(--rm-open);
+}
+[dir="rtl"] .rm-home-dot { transform: translateX(50%); }
+.rm-home-chapter[data-rmchapter-state="done"] .rm-home-dot { background: var(--rm-done); border-color: var(--rm-done); }
+.rm-home-chapter[data-rmchapter-state="locked"] .rm-home-dot { border-style: dashed; border-color: var(--rm-locked); background: var(--track); }
+.rm-home-chapter[data-rmcurrent] { color: var(--ink); font-weight: 800; }
+.rm-home-chapter[data-rmcurrent] .rm-home-dot { box-shadow: 0 0 0 4px var(--rm-current); }
+.rm-home-name { display: block; }
+.rm-home-next { margin: .3rem 0 .8rem; }
+.rm-home-actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }

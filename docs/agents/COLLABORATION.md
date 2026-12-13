@@ -30,10 +30,11 @@ Three files get touched from more than one lane. Treat each one as a merge hazar
 
 ## The frozen hooks
 
-The six Playwright suites drive the real app through `data-` attributes and element ids. Those are the
+The Playwright suites (`tests/e2e/*.py`) drive the real app through `data-` attributes and element ids. Those are the
 contract between the Core and Visual lanes: **class names are Visual's to change at will; `data-`
 attributes and ids are nobody's to rename.** The current list is in `GEMINI.md` §4 and, for the settings
-menu specifically, `docs/agents/settings-navigation.md`.
+menu specifically, `docs/agents/settings-navigation.md`; for the roadmap map and its start-page strip,
+`docs/agents/roadmap-hooks.md`.
 
 Needing a hook changed is legitimate. Open an issue, say which and why, and wait. Changing it and then
 editing the tests to match is how a suite stops being evidence of anything.

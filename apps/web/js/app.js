@@ -208,6 +208,7 @@
     const learner = PR.getLearner();
     app.innerHTML = `
       ${ST.top(learner)}
+      ${RM.homeStrip(learner)}
       ${ST.bottom(learner)}
       <section class="modes">
         ${Object.keys(D.UI.modes).map(k => {
@@ -465,6 +466,13 @@
 
   /* ---------- events ---------- */
   app.addEventListener('click', e => {
+    // "Continue" on the start page or the map: straight into the next open level of the roadmap.
+    const go = e.target.closest('[data-rmgo]');
+    if (go) {
+      if (area !== 'roadmap') { inSettings = false; run = null; leaveArea(); if (board) { board.destroy(); board = null; } area = 'roadmap'; }
+      RM.openAt(go.dataset.rmgo);
+      return;
+    }
     const m = e.target.closest('[data-mode]');
     if (m && ['exam', 'weak', 'blitz', 'roadmap'].includes(m.dataset.mode)) {
       inSettings = false; run = null; leaveArea(); if (board) { board.destroy(); board = null; }
