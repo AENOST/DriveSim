@@ -20,7 +20,7 @@ Passwordless e-mail sign-in with guest→account merge and learner-state sync. D
 the database. Light/dark theme applied before first paint. A daily streak. Settings as a menu of
 sub-pages. The complete driving-school authorisation model — invite codes, learner-only consent,
 immediate revocation, an access log the learner can read, a server-derived readiness figure. Two-way
-learner↔school messages (backend only). 284+ SQL assertions, 11 Node suites, 9 Playwright suites, all
+learner↔school messages (backend only). 284+ SQL assertions, 11 Node suites, 10 Playwright suites, all
 green in CI.
 
 **Honestly weak.**
@@ -160,6 +160,14 @@ like a pass. The result screen always has a way back to the map (before, a passe
 styling the chapter-test tile by accident. Every state is a `data-` hook (`docs/agents/roadmap-hooks.md`).
 The look is a baseline block at the end of `style.css`, driven by `--rm-*` variables, for the Visual lane
 to replace. New suite `tests/e2e/roadmap.py`, in CI.
+
+**Figures to the Visual lane, 13 Dec.** At Kirill's request, Gemini can change the figures in both games
+directly. Web: all drawing of cars, pedestrians, junction signs, lights, badges and big road signs moved
+from `board.js` into `apps/web/js/figures.js`, which Visual owns. `board.js` keeps placement, rotation,
+animation and the answer. The move is byte-identical: all 38 renders (every junction before and after
+answering, every sign) produce the same SVG as before. Unity: `// ---- LOOK` markers around the colour
+blocks of `CarBody`, `BusBody`, `PedestrianFigure`, `TownDressing` (comments only). Rules are in
+`docs/agents/figures.md`; the web side is guarded by `tests/e2e/figures.py`, in CI.
 
 ---
 

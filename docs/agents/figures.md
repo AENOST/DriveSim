@@ -1,0 +1,92 @@
+# Figures: what the Visual lane may change, and what must stay
+
+Kirill, 13 Dec: Gemini should be able to change the figures in both games directly, so the look can move
+faster. This page is the contract. It covers the **junction and sign games in the web app** and the
+**3D town in Unity**.
+
+The split is the same in both places:
+- **Visual (Gemini)** decides what a figure looks like.
+- **Core / the Unity code** decides where it stands, which way it faces, how it moves, and what is right.
+
+---
+
+## 1. Web: `apps/web/js/figures.js` (Visual owns the whole file)
+
+`board.js` (Core) lays out the junction, places each figure, rotates it, animates the correct order and
+handles clicks. It calls these functions in `figures.js` to draw:
+
+| Function | Draws | Around (0,0), inside |
+|---|---|---|
+| `car(g, color)` | a car seen from above, **nose up (−y)** | x −11…11, y −20…20 |
+| `ped(g, color)` | a pedestrian seen from above | x −7…7, y −14…11 |
+| `sign(g, kind)` | small sign at a junction arm: `yield`, `stop`, `main` | ±17 |
+| `light(g, state)` | traffic light: `red` or `green` | x −7…7, y −16…16 |
+| `badge(g, n)` | the order number after answering | ±11 |
+| `bigSign(g, id)` | the big sign in the Vägmärken game, post included | ±52, post down to y 60 |
+| `PALETTE` | colours that carry meaning (below) | — |
+
+**Change freely:** shapes, details, strokes, shading, proportions within the box, every colour that
+isn't in `PALETTE`, and the `PALETTE` values themselves as long as the rules below still hold. You can
+add `<defs>` gradients inside a figure. You can also restyle from `style.css` using the `fig-*` classes
+(CSS overrides SVG fill attributes).
+
+**Keep:**
+1. Every function and its arguments. `board.js` calls them by name.
+2. Draw around (0,0), inside the box. Too big a car overlaps the next lane, and on a junction diagram
+   that reads as a different traffic situation.
+3. **A car points up at rotation 0.** `board.js` turns it to face its road. A flipped car drives
+   backwards through the explanation.
+4. **Road signs must stay the real Swedish sign.** Shape and colour *are* the meaning: a triangle with
+   a red border is väjningsplikt, a yellow diamond is huvudled. A "modernised" sign teaches the wrong
+   sign. Style the post and the outline as you like; keep the sign itself as in vägmärkesförordningen.
+5. **`PALETTE.actor`:**
+   - `YOU` stays blue. The alt text says "you are the blue car" in both languages.
+   - The car colours `YOU`, `A`, `B`, `C` stay clearly different from each other.
+   - The answer buttons read the same `PALETTE`, so dots and cars always match. Don't hardcode actor
+     colours anywhere else.
+6. **Traffic lights:** red on top, green at the bottom, and the unlit lamp clearly darker than the lit
+   one.
+7. Keep `data-figure` and `data-figure-kind` on the groups, and the `fig-car-body`, `fig-car-lamp` and
+   `fig-ped-body` classes on those parts. The tests find figures by them.
+8. No `<image>` with a remote URL, no external fonts (CSP). Everything ships from the repo.
+
+**Not yours, even though it's visual:** the road, grass, lane markings and zebra in `board.js`. They are
+part of the junction's geometry. Ask in an issue if you want them restyled, and they can move over too.
+
+**Checked by** `tests/e2e/figures.py` (in CI). It renders every junction and every sign and checks:
+- each figure fits its box, and cars point up
+- every figure is painted its actor colour, and buttons match figures
+- "you" is blue
+- colours differ within every junction, and the four car colours differ from each other
+- both lights work
+- every sign has a drawing
+
+It does not judge taste.
+
+---
+
+## 2. Unity: the 3D town (`apps/unity/Assets/DriveSim/Runtime/`)
+
+Four files build the figures from primitives at runtime. In each, the colour block is marked
+`// ---- LOOK … // ---- END LOOK`. Inside those markers everything is yours. Outside them, you may also
+change the **shape-building code** of the same file, keeping the rules in the table.
+
+| File | Builds | You may also change | Must stay |
+|---|---|---|---|
+| `CarBody.cs` | every car: the learner's and traffic | the `---- building` section: body profile, glass, lamps, plates | **Origin = rear axle.** `Length`, `Width` and `CentreZ` come from the spawner/simulation: don't hardcode a different size, or cars visually overlap where the simulation says there's a gap. The lamp objects (`brakeOn`, `brakeOff`, `blinkL`, `blinkR`, `reverseLamp`) must still exist; `Update()` switches them on and off (indicator and brake lights teach). |
+| `BusBody.cs` | the town bus | the boxes in `Build()` | Origin where a car's is, front 3.6 m ahead. `length` comes from the simulation. Doors on the right (kerb side). |
+| `PedestrianFigure.cs` | people | the `Part(...)` calls: proportions, clothes, bag | The joints (`hipL`, `kneeL`, `shoulderL`, …) and their parenting drive the walk. `stride` stays tied to `scale` (feet don't skate). The look-left-and-right before crossing stays: it's the habit the app teaches. |
+| `TownDressing.cs` | pavements, kerbs, houses, roofs, trees, lamps | house, roof, tree and lamp shapes | Nothing on the road: positions come from the track, not from you. **Every distinct colour is one draw call**, so keep the palettes about the size they are. It has to run on a phone. |
+
+**Check before a PR:** open the project in Unity and press Play in `TrackSandbox`. **CI does not
+compile these files**; the C# job only builds the simulation core. A typo here passes CI and breaks the
+editor ("All compiler errors have to be fixed before you can enter playmode!"). Say in the PR that you
+ran it in the editor.
+
+---
+
+## 3. One rule for both
+
+Figures make the scene readable; they never add information the scene doesn't have. Don't add a number,
+a speed, a "correct" tick or a badge to a figure unless the game supplies the value. That's the same
+never-invent-data rule as everywhere else (`GEMINI.md` §7).

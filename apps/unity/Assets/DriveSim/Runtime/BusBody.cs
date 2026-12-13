@@ -13,7 +13,9 @@ namespace DriveSim.Game
             var root = new GameObject("npc:" + id);
             root.transform.SetParent(parent, false);
             float w = 2.5f, front = 3.6f, rear = front - length, cz = (front + rear) / 2f;
+            // ---- LOOK: the Visual lane (Gemini) may change anything between here and END LOOK. Rules: docs/agents/figures.md
             Color body = new Color(0.36f, 0.62f, 0.28f), band = new Color(0.96f, 0.80f, 0.18f), glass = new Color(0.16f, 0.2f, 0.24f);
+            // ---- END LOOK
             Box(root.transform, new Vector3(0, 1.75f, cz), new Vector3(w, 2.6f, length), body);
             Box(root.transform, new Vector3(0, 0.55f, cz), new Vector3(w + 0.02f, 0.35f, length - 0.1f), band);
             Box(root.transform, new Vector3(0, 2.15f, cz - 0.2f), new Vector3(w + 0.03f, 0.95f, length - 1.6f), glass);   // side windows

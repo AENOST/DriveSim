@@ -289,7 +289,7 @@
     ids.forEach((id, n) => {
       const b = document.createElement('button');
       b.className = 'choice'; b.dataset.choice = id;
-      b.innerHTML = `<span class="dot" style="background:${{ YOU: '#2f7df6', A: '#e5484d', B: '#f5a524', C: '#30a46c', P: '#f76b15' }[id]}"></span><span class="ctext">${actorLabel(id)}</span><kbd>${n + 1}</kbd>`;
+      b.innerHTML = `<span class="dot" style="background:${window.DSFigures.PALETTE.actor[id]}"></span><span class="ctext">${actorLabel(id)}</span><kbd>${n + 1}</kbd>`;
       b.addEventListener('click', () => answerScenario(id));
       box.appendChild(b);
     });

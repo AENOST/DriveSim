@@ -1,4 +1,6 @@
-/* DriveSim – SVG board: draws junctions, cars, signs, lights and animates the correct order. */
+/* DriveSim – SVG board: lays out the junction, places the figures, and animates the correct order.
+ * What the figures LOOK like (cars, pedestrians, signs, lights, badges, the big road signs) lives in
+ * figures.js, which the Visual lane owns. This file decides where they stand and how they move. */
 (function (root) {
   'use strict';
   const NS = 'http://www.w3.org/2000/svg';
@@ -9,7 +11,8 @@
     return e;
   };
 
-  const COLORS = { YOU: '#2f7df6', A: '#e5484d', B: '#f5a524', C: '#30a46c', P: '#f76b15' };
+  const F = root.DSFigures;
+  const COLORS = F.PALETTE.actor;
   const HEAD = { S: 'N', N: 'S', W: 'E', E: 'W' };                       // travel direction when entering from an arm
   const ROT = { S: 0, N: 180, W: 90, E: 270 };                           // car sprite points up at rot 0
   const CENTER = { S: [200, 292], N: [160, 68], W: [68, 200], E: [292, 160] };
@@ -93,41 +96,17 @@
     });
   }
 
-  /* ---------- signs & lights ---------- */
+  /* ---------- signs & lights: placed here, drawn by figures.js ---------- */
   function signNode(kind, x, y, svg) {
     const g = el('g', { transform: `translate(${x} ${y})` }, svg);
-    if (kind === 'yield') {
-      el('polygon', { points: '-15,-12 15,-12 0,14', fill: '#fff', stroke: '#d6001c', 'stroke-width': 4, 'stroke-linejoin': 'round' }, g);
-    } else if (kind === 'stop') {
-      const pts = []; for (let i = 0; i < 8; i++) { const a = (22.5 + i * 45) * Math.PI / 180; pts.push((15 * Math.cos(a)).toFixed(1) + ',' + (15 * Math.sin(a)).toFixed(1)); }
-      el('polygon', { points: pts.join(' '), fill: '#d6001c', stroke: '#fff', 'stroke-width': 1.5 }, g);
-      el('text', { x: 0, y: 3, 'text-anchor': 'middle', 'font-size': 8, 'font-weight': 800, fill: '#fff', 'font-family': 'Arial,sans-serif' }, g).textContent = 'STOP';
-    } else if (kind === 'main') {
-      el('polygon', { points: '0,-17 17,0 0,17 -17,0', fill: '#fecb00', stroke: '#fff', 'stroke-width': 3, 'stroke-linejoin': 'round' }, g);
-    }
+    F.sign(g, kind);
     return g;
   }
 
   function lightNode(state, x, y, svg) {
     const g = el('g', { transform: `translate(${x} ${y})` }, svg);
-    el('rect', { x: -7, y: -16, width: 14, height: 32, rx: 4, fill: '#111', stroke: '#666', 'stroke-width': 1 }, g);
-    el('circle', { cx: 0, cy: -9, r: 4, fill: state === 'red' ? '#ff4d4f' : '#4a2224' }, g);
-    el('circle', { cx: 0, cy: 0, r: 4, fill: '#4a4020' }, g);
-    el('circle', { cx: 0, cy: 9, r: 4, fill: state === 'green' ? '#3ddc84' : '#1f3a2a' }, g);
+    F.light(g, state);
     return g;
-  }
-
-  /* ---------- actors ---------- */
-  function carSprite(color, g) {
-    el('rect', { x: -11, y: -20, width: 22, height: 40, rx: 6, fill: color, stroke: '#fff', 'stroke-width': 1.5 }, g);
-    el('rect', { x: -8, y: -12, width: 16, height: 9, rx: 2, fill: 'rgba(15,23,32,.8)' }, g);
-    el('rect', { x: -8, y: 7, width: 16, height: 7, rx: 2, fill: 'rgba(15,23,32,.6)' }, g);
-    el('circle', { cx: -7, cy: -19, r: 2, fill: '#fff8c4' }, g);
-    el('circle', { cx: 7, cy: -19, r: 2, fill: '#fff8c4' }, g);
-  }
-  function pedSprite(color, g) {
-    el('ellipse', { cx: 0, cy: 2, rx: 6, ry: 8, fill: color, stroke: '#fff', 'stroke-width': 1.5 }, g);
-    el('circle', { cx: 0, cy: -8, r: 5, fill: '#ffd8b0', stroke: '#fff', 'stroke-width': 1.5 }, g);
   }
 
   /* ---------- main render ---------- */
@@ -150,12 +129,12 @@
 
     const actors = {};
     const addActor = (a, kind) => {
-      const color = COLORS[a.id] || '#999';
+      const color = COLORS[a.id] || F.PALETTE.actorFallback;
       const x0 = a.x, y0 = a.y, rot0 = a.rot;
       const pathLayer = el('path', { d: a.path, fill: 'none', stroke: color, 'stroke-width': 2.6, 'stroke-dasharray': '6 5',
         'stroke-linecap': 'round', opacity: 0.9, 'marker-end': `url(#arr-${COLORS[a.id] ? a.id : 'A'})` }, svg);
       const g = el('g', { class: 'actor', tabindex: 0, role: 'button', 'data-id': a.id, 'aria-label': a.id }, svg);
-      (kind === 'car' ? carSprite : pedSprite)(color, g);
+      (kind === 'car' ? F.car : F.ped)(g, color);
       const label = el('text', { 'text-anchor': 'middle', class: 'alabel', 'font-size': 11, 'font-weight': 800 }, svg);
       label.textContent = a.id === 'YOU' ? (opts.youLabel || 'YOU') : (a.id === 'P' ? '' : a.id);
       const place = (x, y, rot) => {
@@ -189,13 +168,12 @@
         const a = actors[id]; if (!a) return;
         el('circle', { cx: a.x0, cy: a.y0, r: a.kind === 'car' ? 29 : 17, fill: 'none', stroke: color, 'stroke-width': 3.5, opacity: 0.95, class: 'ring', 'data-ring': id }, overlay);
       };
-      if (chosenId && chosenId !== answerId) ring(chosenId, '#e5484d');
-      ring(answerId, '#30a46c');
+      if (chosenId && chosenId !== answerId) ring(chosenId, F.PALETTE.wrong);
+      ring(answerId, F.PALETTE.right);
       order.forEach((id, i) => {
         const a = actors[id]; if (!a) return;
         const b = el('g', { class: 'badge', 'data-badge': id, transform: `translate(${a.x0 + (a.kind === 'car' ? 22 : 14)} ${a.y0 - 24})` }, overlay);
-        el('circle', { r: 10, fill: '#fecb00', stroke: '#14181d', 'stroke-width': 1.5 }, b);
-        el('text', { 'text-anchor': 'middle', y: 4, 'font-size': 12, 'font-weight': 800, fill: '#14181d' }, b).textContent = String(i + 1);
+        F.badge(b, i + 1);
       });
     }
 
@@ -246,59 +224,11 @@
     };
   }
 
-  /* ---------- big road signs for the "Vägmärken" mode ---------- */
+  /* ---------- big road signs for the "Vägmärken" mode: the frame here, the sign in figures.js ---------- */
   function drawSign(container, id) {
     container.innerHTML = '';
     const svg = el('svg', { viewBox: '0 0 120 120', class: 'bigsign', role: 'img', 'aria-label': 'Road sign' }, container);
-    const g = el('g', { transform: 'translate(60 60)' }, svg);
-    const font = 'Arial,Helvetica,sans-serif';
-    el('rect', { x: -4, y: 40, width: 8, height: 20, fill: '#8b97a3', transform: 'translate(0 0)' }, g);
-    switch (id) {
-      case 'yield':
-        el('polygon', { points: '-48,-38 48,-38 0,46', fill: '#fff', stroke: '#d6001c', 'stroke-width': 12, 'stroke-linejoin': 'round' }, g); break;
-      case 'stop': {
-        const pts = []; for (let i = 0; i < 8; i++) { const a = (22.5 + i * 45) * Math.PI / 180; pts.push((48 * Math.cos(a)).toFixed(1) + ',' + (48 * Math.sin(a)).toFixed(1)); }
-        el('polygon', { points: pts.join(' '), fill: '#d6001c', stroke: '#fff', 'stroke-width': 4 }, g);
-        el('text', { x: 0, y: 9, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 800, fill: '#fff', 'font-family': font }, g).textContent = 'STOP'; break; }
-      case 'main':
-        el('polygon', { points: '0,-52 52,0 0,52 -52,0', fill: '#fff', stroke: '#222', 'stroke-width': 2, 'stroke-linejoin': 'round' }, g);
-        el('polygon', { points: '0,-44 44,0 0,44 -44,0', fill: '#fecb00', 'stroke-linejoin': 'round' }, g); break;
-      case 'speed50':
-        el('circle', { r: 48, fill: '#fff', stroke: '#d6001c', 'stroke-width': 11 }, g);
-        el('text', { x: 0, y: 14, 'text-anchor': 'middle', 'font-size': 38, 'font-weight': 800, fill: '#111', 'font-family': font }, g).textContent = '50'; break;
-      case 'nostop':
-        el('circle', { r: 48, fill: '#1d5fbf', stroke: '#d6001c', 'stroke-width': 9 }, g);
-        el('line', { x1: -30, y1: -30, x2: 30, y2: 30, stroke: '#d6001c', 'stroke-width': 9, 'stroke-linecap': 'round' }, g);
-        el('line', { x1: 30, y1: -30, x2: -30, y2: 30, stroke: '#d6001c', 'stroke-width': 9, 'stroke-linecap': 'round' }, g); break;
-      case 'noparking':
-        el('circle', { r: 48, fill: '#1d5fbf', stroke: '#d6001c', 'stroke-width': 9 }, g);
-        el('line', { x1: -30, y1: 30, x2: 30, y2: -30, stroke: '#d6001c', 'stroke-width': 9, 'stroke-linecap': 'round' }, g); break;
-      case 'noentry':
-        el('circle', { r: 48, fill: '#d6001c', stroke: '#fff', 'stroke-width': 3 }, g);
-        el('rect', { x: -32, y: -8, width: 64, height: 16, rx: 2, fill: '#fff' }, g); break;
-      case 'novehicles':
-        el('circle', { r: 48, fill: '#fff', stroke: '#d6001c', 'stroke-width': 11 }, g); break;
-      case 'roundabout':
-        el('circle', { r: 48, fill: '#1d5fbf', stroke: '#fff', 'stroke-width': 3 }, g);
-        // three arrows chasing each other counter-clockwise (screen angle decreases)
-        for (let k = 0; k < 3; k++) {
-          const startDeg = k * 120 + 100, endDeg = k * 120 + 30, r = 26, rad = Math.PI / 180;
-          const xs = r * Math.cos(startDeg * rad), ys = r * Math.sin(startDeg * rad);
-          const xe = r * Math.cos(endDeg * rad), ye = r * Math.sin(endDeg * rad);
-          el('path', { d: `M${xs.toFixed(1)},${ys.toFixed(1)} A${r} ${r} 0 0 0 ${xe.toFixed(1)},${ye.toFixed(1)}`,
-            fill: 'none', stroke: '#fff', 'stroke-width': 7 }, g);
-          // arrow head at the end of the arc, pointing along the direction of travel
-          el('polygon', { points: '0,-10 10,6 -10,6', fill: '#fff',
-            transform: `translate(${xe.toFixed(1)} ${ye.toFixed(1)}) rotate(${endDeg})` }, g);
-        }
-        break;
-      case 'crossing':
-        el('rect', { x: -48, y: -48, width: 96, height: 96, rx: 8, fill: '#1d5fbf', stroke: '#fff', 'stroke-width': 3 }, g);
-        el('polygon', { points: '0,-36 34,26 -34,26', fill: '#fff', stroke: '#111', 'stroke-width': 2.5, 'stroke-linejoin': 'round' }, g);
-        el('circle', { cx: 0, cy: -8, r: 5, fill: '#111' }, g);
-        el('path', { d: 'M0,-3 L0,10 M0,2 L-8,7 M0,2 L8,6 M0,10 L-6,19 M0,10 L6,19', stroke: '#111', 'stroke-width': 3.5, fill: 'none', 'stroke-linecap': 'round' }, g);
-        break;
-    }
+    F.bigSign(el('g', { transform: 'translate(60 60)' }, svg), id);
   }
 
   root.Board = { render, drawSign, pathFor };
