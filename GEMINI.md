@@ -9,6 +9,9 @@ apps/web/css/style.css
 The markup inside the template literals in apps/web/js/*.js — layout, element order, class names, wrapper elements
 apps/web/index.html — the document shell
 docs/screenshots/
+apps/web/js/figures.js — the whole file: cars, pedestrians, junction signs, traffic lights, order badges and the big road signs (added 13 Dec at Kirill's request)
+In Unity, apps/unity/Assets/DriveSim/Runtime/{CarBody,BusBody,PedestrianFigure,TownDressing}.cs — everything between // ---- LOOK and // ---- END LOOK, plus the shape-building code listed for each file
+For both, the rules are docs/agents/figures.md: what you may change, what must stay (a car points up, YOU stays blue, road signs stay the real Swedish sign, Unity origins and sizes come from the simulation). tests/e2e/figures.py checks the web side. Nothing in CI compiles the Unity files, so open TrackSandbox and press Play before a PR.
 3. Files you must not edit
 backend/** — database schema, migrations, SQL tests
 packages/** — rule catalog, question bank, core logic, sim contracts
@@ -18,7 +21,7 @@ apps/web/js/sync.js, apps/web/js/config.js — network and credentials
 .github/** — CI
 apps/web/js/theme.js — it runs before first paint to avoid a flash of the wrong theme; changing it breaks that
 
-In the other apps/web/js/*.js files, change markup only. Leave the logic around it — event handlers, fetch calls, state objects, any function that computes a number — alone.
+In the other apps/web/js/*.js files (all except figures.js), change markup only. Leave the logic around it — event handlers, fetch calls, state objects, any function that computes a number — alone.
 
 4. The frozen interface contract
 
@@ -26,7 +29,7 @@ The browser tests drive the real app by these hooks. Keep them exactly as they a
 
 Never rename, remove, or move to a different element:
 
-Every data- attribute: data-act, data-mode, data-lang, data-theme-set, data-ex, data-pr, data-acct, data-acct-form, data-school, data-school-form, data-kind, data-area, data-org, data-learner, data-opt, data-start, data-goto, data-ring, data-badge
+Every data- attribute: data-figure, data-figure-kind, data-choice, the data-rm* roadmap hooks (list: docs/agents/roadmap-hooks.md), data-act, data-mode, data-lang, data-theme-set, data-ex, data-pr, data-acct, data-acct-form, data-school, data-school-form, data-kind, data-area, data-org, data-learner, data-opt, data-start, data-goto, data-ring, data-badge
 Every element id: app, board, choices, settingsBtn, settingsLabel, sub, disclaimer, acctEmail, acctCode, acctName, joinCode, orgName, extimer, exlive, signbox, and the *head ids used by aria-labelledby
 
 Class names are yours. data- attributes and ids are not.
@@ -63,7 +66,7 @@ Mockups are a direction, not a specification. If a mockup shows data the app doe
 npm test                                             # content, logic, i18n, bundle freshness
 node scripts/build-web.js                            # restamps ?v= cache tags — commit the result
 python3 -m http.server 8123 --directory apps/web &
-for t in smoke sync startpage exam practice school; do python3 tests/e2e/$t.py http://localhost:8123/; done
+for t in smoke sync startpage exam practice school account chat roadmap figures; do python3 tests/e2e/$t.py http://localhost:8123/; done
 
 All of this runs in CI too, browser tests included. A PR that fails them does not merge.
 

@@ -26,6 +26,7 @@ namespace DriveSim.Game
         [Tooltip("Decoration authored for this track under Assets/StreamingAssets/details (drivesim.details/1). Empty = the track id without 'track.' plus .json. A missing file is fine: the town is just plainer.")]
         public string DetailsFile = "";
 
+        // ---- LOOK: the Visual lane (Gemini) may change anything between here and END LOOK. Rules: docs/agents/figures.md
         static readonly Color Pavement = new Color(0.62f, 0.62f, 0.60f);
         static readonly Color Kerb = new Color(0.78f, 0.78f, 0.76f);
         static readonly Color Trunk = new Color(0.36f, 0.25f, 0.17f);
@@ -42,6 +43,7 @@ namespace DriveSim.Game
         };
         static readonly Color[] Roofs = { new Color(0.20f, 0.20f, 0.22f), new Color(0.48f, 0.18f, 0.13f), new Color(0.32f, 0.34f, 0.36f) };
         static readonly Color[] Leaves = { new Color(0.24f, 0.45f, 0.20f), new Color(0.30f, 0.52f, 0.24f), new Color(0.20f, 0.38f, 0.22f) };
+        // ---- END LOOK
 
         readonly Dictionary<Color, Batch> batches = new Dictionary<Color, Batch>();
         readonly Dictionary<Color, Material> mats = new Dictionary<Color, Material>();

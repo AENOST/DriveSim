@@ -84,9 +84,9 @@ npm test                        # 11 suites: content, catalog, bank, core, sync,
 node scripts/build-web.js       # restamps the ?v= cache tags in index.html — REQUIRED after any js/css change
 npm run build:bank-sql          # regenerates backend/supabase/seed/bank.sql from the bank
 
-# browser suites (nine). Serve first, then run them all:
+# browser suites (ten). Serve first, then run them all:
 python3 -m http.server 8123 --directory apps/web &
-for t in smoke sync startpage exam practice school account chat roadmap; do python3 "tests/e2e/$t.py" http://localhost:8123/; done
+for t in smoke sync startpage exam practice school account chat roadmap figures; do python3 "tests/e2e/$t.py" http://localhost:8123/; done
 
 # SQL suite: needs a local Postgres 16. This exact incantation works in the sandbox:
 export PATH=/usr/lib/postgresql/16/bin:$PATH

@@ -14,7 +14,9 @@ namespace DriveSim.Game
     public sealed class CarBody : MonoBehaviour
     {
         public enum Style { Saloon, Hatchback, Estate }
+        // ---- LOOK: the Visual lane (Gemini) may change anything between here and END LOOK. Rules: docs/agents/figures.md
         public Color Paint = new Color(0.85f, 0.25f, 0.20f);
+        // ---- END LOOK
         [Tooltip("Body shape. The learner's car is a hatchback; other road users get one picked from their id.")]
         public Style Shape = Style.Hatchback;
         public float Length = 4.5f, Width = 1.8f;
@@ -23,6 +25,7 @@ namespace DriveSim.Game
         [Tooltip("The learner's controls, for blinkers and brake lights. Empty on other road users.")]
         public TouchControls Controls;
 
+        // ---- LOOK: the Visual lane (Gemini) may change anything between here and END LOOK. Rules: docs/agents/figures.md
         static readonly Color Glass = new Color(0.10f, 0.13f, 0.17f);
         static readonly Color Trim = new Color(0.12f, 0.12f, 0.13f);
         static readonly Color Head = new Color(1.0f, 0.97f, 0.85f);
@@ -30,6 +33,7 @@ namespace DriveSim.Game
         static readonly Color TailBright = new Color(1.0f, 0.12f, 0.10f);
         static readonly Color Amber = new Color(1.0f, 0.62f, 0.05f);
         static readonly Color AmberOff = new Color(0.45f, 0.32f, 0.12f);
+        // ---- END LOOK
 
         GameObject brakeOn, brakeOff, reverseLamp;
         readonly GameObject[] blinkL = new GameObject[3], blinkR = new GameObject[3];
@@ -170,11 +174,13 @@ namespace DriveSim.Game
 
         public static Color TrafficColour(string id)
         {
+            // ---- LOOK: the Visual lane (Gemini) may change anything between here and END LOOK. Rules: docs/agents/figures.md
             Color[] palette =
             {
                 new Color(0.86f, 0.86f, 0.84f), new Color(0.12f, 0.12f, 0.13f), new Color(0.55f, 0.57f, 0.60f), new Color(0.15f, 0.28f, 0.52f),
                 new Color(0.62f, 0.10f, 0.10f), new Color(0.22f, 0.36f, 0.30f), new Color(0.80f, 0.78f, 0.70f), new Color(0.35f, 0.38f, 0.42f),
             };
+            // ---- END LOOK
             int h = 17; unchecked { foreach (char c in id ?? "") h = h * 31 + c; }
             return palette[(h & 0x7fffffff) % palette.Length];
         }
