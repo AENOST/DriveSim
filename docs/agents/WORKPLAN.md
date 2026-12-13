@@ -20,7 +20,7 @@ Passwordless e-mail sign-in with guest→account merge and learner-state sync. D
 the database. Light/dark theme applied before first paint. A daily streak. Settings as a menu of
 sub-pages. The complete driving-school authorisation model — invite codes, learner-only consent,
 immediate revocation, an access log the learner can read, a server-derived readiness figure. Two-way
-learner↔school messages (backend only). 284+ SQL assertions, 11 Node suites, 6 Playwright suites, all
+learner↔school messages (backend only). 284+ SQL assertions, 11 Node suites, 9 Playwright suites, all
 green in CI.
 
 **Honestly weak.**
@@ -151,6 +151,15 @@ progress survives a reload. All pre-existing modes and Playwright suites (`smoke
 attribute markup and no CSS of their own (`.rmmap`, `.rmchapter`, `.rmlevel`, `.rmintro`, `.rmrun`,
 `.rmresult` are new, unstyled hooks) — visual design of the map is explicitly a later, separate pass for
 the Visual lane (friend + Gemini), per Kirill's own framing of the request.
+
+**Follow-up, 13 Dec.** The map is now one connected route: a road down the chapters, levels branching off
+it, the next level marked as current, and a "continue" button. The start page gets a strip with the same
+road, one stop per chapter, once a level has been played. A failed attempt's best score no longer looks
+like a pass. The result screen always has a way back to the map (before, a passed level only offered
+"next level"). The level buttons no longer share the class `exam` with the exam card, which had been
+styling the chapter-test tile by accident. Every state is a `data-` hook (`docs/agents/roadmap-hooks.md`).
+The look is a baseline block at the end of `style.css`, driven by `--rm-*` variables, for the Visual lane
+to replace. New suite `tests/e2e/roadmap.py`, in CI.
 
 ---
 

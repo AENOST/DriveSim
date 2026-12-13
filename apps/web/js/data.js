@@ -538,7 +538,13 @@
       allRight: T('Inga fel – snyggt!', 'No mistakes – well done!'),
       yourAnswer: T('Ditt svar', 'Your answer'), noAnswer: T('Obesvarad', 'Not answered'), correctAnswer: T('Rätt svar', 'Correct answer'),
       tryAgain: T('Gör om nivån', 'Replay the level'),
-      nextLevel: T('Nästa nivå', 'Next level')
+      nextLevel: T('Nästa nivå', 'Next level'),
+      levelsDone: T('{n} av {t} nivåer klara', '{n} of {t} levels done'),
+      continue: T('Fortsätt', 'Continue'),
+      nextUp: T('Nästa', 'Next up'),
+      allDone: T('Alla nivåer klara. Kör gärna om dem eller gör ett provläge.', 'Every level done. Replay any of them, or try a mock test.'),
+      showMap: T('Visa kartan', 'Show the map'),
+      youAreHere: T('du är här', 'you are here')
     },
     settingsUi: {
       account: T('Konto', 'Account'),

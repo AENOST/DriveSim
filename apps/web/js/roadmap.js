@@ -57,32 +57,81 @@
     return level.kind === 'exam' ? `${areaName(level.area)} – ${R('examTitle')}` : `${areaName(level.area)} ${R('level')} ${level.index + 1}`;
   }
 
-  function levelButton(r) {
-    const l = r.level, locked = r.status === 'locked';
-    const sub = r.best !== null ? `${r.best}%` : '';
-    const aria = `${l.kind === 'exam' ? R('examAria') : R('levelAria') + ' ' + (l.index + 1)}, ${R('status_' + r.status)}`;
-    return `<button type="button" class="rmlevel ${l.kind} ${r.status}" data-rmlevel="${l.id}" ${locked ? 'disabled' : ''} aria-label="${aria}">
-      <span class="rmlabel" aria-hidden="true">${l.kind === 'exam' ? '🏁' : levelLabel(l)}</span>
-      ${sub ? `<small>${sub}</small>` : ''}
-    </button>`;
+  /* The map is one route: chapters in path order, each an ordered list of steps. Everything a stylesheet
+   * needs to draw the road is on the elements as data- attributes (status, kind, current, chapter state),
+   * so the Visual lane can restyle it from CSS alone. Classes are free to rename; the data- attributes are
+   * the contract (docs/agents/roadmap-hooks.md). Class names carry an rm- prefix: a bare "exam" class once
+   * picked up the exam card's styling by accident. */
+  function chapterState(ls) {
+    if (ls.every(r => r.status === 'completed')) return 'done';
+    return ls.some(r => r.status !== 'locked') ? 'active' : 'locked';
+  }
+
+  function step(r, currentId) {
+    const l = r.level, locked = r.status === 'locked', cur = l.id === currentId;
+    // A best score is shown only once a level has been played: r.best is null until then, never 0.
+    const best = r.best !== null ? `<small class="rm-best" data-rmbest>${r.best}%</small>` : '';
+    const aria = `${l.kind === 'exam' ? R('examAria') : R('levelAria') + ' ' + (l.index + 1)}, ${R('status_' + r.status)}` +
+      (r.best !== null ? `, ${R('bestSoFar')} ${r.best}%` : '') + (cur ? `, ${R('youAreHere')}` : '');
+    return `<li class="rm-step" data-rmstep data-rmstatus="${r.status}" data-rmkind="${l.kind}"${cur ? ' data-rmcurrent' : ''}>
+      <button type="button" class="rm-node" data-rmlevel="${l.id}" ${locked ? 'disabled' : ''}${cur ? ' aria-current="step"' : ''} aria-label="${aria}">
+        <span class="rm-label" aria-hidden="true">${l.kind === 'exam' ? '🏁' : levelLabel(l)}</span>
+      </button>${best}
+    </li>`;
   }
 
   function map() {
     learner = load();
     introLevel = null; sess = null;
-    const byLevel = new Map(rows().map(r => [r.level.id, r]));
-    ctx.app.innerHTML = `<section class="rmmap">
+    const all = rows();
+    const byLevel = new Map(all.map(r => [r.level.id, r]));
+    const current = RM.nextUp(roadmap, learner.levels);
+    const done = all.filter(r => r.status === 'completed').length;
+    ctx.app.innerHTML = `<section class="rmmap" data-rmmap>
       <button class="ghost" data-rm="menu"><span class="arrow" aria-hidden="true">←</span> ${R('toMenu')}</button>
       <h2>${R('title')}</h2>
       <p class="note">${R('intro').replace('{p}', RM.PASS_PERCENT)}</p>
+      <p class="rm-summary" data-rmsummary>${R('levelsDone').replace('{n}', done).replace('{t}', all.length)}</p>
+      ${current ? `<p><button class="primary" data-rmgo="${current.id}">${R('continue')}: ${levelTitle(current)}</button></p>` : ''}
+      <ol class="rm-route" data-rmroute>
       ${roadmap.chapters.map(c => {
         const ls = c.levels.map(l => byLevel.get(l.id));
         const completed = ls.filter(r => r.status === 'completed').length;
-        return `<section class="rmchapter">
-          <h3>${areaName(c.area)} <small>${completed}/${ls.length}</small></h3>
-          <div class="rmlevels">${ls.map(levelButton).join('')}</div>
-        </section>`;
+        return `<li class="rm-chapter" data-rmchapter="${c.area}" data-rmchapter-state="${chapterState(ls)}">
+          <h3 class="rm-chapter-head">${areaName(c.area)} <small>${completed}/${ls.length}</small></h3>
+          <ol class="rm-steps">${ls.map(r => step(r, current && current.id)).join('')}</ol>
+        </li>`;
       }).join('')}
+      </ol>
+    </section>`;
+  }
+
+  /** The start-page strip: the same route in one line per chapter, and a way straight back in. Shown only
+   * once a level has been played; before that the mode card is the way in and there is nothing to report. */
+  function homeStrip(l) {
+    ensureRoadmap();
+    const lv = (l && l.levels) || {};
+    if (!Object.keys(lv).length) return '';
+    const all = RM.statuses(roadmap, lv);
+    const byLevel = new Map(all.map(r => [r.level.id, r]));
+    const current = RM.nextUp(roadmap, lv);
+    const done = all.filter(r => r.status === 'completed').length;
+    const chapters = roadmap.chapters.map(c => {
+      const ls = c.levels.map(x => byLevel.get(x.id));
+      const n = ls.filter(r => r.status === 'completed').length;
+      const here = current && current.area === c.area;
+      return `<li class="rm-home-chapter" data-rmchapter="${c.area}" data-rmchapter-state="${chapterState(ls)}"${here ? ' data-rmcurrent aria-current="step"' : ''}>
+        <span class="rm-home-dot" aria-hidden="true"></span><span class="rm-home-name">${areaName(c.area)}</span> <small>${n}/${ls.length}</small></li>`;
+    }).join('');
+    return `<section class="rm-home" data-rmhome aria-labelledby="rmhomehead">
+      <h2 id="rmhomehead">${R('title')}</h2>
+      <p class="rm-summary" data-rmsummary>${R('levelsDone').replace('{n}', done).replace('{t}', all.length)}</p>
+      <ol class="rm-home-route" data-rmroute>${chapters}</ol>
+      ${current ? `<p class="rm-home-next">${R('nextUp')}: <b>${levelTitle(current)}</b></p>` : `<p class="rm-home-next">${R('allDone')}</p>`}
+      <div class="rm-home-actions">
+        ${current ? `<button class="primary" data-rmgo="${current.id}">${R('continue')}</button>` : ''}
+        <button class="ghost" data-mode="roadmap">${R('showMap')}</button>
+      </div>
     </section>`;
   }
 
@@ -196,7 +245,7 @@
       <p class="muted">${R('practiceOnly')}</p>
       <div class="exfoot">
         <button class="ghost" data-rm="retry">${R('tryAgain')}</button>
-        ${nextId ? `<button class="primary" data-rm="continue">${R('nextLevel')}</button>` : `<button class="primary" data-rm="map">${R('toMap')}</button>`}
+        ${nextId ? `<button class="ghost" data-rm="map">${R('toMap')}</button><button class="primary" data-rm="continue">${R('nextLevel')}</button>` : `<button class="primary" data-rm="map">${R('toMap')}</button>`}
       </div>
     </section>`;
     root.scrollTo && root.scrollTo(0, 0);
@@ -244,11 +293,18 @@
   }
   /** Open on the map (the roadmap has no single "start" screen — the map IS the entry point). */
   function open() { ensureRoadmap(); introLevel = null; sess = null; map(); }
+  /** Open straight on a level's intro (the start page's and the map's "continue"). A level that is locked,
+   * or an id that does not exist, lands on the map instead: the button can be stale after a sync. */
+  function openAt(levelId) {
+    ensureRoadmap(); sess = null; learner = load();
+    const r = rows().find(x => x.level.id === levelId);
+    if (r && r.status !== 'locked') intro(levelId); else map();
+  }
   /** Leave to the home menu. A level in progress is discarded; the learner model keeps every answer already given. */
   function leave() { introLevel = null; sess = null; }
   /** For sync (app.js reads/writes through practice.js's copy; this keeps our in-memory copy fresh too). */
   function getLearner() { return load(); }
   function setLearner(l) { learner = L.sanitize(l); store(); }
 
-  root.DSRoadmap = { init, open, render, leave, getLearner, setLearner };
+  root.DSRoadmap = { init, open, openAt, render, leave, getLearner, setLearner, homeStrip };
 })(typeof window !== 'undefined' ? window : globalThis);
