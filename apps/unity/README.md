@@ -61,6 +61,35 @@ dotnet apps/unity/SimCore.Tests/bin/Debug/net8.0/SimCore.Tests.dll
 - **Look**: sun with soft shadows, procedural sky, haze over distance, textured grass (`SceneLook`).
 - Scenes built before this get the speedometer and the look automatically; the bigger town needs the rebuild.
 
+## Bigger town, country road, minimap, solid trees (2026-12-14)
+
+- **Hela stan is about twice the size**: 16 streets north-south and 14 east-west, about 2.35 x 1.75 km built
+  up. There are 184 junctions, 10 roundabouts, 7 sets of lights, 349 cars, 38 zebras and over 300 people on the
+  pavements.
+- **The country road.** A country road (70 km/h) runs round the town. Six main streets cross it, and the town
+  street gives way. The lesson now starts on Storgatan out in the fields, west of the country road. Its four
+  corners are roundabouts with a stub pointing away from town, which is where a motorway can join later.
+  Carriageways can carry `"rural": true`; those get no pavements, houses or lamps, only trees and the odd red
+  farm. Other drivers carry `"follow_limits": true`: 68 on the country road, 38 in town.
+- **Denser centre.** Houses are packed by distance from the middle of town. The centre has up to three rows,
+  3-6 floors and no gaps. The edge has villas with front gardens. The town mesh is cut into 250 m tiles so Unity
+  can skip what is off screen.
+- **People.** At zebras, people stroll along the pavement while they wait. They stand at the kerb only the one
+  second before they cross (`strolls` on a pedestrian). Pavement walkers turn round instead of standing at the
+  end. People and cars more than `TrackRunner.DrawDistance` (260 m) from the camera are not drawn.
+- **Solid.** Tree trunks, lamp posts, houses, hedges and fences stop the car (`Simulation.SetObstacles`). It
+  counts as a crash, once per contact, and you can reverse away. The obstacles are mixed into `StateHash`, so a
+  run replayed without them cannot pass for the original.
+- **Smoother.** The speedometer needle uses a critically damped spring (0-140 km/h, so the country road and a
+  future motorway fit). Other cars point from their rear axle to their front axle on their lane, so they sweep
+  through a turn instead of turning on the spot.
+- **Minimap**, top right. It shows the streets, the car and the instructor's whole planned route in blue, with
+  a dot at the finish. Turn it on and off with the **Karta** button or the M key; the choice is remembered.
+- **A fix in give way.** A car giving way at a crossroads now waits at its line until both directions are
+  clear. Before, it pulled out across the near lane to wait for the far one.
+
+Not yet seen in the Unity editor: only compiled against API stubs. Phone performance is unmeasured.
+
 ## Lessons (ADR-0014)
 A lesson is its own file in `packages/sim-contracts/lessons` (copied into `Assets/StreamingAssets/lessons`;
 `npm test` fails if the copies drift). It names a track and lists the instructor's steps. `TrackRunner` plays

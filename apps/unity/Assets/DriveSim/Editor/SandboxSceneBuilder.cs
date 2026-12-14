@@ -80,12 +80,12 @@ namespace DriveSim.EditorTools
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
 
-            // 3 x 3 km of ground at y = 0, which is road level for everything else here. The whole town spans about
-            // 1.9 x 1.1 km; the haze (SceneLook) hides where the grass ends.
+            // 6 x 6 km of ground at y = 0, which is road level for everything else here. Hela stan with its country
+            // road spans about 3 x 2.4 km; the rest is fields running out into the fog, so no edge is ever seen.
             GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
             ground.name = "Ground";
-            ground.transform.position = new Vector3(30f, 0f, 10f);
-            ground.transform.localScale = new Vector3(300f, 1f, 300f);
+            ground.transform.position = new Vector3(35f, 0f, 10f);
+            ground.transform.localScale = new Vector3(600f, 1f, 600f);
             Paint(ground, groundMat);
 
             // The root is deliberately unscaled. Children inherit scale, so hanging the camera off a body
@@ -147,6 +147,7 @@ namespace DriveSim.EditorTools
             if (cam != null) { var ch = cam.GetComponent<ChaseCamera>(); ch.Runner = runner; if (ch.Cockpit != null) ch.Cockpit.Runner = runner; }
             // The speedometer, under the pause button.
             runnerGo.AddComponent<Speedometer>().Runner = runner;
+            runnerGo.AddComponent<Minimap>().Runner = runner;
             // Pause button and the settings menu (language, voice, volume, text, steering, restart, stop).
             runnerGo.AddComponent<PauseMenu>().Runner = runner;
             // The instructor plans a new route through the block each run; LessonFile is the fallback when this is off.

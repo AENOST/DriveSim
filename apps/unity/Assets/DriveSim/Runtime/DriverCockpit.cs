@@ -19,7 +19,7 @@ namespace DriveSim.Game
         [Tooltip("Steering wheel turns per road-wheel turn. Around 15 in a small car.")]
         public float SteeringRatio = 15f;
         [Tooltip("The dial's scale, as the on-screen speedometer's.")]
-        public float MaxKmh = 80f;
+        public float MaxKmh = 140f;   // the same scale as the on-screen speedometer
 
         // ---- LOOK: the Visual lane (Gemini) may change anything between here and END LOOK. Rules: docs/agents/figures.md
         static readonly Color Dash = new Color(0.10f, 0.105f, 0.115f), DashTop = new Color(0.07f, 0.075f, 0.08f);

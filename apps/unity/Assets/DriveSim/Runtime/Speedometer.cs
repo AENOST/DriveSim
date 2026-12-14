@@ -5,6 +5,11 @@
 // lowest max_speed rule whose zone the car is in. Where no rule covers the car there is no sign, not a guess.
 // The figures turn yellow above the limit and red above limit + tolerance, which is where the simulation starts
 // counting a speeding fault (after half a second) - the same line, not a stricter or kinder one.
+//
+// Steadiness (Kirill, 2026-12-14: "mjukare och inte darrar så mycket"): the needle follows the car's speed through
+// a critically damped spring (~0.25 s), once per frame in Update - OnGUI runs several times a frame, so easing
+// there made the needle step unevenly. The figures move only when the speed has moved half a km/h past the one
+// shown, so they do not flick between 29 and 30. Both still come from the car's speed and nothing else.
 using UnityEngine;
 
 namespace DriveSim.Game
@@ -12,8 +17,10 @@ namespace DriveSim.Game
     public sealed class Speedometer : MonoBehaviour
     {
         public TrackRunner Runner;
-        [Tooltip("Top of the dial in km/h. Town driving lives under 50, so 80 gives the needle room to move.")]
-        public float MaxKmh = 80f;
+        [Tooltip("Top of the dial in km/h. 140 so a country road (70-90) and, later, a motorway (110-120) fit on it.")]
+        public float MaxKmh = 140f;
+        [Tooltip("How long the needle takes to settle on a new speed, in seconds. Higher = calmer, but later.")]
+        public float NeedleSmoothS = 0.25f;
         [Tooltip("Where the scale starts and ends, in degrees clockwise from straight up.")]
         public float StartDeg = -135f, EndDeg = 135f;
 
@@ -22,7 +29,20 @@ namespace DriveSim.Game
 
         Texture2D face, needle, sign; int faceSize = -1, signSize = -1;
         GUIStyle digits, unitStyle, tick, signText;
-        float shownKmh;
+        float shownKmh, needleVel; int shownFigure; bool shownReverse;
+
+        void Update()
+        {
+            if (Runner == null || Runner.Sim == null) return;
+            var sim = Runner.Sim;
+            float kmh = Mathf.Abs((float)sim.Ego.Speed) * 3.6f;
+            shownKmh = Mathf.SmoothDamp(shownKmh, kmh, ref needleVel, NeedleSmoothS, Mathf.Infinity, Time.unscaledDeltaTime);
+            if (kmh < 0.3f) shownKmh = Mathf.MoveTowards(shownKmh, 0f, Time.unscaledDeltaTime * 20f);   // standing still reads 0, not 0.2
+            // The figure: change it only when the needle is clearly past the next whole number.
+            if (Mathf.Abs(shownKmh - shownFigure) >= 0.75f) shownFigure = Mathf.RoundToInt(shownKmh);
+            if (kmh < 0.3f && shownKmh < 0.5f) shownFigure = 0;
+            if (sim.Ego.Speed < -0.3) shownReverse = true; else if (sim.Ego.Speed > 0.05) shownReverse = false;
+        }
 
         void OnGUI()
         {
@@ -34,10 +54,8 @@ namespace DriveSim.Game
             Ensure(Mathf.RoundToInt(d));
 
             var sim = Runner.Sim;
-            float kmh = Mathf.Abs((float)sim.Ego.Speed) * 3.6f;
-            bool reverse = sim.Ego.Speed < -0.05;
-            // The needle eases a touch so it does not shiver; the figures are the exact value.
-            shownKmh = Mathf.Lerp(shownKmh, kmh, 1f - Mathf.Exp(-Time.unscaledDeltaTime / 0.08f));
+            float kmh = shownFigure;   // colour by what is shown, so the figure does not flash at the limit
+            bool reverse = shownReverse;
 
             double limit, tol;
             bool hasLimit = sim.Track.SpeedLimitAt(sim.Ego.Pos, out limit, out tol);
@@ -73,7 +91,7 @@ namespace DriveSim.Game
 
             // The figures.
             GUI.color = state;
-            GUI.Label(new Rect(r.x, c.y + rad * 0.12f, d, rad * 0.46f), (reverse ? "R " : "") + Mathf.RoundToInt(kmh), digits);
+            GUI.Label(new Rect(r.x, c.y + rad * 0.12f, d, rad * 0.46f), (reverse ? "R " : "") + shownFigure, digits);
             GUI.color = GameUI.Muted;
             GUI.Label(new Rect(r.x, c.y + rad * 0.55f, d, rad * 0.22f), "km/h", unitStyle);
 

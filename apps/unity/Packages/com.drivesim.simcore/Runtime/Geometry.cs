@@ -78,11 +78,30 @@ namespace DriveSim.Sim
             if (s <= 0) return Points[0];
             double total = cum[cum.Length - 1];
             if (s >= total) return Points[Points.Length - 1];
-            int i = 1;
-            while (cum[i] < s) i++;
+            // The first point at or past s - by halving, not walking from the start: a town car's route is kilometres
+            // of points and this is called many times per car per step (same answer as the walk it replaced).
+            int lo = 1, hi = cum.Length - 1;
+            while (lo < hi) { int mid = (lo + hi) >> 1; if (cum[mid] < s) lo = mid + 1; else hi = mid; }
+            int i = lo;
             double seg = cum[i] - cum[i - 1];
             double k = seg <= 0 ? 0 : (s - cum[i - 1]) / seg;
             return Points[i - 1] + (Points[i] - Points[i - 1]) * k;
+        }
+    }
+
+    /// <summary>Something solid beside the road that the learner's car cannot drive through: a tree trunk or a lamp
+    /// post (a circle) or a house (a box, centre plus a unit axis along its length). Not part of the track file -
+    /// the 3D town that draws them hands them over (Simulation.SetObstacles), so the simulation stops the car where
+    /// the picture has something in the way (Kirill, 2026-12-14: "man inte ska kunna åka igenom de").</summary>
+    public struct Obstacle
+    {
+        public Vec2 Center, Axis; public double HalfLength, HalfWidth, Radius; public bool IsBox;
+        public static Obstacle Circle(Vec2 c, double r) { return new Obstacle { Center = c, Radius = r, Axis = new Vec2(1, 0) }; }
+        public static Obstacle Box(Vec2 c, Vec2 axis, double halfLength, double halfWidth)
+        {
+            double l = Math.Sqrt(axis.X * axis.X + axis.Y * axis.Y);
+            var a = l > 1e-9 ? new Vec2(axis.X / l, axis.Y / l) : new Vec2(1, 0);
+            return new Obstacle { Center = c, Axis = a, HalfLength = halfLength, HalfWidth = halfWidth, IsBox = true, Radius = Math.Sqrt(halfLength * halfLength + halfWidth * halfWidth) };
         }
     }
 

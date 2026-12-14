@@ -141,7 +141,7 @@ namespace DriveSim.Game
         {
             Vector2 gui = new Vector2(screenPos.x, Screen.height - screenPos.y);
             if (gui.y < GameUI.Unit * 1.05f) return false;                       // pause, view, blinkers, score
-            if (Speedometer.Area.Contains(gui)) return false;
+            if (Speedometer.Area.Contains(gui) || Minimap.Area.Contains(gui)) return false;
             if (Runner != null && Runner.Controls != null && Runner.Controls.Covers(gui)) return false;
             return true;
         }

@@ -61,6 +61,7 @@ function validateTrack(t, facts) {
     need(lanes.has(n.lane), `npc ${n.id}: unknown lane ${n.lane}`);
     need(isNum(n.s0) && n.s0 >= 0 && isNum(n.speed_kmh) && n.speed_kmh >= 0 && isNum(n.spawn_t) && n.spawn_t >= 0, `npc ${n.id}: bad numbers`);
     need(n.drive === undefined || n.drive === 'fixed' || n.drive === 'careful', `npc ${n.id}: drive must be fixed or careful`);
+    need(n.follow_limits === undefined || (typeof n.follow_limits === 'boolean' && (!n.follow_limits || n.drive === 'careful')), `npc ${n.id}: follow_limits is a boolean and needs drive: careful`);
     if (n.stops !== undefined) {
       need(Array.isArray(n.stops) && n.drive === 'careful', `npc ${n.id}: only a careful NPC can stop at stops`);
       (Array.isArray(n.stops) ? n.stops : []).forEach(st => need(st && isPt(st.at) && isNum(st.wait_s) && st.wait_s > 0 && st.wait_s <= 60, `npc ${n.id}: a stop needs at and wait_s 0-60`));
@@ -121,6 +122,15 @@ function validateTrack(t, facts) {
       need(len >= 1, `pedestrian ${p.id}: path shorter than 1 m`);
       need(isNum(p.period_s) && p.period_s >= len / (p.speed_kmh / 3.6) + 1, `pedestrian ${p.id}: period_s must leave at least 1 s after the walk`);
     }
+    // strolls (optional): per end, a point on the pavement they stroll to while waiting, so nobody stands at a zebra
+    // for half a minute looking as if about to cross. Mirrors TrackLoader: two entries, each null or within 40 m.
+    if (p.strolls !== undefined && p.strolls !== null) {
+      const ok = Array.isArray(p.strolls) && p.strolls.length === 2 && p.strolls.every(q => q === null || isPt(q));
+      need(ok, `pedestrian ${p.id}: strolls needs two entries, one per end (null for none)`);
+      if (ok && okPath) p.strolls.forEach((q, k) => {
+        if (q !== null) need(Math.hypot(q[0] - p.path[k][0], q[1] - p.path[k][1]) <= 40, `pedestrian ${p.id}: strolls[${k}] must be within 40 m of path[${k}]`);
+      });
+    }
   });
   // Traffic signals (VMF 3 kap.): a fixed cycle in the legal order. Mirrors TrackLoader's ranges.
   const sigIds = new Set();
@@ -143,6 +153,7 @@ function validateTrack(t, facts) {
     } else need(Array.isArray(cw.points) && cw.points.length >= 2 && cw.points.every(isPt), `carriageway ${cw.id}: needs at least 2 points`);
     need(isNum(cw.width) && cw.width >= 5 && cw.width <= 12, `carriageway ${cw.id}: width must be 5-12 m`);
     need(['dashed', 'solid', 'none'].includes(cw.centre_line), `carriageway ${cw.id}: centre_line must be dashed, solid or none`);
+    need(cw.rural === undefined || typeof cw.rural === 'boolean', `carriageway ${cw.id}: rural must be true or false`);
   });
   // Speed bumps: no rule is scored on them (the catalogue has no fact); they slow careful NPCs and shake the car.
   const bumpIds = new Set();

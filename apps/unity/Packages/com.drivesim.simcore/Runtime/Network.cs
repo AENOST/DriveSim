@@ -200,4 +200,45 @@ namespace DriveSim.Sim
             return l;
         }
     }
+
+    /// <summary>The way a planned lesson goes, as a line to draw on a map (the minimap, 2026-12-14: "se på förhand var
+    /// körskoleläraren vill att man kör"). Along each road from where the learner joins it to the junction where the
+    /// next move is made, then on, and along the last road to the middle of its finish zone. It follows the roads'
+    /// lanes, so it is where the learner will actually drive; through a junction it cuts the corner.</summary>
+    public static class RouteOutline
+    {
+        public static List<Vec2> Of(Track t, Lesson plan, double stepM = 8)
+        {
+            var pts = new List<Vec2>();
+            if (t.Network == null || plan == null) return pts;
+            string road = t.Network.StartRoad;
+            Vec2 at = t.EgoPos;
+            pts.Add(at);
+            foreach (var st in plan.Steps)
+            {
+                Lane lane = t.Lanes[t.Network.Roads[road].Lane];
+                if (st.Id == "finish")
+                {
+                    Zone fz; if (st.TargetZone != null && t.Zones.TryGetValue(st.TargetZone, out fz)) { Along(lane, at, fz.Mid, stepM, pts); pts.Add(fz.Mid); }
+                    break;
+                }
+                KeyValuePair<Junction, Move> hit = default(KeyValuePair<Junction, Move>); bool found = false;
+                foreach (var kv in t.Network.MovesFrom(road)) if (kv.Value.Zone == st.TargetZone) { hit = kv; found = true; }
+                if (!found) break;   // a plan that does not fit the network: draw what is known, invent nothing
+                Vec2 j = t.Zones[hit.Key.AtZone].Mid;
+                Along(lane, at, j, stepM, pts);
+                pts.Add(j);   // through the middle of the junction
+                road = hit.Value.To; at = j;
+            }
+            return pts;
+        }
+
+        static void Along(Lane lane, Vec2 from, Vec2 to, double stepM, List<Vec2> pts)
+        {
+            double a = lane.ProjectS(from), b = lane.ProjectS(to);
+            if (lane.IsRing || b <= a) return;
+            for (double s = a + stepM; s < b; s += stepM) pts.Add(lane.PointAt(s));
+            pts.Add(lane.PointAt(b));
+        }
+    }
 }

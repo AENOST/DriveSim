@@ -34,6 +34,12 @@ namespace DriveSim.Sim
     public sealed class PedestrianSpec
     {
         public string Id; public Vec2 A, B; public double SpeedKmh, SpawnT, PeriodS;
+        /// <summary>Optional, per end (A, B): a point along the pavement where they stroll while waiting, instead of
+        /// standing at the kerb the whole time - a person who stands at a zebra looks as if they are about to cross
+        /// (Kirill, 2026-12-14). They come back and stand at the kerb, facing the road, for KerbS before they go.
+        /// Never on the road: it only changes where they are while not crossing.</summary>
+        public Vec2? StrollA, StrollB;
+        public const double KerbS = 1.0;
         public double WalkS { get { return Vec2.Distance(A, B) / (SpeedKmh / 3.6); } }
     }
 
@@ -72,6 +78,8 @@ namespace DriveSim.Sim
     public sealed class Carriageway
     {
         public string Id; public Lane Line; public double Width; public CentreLine Centre;
+        /// <summary>A country road: drawn without pavements, houses or street lamps (optional, default false).</summary>
+        public bool Rural;
 
         /// <summary>Signed metres from the centreline, positive to the left of the carriageway's own direction, and
         /// whether p lies on the surface at all (within the width and between the ends).</summary>
@@ -104,6 +112,10 @@ namespace DriveSim.Sim
         /// tests are built on. "careful": drives like a real road user - keeps its distance, stops at red and
         /// yellow, waits for people on crossings (ADR-0014, 2026-12-10).</summary>
         public bool Careful;
+        /// <summary>Careful NPCs only: drive at the signed limit where they are (2 km/h under it), up to SpeedKmh, and
+        /// slow down in good time for a lower one ahead - 70 on the country road, 40 in town (2026-12-14). Off by
+        /// default, so older tracks drive exactly as before.</summary>
+        public bool FollowLimits;
         /// <summary>Careful NPCs only: where on its own way it must let others go first - a left turn across
         /// oncoming traffic, say. It waits a few metres short of the point while anyone heading for it would arrive
         /// within GapS (ADR-0014, NPCs that turn, 2026-12-10).</summary>
@@ -317,6 +329,19 @@ namespace DriveSim.Sim
                     if (Vec2.Distance(ps.A, ps.B) < 1) { problems.Add("pedestrian " + ps.Id + ": path shorter than 1 m"); continue; }
                     if (ps.SpawnT < 0) problems.Add("pedestrian " + ps.Id + ": spawn_t must be >= 0");
                     if (ps.PeriodS < ps.WalkS + 1) problems.Add("pedestrian " + ps.Id + ": period_s must leave at least 1 s after the walk");
+                    object strolls;
+                    if (pd.TryGetValue("strolls", out strolls) && strolls != null)
+                    {
+                        var sa = Json.Arr(strolls, "strolls");
+                        if (sa.Count != 2) problems.Add("pedestrian " + ps.Id + ": strolls needs two entries, one per end (null for none)");
+                        else
+                        {
+                            if (sa[0] != null) ps.StrollA = Pt(sa[0], "strolls[0]");
+                            if (sa[1] != null) ps.StrollB = Pt(sa[1], "strolls[1]");
+                            if (ps.StrollA.HasValue && Vec2.Distance(ps.StrollA.Value, ps.A) > 40) problems.Add("pedestrian " + ps.Id + ": strolls[0] must be within 40 m of path[0]");
+                            if (ps.StrollB.HasValue && Vec2.Distance(ps.StrollB.Value, ps.B) > 40) problems.Add("pedestrian " + ps.Id + ": strolls[1] must be within 40 m of path[1]");
+                        }
+                    }
                     t.Pedestrians.Add(ps);
                 }
             object xws;
@@ -382,6 +407,7 @@ namespace DriveSim.Sim
                     string cl = Json.Str(Json.Get(cd, "centre_line", at), "centre_line");
                     if (cl == "dashed") cw.Centre = CentreLine.Dashed; else if (cl == "solid") cw.Centre = CentreLine.Solid;
                     else if (cl != "none") problems.Add(at + ": centre_line must be dashed, solid or none");
+                    object ru; if (cd.TryGetValue("rural", out ru)) cw.Rural = Json.Bool(ru, "rural");
                     if (t.Carriageways.Exists(x => x.Id == cw.Id)) problems.Add("duplicate carriageway " + cw.Id);
                     t.Carriageways.Add(cw);
                 }
@@ -422,6 +448,12 @@ namespace DriveSim.Sim
                     {
                         string dv = Json.Str(drive, "drive");
                         if (dv == "careful") spec.Careful = true; else if (dv != "fixed") problems.Add("npc " + spec.Id + ": drive must be fixed or careful");
+                    }
+                    object fl;
+                    if (n.TryGetValue("follow_limits", out fl))
+                    {
+                        spec.FollowLimits = Json.Bool(fl, "follow_limits");
+                        if (spec.FollowLimits && !spec.Careful) problems.Add("npc " + spec.Id + ": follow_limits needs drive: careful");
                     }
                     object ys;
                     if (n.TryGetValue("yield", out ys))

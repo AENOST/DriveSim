@@ -8781,7 +8781,17 @@
         ],
         "speed_kmh": 4.5,
         "spawn_t": 5,
-        "period_s": 34
+        "period_s": 34,
+        "strolls": [
+          [
+            -6.5,
+            -7.0
+          ],
+          [
+            -6.5,
+            7.0
+          ]
+        ]
       },
       {
         "id": "xw_storgatan_p2",
@@ -8797,7 +8807,17 @@
         ],
         "speed_kmh": 5,
         "spawn_t": 6,
-        "period_s": 34
+        "period_s": 34,
+        "strolls": [
+          [
+            -37.5,
+            7.0
+          ],
+          [
+            -37.5,
+            -7.0
+          ]
+        ]
       },
       {
         "id": "xw_storgatan_p3",
@@ -8813,7 +8833,17 @@
         ],
         "speed_kmh": 4,
         "spawn_t": 22,
-        "period_s": 68
+        "period_s": 68,
+        "strolls": [
+          [
+            2.0,
+            -7.0
+          ],
+          [
+            2.0,
+            7.0
+          ]
+        ]
       },
       {
         "id": "xw_storgatan_e_p1",
@@ -8829,7 +8859,17 @@
         ],
         "speed_kmh": 4.5,
         "spawn_t": 12,
-        "period_s": 45
+        "period_s": 45,
+        "strolls": [
+          [
+            246.0,
+            7.0
+          ],
+          [
+            246.0,
+            -7.0
+          ]
+        ]
       },
       {
         "id": "xw_skola_p1",
@@ -8845,7 +8885,17 @@
         ],
         "speed_kmh": 4,
         "spawn_t": 3,
-        "period_s": 28
+        "period_s": 28,
+        "strolls": [
+          [
+            53.0,
+            58.5
+          ],
+          [
+            67.0,
+            58.5
+          ]
+        ]
       },
       {
         "id": "xw_skola_p2",
@@ -8861,7 +8911,17 @@
         ],
         "speed_kmh": 3.5,
         "spawn_t": 4,
-        "period_s": 28
+        "period_s": 28,
+        "strolls": [
+          [
+            53.0,
+            27.5
+          ],
+          [
+            67.0,
+            27.5
+          ]
+        ]
       },
       {
         "id": "xw_skola_n_p1",
@@ -8877,7 +8937,17 @@
         ],
         "speed_kmh": 4,
         "spawn_t": 15,
-        "period_s": 40
+        "period_s": 40,
+        "strolls": [
+          [
+            67.0,
+            101.0
+          ],
+          [
+            53.0,
+            101.0
+          ]
+        ]
       },
       {
         "id": "xw_nygatan_p1",
@@ -8893,7 +8963,17 @@
         ],
         "speed_kmh": 4.5,
         "spawn_t": 8,
-        "period_s": 38
+        "period_s": 38,
+        "strolls": [
+          [
+            -16.0,
+            153.0
+          ],
+          [
+            -16.0,
+            167.0
+          ]
+        ]
       },
       {
         "id": "xw_nygatan_p2",
@@ -8909,7 +8989,17 @@
         ],
         "speed_kmh": 4,
         "spawn_t": 26,
-        "period_s": 76
+        "period_s": 76,
+        "strolls": [
+          [
+            -47.5,
+            167.0
+          ],
+          [
+            -47.5,
+            153.0
+          ]
+        ]
       },
       {
         "id": "xw_sodergatan_p1",
@@ -8925,7 +9015,17 @@
         ],
         "speed_kmh": 4.5,
         "spawn_t": 10,
-        "period_s": 42
+        "period_s": 42,
+        "strolls": [
+          [
+            26.0,
+            -133.0
+          ],
+          [
+            26.0,
+            -147.0
+          ]
+        ]
       },
       {
         "id": "xw_vastergatan_p1",
@@ -8941,7 +9041,17 @@
         ],
         "speed_kmh": 4.5,
         "spawn_t": 7,
-        "period_s": 40
+        "period_s": 40,
+        "strolls": [
+          [
+            -267.0,
+            114.0
+          ],
+          [
+            -253.0,
+            114.0
+          ]
+        ]
       },
       {
         "id": "xw_ostergatan_p1",
@@ -8957,7 +9067,17 @@
         ],
         "speed_kmh": 4.5,
         "spawn_t": 11,
-        "period_s": 44
+        "period_s": 44,
+        "strolls": [
+          [
+            337.0,
+            -114.0
+          ],
+          [
+            323.0,
+            -114.0
+          ]
+        ]
       },
       {
         "id": "xw_lindvagen_p1",
@@ -8973,7 +9093,17 @@
         ],
         "speed_kmh": 3.5,
         "spawn_t": 5,
-        "period_s": 30
+        "period_s": 30,
+        "strolls": [
+          [
+            -166.0,
+            73.0
+          ],
+          [
+            -166.0,
+            87.0
+          ]
+        ]
       },
       {
         "id": "xw_lindvagen_p2",
@@ -8989,7 +9119,17 @@
         ],
         "speed_kmh": 4,
         "spawn_t": 19,
-        "period_s": 60
+        "period_s": 60,
+        "strolls": [
+          [
+            -197.4,
+            87.0
+          ],
+          [
+            -197.4,
+            73.0
+          ]
+        ]
       },
       {
         "id": "xw_bjorkvagen_p1",
@@ -9005,7 +9145,17 @@
         ],
         "speed_kmh": 4,
         "spawn_t": 9,
-        "period_s": 36
+        "period_s": 36,
+        "strolls": [
+          [
+            264.0,
+            -63.0
+          ],
+          [
+            264.0,
+            -77.0
+          ]
+        ]
       },
       {
         "id": "walk_st_e",
@@ -9021,7 +9171,7 @@
         ],
         "speed_kmh": 4.5,
         "spawn_t": 4,
-        "period_s": 85
+        "period_s": 75.0
       },
       {
         "id": "walk_st_w",
@@ -9037,7 +9187,7 @@
         ],
         "speed_kmh": 4,
         "spawn_t": 12,
-        "period_s": 110
+        "period_s": 102.0
       },
       {
         "id": "walk_so",
@@ -9053,7 +9203,7 @@
         ],
         "speed_kmh": 4.5,
         "spawn_t": 3,
-        "period_s": 90
+        "period_s": 83.0
       },
       {
         "id": "walk_li",
@@ -9069,7 +9219,7 @@
         ],
         "speed_kmh": 4,
         "spawn_t": 6,
-        "period_s": 120
+        "period_s": 111.0
       },
       {
         "id": "walk_bj",
@@ -9085,7 +9235,7 @@
         ],
         "speed_kmh": 4,
         "spawn_t": 10,
-        "period_s": 120
+        "period_s": 111.0
       },
       {
         "id": "walk_va",
@@ -9101,7 +9251,7 @@
         ],
         "speed_kmh": 4.5,
         "spawn_t": 8,
-        "period_s": 100
+        "period_s": 91.0
       },
       {
         "id": "walk_os",
@@ -9117,7 +9267,7 @@
         ],
         "speed_kmh": 4.5,
         "spawn_t": 2,
-        "period_s": 100
+        "period_s": 91.0
       },
       {
         "id": "walk_ny_e",
@@ -9133,7 +9283,7 @@
         ],
         "speed_kmh": 4,
         "spawn_t": 14,
-        "period_s": 110
+        "period_s": 102.0
       },
       {
         "id": "walk_sk",
@@ -9149,7 +9299,7 @@
         ],
         "speed_kmh": 3.5,
         "spawn_t": 1,
-        "period_s": 140
+        "period_s": 126.4
       },
       {
         "id": "bus_wait_1",
@@ -9197,7 +9347,7 @@
         ],
         "speed_kmh": 4.5,
         "spawn_t": 0,
-        "period_s": 70
+        "period_s": 67.0
       },
       {
         "id": "walk_st_s",
@@ -9213,7 +9363,7 @@
         ],
         "speed_kmh": 4,
         "spawn_t": 2,
-        "period_s": 115
+        "period_s": 111.0
       },
       {
         "id": "walk_p",
@@ -9229,7 +9379,7 @@
         ],
         "speed_kmh": 4.5,
         "spawn_t": 1,
-        "period_s": 110
+        "period_s": 99.0
       },
       {
         "id": "walk_ny",
@@ -9245,7 +9395,7 @@
         ],
         "speed_kmh": 4,
         "spawn_t": 5,
-        "period_s": 80
+        "period_s": 75.0
       },
       {
         "id": "walk_k",
@@ -9261,7 +9411,7 @@
         ],
         "speed_kmh": 4.5,
         "spawn_t": 9,
-        "period_s": 90
+        "period_s": 83.0
       }
     ],
     "signals": [

@@ -12,6 +12,98 @@ namespace SimCore.Tests
 {
     public static partial class Program
     {
+        static void HelaStanCountryRoad(Track hs)
+        {
+            // The country road all the way round: 70 everywhere along it, also where it crosses a town street (whose
+            // 40 stops short of the crossing), and drawn as a country road.
+            var rural = hs.Carriageways.FindAll(c => c.Rural);
+            bool all70 = true; string where = "";
+            foreach (var c in rural)
+                for (double s = 0; s <= c.Line.Length; s += 5)
+                {
+                    var p = c.Line.PointAt(s); double k, tol;
+                    // Its own lanes run 2.25 m either side of the centre line; check both.
+                    foreach (var off in new[] { -2.25, 2.25 })
+                    {
+                        var q = c.Line.PointAt(Math.Min(c.Line.Length, s + 0.5)); var d = q - p; double l = d.Length; if (l < 1e-9) continue;
+                        var at = p + new Vec2(-d.Y / l, d.X / l) * off;
+                        bool inRound = hs.Network.Junctions.Exists(j => j.Kind == "roundabout" && hs.Zones[j.AtZone].Contains(at));
+                        if (inRound) continue;
+                        if (!hs.SpeedLimitAt(at, out k, out tol) || k != 70) { all70 = false; if (where == "") where = " - " + k + " at (" + at.X.ToString("0") + "," + at.Y.ToString("0") + ")"; }
+                    }
+                }
+            int corners = hs.Network.Junctions.FindAll(j => j.Id.StartsWith("m") && j.Kind == "roundabout").Count;
+            Ok(rural.Count >= 4 && corners == 4, "country road: round the town, " + rural.Count + " stretches, a roundabout at each of the 4 corners (where a motorway can join)");
+            Ok(all70, "country road: 70 all the way along, also where it crosses a town street" + where);
+            Ok(hs.Signs.FindAll(x => x.Type == "c31" && x.Kmh == 70).Count >= 12 && hs.Signs.FindAll(x => x.Type == "c31" && x.Kmh == 40).Count >= 12,
+               "country road: signed 70 out onto it and 40 back into town at every crossing");
+        }
+
+        static void HelaStanPeople(Track hs)
+        {
+            // People waiting at a zebra stroll along the pavement and come back; nobody stands at the kerb longer than
+            // the moment (KerbS) before stepping out (Kirill, 2026-12-14: standing there "skapar oro").
+            int strollers = 0; string standing = "";
+            foreach (var p in hs.Pedestrians)
+            {
+                if (!p.StrollA.HasValue && !p.StrollB.HasValue) continue;
+                strollers++;
+                for (double t = 0; t < 400 && standing == ""; t += 0.25)
+                {
+                    var st = Simulation.PedestrianAt(p, t);
+                    if (st.Active) continue;
+                    bool atA = Vec2.Distance(st.Pos, p.A) < 0.01 && p.StrollA.HasValue, atB = Vec2.Distance(st.Pos, p.B) < 0.01 && p.StrollB.HasValue;
+                    if ((atA || atB) && !Simulation.PedestrianAt(p, t + PedestrianSpec.KerbS + 0.05).Active && !Simulation.PedestrianAt(p, t - 0.3).Active)
+                        standing = " - " + p.Id + " at t=" + t;
+                }
+            }
+            Ok(strollers >= 40 && standing == "", "people: " + strollers + " people at zebras stroll while they wait and stand at the kerb only the second before crossing" + standing);
+            // Strolls and pavement walks stay off every road.
+            string onRoad = "";
+            foreach (var p in hs.Pedestrians)
+            {
+                var pts = new List<Vec2>();
+                if (p.StrollA.HasValue) pts.Add(p.StrollA.Value); if (p.StrollB.HasValue) pts.Add(p.StrollB.Value);
+                if (p.Id.StartsWith("walk_")) { pts.Add(p.A); pts.Add(p.B); pts.Add((p.A + p.B) * 0.5); }
+                foreach (var q in pts)
+                    foreach (var c in hs.Carriageways)
+                    {
+                        double d = Vec2.Distance(q, c.Line.PointAt(c.Line.ProjectS(q)));
+                        if (c.Line.IsRing) d = Math.Abs(Vec2.Distance(q, c.Line.Center) - c.Line.Radius);
+                        if (d < c.Width / 2 + 0.5 && onRoad == "") onRoad = " - " + p.Id + " at (" + q.X.ToString("0.0") + "," + q.Y.ToString("0.0") + ") on " + c.Id;
+                    }
+            }
+            Ok(onRoad == "", "people: strolls and pavement walks stay on the pavement, off every road" + onRoad);
+            int walkers = hs.Pedestrians.FindAll(p => p.Id.StartsWith("walk_")).Count;
+            Ok(walkers >= 200, "people: " + walkers + " people walking the pavements");
+        }
+
+        static void RouteOutlines(Track hs)
+        {
+            // The minimap's route: from where the learner starts, along the planned way, through every junction the
+            // instructor will name, to the finish.
+            var opts = new PlanOptions { MinJunctions = 5, Junctions = 9, AvoidEarlyDeadEnds = true };
+            string bad = "";
+            for (uint sd = 1; sd <= 30 && bad == ""; sd++)
+            {
+                var plan = RoutePlanner.Plan(hs, sd, opts);
+                var line = RouteOutline.Of(hs, plan);
+                var fin = plan.Steps[plan.Steps.Count - 1];
+                bool starts = line.Count > 2 && Vec2.Distance(line[0], hs.EgoPos) < 1e-9;
+                bool ends = hs.Zones[fin.TargetZone].Contains(line[line.Count - 1]);
+                bool throughAll = true;
+                foreach (var st in plan.Steps)
+                {
+                    if (st.Id == "finish") continue;
+                    Junction jn = hs.Network.Junctions.Find(j => j.Moves.Exists(m => m.Zone == st.TargetZone));
+                    if (jn == null || !line.Exists(q => Vec2.Distance(q, hs.Zones[jn.AtZone].Mid) < 1e-6)) throughAll = false;
+                }
+                double gap = 0; for (int k = 1; k < line.Count; k++) gap = Math.Max(gap, Vec2.Distance(line[k - 1], line[k]));
+                if (!(starts && ends && throughAll && gap < 60)) bad = " - seed " + sd + ": starts " + starts + ", ends " + ends + ", through every junction " + throughAll + ", longest step " + gap.ToString("0") + " m";
+            }
+            Ok(bad == "", "minimap: the drawn route starts at the car, passes every junction the instructor will name and ends in the finish zone (30 plans)" + bad);
+        }
+
         static void HelaStan(string root)
         {
             string path = Path.Combine(root, "packages/sim-contracts/tracks/track.town.helastan.001.json");
@@ -28,11 +120,13 @@ namespace SimCore.Tests
             double sgArea = (sx1 - sx0) * (sy1 - sy0);
             Ok(area >= 3.5 * sgArea, "hela stan: at least 3.5 times Storgatan's area (" + ((x1 - x0) / 1000).ToString("0.00") + " x " + ((y1 - y0) / 1000).ToString("0.00") + " km, " + (area / sgArea).ToString("0.0") + "x)");
             int rbt = hs.Network.Junctions.FindAll(x => x.Kind == "roundabout").Count;
-            Ok(hs.Network.Junctions.Count >= 75 && rbt == 5 && hs.Signals.Count == 20, "hela stan: " + hs.Network.Junctions.Count + " junctions, " + rbt + " roundabouts, " + hs.Signals.Count / 4 + " sets of lights");
-            Ok(hs.Npcs.Count >= 200 && hs.Pedestrians.Count >= 60 && hs.Crossings.Count >= 25, "hela stan: busy - " + hs.Npcs.Count + " road users, " + hs.Pedestrians.Count + " people, " + hs.Crossings.Count + " zebras");
+            Ok(hs.Network.Junctions.Count >= 150 && rbt == 10 && hs.Signals.Count == 28, "hela stan: " + hs.Network.Junctions.Count + " junctions, " + rbt + " roundabouts, " + hs.Signals.Count / 4 + " sets of lights");
+            Ok(hs.Npcs.Count >= 300 && hs.Pedestrians.Count >= 300 && hs.Crossings.Count >= 35, "hela stan: busy - " + hs.Npcs.Count + " road users, " + hs.Pedestrians.Count + " people, " + hs.Crossings.Count + " zebras");
             Ok(hs.Npcs.FindAll(x => x.LengthM > 6).Count == 6, "hela stan: two bus lines, three buses each");
-            bool limits = hs.Rules.TrueForAll(r => r.Type != "max_speed" || r.Kmh == 40 || r.Kmh == 30);
-            Ok(limits && hs.Signs.Exists(x => x.Type == "c31" && x.Kmh == 30) && hs.Bumps.Count >= 9, "hela stan: 40 in town, 30 on the residential streets, signed, with bumps (" + hs.Bumps.Count + ")");
+            bool limits = hs.Rules.TrueForAll(r => r.Type != "max_speed" || r.Kmh == 40 || r.Kmh == 30 || r.Kmh == 70);
+            Ok(limits && hs.Signs.Exists(x => x.Type == "c31" && x.Kmh == 30) && hs.Bumps.Count >= 13, "hela stan: 40 in town, 30 on the residential streets, signed, with bumps (" + hs.Bumps.Count + ")");
+            HelaStanCountryRoad(hs);
+            HelaStanPeople(hs);
             // Storgatan's centre is still where it was: the same light at J1, the same roundabouts.
             Ok(hs.Signals.Exists(x => x.Id == "sig_j1_e" && Math.Abs(x.Pos.X - sg.Signals.Find(y => y.Id == "sig_j1_e").Pos.X) < 1e-9)
                && hs.Network.Junctions.Exists(x => x.Id == "r1") && hs.Network.Junctions.Exists(x => x.Id == "r2"), "hela stan: Storgatan's centre is inside it, unchanged (J1's lights, R1, R2)");
@@ -63,11 +157,12 @@ namespace SimCore.Tests
             }
             Ok(routes.Count >= 150 && used.Count >= 40 && ends.Count >= 40, "hela stan: lessons vary - " + routes.Count + " routes in 200, " + used.Count + " junctions used, " + ends.Count + " places to stop");
             Ok(LessonText.VoiceProblems(hs, RoutePlanner.Plan(hs, 1, opts)).Count == 0, "hela stan: lessons only ask for lines with clips");
+            RouteOutlines(hs);
 
             // A polite driver passes every planned lesson; other road users never touch. Timed, for phones.
             int drives = 0, passes = 0; var fails = new List<string>();
             double npcGap = double.MaxValue; string gapAt = ""; long steps = 0; var watch = new Stopwatch();
-            int maxActive = 0;
+            int maxActive = 0; double fastest = 0; string overLimit = "";
             for (uint sd = 1; sd <= 12; sd++)   // 12, not Storgatan's 30: a lesson here is longer, and CI time is shared
             {
                 var plan = RoutePlanner.Plan(hs, sd, opts);
@@ -93,6 +188,15 @@ namespace SimCore.Tests
                         }
                     }
                     maxActive = Math.Max(maxActive, active);
+                    if (x.Tick % 25 == 0)
+                        for (int a = 0; a < x.Npcs.Length; a++)
+                        {
+                            if (!x.Npcs[a].Active || !hs.Npcs[a].FollowLimits) continue;
+                            fastest = Math.Max(fastest, x.Npcs[a].Speed);
+                            double lk, lt;
+                            if (overLimit == "" && hs.SpeedLimitAt(x.Npcs[a].Pos, out lk, out lt) && x.Npcs[a].Speed * 3.6 > lk + 0.5)
+                                overLimit = " | " + hs.Npcs[a].Id + " at " + (x.Npcs[a].Speed * 3.6).ToString("0.0") + " in " + lk + " (" + x.Npcs[a].Pos.X.ToString("0") + "," + x.Npcs[a].Pos.Y.ToString("0") + ")";
+                        }
                 }, 45000, plan.Steps[plan.Steps.Count - 1].TargetZone, npath.LastLeg, x => run.Done && x.Time > doneAt + 5);   // the lesson is over: stop, as a learner would, rather than park in the lane for minutes
                 watch.Stop();
                 drives++;
@@ -101,6 +205,7 @@ namespace SimCore.Tests
                     + string.Join(",", run.Events.FindAll(e => e.Kind == LessonEventKind.RuleFault || e.Kind == LessonEventKind.StepMissed).ConvertAll(e => e.Kind + ":" + (e.RuleId ?? e.StepId))) + "]");
             }
             Ok(passes == drives, "hela stan: a polite driver passes every planned lesson (" + passes + "/" + drives + ") " + string.Join(" | ", fails));
+            Ok(fastest > 60 / 3.6 && overLimit == "", "hela stan: other drivers keep to the signs - up to " + (fastest * 3.6).ToString("0") + " km/h on the country road, never over a limit" + overLimit);
             Ok(npcGap > Simulation.CollisionDist, "hela stan: no two other road users ever drive into each other (closest " + npcGap.ToString("0.0") + " m, " + gapAt + ")");
             double msPerSimSecond = watch.Elapsed.TotalMilliseconds / Math.Max(1, steps) * (1 / Simulation.Dt);
             Console.WriteLine("  hela stan: " + steps + " steps, " + msPerSimSecond.ToString("0.0") + " ms of CPU per simulated second on this machine (budget 1000), up to " + maxActive + " road users driving at once");
