@@ -106,7 +106,7 @@ namespace DriveSim.Sim
         // same decisions: only when they are computed changes.
         sealed class LaneCache { public double[] SigS, BumpS, PedS; public bool[] SigOn, BumpOn; public int[] PedRule; public Vec2[] SigDir; }
         readonly Dictionary<string, LaneCache> laneCache = new Dictionary<string, LaneCache>();
-        double[][] yieldS, stopS; bool[][] yieldOn, stopOn;
+        double[][] yieldS, stopS, yieldWaitS; bool[][] yieldOn, stopOn;
 
         LaneCache CacheFor(string laneId, Lane lane)
         {
@@ -184,18 +184,78 @@ namespace DriveSim.Sim
             return false;
         }
 
+        double[][] npcLimit; double[] npcTop; double maxTop; const double LimitStepM = 4.0;
+
+        // Other road users by 40 m grid cell, rebuilt each step: every car used to look at every other car several
+        // times a step, which in the bigger town (349 cars) cost 150 ms of CPU per simulated second. Candidates are
+        // sorted by index, so the answers - and the state hash - are what the full scan gave.
+        readonly Dictionary<long, List<int>> npcCells = new Dictionary<long, List<int>>();
+        readonly List<int> near = new List<int>();
+        const double NpcCell = 40.0;
+        static long NpcKey(int x, int y) { return ((long)x << 32) ^ (uint)y; }
+
+        void BuildNpcCells()
+        {
+            foreach (var l in npcCells.Values) l.Clear();
+            for (int k = 0; k < Npcs.Length; k++)
+            {
+                // Before its first update a car has no position yet: use where it starts.
+                Vec2 at = Npcs[k].Id != null ? Npcs[k].Pos : Track.Lanes[Track.Npcs[k].Lane].PointAt(npcS[k]);
+                long key = NpcKey((int)Math.Floor(at.X / NpcCell), (int)Math.Floor(at.Y / NpcCell)); List<int> l;
+                if (!npcCells.TryGetValue(key, out l)) npcCells[key] = l = new List<int>();
+                l.Add(k);
+            }
+        }
+
+        /// <summary>Every NPC that was within r (plus a step's travel) of p at the start of this step, in index order.</summary>
+        List<int> Near(Vec2 p, double r)
+        {
+            near.Clear();
+            r += 3.0;   // they move during the step; the exact tests that follow use current positions
+            int x0 = (int)Math.Floor((p.X - r) / NpcCell), x1 = (int)Math.Floor((p.X + r) / NpcCell);
+            int y0 = (int)Math.Floor((p.Y - r) / NpcCell), y1 = (int)Math.Floor((p.Y + r) / NpcCell);
+            for (int x = x0; x <= x1; x++) for (int y = y0; y <= y1; y++) { List<int> l; if (npcCells.TryGetValue(NpcKey(x, y), out l)) near.AddRange(l); }
+            near.Sort();
+            return near;
+        }
+
         void CacheNpcPoints()
         {
             int nn = Npcs.Length;
-            yieldS = new double[nn][]; yieldOn = new bool[nn][]; stopS = new double[nn][]; stopOn = new bool[nn][];
+            yieldS = new double[nn][]; yieldOn = new bool[nn][]; stopS = new double[nn][]; stopOn = new bool[nn][]; npcLimit = new double[nn][]; yieldWaitS = new double[nn][]; npcTop = new double[nn];
             for (int i = 0; i < nn; i++)
             {
                 var n = Track.Npcs[i]; var lane = Track.Lanes[n.Lane];
+                npcTop[i] = n.SpeedKmh / 3.6;
+                if (n.FollowLimits)
+                {
+                    // The signed limit along its way, every LimitStepM, in m/s (2 km/h under it); no sign = SpeedKmh.
+                    int cnt = (int)Math.Ceiling(lane.Length / LimitStepM) + 1;
+                    npcLimit[i] = new double[cnt];
+                    for (int k = 0; k < cnt; k++)
+                    {
+                        double kmh, tol;
+                        npcLimit[i][k] = Track.SpeedLimitAt(lane.PointAt(k * LimitStepM), out kmh, out tol) ? Math.Min(n.SpeedKmh, kmh - 2) / 3.6 : n.SpeedKmh / 3.6;
+                    }
+                    npcTop[i] = 0; foreach (var v in npcLimit[i]) npcTop[i] = Math.Max(npcTop[i], v);   // the fastest it will ever drive
+                }
                 yieldS[i] = new double[n.Yields.Count]; yieldOn[i] = new bool[n.Yields.Count];
                 for (int m = 0; m < n.Yields.Count; m++)
                 {
                     double sp = lane.ProjectS(n.Yields[m].At);
                     yieldS[i][m] = sp; yieldOn[i][m] = Vec2.Distance(lane.PointAt(sp), n.Yields[m].At) <= 2;
+                }
+                // Where to wait for each point: before the first point of the same crossing. A car giving way at a
+                // crossroads waits at its line until both directions are clear; checking each lane on its own let it
+                // pull out across the near lane to wait for the far one, parked in the path of traffic it had just
+                // let by (2026-12-14, two cars at 2.5 m in the bigger town).
+                yieldWaitS[i] = new double[n.Yields.Count];
+                for (int m = 0; m < n.Yields.Count; m++)
+                {
+                    double w = yieldS[i][m];
+                    for (int m2 = 0; m2 < n.Yields.Count; m2++)
+                        if (yieldOn[i][m2] && Math.Abs(yieldS[i][m2] - yieldS[i][m]) < 12) w = Math.Min(w, yieldS[i][m2]);
+                    yieldWaitS[i][m] = w;
                 }
                 stopS[i] = new double[n.Stops.Count]; stopOn[i] = new bool[n.Stops.Count];
                 for (int m = 0; m < n.Stops.Count; m++)
@@ -208,7 +268,8 @@ namespace DriveSim.Sim
 
         void UpdateNpcs()
         {
-            if (npcS == null) { npcS = new double[Npcs.Length]; npcV = new double[Npcs.Length]; for (int i = 0; i < Npcs.Length; i++) { npcS[i] = Track.Npcs[i].S0; npcV[i] = Track.Npcs[i].Careful ? 0 : Track.Npcs[i].SpeedKmh / 3.6; } npcGoing = new int[Npcs.Length]; for (int i = 0; i < Npcs.Length; i++) npcGoing[i] = -1; npcNextStop = new int[Npcs.Length]; npcDwell = new double[Npcs.Length]; npcBlocked = new bool[Npcs.Length]; CacheNpcPoints(); }   // careful NPCs pull away from standstill
+            if (npcS == null) { npcS = new double[Npcs.Length]; npcV = new double[Npcs.Length]; for (int i = 0; i < Npcs.Length; i++) { npcS[i] = Track.Npcs[i].S0; npcV[i] = Track.Npcs[i].Careful ? 0 : Track.Npcs[i].SpeedKmh / 3.6; } npcGoing = new int[Npcs.Length]; for (int i = 0; i < Npcs.Length; i++) npcGoing[i] = -1; npcNextStop = new int[Npcs.Length]; npcDwell = new double[Npcs.Length]; npcBlocked = new bool[Npcs.Length]; CacheNpcPoints(); maxTop = 0; foreach (var v in npcTop) maxTop = Math.Max(maxTop, v); }   // careful NPCs pull away from standstill
+            BuildNpcCells();
             for (int i = 0; i < Npcs.Length; i++)
             {
                 var n = Track.Npcs[i]; var lane = Track.Lanes[n.Lane];
@@ -337,6 +398,15 @@ namespace DriveSim.Sim
             if (!active) { Npcs[i] = new NpcState { Id = n.Id, Active = false, S = s, Speed = v, Pos = lane.PointAt(s) }; return; }
             double front = s + NpcCarLength * 0.8, limit = n.SpeedKmh / 3.6;
             Func<double, double> stopBy = gap => Math.Sqrt(2 * NpcComfortBrake * Math.Max(0, gap));
+            var lim = npcLimit[i];
+            if (lim != null)
+            {
+                // The limit here, and any lower one ahead it must be down to by the time it gets there.
+                int k0 = Math.Max(0, Math.Min(lim.Length - 1, (int)(front / LimitStepM)));
+                limit = Math.Min(limit, lim[k0]);
+                for (int k = k0 + 1; k < lim.Length && (k - k0) * LimitStepM < 120; k++)
+                    if (lim[k] < limit) limit = Math.Min(limit, Math.Sqrt(lim[k] * lim[k] + 2 * NpcComfortBrake * ((k * LimitStepM) - front)));
+            }
 
             // A bus at its stops: pull in and stand there wait_s, then go on to the next.
             if (npcNextStop[i] < n.Stops.Count)
@@ -428,8 +498,12 @@ namespace DriveSim.Sim
             for (int ym = 0; ym < n.Yields.Count; ym++)
             {
                 var y = n.Yields[ym];
-                double sp = yieldS[i][ym], wait = sp - 4 - front;
+                double sp = yieldS[i][ym], wait = yieldWaitS[i][ym] - 4 - front;
                 if (!yieldOn[i][ym] || wait < -0.5) continue;
+                // Far enough ahead that stopping there allows at least the speed it is already held to: whoever is
+                // coming cannot change anything this step, so do not look. Exact - the result is a min - and it is
+                // what kept the bigger town affordable (yields were two thirds of a step).
+                if (stopBy(wait) >= limit) continue;
                 bool someone = false;
                 if (y.To == "ego")
                 {
@@ -446,11 +520,12 @@ namespace DriveSim.Sim
                     if (someone && Math.Abs(Ego.Speed) < 0.5 && along < 6) someone = false;
                 }
                 else
-                    for (int k = 0; k < Npcs.Length && !someone; k++)
+                    foreach (int k in Near(y.At, y.GapS * maxTop + 15))
                     {
+                        if (someone) break;
                         if (k == i || !Npcs[k].Active) continue;
                         // Cheap test first: a car more than gap_s at its top speed (plus slack) away cannot arrive in time.
-                        double reach = y.GapS * Track.Npcs[k].SpeedKmh / 3.6 + 15, ex = Npcs[k].Pos.X - y.At.X, ey = Npcs[k].Pos.Y - y.At.Y;
+                        double reach = y.GapS * Math.Max(npcTop[k], Npcs[k].Speed) + 15, ex = Npcs[k].Pos.X - y.At.X, ey = Npcs[k].Pos.Y - y.At.Y;
                         if (ex * ex + ey * ey > reach * reach) continue;
                         if (!SameTrafficAt(Track.Npcs[k].Lane, y.To, y.At)) continue;
                         // Not a car queued behind this one on its own way: it will only get there after it.
@@ -466,7 +541,7 @@ namespace DriveSim.Sim
             double lead = double.MaxValue, leadLen = NpcCarLength;
             Vec2 myDir = Dir(lane, s);
             Vec2 here = lane.PointAt(Math.Min(s, lane.Length));
-            for (int k = 0; k < Npcs.Length; k++)
+            foreach (int k in Near(here, 85))
             {
                 if (k == i || !Npcs[k].Active) continue;
                 // Cheap test first: nothing beyond 85 m can be "the car in front" within the 80 m looked at.
@@ -513,15 +588,36 @@ namespace DriveSim.Sim
         {
             var st = new PedestrianState { Id = p.Id };
             double since = t - p.SpawnT;
-            if (since < 0) { st.Pos = p.A; return st; }
+            Vec2 ab = p.B - p.A;
+            if (since < 0) return Waiting(p, p.A, p.StrollA, ab, double.PositiveInfinity, -since);   // before their first walk
             int cycle = (int)Math.Floor(since / p.PeriodS);
             double phase = since - cycle * p.PeriodS, walk = p.WalkS;
             bool back = (cycle & 1) == 1;
             Vec2 from = back ? p.B : p.A, to = back ? p.A : p.B;
             Vec2 d = to - from;
             st.Heading = Math.Atan2(d.Y, d.X);
-            if (phase < walk) { st.Active = true; st.Pos = from + d * (phase / walk); }
-            else st.Pos = to;   // standing at the far kerb until the next walk
+            if (phase < walk) { st.Active = true; st.Pos = from + d * (phase / walk); return st; }
+            // At the far end until the next walk, which goes back the other way.
+            return Waiting(p, to, back ? p.StrollA : p.StrollB, d * -1, phase - walk, p.PeriodS - phase);
+        }
+
+        /// <summary>Off the road between walks, at kerb point k. Without a stroll point: standing at the kerb, as
+        /// before. With one: strolling along the pavement to it and back, then standing at the kerb facing the road
+        /// for KerbS - a clear "I am about to cross" - and only then stepping out. Never Active: none of this is on
+        /// the road, so no rule sees it.</summary>
+        static PedestrianState Waiting(PedestrianSpec p, Vec2 k, Vec2? stroll, Vec2 next, double sinceArrived, double untilWalk)
+        {
+            var st = new PedestrianState { Id = p.Id, Pos = k, Heading = Math.Atan2(next.Y, next.X) };
+            if (!stroll.HasValue || untilWalk <= PedestrianSpec.KerbS) return st;
+            Vec2 q = stroll.Value, out_ = q - k;
+            double dist = out_.Length, tq = dist / (p.SpeedKmh / 3.6);
+            if (tq < 1e-6) return st;
+            double toBack = untilWalk - PedestrianSpec.KerbS;              // time left to stroll back in
+            double frac = Math.Min(1.0, Math.Min(sinceArrived, toBack) / tq);
+            st.Pos = k + out_ * frac;
+            bool goingOut = sinceArrived < toBack;
+            if (frac < 1.0) st.Heading = goingOut ? Math.Atan2(out_.Y, out_.X) : Math.Atan2(-out_.Y, -out_.X);
+            else st.Heading = Math.Atan2(out_.Y, out_.X);                   // at the far point: looking along the street
             return st;
         }
 
@@ -559,7 +655,9 @@ namespace DriveSim.Sim
             if (Done) return;
             input = input.Clamped();
             Recorder.Record(Tick, input);
+            var before = Ego;
             Ego = VehicleModel.Step(Ego, input, Track.Friction, Dt, Params);
+            if (obstacles != null) Solid(before);
             Tick++;
             UpdateSignals(); UpdatePedestrians(); UpdateNpcs();
             EvaluateRules();
@@ -569,6 +667,95 @@ namespace DriveSim.Sim
             if (StopAtEndZone && Track.Zones[Track.EndZone].Contains(Ego.Pos)) Finished = true;
             else if (Time >= Track.TimeoutS) TimedOut = true;
         }
+
+        // ---- solid things beside the road (trees, lamp posts, houses)
+
+        Obstacle[] obstacles; Dictionary<long, List<int>> obstacleCells; bool obstacleContact;
+        const double ObstacleCell = 10.0, CarHalfWidth = 0.9, CarRearM = 0.9, CarFrontM = 3.6;
+
+        /// <summary>Hand over what stands beside the road. Call once, before the first Step. A run with obstacles
+        /// replays only with the same list: the count and every obstacle are mixed into StateHash, so a replay with a
+        /// different list shows up as a different hash instead of silently agreeing.</summary>
+        public void SetObstacles(IList<Obstacle> list)
+        {
+            if (Tick != 0) throw new InvalidOperationException("SetObstacles must be called before the first step");
+            if (list == null || list.Count == 0) { obstacles = null; obstacleCells = null; return; }
+            obstacles = new Obstacle[list.Count]; list.CopyTo(obstacles, 0);
+            obstacleCells = new Dictionary<long, List<int>>();
+            Mix(obstacles.Length);
+            for (int i = 0; i < obstacles.Length; i++)
+            {
+                var o = obstacles[i];
+                Mix(o.Center.X); Mix(o.Center.Y); Mix(o.Radius); Mix(o.IsBox ? o.HalfLength : 0); Mix(o.IsBox ? o.HalfWidth : 0);
+                int x0 = (int)Math.Floor((o.Center.X - o.Radius) / ObstacleCell), x1 = (int)Math.Floor((o.Center.X + o.Radius) / ObstacleCell);
+                int y0 = (int)Math.Floor((o.Center.Y - o.Radius) / ObstacleCell), y1 = (int)Math.Floor((o.Center.Y + o.Radius) / ObstacleCell);
+                for (int x = x0; x <= x1; x++) for (int y = y0; y <= y1; y++)
+                {
+                    long key = ((long)x << 32) ^ (uint)y; List<int> l;
+                    if (!obstacleCells.TryGetValue(key, out l)) obstacleCells[key] = l = new List<int>();
+                    l.Add(i);
+                }
+            }
+        }
+
+        public int ObstacleCount { get { return obstacles == null ? 0 : obstacles.Length; } }
+
+        /// <summary>The car ran into something: it stays where it was, stopped, and it counts as a crash - once per
+        /// contact, like running into another car. A car already touching something (it could only get there by
+        /// starting there) may move, so it can never be stuck.</summary>
+        void Solid(VehicleState before)
+        {
+            if (Overlaps(Ego, 0) && !Overlaps(before, 0))
+            {
+                Ego = new VehicleState { Pos = before.Pos, Heading = before.Heading, Speed = 0, Accel = 0, SteerAngle = Ego.SteerAngle };
+                if (!obstacleContact) { obstacleContact = true; Collisions++; AddFault("collision", null, Severity.Critical); }
+            }
+            else if (obstacleContact && !Overlaps(Ego, 0.5)) obstacleContact = false;
+        }
+
+        /// <summary>Is the car's body (rear axle origin: 0.9 m behind it to 3.6 m ahead, 1.8 m wide), grown by margin,
+        /// touching any obstacle?</summary>
+        public bool Overlaps(VehicleState car, double margin)
+        {
+            if (obstacles == null) return false;
+            Vec2 h = new Vec2(Math.Cos(car.Heading), Math.Sin(car.Heading)), n = new Vec2(-h.Y, h.X);
+            Vec2 mid = car.Pos + h * ((CarFrontM - CarRearM) / 2);
+            double hl = (CarFrontM + CarRearM) / 2 + margin, hw = CarHalfWidth + margin, reach = Math.Sqrt(hl * hl + hw * hw);
+            int x0 = (int)Math.Floor((mid.X - reach) / ObstacleCell), x1 = (int)Math.Floor((mid.X + reach) / ObstacleCell);
+            int y0 = (int)Math.Floor((mid.Y - reach) / ObstacleCell), y1 = (int)Math.Floor((mid.Y + reach) / ObstacleCell);
+            for (int x = x0; x <= x1; x++) for (int y = y0; y <= y1; y++)
+            {
+                List<int> l;
+                if (!obstacleCells.TryGetValue(((long)x << 32) ^ (uint)y, out l)) continue;
+                foreach (int i in l)
+                {
+                    var o = obstacles[i];
+                    if (Vec2.Distance(o.Center, mid) > o.Radius + reach) continue;
+                    if (!o.IsBox)
+                    {
+                        Vec2 d = o.Center - mid;
+                        double u = Math.Max(-hl, Math.Min(hl, d.X * h.X + d.Y * h.Y)), v = Math.Max(-hw, Math.Min(hw, d.X * n.X + d.Y * n.Y));
+                        if (Vec2.Distance(o.Center, mid + h * u + n * v) < o.Radius) return true;
+                    }
+                    else if (BoxesOverlap(mid, h, hl, hw, o.Center, o.Axis, o.HalfLength, o.HalfWidth)) return true;
+                }
+            }
+            return false;
+        }
+
+        static bool BoxesOverlap(Vec2 c1, Vec2 a1, double l1, double w1, Vec2 c2, Vec2 a2, double l2, double w2)
+        {
+            Vec2 n1 = new Vec2(-a1.Y, a1.X), n2 = new Vec2(-a2.Y, a2.X), d = c2 - c1;
+            foreach (var ax in new[] { a1, n1, a2, n2 })
+            {
+                double r1 = l1 * Math.Abs(Dot(a1, ax)) + w1 * Math.Abs(Dot(n1, ax));
+                double r2 = l2 * Math.Abs(Dot(a2, ax)) + w2 * Math.Abs(Dot(n2, ax));
+                if (Math.Abs(Dot(d, ax)) > r1 + r2) return false;
+            }
+            return true;
+        }
+
+        static double Dot(Vec2 a, Vec2 b) { return a.X * b.X + a.Y * b.Y; }
 
         void Mix(double v)
         {

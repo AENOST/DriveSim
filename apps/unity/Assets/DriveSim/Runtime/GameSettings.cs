@@ -11,7 +11,7 @@ namespace DriveSim.Game
     public static class GameSettings
     {
         const string KLang = "drivesim.lang", KVoice = "drivesim.voice", KText = "drivesim.text",
-                     KVolume = "drivesim.volume", KScheme = "drivesim.controls.scheme", KView = "drivesim.camera.view";
+                     KVolume = "drivesim.volume", KScheme = "drivesim.controls.scheme", KView = "drivesim.camera.view", KMap = "drivesim.minimap";
 
         /// <summary>Raised after any setting changes, so the runner and the voice can follow at once.</summary>
         public static event Action Changed;
@@ -37,6 +37,9 @@ namespace DriveSim.Game
             get { int v = PlayerPrefs.GetInt(KScheme, (int)ControlScheme.Buttons); return Enum.IsDefined(typeof(ControlScheme), v) ? (ControlScheme)v : ControlScheme.Buttons; }
             set { PlayerPrefs.SetInt(KScheme, (int)value); Save(); }
         }
+
+        /// <summary>The minimap with the planned route (2026-12-14): on unless the learner turned it off.</summary>
+        public static bool Minimap { get { return PlayerPrefs.GetInt(KMap, 1) != 0; } set { PlayerPrefs.SetInt(KMap, value ? 1 : 0); Save(); } }
 
         /// <summary>Behind the car or in the driver's seat (2026-12-13). Toggled in the game, remembered here.</summary>
         public static CameraView View

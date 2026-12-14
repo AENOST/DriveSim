@@ -61,7 +61,9 @@ def build(cfg):
         for k, (u, v) in enumerate(pieces):
             if v - u < 1: continue
             pts = [[u, s["at"]], [v, s["at"]]] if s["horizontal"] else [[s["at"], u], [s["at"], v]]
-            carriageways.append({"id": st if len(pieces) == 1 else "%s_%d" % (st, k + 1), "points": pts, "width": W, "centre_line": "dashed"})
+            cw = {"id": st if len(pieces) == 1 else "%s_%d" % (st, k + 1), "points": pts, "width": W, "centre_line": "dashed"}
+            if s.get("rural"): cw["rural"] = True     # a country road: no pavements, houses or street lamps along it
+            carriageways.append(cw)
     for jid, j in JUNCTIONS.items():
         if j[3] == "roundabout":
             carriageways.append({"id": jid + "_ring", "ring": {"center": r3(j[0]), "radius": RING_R}, "width": RING_W, "centre_line": "none"})
@@ -153,16 +155,32 @@ def build(cfg):
         if s["kmh"] == 30: p, q = ((s["at"] - h, a + 8), (s["at"] + h, b - 8)) if not s["horizontal"] else ((a + 8, s["at"] - h), (b - 8, s["at"] + h))   # clear of both junctions
         elif s["horizontal"]: p, q = (a - 5, s["at"] - h), (b + 5, s["at"] + h)
         else: p, q = (s["at"] - h, a - 5), (s["at"] + h, b + 5)
-        zones.append(rect("speed_" + st, p, q))
-        rules.append({"id": "speed_" + st, "type": "max_speed", "zone": "speed_" + st, "kmh": s["kmh"],
-                      "tolerance_kmh": 3, "fact": C31, "severity": "major"})
+        # Where this street crosses a road faster than town (a town street over the country road), its limit stops short
+        # of the crossing, so a driver on the faster road is not held to it there. The longest piece keeps the
+        # plain id, which the signs name.
+        k_ = 0 if s["horizontal"] else 1
+        faster = sorted(j[0][k_] for j in JUNCTIONS.values() if st in j[1] and any(STREETS[o]["kmh"] > max(40, s["kmh"]) for o in j[1] if o != st))
+        lo_, hi_ = p[k_], q[k_]; spans, cur = [], lo_
+        for f in faster: spans.append((cur, f - h - 0.5)); cur = f + h + 0.5
+        spans.append((cur, hi_)); spans = [sp for sp in spans if sp[1] - sp[0] > 1]
+        main = max(range(len(spans)), key=lambda m: spans[m][1] - spans[m][0])
+        for m, (u, v) in enumerate(spans):
+            zid = "speed_" + st if m == main else "speed_%s_%d" % (st, m + 1)
+            pz, qz = ((u, p[1]), (v, q[1])) if s["horizontal"] else ((p[0], u), (q[0], v))
+            zones.append(rect(zid, pz, qz))
+            rules.append({"id": zid, "type": "max_speed", "zone": zid, "kmh": s["kmh"], "tolerance_kmh": 3, "fact": C31, "severity": "major"})
+    def speed_rule_at(st, pt):
+        for z in zones:
+            if z["id"] == "speed_" + st or z["id"].startswith("speed_" + st + "_"):
+                if z["min"][0] - 0.01 <= pt[0] <= z["max"][0] + 0.01 and z["min"][1] - 0.01 <= pt[1] <= z["max"][1] + 0.01: return z["id"]
+        return "speed_" + st
     rules.append({"id": "keep_right", "type": "keep_right", "fact": "rf.trafikregler.korfalt.hoger", "severity": "major"})
 
     def sign_c31(i, at, d, rule):
         p = add(at, right(d), W / 2 + 1.3)
         signs.append({"id": i, "type": "c31", "pos": r3(p), "facing_deg": (ANG[d] + 180) % 360, "rule": rule, "fact": C31})
     ss = STREETS[start_street]
-    sign_c31("c31_start", (ss["ext"][0] + 22, ss["at"]) if ss["horizontal"] else (ss["at"], ss["ext"][0] + 22), start_dir, "speed_" + start_street)
+    sign_c31("c31_start", (ss["ext"][0] + 22, ss["at"]) if ss["horizontal"] else (ss["at"], ss["ext"][0] + 22), start_dir, speed_rule_at(start_street, (ss["ext"][0] + 22, ss["at"]) if ss["horizontal"] else (ss["at"], ss["ext"][0] + 22)))
     # Each 30 street: a 30 sign just inside it at both ends, and a 40 sign on the street you turn out onto.
     def on_street(st, p):
         s_ = STREETS[st]; a, b = s_["ext"]; v = p[0] if s_["horizontal"] else p[1]; w = p[1] if s_["horizontal"] else p[0]
@@ -176,6 +194,17 @@ def build(cfg):
             other = [x for x in sts if x != st30][0]
             for d in street_dirs(other):
                 if d in arms: sign_c31("c31_%s_%s_%d" % (jid, other, ANG[d]), add(c, d, 12), d, "speed_" + other)
+
+    # Where the country road meets a town street: the limit of the road you turn onto, just past the junction, on
+    # every arm (70 out on the country road, 40 back into town).
+    for jid, (c, sts, arms, kind, giveway) in JUNCTIONS.items():
+        ks = [STREETS[x]["kmh"] for x in sts]
+        if max(ks) <= 40 or min(ks) == max(ks): continue
+        for st_ in sts:
+            for d in street_dirs(st_):
+                if d in arms:
+                    at = add(c, d, (RING_OUT + 8) if kind == "roundabout" else 12)
+                    sign_c31("c31_%s_%s_%d" % (jid, st_, ANG[d]), at, d, speed_rule_at(st_, add(at, d, 2)))
 
     # Traffic lights: one cycle per junction; its two directions never green together, all-red between.
     signals = []
@@ -260,14 +289,36 @@ def build(cfg):
         zones.extend([road, walk])
         rules.append({"id": "yield_ped_" + i, "type": "must_yield_pedestrian", "zone": i, "walk_zone": i + "_walk",
                       "fact": "rf.trafikregler.overgangsstalle.obevakat", "severity": "critical"})
+        # While they wait between crossings they stroll along the pavement and come back, instead of standing at
+        # the kerb looking as if about to step out (Kirill, 2026-12-14). Which way: where the pavement goes on
+        # furthest before the next cross street or the street's end, keeping 8 m clear of the corner.
+        along = (1.0, 0.0) if horizontal_street else (0.0, 1.0)
+        here = c[0] if horizontal_street else c[1]; line = c[1] if horizontal_street else c[0]
+        stops = [ (jc[0] if horizontal_street else jc[1]) for jc, sts, _a, _k, _g in JUNCTIONS.values()
+                  if abs((jc[1] if horizontal_street else jc[0]) - line) < 1 ]
+        for st_, s_ in STREETS.items():
+            if s_["horizontal"] == horizontal_street and abs(s_["at"] - line) < 1 and s_["ext"][0] - 1 <= here <= s_["ext"][1] + 1:
+                stops += list(s_["ext"])
+        room_pos = min([x - here for x in stops if x > here + 0.5] or [0]) - (W / 2 + 8)
+        room_neg = min([here - x for x in stops if x < here - 0.5] or [0]) - (W / 2 + 8)
         for k, (off, kmh, t0, period, flip) in enumerate(people):
             if horizontal_street: p, q = (c[0] + off, c[1] - W / 2 - 2.5), (c[0] + off, c[1] + W / 2 + 2.5)
             else: p, q = (c[0] - W / 2 - 2.5, c[1] + off), (c[0] + W / 2 + 2.5, c[1] + off)
             if flip: p, q = q, p
-            pedestrians.append({"id": "%s_p%d" % (i, k + 1), "path": [r3(p), r3(q)], "speed_kmh": kmh, "spawn_t": t0, "period_s": period})
+            sign = 1 if room_pos >= room_neg else -1
+            if min(room_pos, room_neg) >= 20 and k % 2 == 1: sign = -sign      # two people: one each way
+            L = min(room_pos if sign > 0 else room_neg, 14.0 + 4 * (k % 3))
+            def stroll(pt):
+                return None if L < 4 else r3((pt[0] + along[0] * sign * L, pt[1] + along[1] * sign * L))
+            pedestrians.append({"id": "%s_p%d" % (i, k + 1), "path": [r3(p), r3(q)], "speed_kmh": kmh, "spawn_t": t0, "period_s": period,
+                                "strolls": [stroll(p), stroll(q)]})
     for i, c, horiz, people in cfg["zebras"]: zebra(i, c, horiz, people)
     # People on the pavements, coming and going, and waiting at the bus stops.
     for i, path, kmh, t0, per in cfg["walks"]:
+        # People strolling on the pavement turn round at the end and walk back after a moment, rather than
+        # standing there for a minute; somebody waiting at a bus stop (a short path, slow) keeps waiting.
+        walk_s = math.dist(path[0], path[-1]) / (kmh / 3.6)
+        if walk_s > 10: per = min(per, round(walk_s + 3, 1))
         pedestrians.append({"id": i, "path": [r3(p) for p in path], "speed_kmh": kmh, "spawn_t": t0, "period_s": per})
     # Speed bumps on the 30 streets (no rule: the catalogue has no fact; they slow careful drivers and shake the car).
     bumps = [{"id": bid, "at": r3(at), "heading_deg": hd, "width": W} for bid, at, hd in cfg["bumps"]]
@@ -399,6 +450,8 @@ def build(cfg):
         for k, t0 in enumerate(cfg["spawns"][name]):
             n = {"id": "%s_%d" % (name, k + 1), "lane": lid, "s0": 30 if name == "lead" else 0, "speed_kmh": 38 if name != "lead" else 36,
                  "spawn_t": t0, "drive": "careful"}
+            if cfg.get("npc_follow_limits") and name != "lead":
+                n["speed_kmh"] = 68; n["follow_limits"] = True      # 2 under the sign: 68 out on the country road, 38 in town
             if ys: n["yield"] = ys
             if name in cfg["bus_stops"]:
                 n["length_m"] = 10; n["speed_kmh"] = 34
