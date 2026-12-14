@@ -33,6 +33,10 @@ namespace DriveSim.Game
         readonly Blinker blinker = new Blinker();
         int wheelFinger = NoFinger;
         const int NoFinger = int.MinValue, MouseFinger = -1;
+        /// <summary>A finger (or -1, the mouse) the camera is using to look around (2026-12-13). The pedals ignore it,
+        /// so a look that slides across the accelerator does not drive off.</summary>
+        [System.NonSerialized] public int LookFinger = NoFinger;
+        public const int NoLook = NoFinger;
         Vector2 wheelLast;
         float wheelDeg;
         bool gas, brake, left, right;
@@ -60,9 +64,9 @@ namespace DriveSim.Game
                     {
                         Touch t = Input.GetTouch(i);
                         bool ended = t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled;
-                        if (!ended) Pointer(t.fingerId, Gui(t.position), t.phase == TouchPhase.Began, ref wheelSeen);
+                        if (!ended && t.fingerId != LookFinger) Pointer(t.fingerId, Gui(t.position), t.phase == TouchPhase.Began, ref wheelSeen);
                     }
-                else if (Input.GetMouseButton(0))
+                else if (Input.GetMouseButton(0) && LookFinger != MouseFinger)
                     Pointer(MouseFinger, Gui(Input.mousePosition), Input.GetMouseButtonDown(0), ref wheelSeen);
             }
 
@@ -131,6 +135,17 @@ namespace DriveSim.Game
             if (Hit(blinkLR, p, pad)) blinker.Press(Indicator.Left);
             if (Hit(blinkRR, p, pad)) blinker.Press(Indicator.Right);
             if (Hit(gearR, p, pad)) Reverse = !Reverse;
+        }
+
+        /// <summary>Is this GUI point (y down) on one of the controls, or close enough that a press there is meant for it?</summary>
+        public bool Covers(Vector2 p)
+        {
+            if (!Visible || Suspended) return false;
+            float pad = unit * 0.25f;
+            if (Hit(gasR, p, pad) || Hit(brakeR, p, pad) || Hit(gearR, p, pad) || Hit(blinkLR, p, pad) || Hit(blinkRR, p, pad)) return true;
+            if (Scheme == ControlScheme.Buttons && (Hit(leftR, p, pad) || Hit(rightR, p, pad))) return true;
+            if (Scheme == ControlScheme.Wheel && (p - wheelC).magnitude <= wheelRadius + pad) return true;
+            return false;
         }
 
         /// <summary>Back to drive, for a new lesson.</summary>

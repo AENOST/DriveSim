@@ -77,6 +77,8 @@ change the **shape-building code** of the same file, keeping the rules in the ta
 | `BusBody.cs` | the town bus | the boxes in `Build()` | Origin where a car's is, front 3.6 m ahead. `length` comes from the simulation. Doors on the right (kerb side). |
 | `PedestrianFigure.cs` | people | the `Part(...)` calls: proportions, clothes, bag | The joints (`hipL`, `kneeL`, `shoulderL`, …) and their parenting drive the walk. `stride` stays tied to `scale` (feet don't skate). The look-left-and-right before crossing stays: it's the habit the app teaches. |
 | `TownDressing.cs` | pavements, kerbs, houses, roofs, trees, lamps | house, roof, tree and lamp shapes | Nothing on the road: positions come from the track, not from you. **Every distinct colour is one draw call**, so keep the palettes about the size they are. It has to run on a phone. |
+| `DriverCockpit.cs` | the driver's view: dashboard, steering wheel, dial, pillars, bonnet | the boxes in `Build()` | The eye point is `ChaseCamera.EyeLocal`: nothing may sit between it and the road ahead that a real car would not put there. The wheel turns from `wheelSpin` and the needle from `needlePivot`; keep both. Keep the dial's 0-80 km/h scale matching the on-screen speedometer. |
+| `SceneLook.cs` | sun, sky, ambient light, haze, grass | everything in the LOOK block | Daylight stays daylight (lessons are `"time": "day"` in the track); the haze must not hide anything within about 150 m, where traffic and signs are. |
 
 **Check before a PR:** open the project in Unity and press Play in `TrackSandbox`. **CI does not
 compile these files**; the C# job only builds the simulation core. A typo here passes CI and breaks the

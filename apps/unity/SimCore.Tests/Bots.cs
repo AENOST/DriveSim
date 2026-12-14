@@ -134,7 +134,7 @@ namespace SimCore.Tests
         /// <summary>A driver who follows the path at its target speeds, slows ahead of tighter bits, and at every
         /// must_yield zone the path runs through stops short until the road user it must yield to is well clear.
         /// It knows the rules the track lists and nothing else - which is the point.</summary>
-        public static void Polite(Simulation sim, RoutePath path, Action<Simulation> onTick, int maxTicks = 9000, string stopZone = null, int stopFromPoint = 0)
+        public static void Polite(Simulation sim, RoutePath path, Action<Simulation> onTick, int maxTicks = 9000, string stopZone = null, int stopFromPoint = 0, Func<Simulation, bool> until = null)
         {
             var f = new Follower(path.Points, 6);
             var yields = new List<RuleSpec>(); var cleared = new HashSet<string>();
@@ -163,8 +163,18 @@ namespace SimCore.Tests
                 if (r.Type != "must_yield") continue;
                 if (Applies(sim.Track.Zones[r.Zone], r, path.Points)) yields.Add(r);
             }
-            while (!sim.Done && sim.Tick < maxTicks)
+            // A long route can come back through a junction it has already driven (round a block and back through
+            // the same lights). What was settled there - a light passed, a give-way cleared - is forgotten once the
+            // car is well away, so the second visit is judged afresh (2026-12-13; Storgatan's short lessons never
+            // came back, the whole town's do).
+            Action<HashSet<string>, List<RuleSpec>> forgetFar = (done, list) =>
             {
+                if (done.Count == 0) return;
+                foreach (var r in list) if (done.Contains(r.Id) && sim.Track.Zones[r.Zone].DistanceTo(sim.Ego.Pos) > 50) done.Remove(r.Id);
+            };
+            while (!sim.Done && sim.Tick < maxTicks && (until == null || !until(sim)))
+            {
+                if (sim.Tick % 25 == 0) { forgetFar(cleared, yields); forgetFar(passed, signals); forgetFar(crossed, crossings); forgetFar(stopped, stops); }
                 double steer = f.Steer(sim);
                 int at = f.Progress;
                 double target = path.Kmh[at] / 3.6, dist = 0;

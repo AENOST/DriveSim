@@ -100,9 +100,115 @@ namespace DriveSim.Sim
         int[] npcNextStop; double[] npcDwell;   // careful NPCs with stops (a bus): the next stop, and time left there
         bool[] npcBlocked;     // standing right behind something: it is not about to arrive anywhere
 
+        // Where the fixed things lie along each careful NPC's own lane: signal stop lines, bumps, zebras, its yield
+        // points and bus stops. They never move, so they are measured once per lane (or per NPC) instead of every
+        // step - in a big town that projection was most of the cost of a step (2026-12-13). Same values, same order,
+        // same decisions: only when they are computed changes.
+        sealed class LaneCache { public double[] SigS, BumpS, PedS; public bool[] SigOn, BumpOn; public int[] PedRule; public Vec2[] SigDir; }
+        readonly Dictionary<string, LaneCache> laneCache = new Dictionary<string, LaneCache>();
+        double[][] yieldS, stopS; bool[][] yieldOn, stopOn;
+
+        LaneCache CacheFor(string laneId, Lane lane)
+        {
+            LaneCache c;
+            if (laneCache.TryGetValue(laneId, out c)) return c;
+            c = new LaneCache();
+            int ns = Track.Signals.Count; c.SigS = new double[ns]; c.SigOn = new bool[ns]; c.SigDir = new Vec2[ns];
+            for (int k = 0; k < ns; k++)
+            {
+                var sg = Track.Signals[k]; Vec2 mid = (sg.LineA + sg.LineB) * 0.5;
+                c.SigS[k] = lane.ProjectS(mid);
+                c.SigOn[k] = SegmentDistance(lane.PointAt(c.SigS[k]), sg.LineA, sg.LineB) <= 1.0;
+                c.SigDir[k] = Dir(lane, c.SigS[k]);
+            }
+            int nb = Track.Bumps.Count; c.BumpS = new double[nb]; c.BumpOn = new bool[nb];
+            for (int k = 0; k < nb; k++)
+            {
+                var b = Track.Bumps[k];
+                c.BumpS[k] = lane.ProjectS(b.At);
+                c.BumpOn[k] = Vec2.Distance(lane.PointAt(c.BumpS[k]), b.At) <= b.Width / 2 + 0.5;
+            }
+            var pr = new List<int>(); var ps = new List<double>();
+            for (int k = 0; k < Track.Rules.Count; k++)
+            {
+                var r = Track.Rules[k];
+                if (r.Type != "must_yield_pedestrian") continue;
+                var z = Track.Zones[r.Zone];
+                double sz = lane.ProjectS(z.Mid);
+                if (Vec2.Distance(lane.PointAt(sz), z.Mid) > 4) continue;   // this lane never comes near that zebra
+                pr.Add(k); ps.Add(sz);
+            }
+            c.PedRule = pr.ToArray(); c.PedS = ps.ToArray();
+            laneCache[laneId] = c;
+            return c;
+        }
+
+        // The junction box behind each signal's stop line: the zone the lights govern. Found once.
+        Zone[] signalBox;
+        Zone SignalBox(int k)
+        {
+            if (signalBox == null)
+            {
+                signalBox = new Zone[Track.Signals.Count];
+                for (int q = 0; q < signalBox.Length; q++)
+                {
+                    var sg = Track.Signals[q]; Vec2 mid = (sg.LineA + sg.LineB) * 0.5;
+                    double a = (sg.FacingDeg + 180) * Math.PI / 180;   // the face looks at the traffic; it travels the other way
+                    Vec2 ahead = mid + new Vec2(Math.Cos(a), Math.Sin(a)) * 7;
+                    if (Track.Network != null)
+                        foreach (var j in Track.Network.Junctions)
+                            if (Track.Zones[j.AtZone].Contains(ahead)) { signalBox[q] = Track.Zones[j.AtZone]; break; }
+                }
+            }
+            return signalBox[k];
+        }
+
+        /// <summary>Is someone still in the junction behind this signal, crossing this way (or mid-turn)? A green
+        /// light does not mean driving into a car that is clearing the junction - the learner finishing a left turn
+        /// as the light changes, say (VMF: grönt ljus ger inte rätt att köra in i korsningen om den inte är fri).</summary>
+        bool SignalBoxBusy(int k, int self, Vec2 mine)
+        {
+            var box = SignalBox(k);
+            if (box == null) return false;
+            for (int q = 0; q < Npcs.Length; q++)
+            {
+                if (q == self || !Npcs[q].Active || !box.Contains(Npcs[q].Pos)) continue;
+                Vec2 dq = Dir(Track.Lanes[Track.Npcs[q].Lane], Npcs[q].S);
+                if (Math.Abs(dq.X * mine.X + dq.Y * mine.Y) < 0.7) return true;
+            }
+            if (box.Contains(Ego.Pos))
+            {
+                double ex = Math.Cos(Ego.Heading), ey = Math.Sin(Ego.Heading);
+                if (Math.Abs(ex * mine.X + ey * mine.Y) < 0.7) return true;
+            }
+            return false;
+        }
+
+        void CacheNpcPoints()
+        {
+            int nn = Npcs.Length;
+            yieldS = new double[nn][]; yieldOn = new bool[nn][]; stopS = new double[nn][]; stopOn = new bool[nn][];
+            for (int i = 0; i < nn; i++)
+            {
+                var n = Track.Npcs[i]; var lane = Track.Lanes[n.Lane];
+                yieldS[i] = new double[n.Yields.Count]; yieldOn[i] = new bool[n.Yields.Count];
+                for (int m = 0; m < n.Yields.Count; m++)
+                {
+                    double sp = lane.ProjectS(n.Yields[m].At);
+                    yieldS[i][m] = sp; yieldOn[i][m] = Vec2.Distance(lane.PointAt(sp), n.Yields[m].At) <= 2;
+                }
+                stopS[i] = new double[n.Stops.Count]; stopOn[i] = new bool[n.Stops.Count];
+                for (int m = 0; m < n.Stops.Count; m++)
+                {
+                    double sp = lane.ProjectS(n.Stops[m].At);
+                    stopS[i][m] = sp; stopOn[i][m] = Vec2.Distance(lane.PointAt(sp), n.Stops[m].At) <= 3;
+                }
+            }
+        }
+
         void UpdateNpcs()
         {
-            if (npcS == null) { npcS = new double[Npcs.Length]; npcV = new double[Npcs.Length]; for (int i = 0; i < Npcs.Length; i++) { npcS[i] = Track.Npcs[i].S0; npcV[i] = Track.Npcs[i].Careful ? 0 : Track.Npcs[i].SpeedKmh / 3.6; } npcGoing = new int[Npcs.Length]; for (int i = 0; i < Npcs.Length; i++) npcGoing[i] = -1; npcNextStop = new int[Npcs.Length]; npcDwell = new double[Npcs.Length]; npcBlocked = new bool[Npcs.Length]; }   // careful NPCs pull away from standstill
+            if (npcS == null) { npcS = new double[Npcs.Length]; npcV = new double[Npcs.Length]; for (int i = 0; i < Npcs.Length; i++) { npcS[i] = Track.Npcs[i].S0; npcV[i] = Track.Npcs[i].Careful ? 0 : Track.Npcs[i].SpeedKmh / 3.6; } npcGoing = new int[Npcs.Length]; for (int i = 0; i < Npcs.Length; i++) npcGoing[i] = -1; npcNextStop = new int[Npcs.Length]; npcDwell = new double[Npcs.Length]; npcBlocked = new bool[Npcs.Length]; CacheNpcPoints(); }   // careful NPCs pull away from standstill
             for (int i = 0; i < Npcs.Length; i++)
             {
                 var n = Track.Npcs[i]; var lane = Track.Lanes[n.Lane];
@@ -142,10 +248,21 @@ namespace DriveSim.Sim
         /// <summary>Is NPC k's own lane going through point p (within 2 m)? If so, how far along it p lies.</summary>
         bool Through(int k, Vec2 p, out double sAt)
         {
-            var lane = Track.Lanes[Track.Npcs[k].Lane];
-            sAt = lane.ProjectS(p);
-            return Vec2.Distance(lane.PointAt(sAt), p) <= 2.0;
+            // Lanes and yield points are fixed, so the answer is too: measured once per (lane, point).
+            var key = (Track.Npcs[k].Lane, p.X, p.Y);
+            KeyValuePair<double, bool> hit;
+            if (!throughCache.TryGetValue(key, out hit))
+            {
+                var lane = Track.Lanes[Track.Npcs[k].Lane];
+                double s0 = lane.ProjectS(p);
+                hit = new KeyValuePair<double, bool>(s0, Vec2.Distance(lane.PointAt(s0), p) <= 2.0);
+                throughCache[key] = hit;
+            }
+            sAt = hit.Key;
+            return hit.Value;
         }
+        readonly Dictionary<(string, double, double), KeyValuePair<double, bool>> throughCache = new Dictionary<(string, double, double), KeyValuePair<double, bool>>();
+        readonly Dictionary<(string, string, double, double), bool> sameTrafficCache = new Dictionary<(string, string, double, double), bool>();
 
         /// <summary>Seconds until NPC k's front reaches p along its own lane; 0 if it is on it now, +inf if it has
         /// passed p or does not go there.</summary>
@@ -195,6 +312,16 @@ namespace DriveSim.Sim
         bool SameTrafficAt(string laneId, string baseId, Vec2 p)
         {
             if (laneId == baseId) return true;
+            var key = (laneId, baseId, p.X, p.Y);   // all three fixed: measured once
+            bool same;
+            if (sameTrafficCache.TryGetValue(key, out same)) return same;
+            same = SameTrafficUncached(laneId, baseId, p);
+            sameTrafficCache[key] = same;
+            return same;
+        }
+
+        bool SameTrafficUncached(string laneId, string baseId, Vec2 p)
+        {
             Lane a = Track.Lanes[laneId], b = Track.Lanes[baseId];
             if (a.IsRing) return false;   // b may be a roundabout's ring: a route rounding it is ring traffic there
             double sa = a.ProjectS(p), sb = b.ProjectS(p);
@@ -215,8 +342,8 @@ namespace DriveSim.Sim
             if (npcNextStop[i] < n.Stops.Count)
             {
                 var st = n.Stops[npcNextStop[i]];
-                double sp = lane.ProjectS(st.At), toStop = sp - front;
-                if (Vec2.Distance(lane.PointAt(sp), st.At) > 3 || toStop < -2) npcNextStop[i]++;   // not on its way, or passed
+                double sp = stopS[i][npcNextStop[i]], toStop = sp - front;
+                if (!stopOn[i][npcNextStop[i]] || toStop < -2) npcNextStop[i]++;   // not on its way, or passed
                 else if (toStop < 0.6 && v < 0.2)
                 {
                     if (npcDwell[i] <= 0) npcDwell[i] = st.WaitS;
@@ -227,11 +354,11 @@ namespace DriveSim.Sim
                 else limit = Math.Min(limit, stopBy(toStop));
             }
             // Speed bumps ahead: over them at BumpKmh, slowing gently on the way.
-            foreach (var b in Track.Bumps)
+            var lc = CacheFor(n.Lane, lane);
+            for (int bk = 0; bk < Track.Bumps.Count; bk++)
             {
-                double sb = lane.ProjectS(b.At);
-                if (Vec2.Distance(lane.PointAt(sb), b.At) > b.Width / 2 + 0.5) continue;
-                double d = sb - front;
+                if (!lc.BumpOn[bk]) continue;
+                double d = lc.BumpS[bk] - front;
                 if (d < -n.LengthM - 1 || d > 60) continue;
                 double vb = Bump.BumpKmh / 3.6;
                 limit = Math.Min(limit, Math.Sqrt(vb * vb + 2 * NpcComfortBrake * Math.Max(0, d)));
@@ -241,28 +368,45 @@ namespace DriveSim.Sim
             // unless already too close to stop - the same judgement the learner is held to.
             for (int k = 0; k < Track.Signals.Count; k++)
             {
-                var sg = Track.Signals[k];
-                Vec2 mid = (sg.LineA + sg.LineB) * 0.5;
-                double sl = lane.ProjectS(mid);
                 // The line has to lie across this lane, not just near it: on a two-way street the oncoming
                 // direction's stop line is 3.5 m away and belongs to someone else.
-                if (SegmentDistance(lane.PointAt(sl), sg.LineA, sg.LineB) > 1.0) continue;
-                if (sl < front - 0.5) { if (npcGoing[i] == k) npcGoing[i] = -1; continue; }
+                if (!lc.SigOn[k]) continue;
+                double sl = lc.SigS[k];
+                if (sl < front - 0.5)
+                {
+                    if (npcGoing[i] == k) npcGoing[i] = -1;
+                    // Just over the line on green, nose not yet in the junction: still not into it while someone is
+                    // crossing it - a car that was queued over its own line when the lights changed, say. A car whose
+                    // nose is already in drives on, so two cars cannot hold each other up in there.
+                    if (Lights[k] == SignalLight.Green && sl > front - 6.5)
+                    {
+                        var box = SignalBox(k);
+                        if (box != null && !box.Contains(lane.PointAt(Math.Min(front, lane.Length))) && SignalBoxBusy(k, i, lc.SigDir[k])) limit = Math.Min(limit, stopBy(0.2));
+                    }
+                    continue;
+                }
                 double gap = sl - front - 0.8;
                 SignalLight l = Lights[k];
-                if (l == SignalLight.Green) continue;
+                if (l == SignalLight.Green)
+                {
+                    // Green, but not into a junction someone is still crossing: wait at the line until it is clear.
+                    if (gap > -0.5 && npcGoing[i] != k && SignalBoxBusy(k, i, lc.SigDir[k])) limit = Math.Min(limit, stopBy(gap));
+                    continue;
+                }
                 // Too close to stop when it turned yellow: drive on, and do not then brake in the junction at red.
                 if (npcGoing[i] == k) continue;
-                if (l == SignalLight.Yellow && gap < v * SignalReactionS + v * v / (2 * SignalStopDecel)) { npcGoing[i] = k; continue; }
+                // A car crawling up a queue (2026-12-13: 3 km/h, 0.3 m from the line, behind a learner turning left) can
+                // always stop; the reaction-distance sum called that "too close" and it drove through on red later.
+                if (l == SignalLight.Yellow && v > 2.5 && gap < v * SignalReactionS + v * v / (2 * SignalStopDecel)) { npcGoing[i] = k; continue; }
                 limit = Math.Min(limit, stopBy(gap));
             }
             // Crossings: wait while anyone is on the crossing or at its kerb edge.
-            foreach (var r in Track.Rules)
+            for (int pk = 0; pk < lc.PedRule.Length; pk++)
             {
-                if (r.Type != "must_yield_pedestrian") continue;
-                var z = Track.Zones[r.Zone]; var walk = Track.Zones[r.WalkZone];
-                double sz = lane.ProjectS(z.Mid);
-                if (Vec2.Distance(lane.PointAt(sz), z.Mid) > 4 || sz < front - 3) continue;
+                var r = Track.Rules[lc.PedRule[pk]];
+                var walk = Track.Zones[r.WalkZone];
+                double sz = lc.PedS[pk];
+                if (sz < front - 3) continue;
                 bool someone = false;
                 for (int k = 0; k < Pedestrians.Length; k++) if (Pedestrians[k].Active && walk.Contains(Pedestrians[k].Pos)) { someone = true; break; }
                 if (someone) limit = Math.Min(limit, stopBy(sz - 3 - front));
@@ -281,10 +425,11 @@ namespace DriveSim.Sim
             // Where it must let others go first (a left turn across oncoming traffic): wait 4 m short of the
             // point while anyone heading for it would get there within gap_s. Once the nose is past the waiting
             // place it is committed and goes - stopping in the other lane would be worse.
-            foreach (var y in n.Yields)
+            for (int ym = 0; ym < n.Yields.Count; ym++)
             {
-                double sp = lane.ProjectS(y.At), wait = sp - 4 - front;
-                if (Vec2.Distance(lane.PointAt(sp), y.At) > 2 || wait < -0.5) continue;
+                var y = n.Yields[ym];
+                double sp = yieldS[i][ym], wait = sp - 4 - front;
+                if (!yieldOn[i][ym] || wait < -0.5) continue;
                 bool someone = false;
                 if (y.To == "ego")
                 {

@@ -10,7 +10,7 @@ The markup inside the template literals in apps/web/js/*.js — layout, element 
 apps/web/index.html — the document shell
 docs/screenshots/
 apps/web/js/figures.js — the whole file: cars, pedestrians, junction signs, traffic lights, order badges and the big road signs (added 13 Dec at Kirill's request)
-In Unity, apps/unity/Assets/DriveSim/Runtime/{CarBody,BusBody,PedestrianFigure,TownDressing}.cs — everything between // ---- LOOK and // ---- END LOOK, plus the shape-building code listed for each file
+In Unity, apps/unity/Assets/DriveSim/Runtime/{CarBody,BusBody,PedestrianFigure,TownDressing,DriverCockpit,SceneLook}.cs — everything between // ---- LOOK and // ---- END LOOK, plus the shape-building code listed for each file
 For both, the rules are docs/agents/figures.md: what you may change, what must stay (a car points up, YOU stays blue, road signs stay the real Swedish sign, Unity origins and sizes come from the simulation). tests/e2e/figures.py checks the web side. Nothing in CI compiles the Unity files, so open TrackSandbox and press Play before a PR.
 3. Files you must not edit
 backend/** — database schema, migrations, SQL tests

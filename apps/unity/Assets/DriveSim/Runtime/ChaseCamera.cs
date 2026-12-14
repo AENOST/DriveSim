@@ -1,7 +1,15 @@
-// A chase camera that follows like a camera, not like a pole bolted to the car (Kirill, 2026-12-10). It trails
-// the car's heading by a fraction of a second, so in a turn the car swings across the picture and you see the
-// corner open up; it eases its position rather than jumping; and it pulls back a little as speed rises.
-// Visual only: it reads the car's transform, it does not move it.
+// The game's camera, two places to sit (Kirill, 2026-12-13): behind the car, or in the driver's seat. Switch with
+// the button next to Paus or the C key; the choice is remembered on this device (GameSettings.View).
+//
+// Behind the car it follows like a camera, not a pole bolted to the car (2026-12-10): it trails the car's heading
+// by a fraction of a second, so in a turn the car swings across the picture and the corner opens up; it eases its
+// position; and it pulls back a little as speed rises.
+//
+// Either way you can look around: drag with the mouse or a finger anywhere that is not a control, scroll to zoom
+// (behind the car). Standing still, the camera stays where you put it; driving, it drifts back to straight ahead
+// a couple of seconds after you let go - the road ahead is what a learner should be looking at.
+//
+// Visual only: it reads the car's transform and the simulation, it never moves the car.
 using UnityEngine;
 
 namespace DriveSim.Game
@@ -18,32 +26,184 @@ namespace DriveSim.Game
         [Tooltip("Field of view standing still and at 70 km/h.")]
         public float FovSlow = 58f, FovFast = 66f;
 
-        float yaw; bool primed;
+        [Header("Driver's seat")]
+        [Tooltip("The driver's eyes, in the car's frame: rear axle at the origin, +z forward, -x left. Swedish cars are left-hand drive.")]
+        public Vector3 EyeLocal = new Vector3(-0.37f, 1.17f, 1.15f);
+        [Tooltip("Degrees the driver looks down from level, at rest: at the road, not the sky.")]
+        public float EyeDip = 4f;
+        public float DriverFovSlow = 70f, DriverFovFast = 75f;
+        [Tooltip("The dashboard, wheel and bonnet seen from the seat. Made on first use if empty.")]
+        public DriverCockpit Cockpit;
+
+        [Header("Looking around")]
+        [Tooltip("Degrees turned by a drag across the whole width of the screen.")]
+        public float DegreesPerScreen = 240f;
+        [Tooltip("While driving: seconds after letting go before the view drifts back to straight ahead, and how long that takes.")]
+        public float RecentreAfter = 2.5f, RecentreTime = 0.7f;
+        public float ZoomMin = 0.55f, ZoomMax = 2.4f;
+
+        public CameraView View { get; private set; }
+
+        float yaw, lookYaw, lookPitch, zoom = 1f, lastLook = -99f;
+        bool primed;
+        int dragFinger = NoDrag; Vector2 dragLast;
+        const int NoDrag = -100, MouseDrag = -1;
         Camera cam;
 
-        void Start() { cam = GetComponent<Camera>(); }
+        void Start()
+        {
+            cam = GetComponent<Camera>();
+            SetView(GameSettings.View, false);
+        }
+
+        public void Toggle() { SetView(View == CameraView.Chase ? CameraView.Driver : CameraView.Chase, true); }
+
+        void SetView(CameraView v, bool remember)
+        {
+            View = v;
+            if (remember) GameSettings.View = v;
+            lookYaw = lookPitch = 0f; primed = false;
+            if (Cockpit == null && Target != null && v == CameraView.Driver)
+            {
+                Cockpit = Target.GetComponentInChildren<DriverCockpit>();
+                if (Cockpit == null) { Cockpit = Target.gameObject.AddComponent<DriverCockpit>(); Cockpit.Runner = Runner; }
+            }
+            if (Cockpit != null) Cockpit.Show(v == CameraView.Driver);
+            // From the seat the dashboard is half a metre away: the default near plane would cut it open.
+            if (cam != null) cam.nearClipPlane = v == CameraView.Driver ? 0.05f : 0.3f;
+        }
+
+        bool Menus { get { return Runner != null && (Runner.Paused || Runner.Waiting); } }
+
+        void Update()
+        {
+            if (Input.GetKeyDown(KeyCode.C) && !Menus) Toggle();
+            ReadLook();
+        }
+
+        // ---- looking around: mouse (left drag off the controls, right drag anywhere), touch, scroll wheel
+        void ReadLook()
+        {
+            ReadLookInner();
+            if (Runner != null && Runner.Controls != null) Runner.Controls.LookFinger = dragFinger == NoDrag ? TouchControls.NoLook : dragFinger;
+        }
+
+        void ReadLookInner()
+        {
+            if (Menus) { dragFinger = NoDrag; return; }
+            float perPixel = DegreesPerScreen / Mathf.Max(1, Screen.width);
+            if (dragFinger == NoDrag)
+            {
+                for (int i = 0; i < Input.touchCount; i++)
+                {
+                    Touch t = Input.GetTouch(i);
+                    if (t.phase == TouchPhase.Began && Free(t.position)) { dragFinger = t.fingerId; dragLast = t.position; break; }
+                }
+                if (dragFinger == NoDrag && Input.touchCount == 0)
+                {
+                    if (Input.GetMouseButtonDown(1) || (Input.GetMouseButtonDown(0) && Free(Input.mousePosition)))
+                    { dragFinger = MouseDrag; dragLast = Input.mousePosition; }
+                }
+            }
+            else if (dragFinger == MouseDrag)
+            {
+                if (!Input.GetMouseButton(0) && !Input.GetMouseButton(1)) dragFinger = NoDrag;
+                else { Look((Vector2)Input.mousePosition - dragLast, perPixel); dragLast = Input.mousePosition; }
+            }
+            else
+            {
+                bool found = false;
+                for (int i = 0; i < Input.touchCount; i++)
+                {
+                    Touch t = Input.GetTouch(i);
+                    if (t.fingerId != dragFinger) continue;
+                    found = true;
+                    if (t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled) dragFinger = NoDrag;
+                    else { Look(t.position - dragLast, perPixel); dragLast = t.position; }
+                }
+                if (!found) dragFinger = NoDrag;
+            }
+            float wheel = Input.mouseScrollDelta.y;
+            if (View == CameraView.Chase && Mathf.Abs(wheel) > 0.01f) { zoom = Mathf.Clamp(zoom * Mathf.Pow(0.9f, wheel), ZoomMin, ZoomMax); lastLook = Time.unscaledTime; }
+        }
+
+        void Look(Vector2 deltaPx, float perPixel)
+        {
+            if (deltaPx.sqrMagnitude < 0.01f) return;
+            lastLook = Time.unscaledTime;
+            lookYaw = Mathf.Repeat(lookYaw + deltaPx.x * perPixel + 180f, 360f) - 180f;
+            float pitchMin = View == CameraView.Driver ? -35f : -15f, pitchMax = View == CameraView.Driver ? 30f : 55f;
+            lookPitch = Mathf.Clamp(lookPitch - deltaPx.y * perPixel, pitchMin, pitchMax);
+        }
+
+        /// <summary>A press here is a look, not a control: not on the pedals, steering, blinkers, the top bar or the speedometer.</summary>
+        bool Free(Vector2 screenPos)
+        {
+            Vector2 gui = new Vector2(screenPos.x, Screen.height - screenPos.y);
+            if (gui.y < GameUI.Unit * 1.05f) return false;                       // pause, view, blinkers, score
+            if (Speedometer.Area.Contains(gui)) return false;
+            if (Runner != null && Runner.Controls != null && Runner.Controls.Covers(gui)) return false;
+            return true;
+        }
+
+        void Recentre(float dt)
+        {
+            bool moving = Runner != null && Runner.Sim != null && Mathf.Abs((float)Runner.Sim.Ego.Speed) > 1f;
+            if (dragFinger != NoDrag || !moving || Time.unscaledTime - lastLook < RecentreAfter) return;
+            float k = 1f - Mathf.Exp(-dt / RecentreTime);
+            lookYaw = Mathf.LerpAngle(lookYaw, 0f, k); lookPitch = Mathf.Lerp(lookPitch, 0f, k); zoom = Mathf.Lerp(zoom, 1f, k);
+        }
+
+        float Kmh { get { return Runner != null && Runner.Sim != null ? Mathf.Abs((float)Runner.Sim.Ego.Speed) * 3.6f : 0f; } }
 
         void LateUpdate()
         {
             if (Target == null) return;
             float dt = Mathf.Max(Time.deltaTime, 1e-4f);
+            Recentre(dt);
+            if (View == CameraView.Driver) FromSeat(); else Behind(dt);
+        }
+
+        void FromSeat()
+        {
+            transform.position = Target.TransformPoint(EyeLocal);
+            transform.rotation = Target.rotation * Quaternion.Euler(EyeDip - lookPitch, lookYaw, 0f);
+            if (cam != null) cam.fieldOfView = Mathf.Lerp(DriverFovSlow, DriverFovFast, Mathf.Clamp01(Kmh / 70f));
+        }
+
+        void Behind(float dt)
+        {
             float targetYaw = Target.eulerAngles.y;
             if (!primed) { yaw = targetYaw; primed = true; transform.position = Want(); }
             yaw = Mathf.LerpAngle(yaw, targetYaw, 1f - Mathf.Exp(-dt / YawLag));
             transform.position = Vector3.Lerp(transform.position, Want(), 1f - Mathf.Exp(-dt / PosLag));
+            Vector3 pivot = Target.position + Vector3.up * LookHeight;
+            // Looking ahead of the car while it is behind it; at the car itself once you have swung round it.
+            float ahead = LookAhead * (1f - Mathf.Clamp01(Mathf.Abs(lookYaw) / 35f));
             Vector3 fwd = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
-            transform.rotation = Quaternion.LookRotation(Target.position + Vector3.up * LookHeight + fwd * LookAhead - transform.position, Vector3.up);
-            if (cam != null && Runner != null && Runner.Sim != null)
-            {
-                float kmh = Mathf.Abs((float)Runner.Sim.Ego.Speed) * 3.6f;
-                cam.fieldOfView = Mathf.Lerp(FovSlow, FovFast, Mathf.Clamp01(kmh / 70f));
-            }
+            transform.rotation = Quaternion.LookRotation(pivot + fwd * ahead - transform.position, Vector3.up);
+            if (cam != null) cam.fieldOfView = Mathf.Lerp(FovSlow, FovFast, Mathf.Clamp01(Kmh / 70f));
         }
 
         Vector3 Want()
         {
-            Vector3 back = Quaternion.Euler(0f, yaw, 0f) * Vector3.back;
-            return Target.position + back * Distance + Vector3.up * Height;
+            float baseElev = Mathf.Atan2(Height - LookHeight, Distance) * Mathf.Rad2Deg;
+            float elev = Mathf.Clamp(baseElev + lookPitch, 4f, 75f);
+            float dist = Mathf.Sqrt(Distance * Distance + (Height - LookHeight) * (Height - LookHeight)) * zoom;
+            Vector3 back = Quaternion.Euler(elev, yaw + lookYaw, 0f) * Vector3.back;
+            Vector3 p = Target.position + Vector3.up * LookHeight + back * dist;
+            p.y = Mathf.Max(p.y, 0.35f);   // never under the road
+            return p;
+        }
+
+        // ---- the switch, beside Paus
+        void OnGUI()
+        {
+            if (Runner == null || Runner.Waiting || Runner.Paused || Runner.Over || Runner.Sim == null) return;
+            float u = GameUI.Unit;
+            bool sv = GameSettings.Language != "en";
+            string label = View == CameraView.Chase ? (sv ? "Förarvy" : "Driver view") : (sv ? "Bakifrån" : "Behind");
+            if (GUI.Button(new Rect(10f + u * 2.0f + u * 0.15f, 10f, u * 2.3f, u * 0.75f), label, GameUI.Pill)) Toggle();
         }
     }
 }

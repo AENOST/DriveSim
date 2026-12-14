@@ -11,7 +11,7 @@ namespace DriveSim.Game
     public static class GameSettings
     {
         const string KLang = "drivesim.lang", KVoice = "drivesim.voice", KText = "drivesim.text",
-                     KVolume = "drivesim.volume", KScheme = "drivesim.controls.scheme";
+                     KVolume = "drivesim.volume", KScheme = "drivesim.controls.scheme", KView = "drivesim.camera.view";
 
         /// <summary>Raised after any setting changes, so the runner and the voice can follow at once.</summary>
         public static event Action Changed;
@@ -38,6 +38,16 @@ namespace DriveSim.Game
             set { PlayerPrefs.SetInt(KScheme, (int)value); Save(); }
         }
 
+        /// <summary>Behind the car or in the driver's seat (2026-12-13). Toggled in the game, remembered here.</summary>
+        public static CameraView View
+        {
+            get { int v = PlayerPrefs.GetInt(KView, (int)CameraView.Chase); return Enum.IsDefined(typeof(CameraView), v) ? (CameraView)v : CameraView.Chase; }
+            set { PlayerPrefs.SetInt(KView, (int)value); Save(); }
+        }
+
         static void Save() { PlayerPrefs.Save(); if (Changed != null) Changed(); }
     }
+
+    /// <summary>Where the camera sits. Saved as a number: append only.</summary>
+    public enum CameraView { Chase = 0, Driver = 1 }
 }
