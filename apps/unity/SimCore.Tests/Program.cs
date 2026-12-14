@@ -9,7 +9,7 @@ using DriveSim.Sim;
 
 namespace SimCore.Tests
 {
-    public static class Program
+    public static partial class Program
     {
         static int n, failed;
         static void Ok(bool c, string m) { n++; if (!c) { failed++; Console.WriteLine("  FAIL " + m); } }
@@ -1086,6 +1086,8 @@ namespace SimCore.Tests
             }
 
             Ok(Enum.IsDefined(typeof(ControlScheme), 0) && (int)ControlScheme.Tilt == 2, "controls: saved scheme numbers are stable (append only)");
+
+            HelaStan(root);
 
             Console.WriteLine(failed == 0
                 ? "✔ SimCore OK – " + n + " assertions (json, rng parity with JS, track loader, vehicle vs catalog stopping distances, rules, scoring, determinism, replay, lessons)"

@@ -20,8 +20,8 @@ namespace DriveSim.EditorTools
         const string PrefabDir = "Assets/DriveSim/Prefabs";
         const string NpcPrefabPath = PrefabDir + "/Npc.prefab";
         const string MaterialDir = "Assets/DriveSim/Materials";
-        // Storgatan (two-way streets, 2026-12-10) is the default; the first block keeps its own menu entry.
-        const string TownTrack = "track.town.storgatan.001.json", FirstBlockTrack = "track.town.block.001.json";
+        // Hela stan (the whole town, 2026-12-13) is the default; Storgatan and the first block keep menu entries.
+        const string TownTrack = "track.town.helastan.001.json", StorgatanTrack = "track.town.storgatan.001.json", FirstBlockTrack = "track.town.block.001.json";
 
         // Metres, 1:1 with the sim. Length lies on z: TrackRunner sets the root's rotation to 90 - heading,
         // so local +z points along travel. Everything is measured up from the road, which is y = 0.
@@ -38,6 +38,9 @@ namespace DriveSim.EditorTools
 
         [MenuItem("DriveSim/Build sandbox scene")]
         public static void Build() { BuildWith(TownTrack); }
+
+        [MenuItem("DriveSim/Build sandbox scene (Storgatan)")]
+        public static void BuildStorgatan() { BuildWith(StorgatanTrack); }
 
         [MenuItem("DriveSim/Build sandbox scene (first block)")]
         public static void BuildFirstBlock() { BuildWith(FirstBlockTrack); }
@@ -77,12 +80,12 @@ namespace DriveSim.EditorTools
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
 
-            // 600 x 600 m of ground at y = 0, which is road level for everything else here. The block spans
-            // about 400 x 160 m.
+            // 3 x 3 km of ground at y = 0, which is road level for everything else here. The whole town spans about
+            // 1.9 x 1.1 km; the haze (SceneLook) hides where the grass ends.
             GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
             ground.name = "Ground";
-            ground.transform.position = Vector3.zero;
-            ground.transform.localScale = new Vector3(60f, 1f, 60f);
+            ground.transform.position = new Vector3(30f, 0f, 10f);
+            ground.transform.localScale = new Vector3(300f, 1f, 300f);
             Paint(ground, groundMat);
 
             // The root is deliberately unscaled. Children inherit scale, so hanging the camera off a body
@@ -104,7 +107,12 @@ namespace DriveSim.EditorTools
                 var chase = cam.GetComponent<ChaseCamera>();
                 if (chase == null) chase = cam.gameObject.AddComponent<ChaseCamera>();
                 chase.Target = egoRoot.transform;
+                cam.farClipPlane = 1800f;
+                // The driver's view: dashboard, wheel, bonnet. Shown only from the seat (button beside Paus, or C).
+                chase.Cockpit = egoRoot.AddComponent<DriverCockpit>();
             }
+            // Sun, sky, haze, grass.
+            new GameObject("Look").AddComponent<SceneLook>();
 
             // The track itself: lanes and zones drawn from the same JSON the sim loads. Sits just above the
             // ground plane so the road does not fight it for the same pixels.
@@ -136,11 +144,16 @@ namespace DriveSim.EditorTools
             // Body lean, nose dip and rolling wheels, read from the sim.
             var feel = egoRoot.AddComponent<CarFeel>();
             feel.Runner = runner; feel.Body = egoBody != null ? egoBody.transform : null; feel.WheelRadius = WheelRadius;
-            if (cam != null) cam.GetComponent<ChaseCamera>().Runner = runner;
+            if (cam != null) { var ch = cam.GetComponent<ChaseCamera>(); ch.Runner = runner; if (ch.Cockpit != null) ch.Cockpit.Runner = runner; }
+            // The speedometer, under the pause button.
+            runnerGo.AddComponent<Speedometer>().Runner = runner;
             // Pause button and the settings menu (language, voice, volume, text, steering, restart, stop).
             runnerGo.AddComponent<PauseMenu>().Runner = runner;
             // The instructor plans a new route through the block each run; LessonFile is the fallback when this is off.
             runner.PlanRoute = true;
+            // In the whole town a lesson of 3-5 decisions never leaves the west end; 5-9 reaches over a kilometre in
+            // (measured in SimCore.Tests/HelaStan.cs, which tests with the same numbers).
+            if (trackFile == TownTrack) { runner.MinDecisions = 5; runner.MaxDecisions = 9; }
             runner.LessonFile = "lesson.roundabout.exit.001.json";
 #if DRIVESIM_VOICE
             // Clips are optional: missing ones are logged once and the line stays on screen.

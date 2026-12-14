@@ -88,6 +88,9 @@ namespace DriveSim.Game
 
         void Start()
         {
+            // Added 2026-12-13. A scene built before then gets them here, so it does not need building again.
+            if (GetComponent<Speedometer>() == null) gameObject.AddComponent<Speedometer>().Runner = this;
+            if (UnityEngine.Object.FindFirstObjectByType<SceneLook>() == null) gameObject.AddComponent<SceneLook>();
             ApplySettings();
             GameSettings.Changed += ApplySettings;
             Begin();
@@ -383,10 +386,9 @@ namespace DriveSim.Game
             if (sim == null) return;
             float u = GameUI.Unit;
             bool sv = Language != "en";
-            // Speed, top left, under the pause button.
-            GUI.Label(new Rect(10f, 10f + u * 0.85f, u * 2.4f, u * 0.65f), string.Format(sim.Ego.Speed < -0.05 ? "R {0:0} km/h" : "{0:0} km/h", System.Math.Abs(sim.Ego.Speed) * 3.6), GameUI.Pill);
+            // Speed: the Speedometer component draws it, top left under the pause button.
             if (Report != null && lesson == null)
-                GUI.Label(new Rect(10f, 10f + u * 1.6f, u * 4f, u * 0.65f), string.Format("Score {0} ({1})", Report.Score, Report.Passed ? "pass" : "fail"), GameUI.Pill);
+                GUI.Label(new Rect(10f, 10f + u * 4.0f, u * 4f, u * 0.65f), string.Format("Score {0} ({1})", Report.Score, Report.Passed ? "pass" : "fail"), GameUI.Pill);
             if (lesson == null) return;
 
             // Between the pedals and the steering, never under them.

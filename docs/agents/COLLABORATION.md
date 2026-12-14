@@ -8,7 +8,7 @@ has to keep them from colliding. This file is the arrangement.
 | Lane | Human | Agent | Owns |
 |---|---|---|---|
 | **Core** | Kirill | Claude | `backend/**`, `packages/core/**`, `tests/**`, `scripts/**`, `.github/**`, the logic in `apps/web/js/*.js`, `docs/design/**`, `docs/agents/**` |
-| **Visual** | friend | Gemini | `apps/web/css/style.css`, the markup inside the `apps/web/js/*.js` template literals, `apps/web/index.html`, `docs/screenshots/`, `apps/web/js/figures.js`, and the `// ---- LOOK` blocks plus shape code of the four Unity figure files (rules: `docs/agents/figures.md`) |
+| **Visual** | friend | Gemini | `apps/web/css/style.css`, the markup inside the `apps/web/js/*.js` template literals, `apps/web/index.html`, `docs/screenshots/`, `apps/web/js/figures.js`, and the `// ---- LOOK` blocks plus shape code of the Unity figure files (rules: `docs/agents/figures.md`) |
 | **Content** | dad | his Claude | `packages/rule-catalog/**`, `packages/question-bank/**`, `tools/contentgen/**` (to be created), `docs/review/**` |
 
 The third lane is a proposal, not a decision — see "Choosing the dad lane" below.

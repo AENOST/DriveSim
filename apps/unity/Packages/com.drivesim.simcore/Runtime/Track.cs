@@ -148,6 +148,23 @@ namespace DriveSim.Sim
         public List<TrafficSignal> Signals = new List<TrafficSignal>();
         public List<Carriageway> Carriageways = new List<Carriageway>();
         public List<Bump> Bumps = new List<Bump>();
+
+        /// <summary>The speed limit in force at p, for the speedometer (2026-12-13): the lowest of the max_speed rules
+        /// whose zone contains p - the one a driver would be faulted under first - with that rule's tolerance. False
+        /// where no limit rule covers p: then there is no limit to show, rather than a guessed one.</summary>
+        public bool SpeedLimitAt(Vec2 p, out double kmh, out double toleranceKmh)
+        {
+            kmh = double.PositiveInfinity; toleranceKmh = 0;
+            foreach (var r in Rules)
+            {
+                if (r.Type != "max_speed" || r.Kmh >= kmh) continue;
+                Zone z;
+                if (r.Zone == null || !Zones.TryGetValue(r.Zone, out z) || !z.Contains(p)) continue;
+                kmh = r.Kmh; toleranceKmh = r.ToleranceKmh;
+            }
+            if (double.IsPositiveInfinity(kmh)) { kmh = 0; return false; }
+            return true;
+        }
         public RoadNetwork Network;     // optional (ADR-0014): roads and junctions a route can be planned on
     }
 
