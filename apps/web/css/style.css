@@ -27,6 +27,9 @@
   --yellow-ink: #111827;
   --ok: #34b376;
   --bad: #e5585d;
+  --bad-btn: #c8373d;
+  --bad-btn-deep: #8f2227;
+  --bad-btn-ink: #ffffff;
   --track: #131b24;
   --okink: #72e3a9;
   --badink: #ffa8ab;
@@ -42,6 +45,7 @@
   --tint-exam: #204468;
   --tint-weak: #44391c;
   --tint-blitz: #22425f;
+  --tint-roadmap: #1e4246;
   --tint-cross: #1f4835;
   --tint-quiz: #343458;
   --tint-signs: #4e282e;
@@ -78,6 +82,9 @@ html[data-theme="light"] {
   --yellow-ink: #111827;
   --ok: #1d7a4c;
   --bad: #b82b31;
+  --bad-btn: #b4232a;
+  --bad-btn-deep: #7f171c;
+  --bad-btn-ink: #ffffff;
   --track: #dad0bc;
   --okink: #135c37;
   --badink: #941f24;
@@ -93,6 +100,7 @@ html[data-theme="light"] {
   --tint-exam: #d4dfe8;
   --tint-weak: #ebdcb9;
   --tint-blitz: #d3e1e8;
+  --tint-roadmap: #d2e4e1;
   --tint-cross: #d2e3d4;
   --tint-quiz: #ded8e5;
   --tint-signs: #e9d2d1;
@@ -263,6 +271,18 @@ footer p { margin-inline: auto; margin-block: 0; max-width: 66ch; }
 .primary:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--yellow-deep); }
 .primary:disabled { opacity: .55; cursor: not-allowed; }
 .primary.small { padding: .55rem 1.05rem; font-size: .94rem; }
+.primary.danger {
+  background: var(--bad-btn);
+  color: var(--bad-btn-ink);
+  box-shadow: 0 3px 0 var(--bad-btn-deep), var(--shadow-sm);
+}
+.primary.danger:hover:not(:disabled) {
+  filter: brightness(1.06);
+  box-shadow: 0 4px 0 var(--bad-btn-deep), var(--shadow-md);
+}
+.primary.danger:active:not(:disabled) {
+  box-shadow: 0 1px 0 var(--bad-btn-deep);
+}
 
 .ghost {
   display: inline-flex;
@@ -279,13 +299,26 @@ footer p { margin-inline: auto; margin-block: 0; max-width: 66ch; }
 }
 .ghost:hover:not(:disabled) { color: var(--ink); border-color: var(--line-strong); background: var(--card2); }
 .ghost.small { padding: .36rem .82rem; font-size: .88rem; }
+.ghost.danger {
+  color: var(--badink);
+  border-color: color-mix(in srgb, var(--bad) 52%, var(--line));
+  background: color-mix(in srgb, var(--bad) 7%, var(--card));
+  font-weight: 700;
+}
+.ghost.danger:hover:not(:disabled) {
+  color: var(--badink);
+  border-color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 16%, var(--card));
+}
 
 /* Back / Return-to-menu navigation buttons: higher visual prominence in both themes without competing with .primary CTA. */
 .ghost[data-act="home"],
 .ghost[data-act="back-settings"],
 .ghost[data-act="back-menu"],
 .ghost[data-ex="menu"],
-.ghost[data-pr="menu"] {
+.ghost[data-pr="menu"],
+.ghost[data-rm="menu"],
+.ghost[data-rm="map"] {
   background: color-mix(in srgb, var(--accentink) 12%, var(--card));
   border: 1.5px solid color-mix(in srgb, var(--accentink) 55%, var(--line-strong));
   color: var(--ink);
@@ -298,7 +331,9 @@ footer p { margin-inline: auto; margin-block: 0; max-width: 66ch; }
 .ghost[data-act="back-settings"]:hover:not(:disabled),
 .ghost[data-act="back-menu"]:hover:not(:disabled),
 .ghost[data-ex="menu"]:hover:not(:disabled),
-.ghost[data-pr="menu"]:hover:not(:disabled) {
+.ghost[data-pr="menu"]:hover:not(:disabled),
+.ghost[data-rm="menu"]:hover:not(:disabled),
+.ghost[data-rm="map"]:hover:not(:disabled) {
   background: color-mix(in srgb, var(--accentink) 22%, var(--card));
   border-color: var(--accentink);
   color: var(--ink);
@@ -309,7 +344,9 @@ footer p { margin-inline: auto; margin-block: 0; max-width: 66ch; }
 .ghost[data-act="back-settings"] .arrow,
 .ghost[data-act="back-menu"] .arrow,
 .ghost[data-ex="menu"] .arrow,
-.ghost[data-pr="menu"] .arrow {
+.ghost[data-pr="menu"] .arrow,
+.ghost[data-rm="menu"] .arrow,
+.ghost[data-rm="map"] .arrow {
   color: var(--accentink);
   font-weight: 800;
 }
@@ -498,11 +535,12 @@ footer p { margin-inline: auto; margin-block: 0; max-width: 66ch; }
 .mode[data-mode="exam"] .icon { background: var(--tint-exam); }
 .mode[data-mode="weak"] .icon { background: var(--tint-weak); }
 .mode[data-mode="blitz"] .icon { background: var(--tint-blitz); }
+.mode[data-mode="roadmap"] .icon { background: var(--tint-roadmap); }
 .mode[data-mode="cross"] .icon { background: var(--tint-cross); }
 .mode[data-mode="quiz"] .icon { background: var(--tint-quiz); }
 .mode[data-mode="signs"] .icon { background: var(--tint-signs); }
 
-.mode[data-mode="exam"], .mode[data-mode="weak"] {
+.mode[data-mode="exam"], .mode[data-mode="weak"], .mode[data-mode="roadmap"] {
   border-color: color-mix(in srgb, var(--accentink) 32%, var(--line));
 }
 
@@ -541,7 +579,7 @@ footer p { margin-inline: auto; margin-block: 0; max-width: 66ch; }
 @media (min-width: 680px) {
   .modes {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: .6rem;
+    gap: .65rem;
   }
   .mode {
     grid-template-columns: auto minmax(0, 1fr);
@@ -551,11 +589,36 @@ footer p { margin-inline: auto; margin-block: 0; max-width: 66ch; }
       "text text";
     align-items: start;
     gap: .55rem .65rem;
-    padding: .75rem .9rem .8rem;
+    padding: .8rem .95rem .85rem;
   }
   .mode .icon { grid-area: icon; }
   .mode .mbest { grid-area: badge; justify-self: end; align-self: center; }
   .mode .mtxt { grid-area: text; }
+
+  /* 7 modes: span the lead Practice test card across both columns so the remaining 6 form an even 3×2 grid. */
+  .mode[data-mode="exam"] {
+    grid-column: 1 / -1;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto;
+    grid-template-areas: "icon text badge";
+    align-items: center;
+    gap: .9rem;
+    padding: .95rem 1.15rem;
+    background:
+      radial-gradient(520px 180px at 96% 0%, color-mix(in srgb, var(--blue) 14%, transparent), transparent 68%),
+      var(--card);
+  }
+  .mode[data-mode="exam"]:hover {
+    background:
+      radial-gradient(520px 180px at 96% 0%, color-mix(in srgb, var(--blue) 18%, transparent), transparent 68%),
+      var(--card-hover);
+  }
+  .mode[data-mode="exam"] .icon {
+    width: 2.85rem;
+    height: 2.85rem;
+    font-size: 1.5rem;
+  }
+  .mode[data-mode="exam"] .mtxt strong { font-size: 1.08rem; }
 }
 
 /* road to the licence */
@@ -1053,6 +1116,13 @@ kbd {
 }
 .confirm h3 { margin: 0; font-size: 1.08rem; }
 .confirm p { margin: 0; }
+.confirm.danger {
+  border-color: var(--bad);
+  border-inline-start-width: 4px;
+  background: color-mix(in srgb, var(--bad) 9%, var(--card2));
+}
+.confirm.danger h3 { color: var(--badink); }
+.confirm.danger input:focus { border-color: var(--bad); }
 .exsum { color: var(--muted); font-size: .92rem; }
 
 .exresult h2.pass, .exresult h2.fail { font-size: 1.7rem; margin-bottom: .4rem; }
@@ -1418,17 +1488,53 @@ kbd {
 }
 
 /* ---------- settings menu (one page per section; see app.js setMenuHtml) ---------- */
-/* Deliberately the same card language as the rest of the panel: this change is structural, not visual. */
-.setmenu { display: grid; gap: .6rem; }
-.setrow { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%;
-  text-align: start; background: var(--card); border: 2px solid var(--line); border-radius: var(--radius);
-  padding: .9rem 1.1rem; color: inherit; transition: border-color .12s, background .12s; }
-.setrow:hover { border-color: var(--accentink); background: var(--card2); }
-.srtxt { display: grid; gap: .15rem; }
-.srtxt b { font-size: 1.05rem; }
-.srtxt small { color: var(--muted); font-size: .85rem; }
-.srgo { color: var(--muted); font-size: 1.2rem; }
+.setmenu { display: grid; gap: .65rem; }
+.setrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  text-align: start;
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  padding: .95rem 1.15rem;
+  color: inherit;
+  box-shadow: var(--shadow-sm);
+  transition: border-color .15s ease, background .15s ease, transform .14s ease, box-shadow .15s ease;
+}
+.setrow:hover {
+  border-color: var(--accentink);
+  background: var(--card-hover);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+.setrow:active { transform: translateY(0); }
+.srtxt { display: grid; gap: .18rem; min-width: 0; }
+.srtxt b { font-size: 1.02rem; font-weight: 800; letter-spacing: -.01em; line-height: 1.25; }
+.srtxt small { color: var(--muted); font-size: .85rem; line-height: 1.38; }
+.srgo {
+  width: 2rem;
+  height: 2rem;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-pill);
+  background: var(--card2);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 1rem;
+  flex: none;
+  transition: color .14s ease, border-color .14s ease, background .14s ease, transform .14s ease;
+}
+.setrow:hover .srgo {
+  color: var(--accentink);
+  border-color: color-mix(in srgb, var(--accentink) 50%, var(--line));
+  background: var(--card);
+  transform: translateX(2px);
+}
 [dir="rtl"] .srgo { transform: scaleX(-1); }
+[dir="rtl"] .setrow:hover .srgo { transform: scaleX(-1) translateX(2px); }
 
 /* ---------- learning roadmap: the map and the start-page strip (roadmap.js) ----------
  * BASELINE by the Core lane, written so the Visual lane can replace any of it. The contract is the data-
