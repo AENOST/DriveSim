@@ -1,0 +1,140 @@
+// The instructor explains a mistake (Kirill, 2026-12-14: feedback that feels "like an instructor rather than just a
+// game"; "every mistake should become a learning opportunity").
+//
+// While driving, the instructor only says the short remark (TrackRunner, voiced) - a long explanation in the middle
+// of a junction would be a distraction. Once the car has stood still for a moment after a mistake, this card says
+// what happened, the rule and where the rule comes from, the way an instructor explains at the roadside. When the
+// drive is over, every mistake is listed with its explanation.
+//
+// What it shows comes from SimCore Feedback.Explain: the measured values of the fault, and the rule text word for
+// word from the rule catalog (StreamingAssets/facts/rule-facts.json, written by scripts/build-unity-facts.js). If
+// a rule has not been reviewed by a person yet, the card says so. This component only draws; it decides nothing.
+using System.Collections.Generic;
+using System.IO;
+using DriveSim.Sim;
+using UnityEngine;
+
+namespace DriveSim.Game
+{
+    public sealed class FaultCoach : MonoBehaviour
+    {
+        public TrackRunner Runner;
+        [Tooltip("Seconds the car must stand still after a mistake before the explanation shows.")]
+        public float StillFor = 1.0f;
+
+        FactBook book; bool bookTried;
+        readonly List<Explanation> explained = new List<Explanation>();
+        Simulation explainedFor; string explainedLang;
+        int acknowledged;             // explanations up to here have been seen at the roadside (or dismissed)
+        float stillSince = -1f; bool cardShowing; float cardSince;
+        Vector2 scroll;
+
+        void LoadFacts()
+        {
+            bookTried = true;
+            string path = Path.Combine(Application.streamingAssetsPath, "facts", "rule-facts.json");
+            try { book = FactBook.Parse(File.ReadAllText(path)); }   // Android: StreamingAssets needs UnityWebRequest - same open point as tracks
+            catch (System.Exception e) { book = null; Debug.LogWarning("Rule facts not loaded (" + path + "): " + e.Message + ". Mistakes are explained without the rule text."); }
+        }
+
+        void Update()
+        {
+            if (Runner == null || Runner.Sim == null) return;
+            if (!bookTried) LoadFacts();
+            var sim = Runner.Sim;
+            bool sv = Runner.Language != "en";
+            if (explainedFor != sim || explainedLang != Runner.Language)
+            {
+                // A new drive, or the language changed: explain again from the faults themselves.
+                if (explainedFor != sim) { acknowledged = 0; cardShowing = false; }
+                explained.Clear(); explainedFor = sim; explainedLang = Runner.Language;
+            }
+            for (int k = explained.Count; k < sim.Faults.Count; k++) explained.Add(Feedback.Explain(sim.Faults[k], sim.Track, book, sv));
+
+            // The roadside card: the latest mistake not yet explained, once the car has stood still for a moment.
+            float kmh = Mathf.Abs((float)sim.Ego.Speed) * 3.6f;
+            if (Runner.Over || Runner.Paused) { cardShowing = false; stillSince = -1f; return; }
+            if (kmh < 1f) { if (stillSince < 0f) stillSince = Time.unscaledTime; }
+            else stillSince = -1f;
+            if (!cardShowing && acknowledged < explained.Count && stillSince >= 0f && Time.unscaledTime - stillSince >= StillFor)
+            { cardShowing = true; cardSince = Time.unscaledTime; }
+            if (cardShowing && kmh > 3f) { cardShowing = false; acknowledged = explained.Count; }   // drove on: seen
+        }
+
+        void OnGUI()
+        {
+            if (Runner == null || Runner.Sim == null || explained.Count == 0) return;
+            bool sv = Runner.Language != "en";
+            float u = GameUI.Unit;
+            if (Runner.Over && !Runner.Aborted) { EndList(sv, u); return; }
+            if (!cardShowing) return;
+
+            var e = explained[explained.Count - 1];
+            float w = Mathf.Min(Screen.width - 40f, u * 11f), pad = u * 0.35f, inner = w - 2 * pad;
+            float h = pad + Height(e, inner, sv, u) + u * 0.95f + pad;
+            Rect card = new Rect((Screen.width - w) / 2f, Screen.height * 0.32f, w, h);
+            GUI.Box(card, GUIContent.none, GameUI.CardStyle);
+            float y = card.y + pad;
+            y = Draw(e, card.x + pad, y, inner, sv, u);
+            if (GUI.Button(new Rect(card.xMax - pad - u * 2.6f, y + u * 0.15f, u * 2.6f, u * 0.7f), sv ? "Uppfattat" : "Got it", GameUI.Selected))
+            { cardShowing = false; acknowledged = explained.Count; }
+        }
+
+        void EndList(bool sv, float u)
+        {
+            float w = Mathf.Min(Screen.width - 40f, u * 12f), pad = u * 0.35f, inner = w - 2 * pad - u * 0.4f;
+            float top = 10f + u * 1.9f, bottom = Screen.height - u * 1.9f - 20f;
+            Rect panel = new Rect((Screen.width - w) / 2f, top, w, Mathf.Max(u * 3f, bottom - top));
+            GUI.Box(panel, GUIContent.none, GameUI.CardStyle);
+            GUI.Label(new Rect(panel.x + pad, panel.y + pad, inner, u * 0.7f),
+                sv ? "Det här kan du öva på (" + explained.Count + ")" : "What to practise (" + explained.Count + ")", GameUI.Title);
+            float listTop = panel.y + pad + u * 0.85f;
+            float total = 0f; foreach (var e in explained) total += Height(e, inner, sv, u) + u * 0.45f;
+            Rect view = new Rect(panel.x + pad, listTop, panel.width - 2 * pad, panel.yMax - pad - listTop);
+            scroll = GUI.BeginScrollView(view, scroll, new Rect(0, 0, inner, total));
+            float y = 0f;
+            foreach (var e in explained) y = Draw(e, 0f, y, inner, sv, u) + u * 0.45f;
+            GUI.EndScrollView();
+        }
+
+        // ---- one explanation: remark, what happened, the rule, the source
+
+        float Height(Explanation e, float w, bool sv, float u)
+        {
+            float h = GameUI.Title.CalcHeight(new GUIContent(e.Headline), w);
+            if (e.WhatHappened != null) h += GameUI.CardText.CalcHeight(new GUIContent(e.WhatHappened), w) + u * 0.1f;
+            if (e.Rule != null) h += GameUI.CardText.CalcHeight(new GUIContent(RuleLine(e, sv)), w) + u * 0.1f + GameUI.Muted_.CalcHeight(new GUIContent(SourceLine(e, sv)), w);
+            return h;
+        }
+
+        float Draw(Explanation e, float x, float y, float w, bool sv, float u)
+        {
+            float h = GameUI.Title.CalcHeight(new GUIContent(e.Headline), w);
+            GUI.Label(new Rect(x, y, w, h), e.Headline, GameUI.Title); y += h;
+            if (e.WhatHappened != null)
+            {
+                h = GameUI.CardText.CalcHeight(new GUIContent(e.WhatHappened), w);
+                GUI.Label(new Rect(x, y + u * 0.1f, w, h), e.WhatHappened, GameUI.CardText); y += h + u * 0.1f;
+            }
+            if (e.Rule != null)
+            {
+                string rule = RuleLine(e, sv);
+                h = GameUI.CardText.CalcHeight(new GUIContent(rule), w);
+                GUI.Label(new Rect(x, y + u * 0.1f, w, h), rule, GameUI.CardText); y += h + u * 0.1f;
+                string src = SourceLine(e, sv);
+                h = GameUI.Muted_.CalcHeight(new GUIContent(src), w);
+                GUI.Label(new Rect(x, y, w, h), src, GameUI.Muted_); y += h;
+            }
+            return y;
+        }
+
+        static string RuleLine(Explanation e, bool sv) { return (sv ? "Regeln: " : "The rule: ") + e.Rule; }
+
+        static string SourceLine(Explanation e, bool sv)
+        {
+            string s = (sv ? "Källa: " : "Source: ") + e.Source;
+            if (!e.Reviewed) s += sv ? " · regeltexten är inte granskad av en människa än" : " · not yet reviewed by a person";
+            return s;
+        }
+    }
+}

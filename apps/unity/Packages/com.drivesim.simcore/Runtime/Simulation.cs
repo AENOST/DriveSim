@@ -8,6 +8,12 @@ namespace DriveSim.Sim
     public struct Fault
     {
         public double T; public string RuleId; public string FactId; public Severity Severity;
+        /// <summary>What was measured when it happened, so the instructor's explanation can say what the learner did
+        /// rather than only which rule (2026-12-14). SpeedKmh: the car's speed at that moment. Measured: one
+        /// rule-specific value, NaN when the rule has none - must_yield: seconds before the other car would have
+        /// reached the conflict point; must_stop_at_signal: the light, as (int)SignalLight; must_stop: the lowest
+        /// speed inside the stop zone, km/h; min_following_time: the time gap to the car in front, s.</summary>
+        public double SpeedKmh, Measured;
     }
 
     public struct InputFrame
@@ -75,7 +81,7 @@ namespace DriveSim.Sim
         public double SumPosAccelSq, SumJerkSq; public int HarshBrakes, SteerReversals, Collisions, NearMisses;
 
         // CouldStop is only set when a yellow onset was seen; an unseen onset gets the benefit of the doubt.
-        class RuleState { public bool InZone, Faulted, Stopped, CouldStop; public double Over; public double LastFault = -1e9; public SignalLight Light = SignalLight.Red; }
+        class RuleState { public bool InZone, Faulted, Stopped, CouldStop; public double Over; public double LastFault = -1e9; public SignalLight Light = SignalLight.Red; public double MinV = double.MaxValue; }
         readonly RuleState[] rs; readonly bool[] contact, nearMiss, hardBraking = new bool[1]; bool[] pedContact;
         uint hash = 0x811c9dc5u; double prevAccel; int lastSteerSign; bool started;
 
@@ -644,9 +650,9 @@ namespace DriveSim.Sim
             for (int i = 0; i < Pedestrians.Length; i++) Pedestrians[i] = PedestrianAt(Track.Pedestrians[i], Time);
         }
 
-        void AddFault(string rule, string fact, Severity sev)
+        void AddFault(string rule, string fact, Severity sev, double measured = double.NaN, double speedKmh = double.NaN)
         {
-            Faults.Add(new Fault { T = Time, RuleId = rule, FactId = fact, Severity = sev });
+            Faults.Add(new Fault { T = Time, RuleId = rule, FactId = fact, Severity = sev, SpeedKmh = double.IsNaN(speedKmh) ? Math.Abs(Ego.Speed) * 3.6 : speedKmh, Measured = measured });
         }
 
         /// <summary>Advance one fixed step with the given input.</summary>
@@ -707,8 +713,9 @@ namespace DriveSim.Sim
         {
             if (Overlaps(Ego, 0) && !Overlaps(before, 0))
             {
+                double impactKmh = Math.Abs(Ego.Speed) * 3.6;   // before it is stopped, or every crash reads 0 km/h
                 Ego = new VehicleState { Pos = before.Pos, Heading = before.Heading, Speed = 0, Accel = 0, SteerAngle = Ego.SteerAngle };
-                if (!obstacleContact) { obstacleContact = true; Collisions++; AddFault("collision", null, Severity.Critical); }
+                if (!obstacleContact) { obstacleContact = true; Collisions++; AddFault("collision", null, Severity.Critical, double.NaN, impactKmh); }
             }
             else if (obstacleContact && !Overlaps(Ego, 0.5)) obstacleContact = false;
         }
@@ -845,8 +852,8 @@ namespace DriveSim.Sim
                     bool inZ = zone.Contains(front) || zone.Contains(Ego.Pos);
                     if (inZ && !st.InZone && HeadingOk(spec))
                     {
-                        if (light == SignalLight.Red || light == SignalLight.RedYellow) AddFault(spec.Id, spec.FactId, spec.Severity);
-                        else if (light == SignalLight.Yellow && st.CouldStop) AddFault(spec.Id, spec.FactId, spec.YellowSeverity);
+                        if (light == SignalLight.Red || light == SignalLight.RedYellow) AddFault(spec.Id, spec.FactId, spec.Severity, (int)light);
+                        else if (light == SignalLight.Yellow && st.CouldStop) AddFault(spec.Id, spec.FactId, spec.YellowSeverity, (int)light);
                     }
                     st.InZone = inZ;
                 }
@@ -898,8 +905,10 @@ namespace DriveSim.Sim
                     // Stopplikt: the wheels must stop inside the zone before the line. Leaving the zone without having
                     // stopped is the fault, whichever way the driver then goes.
                     bool inZ = Track.Zones[spec.Zone].Contains(Ego.Pos);
+                    if (inZ && !st.InZone) st.MinV = double.MaxValue;
+                    if (inZ) st.MinV = Math.Min(st.MinV, Math.Abs(Ego.Speed));
                     if (inZ && Math.Abs(Ego.Speed) <= StopSpeed) st.Stopped = true;
-                    if (!inZ && st.InZone && !st.Stopped) AddFault(spec.Id, spec.FactId, spec.Severity);
+                    if (!inZ && st.InZone && !st.Stopped) AddFault(spec.Id, spec.FactId, spec.Severity, st.MinV * 3.6);
                     if (!inZ && st.InZone) st.Stopped = false;
                     st.InZone = inZ;
                 }
@@ -917,7 +926,7 @@ namespace DriveSim.Sim
                             headway = Math.Min(headway, dist / Ego.Speed);
                         }
                     if (headway < spec.MinS) st.Over += Dt; else st.Over = 0;
-                    if (st.Over >= 1.0 && Time - st.LastFault >= 5.0) { st.LastFault = Time; AddFault(spec.Id, spec.FactId, spec.Severity); }
+                    if (st.Over >= 1.0 && Time - st.LastFault >= 5.0) { st.LastFault = Time; AddFault(spec.Id, spec.FactId, spec.Severity, headway); }
                 }
             }
         }
@@ -938,7 +947,7 @@ namespace DriveSim.Sim
                 double ahead = sCp - Npcs[i].S;
                 if (lane.IsRing) { double L = lane.Length; ahead = ((ahead % L) + L) % L; }
                 if (ahead < 0) continue;                                        // already past the conflict point
-                if (ahead / Npcs[i].Speed < spec.MinGapS) { AddFault(spec.Id, spec.FactId, spec.Severity); return; }
+                if (ahead / Npcs[i].Speed < spec.MinGapS) { AddFault(spec.Id, spec.FactId, spec.Severity, ahead / Npcs[i].Speed); return; }
             }
         }
 

@@ -61,6 +61,22 @@ dotnet apps/unity/SimCore.Tests/bin/Debug/net8.0/SimCore.Tests.dll
 - **Look**: sun with soft shadows, procedural sky, haze over distance, textured grass (`SceneLook`).
 - Scenes built before this get the speedometer and the look automatically; the bigger town needs the rebuild.
 
+## The instructor explains mistakes (2026-12-14)
+
+- **While driving** the instructor still only says the short remark. Each remark has a voice clip.
+- **At the roadside.** Once the car has stood still for a second after a mistake, a card (`FaultCoach`)
+  says three things:
+  - *what happened*, built from what was measured: the speed, the light, the seconds to the other car, the
+    gap to the car ahead, the lowest speed at the stop line
+  - *the rule*, word for word from the rule catalog
+  - *the source* (for example "TrF 3 kap. 22 §"), and that the rule text has not been reviewed by a person yet
+- **At the end of a drive** every mistake is listed the same way.
+- **Where it lives.** The explanations are built in SimCore (`Feedback.Explain`). The rule text comes from
+  `StreamingAssets/facts/rule-facts.json`, which `scripts/build-unity-facts.js` writes from
+  `packages/rule-catalog`. `npm test` fails if that file is out of date.
+- **A new kind of mistake** needs one entry in `Feedback.Situations` and its short line in
+  `LessonText.FaultLine`. A test fails if any rule type a track uses lacks either.
+
 ## Bigger town, country road, minimap, solid trees (2026-12-14)
 
 - **Hela stan is about twice the size**: 16 streets north-south and 14 east-west, about 2.35 x 1.75 km built

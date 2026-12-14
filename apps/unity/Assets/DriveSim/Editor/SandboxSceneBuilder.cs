@@ -148,6 +148,7 @@ namespace DriveSim.EditorTools
             // The speedometer, under the pause button.
             runnerGo.AddComponent<Speedometer>().Runner = runner;
             runnerGo.AddComponent<Minimap>().Runner = runner;
+            runnerGo.AddComponent<FaultCoach>().Runner = runner;
             // Pause button and the settings menu (language, voice, volume, text, steering, restart, stop).
             runnerGo.AddComponent<PauseMenu>().Runner = runner;
             // The instructor plans a new route through the block each run; LessonFile is the fallback when this is off.

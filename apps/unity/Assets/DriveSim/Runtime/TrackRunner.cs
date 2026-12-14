@@ -93,6 +93,7 @@ namespace DriveSim.Game
             // Added 2026-12-13. A scene built before then gets them here, so it does not need building again.
             if (GetComponent<Speedometer>() == null) gameObject.AddComponent<Speedometer>().Runner = this;
             if (GetComponent<Minimap>() == null) gameObject.AddComponent<Minimap>().Runner = this;
+            if (GetComponent<FaultCoach>() == null) gameObject.AddComponent<FaultCoach>().Runner = this;
             if (UnityEngine.Object.FindFirstObjectByType<SceneLook>() == null) gameObject.AddComponent<SceneLook>();
             ApplySettings();
             GameSettings.Changed += ApplySettings;

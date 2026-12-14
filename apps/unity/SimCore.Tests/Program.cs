@@ -1088,6 +1088,7 @@ namespace SimCore.Tests
             Ok(Enum.IsDefined(typeof(ControlScheme), 0) && (int)ControlScheme.Tilt == 2, "controls: saved scheme numbers are stable (append only)");
 
             Obstacles(root);
+            FeedbackTests(root);
             HelaStan(root);
 
             Console.WriteLine(failed == 0

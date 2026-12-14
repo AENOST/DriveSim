@@ -23,9 +23,27 @@ namespace DriveSim.Game
         [Tooltip("Samples per lane. A ring needs enough to stop looking like a polygon.")]
         public int Segments = 96;
 
+        // ---- LOOK: the Visual lane (Gemini) may change anything between here and END LOOK. Rules: docs/agents/figures.md
+        // The road surface, roundabout islands and edge lines. Not the geometry: where a road, a line or a zebra is,
+        // how wide, and whether a centre line is dashed or solid, come from the track and carry the rules.
         public Color RoadColour = new Color(0.17f, 0.17f, 0.19f);
         public Color IslandColour = new Color(0.30f, 0.38f, 0.26f);
         public Color EdgeColour = new Color(0.90f, 0.90f, 0.88f);
+        static readonly Color Marking = new Color(0.93f, 0.93f, 0.90f);   // painted lines, zebras, stop lines: stay white
+
+        Material RoadMaterial()
+        {
+            if (roadMat == null) roadMat = Lit("TrackView road", RoadColour);
+            return roadMat;
+        }
+
+        Material IslandMaterial()
+        {
+            if (islandMat == null) islandMat = Lit("TrackView island", IslandColour);
+            return islandMat;
+        }
+        // ---- END LOOK
+
         [Tooltip("Zones a rule points at.")] public Color ZoneColour = new Color(1f, 0.78f, 0.2f);
         [Tooltip("Zones nothing is scored on.")] public Color IdleZoneColour = new Color(0.45f, 0.47f, 0.5f);
 
@@ -38,7 +56,6 @@ namespace DriveSim.Game
         static readonly Color SignWhite = new Color(0.97f, 0.97f, 0.97f);
         static readonly Color SignBlack = new Color(0.08f, 0.08f, 0.08f);
         static readonly Color PoleGrey = new Color(0.55f, 0.56f, 0.58f);
-        static readonly Color Marking = new Color(0.93f, 0.93f, 0.90f);
 
         void OnEnable() { Rebuild(); }
 
@@ -612,18 +629,6 @@ namespace DriveSim.Game
             m.color = c;
             flat[c] = m;
             return m;
-        }
-
-        Material RoadMaterial()
-        {
-            if (roadMat == null) roadMat = Lit("TrackView road", RoadColour);
-            return roadMat;
-        }
-
-        Material IslandMaterial()
-        {
-            if (islandMat == null) islandMat = Lit("TrackView island", IslandColour);
-            return islandMat;
         }
 
         static Material Lit(string name, Color colour)
