@@ -479,10 +479,14 @@ namespace DriveSim.Sim
             return char.ToUpperInvariant(s[0]) + s.Substring(1);
         }
 
-        static string Fault(LessonEvent e, bool sv)
+        static string Fault(LessonEvent e, bool sv) { return FaultLine(e.RuleType, e.Kmh, sv); }
+
+        /// <summary>The instructor's short spoken remark for a fault (each has a voice clip). Feedback.Explain uses the
+        /// same line as the headline of the longer explanation, so the two never disagree.</summary>
+        public static string FaultLine(string ruleType, double limitKmh, bool sv)
         {
-            string kmh = e.Kmh.ToString("0", System.Globalization.CultureInfo.InvariantCulture);
-            switch (e.RuleType)
+            string kmh = limitKmh.ToString("0", System.Globalization.CultureInfo.InvariantCulture);
+            switch (ruleType)
             {
                 case "max_speed": return sv ? "För fort. Här gäller " + kmh + " km/h." : "Too fast. The limit here is " + kmh + " km/h.";
                 case "must_yield": return sv ? "Du hade väjningsplikt där." : "You had to give way there.";
