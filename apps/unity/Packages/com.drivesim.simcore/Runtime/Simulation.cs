@@ -65,6 +65,17 @@ namespace DriveSim.Sim
         public readonly VehicleParams Params = new VehicleParams();
         public readonly InputRecorder Recorder = new InputRecorder();
         public readonly List<Fault> Faults = new List<Fault>();
+
+        /// <summary>What this drive actually put the learner to the test on, by rule type (2026-12-14), so a lesson
+        /// summary only calls something a strength when it happened: Tested counts situations that really tested the
+        /// rule (a junction with traffic coming, a zebra with someone there, a signal crossed, a stop line), Seconds
+        /// counts time under it (inside a signed limit, following another car, on a road with a middle). Not part of
+        /// StateHash: it only watches.</summary>
+        public sealed class Exposure { public int Tested; public double Seconds; }
+        public readonly Dictionary<string, Exposure> Tested = new Dictionary<string, Exposure>();
+        /// <summary>Metres driven, and seconds spent moving (over 1 km/h).</summary>
+        public double DistanceM, MovingS;
+        Exposure Exp(string type) { Exposure e; if (!Tested.TryGetValue(type, out e)) Tested[type] = e = new Exposure(); return e; }
         public VehicleState Ego;
         public NpcState[] Npcs;
         public PedestrianState[] Pedestrians;
@@ -663,6 +674,7 @@ namespace DriveSim.Sim
             Recorder.Record(Tick, input);
             var before = Ego;
             Ego = VehicleModel.Step(Ego, input, Track.Friction, Dt, Params);
+            DistanceM += Math.Abs(Ego.Speed) * Dt; if (Math.Abs(Ego.Speed) > 1 / 3.6) MovingS += Dt;
             if (obstacles != null) Solid(before);
             Tick++;
             UpdateSignals(); UpdatePedestrians(); UpdateNpcs();
@@ -811,12 +823,14 @@ namespace DriveSim.Sim
 
         void EvaluateRules()
         {
+            bool underLimit = false;
             for (int k = 0; k < rs.Length; k++)
             {
                 var spec = Track.Rules[k]; var st = rs[k];
                 if (spec.Type == "max_speed")
                 {
                     bool inZ = Track.Zones[spec.Zone].Contains(Ego.Pos);
+                    if (inZ && Math.Abs(Ego.Speed) > 5 / 3.6) underLimit = true;
                     if (!inZ) { st.Over = 0; st.Faulted = false; }
                     else if (Math.Abs(Ego.Speed) * 3.6 > spec.Kmh + spec.ToleranceKmh)
                     {
@@ -852,6 +866,7 @@ namespace DriveSim.Sim
                     bool inZ = zone.Contains(front) || zone.Contains(Ego.Pos);
                     if (inZ && !st.InZone && HeadingOk(spec))
                     {
+                        Exp(spec.Type).Tested++;   // a signalled crossing driven through
                         if (light == SignalLight.Red || light == SignalLight.RedYellow) AddFault(spec.Id, spec.FactId, spec.Severity, (int)light);
                         else if (light == SignalLight.Yellow && st.CouldStop) AddFault(spec.Id, spec.FactId, spec.YellowSeverity, (int)light);
                     }
@@ -866,6 +881,9 @@ namespace DriveSim.Sim
                     if (inZ && !st.InZone)
                     {
                         var walk = Track.Zones[spec.WalkZone];
+                        // A test only if someone was on the crossing or within a few metres of it.
+                        for (int i = 0; i < Pedestrians.Length; i++)
+                            if (walk.DistanceTo(Pedestrians[i].Pos) < 6) { Exp(spec.Type).Tested++; break; }
                         for (int i = 0; i < Pedestrians.Length; i++)
                             if (Pedestrians[i].Active && walk.Contains(Pedestrians[i].Pos)) { AddFault(spec.Id, spec.FactId, spec.Severity); break; }
                     }
@@ -893,6 +911,7 @@ namespace DriveSim.Sim
                         double along = h.X * tan.X + h.Y * tan.Y;
                         if (Math.Abs(along) > 0.7)
                         {
+                            if (Math.Abs(Ego.Speed) > 5 / 3.6) Exp(spec.Type).Seconds += Dt;
                             double side = along > 0 ? left : -left;   // positive = left of the middle, the way the car is going
                             wrong = side > KeepRightSlackM; right = side < 0;
                         }
@@ -908,6 +927,7 @@ namespace DriveSim.Sim
                     if (inZ && !st.InZone) st.MinV = double.MaxValue;
                     if (inZ) st.MinV = Math.Min(st.MinV, Math.Abs(Ego.Speed));
                     if (inZ && Math.Abs(Ego.Speed) <= StopSpeed) st.Stopped = true;
+                    if (!inZ && st.InZone) Exp(spec.Type).Tested++;   // a stop line passed, stopped or not
                     if (!inZ && st.InZone && !st.Stopped) AddFault(spec.Id, spec.FactId, spec.Severity, st.MinV * 3.6);
                     if (!inZ && st.InZone) st.Stopped = false;
                     st.InZone = inZ;
@@ -925,16 +945,19 @@ namespace DriveSim.Sim
                             if (fwd < 0.966) continue;                                                           // outside a +-15 degree cone
                             headway = Math.Min(headway, dist / Ego.Speed);
                         }
+                    if (headway < 2 * spec.MinS) Exp(spec.Type).Seconds += Dt;   // close enough behind someone that the gap mattered
                     if (headway < spec.MinS) st.Over += Dt; else st.Over = 0;
                     if (st.Over >= 1.0 && Time - st.LastFault >= 5.0) { st.LastFault = Time; AddFault(spec.Id, spec.FactId, spec.Severity, headway); }
                 }
             }
+            if (underLimit) Exp("max_speed").Seconds += Dt;
         }
 
         // The ego enters the yield zone: is a road user on `to_lane` closer to the conflict point than min_gap_s?
         void CheckYield(RuleSpec spec)
         {
             Vec2 cp = Track.ConflictPoints[spec.ConflictPoint];
+            bool traffic = false;   // a test only if someone it had to give way to was coming within 8 s
             for (int i = 0; i < Npcs.Length; i++)
             {
                 // Road users on to_lane, and any whose lane starts as to_lane and still goes through the conflict
@@ -947,8 +970,10 @@ namespace DriveSim.Sim
                 double ahead = sCp - Npcs[i].S;
                 if (lane.IsRing) { double L = lane.Length; ahead = ((ahead % L) + L) % L; }
                 if (ahead < 0) continue;                                        // already past the conflict point
-                if (ahead / Npcs[i].Speed < spec.MinGapS) { AddFault(spec.Id, spec.FactId, spec.Severity, ahead / Npcs[i].Speed); return; }
+                if (ahead / Npcs[i].Speed < 8) traffic = true;
+                if (ahead / Npcs[i].Speed < spec.MinGapS) { Exp(spec.Type).Tested++; AddFault(spec.Id, spec.FactId, spec.Severity, ahead / Npcs[i].Speed); return; }
             }
+            if (traffic) Exp(spec.Type).Tested++;
         }
 
         void Metrics(VehicleInput input)

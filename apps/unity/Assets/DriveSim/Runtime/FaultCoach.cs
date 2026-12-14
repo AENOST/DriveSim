@@ -4,7 +4,8 @@
 // While driving, the instructor only says the short remark (TrackRunner, voiced) - a long explanation in the middle
 // of a junction would be a distraction. Once the car has stood still for a moment after a mistake, this card says
 // what happened, the rule and where the rule comes from, the way an instructor explains at the roadside. When the
-// drive is over, every mistake is listed with its explanation.
+// drive is over, the instructor sums up (SimCore Summary.Of): what went well - only what the drive actually tested
+// - and what to practise, then every mistake with its explanation.
 //
 // What it shows comes from SimCore Feedback.Explain: the measured values of the fault, and the rule text word for
 // word from the rule catalog (StreamingAssets/facts/rule-facts.json, written by scripts/build-unity-facts.js). If
@@ -28,6 +29,7 @@ namespace DriveSim.Game
         int acknowledged;             // explanations up to here have been seen at the roadside (or dismissed)
         float stillSince = -1f; bool cardShowing; float cardSince;
         Vector2 scroll;
+        LessonSummary summary; Simulation summaryFor; string summaryLang;
 
         void LoadFacts()
         {
@@ -63,11 +65,11 @@ namespace DriveSim.Game
 
         void OnGUI()
         {
-            if (Runner == null || Runner.Sim == null || explained.Count == 0) return;
+            if (Runner == null || Runner.Sim == null) return;
             bool sv = Runner.Language != "en";
             float u = GameUI.Unit;
             if (Runner.Over && !Runner.Aborted) { EndList(sv, u); return; }
-            if (!cardShowing) return;
+            if (!cardShowing || explained.Count == 0) return;
 
             var e = explained[explained.Count - 1];
             float w = Mathf.Min(Screen.width - 40f, u * 11f), pad = u * 0.35f, inner = w - 2 * pad;
@@ -82,19 +84,54 @@ namespace DriveSim.Game
 
         void EndList(bool sv, float u)
         {
+            var sim = Runner.Sim;
+            if (summaryFor != sim || summaryLang != Runner.Language || summary == null)
+            { summary = Summary.Of(sim, Runner.Lesson, sv); summaryFor = sim; summaryLang = Runner.Language; scroll = Vector2.zero; }
+
             float w = Mathf.Min(Screen.width - 40f, u * 12f), pad = u * 0.35f, inner = w - 2 * pad - u * 0.4f;
             float top = 10f + u * 1.9f, bottom = Screen.height - u * 1.9f - 20f;
             Rect panel = new Rect((Screen.width - w) / 2f, top, w, Mathf.Max(u * 3f, bottom - top));
             GUI.Box(panel, GUIContent.none, GameUI.CardStyle);
-            GUI.Label(new Rect(panel.x + pad, panel.y + pad, inner, u * 0.7f),
-                sv ? "Det här kan du öva på (" + explained.Count + ")" : "What to practise (" + explained.Count + ")", GameUI.Title);
-            float listTop = panel.y + pad + u * 0.85f;
-            float total = 0f; foreach (var e in explained) total += Height(e, inner, sv, u) + u * 0.45f;
-            Rect view = new Rect(panel.x + pad, listTop, panel.width - 2 * pad, panel.yMax - pad - listTop);
+            Rect view = new Rect(panel.x + pad, panel.y + pad, panel.width - 2 * pad, panel.height - 2 * pad);
+            float total = Summarise(sv, u, inner, false);
             scroll = GUI.BeginScrollView(view, scroll, new Rect(0, 0, inner, total));
-            float y = 0f;
-            foreach (var e in explained) y = Draw(e, 0f, y, inner, sv, u) + u * 0.45f;
+            Summarise(sv, u, inner, true);
             GUI.EndScrollView();
+        }
+
+        /// <summary>The summary, top to bottom; measures only when draw is false. Returns the height used.</summary>
+        float Summarise(bool sv, float u, float w, bool draw)
+        {
+            float y = 0f;
+            y = Text(summary.Title, GameUI.Title, y, w, draw);
+            y = Text(summary.Stats, GameUI.Muted_, y, w, draw) + u * 0.3f;
+
+            y = Text(sv ? "Bra" : "Went well", GameUI.Title, y, w, draw);
+            if (summary.Strengths.Count == 0)
+                y = Text(sv ? "Den här körningen testade för lite för att säga något säkert om det." : "This drive did not test enough to say anything sure about that.", GameUI.Muted_, y, w, draw);
+            foreach (var line in summary.Strengths) y = Text("✓  " + line, GameUI.CardText, y, w, draw);
+            y += u * 0.3f;
+
+            if (summary.Practise.Count > 0)
+            {
+                y = Text(sv ? "Öva på" : "To practise", GameUI.Title, y, w, draw);
+                foreach (var line in summary.Practise) y = Text("•  " + line, GameUI.CardText, y, w, draw);
+                y += u * 0.3f;
+            }
+
+            if (explained.Count > 0)
+            {
+                y = Text(sv ? "Vad hände – och regeln" : "What happened - and the rule", GameUI.Title, y, w, draw) + u * 0.1f;
+                foreach (var e in explained) y = (draw ? Draw(e, 0f, y, w, sv, u) : y + Height(e, w, sv, u)) + u * 0.45f;
+            }
+            return y;
+        }
+
+        static float Text(string text, GUIStyle style, float y, float w, bool draw)
+        {
+            float h = style.CalcHeight(new GUIContent(text), w);
+            if (draw) GUI.Label(new Rect(0f, y, w, h), text, style);
+            return y + h;
         }
 
         // ---- one explanation: remark, what happened, the rule, the source

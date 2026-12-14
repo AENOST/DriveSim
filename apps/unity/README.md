@@ -61,6 +61,30 @@ dotnet apps/unity/SimCore.Tests/bin/Debug/net8.0/SimCore.Tests.dll
 - **Look**: sun with soft shadows, procedural sky, haze over distance, textured grass (`SceneLook`).
 - Scenes built before this get the speedometer and the look automatically; the bigger town needs the rebuild.
 
+## The end-of-lesson summary (2026-12-14)
+
+When a drive ends, the instructor sums up in three parts:
+
+- **"Bra" (went well):** the strengths.
+- **"Öva på" (to practise):** recorded mistakes, worst first.
+- **"Vad hände" (what happened):** every mistake explained.
+
+This is `Summary.Of` in SimCore, drawn by `FaultCoach`.
+
+- **A strength needs evidence.** The simulation counts what each drive actually tested (`Simulation.Tested`):
+  - signalled crossings driven through
+  - give-way situations with traffic coming within 8 s
+  - zebras with someone on or near them
+  - stop lines
+  - time inside a signed limit, time close behind another car, time on a road with a middle
+
+  A topic is a strength only when it was tested enough and went without a mistake. "Good at traffic lights"
+  needs at least 2 signalled crossings. A drive that tested little says so instead.
+- **To practise** lists only recorded mistakes, with their counts, each with a general driving tip. More than
+  one hard brake (over 4.5 m/s²) and missed directions are included too.
+- **A new topic** is one entry in `Summary.Topics`. A test fails if a rule type in a track has no topic, or if
+  a topic could call something a strength without evidence.
+
 ## The instructor explains mistakes (2026-12-14)
 
 - **While driving** the instructor still only says the short remark. Each remark has a voice clip.
