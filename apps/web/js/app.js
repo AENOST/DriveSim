@@ -15,6 +15,37 @@
   let area = null;               // 'exam' (js/exam.js) | 'weak' | 'blitz' (js/practice.js) while one of those areas is showing
   let run = null;       // current round
   let board = null;     // current board controller
+  // The simplified landing is the default. Deep links to a study section also work on GitHub Pages.
+  const dashboardViews = ['home', 'theory', 'simulator', 'stats'];
+  const requestedView = new URLSearchParams(location.search).get('view');
+  let dashboardView = dashboardViews.includes(requestedView) ? requestedView : 'home';
+  const desktopNav = document.getElementById('desktopNav');
+  const mobileNav = document.getElementById('mobileNav');
+
+  function setDashboardScreen(visible) {
+    document.body.dataset.dashboardView = visible ? dashboardView : 'inner';
+    for (const [nav, mobile] of [[desktopNav, false], [mobileNav, true]]) {
+      nav.hidden = !visible;
+      if (visible) {
+        nav.setAttribute('aria-label', t(D.UI.dashboard.nav));
+        nav.innerHTML = ST.navigation(dashboardView, mobile);
+      }
+    }
+    const name = AC.displayName();
+    document.querySelector('.dashboard-avatar').textContent = (Array.from(String(name || '').trim())[0] || 'D').toUpperCase();
+  }
+
+  function goDashboard(view) {
+    if (view === 'profile') { pushPage(null); settings(null); return; }
+    if (!dashboardViews.includes(view)) return;
+    dashboardView = view;
+    home();
+    window.scrollTo(0, 0);
+    // Focus the newly rendered view for keyboard and screen-reader navigation.
+    const heading = app.querySelector('h2') || app;
+    heading.setAttribute('tabindex', '-1');
+    heading.focus({ preventScroll: true });
+  }
 
   const SY = window.DSSyncLib.create({ config: window.DS_CONFIG, storage: localStorage, fetch: (u, i) => window.fetch(u, i), learner: window.DSCore.learner });
   const t = o => I.pick(o, lang);
@@ -68,6 +99,7 @@
 
   function setMenuHtml() {
     const rows = setMenuRows().map(r => `<button class="setrow" ${r.page ? `data-setpage="${r.page}"` : `data-act="${r.act}"`}>
+        <span class="setrow-icon" aria-hidden="true">${ST.settingsIcon(r.page || r.act)}</span>
         <span class="srtxt"><b>${r.title}</b><small>${r.desc}</small></span>
         <span class="srgo" aria-hidden="true">→</span>
       </button>`).join('');
@@ -130,6 +162,7 @@
   /** @param page null for the menu, or a sub-page name. @param focusCode a language button to land on. */
   function settings(page, focusCode) {
     inSettings = true; inTeacher = false; setPage = page || null;
+    setDashboardScreen(false);
     if (board) { board.destroy(); board = null; }          // a round in progress is kept; "back" resumes it
     app.innerHTML = setPage ? setPageHtml(setPage) : setMenuHtml();
     // Keep the keyboard where the user was: on the language just chosen, otherwise nowhere that Enter would fire.
@@ -165,6 +198,7 @@
   /** The teacher view. Nothing here is a permission check: the database decides every call. */
   function teacherView() {
     inSettings = false; inTeacher = true; setPage = null;
+    setDashboardScreen(false);
     if (board) { board.destroy(); board = null; }
     app.innerHTML = SC.teacherHtml();
     const h = document.getElementById('sethead');
@@ -198,19 +232,27 @@
 
   /* ---------- home ---------- */
   function home() {
-    inSettings = false;
+    inSettings = false; inTeacher = false;
     leaveArea();
     if (board) { board.destroy(); board = null; }
     run = null;
     CH.refreshMenu();   // unread count for the messages button; same call settings(null) makes for its own badge
+    const learner = PR.getLearner();
+    setDashboardScreen(true);
+    if (dashboardView === 'home') { app.innerHTML = ST.landing(learner); return; }
+    if (dashboardView === 'simulator') { app.innerHTML = ST.simulator(); return; }
+    if (dashboardView === 'stats') {
+      app.innerHTML = `${ST.sectionHead('stats')}<div class="dash-stats-layout">${ST.top(learner)}${RM.homeStrip(learner)}${ST.bottom(learner)}</div>`;
+      return;
+    }
+    // The full study dashboard is kept intact under Theory, not deleted or crowded onto Home.
     const weak = Object.entries(prog.topics).filter(([, v]) => v.t >= 3)
       .map(([k, v]) => [k, v.c / v.t]).filter(([, p]) => p < 0.8).sort((a, b) => a[1] - b[1]).slice(0, 3);
-    const learner = PR.getLearner();
     app.innerHTML = `
-      ${ST.top(learner)}
-      ${RM.homeStrip(learner)}
-      ${ST.bottom(learner)}
-      <section class="modes">
+      ${ST.sectionHead('theory')}
+      <div class="dash-study-layout">
+      <div class="dash-study-modes">
+      <section class="modes" aria-label="${t(D.UI.dashboard.theory)}">
         ${Object.keys(D.UI.modes).map(k => {
           const m = D.UI.modes[k], best = prog.best[k], due = k === 'weak' ? PR.dueNow() : 0;
           // Once there is data, the weak-spot card says which area is weakest - more use than a fixed blurb.
@@ -225,12 +267,20 @@
       </section>
       <p class="tag">${ui('tag')}</p>
       ${weak.length ? `<section class="weak"><h3>${ui('weak')}</h3><ul>${weak.map(([k, p]) => `<li><span>${t(D.TOPICS[k])}</span><b>${Math.round(p * 100)}%</b></li>`).join('')}</ul></section>` : ''}
-      <p class="hint keyshint">${ui('keys')}</p>`;
+      <p class="hint keyshint">${ui('keys')}</p>
+      </div>
+      <aside class="dash-study-summary">
+        ${ST.top(learner)}
+        ${RM.homeStrip(learner)}
+        ${ST.bottom(learner)}
+      </aside>
+      </div>`;
   }
 
   /* ---------- run flow ---------- */
   function start(mode) {
     inSettings = false;
+    setDashboardScreen(false);
     leaveArea();
     const m = MODES[mode];
     const items = shuffle(m.pool()).slice(0, m.n);
@@ -494,16 +544,22 @@
   }
 
   /* ---------- events ---------- */
+  document.addEventListener('click', e => {
+    const nav = e.target.closest('[data-dashboard]');
+    if (nav && !nav.closest('[hidden]')) goDashboard(nav.dataset.dashboard);
+  });
   app.addEventListener('click', e => {
     // "Continue" on the start page or the map: straight into the next open level of the roadmap.
     const go = e.target.closest('[data-rmgo]');
     if (go) {
+      setDashboardScreen(false);
       if (area !== 'roadmap') { inSettings = false; run = null; leaveArea(); if (board) { board.destroy(); board = null; } area = 'roadmap'; }
       RM.openAt(go.dataset.rmgo);
       return;
     }
     const m = e.target.closest('[data-mode]');
     if (m && ['exam', 'weak', 'blitz', 'roadmap'].includes(m.dataset.mode)) {
+      setDashboardScreen(false);
       inSettings = false; run = null; leaveArea(); if (board) { board.destroy(); board = null; }
       area = m.dataset.mode;
       if (area === 'exam') X.open(); else if (area === 'roadmap') RM.open(); else PR.open(area);

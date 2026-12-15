@@ -4,6 +4,8 @@ import json, sys
 from playwright.sync_api import sync_playwright
 
 url = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8123/'
+# The full study dashboard moved from Home to Theory. Test the same existing flows there.
+url += ('&' if '?' in url else '?') + 'view=theory'
 BASE = 'https://test.supabase.co'
 CONFIG_JS = "window.DS_CONFIG = {supabaseUrl: '%s', supabaseAnonKey: 'anon-test-key'};" % BASE
 errs, fails = [], []
@@ -98,15 +100,15 @@ with sync_playwright() as p:
     answer(pg, 3)   # 30 answers, past the 20 the estimate needs
     t = pg.inner_text('#app')
     check('the first-round card is gone once there is progress', pg.locator('.firstrun').count() == 0)
-    check('one status block sits above the games', pg.locator('.statusbar').count() == 1
-          and pg.locator('.statusbar').bounding_box()['y'] < pg.locator('.modes').bounding_box()['y'])
+    check('one status block sits below the study modes on mobile', pg.locator('.statusbar').count() == 1
+          and pg.locator('.statusbar').bounding_box()['y'] > pg.locator('.modes').bounding_box()['y'])
     check('it shows the streak started today', '🔥 1' in pg.inner_text('.statusbar'))
     sb = pg.inner_text('.statusbar')
     check('and progress toward the daily goal', '/10' in sb and ('Dagens mål' in sb or 'Klart för idag' in sb))
     check('30 answers in one day meets the goal', 'Klart för idag' in sb)
     check('the weak-spot card names the weakest area once there is data',
           'Svagast:' in pg.inner_text('.modes [data-mode=weak]'))
-    check('and the road to the licence sits above the games', pg.locator('.licence').bounding_box()['y'] < pg.locator('.modes').bounding_box()['y'])
+    check('and the road to the licence remains accessible below the games', pg.locator('.licence').bounding_box()['y'] > pg.locator('.modes').bounding_box()['y'])
     check('all five exam areas are listed', pg.locator('.arealist li').count() == 5)
     check('after enough answers the chance is a percentage', '%' in pg.inner_text('.bigscore'))
     check('and a stage on the path is marked as current', pg.locator('.stagepath li.here').count() == 1)
@@ -200,7 +202,10 @@ with sync_playwright() as p:
         c = b.new_context(viewport={'width': 420, 'height': 900}, locale='sv-SE', color_scheme=scheme)
         p2 = c.new_page(); p2.on('pageerror', lambda e: errs.append(str(e)))
         p2.goto(url); p2.wait_for_timeout(250)
-        check('with no choice made, %s system means a %s page' % (scheme, expect), p2.get_attribute('html', 'data-theme') == expect)
+        check('a fresh visitor defaults to the new dark design', p2.get_attribute('html', 'data-theme') == 'dark')
+        setpage(p2, 'app')
+        p2.click('[data-theme-set=system]')
+        check('with system selected, %s system means a %s page' % (scheme, expect), p2.get_attribute('html', 'data-theme') == expect)
         c.close()
 
     # ---------- 5) signed in: the account's name wins, and a refusal by the database rolls back

@@ -7,6 +7,8 @@ lane, face its direction of travel, match its answer button, and "you" must stil
 import sys, colorsys
 from playwright.sync_api import sync_playwright
 url = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8123/'
+# The full study dashboard moved from Home to Theory. Test the same existing flows there.
+url += ('&' if '?' in url else '?') + 'view=theory'
 errs, fails = [], []
 def check(name, cond):
     print(('PASS ' if cond else 'FAIL ') + name)
