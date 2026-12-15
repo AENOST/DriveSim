@@ -24,7 +24,7 @@ dotnet apps/unity/SimCore.Tests/bin/Debug/net8.0/SimCore.Tests.dll
 
 ## Open it in Unity
 
-1. Install **Unity 6.6** (or whatever `ProjectSettings/ProjectVersion.txt` says) via Unity Hub, with the
+1. Install **Unity 6.7** (6000.7) (or whatever `ProjectSettings/ProjectVersion.txt` says) via Unity Hub, with the
    iOS and Android build modules. The skeleton originally pinned 2022.3 LTS, which reached end of life in
    May 2025; Unity 6 Update releases carry the same support level and QA as an LTS and are what Unity
    recommends for a new production.

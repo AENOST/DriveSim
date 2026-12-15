@@ -241,6 +241,9 @@ if (fs.existsSync(voiceDir)) {
       const k = f.slice(0, -4); clips++;
       ok(phrases[lang] && k in phrases[lang], `voice: ${lang}/${f} belongs to a line that exists`);
       ok(phrases[lang] && manifest.clips[k] === phrases[lang][k], `voice: ${lang}/${f} still says what the line says (rerun scripts/generate-voice.js)`);
+      // Unity gives every asset a .meta with its id. Without one committed, each machine invents its own id
+      // and the clip shows up as a new untracked file everywhere (64 of them on 2026-12-15).
+      ok(fs.existsSync(path.join(dir, f + '.meta')), `voice: ${lang}/${f} has its Unity .meta committed (open the project in Unity once and commit the .meta)`);
     }
   }
 }

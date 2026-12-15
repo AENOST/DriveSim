@@ -22,3 +22,11 @@ Assets/DriveSim/Prefabs/
 Assets/DriveSim/Prefabs.meta
 Assets/DriveSim/Materials/
 Assets/DriveSim/Materials.meta
+
+# Scene backups Unity writes after a crash ("Scene Backup Detected"). Local recovery only.
+Assets/_Recovery/
+Assets/_Recovery.meta
+
+# Written by Unity 6.7's Package Manager on open: an opaque, encoded policy blob. Kept out until we know it is
+# meant to be shared and holds nothing tied to one machine or account (2026-12-15).
+ProjectSettings/PackageManager.policy
