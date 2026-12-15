@@ -496,4 +496,30 @@ eq(assemble({ items, blueprint: BLIXT, seed: 'b' }).itemIds.length, 10, 'Blixtpr
   eq(Lv.merge(mergedL, phoneL).levels, mergedL.levels, 'merging levels is idempotent');
 }
 
-console.log(`✔ core OK – ${n} assertions (exam assembly, scoring, rating, spaced repetition, practice picker, readiness, display names, licence progress, streak and daily goal, learning roadmap)`);
+// ---- from a theory question to a junction situation (situations.match)
+{
+  const M = core.situations.match;
+  const sc = [{ id: 'a', facts: ['f1'] }, { id: 'b', facts: ['f1', 'f2'] }, { id: 'c', facts: ['f3'] }, { id: 'd' }];
+  eq(M(['f1', 'f2'], sc).map(s => s.id), ['b', 'a'], 'most facts in common first, then the scenarios\' own order');
+  eq(M(['f3'], sc).map(s => s.id), ['c'], 'only a shared fact makes a match');
+  eq(M(['f9'], sc), [], 'no shared fact: nothing offered');
+  eq(M([], sc), [], 'a question without facts gets nothing');
+  eq(M(['f1'], sc, 1).map(s => s.id), ['a'], 'the limit is kept');
+  eq(M(['f1', 'f2'], sc.slice().reverse()).map(s => s.id), ['b', 'a'], 'ties keep the given order; more facts still win');
+
+  // The real content: every junction scenario names at least one fact, each one in the catalog, and the bank items
+  // that get a situation are exactly those sharing such a fact.
+  const D = {}; new Function('window', 'module', require('fs').readFileSync(require('path').join(__dirname, '../apps/web/js/data.js'), 'utf8'))(D, undefined);
+  const catalog = new Set(require('../packages/rule-catalog/src/index.js').load().facts.map(f => f.id));
+  const scen = D.DS.SCENARIOS;
+  ok(scen.every(s => Array.isArray(s.facts) && s.facts.length >= 1), 'every junction scenario names the rule facts it shows');
+  const unknown = [].concat(...scen.map(s => s.facts)).filter(f => !catalog.has(f));
+  eq(unknown, [], 'every fact a scenario names is in the rule catalog');
+  const shown = new Set([].concat(...scen.map(s => s.facts)));
+  const withSituation = items.filter(q => M(q.fact_ids, scen).length);
+  eq(withSituation.map(q => q.id), items.filter(q => q.fact_ids.some(f => shown.has(f))).map(q => q.id), 'a question gets a situation exactly when it shares a fact with one');
+  ok(withSituation.length >= 7, `questions with a junction situation: ${withSituation.length} of ${items.length}`);
+  ok(!M(byId.get('q.fordon.001').fact_ids, scen).length, 'a question about tyres is never answered with a junction');
+}
+
+console.log(`✔ core OK – ${n} assertions (exam assembly, scoring, rating, spaced repetition, practice picker, readiness, display names, licence progress, streak and daily goal, learning roadmap, question-to-situation)`);

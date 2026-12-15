@@ -113,6 +113,7 @@
     if (kind === 'blitz') return `<div class="fb ${ok ? 'ok' : 'bad'} brief" role="status"><h3>${tx(msg)}</h3></div>`;
     return `<div class="fb ${ok ? 'ok' : 'bad'}" role="status"><h3>${tx(msg)}</h3><p>${tx(item.explanation)}</p>
       <small>${P('source')}: ${srcs.map(s => `<a href="${s.url}" target="_blank" rel="noopener noreferrer">${s.source}</a>`).join(' · ')}</small>
+      ${ok ? '' : (window.DSSituation ? window.DSSituation.offer(item) : '')}
       <div class="fbrow"><span></span><button class="primary" data-pr="next">${last ? P('seeResult') : P('next')} <span class="arrow-fwd" aria-hidden="true">→</span></button></div></div>`;
   }
 
@@ -165,7 +166,8 @@
             <p class="bad">${P('yourAnswer')}: ${mine ? optText(it, mine) : '<i>' + P('noAnswer') + '</i>'}</p>
             <p class="good">${P('correctAnswer')}: ${optText(it, it.correct)}</p>
             <p>${tx(it.explanation)}</p>
-            <p class="src">${P('source')}: ${srcs.map(s => `<a href="${s.url}" target="_blank" rel="noopener noreferrer">${s.source}</a>`).join(' · ')}</p></article>`;
+            <p class="src">${P('source')}: ${srcs.map(s => `<a href="${s.url}" target="_blank" rel="noopener noreferrer">${s.source}</a>`).join(' · ')}</p>
+            ${window.DSSituation ? window.DSSituation.offer(it) : ''}</article>`;
         }).join('') : `<p>${P('allRight')}</p>`}
       </section>
       <p class="muted">${P('practiceOnly')}</p>
