@@ -237,6 +237,22 @@ def build(cfg):
                               "conflict_point": cp("cp_ring_" + tag, entry), "to_lane": jid + "_ring", "min_gap_s": 3.0,
                               "heading_deg": ANG[d], "heading_tol_deg": 45,
                               "fact": "rf.trafikregler.cirkulationsplats.vajningsplikt", "severity": "critical"})
+                # On the country road, a roundabout comes after a long fast stretch: warn of it in good time with
+                # A30 and a T2 plate showing the real distance to the ring (Kirill, 2026-12-15: "in reality there
+                # is a sign saying e.g. 'roundabout in 400 m'"). The furthest of 400/300/250/150 m that is still on
+                # this stretch, clear of the junction behind it.
+                if STREETS[my_street].get("rural"):
+                    sv = STREETS[my_street]; k_ = 0 if sv["horizontal"] else 1
+                    behind = [ (c[k_] - jj[0][k_]) * d[k_] for jj in JUNCTIONS.values() if my_street in jj[1] and (c[k_] - jj[0][k_]) * d[k_] > 1 ]
+                    end = (c[k_] - sv["ext"][0]) if d[k_] > 0 else (sv["ext"][1] - c[k_])
+                    room = min(behind + [end]) - RING_OUT - 60
+                    for dist in (400, 300, 250, 150):
+                        if dist <= room:
+                            signs.append({"id": "a30_" + tag, "type": "a30",
+                                          "pos": r3(add(add(c, d, -(RING_OUT + dist)), right(d), W / 2 + 1.3)),
+                                          "facing_deg": (ANG[d] + 180) % 360, "distance_m": dist,
+                                          "fact": "rf.trafikregler.vagmarken.a30-cirkulationsplats"})
+                            break
                 continue
             if arm in giveway:
                 # B1: give way to traffic on the crossing street, both ways (TrF 3 kap. 18 §, sign B1).

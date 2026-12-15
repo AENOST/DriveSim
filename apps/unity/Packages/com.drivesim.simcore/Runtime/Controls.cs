@@ -86,4 +86,47 @@ namespace DriveSim.Sim
             else if (armed && toward < CancelBelow) { State = Indicator.Off; armed = false; }
         }
     }
+
+    /// <summary>
+    /// The brake pedal for an on/off control (a touch button, a keyboard key). Kirill, 2026-12-15: "every lesson I
+    /// get a warning that I brake too hard". A button is either 0 or 1, and brake 1 is all the tyres' grip -
+    /// about 7.8 m/s² on a dry road - while the sim counts anything past 4.5 m/s² as a harsh brake. So nobody
+    /// could brake gently. Holding the button now presses the pedal in over RiseS to Comfort - firm, normal
+    /// braking, under the harsh line on every surface the tracks allow (friction ≤ 1: 0.40 × 9.81 = 3.9 m/s²,
+    /// plus rolling resistance and drag ≈ 4.2) - and holds it there. A real emergency stop is a double tap held
+    /// down (or the emergency key): full brake at once, and it is still counted as harsh, because it was.
+    /// An analogue input below Comfort (a gamepad trigger) passes through as it is.
+    /// Pure input shaping: the sim and recorded runs are untouched.
+    /// </summary>
+    public sealed class BrakePedal
+    {
+        /// <summary>Pedal (fraction of grip) a held button settles at, and how long it takes to get there.</summary>
+        public const double Comfort = 0.40, RiseS = 0.6;
+        /// <summary>Release then press again within this time and hold: emergency brake.</summary>
+        public const double DoubleTapS = 0.35;
+        /// <summary>Letting go: the pedal comes up fast but not in a single tick.</summary>
+        public const double ReleaseS = 0.15;
+
+        public double Pressure { get; private set; }
+        public bool Emergency { get; private set; }
+        bool wasDown; double sinceRelease = double.PositiveInfinity;
+
+        /// <summary>raw: the control's brake value 0..1. emergencyKey: a dedicated full-brake key held. dt in seconds.</summary>
+        public double Step(double raw, bool emergencyKey, double dt)
+        {
+            if (double.IsNaN(raw) || raw < 0) raw = 0; if (raw > 1) raw = 1;
+            if (dt <= 0 || double.IsNaN(dt)) return Pressure;
+            bool down = raw > 0.01 || emergencyKey;
+            if (down && !wasDown) Emergency = emergencyKey || sinceRelease <= DoubleTapS;
+            if (emergencyKey) Emergency = true;
+            if (!down) { Emergency = false; if (wasDown) sinceRelease = 0; else sinceRelease += dt; }
+            wasDown = down;
+
+            double target = !down ? 0 : (Emergency ? Math.Max(raw, emergencyKey ? 1 : 0) : Math.Min(raw, Comfort));
+            if (Emergency && target >= Pressure) Pressure = target;                       // an emergency stop does not wait
+            else if (target > Pressure) Pressure = Math.Min(target, Pressure + Comfort / RiseS * dt);
+            else Pressure = Math.Max(target, Pressure - dt / ReleaseS);
+            return Pressure;
+        }
+    }
 }

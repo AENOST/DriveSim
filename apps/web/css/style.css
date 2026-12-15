@@ -1679,6 +1679,12 @@ html[data-theme="light"] .rmmap, html[data-theme="light"] .rm-home { --rm-done-i
   .run .board { width: min(100%, 360px); transition: width .3s ease; }
   .run .signbox { min-height: 0; padding: .6rem; }
   .run #signbox svg { max-width: 220px; transition: width .3s ease; }
+  /* Sign rounds have four text answers. Leave room for long labels and feedback at 390px
+   * without shrinking the sign below its readable minimum or clipping any content. */
+  .run:has(#signbox) .panel { padding-inline: .8rem; }
+  .run:has(#signbox) .signbox { padding: .4rem; }
+  .run:has(#signbox) .choice { padding-inline: .65rem; gap: .55rem; }
+  .run:has(#signbox) .fb { margin-top: .55rem; padding-inline: .75rem; }
   .run .legend { margin: .3rem .2rem 0; font-size: .78rem; }
   .run .panel { padding-top: .85rem; padding-bottom: .85rem; }
   .run .panel h2 { margin-bottom: .5rem; }

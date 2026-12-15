@@ -27,7 +27,7 @@ for (const { file, track } of tracks) {
 }
 
 // the validator really rejects broken tracks
-const good = JSON.parse(JSON.stringify(tracks[0].track));
+const good = JSON.parse(JSON.stringify(tracks.find(x => x.track.id === 'track.roundabout.yield.001').track));   // the hand-made sample, not whichever sorts first
 const bad = (mut, why) => { const t = JSON.parse(JSON.stringify(good)); mut(t); ok(S.validateTrack(t, facts).length > 0, 'rejects: ' + why); };
 bad(t => { t.learning_goals = ['rf.trafikregler.nope.nope']; }, 'unknown fact');
 bad(t => { t.rules[0].zone = 'nowhere'; }, 'rule with unknown zone');
@@ -40,7 +40,7 @@ bad(t => { t.end.zone = 'nowhere'; }, 'end zone missing');
 bad(t => { t.conditions.friction = 0; }, 'zero friction');
 bad(t => { t.map.lanes.push({ id: 'approach', points: [[0, 0], [1, 1]], speed_limit_kmh: 30 }); }, 'duplicate lane');
 bad(t => { t.pass.min_score = 101; }, 'min_score out of range');
-const netTrack = tracks.find(x => x.track.map.network && x.track.map.network.junctions[0].moves.length > 1);
+const netTrack = tracks.find(x => x.track.id === 'track.roundabout.threeexits.001');   // hand-made: its first junction is a roundabout with numbered exits
 ok(!!netTrack, 'at least one track has a junction with a real choice');
 const badN = (mut, why) => { const t = JSON.parse(JSON.stringify(netTrack.track)); mut(t.map.network); ok(S.validateTrack(t, facts).length > 0, 'rejects network: ' + why); };
 badN(n => { n.roads[1].lane = 'nowhere'; }, 'road on an unknown lane');
@@ -49,7 +49,7 @@ badN(n => { n.junctions[0].moves[0].zone = 'nowhere'; }, 'move proven by an unkn
 badN(n => { n.junctions[0].moves[1].exit = n.junctions[0].moves[0].exit; }, 'two moves announced the same way');
 badN(n => { n.junctions[0].kind = 'junction'; }, 'numbered exits on a plain junction');
 badN(n => { n.start_road = 'nowhere'; }, 'unknown start road');
-const signTrack = tracks.find(x => (x.track.map.signs || []).length > 0);
+const signTrack = tracks.find(x => x.track.id === 'track.town.block.001');   // hand-made: signs, crossings, people and a signal
 ok(!!signTrack, 'at least one track has signs');
 const badS = (mut, why) => { const t = JSON.parse(JSON.stringify(signTrack.track)); mut(t); ok(S.validateTrack(t, facts).length > 0, 'rejects: ' + why); };
 badS(t => { t.map.signs[0].type = 'b99'; }, 'unknown sign type');
@@ -78,8 +78,17 @@ badS(t => { c31(t).rule = 'yield_a_right'; }, 'a c31 sign pointing at a non-spee
 badS(t => { c31(t).rule = 'nope'; }, 'a c31 sign pointing at a rule that does not exist');
 badS(t => { t.rules.find(r => r.id === c31(t).rule).fact = 'rf.trafikregler.hastighetsgranser.tattbebyggt'; }, 'a c31 sign whose rule cites another fact');
 badS(t => { t.map.signs.find(s => s.type === 'b1').rule = 'speed_e2'; }, 'a b1 sign naming a rule');
+badS(t => { t.map.signs.find(s => s.type === 'b1').distance_m = 250; }, 'a distance plate under a b1 sign');
+// the country road warns of each roundabout ahead with A30 and a T2 plate (Kirill, 2026-12-15)
+{
+  const hs = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'packages/sim-contracts/tracks/track.town.helastan.001.json'), 'utf8'));
+  const a30 = hs.map.signs.filter(s => s.type === 'a30');
+  ok(a30.length === 8 && a30.every(s => s.distance_m >= 150 && s.fact === 'rf.trafikregler.vagmarken.a30-cirkulationsplats'),
+    'Hela stan: every country-road approach to a corner roundabout has an A30 with a distance plate (' + a30.length + ')');
+}
+badS(t => { const s = t.map.signs.find(x => x.type === 'b1'); s.type = 'a30'; delete s.line; s.distance_m = 0; s.fact = 'rf.trafikregler.vagmarken.a30-cirkulationsplats'; }, 'an a30 sign with a 0 m plate');
 // two-way streets: carriageways and keep_right
-const twoWay = tracks.find(x => (x.track.map.carriageways || []).length > 0);
+const twoWay = tracks.find(x => x.track.id === 'track.town.storgatan.001');   // the generated town with roundabouts and bumps
 ok(!!twoWay && twoWay.track.rules.some(r => r.type === 'keep_right'), 'a two-way town judges keeping right');
 ok(twoWay.track.rules.filter(r => r.type === 'keep_right').every(r => r.fact === 'rf.trafikregler.korfalt.hoger'), 'keep_right cites TrF 3 kap. 7 §');
 const badW = (mut, why) => { const t = JSON.parse(JSON.stringify(twoWay.track)); mut(t); ok(S.validateTrack(t, facts).length > 0, 'rejects: ' + why); };

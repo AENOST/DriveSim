@@ -65,7 +65,7 @@ namespace SimCore.Tests
                     if (!run.Passed) failed += " " + st.Id + "/seed" + sd + " score " + run.Score;
                 }
             }
-            Ok(failed == "" && drives == 6, "course: a polite driver passes every planned lesson (" + drives + " drives)" + failed);
+            Ok(failed == "" && drives == 12, "course: a polite driver passes every planned lesson (" + drives + " drives)" + failed);
 
             // Unlocking, from the record only.
             var p = new CourseProgress();

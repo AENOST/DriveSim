@@ -23,10 +23,13 @@ namespace DriveSim.Sim
     /// and a junction whose priority comes from a sign is only fair if that sign is drawn.</summary>
     public sealed class Sign
     {
-        public string Id, Type, FactId;  // Type: "b1" (väjningsplikt), "b2" (stopplikt) or "c31" (hastighetsbegränsning)
+        public string Id, Type, FactId;  // Type: "b1" (väjningsplikt), "b2" (stopplikt), "c31" (hastighetsbegränsning) or "a30" (varning för cirkulationsplats)
         public string RuleId; public double Kmh;   // c31 only: the max_speed rule the sign puts in force, and its limit
         public Vec2 Pos; public double FacingDeg;   // the way the face looks, in sim degrees (0 = east)
         public bool HasLine; public Vec2 LineA, LineB;   // the give-way or stop line on the road, if any
+        /// <summary>A warning sign's T2 plate (avstånd): metres to what the sign warns of, as printed. NaN = no plate.
+        /// It warns, it puts no rule in force - nothing is scored against it.</summary>
+        public double DistanceM = double.NaN;
     }
 
     /// <summary>A person walking across the road on a fixed timetable (ADR-0014, pedestrian crossings). Walks from A to
@@ -189,7 +192,7 @@ namespace DriveSim.Sim
     public static class TrackLoader
     {
         static readonly string[] Predicates = { "max_speed", "must_yield", "min_following_time", "must_stop", "must_yield_pedestrian", "must_stop_at_signal", "keep_right" };
-        static readonly string[] SignTypes = { "b1", "b2", "c31" };
+        static readonly string[] SignTypes = { "b1", "b2", "c31", "a30" };
 
         public static Track Parse(string json)
         {
@@ -311,6 +314,13 @@ namespace DriveSim.Sim
                     if (sd.TryGetValue("rule", out rule)) sg.RuleId = Json.Str(rule, "rule");
                     if (sg.Type == "c31" && sg.RuleId == null) problems.Add("sign " + sg.Id + ": a c31 sign needs the max_speed rule it puts in force");
                     if (sg.Type != "c31" && sg.RuleId != null) problems.Add("sign " + sg.Id + ": only c31 signs name a rule");
+                    object dist;
+                    if (sd.TryGetValue("distance_m", out dist))
+                    {
+                        sg.DistanceM = Json.Num(dist, "distance_m");
+                        if (sg.Type != "a30") problems.Add("sign " + sg.Id + ": only a warning sign carries a distance plate");
+                        if (!(sg.DistanceM > 0)) problems.Add("sign " + sg.Id + ": distance_m must be > 0");
+                    }
                     t.Signs.Add(sg);
                 }
             object peds;

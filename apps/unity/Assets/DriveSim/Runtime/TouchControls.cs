@@ -40,6 +40,7 @@ namespace DriveSim.Game
         Vector2 wheelLast;
         float wheelDeg;
         bool gas, brake, left, right;
+        readonly BrakePedal pedal = new BrakePedal();
 
         Rect gasR, brakeR, leftR, rightR, blinkLR, blinkRR, gearR;
         Vector2 wheelC;
@@ -88,6 +89,9 @@ namespace DriveSim.Game
             double throttle = gas ? 1 : 0, brk = brake ? 1 : 0;
             if (kv > 0f) throttle = kv;
             if (kv < 0f) brk = -kv;
+            // The brake button is on/off; the pedal presses in gently and holds a firm, normal brake. Double tap
+            // and hold (or Space) for an emergency stop. See SimCore BrakePedal.
+            brk = pedal.Step(Suspended ? 0 : brk, !Suspended && Input.GetKey(KeyCode.Space), Time.deltaTime);
             if (Suspended) { Current = new VehicleInput(0, 0, 0, Reverse); return; }
             if (Input.GetKeyDown(KeyCode.Q)) blinker.Press(Indicator.Left);
             if (Input.GetKeyDown(KeyCode.E)) blinker.Press(Indicator.Right);
@@ -211,7 +215,7 @@ namespace DriveSim.Game
             // Pedals: half see-through so the town shows through; yellow while pressed, like the app's accent.
             GUI.DrawTexture(brakeR, GameUI.Pedal(brake));
             labelStyle.normal.textColor = brake ? GameUI.YellowInk : GameUI.Muted;   // stays readable on yellow
-            GUI.Label(new Rect(brakeR.x, brakeR.y, brakeR.width, brakeR.height - unit * 0.08f), sv ? "BROMS" : "BRAKE", labelStyle);
+            GUI.Label(new Rect(brakeR.x, brakeR.y, brakeR.width, brakeR.height - unit * 0.08f), pedal.Emergency ? (sv ? "NÖDBROMS" : "EMERGENCY") : (sv ? "BROMS" : "BRAKE"), labelStyle);
             GUI.DrawTexture(gasR, GameUI.Pedal(gas));
             labelStyle.normal.textColor = gas ? GameUI.YellowInk : GameUI.Muted;
             GUI.Label(new Rect(gasR.x, gasR.y, gasR.width, gasR.height - unit * 0.08f), "GAS", labelStyle);
