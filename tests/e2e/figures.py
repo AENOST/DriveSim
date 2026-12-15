@@ -116,6 +116,69 @@ with sync_playwright() as p:
     pg.click('#board .actor[data-id="YOU"]'); pg.wait_for_timeout(150)
     check('figures are still clickable answers', pg.locator('#fb .fb, #fb > *').count() >= 1 or pg.locator('[data-ring]').count() >= 1)
 
+    # ---- New road users (brief: docs/agents/briefs/web-new-road-users.md). Until figures.js draws one, it is
+    # reported as WAIT and only one thing is enforced: no scenario may use it yet. Once it exists, its contract
+    # is checked like the car's. Then Core adds the scenarios that need it.
+    NEW = {   # kind: (function, half-width, half-height) - the size box from docs/agents/figures.md, plus slack
+        'bike': ('bike', 7, 15), 'bus': ('bus', 14, 37), 'emergency': ('emergency', 13, 27), 'police': ('police', 13, 13)}
+    missing_used = pg.evaluate("""() => { const box = document.createElement('div'); document.body.appendChild(box); const out = [];
+        DS.SCENARIOS.forEach(s => { Board.render(box, s, { youLabel: 'DU', alt: 'x' });
+          box.querySelectorAll('[data-figure-missing]').forEach(g => out.push(s.id + ':' + g.dataset.figureMissing));
+          if (s.police && typeof DSFigures.police !== 'function') out.push(s.id + ':police'); });
+        box.remove(); return out; }""")
+    check('no junction uses a road user whose figure is not drawn yet', not missing_used)
+    if missing_used: print('   uses a missing figure:', missing_used)
+    for kind, (fn, w, hh) in NEW.items():
+        have = pg.evaluate("fn => typeof DSFigures[fn] === 'function'", fn)
+        if not have:
+            print('WAIT %s() is not drawn yet (Visual lane) - its checks run once it exists' % fn); continue
+        info = pg.evaluate("""([kind, fn]) => {
+          const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'); document.body.appendChild(svg);
+          const draw = opts => { const g = document.createElementNS(NS, 'g'); svg.appendChild(g);
+            if (kind === 'police') DSFigures.police(g, 'beckon'); else DSFigures[fn](g, DSFigures.PALETTE.actor.A, opts || {}); return g; };
+          const centre = els => els.map(e => { const r = e.getBBox(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+          const g = draw(), r = g.getBBox(), front = centre([...g.querySelectorAll('.fig-front')]);
+          const actor = [...g.querySelectorAll('.fig-actor')].map(e => getComputedStyle(e).fill);
+          const out = { tag: g.dataset.figure, kindAttr: g.dataset.figureKind || null, x0: r.x, y0: r.y, x1: r.x + r.width, y1: r.y + r.height,
+                        front, actor, smil: g.querySelectorAll('animate, animateTransform, animateMotion, set').length,
+                        images: g.querySelectorAll('image').length, arms: g.querySelectorAll('.fig-police-arm').length,
+                        blue: [...g.querySelectorAll('.fig-bluelight')].map(e => getComputedStyle(e).fill) };
+          if (kind === 'bus') {
+            const none = draw({}), left = draw({ blink: 'left' }), right = draw({ blink: 'right' });
+            out.blinkNone = none.querySelectorAll('.fig-blink-on').length;
+            out.blinkLeft = centre([...left.querySelectorAll('.fig-blink-on')]);
+            out.blinkRight = centre([...right.querySelectorAll('.fig-blink-on')]);
+          }
+          svg.remove(); return out; }""", [kind, fn])
+        check('%s(): tagged data-figure="%s"' % (fn, kind), info['tag'] == kind)
+        check('%s(): drawn around (0,0) inside its box (±%d × ±%d)' % (fn, w, hh),
+              info['x0'] >= -w and info['x1'] <= w and info['y0'] >= -hh and info['y1'] <= hh and info['x1'] > info['x0'])
+        if kind == 'police':
+            check('police(): faces the driver below it at rotation 0 (its .fig-front is below the centre)', len(info['front']) > 0 and all(y > 0 for _, y in info['front']))
+            check('police(): the beckoning pose is tagged and has an arm (.fig-police-arm)', info['kindAttr'] == 'beckon' and info['arms'] >= 1)
+        else:
+            check('%s(): points up at rotation 0 (its .fig-front parts are above the centre)' % fn, len(info['front']) > 0 and all(y < 0 for _, y in info['front']))
+            check('%s(): carries the actor colour it is given (.fig-actor), so its answer button matches' % fn,
+                  len(info['actor']) > 0 and all(dist(c, pal['actor']['A']) < 0.02 for c in info['actor']))
+        if kind == 'emergency':
+            check('emergency(): at least two blue lights (.fig-bluelight), clearly blue',
+                  len(info['blue']) >= 2 and all(190 <= hue(c)[0] <= 250 and hue(c)[1] > 0.4 for c in info['blue']))
+        if kind == 'bus':
+            check('bus(): no indicator lit unless asked', info['blinkNone'] == 0)
+            check('bus(): blink "left" lights the left side only, "right" the right side only (bus pointing up)',
+                  len(info['blinkLeft']) >= 1 and all(x < 0 for x, _ in info['blinkLeft']) and len(info['blinkRight']) >= 1 and all(x > 0 for x, _ in info['blinkRight']))
+        check('%s(): no SMIL animation and no <image> (movement only from style.css, off for reduced motion)' % fn, info['smil'] == 0 and info['images'] == 0)
+    if pg.evaluate("typeof DSFigures.emergency === 'function'"):
+        moving = pg.evaluate("""() => { const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), g = document.createElementNS(NS, 'g');
+            document.body.appendChild(svg); svg.appendChild(g); DSFigures.emergency(g, DSFigures.PALETTE.actor.A, {});
+            const n = [...g.querySelectorAll('*')].reduce((k, e) => k + e.getAnimations().length, 0); svg.remove(); return n; }""")
+        rm = b.new_page(viewport={'width': 420, 'height': 900}); rm.emulate_media(reduced_motion='reduce'); rm.goto(url); rm.wait_for_timeout(300)
+        still = rm.evaluate("""() => { const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), g = document.createElementNS(NS, 'g');
+            document.body.appendChild(svg); svg.appendChild(g); DSFigures.emergency(g, DSFigures.PALETTE.actor.A, {});
+            return [...g.querySelectorAll('*')].reduce((k, e) => k + e.getAnimations().length, 0); }""")
+        rm.close()
+        check('emergency(): any flashing stops when the learner asks for reduced motion (%d animations, %d with reduced motion)' % (moving, still), still == 0)
+
     check('no console errors', not errs)
     if errs: print(errs[:5])
     b.close()
