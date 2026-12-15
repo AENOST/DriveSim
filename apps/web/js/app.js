@@ -550,7 +550,7 @@
         <div class="kpis">
           <div><b>+${run.score}</b><small>${ui('earned')}</small></div>
           <div><b>${run.bestStreak}</b><small>${ui('bestStreak')}</small></div>
-          <div><b>${prog.xp}</b><small>${ui('xp')}</small></div>
+          <div><b>${ST.xpTotal(PR.getLearner())}</b><small>${ui('xp')}</small></div>
         </div>
         ${missed.length ? `<div class="weak"><h3>${ui('missed')}</h3><ul>${missed.map(k => `<li><span>${t(D.TOPICS[k])}</span></li>`).join('')}</ul></div>` : ''}
         <div class="actions">

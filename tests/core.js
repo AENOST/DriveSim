@@ -524,4 +524,34 @@ eq(assemble({ items, blueprint: BLIXT, seed: 'b' }).itemIds.length, 10, 'Blixtpr
   ok(!M(byId.get('q.fordon.001').fact_ids, scen).length, 'a question about tyres is never answered with a junction');
 }
 
-console.log(`✔ core OK – ${n} assertions (exam assembly, scoring, rating, spaced repetition, practice picker, readiness, display names, licence progress, streak and daily goal, learning roadmap, question-to-situation)`);
+// ---- XP and levels: derived from the learner document, never stored, never shrinking
+{
+  const X = core.xp, L = core.learner;
+  eq(X.xpOf(L.emptyLearner()).total, 0, 'a new learner has 0 XP');
+  eq(X.levelOf(0), { level: 1, into: 0, need: 150, total: 0 }, 'and is level 1 of 150');
+  eq(X.levelOf(149).level, 1, '149 XP is still level 1');
+  eq(X.levelOf(150), { level: 2, into: 0, need: 150, total: 150 }, '150 XP reaches level 2');
+  eq(X.levelOf(4 * 150 + 60), { level: 5, into: 60, need: 150, total: 660 }, 'a flat 150 per level, as before');
+  // The level shown before XP was derived was floor(legacy / 150) + 1. Adding theory answers on top can only
+  // keep it or raise it - never lower it.
+  for (const legacy of [0, 149, 150, 900, 4321]) {
+    ok(X.levelOf(X.xpOf(L.emptyLearner(), legacy).total).level === Math.floor(legacy / 150) + 1, `old game XP ${legacy} keeps the level it had`);
+  }
+  let lr = L.emptyLearner();
+  const q = items[0];
+  for (let i = 0; i < 7; i++) lr = L.record(lr, q, i % 2 === 0, 1e12 + i);
+  eq(X.xpOf(lr).fromAnswers, 70, 'every recorded answer is worth 10 XP, right or wrong');
+  lr = L.recordLevel(lr, 'rm.fordon.l01', 90, true);
+  lr = L.recordLevel(lr, 'rm.fordon.l02', 40, false);
+  eq(X.xpOf(lr).fromLevels, 50, 'only passed roadmap levels give the level bonus');
+  eq(X.xpOf(lr, 35).total, 70 + 50 + 35, 'old game XP from this browser is added on top');
+  eq(X.xpOf(lr, -5).legacy, 0, 'a negative or junk legacy value counts as nothing');
+  eq(X.xpOf(lr, 'x').legacy, 0, 'non-numeric legacy counts as nothing');
+  const merged = L.merge(lr, L.emptyLearner());
+  ok(X.xpOf(merged).total >= X.xpOf(lr).total, 'merging with another device never lowers XP');
+  const trimmed = Object.assign({}, lr, { days: {} });
+  eq(X.xpOf(trimmed).total, X.xpOf(lr).total, 'XP does not depend on the 90-day window');
+  eq(X.xpOf({ answered: NaN, levels: null }).total, 0, 'a malformed document gives 0, not NaN');
+}
+
+console.log(`✔ core OK – ${n} assertions (exam assembly, scoring, rating, spaced repetition, practice picker, readiness, display names, licence progress, streak and daily goal, learning roadmap, question-to-situation, XP and levels)`);

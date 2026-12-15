@@ -60,16 +60,18 @@
     </section>`;
   }
 
-  /** XP needed per level. The only home for this math now - app.js used to do it for its own card. */
-  const XP_PER_LEVEL = 150;
+  /** Total XP: derived live from the synced learner document (every theory answer, every cleared map level) plus
+   * the old local XP from the junction/quiz/sign games (packages/core/src/xp.js). The one place the start page,
+   * the dashboard and the result screen get XP from. Never stored, so it cannot drift from what was done. */
+  function xpTotal(learner) { return Core.xp.xpOf(learner, ctx.xp()).total; }
 
   /** The level line and its bar, as rows inside the status card rather than a card of their own. */
-  function levelRows(xp) {
-    const lvl = Math.floor(xp / XP_PER_LEVEL) + 1, into = xp % XP_PER_LEVEL;
+  function levelRows(learner) {
+    const lv = Core.xp.levelOf(xpTotal(learner));
     return `<div class="sb-level levelrow">
-        <span class="lvl">${U('level')} ${lvl}</span><span class="xp">${xp} ${U('xp')}</span>
+        <span class="lvl">${U('level')} ${lv.level}</span><span class="xp">${lv.total} ${U('xp')}</span>
       </div>
-      <div class="bar" role="img" aria-label="${U('level')} ${lvl}"><i style="width:${(into / XP_PER_LEVEL) * 100}%"></i></div>`;
+      <div class="bar" role="img" aria-label="${U('level')} ${lv.level}"><i style="width:${(lv.into / lv.need) * 100}%"></i></div>`;
   }
 
   /**
@@ -95,7 +97,7 @@
         <span class="muted">${Math.min(d.today, d.goal)}/${d.goal}</span>
       </div>
       <div class="prog${d.goalMet ? ' done' : ''}" role="img" aria-label="${S('goal')} ${d.today}/${d.goal}"><i style="width:${pctGoal}%"></i></div>
-      ${levelRows(ctx.xp())}
+      ${levelRows(learner)}
     </section>`;
   }
 
@@ -195,9 +197,9 @@
     return icon(glyphs[page] || 'info');
   }
   function summary(learner) {
-    const xp = Math.max(0, Number(ctx.xp()) || 0);
-    const level = Math.floor(xp / XP_PER_LEVEL) + 1;
-    const into = xp % XP_PER_LEVEL;
+    // Theory practice and cleared map levels count too - not only the original three mini-games (#95).
+    const lv = Core.xp.levelOf(xpTotal(learner));
+    const level = lv.level, into = lv.into, need = lv.need;
     const daily = PG.dailyProgress(learner, Date.now());
     const streak = daily.streak ? `${daily.streak} ${daily.streak === 1 ? A('day') : A('days')}` : A('noStreak');
     return `<section class="dash-progress" aria-label="${A('stats')}">
@@ -206,8 +208,8 @@
       </button>
       <button type="button" class="dash-level" data-dashboard="stats">
         <span class="dash-level-name"><small>${A('nextLevel')}</small><strong>${U('level')} ${level}</strong></span>
-        <span class="dash-xp-bar" aria-hidden="true"><i style="width:${(into / XP_PER_LEVEL) * 100}%"></i></span>
-        <small class="dash-xp-text">${into} / ${XP_PER_LEVEL} XP</small>
+        <span class="dash-xp-bar" aria-hidden="true"><i style="width:${(into / need) * 100}%"></i></span>
+        <small class="dash-xp-text" data-xp="${lv.total}">${into} / ${need} XP</small>
       </button>
     </section>`;
   }
@@ -246,8 +248,7 @@
     if (learner.answered) return accountStrip() + statusBar(learner);
     // No answers in the learner model, so no status card - but XP earned before that model existed is
     // still real, and dropping someone's level without being asked to would be its own small lie.
-    const xp = ctx.xp();
-    return accountStrip() + firstRun() + (xp > 0 ? `<section class="statusbar">${levelRows(xp)}</section>` : '');
+    return accountStrip() + firstRun() + (xpTotal(learner) > 0 ? `<section class="statusbar">${levelRows(learner)}</section>` : '');
   }
   /** Below the games: the road to the licence, or a promise of it once there is data. The sourcing
    * block used to live here too; it now has its own Settings sub-page (see aboutHtml below). */
@@ -270,5 +271,5 @@
     return w ? { label: ctx.t(Bank.areas[w.area]) || w.area, pct: pct(w.p) } : null;
   }
 
-  root.DSStart = { init, top, bottom, weakestArea, aboutHtml: about, landing, navigation, simulator, sectionHead, settingsIcon };
+  root.DSStart = { init, top, bottom, weakestArea, aboutHtml: about, landing, navigation, simulator, sectionHead, settingsIcon, xpTotal };
 })(typeof window !== 'undefined' ? window : globalThis);
