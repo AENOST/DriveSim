@@ -23,6 +23,26 @@
   const LIGHTPOS = { S: [238, 236], N: [122, 124], W: [124, 238], E: [236, 122] };
   const ASPHALT = '#3b4047';
 
+  /* ---------- road users beyond the car (2026-12-15). figures.js draws them; this file places and moves them.
+   * A scenario's car entry may say kind: 'bike' | 'bus' | 'emergency' (default 'car'), and blink: 'left' | 'right'
+   * for its direction indicator. Each kind has its own ring radius and badge offset because the sizes differ.
+   * A kind whose figure figures.js does not have yet is drawn as a car marked data-figure-missing - visible in the
+   * tests and the console, never silently passed off as the real thing. No scenario uses a kind before its
+   * figure exists (tests/e2e/figures.py). See docs/agents/figures.md and docs/agents/briefs/web-new-road-users.md. */
+  const VEHICLE = {
+    car: { fn: 'car', ring: 29, badge: 22 },
+    bike: { fn: 'bike', ring: 20, badge: 14 },
+    bus: { fn: 'bus', ring: 44, badge: 22 },
+    emergency: { fn: 'emergency', ring: 33, badge: 22 }
+  };
+  function drawVehicle(g, kind, color, opts) {
+    const v = VEHICLE[kind] || VEHICLE.car;
+    if (typeof F[v.fn] === 'function') { F[v.fn](g, color, opts || {}); return; }
+    F.car(g, color);
+    g.setAttribute('data-figure-missing', kind);
+    if (root.console) console.warn('figures.js has no ' + v.fn + '() yet - drawn as a car');
+  }
+
   /* ---------- paths ---------- */
   function pathFor(car) {
     const [sx, sy] = CENTER[car.from];
@@ -126,6 +146,13 @@
     drawStopLines(svg, s);
     if (s.signs) for (const a in s.signs) signNode(s.signs[a], ...SIGPOS[a], svg);
     if (s.lights) for (const a in s.lights) lightNode(s.lights[a], ...LIGHTPOS[a], svg);
+    // A police officer directing traffic: a fixture, like a sign - not an actor to pick. pose: 'beckon' (waves the
+    // driver it faces forward). rot 0 = facing down the board (towards the driver coming from S).
+    if (s.police) {
+      const pg = el('g', { transform: `translate(${s.police.x} ${s.police.y}) rotate(${s.police.rot || 0})`, 'data-fixture': 'police' }, svg);
+      if (typeof F.police === 'function') F.police(pg, s.police.pose || 'beckon');
+      else if (root.console) console.warn('figures.js has no police() yet - nothing drawn');
+    }
 
     const actors = {};
     const addActor = (a, kind) => {
@@ -134,11 +161,11 @@
       const pathLayer = el('path', { d: a.path, fill: 'none', stroke: color, 'stroke-width': 2.6, 'stroke-dasharray': '6 5',
         'stroke-linecap': 'round', opacity: 0.9, 'marker-end': `url(#arr-${COLORS[a.id] ? a.id : 'A'})` }, svg);
       const g = el('g', { class: 'actor', tabindex: 0, role: 'button', 'data-id': a.id, 'aria-label': a.id }, svg);
-      (kind === 'car' ? F.car : F.ped)(g, color);
+      if (kind === 'ped') F.ped(g, color); else drawVehicle(g, kind, color, { blink: a.blink });
       const label = el('text', { 'text-anchor': 'middle', class: 'alabel', 'font-size': 11, 'font-weight': 800 }, svg);
       label.textContent = a.id === 'YOU' ? (opts.youLabel || 'YOU') : (a.id === 'P' ? '' : a.id);
       const place = (x, y, rot) => {
-        g.setAttribute('transform', `translate(${x} ${y})` + (kind === 'car' ? ` rotate(${rot})` : ''));
+        g.setAttribute('transform', `translate(${x} ${y})` + (kind !== 'ped' ? ` rotate(${rot})` : ''));
         label.setAttribute('x', x); label.setAttribute('y', y + 4);
       };
       place(x0, y0, rot0);
@@ -150,7 +177,7 @@
 
     (s.cars || []).forEach(c => {
       const base = c.x !== undefined ? c : Object.assign({}, c, { x: CENTER[c.from][0], y: CENTER[c.from][1], rot: ROT[c.from], path: pathFor(c) });
-      addActor(base, 'car');
+      addActor(base, c.kind && VEHICLE[c.kind] ? c.kind : 'car');
     });
     (s.peds || []).forEach(p => addActor({ id: p.id, x: p.x, y: p.y, rot: 0, path: p.path }, 'ped'));
 
@@ -166,13 +193,13 @@
       Object.values(actors).forEach(a => a.g.classList.add('locked'));
       const ring = (id, color) => {
         const a = actors[id]; if (!a) return;
-        el('circle', { cx: a.x0, cy: a.y0, r: a.kind === 'car' ? 29 : 17, fill: 'none', stroke: color, 'stroke-width': 3.5, opacity: 0.95, class: 'ring', 'data-ring': id }, overlay);
+        el('circle', { cx: a.x0, cy: a.y0, r: a.kind === 'ped' ? 17 : (VEHICLE[a.kind] || VEHICLE.car).ring, fill: 'none', stroke: color, 'stroke-width': 3.5, opacity: 0.95, class: 'ring', 'data-ring': id }, overlay);
       };
       if (chosenId && chosenId !== answerId) ring(chosenId, F.PALETTE.wrong);
       ring(answerId, F.PALETTE.right);
       order.forEach((id, i) => {
         const a = actors[id]; if (!a) return;
-        const b = el('g', { class: 'badge', 'data-badge': id, transform: `translate(${a.x0 + (a.kind === 'car' ? 22 : 14)} ${a.y0 - 24})` }, overlay);
+        const b = el('g', { class: 'badge', 'data-badge': id, transform: `translate(${a.x0 + (a.kind === 'ped' ? 14 : (VEHICLE[a.kind] || VEHICLE.car).badge)} ${a.y0 - 24})` }, overlay);
         F.badge(b, i + 1);
       });
     }
@@ -200,7 +227,7 @@
           const p1 = probe.getPointAtLength(l), p2 = probe.getPointAtLength(Math.min(len, l + 1.5));
           const dx = p2.x - p1.x, dy = p2.y - p1.y;
           const rot = (Math.abs(dx) + Math.abs(dy) > 0.05) ? Math.atan2(dy, dx) * 180 / Math.PI + 90 : a.rot0;
-          a.place(p1.x, p1.y, a.kind === 'car' ? rot : 0);
+          a.place(p1.x, p1.y, a.kind !== 'ped' ? rot : 0);
           if (k < 1) requestAnimationFrame(step);
           else { a.g.style.opacity = 0; a.label.style.opacity = 0; probe.remove(); resolve(); }
         };

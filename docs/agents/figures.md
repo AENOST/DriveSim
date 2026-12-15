@@ -25,6 +25,20 @@ handles clicks. It calls these functions in `figures.js` to draw:
 | `bigSign(g, id)` | the big sign in the Vägmärken game, post included | ±52, post down to y 60 |
 | `PALETTE` | colours that carry meaning (below) | — |
 
+**New road users (asked for 15 Dec 2026, not drawn yet).** `board.js` already calls these when a junction
+needs them. Until they exist, no junction may use them; `tests/e2e/figures.py` reports them as WAIT. The
+full brief, with what each must show and why, is `docs/agents/briefs/web-new-road-users.md`.
+
+| Function | Draws | Around (0,0), inside | Must carry |
+|---|---|---|---|
+| `bike(g, color, opts)` | a cyclist seen from above, **front up (−y)** | x −6…6, y −14…14 | `data-figure="bike"`; `.fig-front` on front parts; `.fig-actor` filled with `color` |
+| `bus(g, color, opts)` | a city bus from above, **front up** | x −13…13, y −36…36 | `data-figure="bus"`; `.fig-front`; `.fig-actor` = `color`; `opts.blink` `'left'`/`'right'` lights that side's indicators with class `fig-blink-on`, and none is lit otherwise |
+| `emergency(g, color, opts)` | an ambulance from above, **front up** | x −12…12, y −26…26 | `data-figure="emergency"`; `.fig-front`; `.fig-actor` = `color`; at least two `.fig-bluelight`, clearly blue |
+| `police(g, pose)` | a police officer from above, **facing down (+y)**, towards the driver coming from the bottom | ±12 | `data-figure="police"` and `data-figure-kind` = pose; `.fig-front` on the face side; `.fig-police-arm` on the signalling arm. Pose `'beckon'` = waving that driver forward. No other pose without a sourced rule from Core |
+
+For all four: no SMIL (`<animate>`), no `<image>`. Flashing blue lights may only be animated from
+`style.css`, and only inside `@media (prefers-reduced-motion: no-preference)`.
+
 **Change freely:** shapes, details, strokes, shading, proportions within the box, every colour that
 isn't in `PALETTE`, and the `PALETTE` values themselves as long as the rules below still hold. You can
 add `<defs>` gradients inside a figure. You can also restyle from `style.css` using the `fig-*` classes
