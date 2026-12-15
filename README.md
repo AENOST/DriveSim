@@ -9,6 +9,34 @@ DriveSim is a Swedish driving-education platform for learners preparing for a ca
 
 The web app is available in **Swedish and English**, works on desktop and mobile browsers, and requires no installation or account to start practising.
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/current/dashboard.webp" alt="DriveSim desktop homepage with theory, simulator and statistics navigation" width="100%">
+</p>
+
+<p align="center"><em>Desktop dashboard — Swedish interface</em></p>
+
+<table>
+  <tr>
+    <td width="50%" align="center"><strong>Theory dashboard</strong><br><img src="docs/screenshots/current/theory.webp" alt="Theory dashboard with all seven learning modes" width="100%"></td>
+    <td width="50%" align="center"><strong>Timed practice test</strong><br><img src="docs/screenshots/current/practice-test.webp" alt="Practice test showing a question, time remaining and exam controls" width="100%"></td>
+  </tr>
+  <tr>
+    <td align="center"><strong>Intersection Challenge</strong><br><img src="docs/screenshots/current/intersection.webp" alt="Interactive overhead traffic intersection and answer choices" width="100%"></td>
+    <td align="center"><strong>Learning path</strong><br><img src="docs/screenshots/current/learning-path.webp" alt="Learning roadmap with five knowledge areas, locked levels and progress" width="100%"></td>
+  </tr>
+</table>
+
+<details open>
+<summary><strong>Mobile experience</strong></summary>
+<p align="center">
+  <img src="docs/screenshots/current/mobile-dashboard.webp" alt="DriveSim mobile dashboard with responsive layout and bottom navigation" width="280">
+</p>
+</details>
+
+*Screenshots captured from the web application in guest mode (15 December 2026). The 3D simulator is not shown because it is a separate Unity project under development.*
+
 ## The platform
 
 | Section | Purpose |
