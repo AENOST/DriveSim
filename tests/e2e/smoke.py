@@ -79,9 +79,12 @@ with sync_playwright() as p:
         for mode in ['cross', 'signs']:
             ph.click('[data-act=home]') if ph.query_selector('[data-act=home]') else None
             ph.click(f'.modes [data-mode={mode}]'); ph.wait_for_selector('#choices .choice')
+            if mode == 'cross':   # "I overdid it, make it bigger" (2026-12-15): full size until answered
+                bw = ph.evaluate("document.querySelector('#board svg').getBoundingClientRect().width")
+                check(f'junction at {w}x{h} starts large before answering ({round(bw)}px)', bw >= 300)
             ok_all, n = True, 0
             while n < 12:
-                ph.click('#choices .choice >> nth=0'); ph.wait_for_timeout(350)
+                ph.click('#choices .choice >> nth=0'); ph.wait_for_timeout(700)
                 m = ph.evaluate("() => { const c = document.querySelector('[data-act=next]').closest('.fb').getBoundingClientRect(); const pic = document.querySelector('#board svg, #signbox svg').getBoundingClientRect(); return [c.bottom <= innerHeight, scrollY === 0, pic.top >= 0]; }")
                 ok_all = ok_all and all(m); n += 1
                 if ph.query_selector('.run') is None or not ph.query_selector('[data-act=next]'): break
