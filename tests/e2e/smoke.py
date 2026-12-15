@@ -74,25 +74,33 @@ with sync_playwright() as p:
     # explanation and "Nästa" fit without scrolling. Checked on a common phone size for every item of a
     # junction round and a sign round. Very short screens (iPhone SE, 667px) are NOT held to this - there
     # the page scrolls the explanation into view instead; that limit is stated in the PR.
-    for (w, h) in [(390, 844), (412, 915)]:
+    # Fonts differ by machine (system-ui): run once as-is and once with a wide fallback font, which is what CI's
+    # runner and some phones have - a check that only passes in this sandbox's font is no check (2026-12-15).
+    # On a short phone (360x700) everything cannot fit legibly; there the explanation card must still end up
+    # wholly in view after answering, with the picture at its floor rather than cut off.
+    for (w, h, font) in [(390, 844, None), (412, 915, None), (390, 844, 'DejaVu Sans'), (360, 700, None)]:
+        short = h < 800
         ph = b.new_page(viewport={'width': w, 'height': h}, locale='sv-SE')
         ph.on('console', lambda m: m.type == 'error' and errs.append(m.text))
         ph.goto(url); ph.wait_for_timeout(200)
+        if font: ph.add_style_tag(content='body, button { font-family: "%s" !important; }' % font)
+        tag = '%dx%d%s' % (w, h, ' (%s)' % font if font else '')
         for mode in ['cross', 'signs']:
             ph.click('[data-act=home]') if ph.query_selector('[data-act=home]') else None
             ph.click(f'.modes [data-mode={mode}]'); ph.wait_for_selector('#choices .choice')
-            if mode == 'cross':   # "I overdid it, make it bigger" (2026-12-15): full size until answered
+            if mode == 'cross' and not short:   # "I overdid it, make it bigger" (2026-12-15): full size until answered
                 bw = ph.evaluate("document.querySelector('#board svg').getBoundingClientRect().width")
-                check(f'junction at {w}x{h} starts large before answering ({round(bw)}px)', bw >= 300)
+                check(f'junction at {tag} starts large before answering ({round(bw)}px)', bw >= 300)
             ok_all, n = True, 0
             while n < 12:
-                ph.click('#choices .choice >> nth=0'); ph.wait_for_timeout(700)
-                m = ph.evaluate("() => { const c = document.querySelector('[data-act=next]').closest('.fb').getBoundingClientRect(); const pic = document.querySelector('#board svg, #signbox svg').getBoundingClientRect(); return [c.bottom <= innerHeight, scrollY === 0, pic.top >= 0]; }")
-                ok_all = ok_all and all(m); n += 1
+                ph.click('#choices .choice >> nth=0'); ph.wait_for_timeout(1500)   # the 0.3 s shrink, up to two 0.34 s re-checks and a smooth scroll
+                m = ph.evaluate("() => { const c = document.querySelector('[data-act=next]').closest('.fb').getBoundingClientRect(); const pic = document.querySelector('#board svg, #signbox svg').getBoundingClientRect(); return [c.bottom <= innerHeight + 1, c.top >= 0, scrollY === 0, pic.top >= 0]; }")
+                ok_all = ok_all and (m[0] and m[1] if short else m[0] and m[2] and m[3]); n += 1
                 if ph.query_selector('.run') is None or not ph.query_selector('[data-act=next]'): break
                 ph.click('[data-act=next]'); ph.wait_for_timeout(120)
                 if ph.query_selector('#choices .choice') is None: break
-            check(f'{mode} at {w}x{h}: picture, answers, explanation and Next fit one screen ({n} items)', ok_all)
+            if short: check(f'{mode} at {tag}: after answering, the whole explanation and Next are in view ({n} items)', ok_all)
+            else: check(f'{mode} at {tag}: picture, answers, explanation and Next fit one screen ({n} items)', ok_all)
         ph.close()
     b.close()
 
