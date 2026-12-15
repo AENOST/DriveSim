@@ -16,18 +16,19 @@ namespace DriveSim.Game
         [Tooltip("The grass plane. Empty = the object called Ground.")]
         public Renderer Ground;
         [Tooltip("Metres a grass texture tile covers.")]
-        public float GrassTileM = 7f;
+        public float GrassTileM = 13f;
+        Mesh groundVisual;
 
         // ---- LOOK: the Visual lane (Gemini) may change anything between here and END LOOK. Rules: docs/agents/figures.md
-        static readonly Vector3 SunAngles = new Vector3(38f, -32f, 0f);   // elevation, compass: mid-morning in May
-        static readonly Color SunColour = new Color(1.0f, 0.95f, 0.86f);
-        const float SunIntensity = 1.15f, ShadowStrength = 0.78f;
-        static readonly Color AmbientSky = new Color(0.56f, 0.64f, 0.76f), AmbientHorizon = new Color(0.52f, 0.53f, 0.50f), AmbientGround = new Color(0.25f, 0.24f, 0.21f);
-        static readonly Color Haze = new Color(0.72f, 0.78f, 0.85f);
-        const float HazeStartM = 160f, HazeEndM = 1500f;
-        static readonly Color SkyTint = new Color(0.46f, 0.54f, 0.66f), SkyGround = new Color(0.40f, 0.39f, 0.37f);
-        const float SkyExposure = 1.25f, Atmosphere = 0.85f, SunSize = 0.035f;
-        static readonly Color GrassA = new Color(0.33f, 0.47f, 0.25f), GrassB = new Color(0.43f, 0.55f, 0.29f), GrassDry = new Color(0.52f, 0.53f, 0.33f);
+        static readonly Vector3 SunAngles = new Vector3(47f, -36f, 0f);   // elevation, compass: mid-morning in May
+        static readonly Color SunColour = new Color(1.0f, 0.965f, 0.91f);
+        const float SunIntensity = 1.08f, ShadowStrength = 0.68f;
+        static readonly Color AmbientSky = new Color(0.60f, 0.71f, 0.85f), AmbientHorizon = new Color(0.56f, 0.61f, 0.65f), AmbientGround = new Color(0.29f, 0.31f, 0.27f);
+        static readonly Color Haze = new Color(0.72f, 0.81f, 0.89f);
+        const float HazeStartM = 190f, HazeEndM = 1500f;
+        static readonly Color SkyTint = new Color(0.46f, 0.62f, 0.80f), SkyGround = new Color(0.36f, 0.41f, 0.42f);
+        const float SkyExposure = 1.10f, Atmosphere = 0.91f, SunSize = 0.035f;
+        static readonly Color GrassA = new Color(0.29f, 0.43f, 0.28f), GrassB = new Color(0.43f, 0.55f, 0.34f), GrassDry = new Color(0.51f, 0.54f, 0.36f);
         // ---- END LOOK
 
         void Awake()
@@ -75,14 +76,30 @@ namespace DriveSim.Game
             if (Ground == null) { var g = GameObject.Find("Ground"); if (g != null) Ground = g.GetComponent<Renderer>(); }
             if (Ground != null && Ground.sharedMaterial != null)
             {
+                // Road strips and the original ground plane are both at y=0. Lower only the visual mesh
+                // to avoid grass/asphalt z-fighting; the MeshCollider and simulation remain at road level.
+                var filter = Ground.GetComponent<MeshFilter>();
+                if (filter != null && filter.sharedMesh != null && filter.sharedMesh.isReadable)
+                {
+                    groundVisual = Instantiate(filter.sharedMesh);
+                    groundVisual.name = "DriveSim grass below road"; groundVisual.hideFlags = HideFlags.DontSave;
+                    var verts = groundVisual.vertices;
+                    float drop = 0.045f / Mathf.Max(0.001f, Mathf.Abs(Ground.transform.lossyScale.y));
+                    for (int i = 0; i < verts.Length; i++) verts[i].y -= drop;
+                    groundVisual.vertices = verts; groundVisual.RecalculateBounds();
+                    filter.sharedMesh = groundVisual;
+                }
                 var gm = new Material(Ground.sharedMaterial) { color = Color.white, mainTexture = Grass(256) };
                 // A Plane is 10 m across at scale 1: tile so one texture covers about GrassTileM metres.
                 float metres = 10f * Mathf.Max(Ground.transform.localScale.x, Ground.transform.localScale.z);
+                VisualLook.Matte(gm);
                 gm.mainTextureScale = new Vector2(metres / GrassTileM, metres / GrassTileM);
                 Ground.sharedMaterial = gm;
             }
             DynamicGI.UpdateEnvironment();
         }
+
+        void OnDestroy() { if (groundVisual != null) Destroy(groundVisual); }
 
         /// <summary>Grass seen from a car: two greens in soft patches, a few dry spots, fine speckle. Tileable.</summary>
         static Texture2D Grass(int s)
@@ -102,10 +119,11 @@ namespace DriveSim.Game
                     float dry = Mathf.Clamp01((Mathf.Sin(2 * Mathf.PI * (u * 3 + v)) * Mathf.Sin(2 * Mathf.PI * (v * 2 - u)) - 0.55f) * 3f);
                     Color c = Color.Lerp(GrassA, GrassB, Mathf.Clamp01(patch));
                     c = Color.Lerp(c, GrassDry, dry * 0.6f);
-                    float speck = (fine[y * s + x] - 0.5f) * 0.12f;
+                    float speck = (fine[y * s + x] - 0.5f) * 0.085f;
+                    speck += 0.018f * Mathf.Sin(2 * Mathf.PI * (u * 19 + v * 13));
                     px[y * s + x] = new Color(Mathf.Clamp01(c.r + speck), Mathf.Clamp01(c.g + speck * 1.2f), Mathf.Clamp01(c.b + speck * 0.6f));
                 }
-            t.SetPixels(px); t.Apply(true);
+            t.SetPixels(px); t.Apply(true, true);
             return t;
         }
     }

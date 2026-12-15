@@ -82,7 +82,7 @@ namespace DriveSim.Game
                 GUI.matrix = m;
             }
             // The needle.
-            GUI.color = state == GameUI.Ink ? GameUI.Yellow : state;
+            GUI.color = state == GameUI.Ink ? GameUI.Accent : state;
             GUIUtility.RotateAroundPivot(Angle(Mathf.Min(shownKmh, MaxKmh + 4f)), c);
             GUI.DrawTexture(new Rect(c.x - rad * 0.045f, c.y - rad * 0.86f, rad * 0.09f, rad * 0.98f), needle);
             GUI.matrix = m;
@@ -95,7 +95,7 @@ namespace DriveSim.Game
             GUI.color = GameUI.Muted;
             GUI.Label(new Rect(r.x, c.y + rad * 0.55f, d, rad * 0.22f), "km/h", unitStyle);
 
-            // The sign in force, as the C31 sign looks: white, red ring, black figures.
+            // The sign in force, as the Swedish C31 sign looks: yellow, red ring, black figures.
             if (hasLimit)
             {
                 float s = d * 0.42f;
@@ -143,14 +143,14 @@ namespace DriveSim.Game
             var t = New(s, s);
             var px = new Color[s * s];
             float c = (s - 1) / 2f, R = s / 2f - 1f;
-            Color bg = GameUI.Alpha(GameUI.Bg, 0.86f), rim = GameUI.LineStrong, minor = GameUI.Alpha(GameUI.Muted, 0.8f), major = GameUI.Ink;
+            Color bg = GameUI.Alpha(GameUI.Bg, 0.94f), rim = GameUI.LineStrong, minor = GameUI.Alpha(GameUI.Muted, 0.8f), major = GameUI.Ink;
             for (int y = 0; y < s; y++)
                 for (int x = 0; x < s; x++)
                 {
                     float dx = x - c, dy = y - c, dist = Mathf.Sqrt(dx * dx + dy * dy);   // texture row 0 is the bottom: +dy is up
                     float a = Mathf.Clamp01(R - dist + 0.5f);
                     if (a <= 0f) { px[y * s + x] = Color.clear; continue; }
-                    Color col = dist > R - Mathf.Max(2f, s * 0.018f) ? rim : bg;
+                    Color col = dist > R - Mathf.Max(2f, s * 0.018f) ? rim : Color.Lerp(bg, GameUI.Alpha(GameUI.Card, bg.a), 0.35f * (1f - dist / R));
                     // Ticks: a major one every 10 km/h, a minor one every 5, on the outer ring of the scale.
                     float ang = Mathf.Atan2(dx, dy) * Mathf.Rad2Deg;   // clockwise from up
                     if (ang >= StartDeg - 1f && ang <= EndDeg + 1f && dist < R * 0.93f)
@@ -190,13 +190,13 @@ namespace DriveSim.Game
             var t = New(s, s);
             var px = new Color[s * s];
             float c = (s - 1) / 2f, R = s / 2f - 1f;
-            Color red = new Color(0.84f, 0.0f, 0.11f), white = new Color(0.98f, 0.98f, 0.97f), edge = new Color(0.85f, 0.85f, 0.85f);
+            Color red = new Color(0.84f, 0.0f, 0.11f), yellow = new Color(0.98f, 0.80f, 0.10f), edge = new Color(0.85f, 0.85f, 0.85f);
             for (int y = 0; y < s; y++)
                 for (int x = 0; x < s; x++)
                 {
                     float dist = Mathf.Sqrt((x - c) * (x - c) + (y - c) * (y - c));
                     float a = Mathf.Clamp01(R - dist + 0.5f);
-                    Color col = dist > R - Mathf.Max(1f, s * 0.03f) ? edge : dist > R * 0.80f ? red : white;
+                    Color col = dist > R - Mathf.Max(1f, s * 0.03f) ? edge : dist > R * 0.80f ? red : yellow;
                     col.a *= a;
                     px[y * s + x] = col;
                 }

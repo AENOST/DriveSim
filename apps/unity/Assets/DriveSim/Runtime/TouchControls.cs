@@ -214,10 +214,10 @@ namespace DriveSim.Game
 
             // Pedals: half see-through so the town shows through; yellow while pressed, like the app's accent.
             GUI.DrawTexture(brakeR, GameUI.Pedal(brake));
-            labelStyle.normal.textColor = brake ? GameUI.YellowInk : GameUI.Muted;   // stays readable on yellow
+            labelStyle.normal.textColor = brake ? GameUI.ActionInk : GameUI.Ink;   // stays readable on blue
             GUI.Label(new Rect(brakeR.x, brakeR.y, brakeR.width, brakeR.height - unit * 0.08f), pedal.Emergency ? (sv ? "NÖDBROMS" : "EMERGENCY") : (sv ? "BROMS" : "BRAKE"), labelStyle);
             GUI.DrawTexture(gasR, GameUI.Pedal(gas));
-            labelStyle.normal.textColor = gas ? GameUI.YellowInk : GameUI.Muted;
+            labelStyle.normal.textColor = gas ? GameUI.ActionInk : GameUI.Ink;
             GUI.Label(new Rect(gasR.x, gasR.y, gasR.width, gasR.height - unit * 0.08f), "GAS", labelStyle);
             // Gear: D for drive, R for reverse - yellow while in reverse, so it is hard to forget.
             GUI.Box(gearR, GUIContent.none, GameUI.Pill);
@@ -232,7 +232,7 @@ namespace DriveSim.Game
             }
             else if (Scheme == ControlScheme.Wheel)
             {
-                GUI.color = wheelFinger != NoFinger ? GameUI.Yellow : GameUI.Alpha(GameUI.Ink, 0.75f);
+                GUI.color = wheelFinger != NoFinger ? GameUI.Accent : GameUI.Alpha(GameUI.Ink, 0.75f);
                 Matrix4x4 m = GUI.matrix;
                 // Screen-up counter-clockwise is positive in the maths; GUI rotation is clockwise-positive.
                 GUIUtility.RotateAroundPivot(-wheelDeg, wheelC);

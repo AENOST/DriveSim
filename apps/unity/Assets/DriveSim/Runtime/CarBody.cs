@@ -15,7 +15,7 @@ namespace DriveSim.Game
     {
         public enum Style { Saloon, Hatchback, Estate }
         // ---- LOOK: the Visual lane (Gemini) may change anything between here and END LOOK. Rules: docs/agents/figures.md
-        public Color Paint = new Color(0.85f, 0.25f, 0.20f);
+        public Color Paint = VisualLook.LearnerPaint;
         // ---- END LOOK
         [Tooltip("Body shape. The learner's car is a hatchback; other road users get one picked from their id.")]
         public Style Shape = Style.Hatchback;
@@ -26,11 +26,12 @@ namespace DriveSim.Game
         public TouchControls Controls;
 
         // ---- LOOK: the Visual lane (Gemini) may change anything between here and END LOOK. Rules: docs/agents/figures.md
-        static readonly Color Glass = new Color(0.10f, 0.13f, 0.17f);
-        static readonly Color Trim = new Color(0.12f, 0.12f, 0.13f);
-        static readonly Color Head = new Color(1.0f, 0.97f, 0.85f);
-        static readonly Color TailDim = new Color(0.55f, 0.05f, 0.05f);
-        static readonly Color TailBright = new Color(1.0f, 0.12f, 0.10f);
+        static readonly Color Glass = VisualLook.Glass;
+        static readonly Color Trim = VisualLook.Graphite;
+        static readonly Color Satin = VisualLook.Alloy;
+        static readonly Color Head = new Color(0.93f, 0.97f, 1.0f);
+        static readonly Color TailDim = new Color(0.56f, 0.035f, 0.055f);
+        static readonly Color TailBright = new Color(1.0f, 0.10f, 0.13f);
         static readonly Color Amber = new Color(1.0f, 0.62f, 0.05f);
         static readonly Color AmberOff = new Color(0.45f, 0.32f, 0.12f);
         // ---- END LOOK
@@ -76,30 +77,31 @@ namespace DriveSim.Game
             }
             Vector2[] skirt = { new Vector2(-h + 0.05f, 0.24f), new Vector2(h - 0.05f, 0.24f), new Vector2(h - 0.05f, 0.42f), new Vector2(-h + 0.05f, 0.42f) };
 
-            Part("body", Extrude(body, Width), Lit(Paint));
-            Part("glass", Extrude(cabin, Width * 0.86f), Lit(Glass));
-            Part("roof", Extrude(roof, Width * 0.87f), Lit(Paint));
-            Part("trim", Extrude(skirt, Width + 0.02f), Lit(Trim));
+            Part("body", Extrude(body, Width, 0.055f), Lit(Paint));
+            Part("glass", Extrude(cabin, Width * 0.86f, 0.045f), Lit(Glass));
+            Part("roof", Extrude(roof, Width * 0.87f, 0.025f), Lit(Paint));
+            Part("trim", Extrude(skirt, Width + 0.02f, 0.025f), Lit(Trim));
 
             // Details that make it read as a car up close: bumpers, grille, wheel arches, door seams, handles,
             // B-pillars, mirrors, Swedish plates and an aerial. All small boxes, merged per material by Unity's
             // batching rather than by hand - a car is a handful of draw calls.
             float cz = CentreZ, hw = Width * 0.5f;
-            Detail("bumper F", new Vector3(0, 0.50f, cz + h - 0.04f), new Vector3(Width + 0.04f, 0.22f, 0.12f), Trim);
-            Detail("bumper R", new Vector3(0, 0.52f, cz - h + 0.04f), new Vector3(Width + 0.04f, 0.22f, 0.12f), Trim);
-            Detail("grille", new Vector3(0, 0.72f, cz + h + 0.004f), new Vector3(0.62f, 0.16f, 0.02f), Trim);
+            Detail("bumper F", new Vector3(0, 0.50f, cz + h - 0.04f), new Vector3(Width - 0.13f, 0.16f, 0.11f), Trim);
+            Detail("bumper R", new Vector3(0, 0.52f, cz - h + 0.04f), new Vector3(Width - 0.13f, 0.16f, 0.11f), Trim);
+            Detail("grille", new Vector3(0, 0.67f, cz + h + 0.004f), new Vector3(0.68f, 0.11f, 0.02f), Trim);
+            Detail("grille accent", new Vector3(0, 0.728f, cz + h + 0.012f), new Vector3(0.64f, 0.018f, 0.018f), Satin);
             foreach (float az in new[] { 0f, CentreZ * 2f })   // over the rear and the front axle
                 for (int s = -1; s <= 1; s += 2)
                     Detail("arch", new Vector3(s * (hw + 0.012f), 0.60f, az), new Vector3(0.03f, 0.10f, 0.95f), Trim);
             for (int s = -1; s <= 1; s += 2)
             {
                 float sx = s * (hw + 0.006f);
-                Detail("seam front door", new Vector3(sx, 0.66f, cz + 0.62f), new Vector3(0.012f, 0.62f, 0.018f), Trim);
-                Detail("seam rear door", new Vector3(sx, 0.66f, cz - 0.42f), new Vector3(0.012f, 0.62f, 0.018f), Trim);
-                Detail("seam boot", new Vector3(sx, 0.66f, cz - 1.45f), new Vector3(0.012f, 0.62f, 0.018f), Trim);
-                Detail("handle", new Vector3(sx, 0.86f, cz + 0.30f), new Vector3(0.025f, 0.035f, 0.16f), Trim);
-                Detail("handle", new Vector3(sx, 0.86f, cz - 0.72f), new Vector3(0.025f, 0.035f, 0.16f), Trim);
-                Detail("b-pillar", new Vector3(s * (Width * 0.43f + 0.006f), 1.19f, cz - 0.10f), new Vector3(0.02f, 0.40f, 0.10f), Paint);
+                Detail("seam front door", new Vector3(sx, 0.66f, cz + 0.62f), new Vector3(0.008f, 0.49f, 0.014f), Trim);
+                Detail("seam rear door", new Vector3(sx, 0.66f, cz - 0.42f), new Vector3(0.008f, 0.49f, 0.014f), Trim);
+                Detail("seam boot", new Vector3(sx, 0.66f, cz - 1.45f), new Vector3(0.008f, 0.49f, 0.014f), Trim);
+                Detail("handle", new Vector3(sx, 0.86f, cz + 0.30f), new Vector3(0.022f, 0.024f, 0.16f), Satin);
+                Detail("handle", new Vector3(sx, 0.86f, cz - 0.72f), new Vector3(0.022f, 0.024f, 0.16f), Satin);
+                Detail("b-pillar", new Vector3(s * (Width * 0.43f + 0.006f), 1.19f, cz - 0.10f), new Vector3(0.02f, 0.38f, 0.10f), Trim);
                 Detail("mirror", new Vector3(s * (hw + 0.10f), 1.02f, cz + 0.98f), new Vector3(0.20f, 0.12f, 0.10f), Paint);
                 Detail("mirror glass", new Vector3(s * (hw + 0.10f), 1.02f, cz + 0.925f), new Vector3(0.17f, 0.09f, 0.012f), Glass);
             }
@@ -114,13 +116,14 @@ namespace DriveSim.Game
                 Detail("spoiler", new Vector3(0, 1.50f, cz - h + 0.50f), new Vector3(Width * 0.80f, 0.04f, 0.22f), Paint);
 
             float fz = CentreZ + h + 0.005f, rz = CentreZ - h - 0.005f, x = Width * 0.5f - 0.32f;
-            for (int s = -1; s <= 1; s += 2) Lamp("head", new Vector3(s * x, 0.76f, fz), new Vector3(0.42f, 0.13f, 0.02f), Head);
+            for (int s = -1; s <= 1; s += 2) Lamp("head", new Vector3(s * x, 0.76f, fz), new Vector3(0.43f, 0.085f, 0.02f), Head);
+            float tailY = Shape == Style.Saloon ? 0.70f : 0.84f;
             brakeOff = new GameObject("tail (off)"); brakeOff.transform.SetParent(transform, false);
             brakeOn = new GameObject("tail (braking)"); brakeOn.transform.SetParent(transform, false);
             for (int s = -1; s <= 1; s += 2)
             {
-                Lamp("tail", new Vector3(s * x, 0.84f, rz), new Vector3(0.40f, 0.14f, 0.02f), TailDim).transform.SetParent(brakeOff.transform, true);
-                Lamp("tail", new Vector3(s * x, 0.84f, rz), new Vector3(0.40f, 0.14f, 0.02f), TailBright).transform.SetParent(brakeOn.transform, true);
+                Lamp("tail", new Vector3(s * x, tailY, rz), new Vector3(0.40f, 0.10f, 0.02f), TailDim).transform.SetParent(brakeOff.transform, true);
+                Lamp("tail", new Vector3(s * x, tailY, rz), new Vector3(0.40f, 0.10f, 0.02f), TailBright).transform.SetParent(brakeOn.transform, true);
             }
             brakeOn.SetActive(false);
             // A reversing lamp, lit in reverse gear: white, low beside the number plate.
@@ -131,9 +134,9 @@ namespace DriveSim.Game
             // right lamps flash for a left signal, 2026-12-10.)
             float bx = -(Width * 0.5f - 0.06f);
             blinkL[0] = Lamp("blink FL", new Vector3(bx, 0.72f, fz - 0.06f), new Vector3(0.10f, 0.10f, 0.14f), Amber);
-            blinkL[1] = Lamp("blink RL", new Vector3(bx, 0.84f, rz + 0.06f), new Vector3(0.10f, 0.10f, 0.14f), Amber);
+            blinkL[1] = Lamp("blink RL", new Vector3(bx, tailY, rz + 0.06f), new Vector3(0.10f, 0.10f, 0.14f), Amber);
             blinkR[0] = Lamp("blink FR", new Vector3(-bx, 0.72f, fz - 0.06f), new Vector3(0.10f, 0.10f, 0.14f), Amber);
-            blinkR[1] = Lamp("blink RR", new Vector3(-bx, 0.84f, rz + 0.06f), new Vector3(0.10f, 0.10f, 0.14f), Amber);
+            blinkR[1] = Lamp("blink RR", new Vector3(-bx, tailY, rz + 0.06f), new Vector3(0.10f, 0.10f, 0.14f), Amber);
             // Side repeaters on the front wings, so a blinking car reads from the side too.
             blinkL[2] = Lamp("repeater L", new Vector3(bx + Mathf.Sign(bx) * 0.065f, 0.80f, CentreZ + 1.45f), new Vector3(0.02f, 0.05f, 0.12f), Amber);
             blinkR[2] = Lamp("repeater R", new Vector3(-bx - Mathf.Sign(bx) * 0.065f, 0.80f, CentreZ + 1.45f), new Vector3(0.02f, 0.05f, 0.12f), Amber);
@@ -177,8 +180,8 @@ namespace DriveSim.Game
             // ---- LOOK: the Visual lane (Gemini) may change anything between here and END LOOK. Rules: docs/agents/figures.md
             Color[] palette =
             {
-                new Color(0.86f, 0.86f, 0.84f), new Color(0.12f, 0.12f, 0.13f), new Color(0.55f, 0.57f, 0.60f), new Color(0.15f, 0.28f, 0.52f),
-                new Color(0.62f, 0.10f, 0.10f), new Color(0.22f, 0.36f, 0.30f), new Color(0.80f, 0.78f, 0.70f), new Color(0.35f, 0.38f, 0.42f),
+                new Color(0.87f, 0.89f, 0.90f), new Color(0.12f, 0.15f, 0.20f), new Color(0.57f, 0.62f, 0.68f), new Color(0.31f, 0.29f, 0.39f),
+                new Color(0.68f, 0.15f, 0.18f), new Color(0.25f, 0.42f, 0.32f), new Color(0.82f, 0.78f, 0.69f), new Color(0.39f, 0.43f, 0.48f),
             };
             // ---- END LOOK
             int h = 17; unchecked { foreach (char c in id ?? "") h = h * 31 + c; }
@@ -255,27 +258,45 @@ namespace DriveSim.Game
             return go;
         }
 
-        /// <summary>A convex side profile (z, y) pushed out to the given width, faceted for the low-poly look.</summary>
-        static Mesh Extrude(Vector2[] prof, float width)
+        /// <summary>Facet a convex profile across its width, with inset side-cap edges. Keeps the same extents.</summary>
+        static Mesh Extrude(Vector2[] prof, float width, float bevel)
         {
             var v = new System.Collections.Generic.List<Vector3>();
             var t = new System.Collections.Generic.List<int>();
             float hx = width * 0.5f;
-            System.Action<Vector3, Vector3, Vector3> tri = (a, b, c) => { int i = v.Count; v.Add(a); v.Add(b); v.Add(c); t.Add(i); t.Add(i + 1); t.Add(i + 2); };
-            // The profile runs anticlockwise seen from +x; Unity draws clockwise faces, so the +x side is reversed.
-            for (int k = 1; k + 1 < prof.Length; k++)
+            bevel = Mathf.Min(bevel, hx * 0.25f);
+            Vector2 centre = Vector2.zero;
+            foreach (var p in prof) centre += p;
+            centre /= prof.Length;
+            Vector3 interior = new Vector3(0f, centre.y, centre.x);
+            System.Action<Vector3, Vector3, Vector3> tri = (a, b, c) =>
             {
-                Vector3 a = new Vector3(hx, prof[0].y, prof[0].x), b = new Vector3(hx, prof[k].y, prof[k].x), c = new Vector3(hx, prof[k + 1].y, prof[k + 1].x);
-                tri(a, c, b);
-                tri(new Vector3(-hx, a.y, a.z), new Vector3(-hx, b.y, b.z), new Vector3(-hx, c.y, c.z));
-            }
-            for (int k = 0; k < prof.Length; k++)
+                if (Vector3.Dot(Vector3.Cross(b - a, c - a), (a + b + c) / 3f - interior) < 0f)
+                { Vector3 swap = b; b = c; c = swap; }
+                int i = v.Count; v.Add(a); v.Add(b); v.Add(c); t.Add(i); t.Add(i + 1); t.Add(i + 2);
+            };
+            Vector3[,] ring = new Vector3[4, prof.Length];
+            for (int j = 0; j < prof.Length; j++)
             {
-                Vector2 p = prof[k], q = prof[(k + 1) % prof.Length];
-                Vector3 p0 = new Vector3(-hx, p.y, p.x), p1 = new Vector3(hx, p.y, p.x), q0 = new Vector3(-hx, q.y, q.x), q1 = new Vector3(hx, q.y, q.x);
-                tri(p0, q1, q0); tri(p0, p1, q1);   // outward, since the profile runs anticlockwise
+                Vector2 p = prof[j];
+                // An inset side cap uses a small distance relative to the profile's height, not its length.
+                Vector2 delta = centre - p;
+                Vector2 inset = p + (delta.sqrMagnitude > 1e-8f ? delta.normalized * bevel : Vector2.zero);
+                ring[0, j] = new Vector3(-hx, inset.y, inset.x);
+                ring[1, j] = new Vector3(-hx + bevel, p.y, p.x);
+                ring[2, j] = new Vector3(hx - bevel, p.y, p.x);
+                ring[3, j] = new Vector3(hx, inset.y, inset.x);
             }
-            var m = new Mesh { name = "car part" };
+            for (int j = 1; j + 1 < prof.Length; j++)
+            { tri(ring[0, 0], ring[0, j], ring[0, j + 1]); tri(ring[3, 0], ring[3, j], ring[3, j + 1]); }
+            for (int i = 0; i < 3; i++)
+                for (int j = 0; j < prof.Length; j++)
+                {
+                    int k = (j + 1) % prof.Length;
+                    tri(ring[i, j], ring[i, k], ring[i + 1, k]);
+                    tri(ring[i, j], ring[i + 1, k], ring[i + 1, j]);
+                }
+            var m = new Mesh { name = "DriveSim bevelled car part" };
             m.SetVertices(v); m.SetTriangles(t, 0);
             m.RecalculateNormals(); m.RecalculateBounds();
             return m;
@@ -297,7 +318,11 @@ namespace DriveSim.Game
             Shader s = Shader.Find(srp ? "Universal Render Pipeline/" + kind : kind == "Lit" ? "Standard" : "Unlit/Color");
             if (s == null) s = Shader.Find("Standard");
             m = new Material(s) { name = "CarBody " + kind, hideFlags = HideFlags.DontSave, color = c };
-            if (kind == "Lit" && m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", c == Glass ? 0.85f : 0.55f);
+            if (kind == "Lit")
+            {
+                VisualLook.Matte(m, c == Glass ? 0.72f : c == Trim ? 0.22f : 0.46f);
+                if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", c == Satin ? 0.45f : 0.06f);
+            }
             cache[c] = m;
             return m;
         }

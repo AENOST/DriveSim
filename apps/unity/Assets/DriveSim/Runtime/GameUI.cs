@@ -13,9 +13,11 @@ namespace DriveSim.Game
     public static class GameUI
     {
         // style.css, dark theme
-        public static readonly Color Bg = Hex(0x161e27), Card = Hex(0x1e2935), CardHover = Hex(0x2c3b4c), Line = Hex(0x324356),
-            LineStrong = Hex(0x455a72), Ink = Hex(0xebf0f5), Muted = Hex(0xa8b7c6), Yellow = Hex(0xfecb00), YellowInk = Hex(0x111827),
-            Ok = Hex(0x34b376), Bad = Hex(0xe5585d), Blue = Hex(0x005293), OkInk = Hex(0x72e3a9), BadInk = Hex(0xffa8ab), Accent = Hex(0xffd74a);
+        public static readonly Color Bg = Hex(0x090d17), Card = Hex(0x121b2c), CardHover = Hex(0x23334c), Line = Hex(0x28374f),
+            LineStrong = Hex(0x485d7c), Ink = Hex(0xf7f9ff), Muted = Hex(0xb4c2db), Yellow = Hex(0xfecb00), YellowInk = Hex(0x111827),
+            Ok = Hex(0x34b376), Bad = Hex(0xe5585d), Blue = Hex(0x0968d6), OkInk = Hex(0x72e3a9), BadInk = Hex(0xffa8ab),
+            Accent = Hex(0x63bdff), Action = Hex(0x0063dd), ActionHover = Hex(0x0579ce), ActionEdge = Hex(0x188de8),
+            ActionInk = Color.white;
 
         static readonly Dictionary<long, Texture2D> textures = new Dictionary<long, Texture2D>();
         static GUIStyle card, cardText, title, label, muted, button, selected, pill, remark;
@@ -43,12 +45,12 @@ namespace DriveSim.Game
             if (card != null && sizedFor == size) return;
             sizedFor = size;
             float u = Unit;
-            int r = 12;
-            card = Panel(Rounded(Alpha(Card, 0.92f), Line, r), r);
+            int r = 14;
+            card = Panel(Rounded(Alpha(Card, 0.96f), Line, r), r);
             card.padding = new RectOffset((int)(u * 0.35f), (int)(u * 0.35f), (int)(u * 0.25f), (int)(u * 0.25f));
 
             cardText = Text(Ink, u * 0.42f, FontStyle.Bold, TextAnchor.MiddleCenter);
-            cardText.normal.background = Rounded(Alpha(Card, 0.92f), Line, r);
+            cardText.normal.background = Rounded(Alpha(Card, 0.96f), Line, r);
             cardText.border = new RectOffset(r, r, r, r);
             cardText.padding = new RectOffset((int)(u * 0.4f), (int)(u * 0.4f), (int)(u * 0.2f), (int)(u * 0.2f));
 
@@ -59,19 +61,21 @@ namespace DriveSim.Game
 
             button = Text(Ink, u * 0.32f, FontStyle.Bold, TextAnchor.MiddleCenter);
             button.normal.background = Rounded(CardHover, LineStrong, r);
-            button.hover.background = Rounded(Hex(0x35475b), LineStrong, r);
-            button.active.background = Rounded(Line, Yellow, r);
+            button.hover.background = Rounded(Hex(0x30435f), Accent, r);
+            button.active.background = Rounded(Line, Accent, r);
             button.hover.textColor = button.active.textColor = Ink;
             button.border = new RectOffset(r, r, r, r);
             button.fixedHeight = u * 0.95f;
             button.margin = new RectOffset(4, 4, 4, 4);
 
             selected = new GUIStyle(button);
-            selected.normal.background = selected.hover.background = selected.active.background = Rounded(Yellow, Hex(0xb89200), r);
-            selected.normal.textColor = selected.hover.textColor = selected.active.textColor = YellowInk;
+            selected.normal.background = Rounded(Action, ActionEdge, r);
+            selected.hover.background = Rounded(ActionHover, Accent, r);
+            selected.active.background = Rounded(Hex(0x064da8), Accent, r);
+            selected.normal.textColor = selected.hover.textColor = selected.active.textColor = ActionInk;
 
             pill = Text(Ink, u * 0.3f, FontStyle.Bold, TextAnchor.MiddleCenter);
-            pill.normal.background = Rounded(Alpha(Card, 0.85f), Line, 999);
+            pill.normal.background = Rounded(Alpha(Card, 0.93f), Line, r);
             pill.border = new RectOffset(r, r, r, r);
             pill.padding = new RectOffset((int)(u * 0.3f), (int)(u * 0.3f), 4, 4);
 
@@ -95,9 +99,9 @@ namespace DriveSim.Game
             if (textures.TryGetValue(key, out t) && t != null) return t;
             const int w = 64, h = 128, rad = 14;
             t = New(w, h);
-            Color plate = pressed ? Alpha(Yellow, 0.85f) : Alpha(CardHover, 0.62f);
-            Color rib = pressed ? Alpha(Hex(0xb89200), 0.95f) : Alpha(Bg, 0.55f);
-            Color edge = pressed ? Yellow : Alpha(LineStrong, 0.85f);
+            Color plate = pressed ? Alpha(Action, 0.94f) : Alpha(CardHover, 0.85f);
+            Color rib = pressed ? Alpha(Hex(0x064da8), 0.95f) : Alpha(Bg, 0.55f);
+            Color edge = pressed ? Accent : Alpha(LineStrong, 0.85f);
             var px = new Color[w * h];
             for (int y = 0; y < h; y++)
                 for (int x = 0; x < w; x++)
@@ -123,7 +127,7 @@ namespace DriveSim.Game
             if (textures.TryGetValue(key, out t) && t != null) return t;
             const int s = 96;
             t = New(s, s);
-            Color fill = pressed ? Alpha(Yellow, 0.8f) : Alpha(CardHover, 0.55f), edge = pressed ? Yellow : Alpha(LineStrong, 0.85f);
+            Color fill = pressed ? Alpha(Action, 0.93f) : Alpha(CardHover, 0.80f), edge = pressed ? Accent : Alpha(LineStrong, 0.85f);
             var px = new Color[s * s];
             float c = (s - 1) / 2f, R = s / 2f - 1f;
             for (int y = 0; y < s; y++)
