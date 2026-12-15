@@ -3,7 +3,8 @@
 //   - start: before every run, "Starta körlektionen" or "Gå till huvudmenyn" (Kirill, 2026-12-10)
 //   - main menu: new lesson, settings. Inside the app it will lead back to the app; today it is the game's own.
 //   - pause: the corner button stops the car; language, voice, volume, text, steering; resume, restart, stop
-//   - end: after the verdict, drive again or go to the main menu
+//   - end: after the verdict, drive again, the next lesson if this one opened it, or go to the main menu
+//   - lessons: the course in order - passed, open or locked, from the learner's record (2026-12-14)
 // Settings are saved on the device (GameSettings). Look: GameUI, the web app's dark palette. IMGUI buttons take
 // touches on phones because Unity turns the first finger into mouse events; not yet tried on a device.
 using DriveSim.Sim;
@@ -15,7 +16,8 @@ namespace DriveSim.Game
     {
         public TrackRunner Runner;
 
-        enum Screen_ { Start, Main, Settings }
+        enum Screen_ { Start, Main, Settings, Lessons }
+        Vector2 lessonsScroll;
         Screen_ waitingScreen = Screen_.Start;
         float unit;
         GUIStyle centred, body;
@@ -33,6 +35,7 @@ namespace DriveSim.Game
                 Dim();
                 if (waitingScreen == Screen_.Main) MainMenu(sv);
                 else if (waitingScreen == Screen_.Settings) SettingsScreen(sv);
+                else if (waitingScreen == Screen_.Lessons) LessonsScreen(sv);
                 else StartMenu(sv);
                 return;
             }
@@ -43,6 +46,14 @@ namespace DriveSim.Game
                 { waitingScreen = Screen_.Start; Runner.Restart(); }
                 if (GUI.Button(new Rect(10f, 10f + unit * 0.85f, unit * 2.6f, unit * 0.75f), sv ? "Huvudmenyn" : "Main menu", GameUI.Button))
                 { waitingScreen = Screen_.Main; Runner.Restart(); }
+                // Passed and the next lesson is open: offer it. "Ny lektion upplåst" only when this drive opened it.
+                var next = NextOpen();
+                if (next != null && Runner.Lesson != null && Runner.Lesson.Passed)
+                {
+                    string label = (Runner.JustOpened == next ? (sv ? "Upplåst! Nästa: " : "Unlocked! Next: ") : (sv ? "Nästa: " : "Next: ")) + next.Title(sv);
+                    if (GUI.Button(new Rect(10f, 10f + unit * 1.7f, unit * 4.6f, unit * 0.75f), label, GameUI.Selected))
+                    { waitingScreen = Screen_.Start; Runner.Load(next); }
+                }
                 return;
             }
             if (!Runner.Paused)
@@ -69,8 +80,14 @@ namespace DriveSim.Game
 
         void StartMenu(bool sv)
         {
-            Card(10f, 6.4f);
-            GUILayout.Label(sv ? "Körlektion" : "Driving lesson", GameUI.Title);
+            Card(10f, 7.4f);
+            var step = Runner.Step;
+            if (step != null)
+            {
+                GUILayout.Label(string.Format(sv ? "Lektion {0} av {1}: {2}" : "Lesson {0} of {1}: {2}", Runner.StepIndex + 1, Runner.Course.Steps.Count, step.Title(sv)), GameUI.Title);
+                GUILayout.Label(step.Goal(sv), body);
+            }
+            else GUILayout.Label(sv ? "Körlektion" : "Driving lesson", GameUI.Title);
             GUILayout.Label(sv
                 ? "Följ instruktörens anvisningar och trafikreglerna. Fel ger minuspoäng; godkänt från 75 poäng. Kör du på någon avbryts lektionen."
                 : "Follow the instructor's directions and the traffic rules. Mistakes cost points; 75 passes. Hitting someone ends the lesson.", body);
@@ -91,12 +108,59 @@ namespace DriveSim.Game
             GUILayout.Label("DriveSim", GameUI.Title);
             GUILayout.Label(sv ? "Körlektioner i en liten svensk stad." : "Driving lessons in a small Swedish town.", GameUI.Muted_);
             GUILayout.Space(unit * 0.3f);
-            if (GUILayout.Button(sv ? "Ny körlektion" : "New driving lesson", GameUI.Selected)) waitingScreen = Screen_.Start;
+            if (Runner.Course != null)
+            {
+                if (GUILayout.Button(sv ? "Körlektioner" : "Driving lessons", GameUI.Selected)) waitingScreen = Screen_.Lessons;
+                if (Runner.Step != null && GUILayout.Button((sv ? "Fortsätt: " : "Carry on: ") + Runner.Step.Title(sv), GameUI.Button)) waitingScreen = Screen_.Start;
+            }
+            else if (GUILayout.Button(sv ? "Ny körlektion" : "New driving lesson", GameUI.Selected)) waitingScreen = Screen_.Start;
             if (GUILayout.Button(sv ? "Inställningar" : "Settings", GameUI.Button)) waitingScreen = Screen_.Settings;
             GUILayout.FlexibleSpace();
             // Honest about what this is today: the game runs on its own; inside the app this screen leads back there.
             GUILayout.Label(sv ? "När spelet ligger i appen tar huvudmenyn dig tillbaka till appen." : "Once the game sits in the app, the main menu takes you back to it.", GameUI.Muted_);
             GUILayout.EndArea();
+        }
+
+        // The course, in order. Each lesson's state comes from the learner's record (Course.Status), and a score is
+        // shown only for a lesson that was actually driven - never a 0 for one that was not.
+        void LessonsScreen(bool sv)
+        {
+            var course = Runner.Course; var p = Runner.Progress;
+            Card(12f, 11f);
+            GUILayout.Label(sv ? "Körlektioner" : "Driving lessons", GameUI.Title);
+            int passed = 0; for (int i = 0; i < course.Steps.Count; i++) if (course.Status(i, p) == StepStatus.Passed) passed++;
+            GUILayout.Label(string.Format(sv ? "{0} av {1} godkända. Klara en lektion för att låsa upp nästa." : "{0} of {1} passed. Pass a lesson to unlock the next.", passed, course.Steps.Count), GameUI.Muted_);
+            lessonsScroll = GUILayout.BeginScrollView(lessonsScroll);
+            for (int i = 0; i < course.Steps.Count; i++)
+            {
+                var s = course.Steps[i]; var st = course.Status(i, p); var r = p.Get(s.Id);
+                GUILayout.BeginHorizontal();
+                GUILayout.BeginVertical();
+                GUILayout.Label((i + 1) + ". " + s.Title(sv) + (st == StepStatus.Passed ? "  ✓" : ""), GameUI.Label);
+                GUILayout.Label(s.Goal(sv), GameUI.Muted_);
+                string state = st == StepStatus.Locked
+                    ? string.Format(sv ? "Låst – klara \"{0}\" först." : "Locked - pass \"{0}\" first.", course.Steps[i - 1].Title(sv))
+                    : st == StepStatus.Passed ? (sv ? "Godkänd" : "Passed") : (sv ? "Öppen" : "Open");
+                if (r != null && r.Attempts > 0) state += string.Format(sv ? " · bästa {0} poäng · {1} försök" : " · best {0} · {1} tries", r.Best, r.Attempts);
+                GUILayout.Label(state, GameUI.Muted_);
+                GUILayout.EndVertical();
+                GUI.enabled = st != StepStatus.Locked;
+                if (GUILayout.Button(st == StepStatus.Locked ? (sv ? "Låst" : "Locked") : (sv ? "Kör" : "Drive"), s == Runner.Step ? GameUI.Selected : GameUI.Button, GUILayout.Width(unit * 1.8f)))
+                { waitingScreen = Screen_.Start; Runner.Load(s); }
+                GUI.enabled = true;
+                GUILayout.EndHorizontal();
+                GUILayout.Space(unit * 0.2f);
+            }
+            GUILayout.EndScrollView();
+            if (GUILayout.Button(sv ? "Tillbaka" : "Back", GameUI.Button)) waitingScreen = Screen_.Main;
+            GUILayout.EndArea();
+        }
+
+        CourseStep NextOpen()
+        {
+            var c = Runner.Course; int i = Runner.StepIndex;
+            if (c == null || i < 0 || i + 1 >= c.Steps.Count) return null;
+            return c.Status(i + 1, Runner.Progress) == StepStatus.Locked ? null : c.Steps[i + 1];
         }
 
         void SettingsScreen(bool sv)

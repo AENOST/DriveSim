@@ -11,7 +11,8 @@ namespace DriveSim.Game
     public static class GameSettings
     {
         const string KLang = "drivesim.lang", KVoice = "drivesim.voice", KText = "drivesim.text",
-                     KVolume = "drivesim.volume", KScheme = "drivesim.controls.scheme", KView = "drivesim.camera.view", KMap = "drivesim.minimap";
+                     KVolume = "drivesim.volume", KScheme = "drivesim.controls.scheme", KView = "drivesim.camera.view", KMap = "drivesim.minimap",
+                     KCourse = "drivesim.course.v1", KLesson = "drivesim.course.current";
 
         /// <summary>Raised after any setting changes, so the runner and the voice can follow at once.</summary>
         public static event Action Changed;
@@ -40,6 +41,17 @@ namespace DriveSim.Game
 
         /// <summary>The minimap with the planned route (2026-12-14): on unless the learner turned it off.</summary>
         public static bool Minimap { get { return PlayerPrefs.GetInt(KMap, 1) != 0; } set { PlayerPrefs.SetInt(KMap, value ? 1 : 0); Save(); } }
+
+        /// <summary>The course record (CourseProgress JSON): best score, passed and attempts per lesson - nothing
+        /// else. Which lessons are open is worked out from it each time, never stored (2026-12-14).</summary>
+        public static CourseProgress Course
+        {
+            get { return CourseProgress.Parse(PlayerPrefs.GetString(KCourse, "")); }
+            set { PlayerPrefs.SetString(KCourse, value.ToJson()); PlayerPrefs.Save(); }   // no Changed: not a setting
+        }
+
+        /// <summary>The lesson the learner last chose, by id. Only a hint: a locked or unknown one is ignored.</summary>
+        public static string CurrentLesson { get { return PlayerPrefs.GetString(KLesson, ""); } set { PlayerPrefs.SetString(KLesson, value ?? ""); PlayerPrefs.Save(); } }
 
         /// <summary>Behind the car or in the driver's seat (2026-12-13). Toggled in the game, remembered here.</summary>
         public static CameraView View
