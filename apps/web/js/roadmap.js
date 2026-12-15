@@ -107,27 +107,37 @@
   }
 
   /** The start-page strip: the same route in one line per chapter, and a way straight back in. Shown only
-   * once a level has been played; before that the mode card is the way in and there is nothing to report. */
-  function homeStrip(l) {
+   * once a level has been played on Theory/Statistics; on Home the route is the main entry even for a new learner. */
+  function homeStrip(l, onHome = false) {
     ensureRoadmap();
     const lv = (l && l.levels) || {};
-    if (!Object.keys(lv).length) return '';
+    if (!onHome && !Object.keys(lv).length) return '';
     const all = RM.statuses(roadmap, lv);
     const byLevel = new Map(all.map(r => [r.level.id, r]));
     const current = RM.nextUp(roadmap, lv);
     const done = all.filter(r => r.status === 'completed').length;
-    const chapters = roadmap.chapters.map(c => {
+    const chapters = roadmap.chapters.map((c, i) => {
       const ls = c.levels.map(x => byLevel.get(x.id));
       const n = ls.filter(r => r.status === 'completed').length;
       const here = current && current.area === c.area;
+      if (onHome) return `<li class="rm-home-chapter" data-rmchapter="${c.area}" data-rmchapter-state="${chapterState(ls)}"${here ? ' data-rmcurrent aria-current="step"' : ''}>
+        <span class="rm-home-dot" aria-hidden="true">${chapterState(ls) === 'done' ? '✓' : `<span>${i + 1}</span>`}</span>
+        <div class="rm-home-chapter-body">
+          <span class="rm-home-name">${areaName(c.area)}<span class="visually-hidden"> · ${R('status_' + (chapterState(ls) === 'done' ? 'completed' : chapterState(ls) === 'active' ? 'available' : 'locked'))}</span></span>
+          ${here ? `<div class="rm-home-micro-route" aria-hidden="true">${ls.map((r, j) => `<span class="rm-home-micro-node rm-home-micro-${r.status}${r.level.id === current.id ? ' rm-home-micro-current' : ''}${r.level.kind === 'exam' ? ' rm-home-micro-exam' : ''}">${r.status === 'completed' ? '✓' : r.level.kind === 'exam' ? '⚑' : j + 1}</span>`).join('')}</div>` : ''}
+        </div>
+        <small class="rm-home-count">${n}/${ls.length}</small>
+        <span class="rm-home-drive" title="${R('homeScenarioPlanned')}" role="img" aria-label="${R('homeScenarioPlanned')}"></span>
+      </li>`;
       return `<li class="rm-home-chapter" data-rmchapter="${c.area}" data-rmchapter-state="${chapterState(ls)}"${here ? ' data-rmcurrent aria-current="step"' : ''}>
         <span class="rm-home-dot" aria-hidden="true"></span><span class="rm-home-name">${areaName(c.area)}</span> <small>${n}/${ls.length}</small></li>`;
     }).join('');
-    return `<section class="rm-home" data-rmhome aria-labelledby="rmhomehead">
-      <h2 id="rmhomehead">${R('title')}</h2>
+    return `<section class="rm-home${onHome ? ' rm-home--dashboard' : ''}" data-rmhome aria-labelledby="rmhomehead">
+      <h2 id="rmhomehead">${R(onHome ? 'homeTitle' : 'title')}</h2>
       <p class="rm-summary" data-rmsummary>${R('levelsDone').replace('{n}', done).replace('{t}', all.length)}</p>
       <ol class="rm-home-route" data-rmroute>${chapters}</ol>
-      ${current ? `<p class="rm-home-next">${R('nextUp')}: <b>${levelTitle(current)}</b></p>` : `<p class="rm-home-next">${R('allDone')}</p>`}
+      ${onHome ? `<p class="rm-home-scenario-note"><span class="rm-home-drive" aria-hidden="true"></span>${R('homeScenarioNote')}</p>` : ''}
+      ${current ? `<p class="rm-home-next">${R('nextUp')}: <b>${onHome ? (current.kind === 'exam' ? R('examTitle') : `${R('level')} ${current.index + 1}`) : levelTitle(current)}</b></p>` : `<p class="rm-home-next">${R('allDone')}</p>`}
       <div class="rm-home-actions">
         ${current ? `<button class="primary" data-rmgo="${current.id}">${R('continue')}</button>` : ''}
         <button class="ghost" data-mode="roadmap">${R('showMap')}</button>

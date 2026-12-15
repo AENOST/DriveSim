@@ -383,3 +383,140 @@ body[data-dashboard-view="simulator"] main {
   body:has(.run) .dashboard-logo { width: 41px; height: 29px; }
   body:has(.run) #settingsBtn { min-height: 0; }
 }
+
+/* Home: a compact learning route, not a second full map. The current chapter is the only one
+   with its individual level markers expanded; the five chapter stops always remain visible. */
+.dash-home-grid {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  grid-template-areas: "hero route" "tiles route" "progress route";
+  gap: 16px 30px;
+  align-items: start;
+  padding-top: clamp(16px, 3vw, 42px);
+}
+.dash-home-grid > .dash-hero { grid-area: hero; padding: 18px 0 0; max-width: 100%; }
+.dash-home-grid .dash-hero h2 { font-size: clamp(2.2rem, 3.3vw, 3.6rem); margin-bottom: 12px; }
+.dash-home-grid .dash-hero p { font-size: 1.02rem; margin-bottom: 20px; }
+.dash-home-grid .dash-hero-actions { gap: 10px; }
+.dash-home-grid .dash-primary, .dash-home-grid .dash-secondary { padding: 10px 20px; min-height: 46px; }
+.dash-home-grid > .dash-tiles { grid-area: tiles; grid-template-columns: 1fr; gap: 9px; }
+.dash-home-grid .dash-tile { flex-direction: row; align-items: center; justify-content: flex-start; min-height: 71px; padding: 12px 16px; gap: 13px; border-radius: 15px; }
+.dash-home-grid .dash-tile > .dash-icon { width: 30px; height: 30px; margin: 0; }
+.dash-home-grid .dash-tile-copy { max-width: calc(100% - 78px); gap: 2px; }
+.dash-home-grid .dash-tile-copy strong { font-size: 1.03rem; }
+.dash-home-grid .dash-tile-copy small { font-size: .83rem; }
+.dash-home-grid .dash-tile-arrow { bottom: auto; inset-inline-end: 14px; width: 29px; height: 29px; }
+.dash-home-grid > .dash-progress { grid-area: progress; margin-top: 0; width: 100%; padding: 13px 15px; }
+.dash-home-grid .dash-streak { min-width: 0; padding-inline-end: 14px; gap: 9px; }
+.dash-home-grid .dash-streak .dash-icon { width: 28px; height: 28px; }
+.dash-home-grid .dash-level { gap: 10px; padding-inline-start: 14px; }
+.dash-home-grid .dash-progress strong { font-size: 1rem; }
+
+.rm-home--dashboard {
+  grid-area: route; align-self: stretch;
+  display: flex; flex-direction: column; min-width: 0;
+  margin: 0;
+  background: var(--card); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(16px, 2.4vw, 28px);
+  box-shadow: var(--shadow-lg);
+}
+.rm-home--dashboard h2 { font-size: 1.45rem; line-height: 1.2; margin-bottom: 4px; letter-spacing: -.025em; }
+.rm-home--dashboard .rm-summary { font-size: .88rem; font-weight: 750; color: var(--accentink); }
+.rm-home--dashboard .rm-home-route { display: flex; flex-direction: column; list-style: none; padding: 0; margin: 14px 0 10px; gap: 6px; }
+.rm-home--dashboard .rm-home-chapter {
+  display: grid; grid-template-columns: 34px minmax(0, 1fr) auto 23px;
+  align-items: start; gap: 9px; flex: none;
+  min-height: 47px; padding: 7px 8px; border: 1px solid transparent;
+  border-radius: 13px; text-align: start; font-size: .87rem; line-height: 1.3;
+  color: var(--muted); font-weight: 600;
+}
+.rm-home--dashboard .rm-home-chapter::before { content: none; }
+.rm-home--dashboard .rm-home-chapter:not(:last-child)::after {
+  content: ""; position: absolute; z-index: 0; inset-inline-start: 24px;
+  width: 2px; top: 36px; bottom: -16px;
+  background: repeating-linear-gradient(to bottom, var(--line-strong) 0 4px, transparent 4px 8px);
+}
+.rm-home--dashboard .rm-home-chapter[data-rmchapter-state="done"]::after { background: var(--ok); }
+.rm-home--dashboard .rm-home-chapter[data-rmcurrent] { border-color: var(--line-strong); background: color-mix(in srgb, var(--accentink) 8%, var(--card)); color: var(--ink); }
+.rm-home--dashboard .rm-home-dot {
+  position: relative; inset: auto; transform: none; z-index: 1;
+  display: grid; place-items: center;
+  width: 34px; height: 34px; border-radius: 13px;
+  font-size: .86rem; font-weight: 850;
+  background: var(--card2); border: 1.5px solid var(--line-strong); color: var(--ink);
+}
+.rm-home--dashboard .rm-home-chapter[data-rmcurrent] .rm-home-dot {
+  color: var(--action-ink); background: linear-gradient(135deg, var(--action-from), var(--action-to));
+  border-color: var(--action-border); box-shadow: 0 3px 0 var(--blue-deep);
+}
+.rm-home--dashboard .rm-home-chapter[data-rmchapter-state="done"] .rm-home-dot { color: var(--rm-done-ink); }
+.rm-home--dashboard .rm-home-chapter[data-rmchapter-state="locked"] .rm-home-dot { border-style: dashed; color: var(--muted); }
+.rm-home--dashboard .rm-home-chapter-body { align-self: center; min-width: 0; }
+.rm-home--dashboard .rm-home-name { overflow-wrap: anywhere; }
+.rm-home--dashboard .rm-home-count { align-self: start; padding-top: 9px; color: var(--muted); font-size: .76rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rm-home--dashboard .rm-home-chapter[data-rmcurrent] .rm-home-count { color: var(--accentink); }
+.rm-home--dashboard .rm-home-micro-route { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 9px; }
+.rm-home--dashboard .rm-home-micro-node {
+  position: relative; display: grid; place-items: center; flex: 0 0 23px; height: 23px; border-radius: 50%;
+  font-size: .67rem; font-weight: 750; color: var(--muted); background: var(--track); border: 1.5px dashed var(--line-strong);
+  font-variant-numeric: tabular-nums;
+}
+.rm-home--dashboard .rm-home-micro-completed { color: var(--rm-done-ink); background: var(--ok); border: 1.5px solid var(--ok); }
+.rm-home--dashboard .rm-home-micro-available { color: var(--accentink); background: var(--card2); border: 1.5px solid var(--accentink); }
+.rm-home--dashboard .rm-home-micro-current { color: var(--action-ink); background: var(--action-from); border: 2px solid var(--action-border); box-shadow: 0 0 0 2px var(--card), 0 0 0 3px var(--accentink); }
+.rm-home--dashboard .rm-home-micro-exam { border-radius: 7px; }
+/* Steering-wheel icon: a planned practical milestone, never styled as an unlocked button. */
+.rm-home--dashboard .rm-home-drive { position: relative; flex: 0 0 20px; width: 20px; height: 20px; margin: 7px 0 0 0; border: 2px dashed var(--line-strong); border-radius: 50%; color: var(--muted); }
+.rm-home--dashboard .rm-home-drive::before { content: ""; position: absolute; inset: 5px 0 auto; border-top: 2px solid currentColor; }
+.rm-home--dashboard .rm-home-drive::after { content: ""; position: absolute; width: 2px; height: 8px; inset: 6px auto auto 7px; background: currentColor; }
+.rm-home--dashboard .rm-home-scenario-note { display: flex; align-items: center; gap: 8px; margin: 2px 0 13px; color: var(--muted); font-size: .78rem; line-height: 1.35; }
+.rm-home--dashboard .rm-home-scenario-note .rm-home-drive { margin: 0; }
+.rm-home--dashboard .rm-home-next { color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; margin: auto 0 10px; font-size: .87rem; line-height: 1.35; }
+.rm-home--dashboard .rm-home-next b { color: var(--ink); }
+.rm-home--dashboard .rm-home-actions { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; }
+.rm-home--dashboard .rm-home-actions button { min-height: 44px; padding: .6rem 1rem; font-size: .89rem; }
+.rm-home--dashboard .rm-home-actions [data-rmgo] { flex: 1 1 130px; }
+.rm-home--dashboard .rm-home-actions [data-mode="roadmap"] { flex: 0 1 auto; background: var(--card2); color: var(--ink); border-color: var(--line-strong); }
+.rm-home--dashboard .rm-home-actions [data-mode="roadmap"]:hover { background: var(--card-hover); color: var(--ink); }
+@media (min-width: 821px) and (max-width: 1040px) {
+  .dash-home-grid { gap: 14px 18px; }
+  .dash-home-grid > .dash-progress { flex-wrap: wrap; gap: 10px; }
+  .dash-home-grid .dash-level { flex: 1 1 100%; border-inline-start: 0 !important; border-top: 1px solid var(--line) !important; padding: 10px 0 0; }
+}
+@media (max-width: 820px) {
+  .dash-home-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "hero" "route" "tiles" "progress"; padding-top: 4px; gap: 12px; }
+  .dash-home-grid > .dash-hero { padding: 8px 0 0; }
+  .dash-home-grid .dash-hero h2 { font-size: clamp(1.8rem, 6.7vw, 2.6rem); margin-bottom: 7px; }
+  .dash-home-grid .dash-hero p { font-size: .88rem; margin-bottom: 8px; max-width: 36ch; }
+  .dash-home-grid .dash-hero-actions { display: flex; }
+  .dash-home-grid .dash-primary { width: auto; min-height: 44px; padding: 8px 15px; font-size: .85rem; }
+  .dash-home-grid .dash-secondary { display: none; }
+  .dash-home-grid .dash-streak { padding: 0; }
+  .dash-home-grid .dash-level { padding-inline-start: 0; }
+  .rm-home--dashboard { border-radius: 18px; padding: 14px; }
+  .rm-home--dashboard h2 { font-size: 1.22rem; }
+  .rm-home--dashboard .rm-home-route { margin-top: 10px; margin-bottom: 7px; gap: 3px; }
+  .rm-home--dashboard .rm-home-chapter { grid-template-columns: 28px minmax(0, 1fr) auto 18px; gap: 6px; min-height: 38px; padding: 5px; font-size: .78rem; }
+  .rm-home--dashboard .rm-home-dot { width: 28px; height: 28px; border-radius: 10px; font-size: .77rem; }
+  .rm-home--dashboard .rm-home-chapter:not(:last-child)::after { inset-inline-start: 19px; top: 31px; bottom: -12px; }
+  .rm-home--dashboard .rm-home-count { padding-top: 7px; font-size: .7rem; }
+  .rm-home--dashboard .rm-home-micro-route { gap: 4px; margin-top: 7px; }
+  .rm-home--dashboard .rm-home-micro-node { flex-basis: 18px; height: 18px; font-size: .60rem; }
+  .rm-home--dashboard .rm-home-drive { width: 18px; height: 18px; flex-basis: 18px; margin-top: 5px; }
+  .rm-home--dashboard .rm-home-drive::before { inset-block-start: 4px; }
+  .rm-home--dashboard .rm-home-drive::after { inset-block-start: 5px; inset-inline-start: 6px; height: 7px; }
+  .rm-home--dashboard .rm-home-scenario-note { font-size: .73rem; margin-bottom: 9px; }
+  .rm-home--dashboard .rm-home-next { font-size: .81rem; padding-top: 8px; margin-bottom: 8px; }
+  .rm-home--dashboard .rm-home-actions button { font-size: .83rem; padding-inline: 12px; }
+}
+
+/* Keep the action inside the first viewport even on very small phones. */
+@media (max-width: 350px) {
+  .rm-home--dashboard .rm-home-next { order: 1; margin: 8px 0 6px; border-top: 0; padding-top: 0; }
+  .rm-home--dashboard .rm-home-actions { order: 2; }
+  .rm-home--dashboard .rm-home-route { order: 3; margin-top: 14px; }
+  .rm-home--dashboard .rm-home-scenario-note { order: 4; margin: 0; }
+  .rm-home--dashboard .rm-home-micro-route { gap: 3px; }
+  .rm-home--dashboard .rm-home-micro-node { flex-basis: 16px; height: 16px; }
+}
