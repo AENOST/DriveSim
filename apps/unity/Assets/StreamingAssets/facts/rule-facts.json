@@ -132,6 +132,20 @@
       "review": "pending"
     },
     {
+      "id": "rf.trafikregler.vagmarken.a30-cirkulationsplats",
+      "statement": {
+        "sv": "Vägmärket A30 Varning för cirkulationsplats är ett varningsmärke. Varningsmärken varnar för en fara och sätts upp på det avstånd från faran som gör dem mest effektiva både dag och natt.",
+        "en": "Sign A30 Warning for roundabout is a warning sign. Warning signs warn of a hazard and are put up at the distance from it that makes them most effective by day and by night."
+      },
+      "source": {
+        "type": "VMF",
+        "ref": "2 kap. 4 och 5 §§ – märke A30 Varning för cirkulationsplats",
+        "url": "https://lagen.nu/2007:90"
+      },
+      "confidence": "high",
+      "review": "pending"
+    },
+    {
       "id": "rf.trafikregler.vagmarken.b1-vajningsplikt",
       "statement": {
         "sv": "Vägmärket Väjningsplikt (B1) betyder att föraren har väjningsplikt mot fordon på den korsande vägen.",

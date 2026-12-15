@@ -4,24 +4,24 @@
   "lessons": [
     {
       "id": "c1.rondell",
-      "track": "track.roundabout.yield.001.json",
-      "lesson": "lesson.roundabout.exit.001.json",
+      "track": "track.mini.rondell.001.json",
+      "min_decisions": 1, "max_decisions": 1,
       "title": { "sv": "Rondellen", "en": "The roundabout" },
-      "goal": { "sv": "Lämna företräde åt dem som redan är i rondellen och ta rätt avfart.", "en": "Give way to traffic already in the roundabout and take the right exit." }
+      "goal": { "sv": "Lämna företräde åt dem som redan är i rondellen, ta rätt avfart och håll till höger när trafiken möter dig.", "en": "Give way to traffic already in the roundabout, take the right exit and keep right when traffic meets you." }
     },
     {
       "id": "c2.rondell-avfarter",
-      "track": "track.roundabout.threeexits.001.json",
+      "track": "track.mini.rondelltre.001.json",
       "min_decisions": 1, "max_decisions": 1,
       "title": { "sv": "Rondell med tre avfarter", "en": "Roundabout with three exits" },
       "goal": { "sv": "Lyssna på instruktören och välj rätt avfart av tre.", "en": "Listen to the instructor and pick the right one of three exits." }
     },
     {
       "id": "c3.kvarteret",
-      "track": "track.town.block.001.json",
+      "track": "track.mini.kvarteret.001.json",
       "min_decisions": 2, "max_decisions": 4,
       "title": { "sv": "Kvarteret", "en": "The block" },
-      "goal": { "sv": "Svängar, väjningsplikt och stopplikt runt ett kvarter.", "en": "Turns, give way and stop signs around one block." }
+      "goal": { "sv": "Svängar och väjningsplikt runt ett kvarter, med mötande trafik.", "en": "Turns and give way around one block, with oncoming traffic." }
     },
     {
       "id": "c4.storgatan",

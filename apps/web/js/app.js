@@ -499,8 +499,25 @@
       if (to < w) { pic.style.width = to + 'px'; over -= w - to; }   // square picture: height drops as much
       if (!nb) { void pic.getBoundingClientRect(); pic.style.transition = ''; }
     }
-    // computed, not re-measured: after answering the width is still animating
-    if (nb && over > 0) setTimeout(() => last.scrollIntoView({ block: 'end', behavior: 'smooth' }), 320);
+    // After answering the width is still animating, so look again once it has settled (the transition is 0.3 s).
+    // The first shrink is a prediction and can be a few pixels short (the card can still be settling too), so a
+    // second look trims what is left. Then: if everything fits from the top, be at the top - the page can have
+    // been nudged down while the new card was taller than the screen; if it still does not fit (very short
+    // screens, picture at its floor), bring the whole card into view.
+    if (nb) {
+      const settle = tries => setTimeout(() => {
+        if (!last.isConnected) return;
+        const left = last.getBoundingClientRect().bottom + window.scrollY + 8 - window.innerHeight;
+        if (left > 0 && pic && tries > 0) {
+          const w = pic.getBoundingClientRect().width;
+          const min = pic.closest('#signbox') ? MIN_PX.sign : MIN_PX.board;
+          if (w > min) { pic.style.width = Math.max(min, Math.floor(w - left)) + 'px'; settle(tries - 1); return; }
+        }
+        if (left <= 0) { if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        else last.scrollIntoView({ block: 'end', behavior: 'smooth' });
+      }, 340);
+      settle(1);
+    }
   }
 
   function next() {

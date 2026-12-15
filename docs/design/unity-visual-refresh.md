@@ -32,7 +32,7 @@ no extra layout RNG calls, obstacle changes, or extra geometry at marked crossin
 were introduced. Individual decorative parts, frames and meshes do add some triangles;
 device profiling is required before calling this an Android/iOS performance improvement.
 
-## Validate in Unity 6.6
+## Validate in Unity 6.7
 
 1. Save your open scene. Open `apps/unity` in the version listed in ProjectVersion.txt.
 2. Run **DriveSim → Validate visual assets** (procedural mesh dimensions, triangle budget,

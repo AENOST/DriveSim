@@ -1,0 +1,13 @@
+# Line endings (2026-12-15). Everything in the repo is stored with LF. On Windows, editors, Unity and other
+# tools may write CRLF; without this file git then reports every such file as changed (it showed ~800 phantom
+# changes on Kirill's machine). "text=auto" makes git compare text files without caring about CR, and store LF.
+* text=auto
+
+# Binary, never touched:
+*.mp3 binary
+*.wav binary
+*.png binary
+*.jpg binary
+*.webp binary
+*.fbx binary
+*.ttf binary

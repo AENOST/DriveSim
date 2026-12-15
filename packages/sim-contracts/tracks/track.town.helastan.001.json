@@ -77118,6 +77118,28 @@
         "fact": "rf.trafikregler.vagmarken.c31-hastighetsbegransning"
       },
       {
+        "id": "a30_m1_180",
+        "type": "a30",
+        "pos": [
+          -904.5,
+          1065.8
+        ],
+        "facing_deg": 0,
+        "distance_m": 400,
+        "fact": "rf.trafikregler.vagmarken.a30-cirkulationsplats"
+      },
+      {
+        "id": "a30_m1_90",
+        "type": "a30",
+        "pos": [
+          -1314.2,
+          644.5
+        ],
+        "facing_deg": 270,
+        "distance_m": 400,
+        "fact": "rf.trafikregler.vagmarken.a30-cirkulationsplats"
+      },
+      {
         "id": "b1_x01_90",
         "type": "b1",
         "pos": [
@@ -77236,6 +77258,28 @@
           ]
         ],
         "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
+        "id": "a30_m2_0",
+        "type": "a30",
+        "pos": [
+          974.5,
+          1054.2
+        ],
+        "facing_deg": 180,
+        "distance_m": 400,
+        "fact": "rf.trafikregler.vagmarken.a30-cirkulationsplats"
+      },
+      {
+        "id": "a30_m2_90",
+        "type": "a30",
+        "pos": [
+          1395.8,
+          644.5
+        ],
+        "facing_deg": 270,
+        "distance_m": 400,
+        "fact": "rf.trafikregler.vagmarken.a30-cirkulationsplats"
       },
       {
         "id": "b1_x04_180",
@@ -83398,6 +83442,28 @@
         "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
       },
       {
+        "id": "a30_m3_180",
+        "type": "a30",
+        "pos": [
+          -904.5,
+          -1034.2
+        ],
+        "facing_deg": 0,
+        "distance_m": 400,
+        "fact": "rf.trafikregler.vagmarken.a30-cirkulationsplats"
+      },
+      {
+        "id": "a30_m3_270",
+        "type": "a30",
+        "pos": [
+          -1325.8,
+          -624.5
+        ],
+        "facing_deg": 90,
+        "distance_m": 400,
+        "fact": "rf.trafikregler.vagmarken.a30-cirkulationsplats"
+      },
+      {
         "id": "b1_x150_90",
         "type": "b1",
         "pos": [
@@ -83516,6 +83582,28 @@
           ]
         ],
         "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
+        "id": "a30_m4_0",
+        "type": "a30",
+        "pos": [
+          974.5,
+          -1045.8
+        ],
+        "facing_deg": 180,
+        "distance_m": 400,
+        "fact": "rf.trafikregler.vagmarken.a30-cirkulationsplats"
+      },
+      {
+        "id": "a30_m4_270",
+        "type": "a30",
+        "pos": [
+          1384.2,
+          -624.5
+        ],
+        "facing_deg": 90,
+        "distance_m": 400,
+        "fact": "rf.trafikregler.vagmarken.a30-cirkulationsplats"
       }
     ],
     "crossings": [

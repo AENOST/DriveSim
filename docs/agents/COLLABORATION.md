@@ -1,6 +1,6 @@
-# Three teams, one repo
+# Four agents, one repo
 
-Three people and three agents work on DriveSim. Nobody reviews anybody in real time, so the repo itself
+Three people and four agents work on DriveSim. Nobody reviews anybody in real time, so the repo itself
 has to keep them from colliding. This file is the arrangement.
 
 ## Who owns what
@@ -8,13 +8,26 @@ has to keep them from colliding. This file is the arrangement.
 | Lane | Human | Agent | Owns |
 |---|---|---|---|
 | **Core** | Kirill | Claude | `backend/**`, `packages/core/**`, `tests/**`, `scripts/**`, `.github/**`, the logic in `apps/web/js/*.js`, `docs/design/**`, `docs/agents/**` |
-| **Visual** | friend | Gemini | `apps/web/css/style.css`, the markup inside the `apps/web/js/*.js` template literals, `apps/web/index.html`, `docs/screenshots/`, `apps/web/js/figures.js`, and the `// ---- LOOK` blocks plus shape code of the Unity figure files (rules: `docs/agents/figures.md`) |
+| **Visual** | friend, Kirill | Gemini, ChatGPT | `apps/web/css/style.css`, the markup inside the `apps/web/js/*.js` template literals, `apps/web/index.html`, `docs/screenshots/`, `apps/web/js/figures.js`, and the `// ---- LOOK` blocks plus shape code of the Unity figure files (rules: `docs/agents/figures.md`) |
 | **Content** | dad | his Claude | `packages/rule-catalog/**`, `packages/question-bank/**`, `tools/contentgen/**` (to be created), `docs/review/**` |
 
 The third lane is a proposal, not a decision — see "Choosing the dad lane" below.
 
-Two files are owned by whoever the agent is: `CLAUDE.md` and `GEMINI.md` are each agent's own standing
-brief. Anyone may *propose* a change to either, in a PR, but the change is explained rather than slipped in.
+**ChatGPT (added 2026-12-15, Kirill's decision).** Kirill's second agent. It shares the Visual lane with Gemini
+and alone owns the **Unity editor side**: making the project open, compile and play in the editor version in
+`ProjectSettings/ProjectVersion.txt`, Unity upgrades and packages (`Packages/**`, `ProjectSettings/**`, each in
+its own PR), and connecting AI tools to the editor. It runs on Kirill's Windows machine, which is the only place
+the Unity files are ever compiled for real. Its standing brief is `AGENTS.md` (Codex reads that file by name).
+
+Two agents in one lane need one more rule: **claim before you start.** Open a draft PR or a `visual` issue naming
+the files first; if one is already open for them, stop and ask your human.
+
+Branch names say whose work it is: `claude/…`, `gpt/…`, `gemini/…`. **One agent per branch and one agent at a
+time in a working folder; nobody pushes to another agent's branch.** A PR that conflicts with `main` goes back
+to its own agent — the other agent does not merge `main` into it.
+
+Three files are owned by whoever the agent is: `CLAUDE.md`, `GEMINI.md` and `AGENTS.md` (ChatGPT) are each
+agent's own standing brief. Anyone may *propose* a change to either, in a PR, but the change is explained rather than slipped in.
 
 ### Shared files, and the rule for them
 

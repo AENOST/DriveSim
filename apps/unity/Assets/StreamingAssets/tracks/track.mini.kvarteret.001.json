@@ -1,0 +1,4216 @@
+{
+  "schema": "drivesim.track/1",
+  "id": "track.mini.kvarteret.001",
+  "version": 1,
+  "family": "urban",
+  "title": {
+    "sv": "Kvarteret – svängar och väjningsplikt med mötande trafik",
+    "en": "The block – turns and give way, with oncoming traffic"
+  },
+  "learning_goals": [
+    "rf.trafikregler.korfalt.hoger",
+    "rf.trafikregler.mote.hoger",
+    "rf.trafikregler.svangning.forvissa",
+    "rf.trafikregler.svangning.vanstersvang",
+    "rf.trafikregler.vagmarken.b1-vajningsplikt",
+    "rf.trafikregler.vagmarken.c31-hastighetsbegransning"
+  ],
+  "conditions": {
+    "time": "day",
+    "weather": "clear",
+    "friction": 0.8
+  },
+  "map": {
+    "lanes": [
+      {
+        "id": "storgatan_e",
+        "speed_limit_kmh": 40,
+        "points": [
+          [
+            -260.0,
+            -2.25
+          ],
+          [
+            260.0,
+            -2.25
+          ]
+        ]
+      },
+      {
+        "id": "storgatan_w",
+        "speed_limit_kmh": 40,
+        "points": [
+          [
+            260.0,
+            2.25
+          ],
+          [
+            -260.0,
+            2.25
+          ]
+        ]
+      },
+      {
+        "id": "norra_e",
+        "speed_limit_kmh": 40,
+        "points": [
+          [
+            -260.0,
+            127.75
+          ],
+          [
+            260.0,
+            127.75
+          ]
+        ]
+      },
+      {
+        "id": "norra_w",
+        "speed_limit_kmh": 40,
+        "points": [
+          [
+            260.0,
+            132.25
+          ],
+          [
+            -260.0,
+            132.25
+          ]
+        ]
+      },
+      {
+        "id": "vastra_n",
+        "speed_limit_kmh": 40,
+        "points": [
+          [
+            -87.75,
+            -130.0
+          ],
+          [
+            -87.75,
+            260.0
+          ]
+        ]
+      },
+      {
+        "id": "vastra_s",
+        "speed_limit_kmh": 40,
+        "points": [
+          [
+            -92.25,
+            260.0
+          ],
+          [
+            -92.25,
+            -130.0
+          ]
+        ]
+      },
+      {
+        "id": "ostra_n",
+        "speed_limit_kmh": 40,
+        "points": [
+          [
+            92.25,
+            -130.0
+          ],
+          [
+            92.25,
+            260.0
+          ]
+        ]
+      },
+      {
+        "id": "ostra_s",
+        "speed_limit_kmh": 40,
+        "points": [
+          [
+            87.75,
+            260.0
+          ],
+          [
+            87.75,
+            -130.0
+          ]
+        ]
+      },
+      {
+        "id": "r_st_w",
+        "speed_limit_kmh": 40,
+        "points": [
+          [
+            260.0,
+            2.25
+          ],
+          [
+            -260.0,
+            2.25
+          ]
+        ]
+      },
+      {
+        "id": "r_st_w_n",
+        "speed_limit_kmh": 40,
+        "points": [
+          [
+            260.0,
+            2.25
+          ],
+          [
+            97.75,
+            2.25
+          ],
+          [
+            96.677,
+            2.356
+          ],
+          [
+            95.645,
+            2.669
+          ],
+          [
+            94.694,
+            3.177
+          ],
+          [
+            93.861,
+            3.861
+          ],
+          [
+            93.177,
+            4.694
+          ],
+          [
+            92.669,
+            5.645
+          ],
+          [
+            92.356,
+            6.677
+          ],
+          [
+            92.25,
+            7.75
+          ],
+          [
+            92.25,
+            260.0
+          ]
+        ]
+      },
+      {
+        "id": "r_st_w_s",
+        "speed_limit_kmh": 40,
+        "points": [
+          [
+            260.0,
+            2.25
+          ],
+          [
+            -85.25,
+            2.25
+          ],
+          [
+            -86.616,
+            2.115
+          ],
+          [
+            -87.929,
+            1.717
+          ],
+          [
+            -89.139,
+            1.07
+          ],
+          [
+            -90.2,
+            0.2
+          ],
+          [
+            -91.07,
+            -0.861
+          ],
+          [
+            -91.717,
+            -2.071
+          ],
+          [
+            -92.115,
+            -3.384
+          ],
+          [
+            -92.25,
+            -4.75
+          ],
+          [
+            -92.25,
+            -130.0
+          ]
+        ]
+      },
+      {
+        "id": "r_ny_e",
+        "speed_limit_kmh": 40,
+        "points": [
+          [
+            -260.0,
+            127.75
+          ],
+          [
+            260.0,
+            127.75
+          ]
+        ]
+      },
+      {
+        "id": "r_ny_w",
+        "speed_limit_kmh": 40,
+        "points": [
+          [
+            260.0,
+            132.25
+          ],
+          [
+            -260.0,
+            132.25
+          ]
+        ]
+      },
+      {
+        "id": "r_ny_s",
+        "speed_limit_kmh": 40,
+        "points": [
+          [
+            260.0,
+            132.25
+          ],
+          [
+            94.75,
+            132.25
+          ],
+          [
+            93.384,
+            132.115
+          ],
+          [
+            92.071,
+            131.717
+          ],
+          [
+            90.861,
+            131.07
+          ],
+          [
+            89.8,
+            130.2
+          ],
+          [
+            88.93,
+            129.139
+          ],
+          [
+            88.283,
+            127.929
+          ],
+          [
+            87.885,
+            126.616
+          ],
+          [
+            87.75,
+            125.25
+          ],
+          [
+            87.75,
+            7.75
+          ],
+          [
+            87.644,
+            6.677
+          ],
+          [
+            87.331,
+            5.645
+          ],
+          [
+            86.823,
+            4.694
+          ],
+          [
+            86.139,
+            3.861
+          ],
+          [
+            85.306,
+            3.177
+          ],
+          [
+            84.355,
+            2.669
+          ],
+          [
+            83.323,
+            2.356
+          ],
+          [
+            82.25,
+            2.25
+          ],
+          [
+            -260.0,
+            2.25
+          ]
+        ]
+      },
+      {
+        "id": "r_va_n",
+        "speed_limit_kmh": 40,
+        "points": [
+          [
+            -87.75,
+            -130.0
+          ],
+          [
+            -87.75,
+            260.0
+          ]
+        ]
+      },
+      {
+        "id": "r_va_s",
+        "speed_limit_kmh": 40,
+        "points": [
+          [
+            -92.25,
+            260.0
+          ],
+          [
+            -92.25,
+            4.75
+          ],
+          [
+            -92.115,
+            3.384
+          ],
+          [
+            -91.717,
+            2.071
+          ],
+          [
+            -91.07,
+            0.861
+          ],
+          [
+            -90.2,
+            -0.2
+          ],
+          [
+            -89.139,
+            -1.07
+          ],
+          [
+            -87.929,
+            -1.717
+          ],
+          [
+            -86.616,
+            -2.115
+          ],
+          [
+            -85.25,
+            -2.25
+          ],
+          [
+            260.0,
+            -2.25
+          ]
+        ]
+      },
+      {
+        "id": "r_os_n",
+        "speed_limit_kmh": 40,
+        "points": [
+          [
+            92.25,
+            -130.0
+          ],
+          [
+            92.25,
+            125.25
+          ],
+          [
+            92.115,
+            126.616
+          ],
+          [
+            91.717,
+            127.929
+          ],
+          [
+            91.07,
+            129.139
+          ],
+          [
+            90.2,
+            130.2
+          ],
+          [
+            89.139,
+            131.07
+          ],
+          [
+            87.929,
+            131.717
+          ],
+          [
+            86.616,
+            132.115
+          ],
+          [
+            85.25,
+            132.25
+          ],
+          [
+            -260.0,
+            132.25
+          ]
+        ]
+      },
+      {
+        "id": "r_os_s",
+        "speed_limit_kmh": 40,
+        "points": [
+          [
+            87.75,
+            260.0
+          ],
+          [
+            87.75,
+            -130.0
+          ]
+        ]
+      }
+    ],
+    "carriageways": [
+      {
+        "id": "storgatan",
+        "points": [
+          [
+            -260.0,
+            0.0
+          ],
+          [
+            260.0,
+            0.0
+          ]
+        ],
+        "width": 9.0,
+        "centre_line": "dashed"
+      },
+      {
+        "id": "norra",
+        "points": [
+          [
+            -260.0,
+            130.0
+          ],
+          [
+            260.0,
+            130.0
+          ]
+        ],
+        "width": 9.0,
+        "centre_line": "dashed"
+      },
+      {
+        "id": "vastra",
+        "points": [
+          [
+            -90.0,
+            -130.0
+          ],
+          [
+            -90.0,
+            260.0
+          ]
+        ],
+        "width": 9.0,
+        "centre_line": "dashed"
+      },
+      {
+        "id": "ostra",
+        "points": [
+          [
+            90.0,
+            -130.0
+          ],
+          [
+            90.0,
+            260.0
+          ]
+        ],
+        "width": 9.0,
+        "centre_line": "dashed"
+      }
+    ],
+    "zones": [
+      {
+        "id": "fin_storgatan_e1",
+        "shape": "rect",
+        "min": [
+          -60.0,
+          -4.5
+        ],
+        "max": [
+          -30.0,
+          0.0
+        ]
+      },
+      {
+        "id": "fin_storgatan_e2",
+        "shape": "rect",
+        "min": [
+          215.0,
+          -4.5
+        ],
+        "max": [
+          245.0,
+          0.0
+        ]
+      },
+      {
+        "id": "fin_storgatan_w0",
+        "shape": "rect",
+        "min": [
+          200.0,
+          0.0
+        ],
+        "max": [
+          230.0,
+          4.5
+        ]
+      },
+      {
+        "id": "fin_storgatan_w1",
+        "shape": "rect",
+        "min": [
+          30.0,
+          0.0
+        ],
+        "max": [
+          60.0,
+          4.5
+        ]
+      },
+      {
+        "id": "fin_storgatan_w2",
+        "shape": "rect",
+        "min": [
+          -245.0,
+          0.0
+        ],
+        "max": [
+          -215.0,
+          4.5
+        ]
+      },
+      {
+        "id": "fin_norra_e0",
+        "shape": "rect",
+        "min": [
+          -230.0,
+          125.5
+        ],
+        "max": [
+          -200.0,
+          130.0
+        ]
+      },
+      {
+        "id": "fin_norra_e1",
+        "shape": "rect",
+        "min": [
+          -60.0,
+          125.5
+        ],
+        "max": [
+          -30.0,
+          130.0
+        ]
+      },
+      {
+        "id": "fin_norra_e2",
+        "shape": "rect",
+        "min": [
+          215.0,
+          125.5
+        ],
+        "max": [
+          245.0,
+          130.0
+        ]
+      },
+      {
+        "id": "fin_norra_w0",
+        "shape": "rect",
+        "min": [
+          200.0,
+          130.0
+        ],
+        "max": [
+          230.0,
+          134.5
+        ]
+      },
+      {
+        "id": "fin_norra_w1",
+        "shape": "rect",
+        "min": [
+          30.0,
+          130.0
+        ],
+        "max": [
+          60.0,
+          134.5
+        ]
+      },
+      {
+        "id": "fin_norra_w2",
+        "shape": "rect",
+        "min": [
+          -245.0,
+          130.0
+        ],
+        "max": [
+          -215.0,
+          134.5
+        ]
+      },
+      {
+        "id": "fin_vastra_n0",
+        "shape": "rect",
+        "min": [
+          -90.0,
+          -100.0
+        ],
+        "max": [
+          -85.5,
+          -70.0
+        ]
+      },
+      {
+        "id": "fin_vastra_n1",
+        "shape": "rect",
+        "min": [
+          -90.0,
+          30.0
+        ],
+        "max": [
+          -85.5,
+          60.0
+        ]
+      },
+      {
+        "id": "fin_vastra_n2",
+        "shape": "rect",
+        "min": [
+          -90.0,
+          215.0
+        ],
+        "max": [
+          -85.5,
+          245.0
+        ]
+      },
+      {
+        "id": "fin_vastra_s0",
+        "shape": "rect",
+        "min": [
+          -94.5,
+          200.0
+        ],
+        "max": [
+          -90.0,
+          230.0
+        ]
+      },
+      {
+        "id": "fin_vastra_s1",
+        "shape": "rect",
+        "min": [
+          -94.5,
+          70.0
+        ],
+        "max": [
+          -90.0,
+          100.0
+        ]
+      },
+      {
+        "id": "fin_vastra_s2",
+        "shape": "rect",
+        "min": [
+          -94.5,
+          -115.0
+        ],
+        "max": [
+          -90.0,
+          -85.0
+        ]
+      },
+      {
+        "id": "fin_ostra_n0",
+        "shape": "rect",
+        "min": [
+          90.0,
+          -100.0
+        ],
+        "max": [
+          94.5,
+          -70.0
+        ]
+      },
+      {
+        "id": "fin_ostra_n1",
+        "shape": "rect",
+        "min": [
+          90.0,
+          30.0
+        ],
+        "max": [
+          94.5,
+          60.0
+        ]
+      },
+      {
+        "id": "fin_ostra_n2",
+        "shape": "rect",
+        "min": [
+          90.0,
+          215.0
+        ],
+        "max": [
+          94.5,
+          245.0
+        ]
+      },
+      {
+        "id": "fin_ostra_s0",
+        "shape": "rect",
+        "min": [
+          85.5,
+          200.0
+        ],
+        "max": [
+          90.0,
+          230.0
+        ]
+      },
+      {
+        "id": "fin_ostra_s1",
+        "shape": "rect",
+        "min": [
+          85.5,
+          70.0
+        ],
+        "max": [
+          90.0,
+          100.0
+        ]
+      },
+      {
+        "id": "fin_ostra_s2",
+        "shape": "rect",
+        "min": [
+          85.5,
+          -115.0
+        ],
+        "max": [
+          90.0,
+          -85.0
+        ]
+      },
+      {
+        "id": "k1_at",
+        "shape": "rect",
+        "min": [
+          -96.0,
+          -6.0
+        ],
+        "max": [
+          -84.0,
+          6.0
+        ]
+      },
+      {
+        "id": "k1_to_e",
+        "shape": "rect",
+        "min": [
+          -79.0,
+          -4.5
+        ],
+        "max": [
+          -69.0,
+          0.0
+        ]
+      },
+      {
+        "id": "k1_to_w",
+        "shape": "rect",
+        "min": [
+          -111.0,
+          0.0
+        ],
+        "max": [
+          -101.0,
+          4.5
+        ]
+      },
+      {
+        "id": "k1_to_s",
+        "shape": "rect",
+        "min": [
+          -94.5,
+          -21.0
+        ],
+        "max": [
+          -90.0,
+          -11.0
+        ]
+      },
+      {
+        "id": "k1_to_n",
+        "shape": "rect",
+        "min": [
+          -90.0,
+          11.0
+        ],
+        "max": [
+          -85.5,
+          21.0
+        ]
+      },
+      {
+        "id": "k2_at",
+        "shape": "rect",
+        "min": [
+          84.0,
+          -6.0
+        ],
+        "max": [
+          96.0,
+          6.0
+        ]
+      },
+      {
+        "id": "k2_to_e",
+        "shape": "rect",
+        "min": [
+          101.0,
+          -4.5
+        ],
+        "max": [
+          111.0,
+          0.0
+        ]
+      },
+      {
+        "id": "k2_to_w",
+        "shape": "rect",
+        "min": [
+          69.0,
+          0.0
+        ],
+        "max": [
+          79.0,
+          4.5
+        ]
+      },
+      {
+        "id": "k2_to_s",
+        "shape": "rect",
+        "min": [
+          85.5,
+          -21.0
+        ],
+        "max": [
+          90.0,
+          -11.0
+        ]
+      },
+      {
+        "id": "k2_to_n",
+        "shape": "rect",
+        "min": [
+          90.0,
+          11.0
+        ],
+        "max": [
+          94.5,
+          21.0
+        ]
+      },
+      {
+        "id": "k3_at",
+        "shape": "rect",
+        "min": [
+          -96.0,
+          124.0
+        ],
+        "max": [
+          -84.0,
+          136.0
+        ]
+      },
+      {
+        "id": "k3_to_e",
+        "shape": "rect",
+        "min": [
+          -79.0,
+          125.5
+        ],
+        "max": [
+          -69.0,
+          130.0
+        ]
+      },
+      {
+        "id": "k3_to_w",
+        "shape": "rect",
+        "min": [
+          -111.0,
+          130.0
+        ],
+        "max": [
+          -101.0,
+          134.5
+        ]
+      },
+      {
+        "id": "k3_to_s",
+        "shape": "rect",
+        "min": [
+          -94.5,
+          109.0
+        ],
+        "max": [
+          -90.0,
+          119.0
+        ]
+      },
+      {
+        "id": "k3_to_n",
+        "shape": "rect",
+        "min": [
+          -90.0,
+          141.0
+        ],
+        "max": [
+          -85.5,
+          151.0
+        ]
+      },
+      {
+        "id": "k4_at",
+        "shape": "rect",
+        "min": [
+          84.0,
+          124.0
+        ],
+        "max": [
+          96.0,
+          136.0
+        ]
+      },
+      {
+        "id": "k4_to_e",
+        "shape": "rect",
+        "min": [
+          101.0,
+          125.5
+        ],
+        "max": [
+          111.0,
+          130.0
+        ]
+      },
+      {
+        "id": "k4_to_w",
+        "shape": "rect",
+        "min": [
+          69.0,
+          130.0
+        ],
+        "max": [
+          79.0,
+          134.5
+        ]
+      },
+      {
+        "id": "k4_to_s",
+        "shape": "rect",
+        "min": [
+          85.5,
+          109.0
+        ],
+        "max": [
+          90.0,
+          119.0
+        ]
+      },
+      {
+        "id": "k4_to_n",
+        "shape": "rect",
+        "min": [
+          90.0,
+          141.0
+        ],
+        "max": [
+          94.5,
+          151.0
+        ]
+      },
+      {
+        "id": "speed_storgatan",
+        "shape": "rect",
+        "min": [
+          -265.0,
+          -4.5
+        ],
+        "max": [
+          265.0,
+          4.5
+        ]
+      },
+      {
+        "id": "speed_norra",
+        "shape": "rect",
+        "min": [
+          -265.0,
+          125.5
+        ],
+        "max": [
+          265.0,
+          134.5
+        ]
+      },
+      {
+        "id": "speed_vastra",
+        "shape": "rect",
+        "min": [
+          -94.5,
+          -135.0
+        ],
+        "max": [
+          -85.5,
+          265.0
+        ]
+      },
+      {
+        "id": "speed_ostra",
+        "shape": "rect",
+        "min": [
+          85.5,
+          -135.0
+        ],
+        "max": [
+          94.5,
+          265.0
+        ]
+      },
+      {
+        "id": "leftturn_k1_180",
+        "shape": "rect",
+        "min": [
+          -94.5,
+          -4.5
+        ],
+        "max": [
+          -85.5,
+          1.0
+        ]
+      },
+      {
+        "id": "leftturn_k1_0",
+        "shape": "rect",
+        "min": [
+          -94.5,
+          -1.0
+        ],
+        "max": [
+          -85.5,
+          4.5
+        ]
+      },
+      {
+        "id": "giveway_k1_90",
+        "shape": "rect",
+        "min": [
+          -90.0,
+          -7.5
+        ],
+        "max": [
+          -85.5,
+          -2.0
+        ]
+      },
+      {
+        "id": "giveway_k1_270",
+        "shape": "rect",
+        "min": [
+          -94.5,
+          2.0
+        ],
+        "max": [
+          -90.0,
+          7.5
+        ]
+      },
+      {
+        "id": "leftturn_k2_180",
+        "shape": "rect",
+        "min": [
+          85.5,
+          -4.5
+        ],
+        "max": [
+          94.5,
+          1.0
+        ]
+      },
+      {
+        "id": "leftturn_k2_0",
+        "shape": "rect",
+        "min": [
+          85.5,
+          -1.0
+        ],
+        "max": [
+          94.5,
+          4.5
+        ]
+      },
+      {
+        "id": "giveway_k2_90",
+        "shape": "rect",
+        "min": [
+          90.0,
+          -7.5
+        ],
+        "max": [
+          94.5,
+          -2.0
+        ]
+      },
+      {
+        "id": "giveway_k2_270",
+        "shape": "rect",
+        "min": [
+          85.5,
+          2.0
+        ],
+        "max": [
+          90.0,
+          7.5
+        ]
+      },
+      {
+        "id": "giveway_k3_180",
+        "shape": "rect",
+        "min": [
+          -88.0,
+          130.0
+        ],
+        "max": [
+          -82.5,
+          134.5
+        ]
+      },
+      {
+        "id": "giveway_k3_0",
+        "shape": "rect",
+        "min": [
+          -97.5,
+          125.5
+        ],
+        "max": [
+          -92.0,
+          130.0
+        ]
+      },
+      {
+        "id": "leftturn_k3_90",
+        "shape": "rect",
+        "min": [
+          -94.5,
+          125.5
+        ],
+        "max": [
+          -89.0,
+          134.5
+        ]
+      },
+      {
+        "id": "leftturn_k3_270",
+        "shape": "rect",
+        "min": [
+          -91.0,
+          125.5
+        ],
+        "max": [
+          -85.5,
+          134.5
+        ]
+      },
+      {
+        "id": "leftturn_k4_180",
+        "shape": "rect",
+        "min": [
+          85.5,
+          125.5
+        ],
+        "max": [
+          94.5,
+          131.0
+        ]
+      },
+      {
+        "id": "leftturn_k4_0",
+        "shape": "rect",
+        "min": [
+          85.5,
+          129.0
+        ],
+        "max": [
+          94.5,
+          134.5
+        ]
+      },
+      {
+        "id": "giveway_k4_90",
+        "shape": "rect",
+        "min": [
+          90.0,
+          122.5
+        ],
+        "max": [
+          94.5,
+          128.0
+        ]
+      },
+      {
+        "id": "giveway_k4_270",
+        "shape": "rect",
+        "min": [
+          85.5,
+          132.0
+        ],
+        "max": [
+          90.0,
+          137.5
+        ]
+      }
+    ],
+    "conflict_points": [
+      {
+        "id": "cp_left_k1_180",
+        "pos": [
+          -90.0,
+          -2.25
+        ]
+      },
+      {
+        "id": "cp_left_k1_0",
+        "pos": [
+          -90.0,
+          2.25
+        ]
+      },
+      {
+        "id": "cp_k1_90_storgatan_e",
+        "pos": [
+          -87.75,
+          -2.25
+        ]
+      },
+      {
+        "id": "cp_k1_90_storgatan_w",
+        "pos": [
+          -87.75,
+          2.25
+        ]
+      },
+      {
+        "id": "cp_k1_270_storgatan_e",
+        "pos": [
+          -92.25,
+          -2.25
+        ]
+      },
+      {
+        "id": "cp_k1_270_storgatan_w",
+        "pos": [
+          -92.25,
+          2.25
+        ]
+      },
+      {
+        "id": "cp_left_k2_180",
+        "pos": [
+          90.0,
+          -2.25
+        ]
+      },
+      {
+        "id": "cp_left_k2_0",
+        "pos": [
+          90.0,
+          2.25
+        ]
+      },
+      {
+        "id": "cp_k2_90_storgatan_e",
+        "pos": [
+          92.25,
+          -2.25
+        ]
+      },
+      {
+        "id": "cp_k2_90_storgatan_w",
+        "pos": [
+          92.25,
+          2.25
+        ]
+      },
+      {
+        "id": "cp_k2_270_storgatan_e",
+        "pos": [
+          87.75,
+          -2.25
+        ]
+      },
+      {
+        "id": "cp_k2_270_storgatan_w",
+        "pos": [
+          87.75,
+          2.25
+        ]
+      },
+      {
+        "id": "cp_k3_180_vastra_n",
+        "pos": [
+          -87.75,
+          132.25
+        ]
+      },
+      {
+        "id": "cp_k3_180_vastra_s",
+        "pos": [
+          -92.25,
+          132.25
+        ]
+      },
+      {
+        "id": "cp_k3_0_vastra_n",
+        "pos": [
+          -87.75,
+          127.75
+        ]
+      },
+      {
+        "id": "cp_k3_0_vastra_s",
+        "pos": [
+          -92.25,
+          127.75
+        ]
+      },
+      {
+        "id": "cp_left_k3_90",
+        "pos": [
+          -92.25,
+          130.0
+        ]
+      },
+      {
+        "id": "cp_left_k3_270",
+        "pos": [
+          -87.75,
+          130.0
+        ]
+      },
+      {
+        "id": "cp_left_k4_180",
+        "pos": [
+          90.0,
+          127.75
+        ]
+      },
+      {
+        "id": "cp_left_k4_0",
+        "pos": [
+          90.0,
+          132.25
+        ]
+      },
+      {
+        "id": "cp_k4_90_norra_e",
+        "pos": [
+          92.25,
+          127.75
+        ]
+      },
+      {
+        "id": "cp_k4_90_norra_w",
+        "pos": [
+          92.25,
+          132.25
+        ]
+      },
+      {
+        "id": "cp_k4_270_norra_e",
+        "pos": [
+          87.75,
+          127.75
+        ]
+      },
+      {
+        "id": "cp_k4_270_norra_w",
+        "pos": [
+          87.75,
+          132.25
+        ]
+      }
+    ],
+    "network": {
+      "start_road": "storgatan_e0",
+      "roads": [
+        {
+          "id": "storgatan_e0",
+          "lane": "storgatan_e"
+        },
+        {
+          "id": "storgatan_e1",
+          "lane": "storgatan_e",
+          "finish_zone": "fin_storgatan_e1"
+        },
+        {
+          "id": "storgatan_e2",
+          "lane": "storgatan_e",
+          "finish_zone": "fin_storgatan_e2"
+        },
+        {
+          "id": "storgatan_w0",
+          "lane": "storgatan_w",
+          "finish_zone": "fin_storgatan_w0"
+        },
+        {
+          "id": "storgatan_w1",
+          "lane": "storgatan_w",
+          "finish_zone": "fin_storgatan_w1"
+        },
+        {
+          "id": "storgatan_w2",
+          "lane": "storgatan_w",
+          "finish_zone": "fin_storgatan_w2"
+        },
+        {
+          "id": "norra_e0",
+          "lane": "norra_e",
+          "finish_zone": "fin_norra_e0"
+        },
+        {
+          "id": "norra_e1",
+          "lane": "norra_e",
+          "finish_zone": "fin_norra_e1"
+        },
+        {
+          "id": "norra_e2",
+          "lane": "norra_e",
+          "finish_zone": "fin_norra_e2"
+        },
+        {
+          "id": "norra_w0",
+          "lane": "norra_w",
+          "finish_zone": "fin_norra_w0"
+        },
+        {
+          "id": "norra_w1",
+          "lane": "norra_w",
+          "finish_zone": "fin_norra_w1"
+        },
+        {
+          "id": "norra_w2",
+          "lane": "norra_w",
+          "finish_zone": "fin_norra_w2"
+        },
+        {
+          "id": "vastra_n0",
+          "lane": "vastra_n",
+          "finish_zone": "fin_vastra_n0"
+        },
+        {
+          "id": "vastra_n1",
+          "lane": "vastra_n",
+          "finish_zone": "fin_vastra_n1"
+        },
+        {
+          "id": "vastra_n2",
+          "lane": "vastra_n",
+          "finish_zone": "fin_vastra_n2"
+        },
+        {
+          "id": "vastra_s0",
+          "lane": "vastra_s",
+          "finish_zone": "fin_vastra_s0"
+        },
+        {
+          "id": "vastra_s1",
+          "lane": "vastra_s",
+          "finish_zone": "fin_vastra_s1"
+        },
+        {
+          "id": "vastra_s2",
+          "lane": "vastra_s",
+          "finish_zone": "fin_vastra_s2"
+        },
+        {
+          "id": "ostra_n0",
+          "lane": "ostra_n",
+          "finish_zone": "fin_ostra_n0"
+        },
+        {
+          "id": "ostra_n1",
+          "lane": "ostra_n",
+          "finish_zone": "fin_ostra_n1"
+        },
+        {
+          "id": "ostra_n2",
+          "lane": "ostra_n",
+          "finish_zone": "fin_ostra_n2"
+        },
+        {
+          "id": "ostra_s0",
+          "lane": "ostra_s",
+          "finish_zone": "fin_ostra_s0"
+        },
+        {
+          "id": "ostra_s1",
+          "lane": "ostra_s",
+          "finish_zone": "fin_ostra_s1"
+        },
+        {
+          "id": "ostra_s2",
+          "lane": "ostra_s",
+          "finish_zone": "fin_ostra_s2"
+        }
+      ],
+      "junctions": [
+        {
+          "id": "k1",
+          "kind": "junction",
+          "at_zone": "k1_at",
+          "moves": [
+            {
+              "from": "storgatan_w1",
+              "to": "storgatan_w2",
+              "zone": "k1_to_w",
+              "turn": "straight"
+            },
+            {
+              "from": "storgatan_w1",
+              "to": "vastra_s2",
+              "zone": "k1_to_s",
+              "turn": "left"
+            },
+            {
+              "from": "storgatan_w1",
+              "to": "vastra_n1",
+              "zone": "k1_to_n",
+              "turn": "right"
+            },
+            {
+              "from": "storgatan_e0",
+              "to": "storgatan_e1",
+              "zone": "k1_to_e",
+              "turn": "straight"
+            },
+            {
+              "from": "storgatan_e0",
+              "to": "vastra_s2",
+              "zone": "k1_to_s",
+              "turn": "right"
+            },
+            {
+              "from": "storgatan_e0",
+              "to": "vastra_n1",
+              "zone": "k1_to_n",
+              "turn": "left"
+            },
+            {
+              "from": "vastra_n0",
+              "to": "storgatan_e1",
+              "zone": "k1_to_e",
+              "turn": "right"
+            },
+            {
+              "from": "vastra_n0",
+              "to": "storgatan_w2",
+              "zone": "k1_to_w",
+              "turn": "left"
+            },
+            {
+              "from": "vastra_n0",
+              "to": "vastra_n1",
+              "zone": "k1_to_n",
+              "turn": "straight"
+            },
+            {
+              "from": "vastra_s1",
+              "to": "storgatan_e1",
+              "zone": "k1_to_e",
+              "turn": "left"
+            },
+            {
+              "from": "vastra_s1",
+              "to": "storgatan_w2",
+              "zone": "k1_to_w",
+              "turn": "right"
+            },
+            {
+              "from": "vastra_s1",
+              "to": "vastra_s2",
+              "zone": "k1_to_s",
+              "turn": "straight"
+            }
+          ]
+        },
+        {
+          "id": "k2",
+          "kind": "junction",
+          "at_zone": "k2_at",
+          "moves": [
+            {
+              "from": "storgatan_w0",
+              "to": "storgatan_w1",
+              "zone": "k2_to_w",
+              "turn": "straight"
+            },
+            {
+              "from": "storgatan_w0",
+              "to": "ostra_s2",
+              "zone": "k2_to_s",
+              "turn": "left"
+            },
+            {
+              "from": "storgatan_w0",
+              "to": "ostra_n1",
+              "zone": "k2_to_n",
+              "turn": "right"
+            },
+            {
+              "from": "storgatan_e1",
+              "to": "storgatan_e2",
+              "zone": "k2_to_e",
+              "turn": "straight"
+            },
+            {
+              "from": "storgatan_e1",
+              "to": "ostra_s2",
+              "zone": "k2_to_s",
+              "turn": "right"
+            },
+            {
+              "from": "storgatan_e1",
+              "to": "ostra_n1",
+              "zone": "k2_to_n",
+              "turn": "left"
+            },
+            {
+              "from": "ostra_n0",
+              "to": "storgatan_e2",
+              "zone": "k2_to_e",
+              "turn": "right"
+            },
+            {
+              "from": "ostra_n0",
+              "to": "storgatan_w1",
+              "zone": "k2_to_w",
+              "turn": "left"
+            },
+            {
+              "from": "ostra_n0",
+              "to": "ostra_n1",
+              "zone": "k2_to_n",
+              "turn": "straight"
+            },
+            {
+              "from": "ostra_s1",
+              "to": "storgatan_e2",
+              "zone": "k2_to_e",
+              "turn": "left"
+            },
+            {
+              "from": "ostra_s1",
+              "to": "storgatan_w1",
+              "zone": "k2_to_w",
+              "turn": "right"
+            },
+            {
+              "from": "ostra_s1",
+              "to": "ostra_s2",
+              "zone": "k2_to_s",
+              "turn": "straight"
+            }
+          ]
+        },
+        {
+          "id": "k3",
+          "kind": "junction",
+          "at_zone": "k3_at",
+          "moves": [
+            {
+              "from": "norra_w1",
+              "to": "norra_w2",
+              "zone": "k3_to_w",
+              "turn": "straight"
+            },
+            {
+              "from": "norra_w1",
+              "to": "vastra_s1",
+              "zone": "k3_to_s",
+              "turn": "left"
+            },
+            {
+              "from": "norra_w1",
+              "to": "vastra_n2",
+              "zone": "k3_to_n",
+              "turn": "right"
+            },
+            {
+              "from": "norra_e0",
+              "to": "norra_e1",
+              "zone": "k3_to_e",
+              "turn": "straight"
+            },
+            {
+              "from": "norra_e0",
+              "to": "vastra_s1",
+              "zone": "k3_to_s",
+              "turn": "right"
+            },
+            {
+              "from": "norra_e0",
+              "to": "vastra_n2",
+              "zone": "k3_to_n",
+              "turn": "left"
+            },
+            {
+              "from": "vastra_n1",
+              "to": "norra_e1",
+              "zone": "k3_to_e",
+              "turn": "right"
+            },
+            {
+              "from": "vastra_n1",
+              "to": "norra_w2",
+              "zone": "k3_to_w",
+              "turn": "left"
+            },
+            {
+              "from": "vastra_n1",
+              "to": "vastra_n2",
+              "zone": "k3_to_n",
+              "turn": "straight"
+            },
+            {
+              "from": "vastra_s0",
+              "to": "norra_e1",
+              "zone": "k3_to_e",
+              "turn": "left"
+            },
+            {
+              "from": "vastra_s0",
+              "to": "norra_w2",
+              "zone": "k3_to_w",
+              "turn": "right"
+            },
+            {
+              "from": "vastra_s0",
+              "to": "vastra_s1",
+              "zone": "k3_to_s",
+              "turn": "straight"
+            }
+          ]
+        },
+        {
+          "id": "k4",
+          "kind": "junction",
+          "at_zone": "k4_at",
+          "moves": [
+            {
+              "from": "norra_w0",
+              "to": "norra_w1",
+              "zone": "k4_to_w",
+              "turn": "straight"
+            },
+            {
+              "from": "norra_w0",
+              "to": "ostra_s1",
+              "zone": "k4_to_s",
+              "turn": "left"
+            },
+            {
+              "from": "norra_w0",
+              "to": "ostra_n2",
+              "zone": "k4_to_n",
+              "turn": "right"
+            },
+            {
+              "from": "norra_e1",
+              "to": "norra_e2",
+              "zone": "k4_to_e",
+              "turn": "straight"
+            },
+            {
+              "from": "norra_e1",
+              "to": "ostra_s1",
+              "zone": "k4_to_s",
+              "turn": "right"
+            },
+            {
+              "from": "norra_e1",
+              "to": "ostra_n2",
+              "zone": "k4_to_n",
+              "turn": "left"
+            },
+            {
+              "from": "ostra_n1",
+              "to": "norra_e2",
+              "zone": "k4_to_e",
+              "turn": "right"
+            },
+            {
+              "from": "ostra_n1",
+              "to": "norra_w1",
+              "zone": "k4_to_w",
+              "turn": "left"
+            },
+            {
+              "from": "ostra_n1",
+              "to": "ostra_n2",
+              "zone": "k4_to_n",
+              "turn": "straight"
+            },
+            {
+              "from": "ostra_s0",
+              "to": "norra_e2",
+              "zone": "k4_to_e",
+              "turn": "left"
+            },
+            {
+              "from": "ostra_s0",
+              "to": "norra_w1",
+              "zone": "k4_to_w",
+              "turn": "right"
+            },
+            {
+              "from": "ostra_s0",
+              "to": "ostra_s1",
+              "zone": "k4_to_s",
+              "turn": "straight"
+            }
+          ]
+        }
+      ]
+    },
+    "signs": [
+      {
+        "id": "c31_start",
+        "type": "c31",
+        "pos": [
+          -238.0,
+          -5.8
+        ],
+        "facing_deg": 180,
+        "rule": "speed_storgatan",
+        "fact": "rf.trafikregler.vagmarken.c31-hastighetsbegransning"
+      },
+      {
+        "id": "b1_k1_90",
+        "type": "b1",
+        "pos": [
+          -84.2,
+          -6.5
+        ],
+        "facing_deg": 270,
+        "line": [
+          [
+            -85.5,
+            -5.2
+          ],
+          [
+            -90.0,
+            -5.2
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
+        "id": "b1_k1_270",
+        "type": "b1",
+        "pos": [
+          -95.8,
+          6.5
+        ],
+        "facing_deg": 90,
+        "line": [
+          [
+            -94.5,
+            5.2
+          ],
+          [
+            -90.0,
+            5.2
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
+        "id": "b1_k2_90",
+        "type": "b1",
+        "pos": [
+          95.8,
+          -6.5
+        ],
+        "facing_deg": 270,
+        "line": [
+          [
+            94.5,
+            -5.2
+          ],
+          [
+            90.0,
+            -5.2
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
+        "id": "b1_k2_270",
+        "type": "b1",
+        "pos": [
+          84.2,
+          6.5
+        ],
+        "facing_deg": 90,
+        "line": [
+          [
+            85.5,
+            5.2
+          ],
+          [
+            90.0,
+            5.2
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
+        "id": "b1_k3_180",
+        "type": "b1",
+        "pos": [
+          -83.5,
+          135.8
+        ],
+        "facing_deg": 0,
+        "line": [
+          [
+            -84.8,
+            134.5
+          ],
+          [
+            -84.8,
+            130.0
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
+        "id": "b1_k3_0",
+        "type": "b1",
+        "pos": [
+          -96.5,
+          124.2
+        ],
+        "facing_deg": 180,
+        "line": [
+          [
+            -95.2,
+            125.5
+          ],
+          [
+            -95.2,
+            130.0
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
+        "id": "b1_k4_90",
+        "type": "b1",
+        "pos": [
+          95.8,
+          123.5
+        ],
+        "facing_deg": 270,
+        "line": [
+          [
+            94.5,
+            124.8
+          ],
+          [
+            90.0,
+            124.8
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
+        "id": "b1_k4_270",
+        "type": "b1",
+        "pos": [
+          84.2,
+          136.5
+        ],
+        "facing_deg": 90,
+        "line": [
+          [
+            85.5,
+            135.2
+          ],
+          [
+            90.0,
+            135.2
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      }
+    ],
+    "crossings": [],
+    "pedestrians": [],
+    "signals": [],
+    "bumps": []
+  },
+  "ego": {
+    "pos": [
+      -255.0,
+      -2.25
+    ],
+    "heading_deg": 0,
+    "speed_kmh": 0
+  },
+  "npcs": [
+    {
+      "id": "st_w_1",
+      "lane": "r_st_w",
+      "s0": 0,
+      "speed_kmh": 38,
+      "spawn_t": 0,
+      "drive": "careful"
+    },
+    {
+      "id": "st_w_2",
+      "lane": "r_st_w",
+      "s0": 0,
+      "speed_kmh": 38,
+      "spawn_t": 22,
+      "drive": "careful"
+    },
+    {
+      "id": "st_w_3",
+      "lane": "r_st_w",
+      "s0": 0,
+      "speed_kmh": 38,
+      "spawn_t": 50,
+      "drive": "careful"
+    },
+    {
+      "id": "st_w_4",
+      "lane": "r_st_w",
+      "s0": 0,
+      "speed_kmh": 38,
+      "spawn_t": 81,
+      "drive": "careful"
+    },
+    {
+      "id": "st_w_5",
+      "lane": "r_st_w",
+      "s0": 0,
+      "speed_kmh": 38,
+      "spawn_t": 112,
+      "drive": "careful"
+    },
+    {
+      "id": "st_w_6",
+      "lane": "r_st_w",
+      "s0": 0,
+      "speed_kmh": 38,
+      "spawn_t": 146,
+      "drive": "careful"
+    },
+    {
+      "id": "st_w_7",
+      "lane": "r_st_w",
+      "s0": 0,
+      "speed_kmh": 38,
+      "spawn_t": 180,
+      "drive": "careful"
+    },
+    {
+      "id": "st_w_8",
+      "lane": "r_st_w",
+      "s0": 0,
+      "speed_kmh": 38,
+      "spawn_t": 215,
+      "drive": "careful"
+    },
+    {
+      "id": "st_w_n_1",
+      "lane": "r_st_w_n",
+      "s0": 0,
+      "speed_kmh": 38,
+      "spawn_t": 10,
+      "drive": "careful",
+      "yield": [
+        {
+          "to": "ego",
+          "at": [
+            92.25,
+            127.75
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "norra_e",
+          "at": [
+            92.25,
+            127.75
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            92.25,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "norra_w",
+          "at": [
+            92.25,
+            132.25
+          ],
+          "gap_s": 5
+        }
+      ]
+    },
+    {
+      "id": "st_w_n_2",
+      "lane": "r_st_w_n",
+      "s0": 0,
+      "speed_kmh": 38,
+      "spawn_t": 95,
+      "drive": "careful",
+      "yield": [
+        {
+          "to": "ego",
+          "at": [
+            92.25,
+            127.75
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "norra_e",
+          "at": [
+            92.25,
+            127.75
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            92.25,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "norra_w",
+          "at": [
+            92.25,
+            132.25
+          ],
+          "gap_s": 5
+        }
+      ]
+    },
+    {
+      "id": "st_w_n_3",
+      "lane": "r_st_w_n",
+      "s0": 0,
+      "speed_kmh": 38,
+      "spawn_t": 175,
+      "drive": "careful",
+      "yield": [
+        {
+          "to": "ego",
+          "at": [
+            92.25,
+            127.75
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "norra_e",
+          "at": [
+            92.25,
+            127.75
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            92.25,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "norra_w",
+          "at": [
+            92.25,
+            132.25
+          ],
+          "gap_s": 5
+        }
+      ]
+    },
+    {
+      "id": "st_w_s_1",
+      "lane": "r_st_w_s",
+      "s0": 0,
+      "speed_kmh": 38,
+      "spawn_t": 36,
+      "drive": "careful",
+      "yield": [
+        {
+          "to": "ego",
+          "at": [
+            -91.771,
+            -2.25
+          ],
+          "gap_s": 6
+        },
+        {
+          "to": "storgatan_e",
+          "at": [
+            -91.771,
+            -2.25
+          ],
+          "gap_s": 6
+        }
+      ]
+    },
+    {
+      "id": "st_w_s_2",
+      "lane": "r_st_w_s",
+      "s0": 0,
+      "speed_kmh": 38,
+      "spawn_t": 128,
+      "drive": "careful",
+      "yield": [
+        {
+          "to": "ego",
+          "at": [
+            -91.771,
+            -2.25
+          ],
+          "gap_s": 6
+        },
+        {
+          "to": "storgatan_e",
+          "at": [
+            -91.771,
+            -2.25
+          ],
+          "gap_s": 6
+        }
+      ]
+    },
+    {
+      "id": "st_w_s_3",
+      "lane": "r_st_w_s",
+      "s0": 0,
+      "speed_kmh": 38,
+      "spawn_t": 205,
+      "drive": "careful",
+      "yield": [
+        {
+          "to": "ego",
+          "at": [
+            -91.771,
+            -2.25
+          ],
+          "gap_s": 6
+        },
+        {
+          "to": "storgatan_e",
+          "at": [
+            -91.771,
+            -2.25
+          ],
+          "gap_s": 6
+        }
+      ]
+    },
+    {
+      "id": "ny_e_1",
+      "lane": "r_ny_e",
+      "s0": 0,
+      "speed_kmh": 38,
+      "spawn_t": 2,
+      "drive": "careful",
+      "yield": [
+        {
+          "to": "ego",
+          "at": [
+            -87.75,
+            127.75
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "vastra_n",
+          "at": [
+            -87.75,
+            127.75
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            -92.25,
+            127.75
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "vastra_s",
+          "at": [
+            -92.25,
+            127.75
+          ],
+          "gap_s": 5
+        }
+      ]
+    },
+    {
+      "id": "ny_e_2",
+      "lane": "r_ny_e",
+      "s0": 0,
+      "speed_kmh": 38,
+      "spawn_t": 45,
+      "drive": "careful",
+      "yield": [
+        {
+          "to": "ego",
+          "at": [
+            -87.75,
+            127.75
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "vastra_n",
+          "at": [
+            -87.75,
+            127.75
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            -92.25,
+            127.75
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "vastra_s",
+          "at": [
+            -92.25,
+            127.75
+          ],
+          "gap_s": 5
+        }
+      ]
+    },
+    {
+      "id": "ny_e_3",
+      "lane": "r_ny_e",
+      "s0": 0,
+      "speed_kmh": 38,
+      "spawn_t": 92,
+      "drive": "careful",
+      "yield": [
+        {
+          "to": "ego",
+          "at": [
+            -87.75,
+            127.75
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "vastra_n",
+          "at": [
+            -87.75,
+            127.75
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            -92.25,
+            127.75
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "vastra_s",
+          "at": [
+            -92.25,
+            127.75
+          ],
+          "gap_s": 5
+        }
+      ]
+    },
+    {
+      "id": "ny_e_4",
+      "lane": "r_ny_e",
+      "s0": 0,
+      "speed_kmh": 38,
+      "spawn_t": 140,
+      "drive": "careful",
+      "yield": [
+        {
+          "to": "ego",
+          "at": [
+            -87.75,
+            127.75
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "vastra_n",
+          "at": [
+            -87.75,
+            127.75
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            -92.25,
+            127.75
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "vastra_s",
+          "at": [
+            -92.25,
+            127.75
+          ],
+          "gap_s": 5
+        }
+      ]
+    },
+    {
+      "id": "ny_e_5",
+      "lane": "r_ny_e",
+      "s0": 0,
+      "speed_kmh": 38,
+      "spawn_t": 190,
+      "drive": "careful",
+      "yield": [
+        {
+          "to": "ego",
+          "at": [
+            -87.75,
+            127.75
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "vastra_n",
+          "at": [
+            -87.75,
+            127.75
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            -92.25,
+            127.75
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "vastra_s",
+          "at": [
+            -92.25,
+            127.75
+          ],
+          "gap_s": 5
+        }
+      ]
+    },
+    {
+      "id": "ny_w_1",
+      "lane": "r_ny_w",
+      "s0": 0,
+      "speed_kmh": 38,
+      "spawn_t": 14,
+      "drive": "careful",
+      "yield": [
+        {
+          "to": "ego",
+          "at": [
+            -87.75,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "vastra_n",
+          "at": [
+            -87.75,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            -92.25,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "vastra_s",
+          "at": [
+            -92.25,
+            132.25
+          ],
+          "gap_s": 5
+        }
+      ]
+    },
+    {
+      "id": "ny_w_2",
+      "lane": "r_ny_w",
+      "s0": 0,
+      "speed_kmh": 38,
+      "spawn_t": 63,
+      "drive": "careful",
+      "yield": [
+        {
+          "to": "ego",
+          "at": [
+            -87.75,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "vastra_n",
+          "at": [
+            -87.75,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            -92.25,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "vastra_s",
+          "at": [
+            -92.25,
+            132.25
+          ],
+          "gap_s": 5
+        }
+      ]
+    },
+    {
+      "id": "ny_w_3",
+      "lane": "r_ny_w",
+      "s0": 0,
+      "speed_kmh": 38,
+      "spawn_t": 118,
+      "drive": "careful",
+      "yield": [
+        {
+          "to": "ego",
+          "at": [
+            -87.75,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "vastra_n",
+          "at": [
+            -87.75,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            -92.25,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "vastra_s",
+          "at": [
+            -92.25,
+            132.25
+          ],
+          "gap_s": 5
+        }
+      ]
+    },
+    {
+      "id": "ny_w_4",
+      "lane": "r_ny_w",
+      "s0": 0,
+      "speed_kmh": 38,
+      "spawn_t": 170,
+      "drive": "careful",
+      "yield": [
+        {
+          "to": "ego",
+          "at": [
+            -87.75,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "vastra_n",
+          "at": [
+            -87.75,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            -92.25,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "vastra_s",
+          "at": [
+            -92.25,
+            132.25
+          ],
+          "gap_s": 5
+        }
+      ]
+    },
+    {
+      "id": "ny_w_5",
+      "lane": "r_ny_w",
+      "s0": 0,
+      "speed_kmh": 38,
+      "spawn_t": 222,
+      "drive": "careful",
+      "yield": [
+        {
+          "to": "ego",
+          "at": [
+            -87.75,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "vastra_n",
+          "at": [
+            -87.75,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            -92.25,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "vastra_s",
+          "at": [
+            -92.25,
+            132.25
+          ],
+          "gap_s": 5
+        }
+      ]
+    },
+    {
+      "id": "ny_s_1",
+      "lane": "r_ny_s",
+      "s0": 0,
+      "speed_kmh": 38,
+      "spawn_t": 30,
+      "drive": "careful",
+      "yield": [
+        {
+          "to": "ego",
+          "at": [
+            88.229,
+            127.75
+          ],
+          "gap_s": 6
+        },
+        {
+          "to": "norra_e",
+          "at": [
+            88.229,
+            127.75
+          ],
+          "gap_s": 6
+        },
+        {
+          "to": "ego",
+          "at": [
+            82.25,
+            2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "storgatan_w",
+          "at": [
+            82.25,
+            2.25
+          ],
+          "gap_s": 5
+        }
+      ]
+    },
+    {
+      "id": "ny_s_2",
+      "lane": "r_ny_s",
+      "s0": 0,
+      "speed_kmh": 38,
+      "spawn_t": 150,
+      "drive": "careful",
+      "yield": [
+        {
+          "to": "ego",
+          "at": [
+            88.229,
+            127.75
+          ],
+          "gap_s": 6
+        },
+        {
+          "to": "norra_e",
+          "at": [
+            88.229,
+            127.75
+          ],
+          "gap_s": 6
+        },
+        {
+          "to": "ego",
+          "at": [
+            82.25,
+            2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "storgatan_w",
+          "at": [
+            82.25,
+            2.25
+          ],
+          "gap_s": 5
+        }
+      ]
+    },
+    {
+      "id": "va_n_1",
+      "lane": "r_va_n",
+      "s0": 0,
+      "speed_kmh": 38,
+      "spawn_t": 6,
+      "drive": "careful",
+      "yield": [
+        {
+          "to": "ego",
+          "at": [
+            -87.75,
+            -2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "storgatan_e",
+          "at": [
+            -87.75,
+            -2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            -87.75,
+            2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "storgatan_w",
+          "at": [
+            -87.75,
+            2.25
+          ],
+          "gap_s": 5
+        }
+      ]
+    },
+    {
+      "id": "va_n_2",
+      "lane": "r_va_n",
+      "s0": 0,
+      "speed_kmh": 38,
+      "spawn_t": 58,
+      "drive": "careful",
+      "yield": [
+        {
+          "to": "ego",
+          "at": [
+            -87.75,
+            -2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "storgatan_e",
+          "at": [
+            -87.75,
+            -2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            -87.75,
+            2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "storgatan_w",
+          "at": [
+            -87.75,
+            2.25
+          ],
+          "gap_s": 5
+        }
+      ]
+    },
+    {
+      "id": "va_n_3",
+      "lane": "r_va_n",
+      "s0": 0,
+      "speed_kmh": 38,
+      "spawn_t": 116,
+      "drive": "careful",
+      "yield": [
+        {
+          "to": "ego",
+          "at": [
+            -87.75,
+            -2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "storgatan_e",
+          "at": [
+            -87.75,
+            -2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            -87.75,
+            2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "storgatan_w",
+          "at": [
+            -87.75,
+            2.25
+          ],
+          "gap_s": 5
+        }
+      ]
+    },
+    {
+      "id": "va_n_4",
+      "lane": "r_va_n",
+      "s0": 0,
+      "speed_kmh": 38,
+      "spawn_t": 178,
+      "drive": "careful",
+      "yield": [
+        {
+          "to": "ego",
+          "at": [
+            -87.75,
+            -2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "storgatan_e",
+          "at": [
+            -87.75,
+            -2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            -87.75,
+            2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "storgatan_w",
+          "at": [
+            -87.75,
+            2.25
+          ],
+          "gap_s": 5
+        }
+      ]
+    },
+    {
+      "id": "va_s_1",
+      "lane": "r_va_s",
+      "s0": 0,
+      "speed_kmh": 38,
+      "spawn_t": 24,
+      "drive": "careful",
+      "yield": [
+        {
+          "to": "ego",
+          "at": [
+            -85.25,
+            -2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "storgatan_e",
+          "at": [
+            -85.25,
+            -2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            -91.771,
+            2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "storgatan_w",
+          "at": [
+            -91.771,
+            2.25
+          ],
+          "gap_s": 5
+        }
+      ]
+    },
+    {
+      "id": "va_s_2",
+      "lane": "r_va_s",
+      "s0": 0,
+      "speed_kmh": 38,
+      "spawn_t": 88,
+      "drive": "careful",
+      "yield": [
+        {
+          "to": "ego",
+          "at": [
+            -85.25,
+            -2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "storgatan_e",
+          "at": [
+            -85.25,
+            -2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            -91.771,
+            2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "storgatan_w",
+          "at": [
+            -91.771,
+            2.25
+          ],
+          "gap_s": 5
+        }
+      ]
+    },
+    {
+      "id": "va_s_3",
+      "lane": "r_va_s",
+      "s0": 0,
+      "speed_kmh": 38,
+      "spawn_t": 160,
+      "drive": "careful",
+      "yield": [
+        {
+          "to": "ego",
+          "at": [
+            -85.25,
+            -2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "storgatan_e",
+          "at": [
+            -85.25,
+            -2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            -91.771,
+            2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "storgatan_w",
+          "at": [
+            -91.771,
+            2.25
+          ],
+          "gap_s": 5
+        }
+      ]
+    },
+    {
+      "id": "va_s_4",
+      "lane": "r_va_s",
+      "s0": 0,
+      "speed_kmh": 38,
+      "spawn_t": 228,
+      "drive": "careful",
+      "yield": [
+        {
+          "to": "ego",
+          "at": [
+            -85.25,
+            -2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "storgatan_e",
+          "at": [
+            -85.25,
+            -2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            -91.771,
+            2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "storgatan_w",
+          "at": [
+            -91.771,
+            2.25
+          ],
+          "gap_s": 5
+        }
+      ]
+    },
+    {
+      "id": "os_n_1",
+      "lane": "r_os_n",
+      "s0": 0,
+      "speed_kmh": 38,
+      "spawn_t": 12,
+      "drive": "careful",
+      "yield": [
+        {
+          "to": "ego",
+          "at": [
+            92.25,
+            -2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "storgatan_e",
+          "at": [
+            92.25,
+            -2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            92.25,
+            2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "storgatan_w",
+          "at": [
+            92.25,
+            2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            -87.75,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "vastra_n",
+          "at": [
+            -87.75,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            -92.25,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "vastra_s",
+          "at": [
+            -92.25,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            91.771,
+            127.75
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "norra_e",
+          "at": [
+            91.771,
+            127.75
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            85.25,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "norra_w",
+          "at": [
+            85.25,
+            132.25
+          ],
+          "gap_s": 5
+        }
+      ]
+    },
+    {
+      "id": "os_n_2",
+      "lane": "r_os_n",
+      "s0": 0,
+      "speed_kmh": 38,
+      "spawn_t": 74,
+      "drive": "careful",
+      "yield": [
+        {
+          "to": "ego",
+          "at": [
+            92.25,
+            -2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "storgatan_e",
+          "at": [
+            92.25,
+            -2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            92.25,
+            2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "storgatan_w",
+          "at": [
+            92.25,
+            2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            -87.75,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "vastra_n",
+          "at": [
+            -87.75,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            -92.25,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "vastra_s",
+          "at": [
+            -92.25,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            91.771,
+            127.75
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "norra_e",
+          "at": [
+            91.771,
+            127.75
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            85.25,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "norra_w",
+          "at": [
+            85.25,
+            132.25
+          ],
+          "gap_s": 5
+        }
+      ]
+    },
+    {
+      "id": "os_n_3",
+      "lane": "r_os_n",
+      "s0": 0,
+      "speed_kmh": 38,
+      "spawn_t": 138,
+      "drive": "careful",
+      "yield": [
+        {
+          "to": "ego",
+          "at": [
+            92.25,
+            -2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "storgatan_e",
+          "at": [
+            92.25,
+            -2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            92.25,
+            2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "storgatan_w",
+          "at": [
+            92.25,
+            2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            -87.75,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "vastra_n",
+          "at": [
+            -87.75,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            -92.25,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "vastra_s",
+          "at": [
+            -92.25,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            91.771,
+            127.75
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "norra_e",
+          "at": [
+            91.771,
+            127.75
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            85.25,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "norra_w",
+          "at": [
+            85.25,
+            132.25
+          ],
+          "gap_s": 5
+        }
+      ]
+    },
+    {
+      "id": "os_n_4",
+      "lane": "r_os_n",
+      "s0": 0,
+      "speed_kmh": 38,
+      "spawn_t": 200,
+      "drive": "careful",
+      "yield": [
+        {
+          "to": "ego",
+          "at": [
+            92.25,
+            -2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "storgatan_e",
+          "at": [
+            92.25,
+            -2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            92.25,
+            2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "storgatan_w",
+          "at": [
+            92.25,
+            2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            -87.75,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "vastra_n",
+          "at": [
+            -87.75,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            -92.25,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "vastra_s",
+          "at": [
+            -92.25,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            91.771,
+            127.75
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "norra_e",
+          "at": [
+            91.771,
+            127.75
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            85.25,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "norra_w",
+          "at": [
+            85.25,
+            132.25
+          ],
+          "gap_s": 5
+        }
+      ]
+    },
+    {
+      "id": "os_s_1",
+      "lane": "r_os_s",
+      "s0": 0,
+      "speed_kmh": 38,
+      "spawn_t": 40,
+      "drive": "careful",
+      "yield": [
+        {
+          "to": "ego",
+          "at": [
+            87.75,
+            127.75
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "norra_e",
+          "at": [
+            87.75,
+            127.75
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            87.75,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "norra_w",
+          "at": [
+            87.75,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            87.75,
+            -2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "storgatan_e",
+          "at": [
+            87.75,
+            -2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            87.75,
+            2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "storgatan_w",
+          "at": [
+            87.75,
+            2.25
+          ],
+          "gap_s": 5
+        }
+      ]
+    },
+    {
+      "id": "os_s_2",
+      "lane": "r_os_s",
+      "s0": 0,
+      "speed_kmh": 38,
+      "spawn_t": 104,
+      "drive": "careful",
+      "yield": [
+        {
+          "to": "ego",
+          "at": [
+            87.75,
+            127.75
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "norra_e",
+          "at": [
+            87.75,
+            127.75
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            87.75,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "norra_w",
+          "at": [
+            87.75,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            87.75,
+            -2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "storgatan_e",
+          "at": [
+            87.75,
+            -2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            87.75,
+            2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "storgatan_w",
+          "at": [
+            87.75,
+            2.25
+          ],
+          "gap_s": 5
+        }
+      ]
+    },
+    {
+      "id": "os_s_3",
+      "lane": "r_os_s",
+      "s0": 0,
+      "speed_kmh": 38,
+      "spawn_t": 166,
+      "drive": "careful",
+      "yield": [
+        {
+          "to": "ego",
+          "at": [
+            87.75,
+            127.75
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "norra_e",
+          "at": [
+            87.75,
+            127.75
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            87.75,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "norra_w",
+          "at": [
+            87.75,
+            132.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            87.75,
+            -2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "storgatan_e",
+          "at": [
+            87.75,
+            -2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "ego",
+          "at": [
+            87.75,
+            2.25
+          ],
+          "gap_s": 5
+        },
+        {
+          "to": "storgatan_w",
+          "at": [
+            87.75,
+            2.25
+          ],
+          "gap_s": 5
+        }
+      ]
+    }
+  ],
+  "end": {
+    "zone": "fin_storgatan_e2",
+    "timeout_s": 600
+  },
+  "rules": [
+    {
+      "id": "speed_storgatan",
+      "type": "max_speed",
+      "zone": "speed_storgatan",
+      "kmh": 40,
+      "tolerance_kmh": 3,
+      "fact": "rf.trafikregler.vagmarken.c31-hastighetsbegransning",
+      "severity": "major"
+    },
+    {
+      "id": "speed_norra",
+      "type": "max_speed",
+      "zone": "speed_norra",
+      "kmh": 40,
+      "tolerance_kmh": 3,
+      "fact": "rf.trafikregler.vagmarken.c31-hastighetsbegransning",
+      "severity": "major"
+    },
+    {
+      "id": "speed_vastra",
+      "type": "max_speed",
+      "zone": "speed_vastra",
+      "kmh": 40,
+      "tolerance_kmh": 3,
+      "fact": "rf.trafikregler.vagmarken.c31-hastighetsbegransning",
+      "severity": "major"
+    },
+    {
+      "id": "speed_ostra",
+      "type": "max_speed",
+      "zone": "speed_ostra",
+      "kmh": 40,
+      "tolerance_kmh": 3,
+      "fact": "rf.trafikregler.vagmarken.c31-hastighetsbegransning",
+      "severity": "major"
+    },
+    {
+      "id": "keep_right",
+      "type": "keep_right",
+      "fact": "rf.trafikregler.korfalt.hoger",
+      "severity": "major"
+    },
+    {
+      "id": "yield_left_k1_180",
+      "type": "must_yield",
+      "zone": "leftturn_k1_180",
+      "conflict_point": "cp_left_k1_180",
+      "to_lane": "storgatan_e",
+      "min_gap_s": 3.0,
+      "heading_deg": 240,
+      "heading_tol_deg": 40,
+      "fact": "rf.trafikregler.svangning.forvissa",
+      "severity": "critical"
+    },
+    {
+      "id": "yield_left_k1_0",
+      "type": "must_yield",
+      "zone": "leftturn_k1_0",
+      "conflict_point": "cp_left_k1_0",
+      "to_lane": "storgatan_w",
+      "min_gap_s": 3.0,
+      "heading_deg": 60,
+      "heading_tol_deg": 40,
+      "fact": "rf.trafikregler.svangning.forvissa",
+      "severity": "critical"
+    },
+    {
+      "id": "yield_k1_90_storgatan_e",
+      "type": "must_yield",
+      "zone": "giveway_k1_90",
+      "conflict_point": "cp_k1_90_storgatan_e",
+      "to_lane": "storgatan_e",
+      "min_gap_s": 3.0,
+      "heading_deg": 90,
+      "heading_tol_deg": 45,
+      "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt",
+      "severity": "critical"
+    },
+    {
+      "id": "yield_k1_90_storgatan_w",
+      "type": "must_yield",
+      "zone": "giveway_k1_90",
+      "conflict_point": "cp_k1_90_storgatan_w",
+      "to_lane": "storgatan_w",
+      "min_gap_s": 3.0,
+      "heading_deg": 90,
+      "heading_tol_deg": 45,
+      "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt",
+      "severity": "critical"
+    },
+    {
+      "id": "yield_k1_270_storgatan_e",
+      "type": "must_yield",
+      "zone": "giveway_k1_270",
+      "conflict_point": "cp_k1_270_storgatan_e",
+      "to_lane": "storgatan_e",
+      "min_gap_s": 3.0,
+      "heading_deg": 270,
+      "heading_tol_deg": 45,
+      "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt",
+      "severity": "critical"
+    },
+    {
+      "id": "yield_k1_270_storgatan_w",
+      "type": "must_yield",
+      "zone": "giveway_k1_270",
+      "conflict_point": "cp_k1_270_storgatan_w",
+      "to_lane": "storgatan_w",
+      "min_gap_s": 3.0,
+      "heading_deg": 270,
+      "heading_tol_deg": 45,
+      "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt",
+      "severity": "critical"
+    },
+    {
+      "id": "yield_left_k2_180",
+      "type": "must_yield",
+      "zone": "leftturn_k2_180",
+      "conflict_point": "cp_left_k2_180",
+      "to_lane": "storgatan_e",
+      "min_gap_s": 3.0,
+      "heading_deg": 240,
+      "heading_tol_deg": 40,
+      "fact": "rf.trafikregler.svangning.forvissa",
+      "severity": "critical"
+    },
+    {
+      "id": "yield_left_k2_0",
+      "type": "must_yield",
+      "zone": "leftturn_k2_0",
+      "conflict_point": "cp_left_k2_0",
+      "to_lane": "storgatan_w",
+      "min_gap_s": 3.0,
+      "heading_deg": 60,
+      "heading_tol_deg": 40,
+      "fact": "rf.trafikregler.svangning.forvissa",
+      "severity": "critical"
+    },
+    {
+      "id": "yield_k2_90_storgatan_e",
+      "type": "must_yield",
+      "zone": "giveway_k2_90",
+      "conflict_point": "cp_k2_90_storgatan_e",
+      "to_lane": "storgatan_e",
+      "min_gap_s": 3.0,
+      "heading_deg": 90,
+      "heading_tol_deg": 45,
+      "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt",
+      "severity": "critical"
+    },
+    {
+      "id": "yield_k2_90_storgatan_w",
+      "type": "must_yield",
+      "zone": "giveway_k2_90",
+      "conflict_point": "cp_k2_90_storgatan_w",
+      "to_lane": "storgatan_w",
+      "min_gap_s": 3.0,
+      "heading_deg": 90,
+      "heading_tol_deg": 45,
+      "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt",
+      "severity": "critical"
+    },
+    {
+      "id": "yield_k2_270_storgatan_e",
+      "type": "must_yield",
+      "zone": "giveway_k2_270",
+      "conflict_point": "cp_k2_270_storgatan_e",
+      "to_lane": "storgatan_e",
+      "min_gap_s": 3.0,
+      "heading_deg": 270,
+      "heading_tol_deg": 45,
+      "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt",
+      "severity": "critical"
+    },
+    {
+      "id": "yield_k2_270_storgatan_w",
+      "type": "must_yield",
+      "zone": "giveway_k2_270",
+      "conflict_point": "cp_k2_270_storgatan_w",
+      "to_lane": "storgatan_w",
+      "min_gap_s": 3.0,
+      "heading_deg": 270,
+      "heading_tol_deg": 45,
+      "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt",
+      "severity": "critical"
+    },
+    {
+      "id": "yield_k3_180_vastra_n",
+      "type": "must_yield",
+      "zone": "giveway_k3_180",
+      "conflict_point": "cp_k3_180_vastra_n",
+      "to_lane": "vastra_n",
+      "min_gap_s": 3.0,
+      "heading_deg": 180,
+      "heading_tol_deg": 45,
+      "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt",
+      "severity": "critical"
+    },
+    {
+      "id": "yield_k3_180_vastra_s",
+      "type": "must_yield",
+      "zone": "giveway_k3_180",
+      "conflict_point": "cp_k3_180_vastra_s",
+      "to_lane": "vastra_s",
+      "min_gap_s": 3.0,
+      "heading_deg": 180,
+      "heading_tol_deg": 45,
+      "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt",
+      "severity": "critical"
+    },
+    {
+      "id": "yield_k3_0_vastra_n",
+      "type": "must_yield",
+      "zone": "giveway_k3_0",
+      "conflict_point": "cp_k3_0_vastra_n",
+      "to_lane": "vastra_n",
+      "min_gap_s": 3.0,
+      "heading_deg": 0,
+      "heading_tol_deg": 45,
+      "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt",
+      "severity": "critical"
+    },
+    {
+      "id": "yield_k3_0_vastra_s",
+      "type": "must_yield",
+      "zone": "giveway_k3_0",
+      "conflict_point": "cp_k3_0_vastra_s",
+      "to_lane": "vastra_s",
+      "min_gap_s": 3.0,
+      "heading_deg": 0,
+      "heading_tol_deg": 45,
+      "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt",
+      "severity": "critical"
+    },
+    {
+      "id": "yield_left_k3_90",
+      "type": "must_yield",
+      "zone": "leftturn_k3_90",
+      "conflict_point": "cp_left_k3_90",
+      "to_lane": "vastra_s",
+      "min_gap_s": 3.0,
+      "heading_deg": 150,
+      "heading_tol_deg": 40,
+      "fact": "rf.trafikregler.svangning.forvissa",
+      "severity": "critical"
+    },
+    {
+      "id": "yield_left_k3_270",
+      "type": "must_yield",
+      "zone": "leftturn_k3_270",
+      "conflict_point": "cp_left_k3_270",
+      "to_lane": "vastra_n",
+      "min_gap_s": 3.0,
+      "heading_deg": 330,
+      "heading_tol_deg": 40,
+      "fact": "rf.trafikregler.svangning.forvissa",
+      "severity": "critical"
+    },
+    {
+      "id": "yield_left_k4_180",
+      "type": "must_yield",
+      "zone": "leftturn_k4_180",
+      "conflict_point": "cp_left_k4_180",
+      "to_lane": "norra_e",
+      "min_gap_s": 3.0,
+      "heading_deg": 240,
+      "heading_tol_deg": 40,
+      "fact": "rf.trafikregler.svangning.forvissa",
+      "severity": "critical"
+    },
+    {
+      "id": "yield_left_k4_0",
+      "type": "must_yield",
+      "zone": "leftturn_k4_0",
+      "conflict_point": "cp_left_k4_0",
+      "to_lane": "norra_w",
+      "min_gap_s": 3.0,
+      "heading_deg": 60,
+      "heading_tol_deg": 40,
+      "fact": "rf.trafikregler.svangning.forvissa",
+      "severity": "critical"
+    },
+    {
+      "id": "yield_k4_90_norra_e",
+      "type": "must_yield",
+      "zone": "giveway_k4_90",
+      "conflict_point": "cp_k4_90_norra_e",
+      "to_lane": "norra_e",
+      "min_gap_s": 3.0,
+      "heading_deg": 90,
+      "heading_tol_deg": 45,
+      "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt",
+      "severity": "critical"
+    },
+    {
+      "id": "yield_k4_90_norra_w",
+      "type": "must_yield",
+      "zone": "giveway_k4_90",
+      "conflict_point": "cp_k4_90_norra_w",
+      "to_lane": "norra_w",
+      "min_gap_s": 3.0,
+      "heading_deg": 90,
+      "heading_tol_deg": 45,
+      "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt",
+      "severity": "critical"
+    },
+    {
+      "id": "yield_k4_270_norra_e",
+      "type": "must_yield",
+      "zone": "giveway_k4_270",
+      "conflict_point": "cp_k4_270_norra_e",
+      "to_lane": "norra_e",
+      "min_gap_s": 3.0,
+      "heading_deg": 270,
+      "heading_tol_deg": 45,
+      "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt",
+      "severity": "critical"
+    },
+    {
+      "id": "yield_k4_270_norra_w",
+      "type": "must_yield",
+      "zone": "giveway_k4_270",
+      "conflict_point": "cp_k4_270_norra_w",
+      "to_lane": "norra_w",
+      "min_gap_s": 3.0,
+      "heading_deg": 270,
+      "heading_tol_deg": 45,
+      "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt",
+      "severity": "critical"
+    }
+  ],
+  "scoring": {
+    "weights": {
+      "rules": 0.5,
+      "risk": 0.3,
+      "smooth": 0.1,
+      "eco": 0.1
+    }
+  },
+  "pass": {
+    "min_score": 75,
+    "no_critical_faults": true
+  }
+}

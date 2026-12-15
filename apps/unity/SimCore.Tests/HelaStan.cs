@@ -35,6 +35,9 @@ namespace SimCore.Tests
             int corners = hs.Network.Junctions.FindAll(j => j.Id.StartsWith("m") && j.Kind == "roundabout").Count;
             Ok(rural.Count >= 4 && corners == 4, "country road: round the town, " + rural.Count + " stretches, a roundabout at each of the 4 corners (where a motorway can join)");
             Ok(all70, "country road: 70 all the way along, also where it crosses a town street" + where);
+            var a30s = hs.Signs.FindAll(x => x.Type == "a30");
+            Ok(a30s.Count == 8 && a30s.TrueForAll(x => x.DistanceM >= 150 && x.FactId == "rf.trafikregler.vagmarken.a30-cirkulationsplats"),
+               "country road: an A30 roundabout warning with a T2 distance plate before each corner roundabout (" + a30s.Count + ")");
             Ok(hs.Signs.FindAll(x => x.Type == "c31" && x.Kmh == 70).Count >= 12 && hs.Signs.FindAll(x => x.Type == "c31" && x.Kmh == 40).Count >= 12,
                "country road: signed 70 out onto it and 40 back into town at every crossing");
         }

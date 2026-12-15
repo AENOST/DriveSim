@@ -230,6 +230,47 @@
     "notes": "Validity also ends at C32 (tillfällig hastighetsbegränsning upphör), E7 (gågata) and E9 (gångfartsområde); not modelled in the sim."
   },
   {
+    "id": "rf.trafikregler.vagmarken.a30-cirkulationsplats",
+    "area": "trafikregler",
+    "topic": "vagmarken",
+    "statement": {
+      "sv": "Vägmärket A30 Varning för cirkulationsplats är ett varningsmärke. Varningsmärken varnar för en fara och sätts upp på det avstånd från faran som gör dem mest effektiva både dag och natt.",
+      "en": "Sign A30 Warning for roundabout is a warning sign. Warning signs warn of a hazard and are put up at the distance from it that makes them most effective by day and by night."
+    },
+    "source": {
+      "type": "VMF",
+      "ref": "2 kap. 4 och 5 §§ – märke A30 Varning för cirkulationsplats",
+      "url": "https://lagen.nu/2007:90"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-15",
+      "method": "Primary text via lagen.nu (2 kap. 4 §) and SFS 2017:923 (2 kap. 5 §, A30 listed)"
+    },
+    "review": "pending",
+    "notes": "The regulation gives no fixed distance for warning signs; the distance the game shows on the T2 plate is the real distance in the track to the roundabout."
+  },
+  {
+    "id": "rf.trafikregler.vagmarken.t2-avstand",
+    "area": "trafikregler",
+    "topic": "vagmarken",
+    "statement": {
+      "sv": "Tilläggstavlan T2 Avstånd anger avståndet till det som vägmärket ovanför avser.",
+      "en": "Supplementary plate T2 Distance shows the distance to what the sign above it refers to."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Vägmärken – tilläggstavlor, T2 Avstånd",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/trafikregler-och-vagmarken/vagmarken/tillaggstavlor/avstand"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-15",
+      "method": "Transportstyrelsen's sign page read (search excerpt)"
+    },
+    "review": "pending"
+  },
+  {
     "id": "rf.trafikregler.trafiksignal.rott-gult",
     "area": "trafikregler",
     "topic": "trafiksignal",

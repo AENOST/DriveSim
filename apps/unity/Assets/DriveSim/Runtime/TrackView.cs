@@ -453,6 +453,35 @@ namespace DriveSim.Game
                 for (int i = 0; i < digits.Length; i++) glyphs[i] = Digits[digits[i] - '0'];
                 Strokes(plate.transform, glyphs, 0.13f, 0.26f, 0.06f, 0.035f, SignBlack);
             }
+            else if (sg.Type == "a30")
+            {
+                // Varning för cirkulationsplats: point-up triangle, red border, yellow field, three black arrows
+                // going round counter-clockwise. 1200 mm side, the size used out on a country road.
+                var tri = new GameObject("a30");
+                tri.transform.SetParent(plate.transform, false);
+                tri.transform.localRotation = Quaternion.Euler(0f, 0f, 180f);   // Triangle() points down; this one points up
+                Face(tri.transform, "border", Triangle(1.2f), SignRed, 0f);
+                Face(tri.transform, "field", Triangle(1.2f * 0.70f), SignYellow, -0.01f);
+                var sym = new GameObject("symbol");
+                sym.transform.SetParent(plate.transform, false);
+                sym.transform.localPosition = new Vector3(0f, -0.04f, 0f);
+                Strokes(sym.transform, new[] { RoundaboutArrows(12) }, 0.36f, 0.36f, 0f, 0.035f, SignBlack);
+                if (!double.IsNaN(sg.DistanceM))
+                {
+                    // T2 Avstånd: a white plate under the sign with the real distance, "400 m".
+                    var t2 = new GameObject("T2 " + sg.DistanceM + " m");
+                    t2.transform.SetParent(plate.transform, false);
+                    t2.transform.localPosition = new Vector3(0f, -0.62f, 0f);
+                    Face(t2.transform, "rim", Rectangle(0.86f, 0.30f), SignBlack, 0f);
+                    Face(t2.transform, "field", Rectangle(0.82f, 0.26f), SignWhite, -0.01f);
+                    string digits = ((int)System.Math.Round(sg.DistanceM)).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                    var glyphs = new float[digits.Length + 2][][];
+                    for (int i = 0; i < digits.Length; i++) glyphs[i] = Digits[digits[i] - '0'];
+                    glyphs[digits.Length] = new float[0][];       // a space
+                    glyphs[digits.Length + 1] = MetreM;
+                    Strokes(t2.transform, glyphs, 0.09f, 0.16f, 0.04f, 0.026f, SignBlack);
+                }
+            }
             else
             {
                 // Stopplikt: red octagon with a white rim and STOP.
@@ -553,6 +582,42 @@ namespace DriveSim.Game
             new[] { new float[] { 0, 0, 1, 0, 1, 1, 0, 1, 0, 0 }, new float[] { 0, .5f, 1, .5f } },  // 8
             new[] { new float[] { 1, .5f, 0, .5f, 0, 1, 1, 1, 1, 0, 0, 0 } },                        // 9
         };
+
+        // "m" for the T2 distance plate, lower case: x-height 0.6 of the box.
+        static readonly float[][] MetreM =
+        {
+            new float[] { 0, 0, 0, .6f, .5f, .6f, .5f, 0 }, new float[] { .5f, .6f, 1, .6f, 1, 0 },
+        };
+
+        /// <summary>The A30 symbol in a unit box: three arcs round the centre, counter-clockwise, each with an arrowhead.</summary>
+        static float[][] RoundaboutArrows(int segs)
+        {
+            var strokes = new System.Collections.Generic.List<float[]>();
+            const float r = 0.38f, cx = 0.5f, cy = 0.5f;
+            for (int k = 0; k < 3; k++)
+            {
+                float a0 = (k * 120f + 15f) * Mathf.Deg2Rad, a1 = (k * 120f + 95f) * Mathf.Deg2Rad;
+                var arc = new float[(segs + 1) * 2];
+                for (int i = 0; i <= segs; i++)
+                {
+                    float a = a0 + (a1 - a0) * i / segs;
+                    arc[i * 2] = cx + r * Mathf.Cos(a); arc[i * 2 + 1] = cy + r * Mathf.Sin(a);
+                }
+                strokes.Add(arc);
+                // arrowhead at the end, pointing on round (counter-clockwise)
+                float ex = cx + r * Mathf.Cos(a1), ey = cy + r * Mathf.Sin(a1);
+                float tx = -Mathf.Sin(a1), ty = Mathf.Cos(a1);          // tangent, counter-clockwise
+                float nx = Mathf.Cos(a1), ny = Mathf.Sin(a1);           // outward
+                const float L = 0.16f, Wd = 0.10f;
+                strokes.Add(new[] { ex - tx * L + nx * Wd, ey - ty * L + ny * Wd, ex, ey, ex - tx * L - nx * Wd, ey - ty * L - ny * Wd });
+            }
+            return strokes.ToArray();
+        }
+
+        static Vector3[] Rectangle(float w, float h)
+        {
+            return new[] { new Vector3(-w / 2, -h / 2, 0), new Vector3(w / 2, -h / 2, 0), new Vector3(w / 2, h / 2, 0), new Vector3(-w / 2, h / 2, 0) };
+        }
 
         /// <summary>Glyphs as strokes, centred on the plate, each in a w x h box.</summary>
         void Strokes(Transform plate, float[][][] glyphs, float w, float h, float gap, float width, Color colour)

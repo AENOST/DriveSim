@@ -33,7 +33,7 @@ namespace DriveSim.Game
 
         void Awake()
         {
-            if (Sun == null) foreach (var l in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.type == LightType.Directional) { Sun = l; break; }
+            if (Sun == null) foreach (var l in UnityEngine.Object.FindObjectsByType<Light>()) if (l.type == LightType.Directional) { Sun = l; break; }
             if (Sun != null)
             {
                 Sun.transform.rotation = Quaternion.Euler(SunAngles);
