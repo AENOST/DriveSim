@@ -1,0 +1,41 @@
+{
+  "schema": "drivesim.course/1",
+  "note": "The driving course: lessons in order, each opened by passing the one before. Add a lesson by adding an entry. 'lesson' names an authored file in ../lessons; without it the instructor plans a route with min_decisions..max_decisions junctions. See SimCore Course.cs.",
+  "lessons": [
+    {
+      "id": "c1.rondell",
+      "track": "track.roundabout.yield.001.json",
+      "lesson": "lesson.roundabout.exit.001.json",
+      "title": { "sv": "Rondellen", "en": "The roundabout" },
+      "goal": { "sv": "Lämna företräde åt dem som redan är i rondellen och ta rätt avfart.", "en": "Give way to traffic already in the roundabout and take the right exit." }
+    },
+    {
+      "id": "c2.rondell-avfarter",
+      "track": "track.roundabout.threeexits.001.json",
+      "min_decisions": 1, "max_decisions": 1,
+      "title": { "sv": "Rondell med tre avfarter", "en": "Roundabout with three exits" },
+      "goal": { "sv": "Lyssna på instruktören och välj rätt avfart av tre.", "en": "Listen to the instructor and pick the right one of three exits." }
+    },
+    {
+      "id": "c3.kvarteret",
+      "track": "track.town.block.001.json",
+      "min_decisions": 2, "max_decisions": 4,
+      "title": { "sv": "Kvarteret", "en": "The block" },
+      "goal": { "sv": "Svängar, väjningsplikt och stopplikt runt ett kvarter.", "en": "Turns, give way and stop signs around one block." }
+    },
+    {
+      "id": "c4.storgatan",
+      "track": "track.town.storgatan.001.json",
+      "min_decisions": 3, "max_decisions": 5,
+      "title": { "sv": "Storgatan", "en": "Storgatan" },
+      "goal": { "sv": "Stadstrafik: trafikljus, övergångsställen, bussar och hastighetsgränser.", "en": "Town traffic: lights, crossings, buses and speed limits." }
+    },
+    {
+      "id": "c5.hela-stan",
+      "track": "track.town.helastan.001.json",
+      "min_decisions": 5, "max_decisions": 9,
+      "title": { "sv": "Hela stan", "en": "The whole town" },
+      "goal": { "sv": "En längre lektion: över landsvägen och in genom stan, med allt du har övat på.", "en": "A longer lesson: across the country road and through town, with everything you have practised." }
+    }
+  ]
+}

@@ -86,6 +86,18 @@ namespace DriveSim.Game
         public bool Over { get { return !Waiting && (Aborted || sim == null || sim.Done || (lesson != null && lesson.Done)); } }
         float clock;   // lesson time on screen: stands still while paused, so a line does not fade behind the menu
         public RunReport Report { get; private set; }
+
+        // ---- the course (2026-12-14): lessons in order, each opened by passing the one before
+        /// <summary>The course from StreamingAssets/course/course.json, or null when there is none (then the
+        /// scene's own track and lesson settings are used, as before).</summary>
+        public Course Course { get; private set; }
+        /// <summary>The course lesson being driven, or null outside the course.</summary>
+        public CourseStep Step { get; private set; }
+        /// <summary>The learner's record. Saved after every finished, graded drive of a course lesson.</summary>
+        public CourseProgress Progress { get; private set; }
+        /// <summary>Set when the drive just finished opened a lesson that was locked before it.</summary>
+        public CourseStep JustOpened { get; private set; }
+        public int StepIndex { get { return Course != null && Step != null ? Course.Steps.IndexOf(Step) : -1; } }
         public LessonRun Lesson { get { return lesson; } }
 
         void Start()
@@ -97,6 +109,7 @@ namespace DriveSim.Game
             if (UnityEngine.Object.FindFirstObjectByType<SceneLook>() == null) gameObject.AddComponent<SceneLook>();
             ApplySettings();
             GameSettings.Changed += ApplySettings;
+            LoadCourse();
             Begin();
         }
 
@@ -124,7 +137,7 @@ namespace DriveSim.Game
             foreach (var v in npcViews) if (v != null) Destroy(v.gameObject);
             npcViews.Clear(); npcBodies.Clear(); foreach (var v in pedViews) if (v != null) Destroy(v.gameObject); pedViews.Clear(); pedFigures.Clear(); havePrev = false;
             foreach (var lamps in signalLamps) if (lamps.Length > 0 && lamps[0] != null) Destroy(lamps[0].transform.parent.gameObject); signalLamps.Clear(); direction = remarkText = null;
-            sim = null; lesson = null; Report = null; error = null; Waiting = false;
+            sim = null; lesson = null; Report = null; error = null; Waiting = false; JustOpened = null;
             eventsSeen = 0; accumulator = 0; clock = 0; Aborted = false;
             if (Restarted != null) Restarted();
             Begin();
@@ -138,6 +151,56 @@ namespace DriveSim.Game
             if (Restarted != null) Restarted();   // stop any line still waiting to be spoken
             direction = remarkText = null;
             Debug.Log("Lesson aborted by the learner - not graded, no report.");
+        }
+
+        void LoadCourse()
+        {
+            Progress = GameSettings.Course;
+            string path = Path.Combine(Application.streamingAssetsPath, "course", "course.json");
+            try { Course = Course.Parse(File.ReadAllText(path)); }   // Android: StreamingAssets needs UnityWebRequest - same open point as tracks
+            catch (Exception e) { Course = null; Debug.LogWarning("No course (" + e.Message + "): driving the scene's own track and lesson."); return; }
+            // Carry on where the learner was, if that lesson is still open; else the first open one.
+            var chosen = Course.Find(GameSettings.CurrentLesson);
+            int i = chosen != null ? Course.Steps.IndexOf(chosen) : -1;
+            if (i < 0 || Course.Status(i, Progress) == StepStatus.Locked) i = Course.NextUp(Progress);
+            ApplyStep(Course.Steps[i]);
+        }
+
+        /// <summary>Drive this course lesson: a new track (the road and town are rebuilt for it) or the same one,
+        /// and the lesson starts over. A locked lesson is refused.</summary>
+        public void Load(CourseStep s)
+        {
+            if (Course == null || s == null) return;
+            int i = Course.Steps.IndexOf(s);
+            if (i < 0 || Course.Status(i, Progress) == StepStatus.Locked) return;
+            ApplyStep(s);
+            Restart();
+        }
+
+        void ApplyStep(CourseStep s)
+        {
+            Step = s; JustOpened = null;
+            GameSettings.CurrentLesson = s.Id;
+            TrackFile = s.TrackFile;
+            if (s.Planned) { PlanRoute = true; MinDecisions = s.MinDecisions; MaxDecisions = s.MaxDecisions; RouteSeed = 0; }
+            else { PlanRoute = false; LessonFile = s.LessonFile; }
+            // The road and the town are drawn from the same track file; rebuild them only when it changes. The town
+            // first: the simulation takes its solid footprints when the drive begins.
+            var view = UnityEngine.Object.FindFirstObjectByType<TrackView>();
+            if (view != null && view.TrackFile != s.TrackFile) { view.TrackFile = s.TrackFile; view.Rebuild(); }
+            var town = UnityEngine.Object.FindFirstObjectByType<TownDressing>();
+            if (town != null && town.TrackFile != s.TrackFile) { town.TrackFile = s.TrackFile; town.Rebuild(); }
+        }
+
+        /// <summary>Records a finished, graded course drive (never an aborted one) and notes a lesson it opened.</summary>
+        void RecordCourse()
+        {
+            if (Course == null || Step == null || lesson == null || !lesson.Done || Aborted) return;
+            int i = Course.Steps.IndexOf(Step);
+            bool nextWasLocked = i + 1 < Course.Steps.Count && Course.Status(i + 1, Progress) == StepStatus.Locked;
+            Progress.Record(Step.Id, lesson.Score, lesson.Passed);
+            GameSettings.Course = Progress;
+            JustOpened = nextWasLocked && Course.Status(i + 1, Progress) != StepStatus.Locked ? Course.Steps[i + 1] : null;
         }
 
         void Begin()
@@ -273,6 +336,7 @@ namespace DriveSim.Game
             {
                 Report = Scorer.Build(sim);
                 Debug.Log("Run finished: " + Report.ToJson());
+                RecordCourse();
             }
         }
 

@@ -1090,6 +1090,7 @@ namespace SimCore.Tests
             Obstacles(root);
             FeedbackTests(root);
             SummaryTests(root);
+            CourseTests(root);
             HelaStan(root);
 
             Console.WriteLine(failed == 0

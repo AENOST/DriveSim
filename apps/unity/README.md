@@ -61,6 +61,31 @@ dotnet apps/unity/SimCore.Tests/bin/Debug/net8.0/SimCore.Tests.dll
 - **Look**: sun with soft shadows, procedural sky, haze over distance, textured grass (`SceneLook`).
 - Scenes built before this get the speedometer and the look automatically; the bigger town needs the rebuild.
 
+## The driving course: lessons that unlock (2026-12-15)
+
+- **The lessons, in order** (`StreamingAssets/course/course.json`):
+  1. the roundabout
+  2. a roundabout with three exits
+  3. the block
+  4. Storgatan
+  5. Hela stan
+- **How a lesson opens.** Passing a lesson opens the next. The first is always open.
+- **A new lesson is one entry in the course file:** a track, then either an authored `lesson` file or
+  `min_decisions`/`max_decisions` for a planned route, plus a title and a goal.
+- **The record** (`GameSettings.Course`, on the device) holds best score, passed and attempts per lesson, and
+  nothing else. Whether a lesson is locked, open or passed is worked out from it every time (`Course.Status`),
+  the same rule as the web app's roadmap.
+  - It merges by max-best, OR-passed and max-attempts, ready for account sync later.
+  - An aborted drive is not recorded.
+- **The menus.** The main menu has *Körlektioner* (the list, with status and best score, and a locked lesson
+  saying which one to pass first) and *Fortsätt: <lesson>*.
+- **After a pass**, *Nästa: <lesson>* appears, and says "Upplåst!" when this drive opened it.
+- **Switching lessons** rebuilds the road and the town for the new track (`TrackView` and `TownDressing`
+  `Rebuild()`).
+- **Not added:** night, rain, snow and ice. They need the simulation to change grip and visibility first. They
+  are not shown as locked placeholders either, since a locked button for something that doesn't exist would be
+  a promise the game can't keep.
+
 ## The end-of-lesson summary (2026-12-14)
 
 When a drive ends, the instructor sums up in three parts:
