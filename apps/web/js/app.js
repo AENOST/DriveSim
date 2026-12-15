@@ -256,6 +256,7 @@
     if (run.mode === 'cross') showScenario(item, keep);
     else if (run.mode === 'quiz') showQuiz(item, keep);
     else showSign(item, keep);
+    if (!run.answered) fitScreen();   // after answering, feedback() fits it
   }
 
   /* ----- Intersection Challenge ----- */
@@ -425,25 +426,31 @@
     fitScreen();
   }
 
-  /* Phones: after answering, the picture, the answers, the explanation and "Nästa" must fit on one
-   * screen (Kirill, 2026-12-15). CSS sizes the picture by screen height; this trims whatever still
-   * overflows - the explanation's length varies per question - by shrinking the picture (never below
-   * MIN_PX: 150 for a junction, where it stops being readable; 90 for a single sign). If even that is not enough (very short screens)
-   * the page scrolls so that "Nästa" is in view, rather than hiding text. Wide layouts are untouched. */
+  /* Phones: the picture is as big as the screen allows, and after answering the picture, the answers,
+   * the explanation and "Nästa" still fit on one screen (Kirill, 2026-12-15: first "no scrolling", then
+   * "I overdid it, make it bigger"). So the picture starts at full width, and only what actually overflows
+   * is trimmed: before answering, down to the bottom of the answer buttons; after answering, down to the
+   * bottom of the explanation card (its length varies per question). Never below MIN_PX: 150 for a
+   * junction, where it stops being readable; 90 for a single sign. If even that is not enough (very short
+   * screens) the page scrolls the card into view rather than hiding text. Wide layouts are untouched. */
   const MIN_PX = { board: 150, sign: 90 };
   function fitScreen() {
     if (window.innerWidth >= 820) return;
-    const nb = document.querySelector('[data-act="next"]');
     const pic = document.querySelector('#board svg, #signbox svg');
-    if (!nb) return;
-    const card = nb.closest('.fb') || nb;   // the whole explanation card, not just the button
-    const over = () => card.getBoundingClientRect().bottom + 8 - window.innerHeight;
-    if (pic && over() > 0) {
+    const nb = document.querySelector('[data-act="next"]');
+    const last = nb ? (nb.closest('.fb') || nb) : document.getElementById('choices');
+    if (!last) return;
+    let over = last.getBoundingClientRect().bottom + 8 - window.innerHeight;
+    if (pic && over > 0) {
       const w = pic.getBoundingClientRect().width;
       const min = pic.closest('#signbox') ? MIN_PX.sign : MIN_PX.board;
-      if (w > min) pic.style.width = Math.max(min, Math.floor(w - over())) + 'px';
+      const to = Math.max(min, Math.floor(w - over));
+      if (!nb) pic.style.transition = 'none';      // a new question: no shrink animation
+      if (to < w) { pic.style.width = to + 'px'; over -= w - to; }   // square picture: height drops as much
+      if (!nb) { void pic.getBoundingClientRect(); pic.style.transition = ''; }
     }
-    if (over() > 0) card.scrollIntoView({ block: 'end', behavior: 'smooth' });
+    // computed, not re-measured: after answering the width is still animating
+    if (nb && over > 0) setTimeout(() => last.scrollIntoView({ block: 'end', behavior: 'smooth' }), 320);
   }
 
   function next() {

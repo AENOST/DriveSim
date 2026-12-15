@@ -1649,8 +1649,8 @@ html[data-theme="light"] .rmmap, html[data-theme="light"] .rm-home { --rm-done-i
 /* ---------- One screen on a phone (Kirill, 2026-12-15: "всё должно быть на одном экране без скроллинга")
  * Core lane, added at Kirill's request; the Visual lane may restyle it as long as the goal holds:
  * on a phone, the junction, the question, the answers and - after answering - the explanation and "Nästa"
- * fit on one screen without scrolling. The board is sized by the screen's HEIGHT as well as its width;
- * the rest is tightened, and fitScreen() in js/app.js trims what a long explanation still pushes off.
+ * fit on one screen without scrolling. The board starts at full width; fitScreen() in js/app.js trims
+ * only what overflows (to the answers before answering, to the explanation after). The rest is tightened.
  * Checked by tests/e2e/smoke.py at 360×780, 390×844 and 412×915. */
 @media (max-width: 819px) {
   body:has(.run) .brand p { display: none; }              /* the subtitle, only while a round is on */
@@ -1661,9 +1661,9 @@ html[data-theme="light"] .rmmap, html[data-theme="light"] .rm-home { --rm-done-i
   .run .runbar { margin-bottom: .5rem; }
   .run .cols { gap: .55rem; }
   .run .board-wrap { padding: .35rem; }
-  .run .board { width: min(100%, clamp(170px, calc(100svh - 560px), 340px)); }
+  .run .board { width: min(100%, 360px); transition: width .3s ease; }
   .run .signbox { min-height: 0; padding: .6rem; }
-  .run #signbox svg { max-width: clamp(110px, calc(100svh - 640px), 250px); }
+  .run #signbox svg { max-width: 220px; transition: width .3s ease; }
   .run .legend { margin: .3rem .2rem 0; font-size: .78rem; }
   .run .panel { padding-top: .85rem; padding-bottom: .85rem; }
   .run .panel h2 { margin-bottom: .5rem; }
