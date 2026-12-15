@@ -1,133 +1,188 @@
-# DriveSim 🚦
+# DriveSim
 
-**Lär dig svenska trafikregler – genom att spela.**
-*Learn Swedish traffic rules – by playing.*
+**Klara teoriprovet. Bemästra körningen.**  
+*Pass your theory test. Master driving.*
 
-An interactive learning game for the Swedish rules of the road (*trafikregler*).
-Swedish and English. No install, no build step, no accounts.
+DriveSim is a Swedish driving-education platform for learners preparing for a category B driving licence. It combines theory practice, interactive traffic situations, personalised learning and progress tracking, with a separate 3D driving simulator under development.
 
-**▶ Play it:** <https://aenost.github.io/DriveSim/> *(live once GitHub Pages is switched on, see below)*
+[Open DriveSim](https://aenost.github.io/DriveSim/) · [Theory](https://aenost.github.io/DriveSim/apps/web/?view=theory) · [Simulator](https://aenost.github.io/DriveSim/apps/web/?view=simulator) · [Statistics](https://aenost.github.io/DriveSim/apps/web/?view=stats)
 
-<p>
-  <img src="docs/screenshots/home.png" alt="DriveSim start screen" width="32%">
-  <img src="docs/screenshots/junction.png" alt="Intersection Challenge: three cars at a junction with the correct passing order" width="32%">
-  <img src="docs/screenshots/quiz.png" alt="Rule Quiz with instant feedback" width="32%">
-</p>
+The web app is available in **Swedish and English**, works on desktop and mobile browsers, and requires no installation or account to start practising.
 
----
+## The platform
 
-## What's in it
+| Section | Purpose |
+| --- | --- |
+| **Hem / Home** | Start practising, discover the simulator and see your current level and daily streak. |
+| **Teori / Theory** | Access all seven study modes, from short exercises to timed mock exams. |
+| **Simulator** | Practise animated 2D traffic situations today. The separate Unity 3D simulator is in development. |
+| **Statistik / Statistics** | Follow your learning progress, daily goals, XP, levels and strengths and weaknesses across the five theory areas. |
+| **Profil / Profile & settings** | Manage your account, language, light/dark/system appearance and, when signed in, driving-school features. |
 
-| Mode | What you do |
-|---|---|
-| 🚦 **Korsningsutmaningen** *(Intersection Challenge)* | Look at a junction from above. Who may go first? Then watch the correct order play out. 14 junctions. |
-| ❓ **Regelquiz** *(Rule Quiz)* | Quick questions on alcohol limits, winter tyres, parking distances, phone use, crossings, emergency vehicles. 26 questions. |
-| 🛑 **Vägmärken** *(Road Signs)* | What does this sign mean? 10 signs. |
+### Theory and interactive practice
 
-**Topics covered:** högerregeln · väjningsplikt & STOP · huvudled · traffic lights · pedestrian & cycle crossings · roundabouts · speed · alcohol · tyres · stopping & parking · phone in the car · emergency vehicles · police signals.
+| Mode | How it works |
+| --- | --- |
+| **Provläge / Practice test** | 65 questions, 50 minutes, a pass mark of 52. Review your result, incorrect answers and performance by knowledge area after finishing. |
+| **Svagpunktsträning / Weak-spot training** | Adaptive exercises that prioritise weak topics and facts due for spaced repetition. |
+| **Blixtprov / Lightning test** | 10 questions in 8 minutes, with immediate feedback. |
+| **Din väg genom provet / Your path through the test** | A structured learning path through the five knowledge areas, with increasingly challenging levels and chapter tests. Passing a step unlocks the next. |
+| **Korsningsutmaningen / Intersection Challenge** | Decide which road user may go first, then watch the correct passing order play out in an animated junction. |
+| **Regelquiz / Rule Quiz** | Short questions on everyday traffic rules, such as parking, speed, tyres and driver responsibilities. |
+| **Vägmärken / Road Signs** | Identify Swedish road signs and learn their meanings through explanations. |
 
-**Game feel:** rounds of 8–10, instant feedback with the rule explained and its source, points and streaks, levels, and a "practise more on" list built from your mistakes. Progress is saved in your own browser (`localStorage`) and nothing leaves your device, unless you choose to sign in: optional e-mail-code accounts sync only your learning data (answers, level per topic, review schedule) to Supabase (off until the deployment is configured, see ADR-0010).
+The dedicated theory bank currently contains **314 original questions**, backed by a versioned rule catalog containing **344 rule facts**. The question and answer order can vary between attempts; questions are selected from a finite bank rather than generated live. Repetition is intentional in adaptive practice, and repeated questions across different exams remain possible.
 
-**Keyboard:** press `1`–`4` to answer, `Enter` for next.
+The mock exam covers five knowledge areas:
 
----
+- Fordonskännedom och manövrering — vehicle knowledge and manoeuvring
+- Miljö — environment
+- Trafiksäkerhet — road safety
+- Trafikregler — traffic rules
+- Personliga förutsättningar — personal factors
 
-## Run it
+The practice-test format is inspired by the Swedish theory examination, but does not reproduce the official question bank or include extra unscored pilot questions. Its area distribution is a provisional design choice.
 
-Open `apps/web/index.html` in a browser. That's it.
+### Personalised learning
 
-Or serve it locally:
+DriveSim uses a shared learner model to estimate proficiency per topic and schedule reviews of previously missed material.
+
+- Adaptive selection and spaced repetition
+- XP, levels, daily goals and streaks
+- Learning-path completion and best scores
+- Theory-test result history and knowledge-area breakdowns
+- An estimated readiness for the mock exam once enough answers have been recorded
+
+Readiness is a model-based estimate, not a guarantee of passing an official test. The difficulty model has not yet been calibrated against real learner outcomes.
+
+### Accounts and driving schools
+
+Guest learners can practise without signing in; progress is stored in the browser. The optional Supabase-backed account uses email sign-in and supports synchronising learning progress across devices.
+
+For signed-in users, the platform also includes:
+
+- Driving-school linking through an invitation code and explicit learner consent
+- A teacher view showing shared learning progress and weak areas
+- Teacher notes and practice assignments
+- Learner–school messaging with unread indicators and reporting
+- Access history, consent revocation and account deletion controls
+
+Cloud features require a configured backend and appropriate account permissions. School-shared practice data is **self-reported**, because practice scoring still runs in the browser. Messages are not end-to-end encrypted.
+
+## 3D driving simulator
+
+The Unity project is a separate, developing part of DriveSim, intended to teach traffic decisions through simulated driving lessons rather than replace real driving instruction.
+
+The current implementation includes a five-lesson course with sequential unlocking:
+
+1. Rondellen — the roundabout
+2. Rondell med tre avfarter — roundabout with three exits
+3. Kvarteret — the block
+4. Storgatan — urban traffic
+5. Hela stan — a larger town and country-road environment
+
+The simulator code includes traffic lights, pedestrian crossings, give-way and stop situations, speed-limit feedback, camera views, a speedometer, a minimap, instructor directions, fault explanations and end-of-lesson summaries. Simulation rules and scoring are separated from Unity rendering in the C# SimCore package.
+
+**Development status:** the browser currently offers the 2D intersection trainer; there is no integrated playable Unity build on the website. The Unity project has an implemented simulation core and presentation code, but editor/device behaviour and mobile performance still need verification.
+
+See the [Unity project documentation](apps/unity/README.md) for the latest implementation notes and known limitations.
+
+## Run locally
+
+### Web app
+
+Clone the repository and serve the web directory with Python 3:
 
 ```bash
-python3 -m http.server 8000 --directory apps/web   # then open http://localhost:8000
+git clone https://github.com/AENOST/DriveSim.git
+cd DriveSim
+npm run serve
 ```
 
-## Put it online (GitHub Pages)
+Open [http://localhost:8000](http://localhost:8000). No npm runtime dependencies or frontend framework are required.
 
-Repo → **Settings → Pages → Build and deployment → Deploy from a branch → `main` / `(root)` → Save.**
-After about a minute the game is live at `https://<your-user>.github.io/DriveSim/` (the root `index.html` redirects to `apps/web/`).
+The static web app is deployed through GitHub Pages; the root [index.html](index.html) redirects to `apps/web/`.
 
----
+### Unity project
 
-## How it works
+Open `apps/unity` in Unity Hub using the editor version recorded in [ProjectVersion.txt](apps/unity/ProjectSettings/ProjectVersion.txt). See the [Unity README](apps/unity/README.md) for scene generation and test commands.
 
+### Backend
+
+For a separate deployment, follow the [Supabase setup instructions](backend/supabase/README.md). Only public project configuration belongs in `apps/web/js/config.js`; never commit service-role credentials or other secrets.
+
+## Technology and architecture
+
+| Component | Technology |
+| --- | --- |
+| Web application | HTML, CSS, vanilla JavaScript, SVG traffic illustrations |
+| Learning engine | Shared, dependency-free JavaScript packages |
+| User accounts and cloud data | Supabase Auth, PostgreSQL, row-level security (RLS) |
+| 3D simulation | Unity and C#, with a separate testable SimCore |
+| Development and quality checks | Node.js, .NET 8, Python/Playwright, PostgreSQL and GitHub Actions |
+| Web hosting | GitHub Pages |
+
+### Repository layout
+
+```text
+apps/
+  web/                 Browser application and dashboard
+  unity/               Unity driving simulator and SimCore tests
+packages/
+  core/                Exam assembly, scoring, adaptive learning and progress
+  question-bank/       Bilingual theory questions
+  rule-catalog/        Sourced traffic-rule facts
+  sim-contracts/       Shared track, lesson and simulation data contracts
+backend/
+  supabase/            Database migrations, access policies and tests
+scripts/               Content generation and build utilities
+tests/                 Content, logic and browser tests
+docs/
+  design/              Architecture, roadmap and design decisions
+  review/              Content-review checklists
+  agents/              Collaboration and development documentation
+.github/               CI, security scanning and automated checks
 ```
-apps/web/index.html         page shell
-apps/web/css/style.css      look and feel
-apps/web/js/data.js         ALL content: junctions, questions, signs, UI text  ← edit here to add rules
-apps/web/js/board.js        SVG junction / road / sign drawing + the animation
-apps/web/js/app.js          game flow, scoring, progress, Swedish/English switch
-tests/validate.js           content sanity checks
-packages/rule-catalog/      sourced traffic-rule facts (single source of truth)
-packages/question-bank/     teoriprov questions (sv/en) written from those facts
-packages/core/              pure logic: exam assembly, scoring, skill model, spaced repetition
-scripts/build-web.js        bundles the packages for the web app (run `npm run build:web` after changing them; `npm test` fails if stale)
-docs/design/                architecture & design specification, ADRs
-docs/review/                generated review checklists
-docs/screenshots/           images used in this README
-.github/                    CI (tests, secret scan, CodeQL) and Dependabot
-backend/supabase/           database schema, row-level security and tests
-```
 
-Plain HTML, CSS and JavaScript. No framework, no dependencies.
+## Development and quality checks
 
-### Check the content
+Use Node.js 18+ (CI uses Node.js 20):
 
 ```bash
-node tests/validate.js   # or: npm test
+npm test
+npm run build:web
+npm run build:bank-sql
+node scripts/build-unity-facts.js
 ```
 
-Verifies that every junction has a real answer, the passing order starts with that answer, every road arm exists, the right-hand-rule chains add up, and every question and sign has both Swedish **and** English text.
+Regenerate the relevant bundles and seed files after changes to shared content. The web build also refreshes cache-version tags after JavaScript or CSS changes. The test suite checks the content, exam logic, learner model, sync, simulation contracts, translations and generated-file consistency.
 
-### Add a junction
+For additional tests, see the [core package](packages/core/README.md), [Unity tests](apps/unity/README.md) and [database tests](backend/supabase/README.md). CI also runs browser tests, database checks, secret scanning and CodeQL analysis.
 
-Add an object to `SCENARIOS` in `apps/web/js/data.js`:
+### Content contributions
 
-```js
-{ id: 'h7', topic: 'hogerregel', arms: 'NESW',
-  cars: [{ id: 'YOU', from: 'S', dir: 'straight' }, { id: 'A', from: 'E', dir: 'left' }],
-  answer: 'A', order: ['A', 'YOU'],
-  exp: T('Svensk förklaring…', 'English explanation…'), src: 'Transportstyrelsen' }
-```
+- Add or update theory questions in [packages/question-bank](packages/question-bank/README.md).
+- Maintain rule facts and source references in [packages/rule-catalog](packages/rule-catalog/README.md).
+- Add standalone intersection, quiz and sign exercises in [apps/web/js/data.js](apps/web/js/data.js).
+- Follow the [language guide](docs/adding-a-language.md) for translations.
+- Submit changes through a pull request in line with the [repository collaboration guidelines](docs/agents/COLLABORATION.md).
 
-- `from`: the arm a car enters from (`N`, `E`, `S`, `W`). You always start at the bottom (`S`).
-- `dir`: `straight`, `left` or `right`.
-- Optional: `signs: { E: 'yield' }` (`yield` / `stop` / `main`), `lights: { S: 'green' }`, `zebra: ['S']`.
+## What's next
 
-Then run `node tests/validate.js`.
+- Expand the question bank and review rule facts and question wording with human traffic-education expertise.
+- Improve visual questions, scenario coverage and adaptive-learning calibration.
+- Continue developing, testing and polishing the Unity driving course.
+- Integrate the 3D simulator with the wider platform and prepare future iOS and Android releases.
+- Improve account-backed assessment integrity and cross-device learning continuity.
 
-### Add a quiz question
+The [architecture specifications](docs/design/00-overview.md) and [design decisions](docs/design/adr/README.md) provide the background to these goals; some describe the original design rather than the current implementation.
 
-Add to `QUESTIONS` in `apps/web/js/data.js`: a topic, the question, 3–4 options (each in `sv` and `en`), the index of the correct one, an explanation and a source. Answer order is shuffled in-game.
+## Sources and educational disclaimer
 
----
+The content draws on Swedish traffic legislation and sources from [Transportstyrelsen](https://www.transportstyrelsen.se/), [Trafikverket](https://www.trafikverket.se/) and [Polisen](https://polisen.se/). Dedicated theory-bank questions link to rule facts and their sources.
 
-## Design & architecture
+The published content is still awaiting human review; see the [question-bank review](docs/review/question-bank-review.md) and [rule-catalog review](docs/review/rule-catalog-review.md) for the outstanding work.
 
-The next phase (realistic theory test + future 3D driving simulator) is specified before implementation:
-see [`docs/design/`](docs/design/00-overview.md) – overview, theory-test system, 3D foundation, platform, threat model, roadmap, open questions and [ADRs](docs/design/adr/).
+DriveSim is an independent educational project, not an official examination service or a replacement for supervised driving practice, a driving school or mandatory training. Always confirm current rules using the appropriate Swedish authorities.
 
-## Roadmap
-
-- [ ] 🚗 **Driving mode**: steer a car with the keyboard, keep to speed limits, stop for crossings
-- [ ] More junctions (more signs, cycle crossings, 2+1 roads, merging)
-- [ ] ⏱ Timed mock theory test (*teoriprov*-style)
-- [ ] More road signs (warning signs, mandatory signs)
-- [ ] Installable on phone (PWA, works offline)
-
-Ideas welcome. Open an issue.
-
----
-
-## Sources
-
-Rules are taken from official Swedish sources, and each answer in the game shows its source:
-[Transportstyrelsen](https://www.transportstyrelsen.se) ·
-[Polisen](https://polisen.se) ·
-[Trafikverket](https://www.trafikverket.se) ·
-*Trafikförordning (1998:1276)*.
-
-> **Disclaimer:** this is a practice game, not an official source.
-> Rules change. Always check current rules with Transportstyrelsen, and use an accredited driving school for your *körkort*.
-
-*Originally started as an experiment with Claude Code in VS Code.*
+Found an error or have an idea? [Open an issue](https://github.com/AENOST/DriveSim/issues).
