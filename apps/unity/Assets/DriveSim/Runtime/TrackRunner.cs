@@ -380,6 +380,7 @@ namespace DriveSim.Game
         }
 
         bool keyReverse;
+        readonly BrakePedal keyPedal = new BrakePedal();
 
         VehicleInput ReadInput()
         {
@@ -387,7 +388,8 @@ namespace DriveSim.Game
             float steer = Input.GetAxisRaw("Horizontal") * -1f;        // sim: positive steer = left
             float v = Input.GetAxisRaw("Vertical");
             if (Input.GetKeyDown(KeyCode.R)) keyReverse = !keyReverse;
-            return new VehicleInput(Mathf.Max(0f, v), Mathf.Max(0f, -v), steer, keyReverse);
+            double brk = keyPedal.Step(Mathf.Max(0f, -v), Input.GetKey(KeyCode.Space), Time.deltaTime);   // see SimCore BrakePedal
+            return new VehicleInput(Mathf.Max(0f, v), brk, steer, keyReverse);
         }
 
         void Remember()

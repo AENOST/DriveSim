@@ -752,6 +752,37 @@ namespace SimCore.Tests
             }
 
             // ---- touch controls (Controls.cs): the maths behind the on-screen wheel, tilt and blinkers
+            // ---- brake pedal (Kirill, 2026-12-15: "I get a hard-brake warning every lesson")
+            {
+                const double dt = 1.0 / 60;
+                var bp = new BrakePedal(); double peak = 0;
+                for (int k = 0; k < 600; k++) peak = Math.Max(peak, bp.Step(1, false, dt));
+                Near(peak, BrakePedal.Comfort, 1e-9, "brake: a held button settles at the comfort level, never full");
+                var bp2 = new BrakePedal(); for (int k = 0; k < 6; k++) bp2.Step(1, false, dt);
+                Ok(bp2.Pressure > 0 && bp2.Pressure < BrakePedal.Comfort * 0.3, "brake: it is pressed in, not slammed");
+                // the point of it: a full stop from 50 km/h with the button held is not a harsh brake, on the grippiest road allowed
+                var bpParams = new VehicleParams(); var st = new VehicleState { Speed = 50 / 3.6 }; var bp3 = new BrakePedal(); double minA = 0;
+                for (int k = 0; k < 1200 && st.Speed > 0; k++)
+                {
+                    double v0 = st.Speed; st = VehicleModel.Step(st, new VehicleInput(0, bp3.Step(1, false, dt), 0), 1.0, dt, bpParams);
+                    minA = Math.Min(minA, (st.Speed - v0) / dt);
+                }
+                Ok(st.Speed == 0 && minA > -4.5, "brake: holding the button stops the car from 50 km/h without a harsh brake (min " + minA.ToString("F2", CultureInfo.InvariantCulture) + " m/s2)");
+                // double tap and hold: emergency, full brake at once
+                var bp4 = new BrakePedal(); for (int k = 0; k < 5; k++) bp4.Step(1, false, dt); for (int k = 0; k < 6; k++) bp4.Step(0, false, dt);
+                bp4.Step(1, false, dt);
+                Ok(bp4.Emergency && bp4.Pressure == 1, "brake: a double tap held down is a full emergency brake");
+                var bp5 = new BrakePedal(); for (int k = 0; k < 5; k++) bp5.Step(1, false, dt); for (int k = 0; k < 40; k++) bp5.Step(0, false, dt);
+                bp5.Step(1, false, dt);
+                Ok(!bp5.Emergency && bp5.Pressure < BrakePedal.Comfort, "brake: a second press after a pause is normal braking again");
+                var bp6 = new BrakePedal(); bp6.Step(0, true, dt);
+                Ok(bp6.Pressure == 1, "brake: the emergency key brakes fully at once");
+                var bp7 = new BrakePedal(); for (int k = 0; k < 120; k++) bp7.Step(0.2, false, dt);
+                Near(bp7.Pressure, 0.2, 1e-9, "brake: a light analogue press passes through");
+                var bp8 = new BrakePedal(); for (int k = 0; k < 120; k++) bp8.Step(1, false, dt); for (int k = 0; k < 12; k++) bp8.Step(0, false, dt);
+                Ok(bp8.Pressure == 0, "brake: letting go releases the pedal within a fraction of a second");
+                Ok(new BrakePedal().Step(double.NaN, false, dt) == 0, "brake: NaN input is no brake");
+            }
             Near(InputShaping.WheelSteer(0), 0, 1e-12, "wheel: centred is straight");
             Near(InputShaping.WheelSteer(60), 0.5, 1e-12, "wheel: half way counter-clockwise is half left");
             Near(InputShaping.WheelSteer(-500), -1, 1e-12, "wheel: past full lock clamps to full right");

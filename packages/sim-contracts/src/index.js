@@ -8,7 +8,7 @@ const path = require('path');
 const FAMILIES = ['junction', 'roundabout', 'motorway', 'urban', 'rural', 'parking', 'conditions', 'special', 'vru', 'eco', 'risk'];
 const SEVERITIES = ['minor', 'major', 'critical'];
 const PREDICATES = ['max_speed', 'must_yield', 'min_following_time', 'must_stop', 'must_yield_pedestrian', 'must_stop_at_signal', 'keep_right'];
-const SIGN_TYPES = ['b1', 'b2', 'c31'];
+const SIGN_TYPES = ['b1', 'b2', 'c31', 'a30'];
 const FACT_RE = /^rf\.[a-z]+\.[a-z0-9-]+\.[a-z0-9-]+$/;
 
 const isNum = x => typeof x === 'number' && Number.isFinite(x);
@@ -182,6 +182,11 @@ function validateTrack(t, facts) {
       need(!!r && r.type === 'max_speed', `sign ${sg.id}: rule ${sg.rule} is not a max_speed rule`);
       if (r) need(r.fact === sg.fact, `sign ${sg.id}: its rule cites ${r.fact}, not the sign's fact ${sg.fact}`);
     } else need(sg.rule === undefined, `sign ${sg.id}: only c31 signs name a rule`);
+    // A warning sign may carry a T2 distance plate: the real metres to what it warns of (mirrors TrackLoader).
+    if (sg.distance_m !== undefined) {
+      need(sg.type === 'a30', `sign ${sg.id}: only a warning sign carries a distance plate`);
+      need(isNum(sg.distance_m) && sg.distance_m > 0, `sign ${sg.id}: distance_m must be > 0`);
+    }
   });
 
   // Road network (ADR-0014): optional. Mirrors RoadNetwork.Build in SimCore.
