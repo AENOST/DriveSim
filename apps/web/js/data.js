@@ -553,6 +553,9 @@
     },
     rm: {
       title: T('Din väg genom provet', 'Your path through the test'),
+      homeTitle: T('Din körkortsresa', 'Your driving journey'),
+      homeScenarioPlanned: T('Körscenario – under utveckling', 'Driving scenario – in development'),
+      homeScenarioNote: T('Planerat: körscenario efter varje godkänt kapitelprov.', 'Planned: a driving scenario after every passed chapter test.'),
       intro: T('Varje kunskapsområde är uppdelat i korta nivåer. Klara en nivå till minst {p}% för att låsa upp nästa.', 'Each knowledge area is split into short levels. Clear a level at {p}% or better to unlock the next one.'),
       toMenu: T('Till menyn', 'Back to menu'),
       toMap: T('Till kartan', 'Back to the map'),

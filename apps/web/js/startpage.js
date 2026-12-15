@@ -220,20 +220,23 @@
     </button>`;
   }
   function landing(learner) {
-    return `<section class="dash-hero" aria-labelledby="dash-headline">
-      <h2 id="dash-headline">${A('headline')}<span>${A('headlineAccent')}</span></h2>
-      <p>${A('intro')}</p>
-      <div class="dash-hero-actions">
-        <button type="button" class="dash-primary" data-mode="weak">${icon('play')} ${A('begin')}</button>
-        <button type="button" class="dash-secondary" data-dashboard="simulator">${A('playSim')}</button>
-      </div>
-    </section>
-    <section class="dash-tiles" aria-label="${A('nav')}">
-      ${tile('theory', 'theoryCard', 'theoryDesc')}
-      ${tile('simulator', 'simulator', 'simDesc')}
-      ${tile('stats', 'statsCard', 'statsDesc')}
-    </section>
-    ${summary(learner)}`;
+    return `<div class="dash-home-grid">
+      <section class="dash-hero" aria-labelledby="dash-headline">
+        <h2 id="dash-headline">${A('headline')}<span>${A('headlineAccent')}</span></h2>
+        <p>${A('intro')}</p>
+        <div class="dash-hero-actions">
+          <button type="button" class="dash-primary" data-mode="weak">${icon('play')} ${A('begin')}</button>
+          <button type="button" class="dash-secondary" data-dashboard="simulator">${A('playSim')}</button>
+        </div>
+      </section>
+      ${root.DSRoadmap.homeStrip(learner, true)}
+      <section class="dash-tiles" aria-label="${A('nav')}">
+        ${tile('theory', 'theoryCard', 'theoryDesc')}
+        ${tile('simulator', 'simulator', 'simDesc')}
+        ${tile('stats', 'statsCard', 'statsDesc')}
+      </section>
+      ${summary(learner)}
+    </div>`;
   }
   function simulator() {
     return `<section class="dash-sim-page">
