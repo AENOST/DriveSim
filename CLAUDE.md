@@ -27,11 +27,18 @@ scripts/            build-web.js (cache tags), build-bank-sql.js (DB seed)
 docs/design/adr     the decisions, numbered. Read 0011 and 0012 before touching school features
 ```
 
-## 2. Three teams share this repo
+## 2. Four agents share this repo
 
-Kirill + Claude own backend, logic, data and tests. His friend + Gemini own how it looks. His dad + his
-own Claude own a third lane. **Stay in your lane**, branch, PR, let CI judge. Full matrix and the
-collision rules are in `docs/agents/COLLABORATION.md`.
+Kirill + Claude own backend, logic, data and tests. His friend + Gemini, and Kirill + ChatGPT, share how it
+looks; ChatGPT alone also owns the Unity editor side (upgrades, packages, does it open and play), because it
+runs on Kirill's machine and can open the real editor (its brief: `AGENTS.md`). His dad + his own Claude own a
+third lane. **Stay in your lane**, branch, PR, let CI judge. Full matrix and the collision rules are in
+`docs/agents/COLLABORATION.md`.
+
+Your branches start with `claude/`. One agent per branch: never push to another agent's branch, and never
+merge `main` into one — a conflict goes back to that branch's own agent via Kirill. You cannot open the Unity
+editor; Unity code you write is checked only against stubs, so say so in the PR and ask Kirill (or ChatGPT)
+to open it and read the Console.
 
 You do not own `apps/web/css/style.css`, the markup inside the `apps/web/js/*.js` template literals, or
 `index.html`'s shell. If a feature needs new markup, write the minimum that works, give it `data-`
