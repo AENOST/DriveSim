@@ -22,14 +22,15 @@ namespace DriveSim.Game
         public float MaxKmh = 140f;   // the same scale as the on-screen speedometer
 
         // ---- LOOK: the Visual lane (Gemini) may change anything between here and END LOOK. Rules: docs/agents/figures.md
-        static readonly Color Dash = new Color(0.10f, 0.105f, 0.115f), DashTop = new Color(0.07f, 0.075f, 0.08f);
-        static readonly Color Lining = new Color(0.66f, 0.66f, 0.63f), Door = new Color(0.17f, 0.175f, 0.185f);
-        static readonly Color Pillar = new Color(0.13f, 0.135f, 0.14f), WheelRim = new Color(0.05f, 0.05f, 0.055f);
-        static readonly Color DialFace = new Color(0.03f, 0.03f, 0.035f), NeedleCol = new Color(1f, 0.45f, 0.1f), MirrorGlass = new Color(0.36f, 0.43f, 0.5f);
+        static readonly Color Dash = new Color(0.10f, 0.15f, 0.22f), DashTop = new Color(0.055f, 0.08f, 0.12f);
+        static readonly Color Lining = new Color(0.66f, 0.70f, 0.75f), Door = new Color(0.17f, 0.22f, 0.29f);
+        static readonly Color Pillar = new Color(0.13f, 0.17f, 0.23f), WheelRim = VisualLook.Graphite;
+        static readonly Color DialFace = new Color(0.035f, 0.055f, 0.09f), NeedleCol = GameUI.Accent, MirrorGlass = new Color(0.40f, 0.50f, 0.62f);
+        static readonly Color Satin = VisualLook.Alloy;
         // ---- END LOOK
 
         Transform root, wheelSpin, needlePivot;
-        Color paint = new Color(0.85f, 0.25f, 0.20f);
+        Color paint = VisualLook.LearnerPaint;
         readonly Dictionary<Renderer, ShadowCastingMode> hidden = new Dictionary<Renderer, ShadowCastingMode>();
         bool shown;
 
@@ -79,6 +80,8 @@ namespace DriveSim.Game
             // Dashboard, and the dark top of it that the windscreen meets.
             Box("dash", new Vector3(0f, 0.85f, 2.07f), new Vector3(1.64f, 0.17f, 0.52f), Dash);
             Box("dash top", new Vector3(0f, 0.945f, 2.12f), new Vector3(1.64f, 0.025f, 0.42f), DashTop);
+            Box("satin dash inlay", new Vector3(0f, 0.875f, 1.803f), new Vector3(1.55f, 0.018f, 0.015f), Satin);
+            for (int i = 0; i < 3; i++) Box("air vent", new Vector3(0.43f, 0.83f + i * 0.026f, 1.801f), new Vector3(0.34f, 0.012f, 0.02f), DashTop);
             // Centre console and the screen on it.
             Box("console", new Vector3(0f, 0.62f, 1.62f), new Vector3(0.26f, 0.42f, 0.55f), Dash);
             Box("screen", new Vector3(0f, 0.88f, 1.795f), new Vector3(0.24f, 0.13f, 0.015f), DialFace, Quaternion.Euler(-12f, 0f, 0f));
@@ -112,19 +115,15 @@ namespace DriveSim.Game
             Part(PrimitiveType.Cylinder, column, new Vector3(0f, 0f, 0.16f), new Vector3(0.06f, 0.12f, 0.06f), Dash, false).localRotation = Quaternion.Euler(90f, 0f, 0f);
             wheelSpin = new GameObject("wheel").transform;
             wheelSpin.SetParent(column, false);
-            const int seg = 20; const float R = 0.185f;
-            for (int k = 0; k < seg; k++)
-            {
-                float a = k * 360f / seg;
-                var t = Part(PrimitiveType.Cube, wheelSpin, Quaternion.Euler(0f, 0f, a) * new Vector3(0f, R, 0f), new Vector3(2f * Mathf.PI * R / seg + 0.012f, 0.032f, 0.034f), WheelRim, false);
-                t.localRotation = Quaternion.Euler(0f, 0f, a);
-            }
+            const float R = 0.185f;
+            MeshPart("steering rim", wheelSpin, VisualLook.SteeringRing, Vector3.zero, Vector3.one, WheelRim);
             foreach (float a in new[] { 90f, -90f, 180f })   // three spokes: left, right, down
             {
                 var t = Part(PrimitiveType.Cube, wheelSpin, Quaternion.Euler(0f, 0f, a) * new Vector3(0f, R * 0.5f, 0f), new Vector3(0.05f, R, 0.018f), WheelRim, false);
                 t.localRotation = Quaternion.Euler(0f, 0f, a);
             }
             Part(PrimitiveType.Cylinder, wheelSpin, Vector3.zero, new Vector3(0.09f, 0.025f, 0.09f), WheelRim, false).localRotation = Quaternion.Euler(90f, 0f, 0f);
+            MeshPart("wheel centre", wheelSpin, VisualLook.ChamferedBox, new Vector3(0, 0, -0.024f), new Vector3(0.075f, 0.055f, 0.012f), Satin);
 
             // Pillars, roof lining, door tops, B-pillars.
             for (int s = -1; s <= 1; s += 2)
@@ -158,6 +157,15 @@ namespace DriveSim.Game
         {
             var t = Part(PrimitiveType.Cube, root, (a + b) * 0.5f, new Vector3(thick, thick, Vector3.Distance(a, b)), c, false);
             t.name = name; t.localRotation = Quaternion.LookRotation(b - a, Vector3.up);
+        }
+
+        static void MeshPart(string name, Transform parent, Mesh mesh, Vector3 pos, Vector3 size, Color colour)
+        {
+            var g = new GameObject(name); g.transform.SetParent(parent, false);
+            g.transform.localPosition = pos; g.transform.localScale = size;
+            g.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = Mat(colour, false);
+            r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
         }
 
         static readonly Dictionary<long, Material> mats = new Dictionary<long, Material>();

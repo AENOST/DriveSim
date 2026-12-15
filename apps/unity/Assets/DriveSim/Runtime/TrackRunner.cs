@@ -273,17 +273,27 @@ namespace DriveSim.Game
             root.SetParent(transform, false);
             root.position = new Vector3((float)sg.Pos.X, 0f, (float)sg.Pos.Y);
             root.rotation = Quaternion.Euler(0f, 90f - (float)sg.FacingDeg, 0f);
-            Part(root, PrimitiveType.Cylinder, new Vector3(0, 1.5f, 0), new Vector3(0.12f, 1.5f, 0.12f), new Color(0.25f, 0.27f, 0.29f));
-            Part(root, PrimitiveType.Cube, new Vector3(0, 3.35f, 0), new Vector3(0.38f, 1.05f, 0.26f), new Color(0.08f, 0.08f, 0.09f));
+            Part(root, PrimitiveType.Cylinder, new Vector3(0, 1.5f, 0), new Vector3(0.12f, 1.5f, 0.12f), new Color(0.35f, 0.41f, 0.47f));
+            var housing = new GameObject("bevelled signal housing");
+            housing.transform.SetParent(root, false);
+            housing.transform.localPosition = new Vector3(0, 3.35f, 0);
+            housing.transform.localScale = new Vector3(0.38f, 1.05f, 0.26f);
+            housing.AddComponent<MeshFilter>().sharedMesh = VisualLook.ChamferedBox;
+            housing.AddComponent<MeshRenderer>().sharedMaterial = SignalHousing(VisualLook.Graphite);
             var lamps = new Renderer[3];
             for (int k = 0; k < 3; k++)
             {
-                var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                float y = 3.67f - k * 0.32f;
+                // The lamp centres, order and colour state stay the same; a small visor separates each lens.
+                Part(root, PrimitiveType.Cube, new Vector3(0, y + 0.134f, 0.15f), new Vector3(0.28f, 0.028f, 0.12f), VisualLook.Graphite);
+                var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 Destroy(go.GetComponent<Collider>());
                 go.transform.SetParent(root, false);
-                go.transform.localPosition = new Vector3(0, 3.67f - k * 0.32f, 0.12f);
-                go.transform.localScale = new Vector3(0.24f, 0.24f, 0.08f);
+                go.transform.localPosition = new Vector3(0, y, 0.12f);
+                go.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                go.transform.localScale = new Vector3(0.24f, 0.04f, 0.24f);
                 lamps[k] = go.GetComponent<Renderer>();
+                lamps[k].sharedMaterial = LampMat(LampOff[k]);
             }
             return lamps;
         }
@@ -302,6 +312,20 @@ namespace DriveSim.Game
             return m;
         }
 
+        static readonly Dictionary<Color, Material> signalHousing = new Dictionary<Color, Material>();
+        static Material SignalHousing(Color c)
+        {
+            Material m;
+            if (signalHousing.TryGetValue(c, out m) && m != null) return m;
+            bool srp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline != null;
+            Shader s = Shader.Find(srp ? "Universal Render Pipeline/Lit" : "Standard");
+            if (s == null) s = Shader.Find("Standard");
+            m = new Material(s) { color = c, hideFlags = HideFlags.DontSave };
+            VisualLook.Matte(m, 0.18f);
+            signalHousing[c] = m;
+            return m;
+        }
+
         static void Part(Transform parent, PrimitiveType type, Vector3 pos, Vector3 scale, Color c)
         {
             var go = GameObject.CreatePrimitive(type);
@@ -309,9 +333,7 @@ namespace DriveSim.Game
             go.transform.SetParent(parent, false);
             go.transform.localPosition = pos; go.transform.localScale = scale;
             var r = go.GetComponent<Renderer>();
-            bool srp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline != null;
-            Shader s = Shader.Find(srp ? "Universal Render Pipeline/Lit" : "Standard");
-            if (s != null) r.material = new Material(s) { color = c };
+            r.sharedMaterial = SignalHousing(c);
         }
 
         void Update()

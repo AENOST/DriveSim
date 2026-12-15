@@ -16,7 +16,7 @@ namespace DriveSim.Game
 
         // ---- LOOK: the Visual lane (Gemini) may change anything between here and END LOOK. Rules: docs/agents/figures.md
         static readonly Color[] Skins = { new Color(0.96f, 0.80f, 0.69f), new Color(0.87f, 0.69f, 0.56f), new Color(0.72f, 0.53f, 0.40f), new Color(0.55f, 0.38f, 0.26f), new Color(0.36f, 0.25f, 0.18f) };
-        static readonly Color[] Coats = { new Color(0.15f, 0.30f, 0.55f), new Color(0.65f, 0.20f, 0.18f), new Color(0.85f, 0.65f, 0.20f), new Color(0.25f, 0.45f, 0.30f), new Color(0.45f, 0.45f, 0.48f), new Color(0.55f, 0.30f, 0.55f), new Color(0.92f, 0.92f, 0.88f), new Color(0.12f, 0.12f, 0.14f) };
+        static readonly Color[] Coats = { new Color(0.20f, 0.42f, 0.67f), new Color(0.71f, 0.29f, 0.25f), new Color(0.86f, 0.66f, 0.28f), new Color(0.29f, 0.51f, 0.37f), new Color(0.48f, 0.55f, 0.62f), new Color(0.58f, 0.36f, 0.55f), new Color(0.93f, 0.91f, 0.85f), new Color(0.18f, 0.24f, 0.32f) };
         static readonly Color[] Trousers = { new Color(0.18f, 0.18f, 0.22f), new Color(0.20f, 0.26f, 0.42f), new Color(0.35f, 0.30f, 0.25f), new Color(0.10f, 0.10f, 0.10f) };
         static readonly Color[] Hair = { new Color(0.10f, 0.08f, 0.06f), new Color(0.35f, 0.22f, 0.12f), new Color(0.75f, 0.60f, 0.35f), new Color(0.55f, 0.55f, 0.55f), new Color(0.55f, 0.20f, 0.10f) };
         // ---- END LOOK
@@ -37,7 +37,7 @@ namespace DriveSim.Game
             f.nextLook = pick(20) * 0.1f;
 
             Color skin = Skins[pick(Skins.Length)], coat = Coats[pick(Coats.Length)], legs = Trousers[pick(Trousers.Length)], hair = Hair[pick(Hair.Length)];
-            Color shoes = new Color(0.08f, 0.08f, 0.09f);
+            Color shoes = VisualLook.Graphite;
 
             var body = new GameObject("body").transform;
             body.SetParent(root.transform, false);
@@ -58,6 +58,9 @@ namespace DriveSim.Game
             // Torso pivots at the hips, so the sway and the breathing move the shoulders, arms and head with it.
             f.torso = Joint(body, "torso", new Vector3(0, 0.9f, 0));
             Part(f.torso, PrimitiveType.Cube, new Vector3(0, 0.33f, 0), new Vector3(0.42f, 0.62f, 0.24f), coat);
+            // Slim jacket opening and a collar, part of the torso (not separate animated joints).
+            Part(f.torso, PrimitiveType.Cube, new Vector3(0, 0.31f, 0.124f), new Vector3(0.025f, 0.44f, 0.012f), legs);
+            Part(f.torso, PrimitiveType.Cube, new Vector3(0, 0.60f, 0.012f), new Vector3(0.27f, 0.085f, 0.22f), coat);
             if (pick(3) == 0) Part(f.torso, PrimitiveType.Cube, new Vector3(0, 0.32f, -0.17f), new Vector3(0.3f, 0.36f, 0.12f), Coats[pick(Coats.Length)]);   // backpack
             f.neck = Joint(f.torso, "neck", new Vector3(0, 0.66f, 0));
             Part(f.neck, PrimitiveType.Sphere, new Vector3(0, 0.14f, 0), new Vector3(0.22f, 0.25f, 0.22f), skin);
@@ -135,8 +138,18 @@ namespace DriveSim.Game
 
         static void Part(Transform parent, PrimitiveType type, Vector3 pos, Vector3 size, Color col)
         {
-            var go = GameObject.CreatePrimitive(type);
-            Destroy(go.GetComponent<Collider>());
+            GameObject go;
+            if (type == PrimitiveType.Cube || type == PrimitiveType.Sphere)
+            {
+                go = new GameObject(type == PrimitiveType.Cube ? "tailored clothing" : "faceted person part");
+                go.AddComponent<MeshFilter>().sharedMesh = type == PrimitiveType.Cube ? VisualLook.ChamferedBox : VisualLook.FacetedSphere;
+                go.AddComponent<MeshRenderer>();
+            }
+            else
+            {
+                go = GameObject.CreatePrimitive(type);
+                Destroy(go.GetComponent<Collider>());
+            }
             go.transform.SetParent(parent, false);
             go.transform.localPosition = pos; go.transform.localScale = size;
             var r = go.GetComponent<Renderer>();
@@ -147,7 +160,8 @@ namespace DriveSim.Game
                 bool srp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline != null;
                 Shader sh = Shader.Find(srp ? "Universal Render Pipeline/Lit" : "Standard");
                 if (sh == null) return;
-                m = new Material(sh) { color = col };
+                m = new Material(sh) { color = col, hideFlags = HideFlags.DontSave };
+                VisualLook.Matte(m, 0.12f);
                 mats[col] = m;
             }
             r.sharedMaterial = m;

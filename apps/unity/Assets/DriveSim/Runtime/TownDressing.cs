@@ -29,23 +29,23 @@ namespace DriveSim.Game
         public string DetailsFile = "";
 
         // ---- LOOK: the Visual lane (Gemini) may change anything between here and END LOOK. Rules: docs/agents/figures.md
-        static readonly Color Pavement = new Color(0.62f, 0.62f, 0.60f);
-        static readonly Color Kerb = new Color(0.78f, 0.78f, 0.76f);
-        static readonly Color Trunk = new Color(0.36f, 0.25f, 0.17f);
-        static readonly Color LampGrey = new Color(0.25f, 0.27f, 0.29f);
-        static readonly Color LampGlow = new Color(1.0f, 0.93f, 0.70f);
-        static readonly Color Window = new Color(0.16f, 0.21f, 0.27f);
-        static readonly Color Door = new Color(0.30f, 0.20f, 0.14f);
+        static readonly Color Pavement = new Color(0.68f, 0.70f, 0.72f);
+        static readonly Color Kerb = new Color(0.77f, 0.80f, 0.82f);
+        static readonly Color Trunk = new Color(0.33f, 0.28f, 0.22f);
+        static readonly Color LampGrey = new Color(0.23f, 0.29f, 0.35f);
+        static readonly Color LampGlow = new Color(0.90f, 0.93f, 0.90f);
+        static readonly Color Window = new Color(0.16f, 0.25f, 0.34f);
+        static readonly Color Door = new Color(0.25f, 0.27f, 0.29f);
         // Facades seen in Swedish small towns: falu red, ochre, white, pale yellow, grey-blue, brick, sage.
         static readonly Color[] Facades =
         {
-            new Color(0.56f, 0.14f, 0.11f), new Color(0.82f, 0.63f, 0.31f), new Color(0.92f, 0.90f, 0.85f),
-            new Color(0.93f, 0.85f, 0.57f), new Color(0.60f, 0.67f, 0.72f), new Color(0.62f, 0.33f, 0.23f),
-            new Color(0.62f, 0.70f, 0.58f),
+            new Color(0.61f, 0.22f, 0.18f), new Color(0.78f, 0.61f, 0.40f), new Color(0.88f, 0.88f, 0.83f),
+            new Color(0.91f, 0.82f, 0.61f), new Color(0.55f, 0.67f, 0.76f), new Color(0.67f, 0.40f, 0.31f),
+            new Color(0.61f, 0.71f, 0.63f),
         };
-        static readonly Color[] Roofs = { new Color(0.20f, 0.20f, 0.22f), new Color(0.48f, 0.18f, 0.13f), new Color(0.32f, 0.34f, 0.36f) };
-        static readonly Color FaluRed = new Color(0.55f, 0.14f, 0.11f);   // farmhouses along the country road
-        static readonly Color[] Leaves = { new Color(0.24f, 0.45f, 0.20f), new Color(0.30f, 0.52f, 0.24f), new Color(0.20f, 0.38f, 0.22f) };
+        static readonly Color[] Roofs = { new Color(0.20f, 0.24f, 0.29f), new Color(0.49f, 0.23f, 0.18f), new Color(0.35f, 0.40f, 0.46f) };
+        static readonly Color FaluRed = new Color(0.58f, 0.20f, 0.16f);   // farmhouses along the country road
+        static readonly Color[] Leaves = { new Color(0.27f, 0.47f, 0.30f), new Color(0.38f, 0.56f, 0.33f), new Color(0.21f, 0.39f, 0.31f) };
         // ---- END LOOK
 
         readonly Dictionary<Color, Batch> batches = new Dictionary<Color, Batch>();
@@ -268,10 +268,10 @@ namespace DriveSim.Game
         {
             placed.Add(new Vector3(p.x, p.y, 1.6f * scale));
             Solids.Add(Obstacle.Circle(new Vec2(p.x, p.y), 0.25f * scale));   // the trunk; the crown is above the car
-            Box(Get(Trunk), V(p, 0f), 0.35f * scale, 2.2f * scale, 0.35f * scale, 0f);
+            Box(Get(Trunk), V(p, 0f), 0.35f * scale, 2.2f * scale, 0.35f * scale, Mathf.Repeat(p.x * 17f + p.y * 11f, 90f));
             Color leaf = Leaves[rng.Next(Leaves.Length)];
             Crown(Get(leaf), V(p, 2.0f * scale), 1.7f * scale, 2.6f * scale);
-            Crown(Get(leaf), V(p, 3.4f * scale), 1.2f * scale, 1.9f * scale);
+            Crown(Get(Leaves[(System.Array.IndexOf(Leaves, leaf) + 1) % Leaves.Length]), V(p, 3.4f * scale), 1.2f * scale, 1.9f * scale);
         }
 
         void Bush(Vector2 p, float scale) { Crown(Get(Leaves[rng.Next(Leaves.Length)]), V(p, 0f), 1.2f * scale, 1.0f * scale); }
@@ -283,7 +283,8 @@ namespace DriveSim.Game
             Box(Get(LampGrey), V(p, 0f), 0.14f, 5.2f, 0.14f, 0f);
             Vector2 arm = p + towardRoad * 0.9f;
             Box(Get(LampGrey), V((p + arm) * 0.5f, 5.1f), 0.12f, 0.12f, 1.0f, Mathf.Atan2(towardRoad.x, towardRoad.y) * Mathf.Rad2Deg);
-            Box(Get(LampGlow), V(arm, 4.95f), 0.45f, 0.12f, 0.3f, 0f);
+            Box(Get(LampGrey), V(arm, 5.01f), 0.45f, 0.10f, 0.30f, 0f);
+            Box(Get(LampGlow), V(arm, 4.95f), 0.38f, 0.065f, 0.25f, 0f);
         }
 
         // ---- houses
@@ -393,7 +394,13 @@ namespace DriveSim.Game
             Box(Get(facade), V(p, 0f), depth, h, w, yaw);   // box along the road: length w on the road's axis
             // Gable roof along the long side.
             float roofH = 1.6f + (float)rng.NextDouble() * 1.4f;
-            Roof(Get(Roofs[rng.Next(Roofs.Length)]), V(p, h), depth + 0.6f, roofH, w + 0.6f, yaw);
+            var roof = Get(Roofs[rng.Next(Roofs.Length)]);
+            if (floors >= 4 && Mathf.Repeat(p.x * 0.17f + p.y * 0.31f, 1f) > 0.52f)
+            {
+                Box(roof, V(p, h), depth + 0.6f, 0.28f, w + 0.6f, yaw);
+                Box(roof, V(p, h + 0.28f), depth * 0.46f, roofH * 0.48f, w * 0.45f, yaw);
+            }
+            else Roof(roof, V(p, h), depth + 0.6f, roofH, w + 0.6f, yaw);
 
             // Windows and a door on both long faces. Which face looks at the road does not matter: both get them.
             Quaternion q = Quaternion.Euler(0, yaw, 0);
@@ -413,6 +420,12 @@ namespace DriveSim.Game
                         float ww = door ? 1.0f : 1.1f, wh = door ? 2.2f : 1.3f;
                         var target = door ? Get(Door) : win;
                         Vector3 a = along * (ww * 0.5f), u = Vector3.up * (wh * 0.5f);
+                        Vector3 fa = a + along * 0.075f, fu = u + Vector3.up * 0.075f;
+                        var frame = Get(Kerb);
+                        // No shifted geometry/obstacle; a shallow painted frame sits on the existing facade.
+                        if (side > 0) frame.Quad(c + fa - fu, c - fa - fu, c - fa + fu, c + fa + fu);
+                        else frame.Quad(c - fa - fu, c + fa - fu, c + fa + fu, c - fa + fu);
+                        c += normal * 0.012f;
                         if (side > 0) target.Quad(c + a - u, c - a - u, c - a + u, c + a + u);
                         else target.Quad(c - a - u, c + a - u, c + a + u, c - a + u);
                     }
@@ -460,28 +473,43 @@ namespace DriveSim.Game
             Color? tint = null;
             Color parsed;
             if (d.TryGetValue("color", out o) && ColorUtility.TryParseHtmlString(Json.Str(o, "color"), out parsed)) tint = parsed;
-            Color wood = new Color(0.55f, 0.38f, 0.22f), metal = new Color(0.30f, 0.32f, 0.34f), stone = new Color(0.70f, 0.69f, 0.66f);
+            Color wood = new Color(0.52f, 0.40f, 0.29f), metal = LampGrey, stone = Kerb;
             Quaternion q = Quaternion.Euler(0, yaw, 0);
             System.Func<float, float, Vector2> local = (x, z) => { Vector3 v = q * new Vector3(x * sc, 0, z * sc); return p + new Vector2(v.x, v.z); };
 
             switch (type)
             {
                 case "bench":
-                    Box(Get(tint ?? wood), V(local(0, 0), 0.42f * sc), 1.8f * sc, 0.08f * sc, 0.45f * sc, yaw);
-                    Box(Get(tint ?? wood), V(local(0, -0.22f), 0.5f * sc), 1.8f * sc, 0.45f * sc, 0.06f * sc, yaw);
+                    for (int k = 0; k < 3; k++)
+                    {
+                        Box(Get(tint ?? wood), V(local(0, -0.15f + k * 0.15f), 0.42f * sc), 1.8f * sc, 0.08f * sc, 0.135f * sc, yaw);
+                        Box(Get(tint ?? wood), V(local(0, -0.22f), (0.50f + k * 0.15f) * sc), 1.8f * sc, 0.135f * sc, 0.06f * sc, yaw);
+                    }
                     Box(Get(metal), V(local(-0.8f, 0), 0), 0.06f * sc, 0.42f * sc, 0.45f * sc, yaw);
                     Box(Get(metal), V(local(0.8f, 0), 0), 0.06f * sc, 0.42f * sc, 0.45f * sc, yaw);
                     break;
                 case "picnic_table":
-                    Box(Get(tint ?? wood), V(local(0, 0), 0.72f * sc), 1.8f * sc, 0.06f * sc, 0.8f * sc, yaw);
+                    for (int k = 0; k < 3; k++) Box(Get(tint ?? wood), V(local(0, (k - 1) * 0.265f), 0.72f * sc), 1.8f * sc, 0.06f * sc, 0.25f * sc, yaw);
                     Box(Get(tint ?? wood), V(local(0, 0.65f), 0.42f * sc), 1.8f * sc, 0.06f * sc, 0.3f * sc, yaw);
                     Box(Get(tint ?? wood), V(local(0, -0.65f), 0.42f * sc), 1.8f * sc, 0.06f * sc, 0.3f * sc, yaw);
-                    Box(Get(metal), V(local(0, 0), 0), 0.1f * sc, 0.72f * sc, 0.1f * sc, yaw);
+                    foreach (float x in new[] { -0.65f, 0.65f })
+                    {
+                        Box(Get(metal), V(local(x, 0), 0), 0.10f * sc, 0.72f * sc, 0.10f * sc, yaw);
+                        Box(Get(metal), V(local(x, 0), 0.37f * sc), 0.10f * sc, 0.05f * sc, 1.5f * sc, yaw);
+                    }
                     break;
-                case "bin": Box(Get(tint ?? new Color(0.20f, 0.36f, 0.24f)), V(p, 0), 0.5f * sc, 0.9f * sc, 0.5f * sc, yaw); break;
-                case "bollard": Box(Get(tint ?? metal), V(p, 0), 0.18f * sc, 0.9f * sc, 0.18f * sc, 45f); break;
+                case "bin":
+                    Box(Get(tint ?? Leaves[2]), V(p, 0), 0.5f * sc, 0.82f * sc, 0.5f * sc, yaw);
+                    Box(Get(metal), V(p, 0.82f * sc), 0.5f * sc, 0.08f * sc, 0.5f * sc, yaw);
+                    Box(Get(Window), V(local(0, 0.253f), 0.66f * sc), 0.30f * sc, 0.10f * sc, 0.015f * sc, yaw);
+                    break;
+                case "bollard":
+                    Box(Get(tint ?? metal), V(p, 0), 0.18f * sc, 0.84f * sc, 0.18f * sc, 45f);
+                    Box(Get(stone), V(p, 0.84f * sc), 0.18f * sc, 0.06f * sc, 0.18f * sc, 45f);
+                    break;
                 case "planter":
-                    Box(Get(tint ?? stone), V(p, 0), 1.2f * sc, 0.5f * sc, 1.2f * sc, yaw);
+                    Box(Get(tint ?? stone), V(p, 0), 1.2f * sc, 0.42f * sc, 1.2f * sc, yaw);
+                    Box(Get(metal), V(p, 0.42f * sc), 1.2f * sc, 0.08f * sc, 1.2f * sc, yaw);
                     Crown(Get(Leaves[1]), V(p, 0.45f * sc), 0.55f * sc, 0.8f * sc);
                     break;
                 case "flowerbed":
@@ -489,32 +517,59 @@ namespace DriveSim.Game
                     for (int k = 0; k < 6; k++) Crown(Get(k % 2 == 0 ? (tint ?? new Color(0.85f, 0.35f, 0.55f)) : Leaves[0]), V(local(-1f + k * 0.4f, (k % 2) * 0.4f - 0.2f), 0.1f * sc), 0.22f * sc, 0.35f * sc);
                     break;
                 case "bike_rack":
-                    for (int k = 0; k < 4; k++) Box(Get(tint ?? metal), V(local(-0.75f + k * 0.5f, 0), 0), 0.05f * sc, 0.8f * sc, 0.7f * sc, yaw);
+                    for (int k = 0; k < 4; k++)
+                    {
+                        float x = -0.75f + k * 0.5f;
+                        foreach (float z in new[] { -0.325f, 0.325f }) Box(Get(tint ?? metal), V(local(x, z), 0), 0.05f * sc, 0.8f * sc, 0.05f * sc, yaw);
+                        Box(Get(tint ?? metal), V(local(x, 0), 0.75f * sc), 0.05f * sc, 0.05f * sc, 0.7f * sc, yaw);
+                    }
                     break;
                 case "bus_shelter":
-                    Box(Get(tint ?? metal), V(local(0, -0.7f), 0), 3.4f * sc, 2.4f * sc, 0.08f * sc, yaw);                 // back wall
-                    Box(Get(new Color(0.75f, 0.85f, 0.90f)), V(local(-1.65f, 0), 0), 0.06f * sc, 2.4f * sc, 1.4f * sc, yaw); // glass ends
-                    Box(Get(new Color(0.75f, 0.85f, 0.90f)), V(local(1.65f, 0), 0), 0.06f * sc, 2.4f * sc, 1.4f * sc, yaw);
-                    Box(Get(tint ?? metal), V(local(0, -0.1f), 2.4f * sc), 3.6f * sc, 0.12f * sc, 1.6f * sc, yaw);       // roof
-                    Box(Get(wood), V(local(0, -0.45f), 0.45f * sc), 2.4f * sc, 0.06f * sc, 0.4f * sc, yaw);              // seat
+                    // Frame and low panels; open sightlines above the bench instead of an opaque wall.
+                    Box(Get(tint ?? metal), V(local(0, -0.7f), 0), 3.4f * sc, 0.52f * sc, 0.08f * sc, yaw);
+                    foreach (float x in new[] { -1.65f, 1.65f })
+                    {
+                        Box(Get(tint ?? metal), V(local(x, -0.7f), 0), 0.08f * sc, 2.4f * sc, 0.08f * sc, yaw);
+                        Box(Get(tint ?? metal), V(local(x, 0.66f), 0), 0.08f * sc, 2.4f * sc, 0.08f * sc, yaw);
+                        Box(Get(stone), V(local(x, 0), 0), 0.06f * sc, 0.52f * sc, 1.4f * sc, yaw);
+                    }
+                    Box(Get(tint ?? metal), V(local(0, -0.1f), 2.4f * sc), 3.6f * sc, 0.12f * sc, 1.6f * sc, yaw);
+                    Box(Get(wood), V(local(0, -0.45f), 0.45f * sc), 2.4f * sc, 0.06f * sc, 0.4f * sc, yaw);
                     break;
                 case "kiosk":
                     Box(Get(tint ?? new Color(0.82f, 0.63f, 0.31f)), V(p, 0), 2.6f * sc, 2.5f * sc, 2.2f * sc, yaw);
                     Roof(Get(Roofs[1]), V(p, 2.5f * sc), 2.6f * sc, 0.8f * sc, 2.8f * sc, yaw + 90f);
-                    Box(Get(Window), V(local(0, 1.12f), 1.0f * sc), 1.6f * sc, 0.9f * sc, 0.04f * sc, yaw);
+                    Box(Get(Kerb), V(local(0, 1.115f), 0.94f * sc), 1.75f * sc, 1.0f * sc, 0.05f * sc, yaw);
+                    Box(Get(Window), V(local(0, 1.145f), 1.0f * sc), 1.6f * sc, 0.9f * sc, 0.04f * sc, yaw);
                     break;
                 case "fountain":
-                    Box(Get(stone), V(p, 0), 3.6f * sc, 0.5f * sc, 3.6f * sc, yaw);
-                    Box(Get(new Color(0.35f, 0.55f, 0.75f)), V(p, 0.01f), 3.1f * sc, 0.46f * sc, 3.1f * sc, yaw);
+                    // A real open basin, not a water box hidden underneath a solid stone lid.
+                    Box(Get(stone), V(p, 0), 3.6f * sc, 0.12f * sc, 3.6f * sc, yaw);
+                    Box(Get(new Color(0.35f, 0.58f, 0.72f)), V(p, 0.12f * sc), 3.1f * sc, 0.27f * sc, 3.1f * sc, yaw);
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        Box(Get(stone), V(local(side * 1.675f, 0), 0.12f * sc), 0.25f * sc, 0.38f * sc, 3.6f * sc, yaw);
+                        Box(Get(stone), V(local(0, side * 1.675f), 0.12f * sc), 3.1f * sc, 0.38f * sc, 0.25f * sc, yaw);
+                    }
                     Box(Get(stone), V(p, 0.4f * sc), 0.5f * sc, 1.4f * sc, 0.5f * sc, yaw);
                     break;
                 case "flagpole":
                     Box(Get(new Color(0.9f, 0.9f, 0.9f)), V(p, 0), 0.1f * sc, 7f * sc, 0.1f * sc, 0f);
                     Box(Get(tint ?? new Color(0.0f, 0.32f, 0.58f)), V(local(0.75f, 0), 5.8f * sc), 1.5f * sc, 0.9f * sc, 0.03f * sc, yaw);
+                    // The authored flags are Swedish blue (or the default). Put the yellow cross on both faces.
+                    if (!tint.HasValue || (tint.Value.b > tint.Value.r + 0.2f && tint.Value.b > tint.Value.g + 0.1f))
+                        for (int side = -1; side <= 1; side += 2)
+                        {
+                            Color gold = new Color(0.99f, 0.80f, 0f);
+                            Box(Get(gold), V(local(0.5625f, side * 0.021f), 5.8f * sc), 0.1875f * sc, 0.9f * sc, 0.008f * sc, yaw);
+                            Box(Get(gold), V(local(0.234375f, side * 0.021f), 6.16f * sc), 0.46875f * sc, 0.18f * sc, 0.008f * sc, yaw);
+                            Box(Get(gold), V(local(1.078125f, side * 0.021f), 6.16f * sc), 0.84375f * sc, 0.18f * sc, 0.008f * sc, yaw);
+                        }
                     break;
                 case "mailbox":
                     Box(Get(metal), V(p, 0), 0.08f * sc, 1.0f * sc, 0.08f * sc, 0f);
                     Box(Get(tint ?? new Color(0.99f, 0.80f, 0.0f)), V(p, 1.0f * sc), 0.45f * sc, 0.35f * sc, 0.35f * sc, yaw);
+                    Box(Get(Window), V(local(0, 0.178f), 1.24f * sc), 0.32f * sc, 0.045f * sc, 0.009f * sc, yaw);
                     break;
                 case "tree": Tree(p, 0.8f * sc); return true;   // Tree() adds its own footprint
                 case "hedge":
@@ -616,18 +671,24 @@ namespace DriveSim.Game
             b.Tri(l1, r1, t1);
         }
 
-        // A low-poly crown: an eight-sided double cone.
+        // A faceted two-tier crown, with coordinate-derived rotation and a tapered upper silhouette.
+        // No RNG calls here: the positions and solid footprints are generated by the original seeded layout.
         void Crown(Batch b, Vector3 baseCentre, float radius, float height)
         {
             const int n = 8;
-            Vector3 top = baseCentre + Vector3.up * height, mid = baseCentre + Vector3.up * (height * 0.35f);
+            float phase = Mathf.Repeat(baseCentre.x * 0.37f + baseCentre.z * 0.51f, Mathf.PI * 2f);
+            float taper = 0.55f + 0.17f * Mathf.Sin(phase);
+            Vector3 top = baseCentre + Vector3.up * height;
+            Vector3 lower = baseCentre + Vector3.up * (height * 0.34f), upper = baseCentre + Vector3.up * (height * 0.70f);
             for (int k = 0; k < n; k++)
             {
-                float a0 = k * Mathf.PI * 2f / n, a1 = (k + 1) * Mathf.PI * 2f / n;
-                Vector3 e0 = mid + new Vector3(Mathf.Cos(a0), 0, Mathf.Sin(a0)) * radius;
-                Vector3 e1 = mid + new Vector3(Mathf.Cos(a1), 0, Mathf.Sin(a1)) * radius;
-                b.Tri(e1, e0, top);
-                b.Tri(e0, e1, baseCentre);
+                float a0 = phase + k * Mathf.PI * 2f / n, a1 = phase + (k + 1) * Mathf.PI * 2f / n;
+                Vector3 d0 = new Vector3(Mathf.Cos(a0), 0, Mathf.Sin(a0)), d1 = new Vector3(Mathf.Cos(a1), 0, Mathf.Sin(a1));
+                Vector3 l0 = lower + d0 * radius, l1 = lower + d1 * radius;
+                Vector3 u0 = upper + d0 * radius * taper, u1 = upper + d1 * radius * taper;
+                b.Tri(l0, l1, baseCentre);
+                b.Quad(l1, l0, u0, u1);
+                b.Tri(u1, u0, top);
             }
         }
 
@@ -678,6 +739,7 @@ namespace DriveSim.Game
                     var tri = new List<int>(tile.Value.Count);
                     for (int k = 0; k < tile.Value.Count; k++) tri.Add(k);
                     m.SetVertices(tile.Value); m.SetTriangles(tri, 0);
+                    if (kv.Key == Pavement) m.uv = VisualLook.PlanarUV(tile.Value, 2.4f);
                     m.RecalculateNormals(); m.RecalculateBounds();
                     go.AddComponent<MeshFilter>().sharedMesh = m;
                     var mr = go.AddComponent<MeshRenderer>();
@@ -695,8 +757,8 @@ namespace DriveSim.Game
             if (s == null) s = Shader.Find("Standard");
             m = new Material(s) { name = "TownDressing", hideFlags = HideFlags.DontSave, color = c };
             // Matte: houses and trees, not polished plastic.
-            if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0.08f);
-            if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", 0.08f);
+            VisualLook.Matte(m);
+            if (c == Pavement) m.mainTexture = VisualLook.Paving;
             mats[c] = m;
             return m;
         }

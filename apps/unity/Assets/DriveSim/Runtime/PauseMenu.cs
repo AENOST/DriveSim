@@ -239,7 +239,7 @@ namespace DriveSim.Game
         // A button that shows whether it is the current choice. Returns true when pressed.
         bool Choice(string text, bool selected)
         {
-            return GUILayout.Button(text, selected ? GameUI.Selected : GameUI.Button);   // the chosen one is yellow, like the app
+            return GUILayout.Button(text, selected ? GameUI.Selected : GameUI.Button);   // the chosen one is blue, like the app
         }
     }
 }

@@ -20,12 +20,12 @@ namespace DriveSim.Game
         public KeyCode Toggle = KeyCode.M;
 
         // ---- LOOK: the Visual lane (Gemini) may change anything between here and END LOOK. Rules: docs/agents/figures.md
-        static readonly Color32 Backdrop = new Color32(34, 52, 38, 215);      // dark green: land
-        static readonly Color32 TownRoad = new Color32(226, 226, 220, 255);
-        static readonly Color32 CountryRoad = new Color32(190, 182, 150, 255);
-        static readonly Color32 RouteBlue = new Color32(40, 140, 255, 255);
-        static readonly Color ArrowColour = new Color(1f, 0.82f, 0.15f);
-        static readonly Color FlagColour = new Color(0.95f, 0.25f, 0.2f);
+        static readonly Color32 Backdrop = new Color32(18, 30, 43, 246);     // navy land, matches the web dashboard
+        static readonly Color32 TownRoad = new Color32(155, 175, 194, 255);
+        static readonly Color32 CountryRoad = new Color32(110, 132, 150, 255);
+        static readonly Color32 RouteBlue = new Color32(40, 174, 255, 255);
+        static readonly Color ArrowColour = new Color(0.98f, 0.98f, 1f);
+        static readonly Color FlagColour = new Color(0.22f, 0.86f, 0.56f);
         const float MetresPerPixel = 2f;
         // ---- END LOOK
 
@@ -78,7 +78,7 @@ namespace DriveSim.Game
             if (hasFinish)
             {
                 Vector2 f = ToScreen(map, car, finish);
-                if (map.Contains(f)) { GUI.color = FlagColour; GUI.DrawTexture(new Rect(f.x - u * 0.13f, f.y - u * 0.13f, u * 0.26f, u * 0.26f), GameUI.Disc(false)); }
+                if (map.Contains(f)) { GUI.color = FlagColour; GUI.DrawTexture(new Rect(f.x - u * 0.13f, f.y - u * 0.13f, u * 0.26f, u * 0.26f), GameUI.Rounded(Color.white, Color.white, 24)); }
             }
 
             // The car: an arrow at the middle, pointing the way it faces. Track 0 rad = east; screen up = north.

@@ -71,12 +71,12 @@ namespace DriveSim.EditorTools
             Directory.CreateDirectory(MaterialDir);
             AssetDatabase.Refresh();
 
-            Material egoMat = MakeMaterial("Ego", new Color(0.85f, 0.25f, 0.20f));
-            Material npcMat = MakeMaterial("Npc", new Color(0.20f, 0.45f, 0.85f));
+            Material egoMat = MakeMaterial("Ego", VisualLook.LearnerPaint);
+            Material npcMat = MakeMaterial("Npc", new Color(0.57f, 0.62f, 0.68f));
             Material groundMat = MakeMaterial("Ground", new Color(0.40f, 0.52f, 0.31f));   // grass: the town sits in green, not grey
-            Material wheelMat = MakeMaterial("Wheel", new Color(0.09f, 0.09f, 0.10f));
-            rimMat = MakeMaterial("Rim", new Color(0.72f, 0.74f, 0.76f));   // light alloy rims, so the wheels read as wheels
-            wheelHubMat = MakeMaterial("Spoke", new Color(0.86f, 0.87f, 0.88f));
+            Material wheelMat = MakeMaterial("Wheel", VisualLook.Graphite);
+            rimMat = MakeMaterial("Rim", new Color(0.27f, 0.33f, 0.40f));   // light alloy rims, so the wheels read as wheels
+            wheelHubMat = MakeMaterial("Spoke", VisualLook.Alloy);
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
 

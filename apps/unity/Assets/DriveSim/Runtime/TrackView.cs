@@ -26,20 +26,30 @@ namespace DriveSim.Game
         // ---- LOOK: the Visual lane (Gemini) may change anything between here and END LOOK. Rules: docs/agents/figures.md
         // The road surface, roundabout islands and edge lines. Not the geometry: where a road, a line or a zebra is,
         // how wide, and whether a centre line is dashed or solid, come from the track and carry the rules.
-        public Color RoadColour = new Color(0.17f, 0.17f, 0.19f);
-        public Color IslandColour = new Color(0.30f, 0.38f, 0.26f);
-        public Color EdgeColour = new Color(0.90f, 0.90f, 0.88f);
-        static readonly Color Marking = new Color(0.93f, 0.93f, 0.90f);   // painted lines, zebras, stop lines: stay white
+        public Color RoadColour = new Color(0.235f, 0.265f, 0.30f);
+        public Color IslandColour = new Color(0.39f, 0.49f, 0.31f);
+        public Color EdgeColour = new Color(0.96f, 0.96f, 0.94f);
+        static readonly Color Marking = new Color(0.97f, 0.97f, 0.95f);   // painted lines, zebras, stop lines: stay white
 
         Material RoadMaterial()
         {
-            if (roadMat == null) roadMat = Lit("TrackView road", RoadColour);
+            if (roadMat == null)
+            {
+                roadMat = Lit("TrackView road", RoadColour);
+                roadMat.mainTexture = VisualLook.Asphalt;
+                VisualLook.Matte(roadMat);
+            }
             return roadMat;
         }
 
         Material IslandMaterial()
         {
-            if (islandMat == null) islandMat = Lit("TrackView island", IslandColour);
+            if (islandMat == null)
+            {
+                islandMat = Lit("TrackView island", IslandColour);
+                islandMat.mainTexture = VisualLook.Island;
+                VisualLook.Matte(islandMat);
+            }
             return islandMat;
         }
         // ---- END LOOK
@@ -55,7 +65,7 @@ namespace DriveSim.Game
         static readonly Color SignYellow = new Color(0.98f, 0.80f, 0.10f);
         static readonly Color SignWhite = new Color(0.97f, 0.97f, 0.97f);
         static readonly Color SignBlack = new Color(0.08f, 0.08f, 0.08f);
-        static readonly Color PoleGrey = new Color(0.55f, 0.56f, 0.58f);
+        static readonly Color PoleGrey = new Color(0.55f, 0.60f, 0.65f);
 
         void OnEnable() { Rebuild(); }
 
@@ -305,6 +315,7 @@ namespace DriveSim.Game
             }
             var m = new Mesh { name = "island" };
             m.vertices = verts; m.normals = norms; m.triangles = tris.ToArray();
+            m.uv = VisualLook.PlanarUV(verts, 6f);
             m.RecalculateBounds();
             return m;
         }
@@ -356,6 +367,7 @@ namespace DriveSim.Game
             m.vertices = verts;
             m.normals = norms;
             m.triangles = tris.ToArray();
+            m.uv = VisualLook.PlanarUV(verts, 4f);
             m.RecalculateBounds();
             return m;
         }
@@ -433,9 +445,9 @@ namespace DriveSim.Game
             }
             else if (sg.Type == "c31")
             {
-                // Hastighetsbegränsning: red ring, white field, black numerals. 800 mm across, an urban size.
+                // Hastighetsbegränsning: red ring, yellow field, black numerals. 800 mm across, an urban size.
                 Face(plate.transform, "ring", Circle(0.40f), SignRed, 0f);
-                Face(plate.transform, "field", Circle(0.31f), SignWhite, -0.01f);
+                Face(plate.transform, "field", Circle(0.31f), SignYellow, -0.01f);
                 string digits = ((int)System.Math.Round(sg.Kmh)).ToString(System.Globalization.CultureInfo.InvariantCulture);
                 var glyphs = new float[digits.Length][][];
                 for (int i = 0; i < digits.Length; i++) glyphs[i] = Digits[digits[i] - '0'];
