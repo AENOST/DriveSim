@@ -150,7 +150,8 @@
             <p class="bad">${E('yourAnswer')}: ${mine ? opt(mine) : '<i>' + E('noAnswer') + '</i>'}</p>
             <p class="good">${E('correctAnswer')}: ${opt(it.correct)}</p>
             <p>${tx(it.explanation)}</p>
-            <p class="src">${E('source')}: ${srcs.map(s => `<a href="${s.url}" target="_blank" rel="noopener noreferrer">${s.source}</a>`).join(' · ')}</p></article>`;
+            <p class="src">${E('source')}: ${srcs.map(s => `<a href="${s.url}" target="_blank" rel="noopener noreferrer">${s.source}</a>`).join(' · ')}</p>
+            ${window.DSSituation ? window.DSSituation.offer(it) : ''}</article>`;
         }).join('') : `<p>${E('allRight')}</p>`}
       </section>
       <p class="muted">${E('disclaimerResult')}</p>

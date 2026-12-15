@@ -192,6 +192,7 @@
     const srcs = item.fact_ids.map(f => Bank.facts[f]).filter(Boolean);
     return `<div class="fb ${ok ? 'ok' : 'bad'}" role="status"><h3>${tx(msg)}</h3><p>${tx(item.explanation)}</p>
       <small>${R('source')}: ${srcs.map(s => `<a href="${s.url}" target="_blank" rel="noopener noreferrer">${s.source}</a>`).join(' · ')}</small>
+      ${ok ? '' : (window.DSSituation ? window.DSSituation.offer(item) : '')}
       <div class="fbrow"><span></span><button class="primary" data-rm="next">${last ? R('seeResult') : R('next')} <span class="arrow-fwd" aria-hidden="true">→</span></button></div></div>`;
   }
 
@@ -239,7 +240,8 @@
             <p class="bad">${R('yourAnswer')}: ${mine ? optText(it, mine) : '<i>' + R('noAnswer') + '</i>'}</p>
             <p class="good">${R('correctAnswer')}: ${optText(it, it.correct)}</p>
             <p>${tx(it.explanation)}</p>
-            <p class="src">${R('source')}: ${srcs.map(s => `<a href="${s.url}" target="_blank" rel="noopener noreferrer">${s.source}</a>`).join(' · ')}</p></article>`;
+            <p class="src">${R('source')}: ${srcs.map(s => `<a href="${s.url}" target="_blank" rel="noopener noreferrer">${s.source}</a>`).join(' · ')}</p>
+            ${window.DSSituation ? window.DSSituation.offer(it) : ''}</article>`;
         }).join('') : `<p>${R('allRight')}</p>`}
       </section>
       <p class="muted">${R('practiceOnly')}</p>
