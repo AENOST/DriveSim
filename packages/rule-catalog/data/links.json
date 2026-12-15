@@ -1,5 +1,5 @@
 {
-  "_comment": "Links existing game content (apps/web/js/data.js) to verified rule facts. Every existing question must be either linked or listed under 'unlinked' with a reason, so nothing is forgotten. Enforced by tests/catalog.js.",
+  "_comment": "Links existing game content (apps/web/js/data.js) to verified rule facts. Every existing question must be either linked or listed under 'unlinked' with a reason, so nothing is forgotten. Enforced by tests/catalog.js. Scenario links also decide which junction situation a theory question offers after a wrong answer (packages/core/src/situations.js, bundled as DSBank.scenarioFacts).",
   "questions": {
     "alk1": [
       "rf.personliga.alkohol-droger.rattfylleri-0-2"
@@ -63,10 +63,10 @@
       "rf.trafikregler.foretrade.hogerregel"
     ],
     "h3": [
-      "rf.trafikregler.foretrade.hogerregel"
+      "rf.trafikregler.svangning.forvissa"
     ],
     "h4": [
-      "rf.trafikregler.foretrade.hogerregel"
+      "rf.trafikregler.svangning.forvissa"
     ],
     "h5": [
       "rf.trafikregler.foretrade.hogerregel"
@@ -74,14 +74,44 @@
     "h6": [
       "rf.trafikregler.foretrade.hogerregel"
     ],
-    "r1": [
-      "rf.trafikregler.cirkulationsplats.vajningsplikt"
+    "s1": [
+      "rf.trafikregler.vagmarken.b1-vajningsplikt"
     ],
-    "r2": [
-      "rf.trafikregler.cirkulationsplats.vajningsplikt"
+    "s2": [
+      "rf.trafikregler.vagmarken.b1-vajningsplikt"
+    ],
+    "s3": [
+      "rf.trafikregler.foretrade.stopplikt",
+      "rf.trafikregler.vagmarken.b2-stopplikt"
+    ],
+    "s4": [
+      "rf.trafikregler.svangning.forvissa"
+    ],
+    "sig1": [
+      "rf.trafikregler.svangning.forvissa"
     ],
     "ped1": [
       "rf.trafikregler.overgangsstalle.obevakat"
+    ],
+    "ped2": [
+      "rf.trafikregler.overgangsstalle.bevakat",
+      "rf.trafikregler.overgangsstalle.bevakat-efter-svang",
+      "rf.trafikregler.overgangsstalle.bevakat-aven-signal"
+    ],
+    "hl1": [
+      "rf.trafikregler.foretrade.infart-huvudled",
+      "rf.trafikregler.vagmarken.b1-vajningsplikt"
+    ],
+    "sig2": [
+      "rf.trafikregler.trafiksignal.rott-gult"
+    ],
+    "r1": [
+      "rf.trafikregler.cirkulationsplats.vajningsplikt",
+      "rf.trafikregler.cirkulationsplats.motsols"
+    ],
+    "r2": [
+      "rf.trafikregler.cirkulationsplats.vajningsplikt",
+      "rf.trafikregler.cirkulationsplats.motsols"
     ]
   },
   "unlinked": {
@@ -96,18 +126,60 @@
       "sg1": "Traffic light vs. give-way sign priority – primary text not read yet",
       "sg2": "Police signal overrides rules – seen only in an old consolidated version (2 kap.); re-check current text"
     },
-    "scenarios": {
-      "s1": "Priority-road/yield scenarios: add facts for huvudled (B-sign) and väjningsplikt vid väjningspliktsmärke",
-      "s2": "see s1",
-      "s3": "stop-sign scenario: link to stopplikt once scenario-to-rule mapping is reviewed",
-      "s4": "left turn: needs a fact for 3 kap. 24–27 §§",
-      "sig1": "traffic-light scenario: needs a fact for traffic signals"
-    }
+    "scenarios": {}
   },
   "flags": [
     {
       "id": "dack4",
       "issue": "Question text says dubbfria vinterdäck must carry the alpine symbol 'since 1 December 2024'. Transportstyrelsen confirms the symbol requirement and a phased marking schedule (a table with periods up to 2028-11-30 and from 2028-12-01), but I could not confirm the 2024 date. Verify before keeping the date."
+    },
+    {
+      "id": "h3",
+      "issue": "Scenario link set by Claude on 2026-12-15 without human review: was linked to högerregeln; the scenario is a left turn giving way to oncoming traffic, so it now cites svangning.forvissa (TrF 3 kap.). Confirm the facts this situation shows."
+    },
+    {
+      "id": "h4",
+      "issue": "Scenario link set by Claude on 2026-12-15 without human review: as h3: the other car's left turn, now svangning.forvissa instead of högerregeln. Confirm the facts this situation shows."
+    },
+    {
+      "id": "s1",
+      "issue": "Scenario link set by Claude on 2026-12-15 without human review: was unlinked pending review of the priority-road mapping; now B1 väjningsplikt. Check whether a huvudled fact should be added. Confirm the facts this situation shows."
+    },
+    {
+      "id": "s2",
+      "issue": "Scenario link set by Claude on 2026-12-15 without human review: see s1. Confirm the facts this situation shows."
+    },
+    {
+      "id": "s3",
+      "issue": "Scenario link set by Claude on 2026-12-15 without human review: was unlinked pending review; now stopplikt + B2. Confirm the facts this situation shows."
+    },
+    {
+      "id": "s4",
+      "issue": "Scenario link set by Claude on 2026-12-15 without human review: was unlinked ('needs a fact for 3 kap. 24–27 §§'); now svangning.forvissa - check that it is the right paragraph. Confirm the facts this situation shows."
+    },
+    {
+      "id": "sig1",
+      "issue": "Scenario link set by Claude on 2026-12-15 without human review: was unlinked ('needs a fact for traffic signals'); linked to svangning.forvissa because the lesson is the left turn on green, not the signal itself. Confirm the facts this situation shows."
+    },
+    {
+      "id": "ped2",
+      "issue": "Scenario link set by Claude on 2026-12-15 without human review: new scenario: turning right on green across a signalled crossing. Confirm the facts this situation shows."
+    },
+    {
+      "id": "hl1",
+      "issue": "Scenario link set by Claude on 2026-12-15 without human review: new scenario: out onto a main road from a give-way road. Confirm the facts this situation shows."
+    },
+    {
+      "id": "sig2",
+      "issue": "Scenario link set by Claude on 2026-12-15 without human review: new scenario: red for you, green for the crossing road. Confirm the facts this situation shows."
+    },
+    {
+      "id": "r1",
+      "issue": "Scenario link set by Claude on 2026-12-15 without human review: motsols added (the cars do drive anticlockwise). Confirm the facts this situation shows."
+    },
+    {
+      "id": "r2",
+      "issue": "Scenario link set by Claude on 2026-12-15 without human review: as r1. Confirm the facts this situation shows."
     }
   ]
 }

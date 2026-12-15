@@ -12,15 +12,15 @@
    * arms: which roads exist. signs: yield | stop | main (per arm).
    * lights: green | red (per arm). dir: straight | left | right.
    * answer = who may go first. order = full passing order (used for badges + animation).
-   * facts = the rule facts (packages/rule-catalog ids) the situation shows. A theory question citing one of them
-   * offers this situation after a wrong answer (DSCore.situations.match). Only name a fact the scenario truly shows.
+   * Which rule facts a scenario shows is in packages/rule-catalog/data/links.json (one source, checked by
+   * tests/catalog.js); a theory question citing one of them offers the scenario after a wrong answer.
    * ------------------------------------------------------------------ */
   const RA = 'M200,292 L200,241 A64 64 0 0 0 241,200 L300,200'; // enter from S, exit east
   const RC = 'M125,212 A64 64 0 0 0 241,200 L300,200';          // already circulating
 
   const SCENARIOS = [
     {
-      id: 'h1', facts: ['rf.trafikregler.foretrade.hogerregel'], topic: 'hogerregel', arms: 'NESW',
+      id: 'h1', topic: 'hogerregel', arms: 'NESW',
       cars: [{ id: 'YOU', from: 'S', dir: 'straight' }, { id: 'A', from: 'E', dir: 'straight' }],
       answer: 'A', order: ['A', 'YOU'],
       exp: T('Bil A kommer från höger. Enligt högerregeln har du väjningsplikt mot fordon som närmar sig från höger.',
@@ -28,7 +28,7 @@
       src: 'Transportstyrelsen'
     },
     {
-      id: 'h2', facts: ['rf.trafikregler.foretrade.hogerregel'], topic: 'hogerregel', arms: 'NESW',
+      id: 'h2', topic: 'hogerregel', arms: 'NESW',
       cars: [{ id: 'YOU', from: 'S', dir: 'straight' }, { id: 'A', from: 'W', dir: 'straight' }],
       answer: 'YOU', order: ['YOU', 'A'],
       exp: T('Bil A kommer från vänster. Du kommer från A:s höger – så det är A som har väjningsplikt. Du kör först.',
@@ -36,7 +36,7 @@
       src: 'Transportstyrelsen'
     },
     {
-      id: 'h3', facts: ['rf.trafikregler.svangning.forvissa'], topic: 'hogerregel', arms: 'NESW',
+      id: 'h3', topic: 'hogerregel', arms: 'NESW',
       cars: [{ id: 'YOU', from: 'S', dir: 'left' }, { id: 'A', from: 'N', dir: 'straight' }],
       answer: 'A', order: ['A', 'YOU'],
       exp: T('Den som svänger vänster ska lämna företräde åt mötande trafik. Bil A kör rakt fram och går först.',
@@ -44,7 +44,7 @@
       src: 'Transportstyrelsen'
     },
     {
-      id: 'h4', facts: ['rf.trafikregler.svangning.forvissa'], topic: 'hogerregel', arms: 'NESW',
+      id: 'h4', topic: 'hogerregel', arms: 'NESW',
       cars: [{ id: 'YOU', from: 'S', dir: 'straight' }, { id: 'A', from: 'N', dir: 'left' }],
       answer: 'YOU', order: ['YOU', 'A'],
       exp: T('Bil A svänger vänster och måste släppa fram mötande trafik – alltså dig. Du kör först.',
@@ -52,7 +52,7 @@
       src: 'Transportstyrelsen'
     },
     {
-      id: 'h5', facts: ['rf.trafikregler.foretrade.hogerregel'], topic: 'hogerregel', arms: 'NESW',
+      id: 'h5', topic: 'hogerregel', arms: 'NESW',
       cars: [{ id: 'YOU', from: 'S', dir: 'straight' }, { id: 'A', from: 'E', dir: 'straight' }, { id: 'B', from: 'W', dir: 'straight' }],
       answer: 'A', order: ['A', 'YOU', 'B'],
       exp: T('Kedjan: A har ingen från höger och kör först. Du har A från höger och väntar. B har dig från höger och väntar längst.',
@@ -60,7 +60,7 @@
       src: 'Transportstyrelsen'
     },
     {
-      id: 'h6', facts: ['rf.trafikregler.foretrade.hogerregel'], topic: 'hogerregel', arms: 'ESW',
+      id: 'h6', topic: 'hogerregel', arms: 'ESW',
       cars: [{ id: 'YOU', from: 'S', dir: 'left' }, { id: 'A', from: 'E', dir: 'straight' }, { id: 'B', from: 'W', dir: 'straight' }],
       answer: 'A', order: ['A', 'YOU', 'B'],
       exp: T('Trevägskorsning utan skyltar: högerregeln gäller. A kommer från din höger och går först. Du går före B, som har dig från höger.',
@@ -68,7 +68,7 @@
       src: 'Transportstyrelsen'
     },
     {
-      id: 's1', facts: ['rf.trafikregler.vagmarken.b1-vajningsplikt'], topic: 'vajning', arms: 'NESW',
+      id: 's1', topic: 'vajning', arms: 'NESW',
       signs: { N: 'main', S: 'main', E: 'yield', W: 'yield' },
       cars: [{ id: 'YOU', from: 'S', dir: 'straight' }, { id: 'A', from: 'E', dir: 'straight' }],
       answer: 'YOU', order: ['YOU', 'A'],
@@ -77,7 +77,7 @@
       src: 'Trafiko / Transportstyrelsen'
     },
     {
-      id: 's2', facts: ['rf.trafikregler.vagmarken.b1-vajningsplikt'], topic: 'vajning', arms: 'NESW',
+      id: 's2', topic: 'vajning', arms: 'NESW',
       signs: { E: 'main', W: 'main', S: 'yield', N: 'yield' },
       cars: [{ id: 'YOU', from: 'S', dir: 'straight' }, { id: 'A', from: 'W', dir: 'straight' }],
       answer: 'A', order: ['A', 'YOU'],
@@ -86,7 +86,7 @@
       src: 'Transportstyrelsen'
     },
     {
-      id: 's3', facts: ['rf.trafikregler.foretrade.stopplikt', 'rf.trafikregler.vagmarken.b2-stopplikt'], topic: 'vajning', arms: 'NESW',
+      id: 's3', topic: 'vajning', arms: 'NESW',
       signs: { E: 'main', W: 'main', S: 'stop', N: 'stop' },
       cars: [{ id: 'YOU', from: 'S', dir: 'straight' }, { id: 'A', from: 'E', dir: 'straight' }],
       answer: 'A', order: ['A', 'YOU'],
@@ -95,7 +95,7 @@
       src: 'Transportstyrelsen'
     },
     {
-      id: 's4', facts: ['rf.trafikregler.svangning.forvissa'], topic: 'vajning', arms: 'NESW',
+      id: 's4', topic: 'vajning', arms: 'NESW',
       signs: { N: 'main', S: 'main', E: 'yield', W: 'yield' },
       cars: [{ id: 'YOU', from: 'S', dir: 'left' }, { id: 'A', from: 'N', dir: 'straight' }],
       answer: 'A', order: ['A', 'YOU'],
@@ -104,7 +104,7 @@
       src: 'Transportstyrelsen'
     },
     {
-      id: 'sig1', facts: ['rf.trafikregler.svangning.forvissa'], topic: 'signal', arms: 'NESW',
+      id: 'sig1', topic: 'signal', arms: 'NESW',
       lights: { S: 'green', N: 'green', E: 'red', W: 'red' },
       cars: [{ id: 'YOU', from: 'S', dir: 'left' }, { id: 'A', from: 'N', dir: 'straight' }],
       answer: 'A', order: ['A', 'YOU'],
@@ -113,7 +113,7 @@
       src: 'Transportstyrelsen'
     },
     {
-      id: 'ped1', facts: ['rf.trafikregler.overgangsstalle.obevakat'], topic: 'overgang', arms: 'NS', zebra: ['S'],
+      id: 'ped1', topic: 'overgang', arms: 'NS', zebra: ['S'],
       cars: [{ id: 'YOU', from: 'S', dir: 'straight' }],
       peds: [{ id: 'P', x: 124, y: 248, path: 'M124,248 L246,248' }],
       answer: 'P', order: ['P', 'YOU'],
@@ -122,7 +122,40 @@
       src: 'Transportstyrelsen'
     },
     {
-      id: 'r1', facts: ['rf.trafikregler.cirkulationsplats.vajningsplikt', 'rf.trafikregler.cirkulationsplats.motsols'], topic: 'rondell', type: 'round', arms: 'NESW',
+      // Turning right on green across a signalled crossing: the pedestrian crossing the road you turn into goes
+      // first. The zebra is on the east arm; the walker crosses it from north to south while your light is green.
+      id: 'ped2', topic: 'overgang', arms: 'NESW', zebra: ['E'],
+      lights: { S: 'green', N: 'green', E: 'red', W: 'red' },
+      cars: [{ id: 'YOU', from: 'S', dir: 'right' }],
+      peds: [{ id: 'P', x: 250, y: 108, path: 'M250,108 L250,248' }],
+      answer: 'P', order: ['P', 'YOU'],
+      exp: T('Du har grönt och svänger höger, men på övergångsstället i vägen du svänger in på går en fotgängare som också har grönt. Vid ett bevakat övergångsställe ska du låta gående som gått ut på rätt sätt passera – även när du själv har grönt. Kör långsamt efter svängen och släpp fram först.',
+             'You have green and turn right, but on the crossing in the road you turn into a pedestrian is walking who also has green. At a signal-controlled crossing you must let pedestrians who have stepped out correctly get across - even when you have green yourself. Drive slowly after the turn and let them pass first.'),
+      src: 'Transportstyrelsen'
+    },
+    {
+      // Out onto a main road from a side road with a give-way sign: the car on the main road goes first, even
+      // though you only turn right into its direction.
+      id: 'hl1', topic: 'vajning', arms: 'ESW',
+      signs: { E: 'main', W: 'main', S: 'yield' },
+      cars: [{ id: 'YOU', from: 'S', dir: 'right' }, { id: 'A', from: 'W', dir: 'straight' }],
+      answer: 'A', order: ['A', 'YOU'],
+      exp: T('Du kör ut på en huvudled från en mindre väg med väjningsplikt. A kör på huvudleden åt samma håll som du ska svänga. Utan accelerationsfält har du väjningsplikt mot trafiken på leden – släpp förbi A, även om du bara svänger höger.',
+             'You are pulling out onto a main road from a side road with a give-way sign. A is on the main road, heading the way you are turning. Without an acceleration lane you must give way to traffic on the main road - let A pass, even though you are only turning right.'),
+      src: 'Transportstyrelsen'
+    },
+    {
+      // Red for you, green for the crossing road: you wait at the stop line.
+      id: 'sig2', topic: 'signal', arms: 'NESW',
+      lights: { S: 'red', N: 'red', E: 'green', W: 'green' },
+      cars: [{ id: 'YOU', from: 'S', dir: 'straight' }, { id: 'A', from: 'E', dir: 'straight' }],
+      answer: 'A', order: ['A', 'YOU'],
+      exp: T('Du har rött ljus och får inte köra förbi stopplinjen. A har grönt och kör först. Du kör när din signal slår om till grönt.',
+             'Your light is red: you must not pass the stop line. A has green and goes first. You go when your light turns green.'),
+      src: 'Transportstyrelsen'
+    },
+    {
+      id: 'r1', topic: 'rondell', type: 'round', arms: 'NESW',
       signs: { S: 'yield', N: 'yield', E: 'yield', W: 'yield' },
       cars: [
         { id: 'YOU', x: 200, y: 292, rot: 0, path: RA },
@@ -134,7 +167,7 @@
       src: 'Transportstyrelsen'
     },
     {
-      id: 'r2', facts: ['rf.trafikregler.cirkulationsplats.vajningsplikt', 'rf.trafikregler.cirkulationsplats.motsols'], topic: 'rondell', type: 'round', arms: 'NESW',
+      id: 'r2', topic: 'rondell', type: 'round', arms: 'NESW',
       signs: { S: 'yield', N: 'yield', E: 'yield', W: 'yield' },
       cars: [
         { id: 'YOU', x: 125, y: 212, rot: 150, path: RC },
