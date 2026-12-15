@@ -195,9 +195,9 @@
       }
     },
     "com.unitystudioassistant.bridge": {
-      "version": "file:C:/Users/kiril/Downloads/DriveSim/Unity-Studio-Assistant-v0.1.1/unity-studio-assistant/assets/UnityPackage",
+      "version": "file:com.unitystudioassistant.bridge",
       "depth": 0,
-      "source": "local",
+      "source": "embedded",
       "dependencies": {
         "com.unity.nuget.newtonsoft-json": "3.2.1"
       }

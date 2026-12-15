@@ -1,0 +1,8 @@
+{
+  "name": "com.unitystudioassistant.bridge",
+  "version": "0.1.1",
+  "displayName": "Unity Studio Assistant",
+  "description": "Local, permission-controlled AI editor bridge.",
+  "unity": "6000.0",
+  "dependencies": {"com.unity.nuget.newtonsoft-json": "3.2.1"}
+}
