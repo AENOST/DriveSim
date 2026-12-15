@@ -5,13 +5,13 @@
   'use strict';
   var KEY = 'drivesim.theme.v1';
   var MODES = ['system', 'light', 'dark'];
-  var THEME_COLOR = { dark: '#005293', light: '#e9eff6' };
+  var THEME_COLOR = { dark: '#0b101d', light: '#e9eff6' };
   var listeners = [];
   var mq = null;
   try { mq = root.matchMedia ? root.matchMedia('(prefers-color-scheme: light)') : null; } catch (e) { mq = null; }
 
   function read() {
-    try { var v = localStorage.getItem(KEY); return MODES.indexOf(v) >= 0 ? v : 'system'; } catch (e) { return 'system'; }
+    try { var v = localStorage.getItem(KEY); return MODES.indexOf(v) >= 0 ? v : 'dark'; } catch (e) { return 'dark'; }
   }
   /** What 'system' currently means. Without matchMedia (very old browsers) we keep the dark default. */
   function systemTheme() { return mq && mq.matches ? 'light' : 'dark'; }

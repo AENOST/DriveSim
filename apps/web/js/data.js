@@ -581,7 +581,7 @@
       allRight: T('Inga fel – snyggt!', 'No mistakes – well done!'),
       yourAnswer: T('Ditt svar', 'Your answer'), noAnswer: T('Obesvarad', 'Not answered'), correctAnswer: T('Rätt svar', 'Correct answer'),
       tryAgain: T('Gör om nivån', 'Replay the level'),
-      nextLevel: T('Nästa nivå', 'Next level'),
+      nextLevel: T('Din nivå', 'Your level'),
       levelsDone: T('{n} av {t} nivåer klara', '{n} of {t} levels done'),
       continue: T('Fortsätt', 'Continue'),
       nextUp: T('Nästa', 'Next up'),
@@ -608,6 +608,22 @@
       title: T('Utseende', 'Appearance'),
       hint: T('Välj ljust eller mörkt. "Följ systemet" byter när din telefon eller dator byter.', 'Choose light or dark. "Follow the system" switches when your phone or computer does.'),
       system: T('Följ systemet', 'Follow the system'), light: T('Ljust', 'Light'), dark: T('Mörkt', 'Dark')
+    },
+    dashboard: {
+      home: T('Hem', 'Home'), theory: T('Teori', 'Theory'), simulator: T('Simulator', 'Simulator'),
+      stats: T('Statistik', 'Statistics'), profile: T('Profil', 'Profile'), nav: T('Huvudmeny', 'Main navigation'),
+      headline: T('Klara teoriprovet.', 'Pass your theory test.'),
+      headlineAccent: T('Bemästra körningen.', 'Master driving.'),
+      intro: T('Träna teori och spela körscenarier för att ta ditt körkort.', 'Practise theory and play driving scenarios to earn your licence.'),
+      begin: T('Börja öva', 'Start practising'), playSim: T('Spela simulator', 'Play simulator'),
+      theoryCard: T('Teoriprov', 'Theory test'), theoryDesc: T('Träna med övningsfrågor', 'Practise with study questions'),
+      simDesc: T('Upplev trafiksituationer', 'Explore traffic situations'),
+      statsCard: T('Din statistik', 'Your statistics'), statsDesc: T('Följ din utveckling', 'Track your progress'),
+      streak: T('Din streak', 'Your streak'), day: T('dag', 'day'), days: T('dagar', 'days'),
+      nextLevel: T('Din nivå', 'Your level'), noStreak: T('Börja idag', 'Start today'),
+      simComing: T('3D-körsimulatorn är under utveckling.', 'The 3D driving simulator is in development.'),
+      simAvailable: T('Redan nu kan du träna på korsningar och se trafikreglerna i praktiken.', 'You can already practise junctions and see the road rules in action.'),
+      support: T('Support', 'Support'), about: T('Om oss', 'About')
     },
     start: {
       greetMorning: T('God morgon', 'Good morning'), greetDay: T('Hej', 'Hi'), greetEvening: T('God kväll', 'Good evening'),

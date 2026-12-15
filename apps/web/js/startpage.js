@@ -158,6 +158,89 @@
     </section>`;
   }
 
+  // Landing, nav and compact progress share the same data model as the detailed dashboard.
+  const A = k => ctx.t(D.UI.dashboard[k]);
+  const ICONS = {
+    message: '<path d="M3 4h18v13H9l-5 4v-4H3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 9h10m-10 4h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    gear: '<circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2m0-14-2 2M7 17l-2 2" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>',
+    info: '<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 10v7m0-10h.01" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>',
+    home: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/>',
+    theory: '<path d="M12 5c-3-3-6-3-10-2v16c4-1 7-1 10 2 3-3 6-3 10-2V3c-4-1-7-1-10 2v16M5 5v11m14-11v11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+    simulator: '<path d="M7.5 5h9a4 4 0 0 1 3.8 3l2 8c.7 3-2.4 4.7-4.4 2.8L15 16H9l-2.9 2.8c-2 1.9-5.1.2-4.4-2.8l2-8a4 4 0 0 1 3.8-3Z"/><path d="M7.5 8v6m-3-3h6m6-2h.1m3 3h.1" stroke="#151b37" stroke-width="2" stroke-linecap="round"/>',
+    stats: '<rect x="2" y="13" width="5" height="9" rx="1"/><rect x="9.5" y="7" width="5" height="15" rx="1"/><rect x="17" y="2" width="5" height="20" rx="1"/>',
+    profile: '<circle cx="12" cy="7" r="4.3"/><path d="M4.5 21v-2.4a7.5 7.5 0 0 1 15 0V21Z"/>',
+    play: '<path d="M6 3.5a1 1 0 0 1 1.55-.84l13 8.5a1 1 0 0 1 0 1.68l-13 8.5A1 1 0 0 1 6 20.5Z"/>',
+    go: '<path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+    flame: '<path d="M12.5 1.5c2.4 6.8-1 8.3-1 11 1.6-.7 2.7-2 3.1-4.1 3.3 2.8 5.2 5.4 5.2 8.3a7.8 7.8 0 1 1-15.6 0c0-3.1 1.8-5.8 4.4-8.6-.6 3 .3 4.3 1 5 .4-4.3 4-6.1 2.9-11.6Z"/>'
+  };
+  function icon(name) {
+    return `<svg viewBox="0 0 24 24" fill="currentColor" class="dash-icon" aria-hidden="true" focusable="false">${ICONS[name]}</svg>`;
+  }
+  function navigation(view, mobile) {
+    return (mobile ? ['home', 'theory', 'simulator', 'stats', 'profile'] : ['home', 'theory', 'simulator', 'stats'])
+      .map(k => `<button type="button" class="dash-nav-btn" data-dashboard="${k}"${k === view ? ' aria-current="page"' : ''}>
+        ${mobile ? icon(k) : ''}<span>${A(k)}</span>
+      </button>`).join('');
+  }
+  function sectionHead(k) {
+    return `<header class="dash-page-head">
+      <span class="dash-page-icon">${icon(k)}</span>
+      <div><h2>${A(k === 'stats' ? 'statsCard' : k)}</h2><p>${A(k === 'stats' ? 'statsDesc' : 'theoryDesc')}</p></div>
+    </header>`;
+  }
+  function settingsIcon(page) {
+    const glyphs = {
+      account: 'profile', school: 'theory', teacher: 'stats', chat: 'message', app: 'gear', about: 'info'
+    };
+    return icon(glyphs[page] || 'info');
+  }
+  function summary(learner) {
+    const xp = Math.max(0, Number(ctx.xp()) || 0);
+    const level = Math.floor(xp / XP_PER_LEVEL) + 1;
+    const into = xp % XP_PER_LEVEL;
+    const daily = PG.dailyProgress(learner, Date.now());
+    const streak = daily.streak ? `${daily.streak} ${daily.streak === 1 ? A('day') : A('days')}` : A('noStreak');
+    return `<section class="dash-progress" aria-label="${A('stats')}">
+      <button type="button" class="dash-streak" data-dashboard="stats">
+        ${icon('flame')}<span><small>${A('streak')}</small><strong>${streak}</strong></span>
+      </button>
+      <button type="button" class="dash-level" data-dashboard="stats">
+        <span class="dash-level-name"><small>${A('nextLevel')}</small><strong>${U('level')} ${level}</strong></span>
+        <span class="dash-xp-bar" aria-hidden="true"><i style="width:${(into / XP_PER_LEVEL) * 100}%"></i></span>
+        <small class="dash-xp-text">${into} / ${XP_PER_LEVEL} XP</small>
+      </button>
+    </section>`;
+  }
+  function tile(k, title, description) {
+    return `<button type="button" class="dash-tile dash-tile--${k}" data-dashboard="${k}">
+      ${icon(k)}<span class="dash-tile-copy"><strong>${A(title)}</strong><small>${A(description)}</small></span>
+      <span class="dash-tile-arrow">${icon('go')}</span>
+    </button>`;
+  }
+  function landing(learner) {
+    return `<section class="dash-hero" aria-labelledby="dash-headline">
+      <h2 id="dash-headline">${A('headline')}<span>${A('headlineAccent')}</span></h2>
+      <p>${A('intro')}</p>
+      <div class="dash-hero-actions">
+        <button type="button" class="dash-primary" data-mode="weak">${icon('play')} ${A('begin')}</button>
+        <button type="button" class="dash-secondary" data-dashboard="simulator">${A('playSim')}</button>
+      </div>
+    </section>
+    <section class="dash-tiles" aria-label="${A('nav')}">
+      ${tile('theory', 'theoryCard', 'theoryDesc')}
+      ${tile('simulator', 'simulator', 'simDesc')}
+      ${tile('stats', 'statsCard', 'statsDesc')}
+    </section>
+    ${summary(learner)}`;
+  }
+  function simulator() {
+    return `<section class="dash-sim-page">
+      <h2>${A('simulator')}</h2>
+      <p>${A('simComing')} ${A('simAvailable')}</p>
+      <button type="button" class="primary" data-mode="cross">${ctx.t(D.UI.modes.cross.name)} <span aria-hidden="true">→</span></button>
+    </section>`;
+  }
+
   /** Above the games: who you are, and one line on how far you are. */
   function top(learner) {
     if (learner.answered) return accountStrip() + statusBar(learner);
@@ -187,5 +270,5 @@
     return w ? { label: ctx.t(Bank.areas[w.area]) || w.area, pct: pct(w.p) } : null;
   }
 
-  root.DSStart = { init, top, bottom, weakestArea, aboutHtml: about };
+  root.DSStart = { init, top, bottom, weakestArea, aboutHtml: about, landing, navigation, simulator, sectionHead, settingsIcon };
 })(typeof window !== 'undefined' ? window : globalThis);

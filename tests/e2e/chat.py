@@ -10,6 +10,8 @@ Usage: python3 -m http.server 8123 --directory apps/web &  python3 tests/e2e/cha
 import sys, json
 from playwright.sync_api import sync_playwright
 url = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8123/'
+# The full study dashboard moved from Home to Theory. Test the same existing flows there.
+url += ('&' if '?' in url else '?') + 'view=theory'
 BASE = 'https://test.supabase.co'
 ORG = '11111111-1111-1111-1111-111111111111'
 errs, fails = [], []
