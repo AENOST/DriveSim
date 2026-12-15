@@ -60,16 +60,17 @@
     </section>`;
   }
 
-  /** XP needed per level. The only home for this math now - app.js used to do it for its own card. */
-  const XP_PER_LEVEL = 150;
+  /** Total XP: derived live from the learner document plus the old local game XP (packages/core/src/xp.js).
+   * The one place the start page, the Theory view and the result screen get their XP from. */
+  function xpTotal(learner) { return Core.xp.xpOf(learner, ctx.xp()).total; }
 
   /** The level line and its bar, as rows inside the status card rather than a card of their own. */
-  function levelRows(xp) {
-    const lvl = Math.floor(xp / XP_PER_LEVEL) + 1, into = xp % XP_PER_LEVEL;
+  function levelRows(learner) {
+    const lv = Core.xp.levelOf(xpTotal(learner));
     return `<div class="sb-level levelrow">
-        <span class="lvl">${U('level')} ${lvl}</span><span class="xp">${xp} ${U('xp')}</span>
+        <span class="lvl">${U('level')} ${lv.level}</span><span class="xp">${lv.total} ${U('xp')}</span>
       </div>
-      <div class="bar" role="img" aria-label="${U('level')} ${lvl}"><i style="width:${(into / XP_PER_LEVEL) * 100}%"></i></div>`;
+      <div class="bar" role="img" aria-label="${U('level')} ${lv.level}"><i style="width:${(lv.into / lv.need) * 100}%"></i></div>`;
   }
 
   /**
@@ -95,7 +96,7 @@
         <span class="muted">${Math.min(d.today, d.goal)}/${d.goal}</span>
       </div>
       <div class="prog${d.goalMet ? ' done' : ''}" role="img" aria-label="${S('goal')} ${d.today}/${d.goal}"><i style="width:${pctGoal}%"></i></div>
-      ${levelRows(ctx.xp())}
+      ${levelRows(learner)}
     </section>`;
   }
 
@@ -158,13 +159,81 @@
     </section>`;
   }
 
+  // Landing, nav and compact progress share the same data model as the detailed dashboard.
+  const A = k => ctx.t(D.UI.dashboard[k]);
+  const ICONS = {
+    home: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/>',
+    theory: '<path d="M12 5c-3-3-6-3-10-2v16c4-1 7-1 10 2 3-3 6-3 10-2V3c-4-1-7-1-10 2v16M5 5v11m14-11v11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+    simulator: '<path d="M7.5 5h9a4 4 0 0 1 3.8 3l2 8c.7 3-2.4 4.7-4.4 2.8L15 16H9l-2.9 2.8c-2 1.9-5.1.2-4.4-2.8l2-8a4 4 0 0 1 3.8-3Z"/><path d="M7.5 8v6m-3-3h6m6-2h.1m3 3h.1" stroke="#151b37" stroke-width="2" stroke-linecap="round"/>',
+    stats: '<rect x="2" y="13" width="5" height="9" rx="1"/><rect x="9.5" y="7" width="5" height="15" rx="1"/><rect x="17" y="2" width="5" height="20" rx="1"/>',
+    profile: '<circle cx="12" cy="7" r="4.3"/><path d="M4.5 21v-2.4a7.5 7.5 0 0 1 15 0V21Z"/>',
+    play: '<path d="M6 3.5a1 1 0 0 1 1.55-.84l13 8.5a1 1 0 0 1 0 1.68l-13 8.5A1 1 0 0 1 6 20.5Z"/>',
+    go: '<path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+    flame: '<path d="M12.5 1.5c2.4 6.8-1 8.3-1 11 1.6-.7 2.7-2 3.1-4.1 3.3 2.8 5.2 5.4 5.2 8.3a7.8 7.8 0 1 1-15.6 0c0-3.1 1.8-5.8 4.4-8.6-.6 3 .3 4.3 1 5 .4-4.3 4-6.1 2.9-11.6Z"/>'
+  };
+  function icon(name) {
+    return `<svg viewBox="0 0 24 24" fill="currentColor" class="dash-icon" aria-hidden="true" focusable="false">${ICONS[name]}</svg>`;
+  }
+  function navigation(view, mobile) {
+    return (mobile ? ['home', 'stats', 'profile'] : ['home', 'theory', 'simulator', 'stats'])
+      .map(k => `<button type="button" class="dash-nav-btn" data-dashboard="${k}"${k === view ? ' aria-current="page"' : ''}>
+        ${mobile ? icon(k) : ''}<span>${A(k)}</span>
+      </button>`).join('');
+  }
+  function summary(learner) {
+    // XP is derived live from the synced learner document plus the old local game XP (packages/core/src/xp.js),
+    // so theory practice and cleared map levels count too - not only the original three mini-games.
+    const lv = Core.xp.levelOf(xpTotal(learner));
+    const level = lv.level, into = lv.into, need = lv.need;
+    const daily = PG.dailyProgress(learner, Date.now());
+    const streak = daily.streak ? `${daily.streak} ${daily.streak === 1 ? A('day') : A('days')}` : A('noStreak');
+    return `<section class="dash-progress" aria-label="${A('stats')}">
+      <button type="button" class="dash-streak" data-dashboard="stats">
+        ${icon('flame')}<span><small>${A('streak')}</small><strong>${streak}</strong></span>
+      </button>
+      <button type="button" class="dash-level" data-dashboard="stats">
+        <span class="dash-level-name"><small>${A('nextLevel')}</small><strong>${U('level')} ${level}</strong></span>
+        <span class="dash-xp-bar" aria-hidden="true"><i style="width:${(into / need) * 100}%"></i></span>
+        <small class="dash-xp-text" data-xp="${lv.total}">${into} / ${need} XP</small>
+      </button>
+    </section>`;
+  }
+  function tile(k, title, description) {
+    return `<button type="button" class="dash-tile dash-tile--${k}" data-dashboard="${k}">
+      ${icon(k)}<span class="dash-tile-copy"><strong>${A(title)}</strong><small>${A(description)}</small></span>
+      <span class="dash-tile-arrow">${icon('go')}</span>
+    </button>`;
+  }
+  function landing(learner) {
+    return `<section class="dash-hero" aria-labelledby="dash-headline">
+      <h2 id="dash-headline">${A('headline')}<span>${A('headlineAccent')}</span></h2>
+      <p>${A('intro')}</p>
+      <div class="dash-hero-actions">
+        <button type="button" class="dash-primary" data-mode="weak">${icon('play')} ${A('begin')}</button>
+        <button type="button" class="dash-secondary" data-dashboard="simulator">${A('playSim')}</button>
+      </div>
+    </section>
+    <section class="dash-tiles" aria-label="${A('nav')}">
+      ${tile('theory', 'theoryCard', 'theoryDesc')}
+      ${tile('simulator', 'simulator', 'simDesc')}
+      ${tile('stats', 'statsCard', 'statsDesc')}
+    </section>
+    ${summary(learner)}`;
+  }
+  function simulator() {
+    return `<section class="dash-sim-page">
+      <h2>${A('simulator')}</h2>
+      <p>${A('simComing')} ${A('simAvailable')}</p>
+      <button type="button" class="primary" data-mode="cross">${ctx.t(D.UI.modes.cross.name)} <span aria-hidden="true">→</span></button>
+    </section>`;
+  }
+
   /** Above the games: who you are, and one line on how far you are. */
   function top(learner) {
     if (learner.answered) return accountStrip() + statusBar(learner);
     // No answers in the learner model, so no status card - but XP earned before that model existed is
     // still real, and dropping someone's level without being asked to would be its own small lie.
-    const xp = ctx.xp();
-    return accountStrip() + firstRun() + (xp > 0 ? `<section class="statusbar">${levelRows(xp)}</section>` : '');
+    return accountStrip() + firstRun() + (xpTotal(learner) > 0 ? `<section class="statusbar">${levelRows(learner)}</section>` : '');
   }
   /** Below the games: the road to the licence, or a promise of it once there is data. The sourcing
    * block used to live here too; it now has its own Settings sub-page (see aboutHtml below). */
@@ -187,5 +256,5 @@
     return w ? { label: ctx.t(Bank.areas[w.area]) || w.area, pct: pct(w.p) } : null;
   }
 
-  root.DSStart = { init, top, bottom, weakestArea, aboutHtml: about };
+  root.DSStart = { init, top, bottom, weakestArea, aboutHtml: about, landing, navigation, simulator, xpTotal };
 })(typeof window !== 'undefined' ? window : globalThis);
