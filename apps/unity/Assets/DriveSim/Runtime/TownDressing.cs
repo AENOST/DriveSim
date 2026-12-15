@@ -34,7 +34,9 @@ namespace DriveSim.Game
         static readonly Color Trunk = new Color(0.33f, 0.28f, 0.22f);
         static readonly Color LampGrey = new Color(0.23f, 0.29f, 0.35f);
         static readonly Color LampGlow = new Color(0.90f, 0.93f, 0.90f);
-        static readonly Color Window = new Color(0.16f, 0.25f, 0.34f);
+        static readonly Color Window = new Color(0.24f, 0.31f, 0.36f);
+        static readonly Color WindowSky = new Color(0.32f, 0.39f, 0.44f);
+        static readonly Color Trim = new Color(0.68f, 0.66f, 0.60f);
         static readonly Color Door = new Color(0.25f, 0.27f, 0.29f);
         // Facades seen in Swedish small towns: falu red, ochre, white, pale yellow, grey-blue, brick, sage.
         static readonly Color[] Facades =
@@ -45,7 +47,7 @@ namespace DriveSim.Game
         };
         static readonly Color[] Roofs = { new Color(0.20f, 0.24f, 0.29f), new Color(0.49f, 0.23f, 0.18f), new Color(0.35f, 0.40f, 0.46f) };
         static readonly Color FaluRed = new Color(0.58f, 0.20f, 0.16f);   // farmhouses along the country road
-        static readonly Color[] Leaves = { new Color(0.27f, 0.47f, 0.30f), new Color(0.38f, 0.56f, 0.33f), new Color(0.21f, 0.39f, 0.31f) };
+        static readonly Color[] Leaves = { new Color(0.29f, 0.43f, 0.23f), new Color(0.36f, 0.49f, 0.26f), new Color(0.23f, 0.36f, 0.21f) };
         // ---- END LOOK
 
         readonly Dictionary<Color, Batch> batches = new Dictionary<Color, Batch>();
@@ -124,6 +126,7 @@ namespace DriveSim.Game
             foreach (var r in roads) if (r.Key.IsRing) IslandTrees(r.Key, r.Value);
             for (int q = 0; q < roads.Count; q++) { if (roadRural[q]) Countryside(roads[q].Key, roads[q].Value); else StreetFurniture(roads[q].Key, roads[q].Value); }
             Houses(roads);
+            GravelBoxes(roads);
             Flush();
             BuiltFor = track.Id;
         }
@@ -231,6 +234,38 @@ namespace DriveSim.Game
 
         // ---- trees and lamps
 
+        void GravelBoxes(List<KeyValuePair<Lane, float>> roads)
+        {
+            const string path = "DriveSim/GravelBox";
+            GameObject asset = Resources.Load<GameObject>(path + "/GravelBox");
+            if (asset == null || PavementWidth < 1.8f) return;
+            const float width = 0.68f, length = 1.08f, radius = 0.65f, spacing = 105f;
+            var boxes = new List<Vector2>();
+            for (int i = 0; i < roads.Count; i++)
+            {
+                Lane lane = roads[i].Key;
+                if (roadRural[i] || lane.IsRing) continue;
+                float offset = roads[i].Value + PavementWidth - 0.55f;
+                int side = i % 2 == 0 ? -1 : 1;
+                for (double s = 24 + i % 4 * 5; s <= lane.Length - 14; s += 210)
+                {
+                    Vector2 here = P(lane.PointAt(s));
+                    Vector2 forward = (P(lane.PointAt(s + 1)) - here).normalized;
+                    if (forward.sqrMagnitude < 0.5f) continue;
+                    Vector2 verge = new Vector2(-forward.y, forward.x);
+                    Vector2 p = here + verge * (side * offset);
+                    float edge = RoadEdge(p);
+                    if (edge < radius || edge > PavementWidth - width * 0.5f || !Free(p, radius)) continue;
+                    if (boxes.Exists(box => (box - p).sqrMagnitude < spacing * spacing)) continue;
+                    float yaw = Mathf.Atan2(forward.x, forward.y) * Mathf.Rad2Deg + (side > 0 ? 180f : 0f);
+                    if (!LocalDriveSimModel.Place(asset, path, transform, V(p, KerbHeight + i * 0.002f),
+                        Quaternion.Euler(0f, yaw, 0f), width, length)) continue;
+                    boxes.Add(p);
+                    Solids.Add(Obstacle.Box(new Vec2(p.x, p.y), new Vec2(forward.x, forward.y), length * 0.5f, width * 0.5f));
+                }
+            }
+        }
+
         void StreetFurniture(Lane lane, float hw)
         {
             if (lane.IsRing) return;
@@ -268,10 +303,13 @@ namespace DriveSim.Game
         {
             placed.Add(new Vector3(p.x, p.y, 1.6f * scale));
             Solids.Add(Obstacle.Circle(new Vec2(p.x, p.y), 0.25f * scale));   // the trunk; the crown is above the car
-            Box(Get(Trunk), V(p, 0f), 0.35f * scale, 2.2f * scale, 0.35f * scale, Mathf.Repeat(p.x * 17f + p.y * 11f, 90f));
-            Color leaf = Leaves[rng.Next(Leaves.Length)];
-            Crown(Get(leaf), V(p, 2.0f * scale), 1.7f * scale, 2.6f * scale);
-            Crown(Get(Leaves[(System.Array.IndexOf(Leaves, leaf) + 1) % Leaves.Length]), V(p, 3.4f * scale), 1.2f * scale, 1.9f * scale);
+            Box(Get(Trunk), V(p, 0f), 0.35f * scale, 2.55f * scale, 0.35f * scale, Mathf.Repeat(p.x * 17f + p.y * 11f, 90f));
+            int leaf = rng.Next(Leaves.Length);
+            float angle = CrownPhase(V(p, 0f));
+            Vector3 offset = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * scale;
+            Crown(Get(Leaves[leaf]), V(p, 1.95f * scale), 1.52f * scale, (3.15f + 0.35f * Mathf.Cos(angle)) * scale);
+            Crown(Get(Leaves[(leaf + 1) % Leaves.Length]), V(p, 2.46f * scale) + offset * 0.66f, 0.89f * scale, 2.15f * scale);
+            Crown(Get(Leaves[leaf]), V(p, 2.24f * scale) - offset * 0.69f, 0.84f * scale, 1.89f * scale);
         }
 
         void Bush(Vector2 p, float scale) { Crown(Get(Leaves[rng.Next(Leaves.Length)]), V(p, 0f), 1.2f * scale, 1.0f * scale); }
@@ -392,6 +430,9 @@ namespace DriveSim.Game
             Solids.Add(Obstacle.Box(new Vec2(p.x, p.y), new Vec2(Mathf.Sin(yr), Mathf.Cos(yr)), w * 0.5f, depth * 0.5f));
             Color facade = colour ?? Facades[rng.Next(Facades.Length)];
             Box(Get(facade), V(p, 0f), depth, h, w, yaw);   // box along the road: length w on the road's axis
+            var trim = Get(Trim);
+            Box(trim, V(p, 0f), depth + 0.08f, 0.30f, w + 0.08f, yaw);
+            Box(trim, V(p, h - 0.22f), depth + 0.16f, 0.22f, w + 0.16f, yaw);
             // Gable roof along the long side.
             float roofH = 1.6f + (float)rng.NextDouble() * 1.4f;
             var roof = Get(Roofs[rng.Next(Roofs.Length)]);
@@ -404,7 +445,6 @@ namespace DriveSim.Game
 
             // Windows and a door on both long faces. Which face looks at the road does not matter: both get them.
             Quaternion q = Quaternion.Euler(0, yaw, 0);
-            var win = Get(Window);
             int perRow = Mathf.Max(1, (int)(w / 2.6f));
             for (int side = -1; side <= 1; side += 2)
             {
@@ -418,18 +458,24 @@ namespace DriveSim.Game
                         bool door = f == 0 && k == perRow / 2;
                         Vector3 c = face + along * (t * w) + Vector3.up * (f * floorH + (door ? 1.1f : 1.6f));
                         float ww = door ? 1.0f : 1.1f, wh = door ? 2.2f : 1.3f;
-                        var target = door ? Get(Door) : win;
                         Vector3 a = along * (ww * 0.5f), u = Vector3.up * (wh * 0.5f);
-                        Vector3 fa = a + along * 0.075f, fu = u + Vector3.up * 0.075f;
-                        var frame = Get(Kerb);
-                        // No shifted geometry/obstacle; a shallow painted frame sits on the existing facade.
-                        if (side > 0) frame.Quad(c + fa - fu, c - fa - fu, c - fa + fu, c + fa + fu);
-                        else frame.Quad(c - fa - fu, c + fa - fu, c + fa + fu, c - fa + fu);
-                        c += normal * 0.012f;
-                        if (side > 0) target.Quad(c + a - u, c - a - u, c - a + u, c + a + u);
-                        else target.Quad(c - a - u, c + a - u, c + a + u, c - a + u);
+                        FacePanel(trim, c, a + along * 0.06f, u + Vector3.up * 0.06f, side);
+                        FacePanel(Get(door ? Door : (f + k) % 3 == 0 ? WindowSky : Window),
+                            c + normal * 0.016f, a, u, side);
+                        if (!door)
+                        {
+                            FacePanel(trim, c + normal * 0.031f, along * 0.024f, u, side);
+                            Box(trim, c - u - Vector3.up * 0.07f + normal * 0.055f, 0.19f, 0.07f, ww + 0.20f, yaw);
+                        }
                     }
             }
+        }
+
+        static void FacePanel(Batch batch, Vector3 centre, Vector3 halfWidth, Vector3 halfHeight, int side)
+        {
+            Vector3 right = halfWidth * side;
+            batch.Quad(centre + right - halfHeight, centre - right - halfHeight,
+                centre - right + halfHeight, centre + right + halfHeight);
         }
 
         // ---- authored details (drivesim.details/1)
@@ -671,24 +717,46 @@ namespace DriveSim.Game
             b.Tri(l1, r1, t1);
         }
 
-        // A faceted two-tier crown, with coordinate-derived rotation and a tapered upper silhouette.
-        // No RNG calls here: the positions and solid footprints are generated by the original seeded layout.
+        static float CrownPhase(Vector3 p) => Mathf.Repeat(p.x * 0.37f + p.z * 0.51f, Mathf.PI * 2f);
+
+        // Gently irregular ellipsoids with smooth normals. The phase leaves the layout's random stream alone.
         void Crown(Batch b, Vector3 baseCentre, float radius, float height)
         {
-            const int n = 8;
-            float phase = Mathf.Repeat(baseCentre.x * 0.37f + baseCentre.z * 0.51f, Mathf.PI * 2f);
-            float taper = 0.55f + 0.17f * Mathf.Sin(phase);
-            Vector3 top = baseCentre + Vector3.up * height;
-            Vector3 lower = baseCentre + Vector3.up * (height * 0.34f), upper = baseCentre + Vector3.up * (height * 0.70f);
-            for (int k = 0; k < n; k++)
+            const int sides = 12, rings = 5;
+            float phase = CrownPhase(baseCentre);
+            float halfHeight = height * 0.5f;
+            Vector3 centre = baseCentre + Vector3.up * halfHeight;
+            var points = new Vector3[sides * rings];
+            var normals = new Vector3[points.Length];
+            for (int ring = 0; ring < rings; ring++)
             {
-                float a0 = phase + k * Mathf.PI * 2f / n, a1 = phase + (k + 1) * Mathf.PI * 2f / n;
-                Vector3 d0 = new Vector3(Mathf.Cos(a0), 0, Mathf.Sin(a0)), d1 = new Vector3(Mathf.Cos(a1), 0, Mathf.Sin(a1));
-                Vector3 l0 = lower + d0 * radius, l1 = lower + d1 * radius;
-                Vector3 u0 = upper + d0 * radius * taper, u1 = upper + d1 * radius * taper;
-                b.Tri(l0, l1, baseCentre);
-                b.Quad(l1, l0, u0, u1);
-                b.Tri(u1, u0, top);
+                float latitude = Mathf.PI * ((ring + 1f) / (rings + 1f) - 0.5f);
+                float width = Mathf.Cos(latitude), y = Mathf.Sin(latitude);
+                for (int k = 0; k < sides; k++)
+                {
+                    float angle = phase + k * Mathf.PI * 2f / sides;
+                    float ripple = 1f + 0.09f * Mathf.Sin(3f * angle + latitude * 2f)
+                                      + 0.05f * Mathf.Cos(5f * angle - phase);
+                    float x = Mathf.Cos(angle) * width, z = Mathf.Sin(angle) * width;
+                    int i = ring * sides + k;
+                    points[i] = centre + new Vector3(x * radius * ripple, y * halfHeight, z * radius * ripple);
+                    normals[i] = new Vector3(x / radius, y / halfHeight, z / radius).normalized;
+                }
+            }
+            void Triangle(int i, int j, int k) => b.Tri(points[i], points[j], points[k], normals[i], normals[j], normals[k]);
+            for (int k = 0; k < sides; k++)
+            {
+                int next = (k + 1) % sides;
+                b.Tri(points[k], points[next], baseCentre, normals[k], normals[next], Vector3.down);
+                for (int ring = 0; ring < rings - 1; ring++)
+                {
+                    int i = ring * sides + k, j = ring * sides + next;
+                    Triangle(j, i, i + sides);
+                    Triangle(j, i + sides, j + sides);
+                }
+                int last = (rings - 1) * sides;
+                b.Tri(points[last + next], points[last + k], baseCentre + Vector3.up * height,
+                    normals[last + next], normals[last + k], Vector3.up);
             }
         }
 
@@ -697,11 +765,16 @@ namespace DriveSim.Game
         sealed class Batch
         {
             public readonly List<Vector3> V = new List<Vector3>();
-            public readonly List<int> T = new List<int>();
+            public readonly List<Vector3> N = new List<Vector3>();
             public void Tri(Vector3 a, Vector3 b, Vector3 c)
             {
-                // Each triangle gets its own vertices, so lighting stays faceted - that is the low-poly look.
-                int i = V.Count; V.Add(a); V.Add(b); V.Add(c); T.Add(i); T.Add(i + 1); T.Add(i + 2);
+                Vector3 n = Vector3.Cross(b - a, c - a).normalized;
+                Tri(a, b, c, n, n, n);
+            }
+            public void Tri(Vector3 a, Vector3 b, Vector3 c, Vector3 na, Vector3 nb, Vector3 nc)
+            {
+                V.Add(a); V.Add(b); V.Add(c);
+                N.Add(na); N.Add(nb); N.Add(nc);
             }
             public void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d) { Tri(a, b, c); Tri(a, c, d); }
         }
@@ -722,25 +795,25 @@ namespace DriveSim.Game
             foreach (var kv in batches)
             {
                 var src = kv.Value;
-                if (src.T.Count == 0) continue;
-                var tiles = new Dictionary<long, List<Vector3>>();
+                var tiles = new Dictionary<long, Batch>();
                 for (int t = 0; t + 2 < src.V.Count; t += 3)   // every triangle has its own three vertices (Batch.Tri)
                 {
                     Vector3 c = (src.V[t] + src.V[t + 1] + src.V[t + 2]) / 3f;
                     long key = CellKey(Mathf.FloorToInt(c.x / Tile), Mathf.FloorToInt(c.z / Tile));
-                    List<Vector3> l; if (!tiles.TryGetValue(key, out l)) tiles[key] = l = new List<Vector3>();
-                    l.Add(src.V[t]); l.Add(src.V[t + 1]); l.Add(src.V[t + 2]);
+                    if (!tiles.TryGetValue(key, out var batch)) tiles[key] = batch = new Batch();
+                    batch.Tri(src.V[t], src.V[t + 1], src.V[t + 2], src.N[t], src.N[t + 1], src.N[t + 2]);
                 }
                 foreach (var tile in tiles)
                 {
                     var go = new GameObject("town " + ColorUtility.ToHtmlStringRGB(kv.Key));
                     go.transform.SetParent(transform, false);
                     var m = new Mesh { name = go.name, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
-                    var tri = new List<int>(tile.Value.Count);
-                    for (int k = 0; k < tile.Value.Count; k++) tri.Add(k);
-                    m.SetVertices(tile.Value); m.SetTriangles(tri, 0);
-                    if (kv.Key == Pavement) m.uv = VisualLook.PlanarUV(tile.Value, 2.4f);
-                    m.RecalculateNormals(); m.RecalculateBounds();
+                    var batch = tile.Value;
+                    var tri = new List<int>(batch.V.Count);
+                    for (int k = 0; k < batch.V.Count; k++) tri.Add(k);
+                    m.SetVertices(batch.V); m.SetTriangles(tri, 0); m.SetNormals(batch.N);
+                    if (kv.Key == Pavement) m.uv = VisualLook.PlanarUV(batch.V, 2.4f);
+                    m.RecalculateBounds();
                     go.AddComponent<MeshFilter>().sharedMesh = m;
                     var mr = go.AddComponent<MeshRenderer>();
                     mr.sharedMaterial = Mat(kv.Key);

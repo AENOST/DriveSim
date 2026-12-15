@@ -6,6 +6,7 @@
 // so the sandbox builder never has to manage generated assets. The car's origin is the rear axle, as everywhere
 // else in the project; CentreZ is where the middle of the body sits relative to it.
 using DriveSim.Sim;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace DriveSim.Game
@@ -38,8 +39,18 @@ namespace DriveSim.Game
 
         GameObject brakeOn, brakeOff, reverseLamp;
         readonly GameObject[] blinkL = new GameObject[3], blinkR = new GameObject[3];
+        const string LocalVehicles = "DriveSim/LocalVehicles";
+        const string LearnerModel = "2011-volvo-s60";
+        static GameObject[] trafficModels;
+        static readonly System.Random TrafficModelRandom = new System.Random();
+        GameObject trafficModel;
+        bool trafficVisualReady;
+        bool importedSignals;
 
-        void OnEnable() { Rebuild(); }
+        void OnEnable()
+        {
+            if (!Application.isPlaying || brakeOn == null) Rebuild();
+        }
 
         [ContextMenu("Rebuild")]
         public void Rebuild()
@@ -47,9 +58,27 @@ namespace DriveSim.Game
             for (int i = transform.childCount - 1; i >= 0; i--)
             {
                 var g = transform.GetChild(i).gameObject;
+                g.SetActive(false);
                 if (Application.isPlaying) Destroy(g); else DestroyImmediate(g);
             }
+            bool imported = TryBuildImportedBody(out string modelPath);
+            ShowOriginalWheels(!imported);
             float h = Length * 0.5f;
+            System.Array.Clear(blinkL, 0, blinkL.Length);
+            System.Array.Clear(blinkR, 0, blinkR.Length);
+            brakeOn = brakeOff = reverseLamp = null;
+            importedSignals = imported;
+            if (imported) BuildImportedSignals(modelPath);
+            else
+            {
+                BuildBody(h);
+                BuildSignals(h);
+            }
+            shown = (Indicator)(-1);
+        }
+
+        void BuildBody(float h)
+        {
             // Side profile (z along the car, y up), going round: underside, nose, bonnet, beltline, boot, tail.
             // Side profiles (z along the car, y up), going round: underside, nose, bonnet, beltline, tail.
             // The front is the same on every shape; the tail and the glasshouse make the difference.
@@ -114,7 +143,10 @@ namespace DriveSim.Game
                 for (int s = -1; s <= 1; s += 2) Detail("roof rail", new Vector3(s * (Width * 0.36f), 1.53f, cz - 0.45f), new Vector3(0.04f, 0.05f, 2.4f), Trim);
             if (Shape == Style.Hatchback)
                 Detail("spoiler", new Vector3(0, 1.50f, cz - h + 0.50f), new Vector3(Width * 0.80f, 0.04f, 0.22f), Paint);
+        }
 
+        void BuildSignals(float h)
+        {
             float fz = CentreZ + h + 0.005f, rz = CentreZ - h - 0.005f, x = Width * 0.5f - 0.32f;
             for (int s = -1; s <= 1; s += 2) Lamp("head", new Vector3(s * x, 0.76f, fz), new Vector3(0.43f, 0.085f, 0.02f), Head);
             float tailY = Shape == Style.Saloon ? 0.70f : 0.84f;
@@ -144,26 +176,137 @@ namespace DriveSim.Game
             foreach (var g in blinkR) g.GetComponent<Renderer>().sharedMaterial = Flat(AmberOff);
         }
 
+        [System.Serializable]
+        sealed class SignalSocket
+        {
+            public Vector3 position = Vector3.zero;
+            public Vector3 normal = Vector3.zero;
+        }
+
+        [System.Serializable]
+        sealed class SignalLayout
+        {
+            public SignalSocket frontLeft = null, frontRight = null;
+            public SignalSocket rearLeft = null, rearRight = null;
+            public SignalSocket sideLeft = null, sideRight = null;
+            public SignalSocket brakeLeft = null, brakeRight = null, reverse = null;
+        }
+
+        static readonly Dictionary<string, SignalLayout> SignalLayouts = new Dictionary<string, SignalLayout>();
+
+        void BuildImportedSignals(string modelPath)
+        {
+            if (!SignalLayouts.TryGetValue(modelPath, out var layout))
+            {
+                var json = Resources.Load<TextAsset>(modelPath + "/signals");
+                layout = json == null ? null : JsonUtility.FromJson<SignalLayout>(json.text);
+                SignalLayouts[modelPath] = layout;
+            }
+            if (layout == null) return;
+
+            blinkL[0] = Lens("blink FL", layout.frontLeft, 0.075f, Amber);
+            blinkL[1] = Lens("blink RL", layout.rearLeft, 0.075f, Amber);
+            blinkL[2] = Lens("repeater L", layout.sideLeft, 0.065f, Amber);
+            blinkR[0] = Lens("blink FR", layout.frontRight, 0.075f, Amber);
+            blinkR[1] = Lens("blink RR", layout.rearRight, 0.075f, Amber);
+            blinkR[2] = Lens("repeater R", layout.sideRight, 0.065f, Amber);
+            if (Controls == null) return;
+
+            brakeOn = new GameObject("tail (braking)");
+            brakeOn.transform.SetParent(transform, false);
+            foreach (var socket in new[] { layout.brakeLeft, layout.brakeRight })
+            {
+                GameObject lens = Lens("brake lens", socket, 0.095f, TailBright);
+                if (lens == null) continue;
+                lens.transform.SetParent(brakeOn.transform, false);
+                lens.SetActive(true);
+            }
+            brakeOn.SetActive(false);
+            reverseLamp = Lens("reverse", layout.reverse, 0.065f, Head);
+        }
+
+        GameObject Lens(string name, SignalSocket socket, float size, Color colour)
+        {
+            if (socket == null || socket.normal.sqrMagnitude < 0.01f) return null;
+            Vector3 scale = new Vector3(Width, Width, Length);
+            Vector3 normal = new Vector3(socket.normal.x / Width, socket.normal.y / Width, socket.normal.z / Length).normalized;
+            Vector3 centre = Vector3.Scale(socket.position, scale) + Vector3.forward * CentreZ;
+            var lens = Lamp(name, centre + normal * 0.003f, new Vector3(size, 0.028f, 0.004f), colour);
+            lens.transform.localRotation = Quaternion.LookRotation(normal);
+            lens.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            lens.SetActive(false);
+            return lens;
+        }
+
+        bool TryBuildImportedBody(out string modelPath)
+        {
+            modelPath = null;
+            GameObject asset;
+            if (Controls != null)
+                asset = Resources.Load<GameObject>(LocalVehicles + "/" + LearnerModel + "/" + LearnerModel);
+            else
+            {
+                if (!Application.isPlaying) return false;
+                asset = trafficModel;
+            }
+            if (asset == null) return false;
+            modelPath = LocalVehicles + "/" + asset.name;
+            return LocalDriveSimModel.Place(asset, modelPath, transform,
+                Vector3.forward * CentreZ, Quaternion.identity, Width, Length, Controls != null ? Paint : (Color?)null);
+        }
+
+        void ShowOriginalWheels(bool visible)
+        {
+            if (transform.parent == null) return;
+            foreach (Transform child in transform.parent)
+                if (child.name == "WheelFL" || child.name == "WheelFR" || child.name == "WheelRL" || child.name == "WheelRR")
+                    child.gameObject.SetActive(visible);
+        }
+
         /// <summary>Other road users: the indicator the sim says this car shows (NpcState.Turn). Set by the runner.</summary>
         [System.NonSerialized] public Indicator Signal;
         Indicator shown = (Indicator)(-1); bool flashOn;
 
         void Update()
         {
-            if (blinkL[0] == null) return;
+            // TrackRunner creates the whole town's traffic up front, then enables cars only when they are nearby.
+            // Instantiate detailed meshes on the first visible frame instead of for every parked or distant car.
+            if (Application.isPlaying && Controls == null && !trafficVisualReady)
+            {
+                trafficVisualReady = true;
+                if (trafficModels == null)
+                    trafficModels = System.Array.FindAll(Resources.LoadAll<GameObject>(LocalVehicles),
+                        a => a.name != LearnerModel);
+                if (trafficModels.Length > 0)
+                {
+                    trafficModel = trafficModels[TrafficModelRandom.Next(trafficModels.Length)];
+                    Rebuild();
+                }
+            }
             Indicator ind = Controls != null ? Controls.Indicator : Signal;
-            if (Controls != null && brakeOn != null)
+            if (Controls != null)
             {
                 bool braking = Controls.Current.Brake > 0.05;
-                brakeOn.SetActive(braking); brakeOff.SetActive(!braking);
+                if (brakeOn != null) brakeOn.SetActive(braking);
+                if (brakeOff != null) brakeOff.SetActive(!braking);
                 if (reverseLamp != null && reverseLamp.activeSelf != Controls.Reverse) reverseLamp.SetActive(Controls.Reverse);
             }
             bool flash = Mathf.Repeat(Time.time * 1.5f, 1f) < 0.5f;   // same rate as the on-screen blinker
             if (ind == shown && flash == flashOn) return;                 // nothing changed: leave the materials alone
             shown = ind; flashOn = flash;
-            Material on = Flat(Amber), off = Flat(AmberOff);
-            foreach (var g in blinkL) g.GetComponent<Renderer>().sharedMaterial = ind == Indicator.Left && flash ? on : off;
-            foreach (var g in blinkR) g.GetComponent<Renderer>().sharedMaterial = ind == Indicator.Right && flash ? on : off;
+            ShowBlinkers(blinkL, ind == Indicator.Left && flash);
+            ShowBlinkers(blinkR, ind == Indicator.Right && flash);
+        }
+
+        void ShowBlinkers(GameObject[] lamps, bool on)
+        {
+            if (importedSignals)
+            {
+                foreach (var lamp in lamps) if (lamp != null) lamp.SetActive(on);
+                return;
+            }
+            Material material = Flat(on ? Amber : AmberOff);
+            foreach (var lamp in lamps) if (lamp != null) lamp.GetComponent<Renderer>().sharedMaterial = material;
         }
 
         /// <summary>A traffic colour for another road user, picked from its id: same id, same colour, every run.
@@ -325,6 +468,110 @@ namespace DriveSim.Game
             }
             cache[c] = m;
             return m;
+        }
+    }
+    // User-supplied meshes live in the local, ignored Prefabs/Resources directory.
+    static class LocalDriveSimModel
+    {
+        [System.Serializable]
+        sealed class Look { public Surface[] surfaces = null; }
+
+        [System.Serializable]
+        sealed class Surface
+        {
+            public string id = "", texture = "";
+            public float r = 1f, g = 1f, b = 1f, a = 1f, metallic = 0f, smoothness = 0.25f;
+            public bool paint = false, transparent = false;
+        }
+
+        static readonly Dictionary<string, Dictionary<string, Material>> Looks = new Dictionary<string, Dictionary<string, Material>>();
+
+        public static bool Place(GameObject asset, string path, Transform parent, Vector3 centre,
+            Quaternion facing, float width, float length, Color? paint = null)
+        {
+            var root = new GameObject(asset.name) { hideFlags = HideFlags.DontSave };
+            root.transform.SetParent(parent, false);
+            var model = Object.Instantiate(asset, root.transform, false);
+            var renderers = model.GetComponentsInChildren<Renderer>();
+            if (renderers.Length == 0)
+            {
+                if (Application.isPlaying) Object.Destroy(root); else Object.DestroyImmediate(root);
+                return false;
+            }
+
+            var bounds = new Bounds();
+            bool first = true;
+            foreach (Renderer renderer in renderers)
+            {
+                Bounds local = renderer.localBounds;
+                Matrix4x4 toRoot = root.transform.worldToLocalMatrix * renderer.localToWorldMatrix;
+                for (int corner = 0; corner < 8; corner++)
+                {
+                    Vector3 p = toRoot.MultiplyPoint3x4(new Vector3(
+                        (corner & 1) == 0 ? local.min.x : local.max.x,
+                        (corner & 2) == 0 ? local.min.y : local.max.y,
+                        (corner & 4) == 0 ? local.min.z : local.max.z));
+                    if (first) { bounds = new Bounds(p, Vector3.zero); first = false; }
+                    else bounds.Encapsulate(p);
+                }
+            }
+            if (bounds.size.x < 0.0001f || bounds.size.z < 0.0001f)
+            {
+                if (Application.isPlaying) Object.Destroy(root); else Object.DestroyImmediate(root);
+                return false;
+            }
+            Vector3 scale = new Vector3(width / bounds.size.x, width / bounds.size.x, length / bounds.size.z);
+            Vector3 foot = new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
+            root.transform.localRotation = facing;
+            root.transform.localScale = scale;
+            root.transform.localPosition = centre - facing * Vector3.Scale(foot, scale);
+            ApplyLook(path, renderers, paint);
+            return true;
+        }
+
+        static void ApplyLook(string path, Renderer[] renderers, Color? paint)
+        {
+            bool urp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline != null;
+            string key = path + (paint.HasValue ? ColorUtility.ToHtmlStringRGBA(paint.Value) : "") + urp;
+            if (!Looks.TryGetValue(key, out var materials))
+            {
+                materials = new Dictionary<string, Material>();
+                Looks[key] = materials;
+                var json = Resources.Load<TextAsset>(path + "/look");
+                var shader = Shader.Find(urp ? "Universal Render Pipeline/Lit" : "Standard");
+                if (json == null || shader == null) return;
+                var look = JsonUtility.FromJson<Look>(json.text);
+                if (look?.surfaces == null) return;
+                foreach (Surface s in look.surfaces)
+                {
+                    bool recolour = s.paint && paint.HasValue;
+                    var m = new Material(shader) {
+                        name = s.id, hideFlags = HideFlags.DontSave,
+                        color = recolour ? paint.Value : new Color(s.r, s.g, s.b, s.a),
+                    };
+                    m.SetFloat("_Metallic", s.metallic);
+                    m.SetFloat(urp ? "_Smoothness" : "_Glossiness", s.smoothness);
+                    if (!recolour && s.texture.Length > 0) m.mainTexture = Resources.Load<Texture2D>(path + "/" + s.texture);
+                    if (s.transparent)
+                    {
+                        m.SetOverrideTag("RenderType", "Transparent");
+                        m.SetFloat(urp ? "_Surface" : "_Mode", urp ? 1f : 2f);
+                        m.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                        m.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                        m.SetInt("_ZWrite", 0);
+                        m.EnableKeyword(urp ? "_SURFACE_TYPE_TRANSPARENT" : "_ALPHABLEND_ON");
+                        m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+                    }
+                    materials[s.id] = m;
+                }
+            }
+            foreach (Renderer renderer in renderers)
+            {
+                Material[] slots = renderer.sharedMaterials;
+                for (int i = 0; i < slots.Length; i++)
+                    if (slots[i] != null && materials.TryGetValue(slots[i].name, out var m)) slots[i] = m;
+                renderer.sharedMaterials = slots;
+            }
         }
     }
 }
