@@ -3,8 +3,8 @@
  * situation").
  *
  * After a wrong answer, practice, the roadmap and the exam review show offer(item): a button, when one of the
- * junction scenarios (data.js) shows a rule fact the question tests (DSCore.situations.match - by fact, never by
- * topic). Pressing it opens the junction right there, under the explanation: who may go first? Then the cars
+ * junction scenarios shows a rule fact the question tests (links.json via DSBank.scenarioFacts, matched by
+ * DSCore.situations.match - by fact, never by topic). Pressing it opens the junction right there, under the explanation: who may go first? Then the cars
  * drive in the right order and the scenario's own explanation is shown. Nothing is scored and nothing is stored -
  * it is a look at the rule, not another question. No match, no button.
  *
@@ -13,6 +13,8 @@
 (function (root) {
   'use strict';
   const D = root.DS, B = root.Board, I = root.I18N, Core = root.DSCore;
+  // The scenarios with the rule facts each shows (links.json, bundled as DSBank.scenarioFacts).
+  const withFacts = D.SCENARIOS.map(s => Object.assign({}, s, { facts: (root.DSBank.scenarioFacts || {})[s.id] || [] }));
   const byId = new Map(D.SCENARIOS.map(s => [s.id, s]));
   const boards = new Map();   // container -> board, so a re-render or close can stop its animation
   const lang = () => document.documentElement.lang || 'sv';
@@ -21,7 +23,7 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   /** The situations a question can show: scenarios sharing a rule fact with it (at most two). */
-  function forItem(item) { return item ? Core.situations.match(item.fact_ids, D.SCENARIOS, 2) : []; }
+  function forItem(item) { return item ? Core.situations.match(item.fact_ids, withFacts, 2) : []; }
 
   /** HTML for the offer under a wrong answer's explanation, or '' when no situation shows the same rule. */
   function offer(item) {

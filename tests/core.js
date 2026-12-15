@@ -511,14 +511,16 @@ eq(assemble({ items, blueprint: BLIXT, seed: 'b' }).itemIds.length, 10, 'Blixtpr
   // that get a situation are exactly those sharing such a fact.
   const D = {}; new Function('window', 'module', require('fs').readFileSync(require('path').join(__dirname, '../apps/web/js/data.js'), 'utf8'))(D, undefined);
   const catalog = new Set(require('../packages/rule-catalog/src/index.js').load().facts.map(f => f.id));
-  const scen = D.DS.SCENARIOS;
-  ok(scen.every(s => Array.isArray(s.facts) && s.facts.length >= 1), 'every junction scenario names the rule facts it shows');
+  const links = require('../packages/rule-catalog/data/links.json').scenarios;   // the one source of scenario facts
+  const scen = D.DS.SCENARIOS.map(s => Object.assign({}, s, { facts: links[s.id] || [] }));
+  ok(scen.every(s => s.facts.length >= 1), 'every junction scenario names the rule facts it shows (links.json)');
+  ok(D.DS.SCENARIOS.every(s => s.facts === undefined), 'scenario facts live only in links.json, not also in data.js');
   const unknown = [].concat(...scen.map(s => s.facts)).filter(f => !catalog.has(f));
   eq(unknown, [], 'every fact a scenario names is in the rule catalog');
   const shown = new Set([].concat(...scen.map(s => s.facts)));
   const withSituation = items.filter(q => M(q.fact_ids, scen).length);
   eq(withSituation.map(q => q.id), items.filter(q => q.fact_ids.some(f => shown.has(f))).map(q => q.id), 'a question gets a situation exactly when it shares a fact with one');
-  ok(withSituation.length >= 7, `questions with a junction situation: ${withSituation.length} of ${items.length}`);
+  ok(withSituation.length >= 10, `questions with a junction situation: ${withSituation.length} of ${items.length}`);
   ok(!M(byId.get('q.fordon.001').fact_ids, scen).length, 'a question about tyres is never answered with a junction');
 }
 
