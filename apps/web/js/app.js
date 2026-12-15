@@ -422,6 +422,28 @@
       </div>`;
     const nb = document.querySelector('[data-act="next"]');
     if (nb) nb.focus({ preventScroll: true });
+    fitScreen();
+  }
+
+  /* Phones: after answering, the picture, the answers, the explanation and "Nästa" must fit on one
+   * screen (Kirill, 2026-12-15). CSS sizes the picture by screen height; this trims whatever still
+   * overflows - the explanation's length varies per question - by shrinking the picture (never below
+   * MIN_PX: 150 for a junction, where it stops being readable; 90 for a single sign). If even that is not enough (very short screens)
+   * the page scrolls so that "Nästa" is in view, rather than hiding text. Wide layouts are untouched. */
+  const MIN_PX = { board: 150, sign: 90 };
+  function fitScreen() {
+    if (window.innerWidth >= 820) return;
+    const nb = document.querySelector('[data-act="next"]');
+    const pic = document.querySelector('#board svg, #signbox svg');
+    if (!nb) return;
+    const card = nb.closest('.fb') || nb;   // the whole explanation card, not just the button
+    const over = () => card.getBoundingClientRect().bottom + 8 - window.innerHeight;
+    if (pic && over() > 0) {
+      const w = pic.getBoundingClientRect().width;
+      const min = pic.closest('#signbox') ? MIN_PX.sign : MIN_PX.board;
+      if (w > min) pic.style.width = Math.max(min, Math.floor(w - over())) + 'px';
+    }
+    if (over() > 0) card.scrollIntoView({ block: 'end', behavior: 'smooth' });
   }
 
   function next() {

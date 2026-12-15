@@ -67,6 +67,28 @@ with sync_playwright() as p:
     pg.evaluate("localStorage.setItem('drivesim.v1', JSON.stringify({lang:'ar'}))"); pg.reload(); pg.wait_for_timeout(300)
     check('saved-but-unavailable language falls back safely', pg.evaluate('document.documentElement.lang') in ('sv', 'en'))
     pg.screenshot(path='/tmp/settings.png')
+
+    # One screen on a phone (Kirill, 2026-12-15): after answering, the junction / sign, the answers, the
+    # explanation and "Nästa" fit without scrolling. Checked on a common phone size for every item of a
+    # junction round and a sign round. Very short screens (iPhone SE, 667px) are NOT held to this - there
+    # the page scrolls the explanation into view instead; that limit is stated in the PR.
+    for (w, h) in [(390, 844), (412, 915)]:
+        ph = b.new_page(viewport={'width': w, 'height': h}, locale='sv-SE')
+        ph.on('console', lambda m: m.type == 'error' and errs.append(m.text))
+        ph.goto(url); ph.wait_for_timeout(200)
+        for mode in ['cross', 'signs']:
+            ph.click('[data-act=home]') if ph.query_selector('[data-act=home]') else None
+            ph.click(f'.modes [data-mode={mode}]'); ph.wait_for_selector('#choices .choice')
+            ok_all, n = True, 0
+            while n < 12:
+                ph.click('#choices .choice >> nth=0'); ph.wait_for_timeout(350)
+                m = ph.evaluate("() => { const c = document.querySelector('[data-act=next]').closest('.fb').getBoundingClientRect(); const pic = document.querySelector('#board svg, #signbox svg').getBoundingClientRect(); return [c.bottom <= innerHeight, scrollY === 0, pic.top >= 0]; }")
+                ok_all = ok_all and all(m); n += 1
+                if ph.query_selector('.run') is None or not ph.query_selector('[data-act=next]'): break
+                ph.click('[data-act=next]'); ph.wait_for_timeout(120)
+                if ph.query_selector('#choices .choice') is None: break
+            check(f'{mode} at {w}x{h}: picture, answers, explanation and Next fit one screen ({n} items)', ok_all)
+        ph.close()
     b.close()
 
 check('no console errors', not errs)

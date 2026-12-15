@@ -1645,3 +1645,34 @@ html[data-theme="light"] .rmmap, html[data-theme="light"] .rm-home { --rm-done-i
 .rm-home-name { display: block; }
 .rm-home-next { margin: .3rem 0 .8rem; }
 .rm-home-actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+
+/* ---------- One screen on a phone (Kirill, 2026-12-15: "всё должно быть на одном экране без скроллинга")
+ * Core lane, added at Kirill's request; the Visual lane may restyle it as long as the goal holds:
+ * on a phone, the junction, the question, the answers and - after answering - the explanation and "Nästa"
+ * fit on one screen without scrolling. The board is sized by the screen's HEIGHT as well as its width;
+ * the rest is tightened, and fitScreen() in js/app.js trims what a long explanation still pushes off.
+ * Checked by tests/e2e/smoke.py at 360×780, 390×844 and 412×915. */
+@media (max-width: 819px) {
+  body:has(.run) .brand p { display: none; }              /* the subtitle, only while a round is on */
+  body:has(.run) .top-inner { padding-top: .45rem; padding-bottom: .45rem; }
+  main:has(> .run) { padding-top: .5rem; }
+  .run .runbar { grid-template-columns: auto minmax(0, 1fr) auto; gap: .6rem; }
+  .run .runbar .prog { grid-column: auto; order: 0; }
+  .run .runbar { margin-bottom: .5rem; }
+  .run .cols { gap: .55rem; }
+  .run .board-wrap { padding: .35rem; }
+  .run .board { width: min(100%, clamp(170px, calc(100svh - 560px), 340px)); }
+  .run .signbox { min-height: 0; padding: .6rem; }
+  .run #signbox svg { max-width: clamp(110px, calc(100svh - 640px), 250px); }
+  .run .legend { margin: .3rem .2rem 0; font-size: .78rem; }
+  .run .panel { padding-top: .85rem; padding-bottom: .85rem; }
+  .run .panel h2 { margin-bottom: .5rem; }
+  .run .choice { padding-top: .55rem; padding-bottom: .55rem; }
+  .run .choices { gap: .45rem; }
+  .run .fb { padding-top: .7rem; padding-bottom: .7rem; }
+  .run .fb p { font-size: .94rem; line-height: 1.4; margin-bottom: .35rem; }
+  .run .fbrow { flex-wrap: nowrap; margin-top: .5rem; }
+  .run .fbrow button { padding-top: .5rem; padding-bottom: .5rem; white-space: nowrap; }
+  /* the junction opened under a wrong theory answer (js/situation.js) */
+  .situation-open .board { width: min(100%, clamp(170px, 38svh, 340px)); }
+}
