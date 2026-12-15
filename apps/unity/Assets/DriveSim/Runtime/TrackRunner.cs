@@ -106,7 +106,7 @@ namespace DriveSim.Game
             if (GetComponent<Speedometer>() == null) gameObject.AddComponent<Speedometer>().Runner = this;
             if (GetComponent<Minimap>() == null) gameObject.AddComponent<Minimap>().Runner = this;
             if (GetComponent<FaultCoach>() == null) gameObject.AddComponent<FaultCoach>().Runner = this;
-            if (UnityEngine.Object.FindFirstObjectByType<SceneLook>() == null) gameObject.AddComponent<SceneLook>();
+            if (UnityEngine.Object.FindAnyObjectByType<SceneLook>() == null) gameObject.AddComponent<SceneLook>();
             ApplySettings();
             GameSettings.Changed += ApplySettings;
             LoadCourse();
@@ -186,9 +186,9 @@ namespace DriveSim.Game
             else { PlanRoute = false; LessonFile = s.LessonFile; }
             // The road and the town are drawn from the same track file; rebuild them only when it changes. The town
             // first: the simulation takes its solid footprints when the drive begins.
-            var view = UnityEngine.Object.FindFirstObjectByType<TrackView>();
+            var view = UnityEngine.Object.FindAnyObjectByType<TrackView>();
             if (view != null && view.TrackFile != s.TrackFile) { view.TrackFile = s.TrackFile; view.Rebuild(); }
-            var town = UnityEngine.Object.FindFirstObjectByType<TownDressing>();
+            var town = UnityEngine.Object.FindAnyObjectByType<TownDressing>();
             if (town != null && town.TrackFile != s.TrackFile) { town.TrackFile = s.TrackFile; town.Rebuild(); }
         }
 
@@ -217,7 +217,7 @@ namespace DriveSim.Game
             if (Controls != null) Controls.Language = Language;
             sim = new Simulation(track, Seed);
             // The trees, lamp posts and houses the town is dressed with are solid (Kirill, 2026-12-14).
-            var town = UnityEngine.Object.FindFirstObjectByType<TownDressing>();
+            var town = UnityEngine.Object.FindAnyObjectByType<TownDressing>();
             if (town != null && town.BuiltFor == track.Id && town.Solids.Count > 0) sim.SetObstacles(town.Solids);
             else Debug.Log("No dressed town for " + track.Id + ": nothing beside the road is solid on this drive.");
             if (NpcPrefab != null)
