@@ -40,7 +40,7 @@ namespace DriveSim.Game
         GameObject brakeOn, brakeOff, reverseLamp;
         readonly GameObject[] blinkL = new GameObject[3], blinkR = new GameObject[3];
         const string LocalVehicles = "DriveSim/LocalVehicles";
-        const string LearnerModel = "2011-volvo-s60";
+        const string LearnerModel = "car-sedan-a";
         static GameObject[] trafficModels;
         static readonly System.Random TrafficModelRandom = new System.Random();
         GameObject trafficModel;
