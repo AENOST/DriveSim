@@ -32,6 +32,8 @@
   --yellow: #fecb00;
   --yellow-deep: #b89200;
   --yellow-ink: #111827;
+  --rm-gold: #fecb00;
+  --rm-gold-deep: #b89200;
   --ok: #34b376;
   --bad: #e5585d;
   --bad-btn: #c8373d;
@@ -94,6 +96,8 @@ html[data-theme="light"] {
   --yellow: #a76a00;
   --yellow-deep: #b89200;
   --yellow-ink: #111827;
+  --rm-gold: #ffcf10;
+  --rm-gold-deep: #c59300;
   --ok: #1d7a4c;
   --bad: #b82b31;
   --bad-btn: #b4232a;
@@ -1551,81 +1555,389 @@ kbd {
 [dir="rtl"] .srgo { transform: scaleX(-1); }
 [dir="rtl"] .setrow:hover .srgo { transform: scaleX(-1) translateX(2px); }
 
-/* ---------- learning roadmap: the map and the start-page strip (roadmap.js) ----------
- * BASELINE by the Core lane, written so the Visual lane can replace any of it. The contract is the data-
- * attributes, not these classes; see docs/agents/roadmap-hooks.md. The look is driven by the --rm-*
- * variables below, so a new palette or node size is a change to these lines only. */
+/* ---------- learning roadmap: compact soft S-curve progression & start-page strip (roadmap.js) ----------
+ * Contract: data-rm* attributes in docs/agents/roadmap-hooks.md; level order and hooks untouched. */
 .rmmap, .rm-home {
-  --rm-node: 2.6rem;              /* level button size */
-  --rm-gap: .95rem;               /* space between nodes = length of the line between them */
-  --rm-line-w: 4px;               /* thickness of the road */
-  --rm-rail: .62rem;              /* where the vertical road runs, from the start edge of a chapter */
-  --rm-indent: 1.8rem;            /* how far a chapter's nodes sit from that edge */
-  --rm-done: var(--ok);           /* passed levels and the road behind them */
+  --rm-node: 3.75rem;             /* tactile 3D stepping-stone button size */
+  --rm-sway: 185px;               /* wide left-to-right S-curve amplitude */
+  --rm-cycle: 440px;              /* vertical height of one full 8-step S-wave cycle */
+  --rm-dir: 1;                    /* flipped to -1 in RTL */
+  --rm-done: var(--ok);           /* passed levels and completed road segments */
+  --rm-done-lip: color-mix(in srgb, var(--ok) 62%, var(--stroke-dark));
   --rm-open: var(--accentink);    /* open, not yet passed */
-  --rm-current: var(--accentink);    /* the next level to play */
-  --rm-locked: var(--line-strong);/* not open yet (also dashed, so it is never told by colour alone) */
+  --rm-open-lip: color-mix(in srgb, var(--accentink) 55%, var(--stroke-dark));
+  --rm-current: var(--rm-gold);   /* active next-up level: vivid Swedish gold in both themes */
+  --rm-current-lip: var(--rm-gold-deep);
+  --rm-current-ink: var(--yellow-ink);
+  --rm-locked: var(--line-strong);/* locked stops (also dashed + lock icon, never colour alone) */
+  --rm-locked-lip: color-mix(in srgb, var(--line-strong) 75%, var(--stroke-dark));
   --rm-node-bg: var(--card);
-  --rm-done-ink: var(--stroke-dark);  /* text on a passed node: dark on the dark theme's bright green... */
-  --rm-best-pass: var(--okink);       /* a best score that passed */
-  --rm-best-short: var(--muted);      /* a best score that is still under the pass mark */
+  --rm-done-ink: var(--stroke-dark);  /* high-contrast dark ink on bright green in dark theme */
+  --rm-best-pass: var(--okink);       /* passed best score */
+  --rm-best-short: var(--muted);      /* attempted but below pass mark */
+  /* Smooth C2 cubic-Bezier S-curve masks matching the exact 8-step node coordinates (viewBox 220x200) */
+  --rm-curve-solid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 200' preserveAspectRatio='none'%3E%3Cpath d='M10 0 C10 45 210 55 210 100 C210 145 10 155 10 200' fill='none' stroke='%23000' stroke-width='6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --rm-curve-dashed: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 200' preserveAspectRatio='none'%3E%3Cpath d='M10 0 C10 45 210 55 210 100 C210 145 10 155 10 200' fill='none' stroke='%23000' stroke-width='5' stroke-dasharray='9 9' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
 }
-html[data-theme="light"] .rmmap, html[data-theme="light"] .rm-home { --rm-done-ink: var(--white); } /* ...white on the light theme's deep green */
+[dir="rtl"] .rmmap, [dir="rtl"] .rm-home { --rm-dir: -1; }
+html[data-theme="light"] .rmmap,
+html[data-theme="light"] .rm-home {
+  --rm-done-ink: var(--white);        /* high-contrast white ink on deep green in light theme */
+  --rm-locked-lip: var(--line-strong);
+}
 
-/* the route: one vertical road down the chapters, each chapter's levels branching off it */
-.rm-summary { margin: .2rem 0 .8rem; color: var(--muted); font-weight: 700; }
+.rm-summary { margin: .2rem 0 .8rem; color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; }
 .rm-route, .rm-steps, .rm-home-route { list-style: none; margin: 0; padding: 0; }
-.rm-route { margin-top: 1rem; }
-.rm-chapter { position: relative; padding-inline-start: var(--rm-indent); padding-bottom: 1.5rem; }
-.rm-chapter::before {             /* the road, from this chapter's marker down to the next one */
-  content: ""; position: absolute; top: .55rem; bottom: 0;
-  inset-inline-start: calc(var(--rm-rail) - var(--rm-line-w) / 2);
-  border-inline-start: var(--rm-line-w) solid var(--rm-open);
-}
-.rm-chapter::after {              /* the chapter marker on the road */
-  content: ""; position: absolute; top: .3rem; width: 1.05rem; height: 1.05rem; border-radius: 50%;
-  inset-inline-start: calc(var(--rm-rail) - .525rem);
-  background: var(--rm-node-bg); border: 3px solid var(--rm-open); box-sizing: border-box;
-}
-.rm-chapter:last-child { padding-bottom: 0; }
-.rm-chapter[data-rmchapter-state="done"]::before { border-inline-start-color: var(--rm-done); }
-.rm-chapter[data-rmchapter-state="done"]::after { background: var(--rm-done); border-color: var(--rm-done); }
-.rm-chapter[data-rmchapter-state="locked"]::before { border-inline-start-style: dashed; border-inline-start-color: var(--rm-locked); }
-.rm-chapter[data-rmchapter-state="locked"]::after { border-style: dashed; border-color: var(--rm-locked); }
-.rm-chapter-head { margin: 0 0 .7rem; font-size: 1.05rem; font-weight: 800; }
-.rm-chapter-head small { color: var(--muted); font-weight: 700; margin-inline-start: .3rem; }
 
-.rm-steps { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: var(--rm-gap); row-gap: 1rem; }
-.rm-step { position: relative; display: flex; flex-direction: column; align-items: center; min-width: var(--rm-node); }
-.rm-step::before {                /* the road into this level from the one before (or from the chapter road) */
-  content: ""; position: absolute; top: calc(var(--rm-node) / 2 - var(--rm-line-w) / 2);
-  inset-inline-end: 100%; width: var(--rm-gap); height: var(--rm-line-w); background: var(--rm-done);
+/* ---- Map view ([data-rmmap]): compact wide-sweeping soft S-curve progression ---- */
+.rmmap[data-rmmap] {
+  max-width: 760px;
+  margin-inline: auto;
 }
-.rm-step:first-child::before { width: calc(var(--rm-indent) - var(--rm-rail)); }
-.rm-step[data-rmstatus="locked"]::before {
-  background: repeating-linear-gradient(90deg, var(--rm-locked) 0 6px, transparent 6px 10px);
+.rmmap[data-rmmap] > h2 {
+  margin: .85rem 0 .25rem;
+  font-size: clamp(1.35rem, 2.8vw, 1.7rem);
+  letter-spacing: -.025em;
+}
+.rmmap[data-rmmap] > .note { margin: 0 0 .45rem; }
+.rmmap[data-rmmap] > .rm-summary {
+  display: inline-flex;
+  align-items: center;
+  background: var(--card2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  padding: .22rem .75rem;
+  font-size: .84rem;
+  color: var(--accentink);
+  margin: .15rem 0 .75rem;
+}
+.rmmap[data-rmmap] > p:has([data-rmgo]) { margin: 0 0 .35rem; }
+.rmmap[data-rmmap] > p > [data-rmgo] { width: 100%; }
+
+.rmmap[data-rmmap] .rm-route {
+  margin-top: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
 }
 
-.rm-node {
-  position: relative; width: var(--rm-node); height: var(--rm-node); padding: 0;
-  display: grid; place-items: center; border-radius: 50%;
-  background: var(--rm-node-bg); color: var(--ink); border: 3px solid var(--rm-open);
-  font-weight: 800; font-size: .95rem; line-height: 1; cursor: pointer;
-  transition: transform .12s ease, box-shadow .12s ease;
+/* Each chapter is a full-width unit banner followed by a smooth wide S-curve trail */
+.rmmap[data-rmmap] .rm-chapter {
+  position: relative;
+  padding-inline-start: 0;
+  padding-bottom: .9rem;
 }
-.rm-node:hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--shadow-md); }
-.rm-step[data-rmkind="exam"] .rm-node { border-radius: var(--radius-sm); width: calc(var(--rm-node) * 1.2); }
-.rm-step[data-rmstatus="completed"] .rm-node { background: var(--rm-done); border-color: var(--rm-done); color: var(--rm-done-ink); }
-.rm-step[data-rmstatus="locked"] .rm-node {
-  border-style: dashed; border-color: var(--rm-locked); color: var(--muted); background: var(--track); cursor: not-allowed;
+.rmmap[data-rmmap] .rm-chapter::before,
+.rmmap[data-rmmap] .rm-chapter::after {
+  content: none;
 }
-.rm-step[data-rmstatus="locked"] .rm-node::after {   /* a lock as well as the dashes: not colour alone */
-  content: "🔒"; position: absolute; inset-inline-end: -.35rem; bottom: -.3rem; font-size: .62rem;
+.rmmap[data-rmmap] .rm-chapter:last-child { padding-bottom: .25rem; }
+
+/* Duolingo-style unit banner header */
+.rmmap[data-rmmap] .rm-chapter-head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  margin: 0;
+  padding: .78rem 1.1rem;
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--action-border) 60%, transparent);
+  background: linear-gradient(115deg, var(--action-from), var(--blue-deep));
+  color: var(--action-ink);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -.015em;
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--blue-deep) 72%, var(--stroke-dark)), var(--shadow-sm);
 }
-.rm-step[data-rmcurrent] .rm-node { box-shadow: 0 0 0 4px var(--rm-current); animation: rm-here 1.8s ease-in-out infinite; }
-@keyframes rm-here { 50% { box-shadow: 0 0 0 7px var(--rm-current); } }
-.rm-best { margin-top: .2rem; font-size: .72rem; font-weight: 800; color: var(--rm-best-short); }
-.rm-step[data-rmstatus="completed"] .rm-best { color: var(--rm-best-pass); }
+.rmmap[data-rmmap] .rm-chapter-head small {
+  flex: none;
+  margin-inline-start: 0;
+  padding: .2rem .62rem;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--stroke-dark) 30%, var(--blue-deep));
+  border: 1px solid color-mix(in srgb, var(--action-ink) 28%, transparent);
+  color: var(--action-ink);
+  font-size: .8rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.rmmap[data-rmmap] .rm-chapter[data-rmchapter-state="done"] .rm-chapter-head {
+  border-color: color-mix(in srgb, var(--rm-done) 60%, var(--stroke-dark));
+  background: var(--rm-done);
+  color: var(--rm-done-ink);
+  box-shadow: 0 4px 0 var(--rm-done-lip), var(--shadow-sm);
+}
+.rmmap[data-rmmap] .rm-chapter[data-rmchapter-state="done"] .rm-chapter-head small {
+  background: color-mix(in srgb, var(--rm-done-ink) 14%, transparent);
+  border-color: color-mix(in srgb, var(--rm-done-ink) 28%, transparent);
+  color: var(--rm-done-ink);
+}
+.rmmap[data-rmmap] .rm-chapter[data-rmchapter-state="locked"] .rm-chapter-head {
+  border: 1.5px dashed var(--rm-locked);
+  background: var(--card2);
+  color: var(--muted);
+  box-shadow: none;
+}
+.rmmap[data-rmmap] .rm-chapter[data-rmchapter-state="locked"] .rm-chapter-head small {
+  color: var(--muted);
+  background: var(--card);
+  border-color: var(--line);
+}
+
+/* Smooth wide S-curve trail: exact DOM order preserved, soft curved Bezier road behind every stop */
+.rmmap[data-rmmap] .rm-steps {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  padding-block: 1.35rem 2.15rem;
+}
+.rmmap[data-rmmap] .rm-steps::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: calc(1.35rem + var(--rm-node) / 2);
+  bottom: calc(2.15rem + var(--rm-node) / 2);
+  inset-inline-start: 50%;
+  width: calc(var(--rm-sway) * 2.2);
+  transform: translateX(-50%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--rm-open) 62%, var(--line)),
+    color-mix(in srgb, var(--rm-locked) 68%, transparent)
+  );
+  -webkit-mask-image: var(--rm-curve-solid);
+  mask-image: var(--rm-curve-solid);
+  -webkit-mask-size: 100% var(--rm-cycle);
+  mask-size: 100% var(--rm-cycle);
+  -webkit-mask-repeat: repeat-y;
+  mask-repeat: repeat-y;
+  pointer-events: none;
+}
+[dir="rtl"] .rmmap[data-rmmap] .rm-steps::before {
+  transform: translateX(50%) scaleX(-1);
+}
+.rmmap[data-rmmap] .rm-chapter[data-rmchapter-state="done"] .rm-steps::before {
+  background: var(--rm-done);
+}
+.rmmap[data-rmmap] .rm-chapter[data-rmchapter-state="locked"] .rm-steps::before {
+  background: var(--rm-locked);
+  -webkit-mask-image: var(--rm-curve-dashed);
+  mask-image: var(--rm-curve-dashed);
+}
+
+/* Individual step placed directly on the cubic Bezier S-curve (exact 0px alignment with road) */
+.rmmap[data-rmmap] .rm-step {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: var(--rm-node);
+  min-width: var(--rm-node);
+  pointer-events: none;
+}
+.rmmap[data-rmmap] .rm-step::before,
+.rmmap[data-rmmap] .rm-step::after { content: none; }
+
+/* 8-step smooth cubic Bezier coordinates: soft rounded crests (dy=0.1555) and gentle wide sweeps (dy=0.0945) */
+.rmmap[data-rmmap] .rm-step:nth-child(8n + 1) {
+  transform: translateX(calc(var(--rm-sway) * -1 * var(--rm-dir)));
+  margin-top: calc(var(--rm-cycle) * .1555 - var(--rm-node));
+}
+.rmmap[data-rmmap] .rm-step:first-child { margin-top: 0; }
+.rmmap[data-rmmap] .rm-step:nth-child(8n + 2) {
+  transform: translateX(calc(var(--rm-sway) * -.6174 * var(--rm-dir)));
+  margin-top: calc(var(--rm-cycle) * .1555 - var(--rm-node));
+}
+.rmmap[data-rmmap] .rm-step:nth-child(8n + 3) {
+  transform: translateX(0);
+  margin-top: calc(var(--rm-cycle) * .0945 - var(--rm-node));
+}
+.rmmap[data-rmmap] .rm-step:nth-child(8n + 4) {
+  transform: translateX(calc(var(--rm-sway) * .6174 * var(--rm-dir)));
+  margin-top: calc(var(--rm-cycle) * .0945 - var(--rm-node));
+}
+.rmmap[data-rmmap] .rm-step:nth-child(8n + 5) {
+  transform: translateX(calc(var(--rm-sway) * 1 * var(--rm-dir)));
+  margin-top: calc(var(--rm-cycle) * .1555 - var(--rm-node));
+}
+.rmmap[data-rmmap] .rm-step:nth-child(8n + 6) {
+  transform: translateX(calc(var(--rm-sway) * .6174 * var(--rm-dir)));
+  margin-top: calc(var(--rm-cycle) * .1555 - var(--rm-node));
+}
+.rmmap[data-rmmap] .rm-step:nth-child(8n + 7) {
+  transform: translateX(0);
+  margin-top: calc(var(--rm-cycle) * .0945 - var(--rm-node));
+}
+.rmmap[data-rmmap] .rm-step:nth-child(8n + 8) {
+  transform: translateX(calc(var(--rm-sway) * -.6174 * var(--rm-dir)));
+  margin-top: calc(var(--rm-cycle) * .0945 - var(--rm-node));
+}
+
+/* Compact chunky 3D tactile level node buttons */
+.rmmap[data-rmmap] .rm-node {
+  position: relative;
+  z-index: 2;
+  pointer-events: auto;
+  width: var(--rm-node);
+  height: var(--rm-node);
+  min-width: var(--rm-node);
+  min-height: var(--rm-node);
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--rm-node-bg);
+  color: var(--ink);
+  border: 3px solid var(--rm-open);
+  box-shadow: 0 5px 0 var(--rm-open-lip), var(--shadow-sm);
+  font-weight: 800;
+  font-size: 1.12rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+}
+.rmmap[data-rmmap] .rm-node:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 0 var(--rm-open-lip), var(--shadow-md);
+}
+.rmmap[data-rmmap] .rm-node:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 var(--rm-open-lip);
+}
+
+/* Chapter exam checkpoint node — same height as regular nodes so it stays dead-centered on the curve */
+.rmmap[data-rmmap] .rm-step[data-rmkind="exam"] .rm-node {
+  width: calc(var(--rm-node) + 1rem);
+  height: var(--rm-node);
+  border-radius: 16px;
+  font-size: 1.35rem;
+}
+
+/* Completed node: lush green 3D pill with high-contrast text */
+.rmmap[data-rmmap] .rm-step[data-rmstatus="completed"] .rm-node {
+  background: var(--rm-done);
+  border-color: var(--rm-done);
+  color: var(--rm-done-ink);
+  box-shadow: 0 5px 0 var(--rm-done-lip), var(--shadow-sm);
+}
+.rmmap[data-rmmap] .rm-step[data-rmstatus="completed"] .rm-node:hover:not(:disabled) {
+  filter: brightness(1.06);
+  box-shadow: 0 7px 0 var(--rm-done-lip), var(--shadow-md);
+}
+.rmmap[data-rmmap] .rm-step[data-rmstatus="completed"] .rm-node:active:not(:disabled) {
+  box-shadow: 0 2px 0 var(--rm-done-lip);
+}
+
+/* Current / next-up level: solid tactile Swedish gold + pulsing gold halo ring, scaled symmetrically on the curve */
+.rmmap[data-rmmap] .rm-step[data-rmcurrent] { z-index: 3; }
+.rmmap[data-rmmap] .rm-step[data-rmcurrent] .rm-node {
+  background: var(--rm-current);
+  border-color: var(--rm-current);
+  color: var(--rm-current-ink);
+  font-size: 1.24rem;
+  transform: scale(1.08);
+  box-shadow:
+    0 5px 0 var(--rm-current-lip),
+    0 0 0 6px color-mix(in srgb, var(--rm-current) 34%, transparent);
+  animation: rm-here 2s ease-in-out infinite;
+}
+.rmmap[data-rmmap] .rm-step[data-rmcurrent] .rm-node:hover:not(:disabled) {
+  filter: brightness(1.04);
+  transform: scale(1.11) translateY(-2px);
+}
+.rmmap[data-rmmap] .rm-step[data-rmcurrent] .rm-node:active:not(:disabled) {
+  transform: scale(1.05) translateY(3px);
+  box-shadow:
+    0 2px 0 var(--rm-current-lip),
+    0 0 0 6px color-mix(in srgb, var(--rm-current) 34%, transparent);
+}
+@keyframes rm-here {
+  0%, 100% {
+    box-shadow:
+      0 5px 0 var(--rm-current-lip),
+      0 0 0 6px color-mix(in srgb, var(--rm-current) 34%, transparent);
+  }
+  50% {
+    box-shadow:
+      0 5px 0 var(--rm-current-lip),
+      0 0 0 11px color-mix(in srgb, var(--rm-current) 14%, transparent);
+  }
+}
+
+/* Locked node: recessed dashed stone + lock icon (never colour alone) */
+.rmmap[data-rmmap] .rm-step[data-rmstatus="locked"] .rm-node {
+  border-style: dashed;
+  border-width: 2.5px;
+  border-color: var(--rm-locked);
+  color: var(--muted);
+  background: var(--card2);
+  box-shadow: 0 4px 0 var(--rm-locked-lip);
+  cursor: not-allowed;
+}
+.rmmap[data-rmmap] .rm-step[data-rmstatus="locked"] .rm-node::after {
+  content: "🔒";
+  position: absolute;
+  inset-inline-end: -.26rem;
+  bottom: -.26rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--card);
+  border: 1.5px solid var(--rm-locked);
+  font-size: .64rem;
+  line-height: 1;
+}
+
+/* Best-score pill anchored cleanly beneath its node without disturbing curve spacing */
+.rmmap[data-rmmap] .rm-best {
+  position: absolute;
+  top: calc(100% + .42rem);
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  white-space: nowrap;
+  padding: .1rem .48rem;
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  border: 1px dashed var(--line-strong);
+  font-size: .72rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--rm-best-short);
+}
+[dir="rtl"] .rmmap[data-rmmap] .rm-best { transform: translateX(50%); }
+.rmmap[data-rmmap] .rm-step[data-rmstatus="completed"] .rm-best {
+  background: color-mix(in srgb, var(--rm-done) 14%, var(--card));
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--rm-done) 45%, var(--line));
+  color: var(--rm-best-pass);
+}
+
+@media (max-width: 600px) {
+  .rmmap[data-rmmap] {
+    --rm-node: 3.25rem;
+    --rm-sway: 108px;
+    --rm-cycle: 520px;
+  }
+  .rmmap[data-rmmap] .rm-node { font-size: 1rem; }
+  .rmmap[data-rmmap] .rm-step[data-rmkind="exam"] .rm-node {
+    width: calc(var(--rm-node) + .75rem);
+    font-size: 1.18rem;
+  }
+  .rmmap[data-rmmap] .rm-chapter-head {
+    padding: .68rem .9rem;
+    font-size: .94rem;
+  }
+}
 
 /* the start-page strip: the same road, one stop per chapter */
 .rm-home {
@@ -1640,7 +1952,7 @@ html[data-theme="light"] .rmmap, html[data-theme="light"] .rm-home { --rm-done-i
   font-size: .74rem; line-height: 1.25; overflow-wrap: break-word; color: var(--muted);
 }
 .rm-home-chapter::before {        /* the road between the stops */
-  content: ""; position: absolute; top: .5rem; inset-inline: 0; height: var(--rm-line-w); background: var(--rm-done);
+  content: ""; position: absolute; top: .5rem; inset-inline: 0; height: 4px; background: var(--rm-done);
 }
 .rm-home-chapter:first-child::before { inset-inline-start: 50%; }
 .rm-home-chapter:last-child::before { inset-inline-end: 50%; }
@@ -1656,7 +1968,7 @@ html[data-theme="light"] .rmmap, html[data-theme="light"] .rm-home { --rm-done-i
 .rm-home-chapter[data-rmchapter-state="done"] .rm-home-dot { background: var(--rm-done); border-color: var(--rm-done); }
 .rm-home-chapter[data-rmchapter-state="locked"] .rm-home-dot { border-style: dashed; border-color: var(--rm-locked); background: var(--track); }
 .rm-home-chapter[data-rmcurrent] { color: var(--ink); font-weight: 800; }
-.rm-home-chapter[data-rmcurrent] .rm-home-dot { box-shadow: 0 0 0 4px var(--rm-current); }
+.rm-home-chapter[data-rmcurrent] .rm-home-dot { box-shadow: 0 0 0 4px var(--rm-open); }
 .rm-home-name { display: block; }
 .rm-home-next { margin: .3rem 0 .8rem; }
 .rm-home-actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
