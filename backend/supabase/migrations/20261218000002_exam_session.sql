@@ -1,8 +1,8 @@
 -- Server-scored Provläge (ADR-0013, accepted 2026-12-18 with amendments). The server holds the answer keys and
--- computes a session's score and pass/fail itself; the client only proposes the draw and submits raw answers.
+-- draws the items and computes a session's score and pass/fail itself; the client only renders and submits raw answers.
 --
---   exam_start(blueprint, item_ids)   checks the draw has the blueprint's shape (count per area x difficulty cell,
---                                     no duplicates, known items), rate-limits, opens a session with a deadline
+--   exam_start(blueprint)             draws the items itself (the planned number per area x difficulty cell, in an
+--                                     order the client cannot choose), rate-limits, opens a session with a deadline
 --   exam_answer(session, item, opt)   records or replaces one answer; refuses after the deadline, after finishing,
 --                                     for an item not in the session or an option the item does not have
 --   exam_finish(session)              scores from private.answer_key, stores the result, returns it with the
@@ -55,38 +55,34 @@ create table public.exam_session_answer (
 alter table public.exam_session_answer enable row level security;
 revoke all on public.exam_session_answer from anon, authenticated;
 
-create function public.exam_start(p_blueprint text, p_item_ids text[]) returns uuid
+create function public.exam_start(p_blueprint text) returns jsonb
 language plpgsql security definer set search_path = '' as $$
-declare uid uuid := auth.uid(); v_total int; v_pass int; v_minutes int; sid uuid;
+declare uid uuid := auth.uid(); v_total int; v_pass int; v_minutes int; v_items text[]; s public.exam_session;
 begin
   if uid is null then raise exception 'not signed in' using errcode = '42501'; end if;
   select b.total, b.pass, b.minutes into v_total, v_pass, v_minutes from public.blueprint_meta b where b.blueprint_id = p_blueprint;
   if not found or v_minutes is null then raise exception 'unknown blueprint' using errcode = '22023'; end if;
-  if p_item_ids is null or cardinality(p_item_ids) <> v_total then raise exception 'wrong number of items' using errcode = '22023'; end if;
-  if exists (select 1 from unnest(p_item_ids) x where x is null) then raise exception 'null item' using errcode = '22023'; end if;
-  if (select count(distinct x) from unnest(p_item_ids) x) <> v_total then raise exception 'duplicate items' using errcode = '22023'; end if;
-  if exists (select 1 from unnest(p_item_ids) x
-             where not exists (select 1 from public.item_meta m where m.item_id = x)
-                or not exists (select 1 from private.answer_key k where k.item_id = x)) then
-    raise exception 'unknown item' using errcode = '22023';
-  end if;
-  -- the draw has the blueprint's shape: exactly the planned number of items in every (area, difficulty) cell
-  if exists (
-       select 1
-       from (select c.area, c.difficulty, c.draws from public.exam_cell c where c.blueprint_id = p_blueprint) c
-       full join (select m.area, m.difficulty, count(*) as n
-                  from unnest(p_item_ids) x join public.item_meta m on m.item_id = x group by m.area, m.difficulty) d
-         on d.area = c.area and d.difficulty = c.difficulty
-       where coalesce(c.draws, 0) <> coalesce(d.n, 0)) then
-    raise exception 'not the blueprint''s draw' using errcode = '22023';
-  end if;
-  if (select count(*) from public.exam_session s where s.user_id = uid and s.started_at > now() - interval '1 hour') >= 30 then
+  if (select count(*) from public.exam_session es where es.user_id = uid and es.started_at > now() - interval '1 hour') >= 30 then
     raise exception 'too many exams started' using errcode = '53400';
   end if;
+  -- The server draws: the planned number of items from every (area, difficulty) cell, among items that have a
+  -- key, in an order the client cannot choose. Then the whole draw is shuffled.
+  select array_agg(item_id order by gen_random_uuid()) into v_items
+  from (
+    select m.item_id, row_number() over (partition by m.area, m.difficulty order by gen_random_uuid()) as k, c.draws
+    from public.exam_cell c
+    join public.item_meta m on m.area = c.area and m.difficulty = c.difficulty
+    join private.answer_key a on a.item_id = m.item_id
+    where c.blueprint_id = p_blueprint
+  ) q
+  where q.k <= q.draws;
+  -- a cell with too few items would give a short exam: refuse rather than hand out something not shaped like the test
+  if coalesce(cardinality(v_items), 0) <> v_total then raise exception 'the bank cannot fill this blueprint' using errcode = '55000'; end if;
   insert into public.exam_session (user_id, blueprint_id, item_ids, pass_mark, deadline)
-    values (uid, p_blueprint, p_item_ids, v_pass, now() + make_interval(mins => v_minutes + 1))
-    returning id into sid;
-  return sid;
+    values (uid, p_blueprint, v_items, v_pass, now() + make_interval(mins => v_minutes + 1))
+    returning * into s;
+  return jsonb_build_object('session', s.id, 'items', to_jsonb(s.item_ids), 'started_at', s.started_at, 'deadline', s.deadline,
+                            'pass_mark', s.pass_mark);
 end $$;
 
 create function public.exam_answer(p_session uuid, p_item text, p_option text) returns void
@@ -134,8 +130,8 @@ begin
                left join public.exam_session_answer a on a.session_id = s.id and a.item_id = u.x));
 end $$;
 
-revoke all on function public.exam_start(text, text[]), public.exam_answer(uuid, text, text), public.exam_finish(uuid) from public, anon;
-grant execute on function public.exam_start(text, text[]), public.exam_answer(uuid, text, text), public.exam_finish(uuid) to authenticated;
+revoke all on function public.exam_start(text), public.exam_answer(uuid, text, text), public.exam_finish(uuid) from public, anon;
+grant execute on function public.exam_start(text), public.exam_answer(uuid, text, text), public.exam_finish(uuid) to authenticated;
 
 -- account_delete() and account_export() learn about the new tables (tests/80_account.sql fails otherwise).
 create or replace function public.account_delete() returns void

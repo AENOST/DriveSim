@@ -39,9 +39,9 @@ declare r text;
 begin
   foreach r in array array['anon', 'authenticated'] loop
     perform test.ok(not has_table_privilege(r, 'private.answer_key', 'select'), r || ' cannot read the answer keys');
-    perform test.ok(not has_function_privilege(r, 'public.exam_start(text,text[])', 'execute') = (r = 'anon'), r || (case when r = 'anon' then ' cannot' else ' can' end) || ' execute exam_start');
+    perform test.ok(not has_function_privilege(r, 'public.exam_start(text)', 'execute') = (r = 'anon'), r || (case when r = 'anon' then ' cannot' else ' can' end) || ' execute exam_start');
   end loop;
-  foreach r in array array['public.exam_start(text,text[])', 'public.exam_answer(uuid,text,text)', 'public.exam_finish(uuid)'] loop
+  foreach r in array array['public.exam_start(text)', 'public.exam_answer(uuid,text,text)', 'public.exam_finish(uuid)'] loop
     perform test.ok(not has_function_privilege('anon', r, 'execute'), 'anon cannot execute ' || r);
     perform test.ok(exists (select 1 from pg_proc p, unnest(p.proconfig) c where p.oid = r::regprocedure and c = 'search_path=""'), r || ' pins an empty search_path');
   end loop;
@@ -51,33 +51,40 @@ end $$;
 do $$
 begin
   set local role anon;
-  perform test.denied($q$select public.exam_start('bp.provlage.v1', test.draw())$q$, '42501', 'anon cannot start an exam');
+  perform test.denied($q$select public.exam_start('bp.provlage.v1')$q$, '42501', 'anon cannot start an exam');
   perform test.denied('select 1 from public.exam_session', '42501', 'anon cannot read exam sessions');
 end $$;
 
--- ---------------------------------------------------------------- exam_start refuses a draw without the blueprint's shape
+-- ---------------------------------------------------------------- the server draws, with the blueprint's shape
 do $$
-declare d text[] := test.draw(); other text;
+declare r1 jsonb; r2 jsonb; i1 text[]; i2 text[]; bad int;
 begin
-  -- 65 real, distinct items, but the first swapped for an item of another cell: right size, wrong shape
-  set local role postgres;
-  select m.item_id into other from public.item_meta m where m.item_id <> all (d)
-    and not exists (select 1 from public.item_meta f where f.item_id = d[1] and f.area = m.area and f.difficulty = m.difficulty)
-    order by m.item_id limit 1;
-  insert into test.sc values ('swapped', array_to_string(array[other] || d[2:65], ','));
-
   set local role authenticated;
-  perform test.be('ab000000-0000-0000-0000-000000000001');
-  perform test.denied($q$select public.exam_start('bp.nope', test.draw())$q$, '22023', 'refuses: an unknown blueprint');
-  perform test.denied($q$select public.exam_start('bp.provlage.v1', null)$q$, '22023', 'refuses: no items');
-  perform test.denied($q$select public.exam_start('bp.provlage.v1', (test.draw())[1:64])$q$, '22023', 'refuses: 64 items');
-  perform test.denied($q$select public.exam_start('bp.provlage.v1', (test.draw())[1:64] || (test.draw())[1])$q$, '22023', 'refuses: a duplicate');
-  perform test.denied($q$select public.exam_start('bp.provlage.v1', (test.draw())[1:64] || array['q.fordon.999'])$q$, '22023', 'refuses: an unknown item');
-  perform test.denied($q$select public.exam_start('bp.provlage.v1', (test.draw())[1:64] || array[null::text])$q$, '22023', 'refuses: a null item');
-  perform test.denied($q$select public.exam_start('bp.provlage.v1', string_to_array((select v from test.sc where k = 'swapped'), ','))$q$, '22023',
-                      'refuses: the right size but not the blueprint''s cells');
-  perform test.ok(test.count('select 1 from public.exam_session') = 0, 'no refused start left a session');
+  perform test.be('ab000000-0000-0000-0000-000000000002');
+  perform test.denied($q$select public.exam_start('bp.nope')$q$, '22023', 'refuses: an unknown blueprint');
+  perform test.denied($q$select public.exam_start(null)$q$, '22023', 'refuses: no blueprint');
+  r1 := public.exam_start('bp.provlage.v1'); r2 := public.exam_start('bp.provlage.v1');
+  insert into test.sc values ('draw1', r1 ->> 'items'), ('draw2', r2 ->> 'items');
+  perform test.ok((r1 ->> 'session') is not null and (r1 ->> 'pass_mark')::int = 52 and (r1 ->> 'deadline') is not null, 'exam_start returns the session, its pass mark and deadline');
+  set local role postgres;
+  select array(select jsonb_array_elements_text(v::jsonb)) into i1 from test.sc where k = 'draw1';
+  select array(select jsonb_array_elements_text(v::jsonb)) into i2 from test.sc where k = 'draw2';
+  perform test.ok(cardinality(i1) = 65 and (select count(distinct x) from unnest(i1) x) = 65, 'the draw has 65 distinct items');
+  select count(*) into bad from (
+    select c.area, c.difficulty, c.draws, (select count(*) from unnest(i1) x join public.item_meta m on m.item_id = x
+                                           where m.area = c.area and m.difficulty = c.difficulty) as n
+    from public.exam_cell c where c.blueprint_id = 'bp.provlage.v1') q where q.n <> q.draws;
+  perform test.ok(bad = 0, 'every (area, difficulty) cell holds exactly its planned number of items');
+  perform test.ok(not exists (select 1 from unnest(i1) x where not exists (select 1 from private.answer_key k where k.item_id = x)), 'every drawn item has a key');
+  perform test.ok(i1 <> i2, 'two draws differ (the client does not choose the items)');
+  -- the sessions stored the same items they returned
+  perform test.ok((select item_ids from public.exam_session where id = (r1 ->> 'session')::uuid) = i1, 'the session holds exactly the items it returned');
+  delete from public.exam_session where user_id = 'ab000000-0000-0000-0000-000000000002';
 end $$;
+
+-- A test helper: start a session and return its items (as the client would receive them).
+create function test.start() returns jsonb language sql as $$ select public.exam_start('bp.provlage.v1') $$;
+grant execute on function test.start() to authenticated;
 
 -- ---------------------------------------------------------------- one exam, answered 52 right: a pass
 do $$
@@ -85,8 +92,8 @@ declare d text[]; sid uuid; res jsonb; res2 jsonb; i int;
 begin
   set local role authenticated;
   perform test.be('ab000000-0000-0000-0000-000000000001');
-  d := test.draw();
-  sid := public.exam_start('bp.provlage.v1', d);
+  res := test.start(); sid := (res ->> 'session')::uuid;
+  d := array(select jsonb_array_elements_text(res -> 'items'));
   insert into test.sc values ('pass_session', sid::text);
   perform test.ok(test.count('select 1 from public.exam_session') = 1, 'the learner sees their own session');
   perform test.ok((select deadline - started_at from public.exam_session where id = sid) = interval '51 minutes', 'deadline: 50 minutes and 1 of grace');
@@ -126,8 +133,8 @@ declare d text[]; sid uuid; res jsonb; i int;
 begin
   set local role authenticated;
   perform test.be('ab000000-0000-0000-0000-000000000001');
-  d := test.draw();
-  sid := public.exam_start('bp.provlage.v1', d);
+  res := test.start(); sid := (res ->> 'session')::uuid;
+  d := array(select jsonb_array_elements_text(res -> 'items'));
   for i in 1..51 loop perform public.exam_answer(sid, d[i], test.key_of(d[i])); end loop;
   insert into test.sc values ('late_session', sid::text);
   set local role postgres;
@@ -146,7 +153,7 @@ begin
   perform test.be('ab000000-0000-0000-0000-000000000002');
   perform test.ok(test.count('select 1 from public.exam_session') = 0, 'another learner sees none of these sessions');
   perform test.denied(format('select public.exam_finish(%L)', sid), 'P0002', 'another learner cannot finish (or read the review of) someone else''s session');
-  perform test.denied(format('select public.exam_answer(%L, %L, %L)', sid, (test.draw())[1], 'a'), 'P0002', 'nor answer in it');
+  perform test.denied(format('select public.exam_answer(%L, %L, %L)', sid, 'q.fordon.001', 'a'), 'P0002', 'nor answer in it');
 end $$;
 
 -- ---------------------------------------------------------------- rate limit: 30 starts per rolling hour
@@ -160,9 +167,9 @@ begin
     where user_id = 'ab000000-0000-0000-0000-000000000002' and id = (select id from public.exam_session where user_id = 'ab000000-0000-0000-0000-000000000002' limit 1);
   set local role authenticated;
   perform test.be('ab000000-0000-0000-0000-000000000002');
-  perform public.exam_start('bp.provlage.v1', test.draw());   -- 28 in the last hour + this one = 29
-  perform public.exam_start('bp.provlage.v1', test.draw());   -- 30
-  perform test.denied($q$select public.exam_start('bp.provlage.v1', test.draw())$q$, '53400', 'the 31st start within an hour is refused');
+  perform public.exam_start('bp.provlage.v1');   -- 28 in the last hour + this one = 29
+  perform public.exam_start('bp.provlage.v1');   -- 30
+  perform test.denied($q$select public.exam_start('bp.provlage.v1')$q$, '53400', 'the 31st start within an hour is refused');
   set local role postgres;
   select count(*) into n from public.exam_session where user_id = 'ab000000-0000-0000-0000-000000000002';
   perform test.ok(n = 31, 'the refused start wrote nothing (29 seeded + 2)');
