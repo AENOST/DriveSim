@@ -247,7 +247,7 @@ matrix and `CLAUDE.md`'s command list.
 3. ☑ Home shows each area's real scenario state, with hooks `data-rmdrive` and `data-rmdrive-id`. Styling is open
 4. ☐ Unity scenario picker. Needs the editor
 5. ☐ The bridge (K1 = C now, A next) and the Unity writer for `sim_progress`
-6. ☐ `trafiksakerhet` track (existing rule kinds, teaching limits per K3), then the eco tally and `miljo`
+6. ☐ `adapt_speed` rule kind (ADR-0016 §3a: a teaching limit must never show as a speed sign), its voice clips (Kirill's machine), the `trafiksakerhet` track, then the eco tally and `miljo`
 
 ## S4 — Server-scored answers ☐ *the big one*
 
