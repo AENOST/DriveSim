@@ -14,7 +14,7 @@ Items I could not settle from the information gathered. Each has a **default ass
 | Q8 | **Repo**: monorepo (assumed) vs separate Unity repo (Git LFS size, CI time). | Monorepo until Unity assets > ~1 GB, then split | Phase 4 |
 | Q9 | **Unity ↔ web shared logic**: port TS logic to C# by hand + contract fixtures, or run shared logic server-side only? | Server-side authority + contract fixtures; duplicate only small pure functions | Phase 4 |
 | Q10 | **Mobile shell for the theory test**: Unity UI, native (Flutter/RN), or WebView/PWA? | PWA first; Unity apps embed a web view or reimplement later (own ADR) | Phase 5 |
-| Q11 | **Asset licensing** for 3D (purchased packs vs CC0 vs self-made) | CC0/CC-BY + a small purchased kit; `ASSETS.md` | Phase 4 |
+| Q11 | **Asset licensing** for 3D (purchased packs vs CC0 vs self-made) | **Decided 2026-12-18 (Kirill): CC0-1.0 only**, listed in `apps/unity/ASSETS.md` and checked in CI. Cars, road and signs stay built in code. See ADR-0015 | Phase 4 |
 | Q12 | **Review throughput**: who reviews items? Solo reviewing 1 500+ items is heavy. | Templates reduce volume; accept AI drafts only for high-value facts; consider a driving-instructor reviewer later | Phase 2 |
 | Q13 | **Legal/IP position** on emulating the official exam's *format* and name usage | Use "inspired by", never "Trafikverket's exam"; disclaimer (exists) ; no official logos | before launch |
 | Q14 | **Offline** requirement strength (premium-only vs everyone) | Web: best-effort PWA; mobile: yes | Phase 2.7 |
