@@ -28,6 +28,14 @@
   const tx = o => ctx.t(o);
   const R = k => tx(D.UI.rm[k]);
   const areaName = a => (Bank.areas[a] ? tx(Bank.areas[a]) : a);
+  /* Guided driving scenario per area (ADR-0016), derived from the learner's recorded chapter tests. `drives` is the
+   * synced driving progress when the 3D game has written one; until then it is null and nothing can read as
+   * "completed". The state is never stored here. */
+  function driveState(area, levels, drives) {
+    const sc = Core.scenarios.forArea(Bank.driveScenarios, area);
+    return sc ? { id: sc.id, state: Core.scenarios.status(sc, levels, drives) } : { id: null, state: 'none' };
+  }
+  const driveLabel = d => R('drive_' + d.state);
   const topicName = t => (topicLabel[t] ? tx(topicLabel[t]) : t);
   const q = () => byId.get(sess.itemIds[sess.i]);
   const orderOf = id => Core.shuffle(byId.get(id).options.map(o => o.id), Core.rng(sess.seed + '|' + id));
@@ -108,7 +116,7 @@
 
   /** The start-page strip: the same route in one line per chapter, and a way straight back in. Shown only
    * once a level has been played on Theory/Statistics; on Home the route is the main entry even for a new learner. */
-  function homeStrip(l, onHome = false) {
+  function homeStrip(l, onHome = false, drives = null) {
     ensureRoadmap();
     const lv = (l && l.levels) || {};
     if (!onHome && !Object.keys(lv).length) return '';
@@ -127,7 +135,7 @@
           ${here ? `<div class="rm-home-micro-route" aria-hidden="true">${ls.map((r, j) => `<span class="rm-home-micro-node rm-home-micro-${r.status}${r.level.id === current.id ? ' rm-home-micro-current' : ''}${r.level.kind === 'exam' ? ' rm-home-micro-exam' : ''}">${r.status === 'completed' ? '✓' : r.level.kind === 'exam' ? '⚑' : j + 1}</span>`).join('')}</div>` : ''}
         </div>
         <small class="rm-home-count">${n}/${ls.length}</small>
-        <span class="rm-home-drive" title="${R('homeScenarioPlanned')}" role="img" aria-label="${R('homeScenarioPlanned')}"></span>
+        ${(d => `<span class="rm-home-drive" data-rmdrive="${d.state}"${d.id ? ` data-rmdrive-id="${d.id}"` : ''} title="${driveLabel(d)}" role="img" aria-label="${driveLabel(d)}"></span>`)(driveState(c.area, lv, drives))}
       </li>`;
       return `<li class="rm-home-chapter" data-rmchapter="${c.area}" data-rmchapter-state="${chapterState(ls)}"${here ? ' data-rmcurrent aria-current="step"' : ''}>
         <span class="rm-home-dot" aria-hidden="true"></span><span class="rm-home-name">${areaName(c.area)}</span> <small>${n}/${ls.length}</small></li>`;

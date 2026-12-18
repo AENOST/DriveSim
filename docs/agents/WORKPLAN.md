@@ -38,6 +38,23 @@ green in CI.
 
 ---
 
+## Live database vs `main` (checked 18 Dec 2026)
+
+There is no automatic deploy: a migration on `main` is **not** live until someone applies it to the Supabase
+project. On 18 Dec the live project was three migrations behind, and the client had been unable to sync since
+8 Dec, because it sends learner document v4 and the live validator accepted only v2 and v3.
+
+| Migration | Live? | Note |
+|---|---|---|
+| up to `server_summary` (4 Dec) | ☑ | |
+| `learner_levels` (10 Dec) | ☑ **applied 18 Dec** | Kirill's choice. Fixed the broken sync |
+| `messages` (4 Dec) | ☐ held | Kirill's decision: chat with schools reaches minors, so it waits on D3 |
+| `account_delete_export` (7 Dec) | ☐ held | Its `account_delete()` deletes from the message tables, so it follows `messages` |
+| `sim_progress` (18 Dec, ADR-0016) | ☐ held | Re-creates `account_delete()`/`account_export()`, so it follows both above |
+
+Before applying anything, run `list_migrations` on the live project and compare. Live migration versions are
+timestamps of when they were applied, not the file names in `backend/supabase/migrations`.
+
 ## Decisions blocking work
 
 Each needs Kirill, not an agent. Nothing below them should be guessed at.
@@ -222,6 +239,15 @@ server refusal unrelated to the word) silently wiped the typed confirmation word
 matrix and `CLAUDE.md`'s command list.
 
 ---
+
+## #108 — Theory unlocks driving scenarios (ADR-0016) ◐ *in progress*
+
+1. ☑ Contract, unlock rules in JS and C#, shared fixture (#123)
+2. ☑ `sim_progress` table and function (#124). **Not live**, see the table above
+3. ☑ Home shows each area's real scenario state, with hooks `data-rmdrive` and `data-rmdrive-id`. Styling is open
+4. ☐ Unity scenario picker. Needs the editor
+5. ☐ The bridge (K1 = C now, A next) and the Unity writer for `sim_progress`
+6. ☐ `trafiksakerhet` track (existing rule kinds, teaching limits per K3), then the eco tally and `miljo`
 
 ## S4 — Server-scored answers ☐ *the big one*
 
