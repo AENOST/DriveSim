@@ -1,0 +1,60 @@
+{
+  "schema": "drivesim.scenarios/1",
+  "note": "One guided driving scenario per theory area, opened by passing that area's chapter test (ADR-0016). 'ready' only when SimCore enforces every cited fact on the track; 'planned' is shown as coming and can never be started. Areas with no entry (fordon, personliga) have no driving exercise. Unity keeps a byte-identical copy in Assets/StreamingAssets/scenarios.",
+  "scenarios": [
+    {
+      "id": "sc.trafikregler.korsningar",
+      "area": "trafikregler",
+      "status": "ready",
+      "track": "track.town.block.001.json",
+      "min_decisions": 3,
+      "max_decisions": 5,
+      "title": { "sv": "Korsningar och skyltar", "en": "Junctions and signs" },
+      "goal": {
+        "sv": "Kör genom kvarteret med instruktören: högerregeln, väjningsplikt, stopplikt, rondellen, trafikljuset, övergångsstället och hastighetsskyltarna.",
+        "en": "Drive through the block with the instructor: the right-hand rule, give way, stop, the roundabout, the traffic light, the pedestrian crossing and the speed signs."
+      },
+      "facts": [
+        "rf.trafikregler.cirkulationsplats.vajningsplikt",
+        "rf.trafikregler.foretrade.hogerregel",
+        "rf.trafikregler.foretrade.stopplikt",
+        "rf.trafikregler.hastighetsgranser.tattbebyggt",
+        "rf.trafikregler.overgangsstalle.obevakat",
+        "rf.trafikregler.trafiksignal.rott-gult",
+        "rf.trafikregler.vagmarken.b1-vajningsplikt",
+        "rf.trafikregler.vagmarken.c31-hastighetsbegransning"
+      ]
+    },
+    {
+      "id": "sc.trafiksakerhet.anpassa-farten",
+      "area": "trafiksakerhet",
+      "status": "planned",
+      "title": { "sv": "Anpassa farten", "en": "Adapt your speed" },
+      "goal": {
+        "sv": "Sakta in vid en skola, ett övergångsställe och en buss som stannat, och håll avstånd till bilen framför.",
+        "en": "Slow down at a school, a pedestrian crossing and a stopped bus, and keep your distance to the car in front."
+      },
+      "facts": [
+        "rf.trafiksakerhet.anpassa-hastighet.barn",
+        "rf.trafiksakerhet.anpassa-hastighet.overgangsstalle",
+        "rf.trafiksakerhet.anpassa-hastighet.stannad-buss",
+        "rf.trafiksakerhet.avstand.anpassa"
+      ]
+    },
+    {
+      "id": "sc.miljo.sparsam-korning",
+      "area": "miljo",
+      "status": "planned",
+      "title": { "sv": "Sparsam körning", "en": "Eco-driving" },
+      "goal": {
+        "sv": "Kör mjukt och med framförhållning: jämn fart, inga onödiga stopp och rätt hastighet.",
+        "en": "Drive smoothly and look ahead: steady speed, no needless stops and the right speed."
+      },
+      "facts": [
+        "rf.miljo.sparsam-korning.accelerera",
+        "rf.miljo.sparsam-korning.framforhallning",
+        "rf.miljo.sparsam-korning.hastighetsgranser"
+      ]
+    }
+  ]
+}

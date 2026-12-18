@@ -79,7 +79,7 @@ Proposed per area:
 | Area | Scenario | State at launch | What it needs first |
 |---|---|---|---|
 | `trafikregler` | **Korsningar och skyltar** on `track.town.block.001`: högerregeln, B1, stopplikt, a roundabout, a signal, an unmarked crossing, C31. 8 cited facts, all enforced today | **ready** | Nothing new in SimCore |
-| `trafiksakerhet` | **Anpassa farten**: a street with a school, a stopped bus and a crossing, plus a car ahead to follow | planned | Two new rule kinds, `adapt_speed_zone` and `keep_distance`, citing `anpassa-hastighet.*` and `avstand.anpassa` |
+| `trafiksakerhet` | **Anpassa farten**: a street with a school, a stopped bus and a crossing, plus a car ahead to follow | planned | A new track (a school, a stopped bus, a car ahead). **Correction 2026-12-18:** no new rule kinds are needed. SimCore already has `min_following_time`, and adapted speed is `max_speed` zones with teaching limits (K3) |
 | `miljo` | **Sparsam körning**: a short drive scored on smooth acceleration, engine braking before a stop and no idling | planned | A third tally beside route and rules, citing `sparsam-korning.*` |
 | `fordon` | No drive. See decision K2 | – | – |
 | `personliga` | No drive. See decision K2 | – | – |
@@ -152,7 +152,7 @@ exists.
 4. Unity: a scenario picker beside the course, which refuses a locked scenario and records a graded drive.
    It needs Kirill to open the editor, because nothing in CI compiles Unity files.
 5. The `trafikregler` scenario goes live.
-6. Then, one by one: the new rule kinds and the `trafiksakerhet` scenario, then the eco tally and `miljo`.
+6. Then, one by one: the `trafiksakerhet` track (existing rule kinds), then the eco tally and `miljo`.
    Every new fact must be enforced before its scenario is marked ready.
 
 ## 8. Consequences
