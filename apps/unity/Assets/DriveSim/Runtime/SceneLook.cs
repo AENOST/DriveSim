@@ -21,14 +21,14 @@ namespace DriveSim.Game
 
         // ---- LOOK: the Visual lane (Gemini) may change anything between here and END LOOK. Rules: docs/agents/figures.md
         static readonly Vector3 SunAngles = new Vector3(47f, -36f, 0f);   // elevation, compass: mid-morning in May
-        static readonly Color SunColour = new Color(1.0f, 0.965f, 0.91f);
-        const float SunIntensity = 1.08f, ShadowStrength = 0.68f;
-        static readonly Color AmbientSky = new Color(0.60f, 0.71f, 0.85f), AmbientHorizon = new Color(0.56f, 0.61f, 0.65f), AmbientGround = new Color(0.29f, 0.31f, 0.27f);
+        static readonly Color SunColour = new Color(1.0f, 0.97f, 0.92f);
+        const float SunIntensity = 0.91f, ShadowStrength = 0.49f;
+        static readonly Color AmbientSky = new Color(0.66f, 0.72f, 0.80f), AmbientHorizon = new Color(0.63f, 0.64f, 0.63f), AmbientGround = new Color(0.37f, 0.38f, 0.32f);
         static readonly Color Haze = new Color(0.72f, 0.81f, 0.89f);
-        const float HazeStartM = 190f, HazeEndM = 1500f;
-        static readonly Color SkyTint = new Color(0.46f, 0.62f, 0.80f), SkyGround = new Color(0.36f, 0.41f, 0.42f);
-        const float SkyExposure = 1.10f, Atmosphere = 0.91f, SunSize = 0.035f;
-        static readonly Color GrassA = new Color(0.29f, 0.43f, 0.28f), GrassB = new Color(0.43f, 0.55f, 0.34f), GrassDry = new Color(0.51f, 0.54f, 0.36f);
+        const float HazeStartM = 165f, HazeEndM = 1250f;
+        static readonly Color SkyTint = new Color(0.53f, 0.63f, 0.75f), SkyGround = new Color(0.42f, 0.45f, 0.43f);
+        const float SkyExposure = 1.04f, Atmosphere = 1.02f, SunSize = 0.035f;
+        static readonly Color GrassA = new Color(0.29f, 0.38f, 0.25f), GrassB = new Color(0.36f, 0.46f, 0.30f), GrassDry = new Color(0.46f, 0.48f, 0.33f);
         // ---- END LOOK
 
         void Awake()
