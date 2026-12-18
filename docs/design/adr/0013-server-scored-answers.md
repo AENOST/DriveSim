@@ -157,7 +157,12 @@ Changes to the shape above, found while building it:
    Refused before anything is written (`53400`).
 5. **`exam_finish` returns the review**: per item the chosen and the correct option, now that the session is
    over. It is idempotent: a second call returns the stored result and does not rescore.
-6. **Account deletion and export cover the new tables** (`account_delete()` / `account_export()` re-created).
+6. **The server draws the items, not the client.** The original shape (§3) let the client run `assemble()` and
+   submit the ids for a shape check. That leaves the choice of items within each (area, difficulty) cell to the
+   client, so a learner could hand-pick items whose keys they already know. `exam_start(p_blueprint)` instead
+   draws the planned number from every cell itself (ordered by `gen_random_uuid()`), shuffles the whole draw,
+   and returns the ids with the session; the client only renders them from its bundle. Same cost, one hole fewer.
+7. **Account deletion and export cover the new tables** (`account_delete()` / `account_export()` re-created).
    That chains this migration behind `messages` and `account_delete_export` for the **live** project, which
    Kirill is holding until D3. Until then, server-scored Provläge exists on `main` but not live. The WORKPLAN
    table "Live database vs main" tracks it.
