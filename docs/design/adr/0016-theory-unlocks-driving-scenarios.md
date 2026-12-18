@@ -1,6 +1,6 @@
 # ADR-0016: A passed chapter test unlocks a guided driving scenario
 
-- **Status:** Proposed. Design only: no code until Kirill has answered the three decisions in §6.
+- **Status:** Accepted 2026-12-18. Kirill took the recommendation on all three decisions in §6 (recorded there).
 - **Date:** 2026-12-18
 - **Deciders:** Kirill
 - **Issue:** #108
@@ -111,7 +111,11 @@ presents it as a legal limit. This is the same rule ADR-0014 applies to the less
   failed then passed chapter test, all five passed, a replay that fails after a pass, a forged unknown scenario
   id, and a planned scenario with a "passed" record (it must still not start).
 
-## 6. Three decisions for Kirill before any code
+## 6. Three decisions (answered by Kirill, 2026-12-18)
+
+**Answers:** K1 = **C now, A next**. K2 = **nothing for now**: `fordon` and `personliga` show that the area
+has no driving exercise. K3 = **yes**: teaching thresholds are allowed, written in the scenario file with a
+note, and never shown as a legal limit. The options as they were put to him:
 
 **K1. How does the 3D game learn what the learner has passed in theory?**
 Unity has no sign-in today, so this is the biggest open question. It ties into Q10 and the 15 Dec plan of one
