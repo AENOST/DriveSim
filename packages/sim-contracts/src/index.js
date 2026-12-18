@@ -378,4 +378,64 @@ const loadDetails = () => (fs.existsSync(DETAILS_DIR) ? fs.readdirSync(DETAILS_D
 const TRACK_DIR = path.join(__dirname, '..', 'tracks');
 const loadTracks = () => fs.readdirSync(TRACK_DIR).filter(f => f.endsWith('.json')).sort().map(f => ({ file: f, track: JSON.parse(fs.readFileSync(path.join(TRACK_DIR, f), 'utf8')) }));
 
-module.exports = { SIGN_TYPES, DETAIL_TYPES, validateDetails, loadDetails, DETAILS_DIR, roadDistance, validateTrack, validateRunReport, validateLesson, loadTracks, loadLessons, TRACK_DIR, LESSON_DIR, INSTRUCTIONS, FAMILIES, SEVERITIES, PREDICATES };
+/* ---- guided driving scenarios (ADR-0016): one per theory area, opened by that area's chapter test. */
+const SCENARIO_FILE = path.join(__dirname, '..', 'scenarios', 'scenarios.json');
+const loadScenarios = () => JSON.parse(fs.readFileSync(SCENARIO_FILE, 'utf8'));
+const SCENARIO_STATUSES = ['ready', 'planned'];
+
+/** Facts a track actually enforces: cited by a rule or a sign (a learning goal alone is not enforcement). */
+function enforcedFacts(t) {
+  const out = new Set();
+  (t.rules || []).forEach(r => { if (r.fact) out.add(r.fact); });
+  ((t.map && t.map.signs) || []).forEach(s => { if (s.fact) out.add(s.fact); });
+  return out;
+}
+
+/** @param doc     scenarios.json
+ *  @param facts   Map id -> RuleFact (catalog)
+ *  @param tracks  Map file name -> track
+ *  @param areas   the theory areas (packages/core blueprint AREAS)
+ *  @returns {string[]} problems (empty = valid) */
+function validateScenarios(doc, facts, tracks, areas) {
+  const e = [];
+  const need = (c, m) => { if (!c) e.push(m); };
+  if (!doc || typeof doc !== 'object') return ['scenarios must be an object'];
+  need(doc.schema === 'drivesim.scenarios/1', 'schema must be drivesim.scenarios/1');
+  if (!Array.isArray(doc.scenarios)) return e.concat('scenarios must be an array');
+  const ids = new Set(), seenAreas = new Set();
+  doc.scenarios.forEach((s, i) => {
+    const w = `scenario ${s && s.id ? s.id : '#' + i}`;
+    if (!s || typeof s !== 'object') { e.push(w + ': must be an object'); return; }
+    need(areas.includes(s.area), `${w}: unknown area ${s.area}`);
+    need(new RegExp('^sc\\.' + s.area + '\\.[a-z0-9-]+$').test(s.id || ''), `${w}: id must be sc.<area>.<name>`);
+    need(!ids.has(s.id), `${w}: duplicate id`); ids.add(s.id);
+    need(!seenAreas.has(s.area), `${w}: a second scenario for ${s.area} (one per area)`); seenAreas.add(s.area);
+    need(SCENARIO_STATUSES.includes(s.status), `${w}: status must be ready or planned`);
+    ['title', 'goal'].forEach(k => need(s[k] && typeof s[k].sv === 'string' && s[k].sv.trim() && typeof s[k].en === 'string' && s[k].en.trim(), `${w}: ${k} needs sv and en`));
+    need(Array.isArray(s.facts) && s.facts.length >= 1, `${w}: needs at least one fact`);
+    (s.facts || []).forEach(id => {
+      need(FACT_RE.test(id || ''), `${w}: bad fact id ${id}`);
+      need((id || '').split('.')[1] === s.area, `${w}: fact ${id} is not from area ${s.area}`);
+      const f = facts && facts.get(id);
+      need(!!f, `${w}: unknown fact ${id}`);
+      if (f) need(f.confidence === 'high', `${w}: fact ${id} is not high-confidence`);
+    });
+    // Teaching thresholds (K3) carry a note saying they are a teaching choice, never a legal limit.
+    (s.thresholds || []).forEach((t, k) => need(t && typeof t.note === 'string' && t.note.trim().length >= 10, `${w}: threshold ${k} needs a note saying it is a teaching choice`));
+    if (s.status === 'ready') {
+      const t = tracks.get(s.track);
+      need(!!t, `${w}: ready but its track ${s.track} does not exist`);
+      need(Number.isInteger(s.min_decisions) && Number.isInteger(s.max_decisions) && s.min_decisions >= 1 && s.max_decisions >= s.min_decisions, `${w}: needs 1 <= min_decisions <= max_decisions`);
+      if (t) {
+        need(!!(t.map && t.map.network), `${w}: its track has no road network to plan a lesson on`);
+        const enforced = enforcedFacts(t);
+        (s.facts || []).forEach(id => need(enforced.has(id), `${w}: ready, but its track does not enforce ${id}`));
+      }
+    } else if (s.track !== undefined) {
+      need(tracks.has(s.track), `${w}: its track ${s.track} does not exist`);
+    }
+  });
+  return e;
+}
+
+module.exports = { SCENARIO_FILE, loadScenarios, validateScenarios, enforcedFacts, SIGN_TYPES, DETAIL_TYPES, validateDetails, loadDetails, DETAILS_DIR, roadDistance, validateTrack, validateRunReport, validateLesson, loadTracks, loadLessons, TRACK_DIR, LESSON_DIR, INSTRUCTIONS, FAMILIES, SEVERITIES, PREDICATES };

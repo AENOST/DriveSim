@@ -1,0 +1,114 @@
+// Guided driving scenarios (ADR-0016): passing a theory area's chapter test opens that area's scenario.
+//
+// The same rules as packages/core/src/scenarios.js, tested against the same fixture
+// (packages/sim-contracts/fixtures/scenario-status.json). Nothing is stored: the state is worked out every time
+// from two records - the learner document's `levels` (theory, written by the web app) and the scenario progress
+// (driving, a CourseProgress keyed by scenario id).
+//
+//   Planned   - not ready; can never be started, whatever the records say
+//   Locked    - no recorded pass of the area's chapter test (rm.<area>.exam); a recorded drive does not unlock it
+//   Completed - unlocked and a graded drive was recorded as passed
+//   Available - unlocked, not passed yet
+//
+// The game checks CanStart itself before a drive, so an old or edited menu cannot open a locked scenario.
+using System;
+using System.Collections.Generic;
+
+namespace DriveSim.Sim
+{
+    public enum ScenarioStatus { Planned, Locked, Available, Completed }
+
+    public sealed class Scenario
+    {
+        public string Id, Area, TrackFile, TitleSv, TitleEn, GoalSv, GoalEn;
+        public bool Ready;
+        public int MinDecisions, MaxDecisions;
+        public readonly List<string> Facts = new List<string>();
+    }
+
+    public sealed class ScenarioList
+    {
+        public readonly List<Scenario> All = new List<Scenario>();
+
+        public Scenario Find(string id) { return All.Find(s => s.Id == id); }
+
+        /// <summary>The scenario for a theory area, or null when the area has no driving exercise.</summary>
+        public Scenario ForArea(string area) { return All.Find(s => s.Area == area); }
+
+        public static ScenarioList Parse(string json)
+        {
+            var list = new ScenarioList();
+            Dictionary<string, object> root;
+            try { root = Json.Obj(Json.Parse(json), "scenarios"); }
+            catch (Exception e) { throw new CourseFormatException("scenarios: " + e.Message); }
+            object v;
+            if (!root.TryGetValue("schema", out v) || Json.Str(v, "schema") != "drivesim.scenarios/1") throw new CourseFormatException("scenarios: schema must be drivesim.scenarios/1");
+            foreach (var o in Json.Arr(Json.Get(root, "scenarios", "scenarios"), "scenarios"))
+            {
+                var d = Json.Obj(o, "scenario");
+                var title = Json.Obj(Json.Get(d, "title", "scenario"), "title");
+                var goal = Json.Obj(Json.Get(d, "goal", "scenario"), "goal");
+                var s = new Scenario
+                {
+                    Id = Json.Str(Json.Get(d, "id", "scenario"), "id"),
+                    Area = Json.Str(Json.Get(d, "area", "scenario"), "area"),
+                    Ready = Json.Str(Json.Get(d, "status", "scenario"), "status") == "ready",
+                    TitleSv = Json.Str(Json.Get(title, "sv", "title"), "sv"), TitleEn = Json.Str(Json.Get(title, "en", "title"), "en"),
+                    GoalSv = Json.Str(Json.Get(goal, "sv", "goal"), "sv"), GoalEn = Json.Str(Json.Get(goal, "en", "goal"), "en"),
+                };
+                foreach (var f in Json.Arr(Json.Get(d, "facts", "scenario " + s.Id), "facts")) s.Facts.Add(Json.Str(f, "fact"));
+                if (s.Ready)
+                {
+                    s.TrackFile = Json.Str(Json.Get(d, "track", "scenario " + s.Id), "track");
+                    s.MinDecisions = (int)Json.Num(Json.Get(d, "min_decisions", "scenario " + s.Id), "min_decisions");
+                    s.MaxDecisions = (int)Json.Num(Json.Get(d, "max_decisions", "scenario " + s.Id), "max_decisions");
+                    if (s.MinDecisions < 1 || s.MaxDecisions < s.MinDecisions) throw new CourseFormatException("scenario " + s.Id + ": need 1 <= min_decisions <= max_decisions");
+                }
+                if (list.All.Exists(x => x.Id == s.Id)) throw new CourseFormatException("duplicate scenario id " + s.Id);
+                list.All.Add(s);
+            }
+            return list;
+        }
+    }
+
+    public static class ScenarioRules
+    {
+        /// <summary>The roadmap's chapter-test id for an area (packages/core/src/roadmap.js examId).</summary>
+        public static string ExamId(string area) { return "rm." + area + ".exam"; }
+
+        /// <summary>The level ids in a learner document's `levels` object that carry a strict boolean `passed: true`.
+        /// Anything malformed counts as not passed, so a broken record locks rather than unlocks.</summary>
+        public static HashSet<string> PassedLevels(string levelsJson)
+        {
+            var passed = new HashSet<string>(StringComparer.Ordinal);
+            if (string.IsNullOrEmpty(levelsJson)) return passed;
+            try
+            {
+                var parsed = Json.Parse(levelsJson);
+                if (!(parsed is Dictionary<string, object>)) return passed;
+                foreach (var kv in (Dictionary<string, object>)parsed)
+                {
+                    var rec = kv.Value as Dictionary<string, object>;
+                    object p;
+                    if (rec != null && rec.TryGetValue("passed", out p) && p is bool && (bool)p) passed.Add(kv.Key);
+                }
+            }
+            catch (Exception) { return new HashSet<string>(StringComparer.Ordinal); }
+            return passed;
+        }
+
+        public static ScenarioStatus Status(Scenario s, ICollection<string> passedLevels, CourseProgress progress)
+        {
+            if (s == null || !s.Ready) return ScenarioStatus.Planned;
+            if (passedLevels == null || !passedLevels.Contains(ExamId(s.Area))) return ScenarioStatus.Locked;
+            return progress != null && progress.Passed(s.Id) ? ScenarioStatus.Completed : ScenarioStatus.Available;
+        }
+
+        /// <summary>Whether a drive may start: ready and unlocked. A completed scenario may be driven again.</summary>
+        public static bool CanStart(Scenario s, ICollection<string> passedLevels)
+        {
+            var st = Status(s, passedLevels, null);
+            return st == ScenarioStatus.Available;
+        }
+    }
+}
