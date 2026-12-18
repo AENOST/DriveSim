@@ -478,7 +478,8 @@
         T('65 frågor – du behöver 52 rätt för att klara provet.', '65 questions – you need 52 correct to pass.'),
         T('50 minuter. Tiden går även om du lämnar sidan.', '50 minutes. The clock keeps running if you leave the page.'),
         T('Ingen rättning förrän du är klar. Du kan bläddra, flagga och ändra svar.', 'No marking until you finish. You can browse, flag and change answers.'),
-        T('Obesvarade frågor räknas som fel.', 'Unanswered questions count as wrong.')
+        T('Obesvarade frågor räknas som fel.', 'Unanswered questions count as wrong.'),
+        T('Provet rättas av servern: du behöver vara inloggad och ha internet.', 'The test is marked by the server: you need to be signed in and online.')
       ],
       notOfficial: T('Ett övningsprov som liknar Trafikverkets teoriprov – det är inte identiskt och inte en officiell källa.', 'A practice test similar to the Swedish Transport Administration theory test – not identical and not an official source.'),
       smallBank: T('Just nu finns det bara ett begränsat antal frågor, så du får ofta samma frågor i ny ordning.', 'There is currently a limited number of questions, so you will often see the same questions in a new order.'),
@@ -506,6 +507,24 @@
       review: T('Granska dina fel', 'Review your mistakes'), allRight: T('Inga fel – snyggt!', 'No mistakes – well done!'),
       yourAnswer: T('Ditt svar', 'Your answer'), noAnswer: T('Obesvarad', 'Not answered'), correctAnswer: T('Rätt svar', 'Correct answer'),
       source: T('Källa', 'Source'), again: T('Nytt prov', 'New test'), toMenu: T('Till menyn', 'Back to menu'),
+      needSignIn: T('Provläge rättas av servern, så du behöver vara inloggad och ha internet. Övningsläget, blixtprovet och vägen genom provet fungerar utan konto.', 'Provläge is marked by the server, so you need to be signed in and online. Practice, the lightning test and the roadmap work without an account.'),
+      signIn: T('Logga in', 'Sign in'),
+      unavailable: T('Provläge rättas av servern, och den här versionen av appen är inte kopplad till någon. Övningsläget fungerar som vanligt.', 'Provläge is marked by the server, and this copy of the app is not connected to one. Practice works as usual.'),
+      offline: T('Du verkar sakna internet. Provläge behöver en anslutning för att starta och för att spara dina svar.', 'You seem to be offline. Provläge needs a connection to start and to save your answers.'),
+      starting: T('Startar provet …', 'Starting the test …'),
+      finishing: T('Lämnar in och rättar …', 'Handing in and marking …'),
+      errSignedOut: T('Du är inte inloggad längre. Logga in igen och försök på nytt.', 'You are no longer signed in. Sign in again and try once more.'),
+      errNetwork: T('Ingen kontakt med servern. Kontrollera internet och försök igen.', 'No contact with the server. Check your connection and try again.'),
+      errTooMany: T('Du har startat många prov den senaste timmen. Vänta en stund och försök igen.', 'You have started many tests in the last hour. Wait a while and try again.'),
+      errClosed: T('Provet är redan avslutat eller tiden är slut.', 'The test is already finished or the time is up.'),
+      errServer: T('Något gick fel på servern. Försök igen om en stund.', 'Something went wrong on the server. Try again in a moment.'),
+      errBank: T('Appen behöver uppdateras för att visa det här provet. Ladda om sidan och försök igen.', 'The app needs updating to show this test. Reload the page and try again.'),
+      errUnsaved: T('Alla svar har inte sparats på servern än, så provet lämnades inte in. Kontrollera internet och försök igen.', 'Not every answer has reached the server yet, so the test was not handed in. Check your connection and try again.'),
+      saveOk: T('Alla svar sparade', 'All answers saved'),
+      savePending: T('Sparar svar …', 'Saving answers …'),
+      saveFailed: T('Svaret kunde inte sparas – tiden är slut', 'The answer could not be saved – time is up'),
+      lostAnswers: T('svar hann inte sparas innan tiden tog slut och räknades som obesvarade.', 'answers did not reach the server before time ran out and counted as unanswered.'),
+      verified: T('Rättat av servern.', 'Marked by the server.'),
       disclaimerResult: T('Resultatet är en övning och ingen garanti för det riktiga provet.', 'This result is practice only and no guarantee for the real test.'),
       areas: {
         fordon: T('Fordon', 'Vehicle'), miljo: T('Miljö', 'Environment'), trafiksakerhet: T('Trafiksäkerhet', 'Traffic safety'),
@@ -835,6 +854,8 @@
         signed_out: T('Du är utloggad. Logga in igen.', 'You are signed out. Please sign in again.'),
         conflict: T('Synken krockade med en annan enhet. Försök igen.', 'The sync collided with another device. Try again.'),
         not_configured: T('Konto och synk är inte påslaget.', 'Account and sync are not enabled.'),
+        closed: T('Det här är redan avslutat.', 'This is already closed.'),
+        not_found: T('Hittades inte.', 'Not found.'),
         server: T('Något gick fel på servern. Försök igen senare.', 'Something went wrong on the server. Try again later.')
       }
     }

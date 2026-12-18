@@ -615,7 +615,7 @@
     }
   });
 
-  X.init({ app, t, ex: k => t(D.UI.ex[k]), prog, save, lang: () => lang, home, inExam: () => area === 'exam', isSettings: () => inSettings });
+  X.init({ app, t, ex: k => t(D.UI.ex[k]), prog, save, lang: () => lang, home, inExam: () => area === 'exam', isSettings: () => inSettings, sync: SY, openAccount: () => settings('account') });
   PR.init({ app, t, prog, save, lang: () => lang, home, active: () => area === 'weak' || area === 'blitz', isSettings: () => inSettings, onSessionDone: () => { syncNow(false); } });
   RM.init({ app, t, prog, save, lang: () => lang, home, active: () => area === 'roadmap', isSettings: () => inSettings, onSessionDone: () => { syncNow(false); } });
   AC.init({ app, t, sync: SY, lang: () => lang, inSettings: () => inSettings, redraw: () => { if (inSettings) settings(setPage); }, syncNow, openSettings: () => settings('account'), onProfileChange: () => { SC.forget(); CH.forget(); if (!inSettings && !area && !run) home(); } });

@@ -162,10 +162,12 @@ Changes to the shape above, found while building it:
    client, so a learner could hand-pick items whose keys they already know. `exam_start(p_blueprint)` instead
    draws the planned number from every cell itself (ordered by `gen_random_uuid()`), shuffles the whole draw,
    and returns the ids with the session; the client only renders them from its bundle. Same cost, one hole fewer.
-7. **Account deletion and export cover the new tables** (`account_delete()` / `account_export()` re-created).
-   That chains this migration behind `messages` and `account_delete_export` for the **live** project, which
-   Kirill is holding until D3. Until then, server-scored Provläge exists on `main` but not live. The WORKPLAN
-   table "Live database vs main" tracks it.
+7. **Account deletion and export cover the new tables**, in a separate migration
+   (`20261218000003_account_cover_exam`), because those functions also touch the message tables held back from
+   the live project until D3. `20261218000002_exam_session` needs only tables that are live, so it can go live
+   on its own; until the account migration follows, deleting an account still removes exam rows by cascade.
+   **The Provläge client must not be deployed before `exam_session` and `seed/keys.sql` are live**, or Provläge
+   stops working on the website. The WORKPLAN table "Live database vs main" tracks it.
 
 **Not in this step:** showing server-verified Provläge results to a linked school, and changing the teacher
 view's "self-reported" wording for them. That needs the consent rules of ADR-0011 applied to a new kind of

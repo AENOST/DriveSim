@@ -180,6 +180,8 @@
           if (code === '42501') return { ok: false, error: 'denied' };
           if (code === '53400') return { ok: false, error: 'too_many' };
           if (code === '22023') return { ok: false, error: 'rejected' };
+          if (code === '55000') return { ok: false, error: 'closed' };      // e.g. an exam past its deadline or finished
+          if (code === 'P0002') return { ok: false, error: 'not_found' };   // no such thing (or not yours: same answer)
           return { ok: false, error: 'server' };
         } catch (e) { return { ok: false, error: 'network' }; }
       },

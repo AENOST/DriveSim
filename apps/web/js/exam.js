@@ -1,16 +1,23 @@
 /* DriveSim – Provläge (practice theory test) UI.
- * Uses window.DSCore (exam assembly + scoring) and window.DSBank (questions) from the generated bundle.
- * v1 runs fully in the browser: the answer key is in the page, so this is a PRACTICE test, not a secure exam
- * (the server-scored, signed version is Phase 3 in docs/design). State survives reloads (localStorage). */
+ * Server-scored (ADR-0013, Kirill 2026-12-18: requires sign-in and a network connection). The server draws the
+ * 65 items (exam_start), records every answer as it is given (exam_answer) and computes the score and pass/fail
+ * itself (exam_finish); the browser only renders the items from window.DSBank and shows what the server returns.
+ * It never scores a Provläge session itself. Note what this does not fix: the bundle still carries every key for
+ * practice mode, so a learner can read one in devtools - what it closes is fabricating the score.
+ * State survives reloads (localStorage), and a running exam resumes against the same server session. */
 (function (root) {
   'use strict';
   const Core = root.DSCore, Bank = root.DSBank, D = root.DS;
-  const KEY = 'drivesim.exam.v1';
+  const KEY = 'drivesim.exam.v2';      // v1 held locally scored exams; those cannot be resumed against a server session
+  const OLD_KEY = 'drivesim.exam.v1';
   const BP = Core.PROVLAGE;
   const byId = new Map(Bank.items.map(q => [q.id, q]));
 
-  let ctx = null;          // supplied by app.js: { app, t, ex, prog, save, home, isSettings }
-  let exam = null;         // { seed, itemIds, optionOrder, answers, flags, i, startedAt, done, endedAt, view }
+  let ctx = null;          // supplied by app.js: { app, t, ex, prog, save, home, isSettings, inExam, lang, sync, openAccount }
+  let exam = null;         // { session, itemIds, optionOrder, answers, unsent, flags, i, startedAt, done, endedAt, result, view }
+  let busy = null;         // 'starting' | 'finishing' while a request is out
+  let message = null;      // an error to show on the intro or the overview
+  let sendChain = Promise.resolve();   // answers go to the server one at a time, in order, so the last one wins
   let tick = null;
   let lastAnnounced = null;
   let screen = 'none';     // 'intro' | 'question' | 'overview' | 'result'
@@ -21,9 +28,9 @@
   function restore() {
     try {
       const s = JSON.parse(localStorage.getItem(KEY));
-      if (!s || !Array.isArray(s.itemIds) || s.itemIds.length !== BP.total || !s.itemIds.every(id => byId.has(id))) return null;
+      if (!s || typeof s.session !== 'string' || !Array.isArray(s.itemIds) || s.itemIds.length !== BP.total || !s.itemIds.every(id => byId.has(id))) return null;
       if (typeof s.startedAt !== 'number') return null;
-      s.answers = s.answers || {}; s.flags = s.flags || {}; s.i = Math.min(Math.max(0, s.i | 0), s.itemIds.length - 1); s.view = 'question';
+      s.answers = s.answers || {}; s.unsent = s.unsent || {}; s.flags = s.flags || {}; s.i = Math.min(Math.max(0, s.i | 0), s.itemIds.length - 1); s.view = 'question';
       return s;
     } catch (e) { return null; }
   }
@@ -39,17 +46,59 @@
   const answeredCount = () => exam.itemIds.filter(id => exam.answers[id]).length;
   const flaggedCount = () => exam.itemIds.filter(id => exam.flags[id]).length;
 
-  function makeExam() {
-    const seed = 'exam-' + Date.now() + '-' + Math.floor(Math.random() * 1e9);
-    const a = Core.assemble({ items: Bank.items, blueprint: BP, seed });
-    return { seed, itemIds: a.itemIds, optionOrder: a.optionOrder, answers: {}, flags: {}, i: 0, startedAt: Date.now(), done: false, view: 'question' };
+  const canAsk = () => !!(ctx.sync && ctx.sync.configured());
+  const signedIn = () => canAsk() && ctx.sync.signedIn();
+  const errText = e => E({ signed_out: 'errSignedOut', network: 'errNetwork', too_many: 'errTooMany', closed: 'errClosed' }[e] || 'errServer');
+  const orderFor = (sid, ids) => { const o = {}; ids.forEach(id => { o[id] = Core.shuffle(byId.get(id).options.map(x => x.id), Core.rng(sid + '|' + id)); }); return o; };
+
+  /** Ask the server for a new exam: it draws the items. Nothing is drawn or scored here. */
+  async function startNew() {
+    if (busy || !signedIn()) { intro(); return; }
+    busy = 'starting'; message = null; intro();
+    const r = await ctx.sync.rpc('exam_start', { p_blueprint: BP.id });
+    busy = null;
+    if (!r.ok) { message = errText(r.error); if (ctx.inExam() && !ctx.isSettings()) intro(); return; }
+    const d = r.data || {}, ids = Array.isArray(d.items) ? d.items : [];
+    // the server drew from its copy of the bank; if this page's bundle is older it cannot show every item
+    if (typeof d.session !== 'string' || ids.length !== BP.total || !ids.every(id => byId.has(id))) { message = E('errBank'); if (ctx.inExam()) intro(); return; }
+    exam = { session: d.session, itemIds: ids, optionOrder: orderFor(d.session, ids), answers: {}, unsent: {}, flags: {}, i: 0,
+             startedAt: Date.now(), done: false, view: 'question' };
+    persist(); lastAnnounced = null;
+    if (ctx.inExam() && !ctx.isSettings()) question();
+  }
+
+  /** Send every answer not yet confirmed, one at a time. Resolves to true when the server has them all. */
+  function flush() {
+    sendChain = sendChain.then(async () => {
+      for (const id of Object.keys((exam && exam.unsent) || {})) {
+        if (!exam || exam.closed) return;   // the server has said no more answers: do not keep asking
+        const opt = exam.unsent[id], sid = exam.session;
+        const r = await ctx.sync.rpc('exam_answer', { p_session: sid, p_item: id, p_option: opt });
+        if (!exam || exam.session !== sid) return;
+        if (r.ok) { if (exam.unsent[id] === opt) delete exam.unsent[id]; }
+        else { if (r.error === 'closed') exam.closed = true; break; }   // stop at the first failure; keep the rest queued
+      }
+      if (exam) { persist(); showSaveState(); }
+    });
+    return sendChain.then(() => !!exam && Object.keys(exam.unsent).length === 0);
+  }
+  function choose(opt) {
+    const id = q().id; exam.answers[id] = opt; exam.unsent[id] = opt; question();
+    const b = ctx.app.querySelector('.choice.picked'); if (b) b.focus();
+    flush();
+  }
+  function saveState() { if (!exam) return 'ok'; const n = Object.keys(exam.unsent).length; return n === 0 ? 'ok' : exam.closed ? 'failed' : 'pending'; }
+  function showSaveState() {
+    const el = document.getElementById('exsave'); if (!el) return;
+    const st = saveState(); el.dataset.exsave = st; el.textContent = E(st === 'ok' ? 'saveOk' : st === 'pending' ? 'savePending' : 'saveFailed');
   }
 
   /* ---------- screens ---------- */
   function intro() {
     stopTick(); screen = 'intro';
     const saved = restore();
-    const hist = (ctx.prog.exams || []).slice(-5).reverse();
+    try { localStorage.removeItem(OLD_KEY); } catch (e) { /* storage unavailable */ }
+    const hist = (ctx.prog.exams || []).filter(h => h.verified).slice(-5).reverse();   // only results the server computed
     const small = Bank.items.length < BP.total * 3;
     const resumable = saved && Core.secondsLeft(BP, saved.startedAt, Date.now()) > 0;
     ctx.app.innerHTML = `<section class="exintro">
@@ -58,10 +107,15 @@
       <ul class="rules">${D.UI.ex.rules.map(r => `<li>${tx(r)}</li>`).join('')}</ul>
       <p class="note">${E('notOfficial')}</p>
       ${small ? `<p class="note">${E('smallBank')}</p>` : ''}
-      ${resumable ? `<div class="resume"><p>${E('resumeInfo')} <b>${E('timeLeft')}: ${fmt(Core.secondsLeft(BP, saved.startedAt, Date.now()))}</b></p>
-        <button class="primary" data-ex="resume">${E('resume')}</button>
-        <button class="ghost" data-ex="new">${E('startNew')}</button></div>`
-        : `<button class="primary" data-ex="new">${E('start')}</button>`}
+      ${!canAsk() ? `<p class="note" data-exgate="unavailable">${E('unavailable')}</p>`
+        : !signedIn() ? `<p class="note" data-exgate="signin">${E('needSignIn')}</p><button class="primary" data-ex="signin">${E('signIn')}</button>`
+        : `${root.navigator && root.navigator.onLine === false ? `<p class="note" data-exgate="offline">${E('offline')}</p>` : ''}
+          ${message ? `<p class="note" role="alert" data-exerror>${message}</p>` : ''}
+          ${busy === 'starting' ? `<p class="muted" data-exbusy>${E('starting')}</p>`
+          : resumable ? `<div class="resume"><p>${E('resumeInfo')} <b>${E('timeLeft')}: ${fmt(Core.secondsLeft(BP, saved.startedAt, Date.now()))}</b></p>
+            <button class="primary" data-ex="resume">${E('resume')}</button>
+            <button class="ghost" data-ex="new">${E('startNew')}</button></div>`
+          : `<button class="primary" data-ex="new">${E('start')}</button>`}`}
       ${hist.length ? `<section class="exhist"><h3>${E('history')}</h3><ul>${hist.map(h => `<li><span>${new Date(h.at).toLocaleDateString(L())}</span><b>${h.correct}/${h.total}</b><span class="${h.pass ? 'pass' : 'fail'}">${h.pass ? E('passedShort') : E('failedShort')}</span></li>`).join('')}</ul></section>` : ''}
     </section>`;
     pending = resumable ? saved : null; exam = null;
@@ -76,6 +130,7 @@
         <span class="exqn">${E('qOf')} ${exam.i + 1} ${E('of')} ${exam.itemIds.length}</span>
         <span class="extimer" id="extimer" aria-label="${E('timeLeft')}">⏱ ${fmt(secondsLeft())}</span>
       </div>
+      <p class="exsave muted" id="exsave" data-exsave="${saveState()}" aria-live="polite">${E(saveState() === 'ok' ? 'saveOk' : saveState() === 'pending' ? 'savePending' : 'saveFailed')}</p>
       <div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${exam.itemIds.length}" aria-valuenow="${answeredCount()}"><i style="width:${(answeredCount() / exam.itemIds.length) * 100}%"></i></div>
       <h2 class="exstem">${tx(item.stem)}</h2>
       <div class="choices" role="radiogroup" aria-label="${tx(item.stem).replace(/"/g, '&quot;')}">
@@ -105,7 +160,8 @@
         const cls = ['cell', exam.answers[id] ? 'done' : '', exam.flags[id] ? 'flag' : '', n === exam.i ? 'cur' : ''].join(' ');
         return `<button type="button" role="listitem" class="${cls}" data-goto="${n}" aria-label="${E('qOf')} ${n + 1}${exam.answers[id] ? '' : ', ' + E('noAnswer')}${exam.flags[id] ? ', ⚑' : ''}">${n + 1}</button>`;
       }).join('')}</div>
-      ${confirm ? `<div class="confirm" role="alertdialog" aria-labelledby="cft"><h3 id="cft">${E('confirmTitle')}</h3>
+      ${message ? `<p class="note" role="alert" data-exerror>${message}</p>` : ''}
+      ${busy === 'finishing' ? `<p class="muted" data-exbusy>${E('finishing')}</p>` : confirm ? `<div class="confirm" role="alertdialog" aria-labelledby="cft"><h3 id="cft">${E('confirmTitle')}</h3>
          <p>${un} ${E('unansweredN')} · ${flaggedCount()} ${E('flaggedN')}. ${E('confirmBody')}</p>
          <button class="primary" data-ex="finish-yes">${E('confirmYes')}</button>
          <button class="ghost" data-ex="overview">${E('confirmNo')}</button></div>`
@@ -115,26 +171,49 @@
     const f = ctx.app.querySelector('.confirm button'); if (f) f.focus();
   }
 
-  function finish(timeUp) {
+  /** Hand in: make sure the server has every answer, then let it score. Nothing is scored in this browser. */
+  async function finish(timeUp) {
     stopTick();
-    const keys = {}, areaOf = {};
-    exam.itemIds.forEach(id => { keys[id] = byId.get(id).correct; areaOf[id] = byId.get(id).area; });
-    const res = Core.score({ blueprint: BP, itemIds: exam.itemIds, answers: exam.answers, keys, areaOf: id => areaOf[id] });
+    if (!exam || exam.done || busy) return;
+    exam.timeUp = exam.timeUp || !!timeUp;
+    busy = 'finishing'; message = null; if (ctx.inExam() && !ctx.isSettings()) overview(true);
+    const saved = await flush();
+    if (!exam) { busy = null; return; }
+    // Past the deadline the server takes no more answers: hand in what it has, and say how many did not make it.
+    if (!saved && !exam.closed) { busy = null; message = E('errUnsaved'); if (ctx.inExam() && !ctx.isSettings()) overview(true); return; }
+    const r = await ctx.sync.rpc('exam_finish', { p_session: exam.session });
+    busy = null;
+    if (!exam) return;
+    if (!r.ok) { message = errText(r.error); if (ctx.inExam() && !ctx.isSettings()) overview(true); return; }
+    const d = r.data || {}, review = Array.isArray(d.review) ? d.review : [];
+    const byArea = {};
+    review.forEach(x => {
+      const it = byId.get(x.item); if (!it) return;
+      const a = byArea[it.area] || (byArea[it.area] = { correct: 0, total: 0 });
+      a.total++; if (x.chosen != null && x.chosen === x.correct) a.correct++;
+    });
+    exam.result = {
+      correct: d.score, total: d.total, pass: d.passed === true, passMark: d.pass_mark,
+      percent: d.total ? Math.round((d.score / d.total) * 100) : 0, byArea,
+      review: review.map(x => ({ item: x.item, chosen: x.chosen == null ? null : x.chosen, correct: x.correct })),
+      lost: Object.keys(exam.unsent).length
+    };
     exam.done = true; exam.endedAt = Math.min(Date.now(), exam.startedAt + BP.minutes * 60000);
-    exam.result = res; exam.timeUp = !!timeUp;
     const p = ctx.prog;
-    p.exams = (p.exams || []).concat([{ at: exam.endedAt, correct: res.correct, total: res.total, pass: res.pass }]).slice(-20);
-    p.best = p.best || {}; p.best.exam = Math.max(p.best.exam || 0, res.correct);
+    p.exams = (p.exams || []).concat([{ at: exam.endedAt, correct: d.score, total: d.total, pass: d.passed === true, verified: true }]).slice(-20);
+    p.best = p.best || {}; p.best.exam = Math.max(p.best.exam || 0, d.score);
     ctx.save(); persist();                         // persist() removes the in-progress copy
-    if (!ctx.isSettings()) result();
+    if (ctx.inExam() && !ctx.isSettings()) result();
   }
 
   function result() {
     screen = 'result';
     const r = exam.result, used = Math.round((exam.endedAt - exam.startedAt) / 1000);
-    const wrong = r.wrong.map(id => byId.get(id));
+    const wrong = r.review.filter(x => x.chosen !== x.correct && byId.has(x.item));
     ctx.app.innerHTML = `<section class="result exresult">
       ${exam.timeUp ? `<p class="note">${E('timeUp')}</p>` : ''}
+      ${r.lost ? `<p class="note" data-exlost="${r.lost}">${r.lost} ${E('lostAnswers')}</p>` : ''}
+      <p class="muted" data-exverified>${E('verified')}</p>
       <h2 class="${r.pass ? 'pass' : 'fail'}">${r.pass ? '✅ ' + E('resultPass') : E('resultFail')}</h2>
       <p class="bigscore"><b>${r.correct}</b> ${E('score')} ${r.total} · ${r.percent}%</p>
       <p class="muted">${E('passMark')} ${r.passMark}/${r.total} · ${E('timeUsed')} ${fmt(used)}</p>
@@ -143,12 +222,12 @@
         return `<div class="arow"><span>${area(a)}</span><div class="abar" role="img" aria-label="${v.correct}/${v.total}"><i style="width:${pct}%"></i></div><b>${v.correct}/${v.total}</b></div>`;
       }).join('')}</section>
       <section class="review"><h3>${E('review')}</h3>
-        ${wrong.length ? wrong.map(it => {
-          const mine = exam.answers[it.id], opt = id => tx(it.options.find(o => o.id === id).text);
+        ${wrong.length ? wrong.map(x => {
+          const it = byId.get(x.item), mine = x.chosen, opt = id => { const o = it.options.find(v => v.id === id); return o ? tx(o.text) : id; };
           const srcs = it.fact_ids.map(f => Bank.facts[f]).filter(Boolean);
           return `<article class="rv"><h4>${tx(it.stem)}</h4>
             <p class="bad">${E('yourAnswer')}: ${mine ? opt(mine) : '<i>' + E('noAnswer') + '</i>'}</p>
-            <p class="good">${E('correctAnswer')}: ${opt(it.correct)}</p>
+            <p class="good">${E('correctAnswer')}: ${opt(x.correct)}</p>
             <p>${tx(it.explanation)}</p>
             <p class="src">${E('source')}: ${srcs.map(s => `<a href="${s.url}" target="_blank" rel="noopener noreferrer">${s.source}</a>`).join(' · ')}</p>
             ${window.DSSituation ? window.DSSituation.offer(it) : ''}</article>`;
@@ -188,27 +267,28 @@
   function onClick(e) {
     if (!ctx.inExam()) return;
     const opt = e.target.closest('[data-opt]');
-    if (opt && screen === 'question') { exam.answers[q().id] = opt.dataset.opt; question(); const b = ctx.app.querySelector('.choice.picked'); if (b) b.focus(); return; }
+    if (opt && screen === 'question') { choose(opt.dataset.opt); return; }
     const g = e.target.closest('[data-goto]');
     if (g && screen === 'overview') { go(Number(g.dataset.goto)); return; }
     const a = e.target.closest('[data-ex]'); if (!a) return;
     switch (a.dataset.ex) {
       case 'menu': ctx.home(); break;
-      case 'new': stopTick(); exam = makeExam(); persist(); lastAnnounced = null; question(); break;
-      case 'resume': exam = pending; lastAnnounced = null; render(); break;
+      case 'new': stopTick(); exam = null; persist(); startNew(); break;
+      case 'signin': if (ctx.openAccount) ctx.openAccount(); break;
+      case 'resume': exam = pending; lastAnnounced = null; render(); if (exam && !exam.done) flush(); break;
       case 'prev': go(exam.i - 1); break;
       case 'next': go(exam.i + 1); break;
       case 'flag': exam.flags[q().id] = !exam.flags[q().id]; if (!exam.flags[q().id]) delete exam.flags[q().id]; question(); break;
       case 'overview': overview(); break;
       case 'back': question(); break;
       case 'finish': overview(true); break;
-      case 'finish-yes': finish(false); break;
+      case 'finish-yes': finish(exam.timeUp); break;
     }
   }
 
   function onKey(e) {
     if (!ctx.inExam() || ctx.isSettings() || screen !== 'question' || !exam || exam.done) return;
-    if (/^[1-4]$/.test(e.key)) { const order = exam.optionOrder[q().id]; const id = order[Number(e.key) - 1]; if (id) { exam.answers[q().id] = id; question(); } }
+    if (/^[1-4]$/.test(e.key)) { const order = exam.optionOrder[q().id]; const id = order[Number(e.key) - 1]; if (id) choose(id); }
     else if (e.key === 'ArrowRight') { e.preventDefault(); go(exam.i + 1); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); go(exam.i - 1); }
     else if (e.key === 'f' || e.key === 'F') { exam.flags[q().id] = !exam.flags[q().id]; if (!exam.flags[q().id]) delete exam.flags[q().id]; question(); }
@@ -220,7 +300,7 @@
     document.addEventListener('keydown', onKey);
     // an exam left running in another session / before a reload is resumed from the intro screen
   }
-  function open() { exam = null; intro(); }
+  function open() { exam = null; message = null; intro(); }
   /** Leave the exam area (menu): stop the clock; an unfinished exam stays saved and can be resumed. */
   function leave() { stopTick(); exam = null; pending = null; screen = 'none'; }
 
