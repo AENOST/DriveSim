@@ -79,10 +79,31 @@ Proposed per area:
 | Area | Scenario | State at launch | What it needs first |
 |---|---|---|---|
 | `trafikregler` | **Korsningar och skyltar** on `track.town.block.001`: högerregeln, B1, stopplikt, a roundabout, a signal, an unmarked crossing, C31. 8 cited facts, all enforced today | **ready** | Nothing new in SimCore |
-| `trafiksakerhet` | **Anpassa farten**: a street with a school, a stopped bus and a crossing, plus a car ahead to follow | planned | A new track (a school, a stopped bus, a car ahead). **Correction 2026-12-18:** no new rule kinds are needed. SimCore already has `min_following_time`, and adapted speed is `max_speed` zones with teaching limits (K3) |
+| `trafiksakerhet` | **Anpassa farten**: a street with a school, a stopped bus and a crossing, plus a car ahead to follow | planned | A new track (a school and a crossing with children, a car ahead), **and one new rule kind, `adapt_speed`** (§3a). `min_following_time` already exists |
 | `miljo` | **Sparsam körning**: a short drive scored on smooth acceleration, engine braking before a stop and no idling | planned | A third tally beside route and rules, citing `sparsam-korning.*` |
 | `fordon` | No drive. See decision K2 | – | – |
 | `personliga` | No drive. See decision K2 | – | – |
+
+### 3a. Correction (2026-12-18): adapted speed needs its own rule kind
+
+An earlier edit of this record said `trafiksakerhet` could reuse `max_speed` with a teaching limit. That was
+wrong. A `max_speed` rule **is** a legal limit everywhere else in the game: `Track.SpeedLimitAt` shows the
+lowest one as a speed-limit sign on the speedometer, and the instructor says "För fort. Här gäller 30 km/h."
+A teaching limit drawn that way would teach a 16-year-old that the law says 30 there. K3 forbids exactly that.
+
+So `trafiksakerhet` needs a new rule kind, **`adapt_speed`**:
+
+- **Shape:** `{ id, type: "adapt_speed", zone, kmh, fact, severity, note }`, where `note` is required and says
+  that `kmh` is a teaching choice. Both loaders refuse it without a note.
+- **Judged** like `max_speed` (over `kmh` for half a second), but it is **never returned by `SpeedLimitAt`**.
+  The speedometer goes on showing only the real sign.
+- **Worded** as adapting, not as a limit: "Sänk farten – det finns barn här." / "Slow down – there are children
+  here." The fact it cites (`anpassa-hastighet.*`) is shown as the reason, as for every other fault.
+- **Voice:** those lines are new phrases. Their clips are generated on Kirill's machine with
+  `scripts/generate-voice.js` (Azure key), and the voice gate fails until they exist. So the rule kind lands
+  first, text only, behind the existing "no clip, no sound" behaviour. This needs checking in the editor.
+- **Tests:** JS and C# loaders refuse a missing note; `SpeedLimitAt` ignores the rule; a driver at the street's
+  legal limit through the zone gets the fault; a driver who slows does not.
 
 **Thresholds are design choices, and are labelled as such.** "Adapt your speed" and "drive smoothly" have no
 number in the law. Whatever limit the scenario uses (for example 30 km/h past the stopped bus, or a maximum
@@ -152,7 +173,7 @@ exists.
 4. Unity: a scenario picker beside the course, which refuses a locked scenario and records a graded drive.
    It needs Kirill to open the editor, because nothing in CI compiles Unity files.
 5. The `trafikregler` scenario goes live.
-6. Then, one by one: the `trafiksakerhet` track (existing rule kinds), then the eco tally and `miljo`.
+6. Then, one by one: the `adapt_speed` rule kind and the `trafiksakerhet` track (§3a), then the eco tally and `miljo`.
    Every new fact must be enforced before its scenario is marked ready.
 
 ## 8. Consequences
