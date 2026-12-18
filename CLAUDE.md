@@ -93,7 +93,7 @@ npm run build:bank-sql          # regenerates backend/supabase/seed/bank.sql fro
 
 # browser suites (eleven). Serve first, then run them all:
 python3 -m http.server 8123 --directory apps/web &
-for t in smoke sync startpage exam practice school account chat roadmap figures situation; do python3 "tests/e2e/$t.py" http://localhost:8123/; done
+for t in dashboard smoke sync startpage exam practice school account chat roadmap figures situation drives; do python3 "tests/e2e/$t.py" http://localhost:8123/; done
 
 # SQL suite: needs a local Postgres 16. This exact incantation works in the sandbox:
 export PATH=/usr/lib/postgresql/16/bin:$PATH

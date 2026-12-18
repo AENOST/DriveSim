@@ -38,6 +38,8 @@ thickness, and the four state colours (`--rm-done`, `--rm-open`, `--rm-current`,
 | `data-rmgo="<id>"` | `<button>` | "Fortsätt": straight into that level (app.js routes it) |
 | `data-rm="…"` | buttons | `menu`, `map`, `start`, `retry`, `next`, `continue` |
 | `data-mode="roadmap"` | buttons | opens the map (the mode card, "Visa kartan") |
+| `data-rmdrive` | Home strip chapter, `<span>` | the area's guided driving exercise (ADR-0016): `none` (the area has none), `planned` (coming), `locked` (chapter test not passed), `available` (unlocked), `completed` (driven to a pass; needs driving data from the 3D game, so it does not appear yet) |
+| `data-rmdrive-id` | same `<span>` | the scenario id, e.g. `sc.trafikregler.korsningar`; absent when the state is `none` |
 
 Needing one changed is legitimate: open an issue labelled `core` and wait, as `COLLABORATION.md` says.
 
@@ -68,3 +70,13 @@ These come from `CLAUDE.md` §4. The tests check most of them.
 - In the dark theme, "open" (`--accentink`, gold) and "current" (`--yellow`) are close in hue. The
   current level is still distinct by its thicker ring and pulse.
 - Trafikregler is 19 stops long, so it wraps into two or more rows on narrow screens.
+
+## The driving exercise per chapter (added 2026-12-18, ADR-0016)
+
+Each chapter on the Home strip carries `data-rmdrive` with a real state, derived from the learner's recorded
+chapter test (`packages/core/src/scenarios.js`). The steering-wheel icon can now be styled per state. Two rules:
+
+- **`available` is not "playable here".** The exercises run in the 3D app, which has no web launch yet. Do not add
+  a play button or link to it; the label already says it is played in the 3D app.
+- **No state by colour alone.** The state is in `aria-label` and `title`; keep a non-colour cue (an icon or a
+  lock) for `locked`, as for levels.
