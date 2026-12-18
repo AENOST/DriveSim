@@ -391,6 +391,33 @@ body[data-dashboard-view="simulator"] main {
 .dash-home-grid .dash-hero-actions { gap: 10px; }
 .dash-home-grid .dash-primary, .dash-home-grid .dash-secondary { padding: 10px 20px; min-height: 46px; }
 .dash-home-grid > .dash-tiles { grid-area: tiles; grid-template-columns: 1fr; gap: 9px; }
+/* Let the activity cards absorb the height of the adjacent route. */
+@media (min-width: 821px) {
+  .dash-home-grid { grid-template-rows: auto 1fr auto; }
+  .dash-home-grid > .dash-tiles { align-self: stretch; grid-auto-rows: 1fr; }
+}
+
+/* Frame each subject relative to card height, leaving the arrow clear. */
+.dash-home-grid .dash-tile--theory { background: #111a2d; }
+.dash-home-grid .dash-tile--simulator { background: #171b35; }
+.dash-home-grid :is(.dash-tile--theory, .dash-tile--simulator)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 38px 0 auto;
+  height: 100%; aspect-ratio: 2.8; max-width: 65%;
+  pointer-events: none;
+  mask-image: linear-gradient(90deg, transparent, #0003 32%, #000 65%, #000 94%, transparent);
+}
+.dash-home-grid .dash-tile--theory::before {
+  background: url("../assets/dashboard/theory-sign.webp") right 19% / auto 230% no-repeat;
+}
+.dash-home-grid .dash-tile--simulator::before {
+  background: url("../assets/dashboard/simulator-road.webp") right 95% / auto 200% no-repeat;
+}
+.dash-home-grid :is(.dash-tile--theory, .dash-tile--simulator) .dash-tile-copy {
+  text-shadow: 0 1px 4px #050811, 0 0 8px #050811;
+}
 .dash-home-grid .dash-tile { flex-direction: row; align-items: center; justify-content: flex-start; min-height: 71px; padding: 12px 16px; gap: 13px; border-radius: 15px; }
 .dash-home-grid .dash-tile > .dash-icon { width: 30px; height: 30px; margin: 0; }
 .dash-home-grid .dash-tile-copy { max-width: calc(100% - 78px); gap: 2px; }
