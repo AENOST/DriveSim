@@ -51,6 +51,8 @@ project. On 18 Dec the live project was three migrations behind, and the client 
 | `messages` (4 Dec) | ☐ held | Kirill's decision: chat with schools reaches minors, so it waits on D3 |
 | `account_delete_export` (7 Dec) | ☐ held | Its `account_delete()` deletes from the message tables, so it follows `messages` |
 | `sim_progress` (18 Dec, ADR-0016) | ☐ held | Re-creates `account_delete()`/`account_export()`, so it follows both above |
+| `exam_session` (18 Dec, S4 / ADR-0013) | ☐ **can go live on its own** | Needs only tables that are live. Then re-run `seed/bank.sql` (adds `minutes`) and run `seed/keys.sql`. **The Provläge client (S4 step 2) must not be deployed before this is live** |
+| `account_cover_exam` (18 Dec) | ☐ held | Re-creates the account functions, so it follows `sim_progress`. Until then account deletion still removes exam rows (on delete cascade) |
 
 Before applying anything, run `list_migrations` on the live project and compare. Live migration versions are
 timestamps of when they were applied, not the file names in `backend/supabase/migrations`.

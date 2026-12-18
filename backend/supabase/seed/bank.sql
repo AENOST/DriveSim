@@ -348,7 +348,7 @@ insert into public.difficulty_prior (difficulty, b) values
   (3, 1);
 
 delete from public.blueprint_meta;
-insert into public.blueprint_meta (blueprint_id, total, pass) values
-  ('bp.provlage.v1', 65, 52);
+insert into public.blueprint_meta (blueprint_id, total, pass, minutes) values
+  ('bp.provlage.v1', 65, 52, 50);
 
 commit;
