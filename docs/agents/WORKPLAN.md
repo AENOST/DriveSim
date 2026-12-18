@@ -249,7 +249,7 @@ matrix and `CLAUDE.md`'s command list.
 5. ☐ The bridge (K1 = C now, A next) and the Unity writer for `sim_progress`
 6. ☐ `adapt_speed` rule kind (ADR-0016 §3a: a teaching limit must never show as a speed sign), its voice clips (Kirill's machine), the `trafiksakerhet` track, then the eco tally and `miljo`
 
-## S4 — Server-scored answers ☐ *the big one*
+## S4 — Server-scored answers ◐ *ADR-0013 accepted 18 Dec; Provläge requires sign-in and network*
 
 **Why.** It is the difference between "we show a school a number the learner's device reported" and "we show
 a school a number we computed". Everything in ADR-0011 is honest but provisional until this exists.

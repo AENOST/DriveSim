@@ -1,6 +1,7 @@
 # ADR-0013 — Server-scored exam answers
 
-Status: Proposed. No migration yet — this record is meant to be read and agreed before one is written.
+Status: **Accepted 2026-12-18** (Kirill), with the amendments in "Amendments at acceptance" at the end, which take
+precedence over the text above them where the two differ.
 Supersedes nothing. Narrows nothing directly, but changes what `apps/web/js/exam.js` is allowed to do.
 
 ## Context
@@ -132,3 +133,41 @@ offline simply refuse to start (clear error, "you need a connection for a real e
 UI offer to fall back to an unscored practice run of the same blueprint shape? Either is honest; it's a
 product call, not an integrity one, and it's cheaper to decide now than to retrofit once S1's chat UI is
 already drawing on the same "what happens offline" pattern.
+
+## Amendments at acceptance (2026-12-18)
+
+**The open question, answered by Kirill: Provläge requires sign-in and a network connection.** Signed out or
+offline, Provläge does not start; the screen says why and how to fix it (sign in / get online). There is no
+unscored fallback for Provläge. Practice, weak-point training, Blixtprov and the roadmap are untouched and keep
+working signed out and offline.
+
+Changes to the shape above, found while building it:
+
+1. **The key table is `private.answer_key (item_id text primary key, options text[], correct text)`**, not
+   `private.item_key`. The core schema already has an unused `public.item_key` keyed by the uuid `item` table;
+   the bank's ids are text (`q.fordon.001`), the same as `item_meta`. `options` lets `exam_answer` refuse an
+   option id the item does not have. It is filled from a separate generated seed, `seed/keys.sql`, so that
+   `seed/bank.sql` keeps its stated promise of carrying no keys.
+2. **Answers live in their own table, `exam_session_answer (session_id, item_id, option)`**, one row per item,
+   replaceable until the session is finished (a real test lets you change an answer). Clients cannot read it;
+   the review after `exam_finish` is returned by that function.
+3. **A deadline.** `exam_session.deadline = started_at + blueprint minutes + 1 minute of grace`;
+   `exam_answer` refuses after it. `blueprint_meta` gains `minutes`.
+4. **A rate limit.** At most 30 sessions started per user per rolling hour, so the table cannot be flooded.
+   Refused before anything is written (`53400`).
+5. **`exam_finish` returns the review**: per item the chosen and the correct option, now that the session is
+   over. It is idempotent: a second call returns the stored result and does not rescore.
+6. **The server draws the items, not the client.** The original shape (§3) let the client run `assemble()` and
+   submit the ids for a shape check. That leaves the choice of items within each (area, difficulty) cell to the
+   client, so a learner could hand-pick items whose keys they already know. `exam_start(p_blueprint)` instead
+   draws the planned number from every cell itself (ordered by `gen_random_uuid()`), shuffles the whole draw,
+   and returns the ids with the session; the client only renders them from its bundle. Same cost, one hole fewer.
+7. **Account deletion and export cover the new tables** (`account_delete()` / `account_export()` re-created).
+   That chains this migration behind `messages` and `account_delete_export` for the **live** project, which
+   Kirill is holding until D3. Until then, server-scored Provläge exists on `main` but not live. The WORKPLAN
+   table "Live database vs main" tracks it.
+
+**Not in this step:** showing server-verified Provläge results to a linked school, and changing the teacher
+view's "self-reported" wording for them. That needs the consent rules of ADR-0011 applied to a new kind of
+data, and is its own PR. Until it exists, nothing a school sees changes, and the wording stays as it is.
+
