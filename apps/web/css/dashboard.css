@@ -86,7 +86,7 @@ body[data-dashboard-view="home"] footer { color: #a4afc5; border-color: #ffffff0
   background: linear-gradient(90deg, #111a2df5, #111a2da8 55%, #111a2d55), linear-gradient(0deg,#101726e8,transparent 95%), url("../assets/dashboard/theory-sign.webp") center / cover no-repeat, #1a2842;
 }
 .dash-tile--simulator {
-  background: linear-gradient(90deg, #171b35f7, #181c36b3 52%, #171b3540), linear-gradient(0deg,#101528ed,transparent 95%), url("../assets/dashboard/simulator-road.webp") center / cover no-repeat, #20264d;
+  background: linear-gradient(90deg, #171b35f7, #181c36b3 52%, #171b3540), linear-gradient(0deg,#101528ed,transparent 95%), url("../assets/dashboard/simulator-cockpit.webp") center / cover no-repeat, #20264d;
 }
 .dash-tile--stats {
   background: radial-gradient(ellipse at 80% 6%, #25374d, transparent 75%), linear-gradient(120deg, #18212e, #0e1625);
@@ -413,7 +413,7 @@ body[data-dashboard-view="simulator"] main {
   background: url("../assets/dashboard/theory-sign.webp") right 19% / auto 230% no-repeat;
 }
 .dash-home-grid .dash-tile--simulator::before {
-  background: url("../assets/dashboard/simulator-road.webp") right 95% / auto 200% no-repeat;
+  background: url("../assets/dashboard/simulator-cockpit.webp") right 64% / auto 145% no-repeat;
 }
 .dash-home-grid :is(.dash-tile--theory, .dash-tile--simulator) .dash-tile-copy {
   text-shadow: 0 1px 4px #050811, 0 0 8px #050811;
