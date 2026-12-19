@@ -51,7 +51,7 @@ project. On 18 Dec the live project was three migrations behind, and the client 
 | `messages` (4 Dec) | ☐ held | Kirill's decision: chat with schools reaches minors, so it waits on D3 |
 | `account_delete_export` (7 Dec) | ☐ held | Its `account_delete()` deletes from the message tables, so it follows `messages` |
 | `sim_progress` (18 Dec, ADR-0016) | ☐ held | Re-creates `account_delete()`/`account_export()`, so it follows both above |
-| `exam_session` (18 Dec, S4 / ADR-0013) | ☐ **can go live on its own** | Needs only tables that are live. Then re-run `seed/bank.sql` (adds `minutes`) and run `seed/keys.sql`. **The Provläge client (S4 step 2) must not be deployed before this is live** |
+| `exam_session` (18 Dec, S4 / ADR-0013) | ☑ **applied 19 Dec** | Kirill's go-ahead. `blueprint_meta.minutes` = 50 set directly (live `item_meta`/`exam_cell` were hash-identical to the repo, so that was `bank.sql`'s only change); `seed/keys.sql` loaded, 314 keys, hash-identical to the bank. Dry run reached the insert; advisor showed nothing new in kind. The client (#129) was merged after |
 | `account_cover_exam` (18 Dec) | ☐ held | Re-creates the account functions, so it follows `sim_progress`. Until then account deletion still removes exam rows (on delete cascade) |
 
 Before applying anything, run `list_migrations` on the live project and compare. Live migration versions are
@@ -251,7 +251,13 @@ matrix and `CLAUDE.md`'s command list.
 5. ☐ The bridge (K1 = C now, A next) and the Unity writer for `sim_progress`
 6. ☐ `adapt_speed` rule kind (ADR-0016 §3a: a teaching limit must never show as a speed sign), its voice clips (Kirill's machine), the `trafiksakerhet` track, then the eco tally and `miljo`
 
-## S4 — Server-scored answers ◐ *ADR-0013 accepted 18 Dec; Provläge requires sign-in and network*
+## S4 — Server-scored answers ◐ *Provläge server-scored and live since 19 Dec; school view not yet*
+
+Done: ADR-0013 accepted (#127), sessions and functions (#128), the client (#129), live on 19 Dec. Provläge now
+requires sign-in and a network connection. **Still open:** showing server-verified Provläge results to a linked
+school, under ADR-0011's consent rules, and only then changing the teacher view's wording for those results.
+Until that ships, the teacher view and its "self-reported practice" label are unchanged, as they must be.
+
 
 **Why.** It is the difference between "we show a school a number the learner's device reported" and "we show
 a school a number we computed". Everything in ADR-0011 is honest but provisional until this exists.
