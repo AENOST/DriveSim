@@ -48,6 +48,13 @@ srv = {
          'answered': 0, 'last_active': None, 'updated_at': None},
     ],
     'invites': 0, 'rate_limited': False, 'detail_reads': 0, 'sent': [],
+    # Provläge results: the learner's own sharing choice (learner side), and what the server returns per learner
+    # to a school (teacher side). Like the real functions, sharing needs a live link and is off until turned on.
+    'share_at': None, 'share_calls': [],
+    'exams': {LEARNER_A: {'shared': True, 'results': [
+                  {'finished_at': '2026-12-18T14:00:00Z', 'score': 55, 'total': 65, 'pass_mark': 52, 'passed': True},
+                  {'finished_at': '2026-12-17T14:00:00Z', 'score': 48, 'total': 65, 'pass_mark': 52, 'passed': False}]},
+              LEARNER_B: {'shared': False, 'results': []}},
 }
 
 def handler(route, request):
@@ -93,6 +100,17 @@ def handler(route, request):
         srv['links'] = []
         srv['log'].insert(0, {'action': 'consent_revoked', 'at': '2026-12-04T09:30:00Z', 'org_id': ORG})
         return j(200, True)
+    if u.startswith('/rest/v1/learner_link'):
+        return j(200, [{'org_id': l['org_id'], 'consented_at': l['consented_at'], 'share_exams_at': srv['share_at']}
+                       for l in srv['links'] if not l['revoked_at']])
+    if u == '/rest/v1/rpc/learner_set_exam_sharing':
+        srv['share_calls'].append(body)
+        if not any(l['org_id'] == body.get('p_org') and not l['revoked_at'] for l in srv['links']):
+            return j(404, {'code': 'P0002', 'message': 'no live link to that school'})
+        if body.get('p_share') is None: return j(400, {'code': '22023', 'message': 'say yes or no'})
+        srv['share_at'] = '2026-12-04T09:05:00Z' if body['p_share'] else None
+        srv['log'].insert(0, {'action': 'exam_sharing_on' if body['p_share'] else 'exam_sharing_off', 'at': '2026-12-04T09:05:00Z', 'org_id': ORG})
+        return j(200, None)
     if u.startswith('/rest/v1/access_log'): return j(200, srv['log'])
     if u.startswith('/rest/v1/teacher_note'): return j(200, srv['notes'])
     if u.startswith('/rest/v1/assignment'): return j(200, srv['tasks'])
@@ -119,6 +137,9 @@ def handler(route, request):
             s = None
         return j(200, [{'display_name': 'Asta' if body['p_learner'] == LEARNER_A else 'Bo',
                         'summary': s, 'linked_at': '2026-11-01T08:00:00Z', 'updated_at': None}])
+    if u == '/rest/v1/rpc/org_learner_exams':
+        if not srv['orgs'] or body.get('p_learner') not in srv['exams']: return j(403, {'code': '42501', 'message': 'no access to that learner'})
+        return j(200, srv['exams'][body['p_learner']])
     if u == '/rest/v1/rpc/org_invite_create':
         srv['invites'] += 1
         return j(200, 'NEW%02d-CODE1' % srv['invites'])
@@ -190,12 +211,21 @@ with sync_playwright() as p:
     check('and the card says the figures are the learner\'s own practice, not a test',
           'ingen bedömning' in t and 'inget prov' in t)
 
+    # ---------- 5b) Provläge results are a separate choice: off after linking, on and off by the learner
+    check('after linking, Provläge results are not shared', pg.locator('[data-school-examshare=off]').count() == 1 and 'delas inte' in pg.inner_text('#app'))
+    pg.click('[data-school=share-exams]'); pg.wait_for_timeout(500)
+    check('turning sharing on asks the server, for this school', srv['share_calls'][-1] == {'p_org': ORG, 'p_share': True})
+    check('and the card then says the results are shared, with a way to stop', pg.locator('[data-school-examshare=on]').count() == 1 and 'Sluta dela' in pg.inner_text('#app'))
+    pg.click('[data-school=share-exams]'); pg.wait_for_timeout(500)
+    check('stopping asks the server and the card says not shared again', srv['share_calls'][-1] == {'p_org': ORG, 'p_share': False} and pg.locator('[data-school-examshare=off]').count() == 1)
+
     # ---------- 6) the access log
     srv['log'].insert(0, {'action': 'detail_read', 'at': '2026-12-04T10:00:00Z', 'org_id': ORG})
     pg.click('[data-school=log]'); pg.wait_for_timeout(400)
     t = pg.inner_text('#app')
     check('the learner can see that someone opened their profile', 'öppnade din profil' in t)
     check('and that they themselves gave access', 'du gav tillgång' in t)
+    check('the learner sees their own sharing choices in the log', 'du började dela' in t and 'du slutade dela' in t)
 
     # ---------- 7) revoking is immediate
     pg.click('[data-school=revoke]'); pg.wait_for_timeout(500)
@@ -227,8 +257,15 @@ with sync_playwright() as p:
     check('an area with too few answers is not given a percentage', 'för lite data' in t)
     check('the weakest area is named from the data', 'Svagaste område' in t)
     check('the teacher is told the learner sees every look', 'Eleven ser varje gång' in t)
-    check('no exam history is shown — the server holds none',
-          'Provhistorik' not in t and 'Senaste prov' not in t)
+    # Provläge results the learner shares: computed on the server, shown apart from the self-reported practice
+    check('shared Provläge results are shown, marked as server-marked', pg.locator('[data-school-exams=shared]').count() == 1 and 'rättade av servern' in t.lower())
+    check('with the server\'s score and verdict, newest first', pg.locator('[data-school-exam]').count() == 2 and '55/65' in pg.locator('[data-school-exam]').first.inner_text() and 'Godkänd' in t and 'Underkänd' in t)
+    check('and still called a practice test, not the real one', 'inte det riktiga provet' in t)
+    check('the practice figures are still self-reported', 'Självrapporterad' in t)
+    pg.click('[data-school=pick][data-learner="%s"]' % LEARNER_B); pg.wait_for_timeout(500)
+    t = pg.inner_text('#app')
+    check('a learner who does not share shows no results, and says so', pg.locator('[data-school-exams=not-shared]').count() == 1 and pg.locator('[data-school-exam]').count() == 0)
+    pg.click('[data-school=pick][data-learner="%s"]' % LEARNER_A); pg.wait_for_timeout(500)
 
     # ---------- 10) invites are shown once
     pg.click('[data-school=invite][data-kind=learner]'); pg.wait_for_timeout(500)
@@ -257,3 +294,4 @@ if real:
     print('CONSOLE ERRORS:'); [print('  ' + e) for e in real]
 print(('FAILED %d check(s)' % len(fails)) if fails or real else 'school e2e OK')
 sys.exit(1 if fails or real else 0)
+
