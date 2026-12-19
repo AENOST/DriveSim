@@ -49,11 +49,12 @@ project. On 18 Dec the live project was three migrations behind, and the client 
 | up to `server_summary` (4 Dec) | ☑ | |
 | `learner_levels` (10 Dec) | ☑ **applied 18 Dec** | Kirill's choice. Fixed the broken sync |
 | `messages` (4 Dec) | ☐ held | Kirill's decision: chat with schools reaches minors, so it waits on D3 |
-| `account_delete_export` (7 Dec) | ☐ held | Its `account_delete()` deletes from the message tables, so it follows `messages` |
-| `sim_progress` (18 Dec, ADR-0016) | ☐ held | Re-creates `account_delete()`/`account_export()`, so it follows both above |
+| `account_delete_export` (7 Dec) | ☐ going live with `account_gdpr` | No longer waits for `messages`: `account_gdpr` makes the functions work without the chat tables |
+| `sim_progress` (18 Dec, ADR-0016) | ☐ going live with `account_gdpr` | Same: the chain no longer needs `messages` |
 | `exam_session` (18 Dec, S4 / ADR-0013) | ☑ **applied 19 Dec** | Kirill's go-ahead. `blueprint_meta.minutes` = 50 set directly (live `item_meta`/`exam_cell` were hash-identical to the repo, so that was `bank.sql`'s only change); `seed/keys.sql` loaded, 314 keys, hash-identical to the bank. Dry run reached the insert; advisor showed nothing new in kind. The client (#129) was merged after |
-| `exam_sharing` (19 Dec) | ☐ waiting for Kirill | Needs only live tables. Apply before merging PR for the school view, whose client hides itself if the column/function is missing |
-| `account_cover_exam` (18 Dec) | ☐ held | Re-creates the account functions, so it follows `sim_progress`. Until then account deletion still removes exam rows (on delete cascade) |
+| `exam_sharing` (19 Dec) | ☑ **applied 19 Dec** | Kirill's go-ahead; then the school view (#132) was merged |
+| `account_cover_exam` (18 Dec) | ☐ going live with `account_gdpr` | |
+| `account_gdpr` (19 Dec) | ☐ going live | Account deletion and export with or without the chat tables (GDPR). Order on live: `account_delete_export`, `sim_progress`, `account_cover_exam`, `account_gdpr`. `messages` can follow later, out of order (tested) |
 
 Before applying anything, run `list_migrations` on the live project and compare. Live migration versions are
 timestamps of when they were applied, not the file names in `backend/supabase/migrations`.
