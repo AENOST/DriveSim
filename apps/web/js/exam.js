@@ -79,6 +79,9 @@
         else { if (r.error === 'closed') exam.closed = true; break; }   // stop at the first failure; keep the rest queued
       }
       if (exam) { persist(); showSaveState(); }
+      // The server's deadline is the one that counts. If it has closed the session while this device's clock still
+      // shows time left (a slow or changed clock), hand in now rather than let the learner answer into nothing.
+      if (exam && exam.closed && !exam.done && !busy) setTimeout(() => finish(true), 0);
     });
     return sendChain.then(() => !!exam && Object.keys(exam.unsent).length === 0);
   }
@@ -296,6 +299,16 @@
 
   function init(c) {
     ctx = c;
+    // "Bäst" on the home card counts only results the server marked. Before 19 Dec Provläge was scored in the
+    // browser; those results stay in the history file but no longer count. Done once per device, then only a
+    // server-marked finish (finish() below) can raise it. If no server-marked result exists, there is no best.
+    const p = ctx.prog;
+    if (!p.bestExamVerified) {
+      const v = (p.exams || []).filter(h => h.verified).map(h => h.correct);
+      p.best = p.best || {};
+      if (v.length) p.best.exam = Math.max.apply(null, v); else delete p.best.exam;
+      p.bestExamVerified = true; ctx.save();
+    }
     ctx.app.addEventListener('click', onClick);
     document.addEventListener('keydown', onKey);
     // an exam left running in another session / before a reload is resumed from the intro screen

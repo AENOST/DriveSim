@@ -154,6 +154,11 @@ with sync_playwright() as p:
     }""")
     S['keys'], S['options'], S['draws'] = bank['keys'], bank['options'], bank['draws']
 
+    # ---- a best score from before server marking (scored in the browser) no longer counts
+    pg.evaluate("localStorage.setItem('drivesim.v1', JSON.stringify({ best: { exam: 60 }, exams: [{ at: Date.now() - 86400000, correct: 60, total: 65, pass: true }] }))")
+    pg.reload(); pg.wait_for_timeout(300)
+    check('an old browser-scored best is not shown on the home card', '60' not in pg.inner_text('.modes [data-mode=exam]'))
+
     # ---- signed out: the intro explains, and there is no way to start
     check('Provläge card is first on the home screen', 'Provläge' in pg.locator('.mode').first.inner_text())
     pg.locator('.modes [data-mode=exam]').click(); pg.wait_for_timeout(100)
@@ -252,18 +257,27 @@ with sync_playwright() as p:
     pg.locator('.modes [data-mode=exam]').click(); pg.wait_for_timeout(100)
     check('history lists both server-marked results', pg.locator('.exhist li').count() == 2)
 
-    # time is up on the server with an answer still queued: hand in what the server has, and say one was lost
+    # this device's clock runs out (the server has not closed yet): it hands in by itself, unanswered = wrong
+    pg.click('[data-ex=new]'); wait_for(pg, '.exqn')
+    pg.evaluate("() => { const s = JSON.parse(localStorage.getItem('drivesim.exam.v2')); s.startedAt = Date.now() - (50 * 60 - 2) * 1000; localStorage.setItem('drivesim.exam.v2', JSON.stringify(s)); }")
+    pg.reload(); pg.wait_for_timeout(300); pg.locator('.modes [data-mode=exam]').click(); pg.click('[data-ex=resume]')
+    wait_for(pg, '.exresult', 8000)
+    r = pg.inner_text('#app')
+    check('time running out on this device hands in and the server marks it (unanswered = wrong)', 'Time is up' in r and '0 correct out of 65' in r)
+
+    # the SERVER has closed the session while this device still shows 30 minutes (a wrong clock): the refused answer
+    # makes the page hand in at once, with what the server has, and say one answer was lost
     pg.click('[data-ex=new]'); wait_for(pg, '.exqn')
     late_sid = [k for k in S['sessions']][-1]
     S['sessions'][late_sid]['late'] = True
     pg.evaluate("""() => { const s = JSON.parse(localStorage.getItem('drivesim.exam.v2'));
       const id = s.itemIds[0]; s.answers[id] = window.DSBank.items.find(q => q.id === id).correct; s.unsent[id] = s.answers[id];
-      s.startedAt = Date.now() - (50 * 60 - 2) * 1000; localStorage.setItem('drivesim.exam.v2', JSON.stringify(s)); }""")
+      s.startedAt = Date.now() - 20 * 60 * 1000; localStorage.setItem('drivesim.exam.v2', JSON.stringify(s)); }""")
     pg.reload(); pg.wait_for_timeout(300); pg.locator('.modes [data-mode=exam]').click(); pg.click('[data-ex=resume]')
-    wait_for(pg, '.exresult', 8000)
+    wait_for(pg, '.exresult', 4000)
     r = pg.inner_text('#app')
-    check('time running out hands in and the server marks it (unanswered = wrong)', 'Time is up' in r and '0 correct out of 65' in r)
-    check('the answer the server refused after the deadline is reported as lost', pg.locator('[data-exlost="1"]').count() == 1)
+    check('when the server says time is up, the page hands in at once despite its own clock', 'Time is up' in r and '0 correct out of 65' in r)
+    check('the answer the server refused is reported as lost', pg.locator('[data-exlost="1"]').count() == 1)
     check('the only failed loads are the two deliberate refusals (a refused late answer is not retried)', len(refusals) == 2)
     b.close()
 
