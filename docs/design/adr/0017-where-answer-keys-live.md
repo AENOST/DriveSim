@@ -1,6 +1,7 @@
 # ADR-0017: Where the answer keys live
 
-- **Status:** Proposed, waiting for Kirill's choice between the options in §3. No code until then.
+- **Status:** Accepted 2026-12-19: **option A (keep the keys in the browser) for now.** Kirill chose it after reading
+  §1. Option C stays the plan for when the bank is large enough (§5); B is not pursued.
 - **Date:** 2026-12-19
 - **Deciders:** Kirill
 - **Follows:** ADR-0013 ("What this does not fix"). Since 19 Dec Provläge is drawn and scored on the server, so its
@@ -79,3 +80,14 @@ server's; the answers are the learner's, looked up or not.
    fails if any exam-only key reaches the bundle.
 3. Server: `exam_start` draws from exam-only items per cell; `seed/keys.sql` unchanged.
 4. Switch-over only when every cell has enough exam-only items. A CI check reports how far off each cell is.
+
+## 6. Decision (2026-12-19)
+
+Kirill: keep the keys where they are. Offline, accountless practice is worth more than raising the bar from
+"open devtools" to "write a script". What that commits us to:
+
+- The app and docs say Provläge is **marked by the server**, never "secure", "proctored" or "cheat-proof".
+- A learner who looks up answers fools only themselves; a school sees a server-computed score of answers the
+  learner gave, which is exactly what "rättade av servern" says.
+- Revisit with option C when the bank reaches the size §3 C needs (the dad lane's 800-1000 target).
+
