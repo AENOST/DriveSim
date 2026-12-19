@@ -15,3 +15,4 @@ Status of all ADRs: **Proposed** until Kirill approves the design spec.
 - [0011 – Linking a learner to a driving school](0011-driving-school-links.md) *(design only)*
 - [0015 – Third-party 3D models: CC0 only, and only where code is not better](0015-third-party-3d-models.md) *(Accepted 2026-12-18)*
 - [0016 – A passed chapter test unlocks a guided driving scenario](0016-theory-unlocks-driving-scenarios.md) *(Accepted 2026-12-18)*
+- [0017 – Where the answer keys live](0017-where-answer-keys-live.md) *(Proposed: options for Kirill)*
