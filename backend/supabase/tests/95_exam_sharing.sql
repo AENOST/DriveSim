@@ -75,7 +75,7 @@ begin
   r := public.org_learner_exams(org, 'ac000000-0000-0000-0000-00000000000b');
   perform test.ok((r ->> 'shared')::boolean and jsonb_array_length(r -> 'results') = 2, 'the school sees the two finished sessions, not the running one');
   perform test.ok((r -> 'results' -> 0 ->> 'score')::int = 55 and (r -> 'results' -> 1 ->> 'score')::int = 48, 'newest first');
-  perform test.ok((select array_agg(k order by k) from jsonb_object_keys(r -> 'results' -> 0) k) = array['finished_at', 'pass_mark', 'passed', 'score', 'total'],
+  perform test.ok((select array_agg(k order by k collate "C") from jsonb_object_keys(r -> 'results' -> 0) k) = array['finished_at', 'pass_mark', 'passed', 'score', 'total'],
                   'only date, score, total, pass mark and pass/fail: no items, no answers, no session id');
 
   perform test.be('ac000000-0000-0000-0000-00000000000b');
