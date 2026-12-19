@@ -8,9 +8,9 @@
   let ctx = null;
 
   // learner side
-  const st = { code: '', pending: null, busy: false, msg: '', msgKind: '', links: null, log: null, messages: null, showLog: false };
+  const st = { code: '', pending: null, busy: false, msg: '', msgKind: '', links: null, share: null, log: null, messages: null, showLog: false };
   // teacher side
-  const tv = { orgs: null, org: null, roster: null, picked: null, detail: null, code: '', busy: false, msg: '', note: '' };
+  const tv = { orgs: null, org: null, roster: null, picked: null, detail: null, exams: null, code: '', busy: false, msg: '', note: '' };
 
   const sc = k => ctx.t(D.UI.school[k]);
   const tc = k => ctx.t(D.UI.teacher[k]);
@@ -23,8 +23,19 @@
   /* ---------------------------------------------------------------- learner: consent */
 
   async function loadLinks() {
-    const r = await ctx.sync.rpc('learner_links');
+    const [r, sh] = await Promise.all([
+      ctx.sync.rpc('learner_links'),
+      // Whether Provläge results are shared, per school (20261219000001). Sharing counts only if it was turned on
+      // at or after the current consent - the same rule the database applies. If this cannot be read (older
+      // database), the toggle is simply not shown: no guess either way.
+      ctx.sync.table('learner_link?select=org_id,consented_at,share_exams_at')
+    ]);
     st.links = r.ok && Array.isArray(r.data) ? r.data : [];
+    st.share = null;
+    if (sh.ok && Array.isArray(sh.data)) {
+      st.share = {};
+      sh.data.forEach(x => { st.share[x.org_id] = !!x.share_exams_at && Date.parse(x.share_exams_at) >= Date.parse(x.consented_at); });
+    }
     return st.links;
   }
 
@@ -39,7 +50,8 @@
   }
 
   const ACTION_TEXT = { detail_read: 'actDetail', note_sent: 'actNote', assignment_sent: 'actAssign',
-    consent_given: 'actConsent', consent_revoked: 'actRevoke' };
+    consent_given: 'actConsent', consent_revoked: 'actRevoke',
+    exams_read: 'actExams', exam_sharing_on: 'actShareOn', exam_sharing_off: 'actShareOff' };
 
   /** What the learner is agreeing to, in plain words, before anything is shared. */
   function consentCard(p) {
@@ -48,7 +60,7 @@
       <p class="hint">${sc('consentShows')}</p>
       <ul class="cyes"><li>${sc('cShow1')}</li><li>${sc('cShow2')}</li><li>${sc('cShow3')}</li></ul>
       <p class="hint">${sc('consentNot')}</p>
-      <ul class="cno"><li>${sc('cHide1')}</li><li>${sc('cHide2')}</li></ul>
+      <ul class="cno"><li>${sc('cHide1')}</li><li>${sc('cHide2')}</li><li>${sc('cHide3')}</li></ul>
       <p class="hint tiny">${sc('consentWarn')}</p>
       <div class="acctrow">
         <button class="primary small" data-school="consent-yes"${st.busy ? ' disabled' : ''}>${sc('consentYes')}</button>
@@ -70,6 +82,10 @@
       ? `<ul class="linklist">${live.map(l => `<li>
           <div><b>${esc(l.name)}</b><br><small class="muted">${sc('sharedSince')} ${day(l.consented_at)}</small></div>
           <button class="ghost small" data-school="revoke" data-org="${esc(l.org_id)}">${sc('revoke')}</button>
+          ${st.share && l.org_id in st.share ? `<div class="examshare" data-school-examshare="${st.share[l.org_id] ? 'on' : 'off'}">
+            <small class="muted">${sc(st.share[l.org_id] ? 'examsShared' : 'examsNotShared')}</small>
+            <button class="ghost small" data-school="share-exams" data-org="${esc(l.org_id)}" data-on="${st.share[l.org_id] ? '0' : '1'}"${st.busy ? ' disabled' : ''}>${sc(st.share[l.org_id] ? 'examsStop' : 'examsShare')}</button>
+          </div>` : ''}
         </li>`).join('')}</ul>
         <p class="hint tiny">${sc('selfReported')}</p>`
       : `<p class="hint">${sc('none')}</p>`;
@@ -132,9 +148,15 @@
 
   async function loadDetail(learner) {
     tv.picked = learner;
-    tv.detail = null; ctx.redraw();
-    const r = await ctx.sync.rpc('org_learner_detail', { p_org: tv.org, p_learner: learner });
+    tv.detail = null; tv.exams = null; ctx.redraw();
+    const [r, ex] = await Promise.all([
+      ctx.sync.rpc('org_learner_detail', { p_org: tv.org, p_learner: learner }),
+      ctx.sync.rpc('org_learner_exams', { p_org: tv.org, p_learner: learner })
+    ]);
+    if (tv.picked !== learner) return;   // the teacher picked someone else meanwhile
     tv.detail = r.ok && Array.isArray(r.data) ? r.data[0] : null;
+    // null = could not be read (then the section is left out); otherwise { shared, results } from the server
+    tv.exams = ex.ok && ex.data && typeof ex.data.shared === 'boolean' && Array.isArray(ex.data.results) ? ex.data : null;
     ctx.redraw();
   }
 
@@ -173,6 +195,20 @@
     }).join('')}</ul>`;
   }
 
+  /** Server-marked Provläge results the learner chose to share. Shown apart from the practice figures, which stay
+   *  "self-reported": these were computed on the server. Nothing is drawn when there is nothing to show. */
+  function examsSection() {
+    const e = tv.exams;
+    if (!e) return '';
+    if (!e.shared) return `<section class="texams" data-school-exams="not-shared"><h4>${tc('examsTitle')}</h4><p class="hint tiny">${tc('examsNotShared')}</p></section>`;
+    if (!e.results.length) return `<section class="texams" data-school-exams="none"><h4>${tc('examsTitle')}</h4><p class="hint tiny">${tc('examsNone')}</p></section>`;
+    return `<section class="texams" data-school-exams="shared"><h4>${tc('examsTitle')}</h4>
+      <ul class="examlist">${e.results.map(x => `<li data-school-exam>
+        <small class="muted">${day(x.finished_at)}</small> <b>${Number(x.score)}/${Number(x.total)}</b>
+        <span class="${x.passed ? 'pass' : 'fail'}">${tc(x.passed ? 'examPassed' : 'examFailed')}</span></li>`).join('')}</ul>
+      <p class="hint tiny">${tc('examsNote')}</p></section>`;
+  }
+
   function detailPanel() {
     if (!tv.picked) return `<p class="hint">${tc('leaveNote')}</p>`;
     const d = tv.detail;
@@ -192,6 +228,7 @@
       <p class="hint tiny">${tc('lastActive')}: ${s.last_active ? day(s.last_active) : tc('noPractice')} · ${tc('seenBy')}</p>
       <h4>${tc('areas')}</h4>
       <ul class="arealist">${rows}</ul>
+      ${examsSection()}
       <div class="tactions">
         <div>
           <h4>${tc('assign')}</h4>
@@ -266,6 +303,14 @@
       else { await Promise.all([loadLinks(), st.showLog ? loadLog() : Promise.resolve()]); st.msg = ''; }
       ctx.redraw(); return;
     }
+    if (act === 'share-exams') {
+      st.busy = true; ctx.redraw();
+      const r = await ctx.sync.rpc('learner_set_exam_sharing', { p_org: b.dataset.org, p_share: b.dataset.on === '1' });
+      st.busy = false;
+      if (!r.ok) { st.msg = errText(r.error); st.msgKind = 'bad'; }
+      else { await Promise.all([loadLinks(), st.showLog ? loadLog() : Promise.resolve()]); st.msg = ''; }
+      ctx.redraw(); return;
+    }
     if (act === 'pick') { await loadDetail(b.dataset.learner); return; }
     if (act === 'invite') {
       tv.busy = true; ctx.redraw();
@@ -325,7 +370,7 @@
   }
 
   /** Signing out must not leave the next person looking at someone else's schools. */
-  function forget() { st.links = null; st.log = null; st.messages = null; st.showLog = false; st.msg = ''; }
+  function forget() { st.links = null; st.share = null; st.log = null; st.messages = null; st.showLog = false; st.msg = ''; }
 
   async function openTeacher() {
     tv.orgs = null; tv.msg = ''; tv.code = '';

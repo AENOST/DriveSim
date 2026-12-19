@@ -52,6 +52,7 @@ project. On 18 Dec the live project was three migrations behind, and the client 
 | `account_delete_export` (7 Dec) | ☐ held | Its `account_delete()` deletes from the message tables, so it follows `messages` |
 | `sim_progress` (18 Dec, ADR-0016) | ☐ held | Re-creates `account_delete()`/`account_export()`, so it follows both above |
 | `exam_session` (18 Dec, S4 / ADR-0013) | ☑ **applied 19 Dec** | Kirill's go-ahead. `blueprint_meta.minutes` = 50 set directly (live `item_meta`/`exam_cell` were hash-identical to the repo, so that was `bank.sql`'s only change); `seed/keys.sql` loaded, 314 keys, hash-identical to the bank. Dry run reached the insert; advisor showed nothing new in kind. The client (#129) was merged after |
+| `exam_sharing` (19 Dec) | ☐ waiting for Kirill | Needs only live tables. Apply before merging PR for the school view, whose client hides itself if the column/function is missing |
 | `account_cover_exam` (18 Dec) | ☐ held | Re-creates the account functions, so it follows `sim_progress`. Until then account deletion still removes exam rows (on delete cascade) |
 
 Before applying anything, run `list_migrations` on the live project and compare. Live migration versions are
