@@ -2,6 +2,8 @@
 
 Planning snapshot of AENOST/DriveSim main at 9a0715a. No live changes. Start with [the production prompt](CLAUDE.md.txt), [64 briefs](LESSONS.md) and [a sample lesson](PILOT.md).
 
+Read [the 23-language handoff](LANGUAGES.md) alongside the prompt. The pilot demonstrates the source pair. All additional translations require separate coverage and review.
+
 ## What to build first
 
 A learner opens a named topic, makes a prediction, gets a short explanation, practises with feedback and returns later to solve a changed situation. Keep the existing level path available throughout. Give each lesson a stable identity independent of its position. Offer a direct link from a missed question to the relevant explanation and a return to the interrupted session after scoring. Never leak coaching into an active exam.
