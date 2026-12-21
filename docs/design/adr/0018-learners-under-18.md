@@ -1,6 +1,7 @@
 # ADR-0018 — Learners under 18: who consents, and does chat reach them
 
-- **Status:** Proposed, waiting for Kirill's choice in §4. Answers D3 in `docs/agents/WORKPLAN.md`. No code until then.
+- **Status:** Proposed. Kirill leans to a variant of B (§7, 21 Dec); two details are open. Answers D3 in
+  `docs/agents/WORKPLAN.md`. No code until §7's questions are answered.
 - **Date:** 2026-12-19
 - **Not legal advice.** This sets out what the law says in plain terms and what the app can honestly do. The final
   wording of consent and privacy text belongs to D4 (a lawyer), not to an agent.
@@ -71,3 +72,38 @@ What C needs, once chosen:
 - C, or another option?
 - Is a birth year acceptable as new data, or should chat wait for something stronger (e.g. BankID via a school)?
 - When moderation and D4 are in place, is A the target?
+
+## 7. Kirill's direction (2026-12-21): guardian acknowledgement by email
+
+Kirill's proposal: sign-up asks the learner's age. Under 18, the learner must state that a guardian has approved,
+and must give a guardian's email address; the guardian receives a message and confirms they are aware.
+
+This is option B, made concrete. What it does and does not give, said plainly:
+
+- **It informs a parent** in the honest case, which is most cases. That is real value, and more than the law
+  requires from 13 (§2).
+- **It does not verify anything.** A learner can give a second address of their own. The app must say
+  "a guardian has been told", never "guardian-verified" or "approved by a parent". Same rule as "self-reported".
+- **It is new personal data about a third party** (the guardian's address). Exported and deleted with the account,
+  used for nothing else, never shown to a school.
+- **It needs an email sender.** Supabase sends only its own sign-in mails. A guardian mail needs an Edge Function
+  plus a mail provider account and API key (for example Resend's free tier). That account is Kirill's to create; the
+  key lives only in Supabase secrets, never in the repo.
+
+Proposed shape, once the questions below are answered:
+
+1. `profile.birth_year smallint` (nullable) and `private.guardian_ack(user_id, email, token_hash, sent_at,
+   confirmed_at)`. The token is random, stored only as a hash, single-use, expires after 7 days.
+2. Under 13: no account. 13-17: the gated features stay locked until `confirmed_at` is set.
+   No year: treated as under 18 for the gate, never guessed.
+3. The guardian page says what DriveSim stores, what a school can see, and that the learner can revoke and delete
+   at any time. One button: "Jag är medveten". No account for the guardian.
+4. The gate is enforced in SQL (`learner_link` / `message_send` refuse), tested at 12, 13, 17, 18 and null.
+
+Open questions for Kirill:
+
+- **What does the guardian gate lock?** (a) only chat, (b) school link and chat, (c) the whole account.
+  Recommendation: (b). Practice and sync stay open from 13 as the law allows; anything involving an adult outside
+  the family waits for the guardian.
+- **Mail provider:** is a free Resend (or similar) account, created by Kirill, acceptable?
+
