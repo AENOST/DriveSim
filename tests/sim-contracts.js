@@ -118,6 +118,14 @@ badW(t => { t.map.bumps.push(Object.assign({}, t.map.bumps[0])); }, 'two bumps w
 badW(t => { t.npcs.find(n => n.stops).stops[0].wait_s = 0; }, 'a bus stop with no waiting');
 badW(t => { t.npcs.find(n => n.stops).length_m = 40; }, 'a 40 m long vehicle');
 badW(t => { const n = t.npcs.find(q => !q.stops); n.stops = [{ at: [0, 0], wait_s: 5 }]; n.drive = 'fixed'; delete n.yield; }, 'a fixed-time NPC with stops');
+// denser traffic: vehicle kinds, respawning, per-driver margin under the limit
+const hela = tracks.find(x => x.track.id === 'track.town.helastan.001');
+ok(hela && ['van', 'lorry', 'bus'].every(k => hela.track.npcs.some(n => n.kind === k)), 'hela stan has vans, lorries and buses as well as cars');
+ok(hela && hela.track.npcs.filter(n => n.respawn_s).length > 0.9 * hela.track.npcs.length, 'hela stan: nearly every road user comes back after leaving town');
+badW(t => { t.npcs[0].kind = 'tank'; }, 'an NPC kind that is not car, van, lorry or bus');
+badW(t => { const n = t.npcs.find(q => q.drive === 'careful'); n.respawn_s = 2; }, 'a respawn time under 5 s');
+badW(t => { const n = t.npcs.find(q => q.drive === 'careful'); n.drive = 'fixed'; delete n.yield; delete n.stops; delete n.follow_limits; n.respawn_s = 30; }, 'a fixed-time NPC that respawns');
+badW(t => { const n = t.npcs.find(q => q.drive === 'careful'); n.follow_limits = false; n.margin_kmh = 3; }, 'a margin under the limit without follow_limits');
 badS(t => { t.rules.find(r => r.type === 'must_stop').zone = 'nowhere'; }, 'must_stop on an unknown zone');
 const mediumId = list.find(f => f.confidence === 'medium');
 if (mediumId) bad(t => { t.learning_goals = [mediumId.id]; }, 'medium-confidence fact');

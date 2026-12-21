@@ -273,13 +273,20 @@ ROUTES["bus"] = [("storgatan", Wd, None)]
 ROUTES["bus2"] = [("sodergatan", E, None)]
 
 SPAWNS = {"lead": [0], "bus": [5, 125, 245], "bus2": [20, 140, 260]}
+# Denser traffic (Kirill, 2026-12-21: "make the traffic a lot more populated and more realistic"): five cars per route,
+# 35-60 s apart, instead of three 80-120 s apart; and every one of them comes back to its street end a while after it
+# has driven out of town (respawn_s), so the town stays this busy for the whole lesson instead of emptying after
+# five minutes, when the last timetabled car had gone.
 for name in ROUTES:
     if name in SPAWNS: continue
-    first = rng.randint(0, 60)
-    SPAWNS[name] = [first + k * rng.randint(80, 120) for k in range(3)]
+    first = rng.randint(0, 40)
+    SPAWNS[name] = [first + k * rng.randint(35, 60) for k in range(5)]
 # Two cars may not appear at the same street end at once: routes that come in the same way are spaced 9 s apart.
 by_entry = {}
 for name, seq in ROUTES.items():
+    # The lead car starts 30 m in, ahead of the learner, at t = 0; it is not an arrival at the street end. Pushed back
+    # 9 s behind a car that does arrive there, it appeared on top of that car (2026-12-21).
+    if name == "lead": continue
     by_entry.setdefault((seq[0][0], seq[0][1]), []).extend((t, name, k) for k, t in enumerate(SPAWNS[name]))
 for entry, items in by_entry.items():
     items.sort(); last = -1e9
@@ -288,6 +295,26 @@ for entry, items in by_entry.items():
 BUS_STOPS = {"bus": [(700.0, O), (200.0, O), (-55.0, O), (-650.0, O)],
              "bus2": [(-500.0, -140.0 - O), (250.0, -140.0 - O), (720.0, -140.0 - O)]}
 if len(sys.argv) > 2: SPAWNS.update(json.loads(sys.argv[2]))
+
+# What each road user is, drawn from its own seeded generator so adding a field never reshuffles the routes above.
+# Roughly what passes on a Swedish town street: mostly cars, some vans (skåpbilar), a few lorries. Lorries only on
+# routes that go straight through - an 8.5 m rigid lorry turning in a 4.5 m corner would cut across the kerb in the
+# view, since the simulation follows one point along the lane. Drivers differ: 1-6 km/h under the limit, never over.
+# Lorries keep 60 on the country road (lastbil with släp-like caution), so queues form behind them, as they do.
+xrng = random.Random(2112)
+def npc_extra(name, k, seq, n):
+    out = {}
+    if name == "lead": return out
+    if name in BUS_STOPS:
+        out["kind"] = "bus"; out["respawn_s"] = 60
+        return out
+    r = xrng.random()
+    straight = len(seq) == 1
+    if straight and r < 0.07: out.update(kind="lorry", length_m=8.5, speed_kmh=62, margin_kmh=4)
+    elif r < 0.17: out.update(kind="van", length_m=5.2)
+    out.setdefault("margin_kmh", xrng.choice([1, 2, 2, 3, 3, 4, 5, 6]))
+    out["respawn_s"] = xrng.randint(15, 45)
+    return out
 
 track = build({
     "id": "track.town.helastan.001", "version": 1,
@@ -301,6 +328,7 @@ track = build({
     "streets": STREETS, "junctions": JUNCTIONS, "signals": SIGNALS, "start": ("storgatan", E),
     "zebras": ZEBRAS, "walks": WALKS, "bumps": BUMPS, "routes": ROUTES, "spawns": SPAWNS, "bus_stops": BUS_STOPS,
     "left_turn_yields_from_minor": True, "timeout_s": 1200, "right_turn_radius": 4.5, "npc_follow_limits": True,
+    "npc_extra": npc_extra,
 })
 out = sys.argv[1] if len(sys.argv) > 1 else "packages/sim-contracts/tracks/track.town.helastan.001.json"
 with open(out, "w") as f: f.write(json.dumps(track, ensure_ascii=False, indent=2) + "\n")

@@ -31,6 +31,13 @@ namespace SimCore.Tests
             string root = Repo;
             string trackPath = Path.Combine(root, "packages/sim-contracts/tracks/track.roundabout.yield.001.json");
             var track = TrackLoader.Parse(File.ReadAllText(trackPath));
+            // Only the big town, for working on traffic (the full run takes minutes): dotnet SimCore.Tests.dll --only-helastan
+            if (Array.IndexOf(args, "--only-helastan") >= 0)
+            {
+                HelaStan(root);
+                Console.WriteLine(failed == 0 ? "✔ hela stan OK – " + n + " assertions" : "✖ hela stan: " + failed + " of " + n + " assertions failed");
+                Environment.Exit(failed == 0 ? 0 : 1);
+            }
 
             // ---- JSON reader
             Ok(Json.Num(((Dictionary<string, object>)Json.Parse("{\"a\":-1.5e2}"))["a"], "a") == -150, "json: numbers");

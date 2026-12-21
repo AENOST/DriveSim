@@ -110,7 +110,7 @@
     },
     "npcs": {
       "type": "array",
-      "description": "Scripted road users that follow a lane at constant speed: {id, lane, s0 (m along the lane), speed_kmh, spawn_t (s)} Careful NPCs may carry yield: [{to: lane id or \"ego\", at: [x,y], gap_s 1-15}] - they wait 4 m short of the point while that traffic would arrive within gap_s. Careful NPCs may also carry stops: [{at, wait_s 0-60}] (a bus) and length_m 3-14 (default 4.5), and follow_limits: true - then speed_kmh is a ceiling and they drive 2 km/h under the signed limit where they are, slowing in good time for a lower one ahead."
+      "description": "Scripted road users that follow a lane at constant speed: {id, lane, s0 (m along the lane), speed_kmh, spawn_t (s)} Careful NPCs may carry yield: [{to: lane id or \"ego\", at: [x,y], gap_s 1-15}] - they wait 4 m short of the point while that traffic would arrive within gap_s. Careful NPCs may also carry stops: [{at, wait_s 0-60}] (a bus) and length_m 3-14 (default 4.5), and follow_limits: true - then speed_kmh is a ceiling and they drive 2 km/h under the signed limit where they are, slowing in good time for a lower one ahead. Optional too: kind (car|van|lorry|bus, for the view only), respawn_s 5-600 (careful only: after driving off the end of its lane it comes back to s0 that many seconds later, once the entry is clear), margin_kmh 0-10 (with follow_limits: how far under the limit it drives, default 2)."
     },
     "end": {
       "type": "object",

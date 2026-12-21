@@ -116,6 +116,11 @@ namespace DriveSim.Sim
         int[] npcGoing;        // a signal a careful NPC decided to drive through on yellow: it keeps going when it turns red
         int[] npcNextStop; double[] npcDwell;   // careful NPCs with stops (a bus): the next stop, and time left there
         bool[] npcBlocked;     // standing right behind something: it is not about to arrive anywhere
+        // Respawning NPCs (RespawnS > 0): on the road or not, when it last left, and when anything last drove in at
+        // each entry point - two cars due at the same street end in the same step must not appear on top of each other.
+        bool[] npcIn; double[] npcGoneAt;
+        readonly Dictionary<long, double> entryUsed = new Dictionary<long, double>();
+        const double EntryClearM = 14.0, EntryEgoClearM = 25.0, EntrySpacingS = 3.0;
 
         // Where the fixed things lie along each careful NPC's own lane: signal stop lines, bumps, zebras, its yield
         // points and bus stops. They never move, so they are measured once per lane (or per NPC) instead of every
@@ -252,7 +257,7 @@ namespace DriveSim.Sim
                     for (int k = 0; k < cnt; k++)
                     {
                         double kmh, tol;
-                        npcLimit[i][k] = Track.SpeedLimitAt(lane.PointAt(k * LimitStepM), out kmh, out tol) ? Math.Min(n.SpeedKmh, kmh - 2) / 3.6 : n.SpeedKmh / 3.6;
+                        npcLimit[i][k] = Track.SpeedLimitAt(lane.PointAt(k * LimitStepM), out kmh, out tol) ? Math.Min(n.SpeedKmh, kmh - n.MarginKmh) / 3.6 : n.SpeedKmh / 3.6;
                     }
                     npcTop[i] = 0; foreach (var v in npcLimit[i]) npcTop[i] = Math.Max(npcTop[i], v);   // the fastest it will ever drive
                 }
@@ -408,8 +413,42 @@ namespace DriveSim.Sim
             return da.X * db.X + da.Y * db.Y > 0.7;   // within ~45°: a car already rounding the corner still counts
         }
 
+        /// <summary>May a respawning NPC drive in at the start of its way now? Nobody standing within EntryClearM of
+        /// that point, the learner not within EntryEgoClearM (a car never appears out of nothing in front of them), and
+        /// nothing else drove in there within EntrySpacingS.</summary>
+        bool EntryClear(int i, NpcSpec n, Lane lane, out long key)
+        {
+            Vec2 p = lane.PointAt(n.S0);
+            key = NpcKey((int)Math.Floor(p.X * 2), (int)Math.Floor(p.Y * 2));
+            double last;
+            if (entryUsed.TryGetValue(key, out last) && Time - last < EntrySpacingS) return false;
+            if (Vec2.Distance(Ego.Pos, p) < EntryEgoClearM) return false;
+            foreach (int k in Near(p, EntryClearM + Track.Npcs[i].LengthM))
+            {
+                if (k == i || !Npcs[k].Active) continue;
+                if (Vec2.Distance(Npcs[k].Pos, p) < EntryClearM + Math.Max(0, Track.Npcs[k].LengthM - NpcCarLength)) return false;
+            }
+            return true;
+        }
+
         void UpdateCareful(int i, NpcSpec n, Lane lane)
         {
+            if (n.RespawnS > 0)
+            {
+                if (npcIn == null) { npcIn = new bool[Npcs.Length]; npcGoneAt = new double[Npcs.Length]; for (int q = 0; q < npcGoneAt.Length; q++) npcGoneAt[q] = double.NaN; }
+                if (!npcIn[i])
+                {
+                    double due = double.IsNaN(npcGoneAt[i]) ? n.SpawnT : npcGoneAt[i] + n.RespawnS;
+                    long key;
+                    if (Time < due || !EntryClear(i, n, lane, out key))
+                    {
+                        Npcs[i] = new NpcState { Id = n.Id, Active = false, S = n.S0, Speed = 0, Pos = lane.PointAt(n.S0) };
+                        return;
+                    }
+                    entryUsed[key] = Time;
+                    npcIn[i] = true; npcS[i] = n.S0; npcV[i] = 0; npcNextStop[i] = 0; npcDwell[i] = 0; npcGoing[i] = -1; npcBlocked[i] = false;
+                }
+            }
             bool active = Time >= n.SpawnT;
             double s = npcS[i], v = npcV[i];
             if (!active) { Npcs[i] = new NpcState { Id = n.Id, Active = false, S = s, Speed = v, Pos = lane.PointAt(s) }; return; }
@@ -595,6 +634,7 @@ namespace DriveSim.Sim
             s += v * Dt;
             if (lane.IsRing) s %= lane.Length;
             bool gone = !lane.IsRing && s > lane.Length;
+            if (gone && n.RespawnS > 0) { npcIn[i] = false; npcGoneAt[i] = Time; }
             npcS[i] = s; npcV[i] = v;
             Npcs[i] = new NpcState { Id = n.Id, Active = !gone, S = s, Speed = v, Pos = lane.PointAt(Math.Min(s, lane.Length)), Turn = TurnAhead(lane, s) };
         }

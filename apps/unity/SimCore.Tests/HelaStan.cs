@@ -107,6 +107,36 @@ namespace SimCore.Tests
             Ok(bad == "", "minimap: the drawn route starts at the car, passes every junction the instructor will name and ends in the finish zone (30 plans)" + bad);
         }
 
+        static void HelaStanBusyAllDrive(Track hs)
+        {
+            // Denser, varied traffic that stays (Kirill, 2026-12-21: "a lot more populated and more realistic").
+            int vans = hs.Npcs.FindAll(x => x.Kind == "van").Count, lorries = hs.Npcs.FindAll(x => x.Kind == "lorry").Count;
+            Ok(hs.Npcs.Count >= 500 && vans >= 40 && lorries >= 8, "hela stan: " + hs.Npcs.Count + " road users - " + vans + " vans, " + lorries + " lorries, the rest cars and buses");
+            Ok(hs.Npcs.TrueForAll(x => x.MarginKmh >= 0) && hs.Npcs.ConvertAll(x => x.MarginKmh).FindAll(m => m != 2).Count > 100, "hela stan: drivers differ in how far under the limit they keep, none over it");
+            // Before respawning, the town emptied once the last timetabled car (t = 300 s) had driven out; a lesson can
+            // run 1200 s. Leave the learner parked at the start and count who is driving, early and late.
+            var s = new Simulation(hs, 7); var idle = new VehicleInput();
+            int early = 0, late = 0, lateMin = int.MaxValue; double nearEgo = double.MaxValue; var wasOn = new bool[hs.Npcs.Count];
+            while (s.Time < 720)
+            {
+                s.Step(idle);
+                if (s.Tick % 25 != 0) continue;
+                int active = 0;
+                for (int k = 0; k < s.Npcs.Length; k++)
+                {
+                    if (s.Npcs[k].Active) active++;
+                    // A car that just appeared, other than at the very start: never right next to the learner.
+                    if (s.Npcs[k].Active && !wasOn[k] && s.Time > 1) nearEgo = Math.Min(nearEgo, Vec2.Distance(s.Npcs[k].Pos, s.Ego.Pos));
+                    wasOn[k] = s.Npcs[k].Active;
+                }
+                if (early == 0 && s.Time >= 300) early = active;
+                if (s.Time >= 600) { late = Math.Max(late, active); lateMin = Math.Min(lateMin, active); }
+            }
+            Console.WriteLine("  hela stan, learner parked: " + early + " road users driving at 300 s, " + lateMin + "-" + late + " between 600 and 720 s; a returning car appeared " + nearEgo.ToString("0") + " m from the learner at the closest");
+            Ok(early >= 250 && lateMin >= 0.8 * early, "hela stan: still busy late in a long drive - " + early + " driving at 300 s, " + lateMin + "-" + late + " between 600 and 720 s");
+            Ok(nearEgo > 20, "hela stan: a car coming back never appears next to the learner (closest " + nearEgo.ToString("0") + " m)");
+        }
+
         static void HelaStan(string root)
         {
             string path = Path.Combine(root, "packages/sim-contracts/tracks/track.town.helastan.001.json");
@@ -125,7 +155,8 @@ namespace SimCore.Tests
             int rbt = hs.Network.Junctions.FindAll(x => x.Kind == "roundabout").Count;
             Ok(hs.Network.Junctions.Count >= 150 && rbt == 10 && hs.Signals.Count == 28, "hela stan: " + hs.Network.Junctions.Count + " junctions, " + rbt + " roundabouts, " + hs.Signals.Count / 4 + " sets of lights");
             Ok(hs.Npcs.Count >= 300 && hs.Pedestrians.Count >= 300 && hs.Crossings.Count >= 35, "hela stan: busy - " + hs.Npcs.Count + " road users, " + hs.Pedestrians.Count + " people, " + hs.Crossings.Count + " zebras");
-            Ok(hs.Npcs.FindAll(x => x.LengthM > 6).Count == 6, "hela stan: two bus lines, three buses each");
+            Ok(hs.Npcs.FindAll(x => x.Kind == "bus").Count == 6 && hs.Npcs.TrueForAll(x => x.Kind == "bus" || x.Stops.Count == 0), "hela stan: two bus lines, three buses each");
+            HelaStanBusyAllDrive(hs);
             bool limits = hs.Rules.TrueForAll(r => r.Type != "max_speed" || r.Kmh == 40 || r.Kmh == 30 || r.Kmh == 70);
             Ok(limits && hs.Signs.Exists(x => x.Type == "c31" && x.Kmh == 30) && hs.Bumps.Count >= 13, "hela stan: 40 in town, 30 on the residential streets, signed, with bumps (" + hs.Bumps.Count + ")");
             HelaStanCountryRoad(hs);

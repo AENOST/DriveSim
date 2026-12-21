@@ -67,6 +67,10 @@ function validateTrack(t, facts) {
       (Array.isArray(n.stops) ? n.stops : []).forEach(st => need(st && isPt(st.at) && isNum(st.wait_s) && st.wait_s > 0 && st.wait_s <= 60, `npc ${n.id}: a stop needs at and wait_s 0-60`));
     }
     need(n.length_m === undefined || (isNum(n.length_m) && n.length_m >= 3 && n.length_m <= 14), `npc ${n.id}: length_m must be 3-14`);
+    // Denser traffic (2026-12-21): what it is (for the view only), coming back after it leaves, its own margin.
+    need(n.kind === undefined || ['car', 'van', 'lorry', 'bus'].includes(n.kind), `npc ${n.id}: kind must be car, van, lorry or bus`);
+    need(n.respawn_s === undefined || (isNum(n.respawn_s) && n.respawn_s >= 5 && n.respawn_s <= 600 && n.drive === 'careful'), `npc ${n.id}: respawn_s must be 5-600 and needs drive: careful`);
+    need(n.margin_kmh === undefined || (isNum(n.margin_kmh) && n.margin_kmh >= 0 && n.margin_kmh <= 10 && n.follow_limits === true), `npc ${n.id}: margin_kmh must be 0-10 and needs follow_limits`);
     // NPCs that turn (ADR-0014): where a careful NPC must let others go first.
     if (n.yield !== undefined) {
       need(Array.isArray(n.yield), `npc ${n.id}: yield must be a list`);

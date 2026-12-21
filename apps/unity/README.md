@@ -161,3 +161,23 @@ A lesson is its own file in `packages/sim-contracts/lessons` (copied into `Asset
 the one in its `LessonFile` field — clear the field for a free drive. Everything that decides the outcome is
 in `Lesson.cs` in SimCore and covered by `SimCore.Tests`; Unity only prints the lines, and raises
 `InstructorSaid` for a voice player to hook into.
+
+## Busier, more varied traffic in Hela stan (2026-12-21)
+
+- **Busier.** 577 other road users instead of 349: five cars per route, 35-60 s apart, instead of three.
+- **It stays busy.** Before, the last timetabled car set off at 300 s and the town emptied while a lesson could
+  run 1200 s. Now a car that drives out of town comes back to its street end 15-45 s later (`respawn_s`). It waits
+  until nobody stands within 14 m of the entry, nothing else drove in there in the last 3 s, and the learner is
+  more than 25 m away, so a car never appears out of nothing in front of the learner.
+- **Vans and lorries.** About 1 in 6 is a van (`kind: "van"`, 5.2 m) and some routes that go straight through
+  get an 8.5 m lorry (`kind: "lorry"`), which keeps 60 on the country road, so queues form behind it. Lorries
+  never turn: the simulation follows one point along the lane, and a long body would cut across the kerb in a
+  4.5 m corner. Drawn by `LorryBody` (primitives, unbranded), with blinkers like the cars.
+- **Drivers differ.** Each keeps 1-6 km/h under the limit (`margin_kmh`), never over it.
+- **Checked in SimCore.Tests** (`dotnet ... SimCore.Tests.dll --only-helastan` runs just the big town): no two
+  road users drive into each other, nobody goes over a limit, a polite learner still passes every planned
+  lesson, the town is as busy at 600-720 s as at 300 s, and one simulated second still costs well under the
+  budget (about 116 ms here, was 64).
+
+Not yet seen in the Unity editor. The new bodies are compiled against API stubs only, and phone frame rate with
+up to ~540 vehicles driving at once is unmeasured (only those within 260 m of the camera are drawn).

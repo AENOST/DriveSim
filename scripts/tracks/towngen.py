@@ -472,6 +472,8 @@ def build(cfg):
             if name in cfg["bus_stops"]:
                 n["length_m"] = 10; n["speed_kmh"] = 34
                 n["stops"] = [{"at": r3(p), "wait_s": 12} for p in cfg["bus_stops"][name]]
+            # Optional, per NPC: kind/length, respawning, its own margin under the limit (helastan.py, 2026-12-21).
+            if "npc_extra" in cfg: n.update(cfg["npc_extra"](name, k, seq, n))
             npcs.append(n)
 
     ego = cfg["ego"] if "ego" in cfg else None

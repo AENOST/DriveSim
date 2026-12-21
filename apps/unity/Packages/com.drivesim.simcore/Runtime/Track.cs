@@ -128,6 +128,19 @@ namespace DriveSim.Sim
         /// <summary>Body length in metres; 4.5 for a car, about 10 for a town bus. The body runs from 3.6 m ahead of
         /// the NPC's reference point back to LengthM behind its front, as the learner's car does.</summary>
         public double LengthM = 4.5;
+        /// <summary>What it is, for the view and nothing else: "car" (default), "van", "lorry" or "bus". The simulation
+        /// only ever uses LengthM; a renderer picks a body from this (2026-12-21, denser and more varied traffic).</summary>
+        public string Kind = "car";
+        public static readonly string[] Kinds = { "car", "van", "lorry", "bus" };
+        /// <summary>Careful NPCs only: once it has driven off the end of its way, it comes back to the start S0
+        /// RespawnS seconds later, as soon as nobody is standing there - so a town stays busy for the whole drive
+        /// instead of emptying once every timetabled car has passed through. 0 (default): it leaves for good, as on
+        /// the older tracks. Respawning NPCs also wait for a clear entry on their first appearance.</summary>
+        public double RespawnS;
+        /// <summary>Careful NPCs with FollowLimits only: how far under the signed limit it drives. Default 2 km/h;
+        /// a spread of 1-6 between drivers is what makes a queue form and a gap open, as on a real street. Never
+        /// negative: other road users in a learning app keep to the limit.</summary>
+        public double MarginKmh = 2;
     }
 
     public sealed class NpcStop { public Vec2 At; public double WaitS; }
@@ -491,6 +504,26 @@ namespace DriveSim.Sim
                     {
                         spec.LengthM = Json.Num(len, "length_m");
                         if (spec.LengthM < 3 || spec.LengthM > 14) problems.Add("npc " + spec.Id + ": length_m must be 3-14");
+                    }
+                    object kind;
+                    if (n.TryGetValue("kind", out kind))
+                    {
+                        spec.Kind = Json.Str(kind, "kind");
+                        if (Array.IndexOf(NpcSpec.Kinds, spec.Kind) < 0) problems.Add("npc " + spec.Id + ": kind must be car, van, lorry or bus");
+                    }
+                    object rs;
+                    if (n.TryGetValue("respawn_s", out rs))
+                    {
+                        spec.RespawnS = Json.Num(rs, "respawn_s");
+                        if (spec.RespawnS < 5 || spec.RespawnS > 600) problems.Add("npc " + spec.Id + ": respawn_s must be 5-600");
+                        if (!spec.Careful) problems.Add("npc " + spec.Id + ": respawn_s needs drive: careful");
+                    }
+                    object mk;
+                    if (n.TryGetValue("margin_kmh", out mk))
+                    {
+                        spec.MarginKmh = Json.Num(mk, "margin_kmh");
+                        if (spec.MarginKmh < 0 || spec.MarginKmh > 10) problems.Add("npc " + spec.Id + ": margin_kmh must be 0-10");
+                        if (!spec.FollowLimits) problems.Add("npc " + spec.Id + ": margin_kmh needs follow_limits");
                     }
                     if (!t.Lanes.ContainsKey(spec.Lane)) problems.Add("npc " + spec.Id + ": unknown lane " + spec.Lane);
                     if (spec.S0 < 0 || spec.SpeedKmh < 0 || spec.SpawnT < 0) problems.Add("npc " + spec.Id + ": negative value");
