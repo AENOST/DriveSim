@@ -149,6 +149,42 @@ namespace DriveSim.Game
         }
         static Vector3 Spoke(int k, int sides) { float w = k * 2f * Mathf.PI / sides; return new Vector3(Mathf.Cos(w), Mathf.Sin(w), 0f); }
 
+        /// <summary>A rectangle with round corners, clockwise seen from -z. taper makes the right-hand end lower than the left
+        /// (or the other way round when negative), as a door mirror is lower at its outer end.</summary>
+        public static Vector2[] Outline(float w, float h, float r, float taper = 0f, int perCorner = 9)
+        {
+            r = Mathf.Min(r, Mathf.Min(w, h) * 0.5f);
+            var o = new Vector2[perCorner * 4];
+            for (int c = 0; c < 4; c++)
+                for (int k = 0; k < perCorner; k++)
+                {
+                    float a = (90f - c * 90f - 90f * k / (perCorner - 1)) * Mathf.Deg2Rad;
+                    float x = (c < 2 ? 1f : -1f) * (w * 0.5f - r) + Mathf.Cos(a) * r, y = (c == 0 || c == 3 ? 1f : -1f) * (h * 0.5f - r) + Mathf.Sin(a) * r;
+                    o[c * perCorner + k] = new Vector2(x, y * (1f - taper * x / (w * 0.5f)));
+                }
+            return o;
+        }
+
+        /// <summary>A shell round the z axis: the outline at each (scale, z) pair, joined smoothly.</summary>
+        public void Shell(Material m, Vector2[] outline, params float[] stations)
+        {
+            int n = outline.Length, rings = stations.Length / 2;
+            var p = new Vector3[rings, n]; var q = new Vector3[rings, n];
+            for (int i = 0; i < rings; i++)
+            {
+                int a = Mathf.Max(0, i - 1), b = Mathf.Min(rings - 1, i + 1);
+                float ds = stations[b * 2] - stations[a * 2], dz = stations[b * 2 + 1] - stations[a * 2 + 1];
+                for (int k = 0; k < n; k++)
+                {
+                    Vector2 d = (outline[(k + 1) % n] - outline[(k + n - 1) % n]).normalized, o = outline[k], side = new Vector2(-d.y, d.x);
+                    p[i, k] = new Vector3(o.x * stations[i * 2], o.y * stations[i * 2], stations[i * 2 + 1]);
+                    q[i, k] = new Vector3(side.x * dz, side.y * dz, -Vector2.Dot(o, side) * ds).normalized;
+                }
+            }
+            for (int i = 0; i + 1 < rings; i++)
+                for (int k = 0; k < n; k++) { int l = (k + 1) % n; Quad(m, p[i, k], p[i, l], p[i + 1, l], p[i + 1, k], q[i, k], q[i, l], q[i + 1, l], q[i + 1, k]); }
+        }
+
         /// <summary>A closed outline (star-shaped seen from its middle) drawn out straight from `from` to `from + along`.
         /// u and v are the outline's axes. Corners sharper than 50 degrees stay sharp.</summary>
         public void Extrude(Material m, Vector2[] outline, Vector3 u, Vector3 v, Vector3 from, Vector3 along)

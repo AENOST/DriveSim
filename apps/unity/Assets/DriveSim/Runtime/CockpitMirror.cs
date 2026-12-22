@@ -15,13 +15,13 @@ namespace DriveSim.Game
         readonly Camera cam; readonly RenderTexture picture; readonly Material material; readonly Mesh glass;
         public readonly GameObject Glass;
 
-        /// <summary>The glass is w x h at pos/rot in parent, facing local -z. The camera sits at eye, turned by look, and
+        /// <summary>The glass has that outline (w x h, from ShapeSink.Outline) at pos/rot in parent, facing local -z. The camera sits at eye, turned by look, and
         /// takes in fovWide degrees from side to side.</summary>
-        public CockpitMirror(string name, Transform parent, Vector3 pos, Quaternion rot, float w, float h, Vector3 eye, Quaternion look, float fovWide, int pixels)
+        public CockpitMirror(string name, Transform parent, Vector3 pos, Quaternion rot, Vector2[] outline, float w, float h, Vector3 eye, Quaternion look, float fovWide, int pixels)
         {
             Glass = new GameObject(name);
             Glass.transform.SetParent(parent, false); Glass.transform.localPosition = pos; Glass.transform.localRotation = rot;
-            glass = Pane(w, h);
+            glass = Pane(outline, w, h);
             Glass.AddComponent<MeshFilter>().sharedMesh = glass;
             var r = Glass.AddComponent<MeshRenderer>(); r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
 
@@ -58,16 +58,18 @@ namespace DriveSim.Game
             Object.Destroy(picture); Object.Destroy(material); Object.Destroy(glass);
         }
 
-        /// <summary>A flat pane with cut corners. The picture is laid on it the other way round, left for right.</summary>
-        static Mesh Pane(float w, float h)
+        /// <summary>A flat pane of that outline. The picture is laid on it the other way round, left for right.</summary>
+        static Mesh Pane(Vector2[] outline, float w, float h)
         {
-            float x = w * 0.5f, y = h * 0.5f, c = Mathf.Min(w, h) * 0.12f;
-            var v = new[] { new Vector3(-x, -y + c, 0f), new Vector3(-x, y - c, 0f), new Vector3(-x + c, y, 0f), new Vector3(x - c, y, 0f),
-                            new Vector3(x, y - c, 0f), new Vector3(x, -y + c, 0f), new Vector3(x - c, -y, 0f), new Vector3(-x + c, -y, 0f) };
-            var n = new Vector3[8]; var uv = new Vector2[8]; var t = new int[18];
-            for (int i = 0; i < 8; i++) { n[i] = Vector3.back; uv[i] = new Vector2(0.5f - v[i].x / w, 0.5f + v[i].y / h); }
-            for (int i = 0; i < 6; i++) { t[i * 3] = 0; t[i * 3 + 1] = i + 1; t[i * 3 + 2] = i + 2; }
-            var m = new Mesh { name = "mirror glass", hideFlags = HideFlags.DontSave, vertices = v, normals = n, uv = uv, triangles = t };
+            int n = outline.Length;
+            var v = new Vector3[n + 1]; var nn = new Vector3[n + 1]; var uv = new Vector2[n + 1]; var t = new int[n * 3];
+            for (int i = 0; i <= n; i++)
+            {
+                Vector2 p = i < n ? outline[i] : Vector2.zero;
+                v[i] = new Vector3(p.x, p.y, 0f); nn[i] = Vector3.back; uv[i] = new Vector2(0.5f - p.x / w, 0.5f + p.y / h);
+            }
+            for (int i = 0; i < n; i++) { t[i * 3] = n; t[i * 3 + 1] = i; t[i * 3 + 2] = (i + 1) % n; }   // the outline runs clockwise
+            var m = new Mesh { name = "mirror glass", hideFlags = HideFlags.DontSave, vertices = v, normals = nn, uv = uv, triangles = t };
             m.RecalculateBounds();
             return m;
         }
