@@ -310,7 +310,7 @@ namespace DriveSim.Game
             s.Tube(dark, new[] { new Vector3(0f, 1.39f, 1.86f), new Vector3(0f, 1.33f, 1.83f), new Vector3(0f, 1.295f, 1.80f) }, 0.009f);
             s.Round(dark, new Vector3(0f, 1.362f, 1.85f), new Vector3(0.09f, 0.05f, 0.07f), 0.02f);   // the sensor housing it hangs from
             s.Place(InsideMirror, InsideMirrorTurn);
-            s.Round(gloss, new Vector3(0f, 0f, 0.001f), new Vector3(0.288f, 0.092f, 0.028f), 0.013f);
+            s.Shell(gloss, InsideOutline, 0.93f, -0.0125f, 0.97f, -0.0155f, 1.01f, -0.0145f, 1.03f, -0.010f, 1.03f, 0.002f, 0.97f, 0.012f, 0.80f, 0.019f, 0.45f, 0.023f, 0f, 0.024f);
             s.Place(Vector3.zero);
         }
 
@@ -368,10 +368,13 @@ namespace DriveSim.Game
             }
             for (int e = -1; e <= 1; e += 2)   // door mirrors; their glass is made in Mirrors()
             {
-                s.Tube(dark, new[] { new Vector3(e * 0.80f, 0.94f, 2.18f), new Vector3(e * 0.90f, 0.985f, 2.245f) }, 0.016f);
+                Beam(s, dark, new Vector3(e * 0.80f, 0.925f, 2.30f), DoorMirror(e) + DoorMirrorTurn(e) * new Vector3(e * -0.055f, -0.045f, 0.045f), 0.030f, 0.055f);   // its foot, behind the glass
                 s.Place(DoorMirror(e), DoorMirrorTurn(e));
-                s.Round(body, new Vector3(0f, 0f, 0.045f), new Vector3(0.225f, 0.140f, 0.085f), 0.040f);
-                s.Round(dark, new Vector3(0f, 0f, 0.006f), new Vector3(0.216f, 0.130f, 0.014f), 0.006f);
+                // Housing, black rim and glass all follow one outline, so they read as one part.
+                Vector2[] shape = DoorOutline(e);
+                s.Shell(dark, shape, 0f, 0.001f, 0.93f, 0.001f);
+                s.Shell(dark, shape, 0.93f, 0.001f, 0.965f, -0.004f, 1.01f, -0.004f, 1.035f, 0.001f, 1.035f, 0.012f);
+                s.Shell(body, shape, 1.035f, 0.011f, 1.065f, 0.015f, 1.075f, 0.026f, 1.06f, 0.044f, 1.00f, 0.063f, 0.88f, 0.079f, 0.68f, 0.091f, 0.38f, 0.098f, 0f, 0.100f);
                 s.Place(Vector3.zero);
                 // The car's own side, which a door mirror shows along its inner edge.
                 s.Box(body, new Vector3(e * 0.925f, 0.635f, 0.48f), new Vector3(0.012f, 0.55f, 2.76f));
@@ -381,6 +384,9 @@ namespace DriveSim.Game
         // ---- mirrors
         static readonly Vector3 InsideMirror = new Vector3(0f, 1.285f, 1.785f); static readonly Quaternion InsideMirrorTurn = Quaternion.Euler(4f, 14f, 0f);
         static Vector3 DoorMirror(int e) { return new Vector3(e * 0.95f, 1.04f, 2.24f); }
+        static readonly Vector2[] InsideOutline = ShapeSink.Outline(0.276f, 0.082f, 0.036f);
+        /// <summary>Rounded, and a little lower at the outer end.</summary>
+        static Vector2[] DoorOutline(int e) { return ShapeSink.Outline(0.206f, 0.122f, 0.046f, e * 0.10f); }
         static Quaternion DoorMirrorTurn(int e) { return Quaternion.Euler(2f, e * 10f, 0f); }
         static readonly Vector3 DashScreen = new Vector3(0.02f, 0.968f, 1.80f); static readonly Quaternion ScreenTurn = Quaternion.Euler(8f, 10f, 0f);
 
@@ -391,14 +397,16 @@ namespace DriveSim.Game
             // The inside one looks out through the rear window; the door mirrors look back along the car's sides.
             mirrors = new[]
             {
-                new CockpitMirror("inside mirror", root, InsideMirror + InsideMirrorTurn * new Vector3(0f, 0f, -0.0135f), InsideMirrorTurn, 0.270f, 0.076f, new Vector3(0f, 1.20f, -0.95f), Quaternion.Euler(2.5f, 180f, 0f), 46f, 640),
-                new CockpitMirror("left mirror", root, DoorMirror(-1) + DoorMirrorTurn(-1) * new Vector3(0f, 0f, -0.0015f), DoorMirrorTurn(-1), 0.202f, 0.116f, new Vector3(-1.02f, 1.05f, 2.0f), Quaternion.Euler(5f, 195f, 0f), 40f, 384),
-                new CockpitMirror("right mirror", root, DoorMirror(1) + DoorMirrorTurn(1) * new Vector3(0f, 0f, -0.0015f), DoorMirrorTurn(1), 0.202f, 0.116f, new Vector3(1.02f, 1.05f, 2.0f), Quaternion.Euler(5f, 165f, 0f), 40f, 384),
+                new CockpitMirror("inside mirror", root, InsideMirror + InsideMirrorTurn * new Vector3(0f, 0f, -0.0135f), InsideMirrorTurn, Scaled(InsideOutline, 0.95f), 0.262f, 0.078f, new Vector3(0f, 1.20f, -0.95f), Quaternion.Euler(2.5f, 180f, 0f), 46f, 640),
+                new CockpitMirror("left mirror", root, DoorMirror(-1) + DoorMirrorTurn(-1) * new Vector3(0f, 0f, -0.0015f), DoorMirrorTurn(-1), Scaled(DoorOutline(-1), 0.95f), 0.196f, 0.128f, new Vector3(-1.02f, 1.05f, 2.0f), Quaternion.Euler(5f, 195f, 0f), 40f, 384),
+                new CockpitMirror("right mirror", root, DoorMirror(1) + DoorMirrorTurn(1) * new Vector3(0f, 0f, -0.0015f), DoorMirrorTurn(1), Scaled(DoorOutline(1), 0.95f), 0.196f, 0.128f, new Vector3(1.02f, 1.05f, 2.0f), Quaternion.Euler(5f, 165f, 0f), 40f, 384),
             };
             // In reverse gear the centre screen shows the street behind the car.
-            reversing = new CockpitMirror("reversing camera", root, DashScreen + ScreenTurn * new Vector3(0f, 0f, -0.0115f), ScreenTurn, 0.254f, 0.140f, new Vector3(0f, 0.95f, -1.0f), Quaternion.Euler(20f, 180f, 0f), 100f, 512);
+            reversing = new CockpitMirror("reversing camera", root, DashScreen + ScreenTurn * new Vector3(0f, 0f, -0.0115f), ScreenTurn, ShapeSink.Outline(0.254f, 0.140f, 0.008f), 0.254f, 0.140f, new Vector3(0f, 0.95f, -1.0f), Quaternion.Euler(20f, 180f, 0f), 100f, 512);
             reversing.Glass.SetActive(false);
         }
+
+        static Vector2[] Scaled(Vector2[] o, float k) { var r = new Vector2[o.Length]; for (int i = 0; i < r.Length; i++) r[i] = o[i] * k; return r; }
 
         void LateUpdate()
         {
