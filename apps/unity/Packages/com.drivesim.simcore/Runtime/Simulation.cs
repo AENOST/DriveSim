@@ -388,6 +388,7 @@ namespace DriveSim.Sim
         public static Indicator TurnAhead(Lane lane, double s)
         {
             if (lane.IsRing) return Indicator.Off;   // roundabouts: the planner's business, not a lane's shape
+            if (lane.StraightFor(s, 36)) return Indicator.Off;   // most cars, most of the time
             double h0 = TangentAngle(lane, s), best = 0;
             for (double d = 2; d <= 35; d += 3)
             {
@@ -634,7 +635,9 @@ namespace DriveSim.Sim
                 if (l == SignalLight.Green)
                 {
                     // Green, but not into a junction someone is still crossing: wait at the line until it is clear.
-                    if (gap > -0.5 && npcGoing[i] != k && SignalBoxBusy(k, i, lc.SigDir[k])) limit = Math.Min(limit, stopBy(gap));
+                    // Only looked at once stopping there could slow it (like the give-way points below): this scan of
+                    // everyone, for every light on a route kilometres long, was a third of the big town's cost.
+                    if (gap > -0.5 && npcGoing[i] != k && stopBy(gap) < limit && SignalBoxBusy(k, i, lc.SigDir[k])) limit = Math.Min(limit, stopBy(gap));
                     continue;
                 }
                 // Too close to stop when it turned yellow: drive on, and do not then brake in the junction at red.
@@ -652,13 +655,13 @@ namespace DriveSim.Sim
                 var r = Track.Rules[lc.PedRule[pk]];
                 var walk = Track.Zones[r.WalkZone];
                 double sz = lc.PedS[pk];
-                if (sz < front - 3) continue;
+                if (sz < front - 3 || stopBy(sz - 3 - front) >= limit) continue;   // passed, or too far off to matter yet
                 bool someone = false;
                 for (int k = 0; k < Pedestrians.Length; k++) if (Pedestrians[k].Active && walk.Contains(Pedestrians[k].Pos)) { someone = true; break; }
                 if (someone) limit = Math.Min(limit, stopBy(sz - 3 - front));
             }
             // Bends ahead: slow to a speed the corner allows (2.5 m/s² sideways), braking gently on the way in.
-            if (!lane.IsRing)
+            if (!lane.IsRing && !lane.StraightFor(s, 49))
                 for (double d = 0; d <= 45 && s + d + 3 <= lane.Length; d += 3)
                 {
                     double dh = TangentAngle(lane, s + d + 3) - TangentAngle(lane, s + d);
@@ -769,7 +772,7 @@ namespace DriveSim.Sim
                 // The same at a corner it turns at with no one to give way to (a right turn off the main road): a
                 // queue round the corner with no room for it means waiting before the bend, not standing with its tail
                 // in the street it is leaving (2026-12-22, Storgatan, behind a learner stopped in the school street).
-                if (leadV < 3.0 && !lane.IsRing && lead < 60)
+                if (leadV < 3.0 && !lane.IsRing && lead < 60 && !lane.StraightFor(s, 32))
                 {
                     double bendFrom = -1, bendTo = -1;
                     for (double d = 0; d <= 30 && s + d + 1.5 <= lane.Length; d += 1.5)

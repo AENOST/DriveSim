@@ -26,6 +26,12 @@ namespace DriveSim.Sim
         // polyline
         public Vec2[] Points;
         double[] cum;
+        // Per run of BlockSegs segments, the box around it: ProjectS skips a run whose box is further away than the
+        // best point so far. A route through the big town has hundreds of points and is projected onto many times a
+        // step; the answer is the same as measuring every segment.
+        const int BlockSegs = 8;
+        double[] boxes;   // minX, minY, maxX, maxY per run
+        double[] bendAt;  // per segment: how far along the next change of direction lies (the lane's end if none)
 
         public double Length
         {
@@ -36,7 +42,40 @@ namespace DriveSim.Sim
         {
             var l = new Lane { Id = id, SpeedLimitKmh = limitKmh, Points = pts, cum = new double[pts.Length] };
             for (int i = 1; i < pts.Length; i++) l.cum[i] = l.cum[i - 1] + Vec2.Distance(pts[i - 1], pts[i]);
+            int runs = (pts.Length - 1 + BlockSegs - 1) / BlockSegs;
+            l.boxes = new double[runs * 4];
+            for (int r = 0; r < runs; r++)
+            {
+                double x0 = double.MaxValue, y0 = double.MaxValue, x1 = double.MinValue, y1 = double.MinValue;
+                for (int i = r * BlockSegs; i <= Math.Min(pts.Length - 1, (r + 1) * BlockSegs); i++)
+                { x0 = Math.Min(x0, pts[i].X); y0 = Math.Min(y0, pts[i].Y); x1 = Math.Max(x1, pts[i].X); y1 = Math.Max(y1, pts[i].Y); }
+                l.boxes[r * 4] = x0; l.boxes[r * 4 + 1] = y0; l.boxes[r * 4 + 2] = x1; l.boxes[r * 4 + 3] = y1;
+            }
+            l.bendAt = new double[pts.Length];
+            for (int i = pts.Length - 1; i >= 1; i--)
+            {
+                if (i == pts.Length - 1) { l.bendAt[i] = l.cum[i]; continue; }
+                Vec2 u = pts[i] - pts[i - 1], w = pts[i + 1] - pts[i];
+                bool on = Math.Abs(u.X * w.Y - u.Y * w.X) <= 1e-6 * u.Length * w.Length && u.X * w.X + u.Y * w.Y > 0;
+                l.bendAt[i] = on ? l.bendAt[i + 1] : l.cum[i];
+            }
             return l;
+        }
+
+        /// <summary>Does the lane run dead straight from s for the next d metres (or to its end)?</summary>
+        public bool StraightFor(double s, double d)
+        {
+            if (IsRing) return false;
+            double at = bendAt[SegmentAt(s)];
+            return at >= cum[cum.Length - 1] || at >= s + d;
+        }
+
+        /// <summary>The first point at or past s, found by halving: the segment s lies on ends there.</summary>
+        int SegmentAt(double s)
+        {
+            int lo = 1, hi = cum.Length - 1;
+            while (lo < hi) { int mid = (lo + hi) >> 1; if (cum[mid] < s) lo = mid + 1; else hi = mid; }
+            return lo;
         }
 
         public static Lane Ring(string id, double limitKmh, Vec2 center, double radius, bool ccw)
@@ -55,14 +94,24 @@ namespace DriveSim.Sim
                 return ang * Radius;
             }
             double best = 0, bestD = double.MaxValue;
-            for (int i = 1; i < Points.Length; i++)
+            for (int r = 0; r * 4 < boxes.Length; r++)
             {
-                Vec2 a = Points[i - 1], b = Points[i], ab = b - a;
-                double len2 = ab.X * ab.X + ab.Y * ab.Y;
-                double k = len2 <= 0 ? 0 : ((p.X - a.X) * ab.X + (p.Y - a.Y) * ab.Y) / len2;
-                k = k < 0 ? 0 : (k > 1 ? 1 : k);
-                double d = Vec2.Distance(p, a + ab * k);
-                if (d < bestD) { bestD = d; best = cum[i - 1] + k * Math.Sqrt(len2); }
+                if (bestD < double.MaxValue)
+                {
+                    double bx = Math.Max(0, Math.Max(boxes[r * 4] - p.X, p.X - boxes[r * 4 + 2])), by = Math.Max(0, Math.Max(boxes[r * 4 + 1] - p.Y, p.Y - boxes[r * 4 + 3]));
+                    double reach = bestD + 1e-6;   // a hair wider, so rounding never skips the run with the answer
+                    if (bx * bx + by * by > reach * reach) continue;
+                }
+                int end = Math.Min(Points.Length - 1, (r + 1) * BlockSegs);
+                for (int i = r * BlockSegs + 1; i <= end; i++)
+                {
+                    Vec2 a = Points[i - 1], b = Points[i], ab = b - a;
+                    double len2 = ab.X * ab.X + ab.Y * ab.Y;
+                    double k = len2 <= 0 ? 0 : ((p.X - a.X) * ab.X + (p.Y - a.Y) * ab.Y) / len2;
+                    k = k < 0 ? 0 : (k > 1 ? 1 : k);
+                    double d = Vec2.Distance(p, a + ab * k);
+                    if (d < bestD) { bestD = d; best = cum[i - 1] + k * Math.Sqrt(len2); }
+                }
             }
             return best;
         }
@@ -80,9 +129,7 @@ namespace DriveSim.Sim
             if (s >= total) return Points[Points.Length - 1];
             // The first point at or past s - by halving, not walking from the start: a town car's route is kilometres
             // of points and this is called many times per car per step (same answer as the walk it replaced).
-            int lo = 1, hi = cum.Length - 1;
-            while (lo < hi) { int mid = (lo + hi) >> 1; if (cum[mid] < s) lo = mid + 1; else hi = mid; }
-            int i = lo;
+            int i = SegmentAt(s);
             double seg = cum[i] - cum[i - 1];
             double k = seg <= 0 ? 0 : (s - cum[i - 1]) / seg;
             return Points[i - 1] + (Points[i] - Points[i - 1]) * k;

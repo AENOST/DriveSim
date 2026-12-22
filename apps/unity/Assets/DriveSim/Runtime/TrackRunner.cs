@@ -503,15 +503,20 @@ namespace DriveSim.Game
             for (int i = 0; i < npcViews.Count && i < sim.Npcs.Length; i++)
             {
                 float ndx = (float)sim.Npcs[i].Pos.X - eye.x, ndz = (float)sim.Npcs[i].Pos.Y - eye.z;
+                // A car that came back may be on another of its ways (NpcSpec.Alts): follow the lane it drives now. Before
+                // the show test: one that came back out of sight kept its old way, and was drawn there (2026-12-22).
+                bool newWay = false;
+                if (npcLanes != null && i < npcLanes.Length)
+                {
+                    string way = sim.NpcSpecOf(i).Lane; Lane cur;
+                    if ((npcLanes[i] == null || npcLanes[i].Id != way) && track.Lanes.TryGetValue(way, out cur)) { npcLanes[i] = cur; newWay = true; }
+                }
                 bool show = sim.Npcs[i].Active && ndx * ndx + ndz * ndz < farSq;
                 if (npcViews[i].gameObject.activeSelf != show) npcViews[i].gameObject.SetActive(show);
                 if (!show) continue;
                 if (i < npcBodies.Count && npcBodies[i] != null) npcBodies[i].Signal = sim.Npcs[i].Turn;   // they blink before they turn
                 if (i < npcBoxes.Count && npcBoxes[i] != null) npcBoxes[i].Signal = sim.Npcs[i].Turn;
-                bool fresh = !running || !npcPrevOn[i] || sim.Npcs[i].S < npcPrevS[i];   // just appeared or respawned
-                // A car that came back may be on another of its ways (NpcSpec.Alts): follow the lane it drives now.
-                if (npcLanes != null && i < npcLanes.Length && fresh)
-                { Lane cur; if (track.Lanes.TryGetValue(sim.NpcSpecOf(i).Lane, out cur)) npcLanes[i] = cur; }
+                bool fresh = newWay || !running || !npcPrevOn[i] || sim.Npcs[i].S < npcPrevS[i];   // just appeared or respawned
                 var lane = npcLanes != null && i < npcLanes.Length ? npcLanes[i] : null;
                 if (lane != null)
                 {

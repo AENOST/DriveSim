@@ -438,7 +438,10 @@ def build(cfg):
                 if (ax - k) * (bx - k) <= 0 and ax != bx: t = (k - ax) / (bx - ax); p = (k, ay + (by - ay) * t)
                 else: continue
             if best is None or math.dist(p, near) < math.dist(best, near): best = p
-        return best
+        # Only at that junction. A right turn never crosses the far lane there, and the nearest place its way did
+        # cross that lane's line was inside a roundabout 300 m on: it then gave way in the ring to cars waiting to
+        # enter, they gave way to it, and the roundabout locked up for good (2026-12-22, Hela stan r4 and r5).
+        return best if best is not None and math.dist(best, near) < 12 else None
 
     def yields_for(seq, pts):
         """Where a car on this route must let others go first: at each give-way approach, both lanes of the crossing
@@ -456,7 +459,7 @@ def build(cfg):
             for od in street_dirs(other):
                 ol = lane_of[(other, od)]; lp = lane_pts(other, od)[0]
                 p = path_cross(pts, lp, STREETS[other]["horizontal"], c)
-                if p and math.dist(p, c) < 12: out.append({"to": "ego", "at": r3(p), "gap_s": 5}); out.append({"to": ol, "at": r3(p), "gap_s": 5})
+                if p: out.append({"to": "ego", "at": r3(p), "gap_s": 5}); out.append({"to": ol, "at": r3(p), "gap_s": 5})
         # Junctions a leg drives straight through: give way there too where its approach has a B1.
         prev = None
         for k, (st, d, j) in enumerate(seq):

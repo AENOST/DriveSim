@@ -220,11 +220,27 @@ Checked in Unity later the same day; see the next section for what that found.
   it; queues spilling into a junction (a car now waits short of a give-way point or a corner when there is no room
   beyond it); a car standing across a path counts by its whole body. Left-turners wait 6 m short of the point.
 - **Seen in Unity on Kirill's PC** (commit 12745c9): 0 errors, validator passes, villas face the road. But the
-  town was 20.5 M triangles against 4.2 M without models, at half the frame rate. Now model trees only within
-  `ModelTreeRoadM` (18 m) of a road, the lighter variants only, three garden plants a villa, and a budget
-  (`ModelTriBudget`, 1.5 M) after which everything is code-built. The build logs the counts. Not re-measured yet.
+  town was 20.5 M triangles against 4.2 M without models, at half the frame rate. The first fix, a
+  triangle budget, ran out before the villa streets got any birches; the next section replaced it.
 - Known, not from this work: player builds crash on tracks with traffic lights because `Unlit/Color` is not in
   Always Included Shaders; URP is installed but no pipeline asset is assigned.
+
+### Models near the camera, and roundabouts that flow (2026-12-22, night)
+
+From the second check on Kirill's PC (commit fc354b5: 349 FPS, 11.1 M triangles, 1.0 GB player):
+
+- **Models by distance** (`TownDressing.Models.cs`). The town is cut into 125 m squares. Squares within `DetailM`
+  (90 m, 60 on a phone) of the camera are drawn from the models, one mesh per colour; further off, light stand-ins in
+  the same size and colours. No budget any more, so villa streets, the country road and bushes all get models. Outside
+  Play the Scene view shows the stand-ins. **Not opened in Unity yet**: compiled against stubs only.
+- **The town is not saved in the scene.** It was always rebuilt on opening, yet its meshes were also saved, which was
+  most of the player's size.
+- **Roundabouts locked up after about five minutes** in Hela stan. The track generator gave some routes a give-way
+  point inside a roundabout 300 m from the junction it was meant for. `path_cross` in `towngen.py` now only looks at
+  that junction. Three seeds of 15 minutes: at most 3 cars waiting over a minute at once, and none locked up.
+- **Traffic costs less than half** with the same results, step for step: lights and zebras are only looked at once they
+  could slow a car, and lane lookups skip parts of the lane that are too far away.
+- **Cars on the wrong street**: `TrackRunner` now updates a returning car's lane before testing whether it is in view.
 
 ### The first lessons, and people (2026-12-22, evening)
 

@@ -1,5 +1,5 @@
-// Import settings for the CC0 models under Assets/ThirdParty (ADR-0015). TownDressing copies their triangles into
-// its per-colour batches (TownDressing.Models.cs), so the meshes must stay readable in a player build. Set here,
+// Import settings for the CC0 models under Assets/ThirdParty (ADR-0015). TownDressing merges them
+// into one mesh per colour near the camera (TownDressing.Models.cs), so the meshes must stay readable in a player build. Set here,
 // on every import, rather than trusted to hand-written .meta files.
 using UnityEditor;
 

@@ -42,6 +42,65 @@ namespace SimCore.Tests
                "country road: signed 70 out onto it and 40 back into town at every crossing");
         }
 
+        static void HelaStanFlows(Track hs)
+        {
+            // Nobody inside a roundabout gives way to a car waiting to enter it: that locked two of them up for good
+            // after about five minutes (found on Kirill's PC, 2026-12-22). A give-way point may lie on a ring only as
+            // the entry (it gives way to the ring, or to the learner on it).
+            string inRing = "";
+            foreach (var n in hs.Npcs)
+                foreach (var y in n.Yields)
+                    foreach (var j in hs.Network.Junctions)
+                        if (j.Kind == "roundabout" && hs.Zones.ContainsKey(j.AtZone) && Vec2.Distance(hs.Zones[j.AtZone].Mid, y.At) < 14 && y.To != "ego" && !y.To.EndsWith("_ring"))
+                            inRing = " - " + n.Id + " to " + y.To + " in " + j.Id;
+            Ok(inRing == "", "hela stan: no one gives way inside a roundabout to a car waiting to enter it" + inRing);
+
+            // And the whole town still flows after seven minutes: no car stands still for two minutes.
+            var s = new Simulation(hs, 7919u) { StopAtEndZone = false }; s.Ego.Pos = new Vec2(5000, 5000);
+            var since = new double[s.Npcs.Length]; double longest = 0; string who = "";
+            while (s.Time < 420)
+            {
+                double before = s.Time;
+                s.Step(new VehicleInput(0, 1, 0));
+                if (s.Time == before) break;
+                for (int i = 0; i < since.Length; i++)
+                {
+                    if (!s.Npcs[i].Active || s.Npcs[i].Speed > 0.1) since[i] = s.Time;
+                    else if (s.Time - since[i] > longest) { longest = s.Time - since[i]; who = s.Npcs[i].Id + " at t=" + s.Time.ToString("0"); }
+                }
+            }
+            Ok(s.Time > 419 && longest < 120, "hela stan: traffic still flows after seven minutes, longest standstill " + longest.ToString("0") + " s (" + who + ")");
+
+            // The quick lane lookups give exactly what measuring every segment gives.
+            var rng = new Rng(5u); bool same = true, straight = true;
+            foreach (var lane in hs.Lanes.Values)
+            {
+                if (lane.IsRing) continue;
+                for (int k = 0; k < 12; k++)
+                {
+                    var at = lane.PointAt(rng.Next() * lane.Length) + new Vec2((rng.Next() - 0.5) * 200, (rng.Next() - 0.5) * 200);
+                    double best = double.MaxValue, along = 0, cum = 0;
+                    for (int i = 1; i < lane.Points.Length; i++)
+                    {
+                        Vec2 a = lane.Points[i - 1], ab = lane.Points[i] - a; double l2 = ab.X * ab.X + ab.Y * ab.Y;
+                        double f = l2 <= 0 ? 0 : Math.Max(0, Math.Min(1, ((at.X - a.X) * ab.X + (at.Y - a.Y) * ab.Y) / l2));
+                        double d = Vec2.Distance(at, a + ab * f);
+                        if (d < best) { best = d; along = cum + f * Math.Sqrt(l2); }
+                        cum += Math.Sqrt(l2);
+                    }
+                    if (Math.Abs(lane.ProjectS(at) - along) > 1e-6) same = false;
+                    double s0 = rng.Next() * Math.Max(0, lane.Length - 40);
+                    if (lane.StraightFor(s0, 36) && lane.Length > s0 + 36)
+                    {
+                        Vec2 p0 = lane.PointAt(s0), p1 = lane.PointAt(s0 + 36);
+                        if (Vec2.Distance(lane.PointAt(s0 + 18), (p0 + p1) * 0.5) > 1e-3) straight = false;
+                    }
+                }
+            }
+            Ok(same, "hela stan: nearest point on a lane is the same as measuring every segment");
+            Ok(straight, "hela stan: a stretch called straight is straight");
+        }
+
         static void HelaStanPeople(Track hs)
         {
             // People waiting at a zebra stroll along the pavement and come back; nobody stands at the kerb longer than
@@ -174,6 +233,7 @@ namespace SimCore.Tests
             bool limits = hs.Rules.TrueForAll(r => r.Type != "max_speed" || r.Kmh == 40 || r.Kmh == 30 || r.Kmh == 70);
             Ok(limits && hs.Signs.Exists(x => x.Type == "c31" && x.Kmh == 30) && hs.Bumps.Count >= 13, "hela stan: 40 in town, 30 on the residential streets, signed, with bumps (" + hs.Bumps.Count + ")");
             HelaStanCountryRoad(hs);
+            HelaStanFlows(hs);
             HelaStanPeople(hs);
             // Storgatan's centre is still where it was: the same light at J1, the same roundabouts.
             Ok(hs.Signals.Exists(x => x.Id == "sig_j1_e" && Math.Abs(x.Pos.X - sg.Signals.Find(y => y.Id == "sig_j1_e").Pos.X) < 1e-9)
