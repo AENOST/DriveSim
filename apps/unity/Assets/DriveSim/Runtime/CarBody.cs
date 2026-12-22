@@ -46,6 +46,7 @@ namespace DriveSim.Game
         GameObject trafficModel;
         bool trafficVisualReady;
         bool importedSignals;
+        float importedWidth;   // across the door mirrors, in metres: the signal positions are shares of it
 
         void OnEnable()
         {
@@ -228,8 +229,8 @@ namespace DriveSim.Game
         GameObject Lens(string name, SignalSocket socket, float size, Color colour)
         {
             if (socket == null || socket.normal.sqrMagnitude < 0.01f) return null;
-            Vector3 scale = new Vector3(Width, Width, Length);
-            Vector3 normal = new Vector3(socket.normal.x / Width, socket.normal.y / Width, socket.normal.z / Length).normalized;
+            Vector3 scale = new Vector3(importedWidth, importedWidth, Length);
+            Vector3 normal = new Vector3(socket.normal.x / importedWidth, socket.normal.y / importedWidth, socket.normal.z / Length).normalized;
             Vector3 centre = Vector3.Scale(socket.position, scale) + Vector3.forward * CentreZ;
             var lens = Lamp(name, centre + normal * 0.003f, new Vector3(size, 0.028f, 0.004f), colour);
             lens.transform.localRotation = Quaternion.LookRotation(normal);
@@ -251,8 +252,9 @@ namespace DriveSim.Game
             }
             if (asset == null) return false;
             modelPath = LocalVehicles + "/" + asset.name;
+            importedWidth = 0f;   // keep the model's own proportions
             return LocalDriveSimModel.Place(asset, modelPath, transform,
-                Vector3.forward * CentreZ, Quaternion.identity, Width, Length, Controls != null ? Paint : (Color?)null);
+                Vector3.forward * CentreZ, Quaternion.identity, ref importedWidth, Length, Controls != null ? Paint : (Color?)null);
         }
 
         void ShowOriginalWheels(bool visible)
@@ -489,6 +491,14 @@ namespace DriveSim.Game
         public static bool Place(GameObject asset, string path, Transform parent, Vector3 centre,
             Quaternion facing, float width, float length, Color? paint = null)
         {
+            return Place(asset, path, parent, centre, facing, ref width, length, paint);
+        }
+
+        /// <summary>Width 0: one scale all round, from the length; `width` comes back as the width that gave. A car's
+        /// bounds are as wide as its door mirrors, so fitting them to the body's width made it narrow and low.</summary>
+        public static bool Place(GameObject asset, string path, Transform parent, Vector3 centre,
+            Quaternion facing, ref float width, float length, Color? paint)
+        {
             var root = new GameObject(asset.name) { hideFlags = HideFlags.DontSave };
             root.transform.SetParent(parent, false);
             var model = Object.Instantiate(asset, root.transform, false);
@@ -520,6 +530,7 @@ namespace DriveSim.Game
                 if (Application.isPlaying) Object.Destroy(root); else Object.DestroyImmediate(root);
                 return false;
             }
+            if (width <= 0f) width = bounds.size.x * length / bounds.size.z;
             Vector3 scale = new Vector3(width / bounds.size.x, width / bounds.size.x, length / bounds.size.z);
             Vector3 foot = new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
             root.transform.localRotation = facing;
