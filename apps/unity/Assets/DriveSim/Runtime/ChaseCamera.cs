@@ -31,7 +31,7 @@ namespace DriveSim.Game
         public Vector3 EyeLocal = new Vector3(-0.37f, 1.17f, 1.15f);
         [Tooltip("Degrees the driver looks down from level, at rest: at the road, not the sky.")]
         public float EyeDip = 4f;
-        public float DriverFovSlow = 70f, DriverFovFast = 75f;
+        public float DriverFovSlow = 74f, DriverFovFast = 78f;
         [Tooltip("The dashboard, wheel and bonnet seen from the seat. Made on first use if empty.")]
         public DriverCockpit Cockpit;
 

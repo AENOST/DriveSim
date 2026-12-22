@@ -11,7 +11,7 @@ namespace DriveSim.Game
 {
     public sealed class ShapeSink
     {
-        sealed class Part { public readonly List<Vector3> V = new List<Vector3>(), N = new List<Vector3>(); public readonly List<int> T = new List<int>(); }
+        sealed class Part { public readonly List<Vector3> V = new List<Vector3>(), N = new List<Vector3>(); public readonly List<Vector2> U = new List<Vector2>(); public readonly List<int> T = new List<int>(); }
         readonly Dictionary<Material, Part> parts = new Dictionary<Material, Part>();
 
         /// <summary>Where the following shapes are placed, in the parent's frame.</summary>
@@ -25,10 +25,18 @@ namespace DriveSim.Game
             if (!parts.TryGetValue(m, out p)) parts[m] = p = new Part();
             // Unity draws the side a triangle's points go clockwise on; the normals say which side is out.
             if (Vector3.Dot(Vector3.Cross(b - a, c - a), na + nb + nc) < 0f) { Vector3 t = b; b = c; c = t; t = nb; nb = nc; nc = t; }
-            Add(p, a, na); Add(p, b, nb); Add(p, c, nc);
+            Vector3 side = na + nb + nc;
+            Add(p, a, na, side); Add(p, b, nb, side); Add(p, c, nc, side);
         }
 
-        void Add(Part p, Vector3 v, Vector3 n) { p.T.Add(p.V.Count); p.V.Add(At.MultiplyPoint3x4(v)); p.N.Add(At.MultiplyVector(n).normalized); }
+        void Add(Part p, Vector3 v, Vector3 n, Vector3 side) { p.T.Add(p.V.Count); p.V.Add(At.MultiplyPoint3x4(v)); p.N.Add(At.MultiplyVector(n).normalized); p.U.Add(Flat(v, side)); }
+
+        /// <summary>Texture coordinates in metres, laid on from the side the surface faces most.</summary>
+        static Vector2 Flat(Vector3 v, Vector3 n)
+        {
+            float x = Mathf.Abs(n.x), y = Mathf.Abs(n.y), z = Mathf.Abs(n.z);
+            return x > y && x > z ? new Vector2(v.z, v.y) : y > z ? new Vector2(v.x, v.z) : new Vector2(v.x, v.y);
+        }
 
         void Quad(Material m, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 na, Vector3 nb, Vector3 nc, Vector3 nd)
         { Tri(m, a, b, c, na, nb, nc); Tri(m, a, c, d, na, nc, nd); }
@@ -183,7 +191,7 @@ namespace DriveSim.Game
             {
                 var mesh = new Mesh { name = "cockpit", hideFlags = HideFlags.DontSave };
                 if (kv.Value.V.Count > 65000) mesh.indexFormat = IndexFormat.UInt32;
-                mesh.SetVertices(kv.Value.V); mesh.SetNormals(kv.Value.N); mesh.SetTriangles(kv.Value.T, 0); mesh.RecalculateBounds();
+                mesh.SetVertices(kv.Value.V); mesh.SetNormals(kv.Value.N); mesh.SetUVs(0, kv.Value.U); mesh.SetTriangles(kv.Value.T, 0); mesh.RecalculateBounds();
                 var go = new GameObject("cockpit part");
                 go.transform.SetParent(parent, false);
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;

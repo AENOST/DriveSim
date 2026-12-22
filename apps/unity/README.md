@@ -272,6 +272,12 @@ From the second check on Kirill's PC (commit fc354b5: 349 FPS, 11.1 M triangles,
 - **Speedometer** is at the bottom, beside the instructor's words; in the driver's view, left of the steering wheel.
 - **Cockpit** (`DriverCockpit.cs`, built with `ShapeSink.cs`, no assets): every light and needle in the cluster shows
   something real. The left dial is speed, the right dial is measured acceleration (green) or braking (orange). The
-  centre screen has four plain menu tiles and shows no readings. The mirrors are plain glass; they reflect nothing.
+  centre screen has four plain menu tiles and shows no readings. The surfaces
+  (leather, cloth, brushed metal, wood, carpet) are textures made in `CockpitGrain.cs`.
+- **Mirrors** (`CockpitMirror.cs`): the inside and door mirrors show what is behind, each from its own camera. In reverse
+  gear the centre screen shows the street behind. A phone redraws one mirror a frame, a computer all three; the cost on
+  a real phone is not measured. The driver's field of view is 74 degrees (was 70), so both door mirrors are in view.
+- **Car model**: the learner's car is `LocalVehicles/car-sedan-a` when that git-ignored folder is on the machine, and
+  the body built in code otherwise. The downloaded model's licence does not allow it in this public repo.
 - Checked outside Unity: the cockpit, signal and track code was compiled against stand-in Unity classes and rendered
   in a browser. That shows shapes and placement, not Unity's own lighting.

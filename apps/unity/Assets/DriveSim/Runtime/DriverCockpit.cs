@@ -28,12 +28,12 @@ namespace DriveSim.Game
         public float MaxAccel = 6f;
 
         // ---- LOOK: the Visual lane (Gemini) may change anything between here and END LOOK. Rules: docs/agents/figures.md
-        static readonly Color SoftTop = new Color(0.075f, 0.085f, 0.10f), Panel = new Color(0.15f, 0.17f, 0.20f), Dark = new Color(0.05f, 0.055f, 0.065f);
-        static readonly Color Lining = new Color(0.66f, 0.68f, 0.70f), Seat = new Color(0.30f, 0.32f, 0.35f), SeatSide = new Color(0.16f, 0.175f, 0.20f);
-        static readonly Color Leather = new Color(0.085f, 0.09f, 0.10f), Stitch = new Color(0.55f, 0.60f, 0.66f), Carpet = new Color(0.10f, 0.105f, 0.115f);
-        static readonly Color GlossBlack = new Color(0.02f, 0.022f, 0.028f), Satin = VisualLook.Alloy, MirrorGlass = new Color(0.40f, 0.50f, 0.62f);
+        static readonly Color SoftTop = new Color(0.17f, 0.175f, 0.185f), Panel = new Color(0.22f, 0.225f, 0.235f), Dark = new Color(0.06f, 0.063f, 0.07f);
+        static readonly Color Lining = new Color(0.88f, 0.86f, 0.83f), Seat = new Color(0.66f, 0.50f, 0.36f), SeatSide = new Color(0.56f, 0.42f, 0.30f);
+        static readonly Color Leather = new Color(0.14f, 0.142f, 0.15f), Stitch = new Color(0.80f, 0.66f, 0.50f), Carpet = new Color(0.16f, 0.155f, 0.15f);
+        static readonly Color GlossBlack = new Color(0.02f, 0.022f, 0.028f), Satin = new Color(0.72f, 0.74f, 0.76f), Walnut = new Color(0.46f, 0.30f, 0.19f);
         static readonly Color NeedleCol = new Color(1f, 0.36f, 0.20f), Print = new Color(0.90f, 0.93f, 0.96f), PrintDim = new Color(0.42f, 0.47f, 0.53f);
-        static readonly Color Tile = new Color(0.10f, 0.16f, 0.23f), TileInk = new Color(0.45f, 0.72f, 0.95f);
+        static readonly Color Tile = new Color(0.10f, 0.16f, 0.23f), TileInk = new Color(0.45f, 0.72f, 0.95f), Glow = new Color(0.98f, 0.80f, 0.56f);
         static readonly Color LampGreen = new Color(0.15f, 0.90f, 0.35f), LampOff = new Color(0.07f, 0.12f, 0.09f), BrakeArc = new Color(0.95f, 0.55f, 0.15f);
         // ---- END LOOK
 
@@ -104,10 +104,12 @@ namespace DriveSim.Game
             if (stalk != null) stalk.localRotation = Quaternion.Euler(0f, 0f, ind == Indicator.Left ? 9f : ind == Indicator.Right ? -9f : 0f);
             bool reverse = Runner.Controls != null && Runner.Controls.Reverse;
             if (gearD != null && gearD.activeSelf == reverse) { gearD.SetActive(!reverse); gearR.SetActive(reverse); }
+            if (reversing != null && reversing.Glass.activeSelf != reverse) reversing.Glass.SetActive(reverse);
         }
 
         void OnDestroy()
         {
+            if (mirrors != null) { foreach (var m in mirrors) m.Release(); reversing.Release(); }
             if (root != null) foreach (var mf in root.GetComponentsInChildren<MeshFilter>(true)) if (mf.sharedMesh != null && (digitMesh == null || System.Array.IndexOf(digitMesh, mf.sharedMesh) < 0)) Destroy(mf.sharedMesh);
         }
 
@@ -126,11 +128,12 @@ namespace DriveSim.Game
             Cluster(s);
             s.Flush(root);
             Steering();
+            Mirrors();
         }
 
         void Dashboard(ShapeSink s)
         {
-            Material top = Mat(SoftTop, false, 0.06f), panel = Mat(Panel, false, 0.18f), satin = Mat(Satin, false, 0.55f), dark = Mat(Dark, false, 0.12f), stitch = Mat(Stitch, false, 0.05f);
+            Material top = Mat(SoftTop, false, 0.06f, Grain.Leather), panel = Mat(Panel, false, 0.18f, Grain.Leather), satin = Mat(Satin, false, 0.55f, Grain.Brushed), dark = Mat(Dark, false, 0.12f), stitch = Mat(Stitch, false, 0.05f);
             // The soft top: from the windscreen, level, then rolling over to the front edge.
             Vector3 left = new Vector3(-0.84f, 0f, 0f), wide = new Vector3(1.68f, 0f, 0f);
             s.Extrude(top, new[] { new Vector2(2.42f, 0.86f), new Vector2(2.42f, 0.915f), new Vector2(2.20f, 0.945f), new Vector2(1.98f, 0.95f), new Vector2(1.88f, 0.94f),
@@ -148,11 +151,19 @@ namespace DriveSim.Game
             for (int i = 0; i < 2; i++) s.Round(dark, new Vector3(i == 0 ? -0.42f : 0.42f, 0.931f, 2.27f), new Vector3(0.62f, 0.006f, 0.035f), 0.002f);   // demister slots
             Vent(s, new Vector3(-0.725f, 0.80f, 1.806f), 0.15f, 0.07f); Vent(s, new Vector3(0.725f, 0.80f, 1.806f), 0.15f, 0.07f);
             // Glovebox on the passenger's side.
-            s.Round(dark, new Vector3(0.42f, 0.745f, 1.814f), new Vector3(0.436f, 0.126f, 0.01f), 0.004f);
-            s.Round(panel, new Vector3(0.42f, 0.745f, 1.811f), new Vector3(0.43f, 0.12f, 0.016f), 0.006f);
-            s.Round(satin, new Vector3(0.42f, 0.787f, 1.80f), new Vector3(0.09f, 0.014f, 0.012f), 0.005f);
+            s.Round(dark, new Vector3(0.40f, 0.732f, 1.814f), new Vector3(0.446f, 0.112f, 0.01f), 0.004f);
+            s.Round(panel, new Vector3(0.40f, 0.732f, 1.811f), new Vector3(0.44f, 0.106f, 0.016f), 0.006f);
+            s.Round(satin, new Vector3(0.40f, 0.770f, 1.80f), new Vector3(0.09f, 0.012f, 0.012f), 0.005f);
+            // Open-pored wood across the dash with a thin line of light under it.
+            Material wood = Mat(Walnut, false, 0.30f, Grain.Wood), glow = Mat(Glow, true);
+            for (int e = -1; e <= 1; e += 2)
+            {
+                s.Round(satin, new Vector3(e * 0.382f, 0.8215f, 1.8125f), new Vector3(0.522f, 0.050f, 0.012f), 0.004f);
+                s.Round(wood, new Vector3(e * 0.382f, 0.8215f, 1.809f), new Vector3(0.514f, 0.042f, 0.012f), 0.004f);
+                s.Box(glow, new Vector3(e * 0.382f, 0.7935f, 1.8085f), new Vector3(0.50f, 0.0022f, 0.004f));
+            }
             // Light switch and start button by the wheel.
-            Knob(s, new Vector3(-0.60f, 0.79f, 1.808f), 0.022f); Knob(s, new Vector3(-0.145f, 0.80f, 1.808f), 0.016f);
+            Knob(s, new Vector3(-0.60f, 0.755f, 1.808f), 0.020f); Knob(s, new Vector3(-0.145f, 0.755f, 1.808f), 0.016f);
             // Pedals and floor.
             s.Place(new Vector3(-0.42f, 0.42f, 2.02f), Quaternion.Euler(-35f, 0f, 0f));
             s.Round(satin, Vector3.zero, new Vector3(0.12f, 0.07f, 0.012f), 0.005f);
@@ -161,13 +172,13 @@ namespace DriveSim.Game
             s.Round(satin, Vector3.zero, new Vector3(0.05f, 0.14f, 0.012f), 0.005f);
             for (int i = -2; i <= 2; i++) s.Box(dark, new Vector3(0f, i * 0.024f, -0.007f), new Vector3(0.036f, 0.008f, 0.004f));
             s.Place(Vector3.zero);
-            s.Box(Mat(Carpet, false, 0f), new Vector3(0f, 0.30f, 0.95f), new Vector3(1.66f, 0.04f, 2.7f));
-            s.Box(Mat(Carpet, false, 0f), new Vector3(0f, 0.45f, 2.30f), new Vector3(1.66f, 0.40f, 0.05f));
+            s.Box(Mat(Carpet, false, 0f, Grain.Carpet), new Vector3(0f, 0.30f, 0.95f), new Vector3(1.66f, 0.04f, 2.7f));
+            s.Box(Mat(Carpet, false, 0f, Grain.Carpet), new Vector3(0f, 0.45f, 2.30f), new Vector3(1.66f, 0.40f, 0.05f));
         }
 
         void Vent(ShapeSink s, Vector3 at, float w, float h)
         {
-            Material satin = Mat(Satin, false, 0.55f), dark = Mat(Dark, false, 0.12f), gloss = Mat(GlossBlack, false, 0.8f);
+            Material satin = Mat(Satin, false, 0.55f, Grain.Brushed), dark = Mat(Dark, false, 0.12f), gloss = Mat(GlossBlack, false, 0.8f);
             s.Place(at);
             s.Round(satin, new Vector3(0f, 0f, 0.004f), new Vector3(w, h, 0.016f), 0.007f);
             s.Round(dark, new Vector3(0f, 0f, -0.001f), new Vector3(w - 0.012f, h - 0.012f, 0.012f), 0.005f);
@@ -184,19 +195,18 @@ namespace DriveSim.Game
         void Knob(ShapeSink s, Vector3 at, float r)
         {
             s.Place(at);
-            s.Turned(Mat(Satin, false, 0.55f), new[] { r * 1.18f, 0.002f, r * 1.18f, -0.004f, r * 1.02f, -0.006f });
-            s.Turned(Mat(Leather, false, 0.25f), new[] { r, -0.004f, r * 0.94f, -0.020f, r * 0.80f, -0.023f, 0f, -0.023f });
+            s.Turned(Mat(Satin, false, 0.55f, Grain.Brushed), new[] { r * 1.18f, 0.002f, r * 1.18f, -0.004f, r * 1.02f, -0.006f });
+            s.Turned(Mat(Leather, false, 0.25f, Grain.Leather), new[] { r, -0.004f, r * 0.94f, -0.020f, r * 0.80f, -0.023f, 0f, -0.023f });
             s.Box(Mat(Print, true), new Vector3(0f, r * 0.6f, -0.0238f), new Vector3(0.0025f, r * 0.5f, 0.001f));
             s.Place(Vector3.zero);
         }
 
         void Centre(ShapeSink s)
         {
-            Material panel = Mat(Panel, false, 0.18f), dark = Mat(Dark, false, 0.12f), gloss = Mat(GlossBlack, false, 0.8f), satin = Mat(Satin, false, 0.55f), leather = Mat(Leather, false, 0.22f);
+            Material panel = Mat(Panel, false, 0.18f, Grain.Leather), dark = Mat(Dark, false, 0.12f), gloss = Mat(GlossBlack, false, 0.8f), satin = Mat(Satin, false, 0.55f, Grain.Brushed), leather = Mat(Leather, false, 0.22f, Grain.Leather);
             // The screen stands on the dash, turned a little to the driver. Four plain menu tiles: nothing on it pretends
             // to be a reading.
-            Quaternion q = Quaternion.Euler(8f, -8f, 0f); Vector3 at = new Vector3(0.02f, 0.968f, 1.80f);
-            s.Place(at, q);
+            s.Place(DashScreen, ScreenTurn);
             s.Round(gloss, Vector3.zero, new Vector3(0.27f, 0.155f, 0.018f), 0.008f);
             s.Round(satin, new Vector3(0f, 0f, 0.003f), new Vector3(0.276f, 0.161f, 0.014f), 0.006f);
             Material tile = Mat(Tile, true), ink = Mat(TileInk, true);
@@ -241,7 +251,7 @@ namespace DriveSim.Game
 
         void Doors(ShapeSink s)
         {
-            Material panel = Mat(Panel, false, 0.18f), top = Mat(SoftTop, false, 0.06f), satin = Mat(Satin, false, 0.55f), dark = Mat(Dark, false, 0.12f), leather = Mat(Leather, false, 0.22f), fabric = Mat(Seat, false, 0.02f), stitch = Mat(Stitch, false, 0.05f);
+            Material panel = Mat(Panel, false, 0.18f, Grain.Leather), top = Mat(SoftTop, false, 0.06f, Grain.Leather), satin = Mat(Satin, false, 0.55f, Grain.Brushed), dark = Mat(Dark, false, 0.12f), leather = Mat(Leather, false, 0.22f, Grain.Leather), fabric = Mat(Seat, false, 0.02f, Grain.Leather), stitch = Mat(Stitch, false, 0.05f);
             for (int e = -1; e <= 1; e += 2)
             {
                 Vector3 across = new Vector3(e, 0f, 0f);
@@ -254,6 +264,7 @@ namespace DriveSim.Game
                     s.Extrude(top, new[] { new Vector2(0.92f, 0.85f), new Vector2(0.812f, 0.85f), new Vector2(0.804f, 0.88f), new Vector2(0.815f, 0.925f), new Vector2(0.845f, 0.945f), new Vector2(0.92f, 0.945f) }, across, Vector3.up, from, along);
                     float mid = z0 + len * 0.52f;
                     s.Round(leather, new Vector3(e * 0.785f, 0.665f, mid), new Vector3(0.085f, 0.05f, len * 0.50f), 0.02f);   // armrest
+                    s.Round(Mat(Walnut, false, 0.30f, Grain.Wood), new Vector3(e * 0.813f, 0.828f, z0 + len * 0.5f), new Vector3(0.012f, 0.030f, len * 0.94f), 0.004f);
                     s.Round(satin, new Vector3(e * 0.812f, 0.848f, z0 + len * 0.5f), new Vector3(0.012f, 0.008f, len * 0.96f), 0.0035f);
                     s.Tube(satin, new[] { new Vector3(e * 0.825f, 0.795f, mid + 0.20f), new Vector3(e * 0.79f, 0.80f, mid + 0.215f), new Vector3(e * 0.785f, 0.80f, mid + 0.28f), new Vector3(e * 0.825f, 0.795f, mid + 0.30f) }, 0.007f);   // handle
                     int sw = row == 0 && e < 0 ? 4 : 1;   // window switches: four on the driver's door
@@ -269,7 +280,7 @@ namespace DriveSim.Game
 
         void Roof(ShapeSink s)
         {
-            Material lining = Mat(Lining, false, 0.02f), pillar = Mat(new Color(Lining.r * 0.80f, Lining.g * 0.80f, Lining.b * 0.80f), false, 0.04f), dark = Mat(Dark, false, 0.12f), satin = Mat(Satin, false, 0.55f), gloss = Mat(GlossBlack, false, 0.8f);
+            Material lining = Mat(Lining, false, 0.02f, Grain.Cloth), pillar = Mat(new Color(Lining.r * 0.88f, Lining.g * 0.88f, Lining.b * 0.88f), false, 0.04f, Grain.Cloth), dark = Mat(Dark, false, 0.12f), satin = Mat(Satin, false, 0.55f, Grain.Brushed), gloss = Mat(GlossBlack, false, 0.8f);
             // Slightly domed, as a pressed headliner is.
             s.Extrude(lining, new[] { new Vector2(-0.74f, 1.375f), new Vector2(-0.66f, 1.402f), new Vector2(-0.35f, 1.415f), new Vector2(0f, 1.419f), new Vector2(0.35f, 1.415f), new Vector2(0.66f, 1.402f), new Vector2(0.74f, 1.375f),
                 new Vector2(0.74f, 1.44f), new Vector2(-0.74f, 1.44f) }, Vector3.right, Vector3.up, new Vector3(0f, 0f, -0.35f), new Vector3(0f, 0f, 2.22f));
@@ -295,10 +306,9 @@ namespace DriveSim.Game
             s.Round(pillar, new Vector3(0f, 1.396f, 1.70f), new Vector3(0.17f, 0.03f, 0.20f), 0.012f);
             for (int e = -1; e <= 1; e += 2) s.Round(Mat(Print, false, 0.5f), new Vector3(e * 0.045f, 1.381f, 1.70f), new Vector3(0.05f, 0.006f, 0.03f), 0.0025f);
             s.Tube(dark, new[] { new Vector3(0f, 1.39f, 1.86f), new Vector3(0f, 1.33f, 1.83f), new Vector3(0f, 1.295f, 1.80f) }, 0.009f);
-            s.Place(new Vector3(0f, 1.285f, 1.785f), Quaternion.Euler(4f, -14f, 0f));
-            s.Round(gloss, Vector3.zero, new Vector3(0.255f, 0.075f, 0.030f), 0.013f);
-            s.Round(Mat(MirrorGlass, false, 0.9f), new Vector3(0f, 0f, -0.0135f), new Vector3(0.238f, 0.060f, 0.006f), 0.0025f);
-            s.Round(satin, new Vector3(0f, -0.041f, 0f), new Vector3(0.018f, 0.010f, 0.014f), 0.004f);
+            s.Round(dark, new Vector3(0f, 1.362f, 1.85f), new Vector3(0.09f, 0.05f, 0.07f), 0.02f);   // the sensor housing it hangs from
+            s.Place(InsideMirror, InsideMirrorTurn);
+            s.Round(gloss, new Vector3(0f, 0f, 0.001f), new Vector3(0.288f, 0.092f, 0.028f), 0.013f);
             s.Place(Vector3.zero);
         }
 
@@ -311,7 +321,7 @@ namespace DriveSim.Game
 
         void Seats(ShapeSink s)
         {
-            Material fabric = Mat(Seat, false, 0.02f), side = Mat(SeatSide, false, 0.15f), satin = Mat(Satin, false, 0.55f), dark = Mat(Dark, false, 0.12f), stitch = Mat(Stitch, false, 0.05f);
+            Material fabric = Mat(Seat, false, 0.02f, Grain.Leather), side = Mat(SeatSide, false, 0.15f, Grain.Leather), satin = Mat(Satin, false, 0.55f, Grain.Brushed), dark = Mat(Dark, false, 0.12f), stitch = Mat(Stitch, false, 0.05f);
             for (int e = -1; e <= 1; e += 2)
             {
                 float x = e * 0.40f;
@@ -339,7 +349,7 @@ namespace DriveSim.Game
 
         void Outside(ShapeSink s)
         {
-            Material body = Mat(paint, false, 0.55f), dark = Mat(Dark, false, 0.12f), glass = Mat(MirrorGlass, false, 0.9f);
+            Material body = Mat(paint, false, 0.55f), dark = Mat(Dark, false, 0.12f);
             // Bonnet and wings in the car's paint: crowned, with two creases running forward.
             s.Place(new Vector3(0f, 0.90f, 2.42f), Quaternion.Euler(4f, 0f, 0f));
             s.Extrude(body, new[] { new Vector2(-0.86f, -0.10f), new Vector2(-0.86f, -0.045f), new Vector2(-0.80f, -0.012f), new Vector2(-0.66f, 0.006f), new Vector2(-0.52f, 0.008f), new Vector2(-0.48f, 0.022f), new Vector2(-0.25f, 0.030f),
@@ -354,20 +364,52 @@ namespace DriveSim.Game
                 s.Tube(dark, new[] { new Vector3(x, 0.928f, 2.40f), new Vector3(x + 0.30f, 0.945f, 2.355f) }, 0.006f, 6);
                 s.Tube(dark, new[] { new Vector3(x + 0.02f, 0.950f, 2.345f), new Vector3(x + 0.58f, 0.948f, 2.345f) }, 0.004f, 6);
             }
-            for (int e = -1; e <= 1; e += 2)   // door mirrors
+            for (int e = -1; e <= 1; e += 2)   // door mirrors; their glass is made in Mirrors()
             {
-                s.Tube(dark, new[] { new Vector3(e * 0.84f, 0.95f, 1.96f), new Vector3(e * 0.93f, 0.975f, 1.98f) }, 0.014f);
-                s.Place(new Vector3(e * 1.00f, 1.01f, 1.98f), Quaternion.Euler(0f, e * 8f, 0f));
-                s.Round(body, Vector3.zero, new Vector3(0.19f, 0.125f, 0.09f), 0.035f);
-                s.Round(dark, new Vector3(0f, 0f, -0.040f), new Vector3(0.172f, 0.108f, 0.012f), 0.005f);
-                s.Round(glass, new Vector3(0f, 0f, -0.044f), new Vector3(0.158f, 0.094f, 0.008f), 0.0035f);
+                s.Tube(dark, new[] { new Vector3(e * 0.80f, 0.94f, 2.18f), new Vector3(e * 0.90f, 0.985f, 2.245f) }, 0.016f);
+                s.Place(DoorMirror(e), DoorMirrorTurn(e));
+                s.Round(body, new Vector3(0f, 0f, 0.045f), new Vector3(0.225f, 0.140f, 0.085f), 0.040f);
+                s.Round(dark, new Vector3(0f, 0f, 0.006f), new Vector3(0.216f, 0.130f, 0.014f), 0.006f);
                 s.Place(Vector3.zero);
+                // The car's own side, which a door mirror shows along its inner edge.
+                s.Box(body, new Vector3(e * 0.925f, 0.635f, 0.48f), new Vector3(0.012f, 0.55f, 2.76f));
             }
+        }
+
+        // ---- mirrors
+        static readonly Vector3 InsideMirror = new Vector3(0f, 1.285f, 1.785f); static readonly Quaternion InsideMirrorTurn = Quaternion.Euler(4f, 14f, 0f);
+        static Vector3 DoorMirror(int e) { return new Vector3(e * 0.95f, 1.04f, 2.24f); }
+        static Quaternion DoorMirrorTurn(int e) { return Quaternion.Euler(2f, e * 10f, 0f); }
+        static readonly Vector3 DashScreen = new Vector3(0.02f, 0.968f, 1.80f); static readonly Quaternion ScreenTurn = Quaternion.Euler(8f, 10f, 0f);
+
+        CockpitMirror[] mirrors; CockpitMirror reversing; int turn;
+
+        void Mirrors()
+        {
+            // The inside one looks out through the rear window; the door mirrors look back along the car's sides.
+            mirrors = new[]
+            {
+                new CockpitMirror("inside mirror", root, InsideMirror + InsideMirrorTurn * new Vector3(0f, 0f, -0.0135f), InsideMirrorTurn, 0.270f, 0.076f, new Vector3(0f, 1.20f, -0.95f), Quaternion.Euler(2.5f, 180f, 0f), 46f, 640),
+                new CockpitMirror("left mirror", root, DoorMirror(-1) + DoorMirrorTurn(-1) * new Vector3(0f, 0f, -0.0015f), DoorMirrorTurn(-1), 0.202f, 0.116f, new Vector3(-1.02f, 1.05f, 2.0f), Quaternion.Euler(5f, 195f, 0f), 40f, 384),
+                new CockpitMirror("right mirror", root, DoorMirror(1) + DoorMirrorTurn(1) * new Vector3(0f, 0f, -0.0015f), DoorMirrorTurn(1), 0.202f, 0.116f, new Vector3(1.02f, 1.05f, 2.0f), Quaternion.Euler(5f, 165f, 0f), 40f, 384),
+            };
+            // In reverse gear the centre screen shows the street behind the car.
+            reversing = new CockpitMirror("reversing camera", root, DashScreen + ScreenTurn * new Vector3(0f, 0f, -0.0115f), ScreenTurn, 0.254f, 0.140f, new Vector3(0f, 0.95f, -1.0f), Quaternion.Euler(20f, 180f, 0f), 100f, 512);
+            reversing.Glass.SetActive(false);
+        }
+
+        void LateUpdate()
+        {
+            if (!shown || mirrors == null) return;
+            if (reversing.Glass.activeSelf) reversing.Draw();
+            // On a phone one mirror a frame, in turn; on a computer all of them.
+            int n = Application.isMobilePlatform ? 1 : mirrors.Length;
+            for (int i = 0; i < n; i++) { mirrors[turn].Draw(); turn = (turn + 1) % mirrors.Length; }
         }
 
         void Cluster(ShapeSink s)
         {
-            Material top = Mat(SoftTop, false, 0.06f), gloss = Mat(GlossBlack, false, 0.3f), satin = Mat(Satin, false, 0.55f), print = Mat(Print, true), dim = Mat(PrintDim, true);
+            Material top = Mat(SoftTop, false, 0.06f, Grain.Leather), gloss = Mat(GlossBlack, false, 0.3f), satin = Mat(Satin, false, 0.55f, Grain.Brushed), print = Mat(Print, true), dim = Mat(PrintDim, true);
             Vector3 at = new Vector3(-0.37f, 0.938f, 1.80f); Quaternion tip = Quaternion.Euler(14f, 0f, 0f);   // tipped back towards the driver's eyes
             // The hood: an arch over the dials.
             var arch = new List<Vector3>();
@@ -438,7 +480,7 @@ namespace DriveSim.Game
 
         Transform Needle(Transform dial, float r)
         {
-            var hub = new ShapeSink(); hub.Turned(Mat(Leather, false, 0.25f), new[] { 0.009f, 0f, 0.008f, -0.006f, 0f, -0.007f }); hub.Flush(dial);
+            var hub = new ShapeSink(); hub.Turned(Mat(Leather, false, 0.25f, Grain.Leather), new[] { 0.009f, 0f, 0.008f, -0.006f, 0f, -0.007f }); hub.Flush(dial);
             var t = Child("needle", dial, new Vector3(0f, 0f, -0.002f), Quaternion.identity);
             var s = new ShapeSink(); s.Box(Mat(NeedleCol, true), new Vector3(0f, r * 0.40f, 0f), new Vector3(0.0028f, r * 0.96f, 0.0012f)); s.Flush(t);
             return t;
@@ -460,7 +502,7 @@ namespace DriveSim.Game
 
         void Steering()
         {
-            Material leather = Mat(Leather, false, 0.22f), satin = Mat(Satin, false, 0.55f), dark = Mat(Dark, false, 0.12f), gloss = Mat(GlossBlack, false, 0.8f), stitch = Mat(Stitch, false, 0.05f);
+            Material leather = Mat(Leather, false, 0.22f, Grain.Leather), satin = Mat(Satin, false, 0.55f, Grain.Brushed), dark = Mat(Dark, false, 0.12f), gloss = Mat(GlossBlack, false, 0.8f), stitch = Mat(Stitch, false, 0.05f);
             // On a column, its plane tipped back about 22 degrees from upright.
             var column = Child("steering", root, new Vector3(-0.37f, 0.91f, 1.6f), Quaternion.Euler(22f, 0f, 0f));
             var s = new ShapeSink();
@@ -475,7 +517,7 @@ namespace DriveSim.Game
 
             wheelSpin = Child("wheel", column, Vector3.zero, Quaternion.identity);
             const float R = 0.185f;
-            s.Arc(leather, R, 0.0155f, 0f, 360f, 48, 12);
+            s.Arc(leather, R, 0.0150f, 0f, 360f, 72, 14);
             for (int e = -1; e <= 1; e += 2)   // thicker where the hands go, ten to two
             {
                 float c = e < 0 ? 163f : 17f; s.Arc(leather, R - 0.001f, 0.0182f, c - 24f, c + 24f, 10, 12);
@@ -491,7 +533,7 @@ namespace DriveSim.Game
             }
             s.Round(leather, new Vector3(0f, -0.112f, 0.006f), new Vector3(0.060f, 0.13f, 0.018f), 0.008f);   // lower spoke
             s.Round(satin, new Vector3(0f, -0.118f, -0.003f), new Vector3(0.030f, 0.085f, 0.006f), 0.0028f);
-            s.Round(leather, new Vector3(0f, -0.008f, -0.010f), new Vector3(0.130f, 0.105f, 0.040f), 0.018f);  // horn and airbag
+            s.Place(new Vector3(0f, -0.004f, 0f)); s.Turned(leather, new[] { 0.060f, 0.012f, 0.066f, 0.004f, 0.066f, -0.010f, 0.063f, -0.018f, 0.054f, -0.025f, 0.036f, -0.0295f, 0f, -0.0302f }, 40); s.Place(Vector3.zero);  // horn and airbag
             s.Place(new Vector3(0f, -0.004f, -0.0302f));
             s.Turned(satin, new[] { 0.0175f, 0.002f, 0.0175f, -0.0015f, 0.0145f, -0.002f }); s.Turned(gloss, new[] { 0.015f, -0.0008f, 0f, -0.0012f });
             s.Strokes(satin, new[] { new float[] { 0, 0, 0, 1, .6f, 1, 1, .7f, 1, .3f, .6f, 0, 0, 0 } }, new Vector3(-0.0055f, -0.0065f, -0.0024f), 0.011f, 0.013f, 0.0022f);   // D for DriveSim
@@ -507,15 +549,16 @@ namespace DriveSim.Game
 
         static readonly Dictionary<long, Material> mats = new Dictionary<long, Material>();
 
-        static Material Mat(Color c, bool unlit, float gloss = 0.25f)
+        static Material Mat(Color c, bool unlit, float gloss = 0.25f, Grain grain = Grain.None)
         {
-            long key = ((long)Mathf.RoundToInt(gloss * 100) << 32) | ((long)Mathf.RoundToInt(c.r * 255) << 24) | ((long)Mathf.RoundToInt(c.g * 255) << 16) | ((long)Mathf.RoundToInt(c.b * 255) << 8) | (unlit ? 1L : 0L);
+            long key = ((long)grain << 40) | ((long)Mathf.RoundToInt(gloss * 100) << 32) | ((long)Mathf.RoundToInt(c.r * 255) << 24) | ((long)Mathf.RoundToInt(c.g * 255) << 16) | ((long)Mathf.RoundToInt(c.b * 255) << 8) | (unlit ? 1L : 0L);
             Material m;
             if (mats.TryGetValue(key, out m) && m != null) return m;
             bool srp = GraphicsSettings.currentRenderPipeline != null;
             Shader s = Shader.Find(unlit ? (srp ? "Universal Render Pipeline/Unlit" : "Unlit/Color") : (srp ? "Universal Render Pipeline/Lit" : "Standard"));
             m = new Material(s) { color = c };
             if (!unlit) VisualLook.Matte(m, gloss);
+            if (grain != Grain.None) { m.mainTexture = CockpitGrain.Of(grain); float k = 1f / CockpitGrain.Tile(grain); m.mainTextureScale = new Vector2(k, k); }
             mats[key] = m;
             return m;
         }

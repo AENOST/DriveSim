@@ -12,7 +12,7 @@ namespace DriveSim.EditorTools
 {
     sealed class BuildShaders : IPreprocessBuildWithReport
     {
-        static readonly string[] Needed = { "Unlit/Color" };
+        static readonly string[] Needed = { "Unlit/Color", "Unlit/Texture" };
         public int callbackOrder { get { return 0; } }
 
         public void OnPreprocessBuild(BuildReport report)
