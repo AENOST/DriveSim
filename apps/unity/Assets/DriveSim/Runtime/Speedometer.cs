@@ -29,6 +29,12 @@ namespace DriveSim.Game
         /// <summary>Where it was drawn last frame, in GUI coordinates, so a press there is not taken as a look.</summary>
         public static Rect Area { get; private set; }
 
+        /// <summary>What this dial reads now, for the car's own cluster to repeat. Only while HasShown.</summary>
+        public static bool HasShown { get; private set; }
+        public static float ShownKmh { get; private set; }
+        public static int ShownFigure { get; private set; }
+        void OnDisable() { HasShown = false; }
+
         /// <summary>The dial's square. Between the steering and the pedals, never under them.</summary>
         static Rect Dial(TrackRunner runner)
         {
@@ -58,7 +64,7 @@ namespace DriveSim.Game
 
         void Update()
         {
-            if (Runner == null || Runner.Sim == null) return;
+            if (Runner == null || Runner.Sim == null) { HasShown = false; return; }
             var sim = Runner.Sim;
             float kmh = Mathf.Abs((float)sim.Ego.Speed) * 3.6f;
             shownKmh = Mathf.SmoothDamp(shownKmh, kmh, ref needleVel, NeedleSmoothS, Mathf.Infinity, Time.unscaledDeltaTime);
@@ -67,6 +73,7 @@ namespace DriveSim.Game
             if (Mathf.Abs(shownKmh - shownFigure) >= 0.75f) shownFigure = Mathf.RoundToInt(shownKmh);
             if (kmh < 0.3f && shownKmh < 0.5f) shownFigure = 0;
             if (sim.Ego.Speed < -0.3) shownReverse = true; else if (sim.Ego.Speed > 0.05) shownReverse = false;
+            ShownKmh = shownKmh; ShownFigure = shownFigure; HasShown = true;
         }
 
         void OnGUI()

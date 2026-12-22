@@ -74,7 +74,8 @@ namespace DriveSim.Game
             var ego = Runner.Sim.Ego;
             // Sim: positive steer is to the left. Seen from the seat, a left turn of the wheel is counter-clockwise.
             if (wheelSpin != null) wheelSpin.localRotation = Quaternion.Euler(0f, 0f, (float)(ego.SteerAngle * Mathf.Rad2Deg) * SteeringRatio);
-            float kmh = Mathf.Abs((float)ego.Speed) * 3.6f;
+            // The same eased speed as the on-screen dial when that is running, so the two never disagree.
+            float kmh = Speedometer.HasShown ? Speedometer.ShownKmh : Mathf.Abs((float)ego.Speed) * 3.6f;
             if (needlePivot != null) needlePivot.localRotation = Quaternion.Euler(0f, 0f, DialDeg(kmh / MaxKmh));
 
             // How hard it speeds up or slows down, measured from the speed itself.
@@ -88,7 +89,7 @@ namespace DriveSim.Game
             }
             if (powerPivot != null) powerPivot.localRotation = Quaternion.Euler(0f, 0f, DialDeg(0.5f + 0.5f * Mathf.Clamp(accel / MaxAccel, -1f, 1f)));
 
-            int whole = Mathf.RoundToInt(kmh);
+            int whole = Speedometer.HasShown ? Speedometer.ShownFigure : Mathf.RoundToInt(kmh);
             if (whole != shownKmh && digits != null)
             {
                 shownKmh = whole;
@@ -220,7 +221,7 @@ namespace DriveSim.Game
             // The console between the seats.
             s.Extrude(panel, new[] { new Vector2(1.90f, 0.32f), new Vector2(1.90f, 0.70f), new Vector2(1.80f, 0.685f), new Vector2(1.66f, 0.62f), new Vector2(1.50f, 0.60f),
                 new Vector2(0.62f, 0.60f), new Vector2(0.60f, 0.32f) }, Vector3.forward, Vector3.up, new Vector3(-0.115f, 0f, 0f), new Vector3(0.23f, 0f, 0f));
-            s.Round(gloss, new Vector3(0f, 0.603f, 1.36f), new Vector3(0.19f, 0.012f, 0.44f), 0.005f);
+            s.Round(Mat(GlossBlack, false, 0.35f), new Vector3(0f, 0.603f, 1.36f), new Vector3(0.19f, 0.012f, 0.44f), 0.005f);
             for (int e = -1; e <= 1; e += 2) s.Round(satin, new Vector3(e * 0.099f, 0.604f, 1.36f), new Vector3(0.006f, 0.014f, 0.46f), 0.002f);
             s.Place(new Vector3(-0.01f, 0.61f, 1.47f), Quaternion.Euler(90f, 0f, 0f));   // gear lever: collar, stem, knob
             s.Turned(leather, new[] { 0.045f, 0f, 0.040f, -0.010f, 0.020f, -0.030f, 0f, -0.032f });
@@ -370,7 +371,7 @@ namespace DriveSim.Game
             Vector3 at = new Vector3(-0.37f, 0.938f, 1.80f); Quaternion tip = Quaternion.Euler(14f, 0f, 0f);   // tipped back towards the driver's eyes
             // The hood: an arch over the dials.
             var arch = new List<Vector3>();
-            for (int i = 0; i <= 14; i++) { float a = Mathf.PI * i / 14f; arch.Add(new Vector3(-0.37f + Mathf.Cos(a) * 0.175f, 0.905f + Mathf.Pow(Mathf.Sin(a), 0.5f) * 0.128f, 0f)); }
+            for (int i = 0; i <= 14; i++) { float a = Mathf.PI * i / 14f; arch.Add(new Vector3(-0.37f + Mathf.Cos(a) * 0.175f, 0.905f + Mathf.Pow(Mathf.Max(0f, Mathf.Sin(a)), 0.5f) * 0.128f, 0f)); }
             for (int i = 0; i < 14; i++)
             {
                 Vector3 a = arch[i], b = arch[i + 1]; float yaw = Mathf.Atan2(b.y - a.y, b.x - a.x) * Mathf.Rad2Deg;

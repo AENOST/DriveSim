@@ -266,8 +266,8 @@ From the second check on Kirill's PC (commit fc354b5: 349 FPS, 11.1 M triangles,
 - **Zone outlines** (the yellow and green "hitboxes") are not drawn. `TrackView.ShowZones` turns them back on for debugging.
 - **Markings** follow TSFS 2010:171: centre line 3 m dashes with 3 m gaps in town and 9 m outside, give-way triangles
   0.5 x 0.7 m, 0.5 m apart. Edge lines only on country roads.
-- **Signals** follow TSFS 2014:30: two heads per approach, one of them on the left across the junction, and the green
-  lens 2.3 m up. The pole stands 1.1 m past the stop line. Phase times are unchanged.
+- **Signals** follow TSFS 2014:30: at least two heads per approach, one of them on the left, and the green
+  lens 2.3 m up. There are three: the one across on the right is the one you can read from the driver's seat at the line. The pole stands 1.1 m past the stop line. Phase times are unchanged.
 - **Signs**: B1 and D3 at every roundabout entry, B3 on both sides of every zebra crossing.
 - **Speedometer** is at the bottom, beside the instructor's words; in the driver's view, left of the steering wheel.
 - **Cockpit** (`DriverCockpit.cs`, built with `ShapeSink.cs`, no assets): every light and needle in the cluster shows

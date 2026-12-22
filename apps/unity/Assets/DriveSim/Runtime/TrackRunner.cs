@@ -280,8 +280,9 @@ namespace DriveSim.Game
         }
 
         // A vehicle signal, as TSFS 2014:30 wants it: the lower edge of the green lens 2.3 m up, 20 cm lenses, and at
-        // least two signals for every approach, one of them on the left. The second one hangs on the pole of the signal
-        // for the oncoming traffic, across the junction, where the first car at the line sees it without craning.
+        // least two signals for every approach, one of them on the left. That one hangs on the pole of the signal for the
+        // oncoming traffic, across the junction. A third hangs across the junction on the right: at the stop line the
+        // near signal is above the windscreen and the left one behind the pillar, so that is the one the driver reads.
         const float GreenLensY = 2.41f, LensM = 0.21f, LensStep = 0.30f;
 
         Renderer[] MakeSignal(TrafficSignal sg)
@@ -315,6 +316,23 @@ namespace DriveSim.Game
                 SignalPole(second);
             }
             lamps.AddRange(SignalHead(second, 0.17f));
+
+            // Across on the right, on the pole that stands there for the cross traffic, or on its own.
+            double face = sg.FacingDeg * System.Math.PI / 180.0;
+            Vec2 ahead = new Vec2(-System.Math.Cos(face), -System.Math.Sin(face));
+            double far = 8;
+            if (across != null) { Vec2 d = across.Pos - sg.Pos; far = d.X * ahead.X + d.Y * ahead.Y; }
+            Vec2 corner = sg.Pos + ahead * far;
+            bool shared = false;
+            foreach (var o in track.Signals) if (o != sg && Vec2.Distance(o.Pos, corner) < 3) { corner = o.Pos; shared = true; break; }
+            var third = new GameObject("signal:" + sg.Id + " far right").transform;
+            third.SetParent(transform, false);
+            third.position = new Vector3((float)corner.X, 0f, (float)corner.Y); third.rotation = root.rotation;
+            if (!shared) SignalPole(third);
+            // Held further out, so it clears the heads facing the other streets.
+            const float arm = 0.44f;
+            for (int s = 0; s < 2; s++) Part(third, PrimitiveType.Cube, new Vector3(0f, GreenLensY + s * 2f * LensStep, arm * 0.5f), new Vector3(0.04f, 0.04f, arm), VisualLook.Graphite);
+            lamps.AddRange(SignalHead(third, arm));
             return lamps.ToArray();
         }
 
@@ -598,6 +616,17 @@ namespace DriveSim.Game
         // Full for `seconds`, then a one-second fade.
         float Fade(float saidAt, float seconds) { return Mathf.Clamp01(1f - (clock - saidAt - seconds)); }
 
+        /// <summary>Words on a card that always fit it: the card grows upwards to half as high again, then the letters shrink.</summary>
+        static void CardLabel(Rect r, string text)
+        {
+            GUIStyle st = GameUI.CardText; var c = new GUIContent(text); int keep = st.fontSize;
+            float most = r.height * 1.5f, need = st.CalcHeight(c, r.width);
+            while (need > most && st.fontSize > 9) { st.fontSize--; need = st.CalcHeight(c, r.width); }
+            float h = Mathf.Clamp(need, r.height, most);
+            GUI.Label(new Rect(r.x, r.yMax - h, r.width, h), c, st);
+            st.fontSize = keep;
+        }
+
         void OnGUI()
         {
             if (error != null) { GUI.Label(new Rect(10, 10, 900, 60), "Track error: " + error, GameUI.Label); return; }
@@ -613,7 +642,7 @@ namespace DriveSim.Game
             Rect bottom = Speedometer.BesideIt(this, u * 1.9f);
             if (Aborted)
             {
-                GUI.Label(bottom, sv ? "Lektionen avbröts. Den räknas inte som godkänd eller underkänd." : "Lesson stopped. It counts as neither passed nor failed.", GameUI.CardText);
+                CardLabel(bottom, sv ? "Lektionen avbröts. Den räknas inte som godkänd eller underkänd." : "Lesson stopped. It counts as neither passed nor failed.");
                 return;
             }
 
@@ -629,7 +658,7 @@ namespace DriveSim.Game
             if (direction != null)
             {
                 float a = directionIsVerdict ? 1f : Fade(directionAt, LineSeconds);
-                if (a > 0f) { GUI.color = GameUI.Alpha(keep, keep.a * a); GUI.Label(bottom, direction, GameUI.CardText); }
+                if (a > 0f) { GUI.color = GameUI.Alpha(keep, keep.a * a); CardLabel(bottom, direction); }
             }
             if (remarkText != null)
             {

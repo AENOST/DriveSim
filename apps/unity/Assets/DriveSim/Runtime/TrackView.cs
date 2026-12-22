@@ -89,7 +89,7 @@ namespace DriveSim.Game
 
             // Two-way streets draw their road surface; their lanes are only where the cars drive, 1.75 m either side
             // of the middle, and drawing those as roads would put a road on each half of the street.
-            if (track.Carriageways.Count > 0) foreach (Carriageway cw in track.Carriageways) DrawCarriageway(cw, track.Carriageways);
+            if (track.Carriageways.Count > 0) foreach (Carriageway cw in track.Carriageways) DrawCarriageway(cw, track.Carriageways, track.Crossings);
             else foreach (KeyValuePair<string, Lane> kv in track.Lanes) DrawLane(kv.Key, kv.Value);
             foreach (Bump b in track.Bumps) DrawBump(b);
             foreach (Sign sg in track.Signs) DrawSign(sg, track);
@@ -153,7 +153,7 @@ namespace DriveSim.Game
         /// lines with 3 m gaps in a built-up area and 9 m gaps outside, TSFS 2010:171) or solid. The country road has
         /// edge lines; a town street has a kerb there instead. Paint stops where another street crosses: no edge line
         /// across a junction mouth, no centre line through the junction.</summary>
-        void DrawCarriageway(Carriageway cw, List<Carriageway> all)
+        void DrawCarriageway(Carriageway cw, List<Carriageway> all, List<Crossing> zebras)
         {
             Lane line = cw.Line;
             float hw = (float)cw.Width * 0.5f;
@@ -184,7 +184,17 @@ namespace DriveSim.Game
                 }
                 if (runStart >= 0) Paint(verts, tris, line, runStart, line.Length, side * (hw - 0.15), 0.14f);
             }
-            // The centre line, kept a metre clear of any street crossing it.
+            // The centre line, kept a metre clear of any street crossing it, and off the zebra crossings.
+            System.Func<Vec2, bool> onZebra = p =>
+            {
+                foreach (var z in zebras)
+                {
+                    Vec2 ab = z.B - z.A, ap = p - z.A; double len = ab.Length; if (len < 0.1) continue;
+                    double across = (ap.X * ab.X + ap.Y * ab.Y) / len, off = System.Math.Abs(ap.X * ab.Y - ap.Y * ab.X) / len;
+                    if (across > -0.5 && across < len + 0.5 && off < z.Width * 0.5 + 0.3) return true;
+                }
+                return false;
+            };
             if (cw.Centre != CentreLine.None)
             {
                 double on = cw.Centre == CentreLine.Dashed ? 3 : line.Length, period = cw.Centre == CentreLine.Dashed ? (cw.Rural ? 12 : 6) : line.Length;
@@ -194,7 +204,7 @@ namespace DriveSim.Game
                     double a = -1;
                     for (double s = s0; s <= s1 + 1e-6; s += step)
                     {
-                        bool clear = !crossed(line.PointAt(s - 1)) && !crossed(line.PointAt(System.Math.Min(line.Length, s + 1))) && !crossed(Edge(line, s, hw + 0.2)) && !crossed(Edge(line, s, -hw - 0.2));
+                        bool clear = !onZebra(line.PointAt(s)) && !crossed(line.PointAt(s - 1)) && !crossed(line.PointAt(System.Math.Min(line.Length, s + 1))) && !crossed(Edge(line, s, hw + 0.2)) && !crossed(Edge(line, s, -hw - 0.2));
                         if (clear && a < 0) a = s;
                         if ((!clear || s + step > s1 + 1e-6) && a >= 0) { double b = clear ? s1 : s - step; if (b - a > 0.4) Paint(verts, tris, line, a, b, 0, 0.12f); a = -1; }
                     }
@@ -613,6 +623,7 @@ namespace DriveSim.Game
         /// <summary>A flat convex shape in the plate's plane, visible from both sides.</summary>
         void Face(Transform parent, string name, Vector3[] ring, Color c, float z)
         {
+            if (z == 0f) Face(parent, name + " back", ring, PoleGrey, 0.008f);   // the back of a plate is bare metal
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             go.transform.localPosition = new Vector3(0, 0, z);
