@@ -195,6 +195,7 @@ namespace DriveSim.Game
             public SignalSocket rearLeft = null, rearRight = null;
             public SignalSocket sideLeft = null, sideRight = null;
             public SignalSocket brakeLeft = null, brakeRight = null, reverse = null;
+            public SignalSocket plateFront = null, plateRear = null;
         }
 
         static readonly Dictionary<string, SignalLayout> SignalLayouts = new Dictionary<string, SignalLayout>();
@@ -208,34 +209,55 @@ namespace DriveSim.Game
                 SignalLayouts[modelPath] = layout;
             }
             if (layout == null) return;
+            lampParts = transform.GetChild(transform.childCount - 1);   // the model just placed
+            if (Socket(layout.plateFront)) Plate(At(layout.plateFront), 0f);
+            if (Socket(layout.plateRear)) Plate(At(layout.plateRear), 180f);
 
-            blinkL[0] = Lens("blink FL", layout.frontLeft, 0.075f, Amber);
-            blinkL[1] = Lens("blink RL", layout.rearLeft, 0.075f, Amber);
-            blinkL[2] = Lens("repeater L", layout.sideLeft, 0.065f, Amber);
-            blinkR[0] = Lens("blink FR", layout.frontRight, 0.075f, Amber);
-            blinkR[1] = Lens("blink RR", layout.rearRight, 0.075f, Amber);
-            blinkR[2] = Lens("repeater R", layout.sideRight, 0.065f, Amber);
+            blinkL[0] = Lens("blink FL", "frontLeft", layout.frontLeft, 0.075f, Amber);
+            blinkL[1] = Lens("blink RL", "rearLeft", layout.rearLeft, 0.075f, Amber);
+            blinkL[2] = Lens("repeater L", "sideLeft", layout.sideLeft, 0.065f, Amber);
+            blinkR[0] = Lens("blink FR", "frontRight", layout.frontRight, 0.075f, Amber);
+            blinkR[1] = Lens("blink RR", "rearRight", layout.rearRight, 0.075f, Amber);
+            blinkR[2] = Lens("repeater R", "sideRight", layout.sideRight, 0.065f, Amber);
             if (Controls == null) return;
 
             brakeOn = new GameObject("tail (braking)");
             brakeOn.transform.SetParent(transform, false);
-            foreach (var socket in new[] { layout.brakeLeft, layout.brakeRight })
+            for (int side = 0; side < 2; side++)
             {
-                GameObject lens = Lens("brake lens", socket, 0.095f, TailBright);
+                GameObject lens = Lens("brake lens", side == 0 ? "brakeLeft" : "brakeRight", side == 0 ? layout.brakeLeft : layout.brakeRight, 0.095f, TailBright);
                 if (lens == null) continue;
-                lens.transform.SetParent(brakeOn.transform, false);
+                lens.transform.SetParent(brakeOn.transform, true);
                 lens.SetActive(true);
             }
             brakeOn.SetActive(false);
-            reverseLamp = Lens("reverse", layout.reverse, 0.065f, Head);
+            reverseLamp = Lens("reverse", "reverse", layout.reverse, 0.065f, Head);
         }
 
-        GameObject Lens(string name, SignalSocket socket, float size, Color colour)
+        Transform lampParts;
+
+        static bool Socket(SignalSocket socket) { return socket != null && socket.normal.sqrMagnitude >= 0.01f; }
+
+        Vector3 At(SignalSocket socket)
         {
-            if (socket == null || socket.normal.sqrMagnitude < 0.01f) return null;
-            Vector3 scale = new Vector3(importedWidth, importedWidth, Length);
+            return Vector3.Scale(socket.position, new Vector3(importedWidth, importedWidth, Length)) + Vector3.forward * CentreZ;
+        }
+
+        /// <summary>A lamp of an imported car, off until it is lit: the model's own part "lamp brakeLeft" and so on when it
+        /// has one, so the real shape of the lamp lights up, and otherwise a small plate at the socket.</summary>
+        GameObject Lens(string name, string part, SignalSocket socket, float size, Color colour)
+        {
+            foreach (var r in lampParts.GetComponentsInChildren<Renderer>(true))
+                if (r.name == "lamp " + part)
+                {
+                    r.sharedMaterial = Flat(colour);
+                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    r.gameObject.SetActive(false);
+                    return r.gameObject;
+                }
+            if (!Socket(socket)) return null;
             Vector3 normal = new Vector3(socket.normal.x / importedWidth, socket.normal.y / importedWidth, socket.normal.z / Length).normalized;
-            Vector3 centre = Vector3.Scale(socket.position, scale) + Vector3.forward * CentreZ;
+            Vector3 centre = At(socket);
             var lens = Lamp(name, centre + normal * 0.003f, new Vector3(size, 0.028f, 0.004f), colour);
             lens.transform.localRotation = Quaternion.LookRotation(normal);
             lens.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
