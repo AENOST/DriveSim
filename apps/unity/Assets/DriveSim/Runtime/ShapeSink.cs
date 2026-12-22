@@ -1,0 +1,206 @@
+// Shapes built in code and collected into one mesh per material: rounded boxes, bent tubes, round knobs, extruded
+// profiles and flat strokes. The driver's cockpit is a couple of hundred of them, and as separate objects they would
+// be a couple of hundred draw calls; collected they are one per material and moving part.
+//
+// Set At for where the next shapes go, call the shape methods, then Flush to a parent.
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace DriveSim.Game
+{
+    public sealed class ShapeSink
+    {
+        sealed class Part { public readonly List<Vector3> V = new List<Vector3>(), N = new List<Vector3>(); public readonly List<Vector2> U = new List<Vector2>(); public readonly List<int> T = new List<int>(); }
+        readonly Dictionary<Material, Part> parts = new Dictionary<Material, Part>();
+
+        /// <summary>Where the following shapes are placed, in the parent's frame.</summary>
+        public Matrix4x4 At = Matrix4x4.identity;
+        public void Place(Vector3 pos) { At = Matrix4x4.TRS(pos, Quaternion.identity, Vector3.one); }
+        public void Place(Vector3 pos, Quaternion rot) { At = Matrix4x4.TRS(pos, rot, Vector3.one); }
+
+        void Tri(Material m, Vector3 a, Vector3 b, Vector3 c, Vector3 na, Vector3 nb, Vector3 nc)
+        {
+            Part p;
+            if (!parts.TryGetValue(m, out p)) parts[m] = p = new Part();
+            // Unity draws the side a triangle's points go clockwise on; the normals say which side is out.
+            if (Vector3.Dot(Vector3.Cross(b - a, c - a), na + nb + nc) < 0f) { Vector3 t = b; b = c; c = t; t = nb; nb = nc; nc = t; }
+            Vector3 side = na + nb + nc;
+            Add(p, a, na, side); Add(p, b, nb, side); Add(p, c, nc, side);
+        }
+
+        void Add(Part p, Vector3 v, Vector3 n, Vector3 side) { p.T.Add(p.V.Count); p.V.Add(At.MultiplyPoint3x4(v)); p.N.Add(At.MultiplyVector(n).normalized); p.U.Add(Flat(v, side)); }
+
+        /// <summary>Texture coordinates in metres, laid on from the side the surface faces most.</summary>
+        static Vector2 Flat(Vector3 v, Vector3 n)
+        {
+            float x = Mathf.Abs(n.x), y = Mathf.Abs(n.y), z = Mathf.Abs(n.z);
+            return x > y && x > z ? new Vector2(v.z, v.y) : y > z ? new Vector2(v.x, v.z) : new Vector2(v.x, v.y);
+        }
+
+        void Quad(Material m, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 na, Vector3 nb, Vector3 nc, Vector3 nd)
+        { Tri(m, a, b, c, na, nb, nc); Tri(m, a, c, d, na, nc, nd); }
+
+        /// <summary>A plain box, for things too small for a rounded edge to show.</summary>
+        public void Box(Material m, Vector3 centre, Vector3 size)
+        {
+            Vector3 h = size * 0.5f;
+            for (int axis = 0; axis < 3; axis++)
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    Vector3 n = Axis(axis) * s, u = Axis((axis + 1) % 3), v = Axis((axis + 2) % 3);
+                    Vector3 o = centre + n * Along(h, axis); u *= Along(h, (axis + 1) % 3); v *= Along(h, (axis + 2) % 3);
+                    Quad(m, o - u - v, o + u - v, o + u + v, o - u + v, n, n, n, n);
+                }
+        }
+
+        static Vector3 Axis(int i) { return i == 0 ? Vector3.right : i == 1 ? Vector3.up : Vector3.forward; }
+        static float Along(Vector3 v, int i) { return i == 0 ? v.x : i == 1 ? v.y : v.z; }
+
+        /// <summary>A box with rounded edges and corners of radius r.</summary>
+        public void Round(Material m, Vector3 centre, Vector3 size, float r)
+        {
+            Vector3 h = size * 0.5f; r = Mathf.Min(r, Mathf.Min(h.x, Mathf.Min(h.y, h.z)) * 0.999f);
+            Vector3 core = h - Vector3.one * r;
+            // Each face is a 4 x 4 grid: the flat middle and one ring of the rounding on every side.
+            var g = new[] { -1f, -0.42f, 0.42f, 1f };
+            for (int axis = 0; axis < 3; axis++)
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    int au = (axis + 1) % 3, av = (axis + 2) % 3;
+                    var p = new Vector3[16]; var n = new Vector3[16];
+                    for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++)
+                    {
+                        // Direction out of the corner sphere; its angle over the edge is 0 on the flat, 45 degrees at the edge.
+                        float a = i == 0 ? -1f : i == 3 ? 1f : 0f, b = j == 0 ? -1f : j == 3 ? 1f : 0f;
+                        Vector3 dir = (Axis(axis) * s + Axis(au) * a + Axis(av) * b).normalized;
+                        Vector3 c = Axis(axis) * (s * Along(core, axis)) + Axis(au) * (Mathf.Sign(g[i]) * Along(core, au)) + Axis(av) * (Mathf.Sign(g[j]) * Along(core, av));
+                        p[i * 4 + j] = centre + c + dir * r; n[i * 4 + j] = dir;
+                    }
+                    for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++)
+                    {
+                        int k = i * 4 + j;
+                        Quad(m, p[k], p[k + 4], p[k + 5], p[k + 1], n[k], n[k + 4], n[k + 5], n[k + 1]);
+                    }
+                }
+        }
+
+        /// <summary>A round bar through the points.</summary>
+        public void Tube(Material m, IList<Vector3> path, float r, int sides = 8, bool closed = false)
+        {
+            int n = path.Count; var ring = new Vector3[n, sides]; var norm = new Vector3[n, sides];
+            Vector3 side = Vector3.zero;
+            for (int i = 0; i < n; i++)
+            {
+                Vector3 a = path[closed ? (i + n - 1) % n : Mathf.Max(0, i - 1)], b = path[closed ? (i + 1) % n : Mathf.Min(n - 1, i + 1)];
+                Vector3 t = (b - a).normalized;
+                // Carried along from the last ring, so the tube never twists.
+                side = i == 0 ? Vector3.Cross(t, Mathf.Abs(t.y) > 0.9f ? Vector3.right : Vector3.up).normalized : (side - t * Vector3.Dot(side, t)).normalized;
+                Vector3 up = Vector3.Cross(side, t);
+                for (int k = 0; k < sides; k++)
+                {
+                    float w = k * 2f * Mathf.PI / sides;
+                    norm[i, k] = side * Mathf.Cos(w) + up * Mathf.Sin(w); ring[i, k] = path[i] + norm[i, k] * r;
+                }
+            }
+            for (int i = 0; i < (closed ? n : n - 1); i++)
+                for (int k = 0; k < sides; k++)
+                {
+                    int j = (i + 1) % n, l = (k + 1) % sides;
+                    Quad(m, ring[i, k], ring[j, k], ring[j, l], ring[i, l], norm[i, k], norm[j, k], norm[j, l], norm[i, l]);
+                }
+            if (closed) return;
+            for (int e = 0; e < 2; e++)
+            {
+                int i = e == 0 ? 0 : n - 1; Vector3 o = (path[i] - path[e == 0 ? 1 : n - 2]).normalized;
+                for (int k = 0; k < sides; k++) Tri(m, path[i], ring[i, k], ring[i, (k + 1) % sides], o, o, o);
+            }
+        }
+
+        /// <summary>Part of a circle in the plane of z = 0, as a tube: from and to in degrees, counter-clockwise from +x.</summary>
+        public void Arc(Material m, float radius, float r, float from, float to, int steps, int sides = 8)
+        {
+            bool closed = to - from >= 359.9f;
+            var path = new List<Vector3>();
+            for (int i = 0; i < (closed ? steps : steps + 1); i++)
+            {
+                float a = Mathf.Lerp(from, to, i / (float)steps) * Mathf.Deg2Rad;
+                path.Add(new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f) * radius);
+            }
+            Tube(m, path, r, sides, closed);
+        }
+
+        /// <summary>Something turned on a lathe round the z axis: pairs of (radius, z).</summary>
+        public void Turned(Material m, float[] profile, int sides = 20)
+        {
+            for (int i = 0; i + 3 < profile.Length; i += 2)
+            {
+                float r0 = profile[i], z0 = profile[i + 1], r1 = profile[i + 2], z1 = profile[i + 3];
+                float dr = r1 - r0, dz = z1 - z0, l = Mathf.Max(1e-6f, Mathf.Sqrt(dr * dr + dz * dz));
+                for (int k = 0; k < sides; k++)
+                {
+                    Vector3 a = Spoke(k, sides), b = Spoke(k + 1, sides), back = Vector3.forward;
+                    Vector3 na = a * (-dz / l) + back * (dr / l), nb = b * (-dz / l) + back * (dr / l);
+                    Vector3 p0 = a * r0 + back * z0, p1 = a * r1 + back * z1, p2 = b * r1 + back * z1, p3 = b * r0 + back * z0;
+                    if (r0 > 1e-5f) Tri(m, p0, p1, p3, na, na, nb);
+                    if (r1 > 1e-5f) Tri(m, p1, p2, p3, na, nb, nb);
+                }
+            }
+        }
+        static Vector3 Spoke(int k, int sides) { float w = k * 2f * Mathf.PI / sides; return new Vector3(Mathf.Cos(w), Mathf.Sin(w), 0f); }
+
+        /// <summary>A closed outline (star-shaped seen from its middle) drawn out straight from `from` to `from + along`.
+        /// u and v are the outline's axes. Corners sharper than 50 degrees stay sharp.</summary>
+        public void Extrude(Material m, Vector2[] outline, Vector3 u, Vector3 v, Vector3 from, Vector3 along)
+        {
+            int n = outline.Length; Vector2 mid = Vector2.zero; float area = 0f;
+            for (int i = 0; i < n; i++) { mid += outline[i]; Vector2 a = outline[i], b = outline[(i + 1) % n]; area += a.x * b.y - a.y * b.x; }
+            mid /= n; float turn = area > 0f ? 1f : -1f;
+            var edge = new Vector2[n];
+            for (int i = 0; i < n; i++) { Vector2 d = (outline[(i + 1) % n] - outline[i]).normalized; edge[i] = new Vector2(d.y, -d.x) * turn; }
+            System.Func<Vector2, Vector3> P = q => from + u * q.x + v * q.y, D = q => u * q.x + v * q.y;
+            for (int i = 0; i < n; i++)
+            {
+                int j = (i + 1) % n; Vector2 before = edge[(i + n - 1) % n], after = edge[j];
+                Vector3 ni = D(Vector2.Dot(before, edge[i]) > 0.64f ? (before + edge[i]).normalized : edge[i]);
+                Vector3 nj = D(Vector2.Dot(after, edge[i]) > 0.64f ? (after + edge[i]).normalized : edge[i]);
+                Vector3 a = P(outline[i]), b = P(outline[j]);
+                Quad(m, a, b, b + along, a + along, ni, nj, nj, ni);
+                Vector3 end = along.normalized;
+                Tri(m, P(mid), a, b, -end, -end, -end); Tri(m, P(mid) + along, a + along, b + along, end, end, end);
+            }
+        }
+
+        /// <summary>Flat lines facing -z (towards the driver), as the track's signs are lettered: x, y pairs in a unit box
+        /// drawn w x h with its lower left corner at corner.</summary>
+        public void Strokes(Material m, float[][] strokes, Vector3 corner, float w, float h, float width)
+        {
+            foreach (var s in strokes)
+                for (int k = 0; k + 3 < s.Length; k += 2)
+                {
+                    Vector3 a = corner + new Vector3(s[k] * w, s[k + 1] * h, 0f), b = corner + new Vector3(s[k + 2] * w, s[k + 3] * h, 0f);
+                    Vector3 d = (b - a).normalized, o = new Vector3(-d.y, d.x, 0f) * (width * 0.5f), e = d * (width * 0.5f), n = Vector3.back;
+                    Quad(m, a - e - o, b + e - o, b + e + o, a - e + o, n, n, n, n);
+                }
+        }
+
+        /// <summary>One object per material under parent. They cast and take no shadows.</summary>
+        public void Flush(Transform parent)
+        {
+            foreach (var kv in parts)
+            {
+                var mesh = new Mesh { name = "cockpit", hideFlags = HideFlags.DontSave };
+                if (kv.Value.V.Count > 65000) mesh.indexFormat = IndexFormat.UInt32;
+                mesh.SetVertices(kv.Value.V); mesh.SetNormals(kv.Value.N); mesh.SetUVs(0, kv.Value.U); mesh.SetTriangles(kv.Value.T, 0); mesh.RecalculateBounds();
+                var go = new GameObject("cockpit part");
+                go.transform.SetParent(parent, false);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var r = go.AddComponent<MeshRenderer>();
+                r.sharedMaterial = kv.Key;
+                // The cabin is lit by the day outside, not shadowed by its own roof into a black box.
+                r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
+            }
+            parts.Clear(); At = Matrix4x4.identity;
+        }
+    }
+}

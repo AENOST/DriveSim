@@ -243,7 +243,9 @@ def build(cfg):
         for d, ph in ((E, EW), (Wd, EW), (N, NS), (S, NS)):
             sid = "sig_%s_%s" % (jid, LETTER[d])
             line_c = add(c1, d, -7)
-            signals.append({"id": sid, "pos": r3(add(add(c1, d, -7.5), right(d), W / 2 + 1.1)), "facing_deg": (ANG[d] + 180) % 360,
+            # The pole stands 1.1 m past the stop line: the line goes at least 1.0 m before the signal (TSFS 2010:171,
+            # M13), so the first car in the queue can see it.
+            signals.append({"id": sid, "pos": r3(add(add(c1, d, -5.9), right(d), W / 2 + 1.1)), "facing_deg": (ANG[d] + 180) % 360,
                             "stop_line": [r3(add(line_c, right(d), W / 2)), r3(line_c)], "phases": ph})
             zid = sid + "_zone"
             zones.append(local_rect(zid, c1, d, (-7, 0), (-W / 2, 0.5)))
@@ -267,6 +269,13 @@ def build(cfg):
                               "conflict_point": cp("cp_ring_" + tag, entry), "to_lane": jid + "_ring", "min_gap_s": 3.0,
                               "heading_deg": ANG[d], "heading_tol_deg": 45,
                               "fact": "rf.trafikregler.cirkulationsplats.vajningsplikt", "severity": "critical"})
+                # B1 and its give-way line (vajningslinje, M14) at every entry: the rule was judged but nothing on the
+                # road said so (Kirill, 2026-12-22). The view adds the D3 roundabout sign on the same pole.
+                line_c = add(c, d, -RING_OUT - 0.7)
+                signs.append({"id": "b1_" + tag, "type": "b1", "pos": r3(add(add(c, d, -RING_OUT - 2), right(d), W / 2 + 1.3)),
+                              "facing_deg": (ANG[d] + 180) % 360,
+                              "line": [r3(add(line_c, right(d), W / 2)), r3(line_c)],
+                              "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"})
                 # On the country road, a roundabout comes after a long fast stretch: warn of it in good time with
                 # A30 and a T2 plate showing the real distance to the ring (Kirill, 2026-12-15: "in reality there
                 # is a sign saying e.g. 'roundabout in 400 m'"). The furthest of 400/300/250/150 m that is still on

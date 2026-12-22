@@ -1259,6 +1259,86 @@
         "facing_deg": 180,
         "rule": "speed_vagen",
         "fact": "rf.trafikregler.vagmarken.c31-hastighetsbegransning"
+      },
+      {
+        "id": "b1_r_180",
+        "type": "b1",
+        "pos": [
+          17.5,
+          5.8
+        ],
+        "facing_deg": 0,
+        "line": [
+          [
+            16.2,
+            4.5
+          ],
+          [
+            16.2,
+            0.0
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
+        "id": "b1_r_0",
+        "type": "b1",
+        "pos": [
+          -17.5,
+          -5.8
+        ],
+        "facing_deg": 180,
+        "line": [
+          [
+            -16.2,
+            -4.5
+          ],
+          [
+            -16.2,
+            0.0
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
+        "id": "b1_r_90",
+        "type": "b1",
+        "pos": [
+          5.8,
+          -17.5
+        ],
+        "facing_deg": 270,
+        "line": [
+          [
+            4.5,
+            -16.2
+          ],
+          [
+            0.0,
+            -16.2
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
+        "id": "b1_r_270",
+        "type": "b1",
+        "pos": [
+          -5.8,
+          17.5
+        ],
+        "facing_deg": 90,
+        "line": [
+          [
+            -4.5,
+            16.2
+          ],
+          [
+            0.0,
+            16.2
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
       }
     ],
     "crossings": [],

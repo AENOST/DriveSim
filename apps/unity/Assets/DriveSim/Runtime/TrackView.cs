@@ -54,6 +54,8 @@ namespace DriveSim.Game
         }
         // ---- END LOOK
 
+        [Tooltip("Outline the track's zones, to check a track by eye. Off for learners: on the road the outlines look like paint that Swedish roads do not have.")]
+        public bool ShowZones = false;
         [Tooltip("Zones a rule points at.")] public Color ZoneColour = new Color(1f, 0.78f, 0.2f);
         [Tooltip("Zones nothing is scored on.")] public Color IdleZoneColour = new Color(0.45f, 0.47f, 0.5f);
 
@@ -87,15 +89,15 @@ namespace DriveSim.Game
 
             // Two-way streets draw their road surface; their lanes are only where the cars drive, 1.75 m either side
             // of the middle, and drawing those as roads would put a road on each half of the street.
-            if (track.Carriageways.Count > 0) foreach (Carriageway cw in track.Carriageways) DrawCarriageway(cw, track.Carriageways);
+            if (track.Carriageways.Count > 0) foreach (Carriageway cw in track.Carriageways) DrawCarriageway(cw, track.Carriageways, track.Crossings);
             else foreach (KeyValuePair<string, Lane> kv in track.Lanes) DrawLane(kv.Key, kv.Value);
             foreach (Bump b in track.Bumps) DrawBump(b);
-            foreach (Sign sg in track.Signs) DrawSign(sg);
-            foreach (Crossing x in track.Crossings) DrawCrossing(x);
+            foreach (Sign sg in track.Signs) DrawSign(sg, track);
+            foreach (Crossing x in track.Crossings) { DrawCrossing(x); CrossingSigns(x); }
             // Traffic signals: the stop line is road paint, drawn here; the lights change, so TrackRunner draws those.
             foreach (TrafficSignal sg in track.Signals)
                 Bar(transform, new Vector3((float)sg.LineA.X, 0.03f, (float)sg.LineA.Y), new Vector3((float)sg.LineB.X, 0.03f, (float)sg.LineB.Y), 0.4f);
-            foreach (KeyValuePair<string, Zone> kv in track.Zones)
+            if (ShowZones) foreach (KeyValuePair<string, Zone> kv in track.Zones)
                 DrawZone(kv.Key, kv.Value, ruled.Contains(kv.Key) ? ZoneColour : IdleZoneColour);
 
             // Drawn again every time the scene opens, so not saved with it: saving the big town's scene from the editor
@@ -147,10 +149,11 @@ namespace DriveSim.Game
             }
         }
 
-        /// <summary>A two-way street: asphalt the width the track gives, edge lines, and the centre line - dashed
-        /// 3 m on, 9 m off (Swedish mittlinje), or solid. Paint stops where another street crosses: no edge line
+        /// <summary>A two-way street: asphalt the width the track gives and the centre line: dashed (mittlinje, M1: 3 m
+        /// lines with 3 m gaps in a built-up area and 9 m gaps outside, TSFS 2010:171) or solid. The country road has
+        /// edge lines; a town street has a kerb there instead. Paint stops where another street crosses: no edge line
         /// across a junction mouth, no centre line through the junction.</summary>
-        void DrawCarriageway(Carriageway cw, List<Carriageway> all)
+        void DrawCarriageway(Carriageway cw, List<Carriageway> all, List<Crossing> zebras)
         {
             Lane line = cw.Line;
             float hw = (float)cw.Width * 0.5f;
@@ -169,8 +172,8 @@ namespace DriveSim.Game
                 foreach (var o in all) { double l; Vec2 t; if (o != cw && o.Offset(p, out l, out t)) return true; }
                 return false;
             };
-            // Edge lines, one strip per unbroken run on each side.
-            for (int side = -1; side <= 1; side += 2)
+            // Edge lines, one strip per unbroken run on each side. Only where there is no pavement: in town the kerb is the edge.
+            if (cw.Rural) for (int side = -1; side <= 1; side += 2)
             {
                 double runStart = -1;
                 for (double s = 0; s <= line.Length + 1e-6; s += step)
@@ -181,17 +184,27 @@ namespace DriveSim.Game
                 }
                 if (runStart >= 0) Paint(verts, tris, line, runStart, line.Length, side * (hw - 0.15), 0.14f);
             }
-            // The centre line, kept a metre clear of any street crossing it.
+            // The centre line, kept a metre clear of any street crossing it, and off the zebra crossings.
+            System.Func<Vec2, bool> onZebra = p =>
+            {
+                foreach (var z in zebras)
+                {
+                    Vec2 ab = z.B - z.A, ap = p - z.A; double len = ab.Length; if (len < 0.1) continue;
+                    double across = (ap.X * ab.X + ap.Y * ab.Y) / len, off = System.Math.Abs(ap.X * ab.Y - ap.Y * ab.X) / len;
+                    if (across > -0.5 && across < len + 0.5 && off < z.Width * 0.5 + 0.3) return true;
+                }
+                return false;
+            };
             if (cw.Centre != CentreLine.None)
             {
-                double on = cw.Centre == CentreLine.Dashed ? 3 : line.Length, period = cw.Centre == CentreLine.Dashed ? 12 : line.Length;
+                double on = cw.Centre == CentreLine.Dashed ? 3 : line.Length, period = cw.Centre == CentreLine.Dashed ? (cw.Rural ? 12 : 6) : line.Length;
                 for (double s0 = 1; s0 < line.Length - 1; s0 += period)
                 {
                     double s1 = System.Math.Min(s0 + on, line.Length - 1);
                     double a = -1;
                     for (double s = s0; s <= s1 + 1e-6; s += step)
                     {
-                        bool clear = !crossed(line.PointAt(s - 1)) && !crossed(line.PointAt(System.Math.Min(line.Length, s + 1))) && !crossed(Edge(line, s, hw + 0.2)) && !crossed(Edge(line, s, -hw - 0.2));
+                        bool clear = !onZebra(line.PointAt(s)) && !crossed(line.PointAt(s - 1)) && !crossed(line.PointAt(System.Math.Min(line.Length, s + 1))) && !crossed(Edge(line, s, hw + 0.2)) && !crossed(Edge(line, s, -hw - 0.2));
                         if (clear && a < 0) a = s;
                         if ((!clear || s + step > s1 + 1e-6) && a >= 0) { double b = clear ? s1 : s - step; if (b - a > 0.4) Paint(verts, tris, line, a, b, 0, 0.12f); a = -1; }
                     }
@@ -419,7 +432,7 @@ namespace DriveSim.Game
 
         // ---- signs and road markings
 
-        void DrawSign(Sign sg)
+        void DrawSign(Sign sg, Track track)
         {
             var root = new GameObject("sign:" + sg.Id + " (" + sg.Type + ")");
             root.transform.SetParent(transform, false);
@@ -427,7 +440,8 @@ namespace DriveSim.Game
             float a = (float)(sg.FacingDeg * System.Math.PI / 180.0);
             var facing = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));   // sim (x, y) is Unity (x, z)
 
-            const float plateH = 2.0f;
+            bool round = sg.Type == "b1" && AtRoundabout(sg, track);
+            float plateH = round ? 2.7f : 2.0f;   // two signs on one pole at a roundabout
             var pole = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             pole.name = "pole";
             DestroyCollider(pole);
@@ -447,6 +461,16 @@ namespace DriveSim.Game
                 // Väjningsplikt: point-down triangle, red border, yellow field. 900 mm side, a normal urban size.
                 Face(plate.transform, "border", Triangle(0.9f), SignRed, 0f);
                 Face(plate.transform, "field", Triangle(0.9f * 0.70f), SignYellow, -0.01f);
+                if (round)
+                {
+                    // D3 Cirkulationsplats, under the give-way sign at every entry: blue, three white arrows going round.
+                    var d3 = new GameObject("d3");
+                    d3.transform.SetParent(plate.transform, false);
+                    d3.transform.localPosition = new Vector3(0f, -0.92f, 0f);
+                    Face(d3.transform, "rim", Circle(0.32f), SignWhite, 0f);
+                    Face(d3.transform, "field", Circle(0.30f), SignBlue, -0.01f);
+                    Strokes(d3.transform, new[] { RoundaboutArrows(12) }, 0.5f, 0.5f, 0f, 0.045f, SignWhite);
+                }
             }
             else if (sg.Type == "c31")
             {
@@ -504,6 +528,63 @@ namespace DriveSim.Game
             }
         }
 
+        static readonly Color SignBlue = new Color(0.0f, 0.32f, 0.65f);
+
+        static bool AtRoundabout(Sign sg, Track track)
+        {
+            foreach (var l in track.Lanes.Values) if (l.IsRing && Vec2.Distance(l.Center, sg.Pos) < l.Radius + 12) return true;
+            return false;
+        }
+
+        /// <summary>B3 Övergångsställe at a zebra, on the right for each direction: a crossing is marked with the sign as
+        /// well as the paint. Blue square, white triangle, a black figure walking over bars.</summary>
+        void CrossingSigns(Crossing x)
+        {
+            Vector3 a = new Vector3((float)x.A.X, 0f, (float)x.A.Y), b = new Vector3((float)x.B.X, 0f, (float)x.B.Y);
+            Vector3 across = (b - a).normalized;
+            CrossingSign(a - across * 0.7f, new Vector3(across.z, 0f, -across.x), (float)x.Width);
+            CrossingSign(b + across * 0.7f, new Vector3(-across.z, 0f, across.x), (float)x.Width);
+        }
+
+        /// <summary>At a kerb point of the crossing. travel is the way traffic on this side of the street goes; the sign
+        /// stands just before the zebra and faces it.</summary>
+        void CrossingSign(Vector3 kerb, Vector3 travel, float width)
+        {
+            var root = new GameObject("sign:b3");
+            root.transform.SetParent(transform, false);
+            root.transform.localPosition = kerb - travel * (width * 0.5f + 0.4f);
+            const float plateH = 2.3f;
+            var pole = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            pole.name = "pole"; DestroyCollider(pole);
+            pole.transform.SetParent(root.transform, false);
+            pole.transform.localScale = new Vector3(0.08f, plateH * 0.5f, 0.08f);
+            pole.transform.localPosition = new Vector3(0f, plateH * 0.5f, 0f);
+            pole.GetComponent<MeshRenderer>().sharedMaterial = Flat(PoleGrey);
+            var plate = new GameObject("plate");
+            plate.transform.SetParent(root.transform, false);
+            plate.transform.localPosition = new Vector3(0f, plateH, 0f) - travel * 0.06f;
+            plate.transform.rotation = Quaternion.LookRotation(travel, Vector3.up);
+            Face(plate.transform, "rim", Rectangle(0.60f, 0.60f), SignWhite, 0f);
+            Face(plate.transform, "field", Rectangle(0.57f, 0.57f), SignBlue, -0.01f);
+            var tri = new GameObject("triangle");
+            tri.transform.SetParent(plate.transform, false);
+            tri.transform.localPosition = new Vector3(0f, -0.06f, 0f);
+            tri.transform.localRotation = Quaternion.Euler(0f, 0f, 180f);   // Triangle() points down; this one points up
+            Face(tri.transform, "white", Triangle(0.50f), SignWhite, -0.02f);
+            var man = new GameObject("figure");
+            man.transform.SetParent(plate.transform, false);
+            man.transform.localPosition = new Vector3(0f, -0.06f, -0.02f);
+            Strokes(man.transform, new[] { Walker }, 0.22f, 0.30f, 0f, 0.026f, SignBlack);
+        }
+
+        // A walking figure in a unit box: head, body, arms, legs, and the bars underfoot.
+        static readonly float[][] Walker =
+        {
+            new float[] { .47f, .97f, .53f, .97f }, new float[] { .5f, .86f, .46f, .5f },
+            new float[] { .28f, .56f, .5f, .78f, .72f, .6f }, new float[] { .22f, .12f, .46f, .5f, .62f, .3f, .74f, .12f },
+            new float[] { .0f, .02f, .16f, .02f }, new float[] { .28f, .02f, .44f, .02f }, new float[] { .56f, .02f, .72f, .02f }, new float[] { .84f, .02f, 1f, .02f },
+        };
+
         static void DestroyCollider(GameObject g)
         {
             var c = g.GetComponent<Collider>();
@@ -542,6 +623,7 @@ namespace DriveSim.Game
         /// <summary>A flat convex shape in the plate's plane, visible from both sides.</summary>
         void Face(Transform parent, string name, Vector3[] ring, Color c, float z)
         {
+            if (z == 0f) Face(parent, name + " back", ring, PoleGrey, 0.008f);   // the back of a plate is bare metal
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             go.transform.localPosition = new Vector3(0, 0, z);
@@ -574,7 +656,7 @@ namespace DriveSim.Game
         };
 
         // Numerals for speed-limit signs, same stroke style as the letters.
-        static readonly float[][][] Digits =
+        internal static readonly float[][][] Digits =
         {
             new[] { new float[] { 0, 0, 1, 0, 1, 1, 0, 1, 0, 0 } },                                  // 0
             new[] { new float[] { .25f, .8f, .55f, 1, .55f, 0 } },                                   // 1
@@ -658,7 +740,7 @@ namespace DriveSim.Game
         void SharkTeeth(Transform parent, Vector3 a, Vector3 b, Vector3 towardDriver)
         {
             float len = Vector3.Distance(a, b); var along = (b - a).normalized;
-            const float tooth = 0.5f, gapM = 0.4f, depth = 0.6f;
+            const float tooth = 0.5f, gapM = 0.5f, depth = 0.7f;   // M14: 0.50 m base, 0.70 m high, 0.50 m apart
             for (float d = gapM / 2; d + tooth <= len; d += tooth + gapM)
             {
                 Vector3 p0 = a + along * d, p1 = a + along * (d + tooth);

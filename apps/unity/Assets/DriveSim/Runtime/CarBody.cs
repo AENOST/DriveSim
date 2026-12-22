@@ -46,6 +46,10 @@ namespace DriveSim.Game
         GameObject trafficModel;
         bool trafficVisualReady;
         bool importedSignals;
+        /// <summary>The colour the bodywork is really drawn in, for the bonnet and mirrors seen from the seat: an imported
+        /// model may keep a paint of its own (the surface in its look.json whose id ends in "paint").</summary>
+        public Color ShownPaint { get; private set; } = VisualLook.LearnerPaint;
+        float importedWidth;   // across the door mirrors, in metres: the signal positions are shares of it
 
         void OnEnable()
         {
@@ -68,6 +72,7 @@ namespace DriveSim.Game
             System.Array.Clear(blinkR, 0, blinkR.Length);
             brakeOn = brakeOff = reverseLamp = null;
             importedSignals = imported;
+            ShownPaint = imported ? LocalDriveSimModel.PaintOf(modelPath, Paint) : Paint;
             if (imported) BuildImportedSignals(modelPath);
             else
             {
@@ -190,6 +195,7 @@ namespace DriveSim.Game
             public SignalSocket rearLeft = null, rearRight = null;
             public SignalSocket sideLeft = null, sideRight = null;
             public SignalSocket brakeLeft = null, brakeRight = null, reverse = null;
+            public SignalSocket plateFront = null, plateRear = null;
         }
 
         static readonly Dictionary<string, SignalLayout> SignalLayouts = new Dictionary<string, SignalLayout>();
@@ -203,34 +209,55 @@ namespace DriveSim.Game
                 SignalLayouts[modelPath] = layout;
             }
             if (layout == null) return;
+            lampParts = transform.GetChild(transform.childCount - 1);   // the model just placed
+            if (Socket(layout.plateFront)) Plate(At(layout.plateFront), 0f);
+            if (Socket(layout.plateRear)) Plate(At(layout.plateRear), 180f);
 
-            blinkL[0] = Lens("blink FL", layout.frontLeft, 0.075f, Amber);
-            blinkL[1] = Lens("blink RL", layout.rearLeft, 0.075f, Amber);
-            blinkL[2] = Lens("repeater L", layout.sideLeft, 0.065f, Amber);
-            blinkR[0] = Lens("blink FR", layout.frontRight, 0.075f, Amber);
-            blinkR[1] = Lens("blink RR", layout.rearRight, 0.075f, Amber);
-            blinkR[2] = Lens("repeater R", layout.sideRight, 0.065f, Amber);
+            blinkL[0] = Lens("blink FL", "frontLeft", layout.frontLeft, 0.075f, Amber);
+            blinkL[1] = Lens("blink RL", "rearLeft", layout.rearLeft, 0.075f, Amber);
+            blinkL[2] = Lens("repeater L", "sideLeft", layout.sideLeft, 0.065f, Amber);
+            blinkR[0] = Lens("blink FR", "frontRight", layout.frontRight, 0.075f, Amber);
+            blinkR[1] = Lens("blink RR", "rearRight", layout.rearRight, 0.075f, Amber);
+            blinkR[2] = Lens("repeater R", "sideRight", layout.sideRight, 0.065f, Amber);
             if (Controls == null) return;
 
             brakeOn = new GameObject("tail (braking)");
             brakeOn.transform.SetParent(transform, false);
-            foreach (var socket in new[] { layout.brakeLeft, layout.brakeRight })
+            for (int side = 0; side < 2; side++)
             {
-                GameObject lens = Lens("brake lens", socket, 0.095f, TailBright);
+                GameObject lens = Lens("brake lens", side == 0 ? "brakeLeft" : "brakeRight", side == 0 ? layout.brakeLeft : layout.brakeRight, 0.095f, TailBright);
                 if (lens == null) continue;
-                lens.transform.SetParent(brakeOn.transform, false);
+                lens.transform.SetParent(brakeOn.transform, true);
                 lens.SetActive(true);
             }
             brakeOn.SetActive(false);
-            reverseLamp = Lens("reverse", layout.reverse, 0.065f, Head);
+            reverseLamp = Lens("reverse", "reverse", layout.reverse, 0.065f, Head);
         }
 
-        GameObject Lens(string name, SignalSocket socket, float size, Color colour)
+        Transform lampParts;
+
+        static bool Socket(SignalSocket socket) { return socket != null && socket.normal.sqrMagnitude >= 0.01f; }
+
+        Vector3 At(SignalSocket socket)
         {
-            if (socket == null || socket.normal.sqrMagnitude < 0.01f) return null;
-            Vector3 scale = new Vector3(Width, Width, Length);
-            Vector3 normal = new Vector3(socket.normal.x / Width, socket.normal.y / Width, socket.normal.z / Length).normalized;
-            Vector3 centre = Vector3.Scale(socket.position, scale) + Vector3.forward * CentreZ;
+            return Vector3.Scale(socket.position, new Vector3(importedWidth, importedWidth, Length)) + Vector3.forward * CentreZ;
+        }
+
+        /// <summary>A lamp of an imported car, off until it is lit: the model's own part "lamp brakeLeft" and so on when it
+        /// has one, so the real shape of the lamp lights up, and otherwise a small plate at the socket.</summary>
+        GameObject Lens(string name, string part, SignalSocket socket, float size, Color colour)
+        {
+            foreach (var r in lampParts.GetComponentsInChildren<Renderer>(true))
+                if (r.name == "lamp " + part)
+                {
+                    r.sharedMaterial = Flat(colour);
+                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    r.gameObject.SetActive(false);
+                    return r.gameObject;
+                }
+            if (!Socket(socket)) return null;
+            Vector3 normal = new Vector3(socket.normal.x / importedWidth, socket.normal.y / importedWidth, socket.normal.z / Length).normalized;
+            Vector3 centre = At(socket);
             var lens = Lamp(name, centre + normal * 0.003f, new Vector3(size, 0.028f, 0.004f), colour);
             lens.transform.localRotation = Quaternion.LookRotation(normal);
             lens.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -251,8 +278,9 @@ namespace DriveSim.Game
             }
             if (asset == null) return false;
             modelPath = LocalVehicles + "/" + asset.name;
+            importedWidth = 0f;   // keep the model's own proportions
             return LocalDriveSimModel.Place(asset, modelPath, transform,
-                Vector3.forward * CentreZ, Quaternion.identity, Width, Length, Controls != null ? Paint : (Color?)null);
+                Vector3.forward * CentreZ, Quaternion.identity, ref importedWidth, Length, Controls != null ? Paint : (Color?)null);
         }
 
         void ShowOriginalWheels(bool visible)
@@ -354,20 +382,29 @@ namespace DriveSim.Game
             plate.transform.localPosition = centre;
             plate.transform.localRotation = Quaternion.Euler(0, yaw, 0);
             Sub(plate.transform, new Vector3(0, 0, 0), new Vector3(0.52f, 0.11f, 0.01f), Flat(new Color(0.96f, 0.96f, 0.94f)));
-            Sub(plate.transform, new Vector3(-0.235f, 0, 0.002f), new Vector3(0.05f, 0.11f, 0.008f), Flat(new Color(0.0f, 0.2f, 0.6f)));
-            Font f = null;
-            try { f = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); } catch (System.ArgumentException) { }
-            if (f == null) try { f = Resources.GetBuiltinResource<Font>("Arial.ttf"); } catch (System.ArgumentException) { }
-            if (f == null) return;
-            var t = new GameObject("plate text");
-            t.transform.SetParent(plate.transform, false);
-            t.transform.localPosition = new Vector3(0.02f, 0, 0.007f);
-            t.transform.localRotation = Quaternion.Euler(0, 180f, 0);   // TextMesh reads from -z; the plate faces +z
-            var tm = t.AddComponent<TextMesh>();
-            tm.font = f; t.GetComponent<MeshRenderer>().sharedMaterial = f.material;
-            tm.text = "DRV 516"; tm.anchor = TextAnchor.MiddleCenter; tm.alignment = TextAlignment.Center;
-            tm.characterSize = 0.012f; tm.fontSize = 64; tm.color = new Color(0.08f, 0.08f, 0.08f);
+            // Blue at the left end as it is read: the plate faces +z, so that is +x.
+            Sub(plate.transform, new Vector3(0.235f, 0, 0.002f), new Vector3(0.05f, 0.11f, 0.008f), Flat(new Color(0.0f, 0.2f, 0.6f)));
+            // Lettered in strokes, not a TextMesh: the font's own shader draws over everything, so the far plate showed
+            // through the car, backwards.
+            var t = new GameObject("plate text").transform;
+            t.SetParent(plate.transform, false);
+            t.localPosition = new Vector3(-0.02f, 0, 0.0075f);
+            t.localRotation = Quaternion.Euler(0, 180f, 0);   // strokes face -z; the plate faces +z
+            var ink = new ShapeSink();
+            const float w = 0.036f, h = 0.068f, step = 0.056f;
+            for (int k = 0; k < PlateText.Length; k++)
+                ink.Strokes(Flat(new Color(0.08f, 0.08f, 0.08f)), PlateText[k], new Vector3(-3f * step - w * 0.5f + (k < 3 ? k : k + 1) * step, -h * 0.5f, 0f), w, h, 0.0095f);
+            ink.Flush(t);
         }
+
+        // DRV 516
+        static readonly float[][][] PlateText =
+        {
+            new[] { new float[] { 0, 0, 0, 1, .6f, 1, 1, .7f, 1, .3f, .6f, 0, 0, 0 } },
+            new[] { new float[] { 0, 0, 0, 1, 1, 1, 1, .5f, 0, .5f }, new float[] { .4f, .5f, 1, 0 } },
+            new[] { new float[] { 0, 1, .5f, 0, 1, 1 } },
+            TrackView.Digits[5], TrackView.Digits[1], TrackView.Digits[6],
+        };
 
         void Sub(Transform parent, Vector3 pos, Vector3 size, Material m)
         {
@@ -489,6 +526,14 @@ namespace DriveSim.Game
         public static bool Place(GameObject asset, string path, Transform parent, Vector3 centre,
             Quaternion facing, float width, float length, Color? paint = null)
         {
+            return Place(asset, path, parent, centre, facing, ref width, length, paint);
+        }
+
+        /// <summary>Width 0: one scale all round, from the length; `width` comes back as the width that gave. A car's
+        /// bounds are as wide as its door mirrors, so fitting them to the body's width made it narrow and low.</summary>
+        public static bool Place(GameObject asset, string path, Transform parent, Vector3 centre,
+            Quaternion facing, ref float width, float length, Color? paint)
+        {
             var root = new GameObject(asset.name) { hideFlags = HideFlags.DontSave };
             root.transform.SetParent(parent, false);
             var model = Object.Instantiate(asset, root.transform, false);
@@ -520,6 +565,7 @@ namespace DriveSim.Game
                 if (Application.isPlaying) Object.Destroy(root); else Object.DestroyImmediate(root);
                 return false;
             }
+            if (width <= 0f) width = bounds.size.x * length / bounds.size.z;
             Vector3 scale = new Vector3(width / bounds.size.x, width / bounds.size.x, length / bounds.size.z);
             Vector3 foot = new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
             root.transform.localRotation = facing;
@@ -527,6 +573,17 @@ namespace DriveSim.Game
             root.transform.localPosition = centre - facing * Vector3.Scale(foot, scale);
             ApplyLook(path, renderers, paint);
             return true;
+        }
+
+        /// <summary>The model's own paint, or the asked-for one where the model is recoloured or names no paint.</summary>
+        public static Color PaintOf(string path, Color asked)
+        {
+            var json = Resources.Load<TextAsset>(path + "/look");
+            var look = json == null ? null : JsonUtility.FromJson<Look>(json.text);
+            if (look?.surfaces != null)
+                foreach (Surface s in look.surfaces)
+                    if (!s.paint && s.texture.Length == 0 && s.id.EndsWith("paint", System.StringComparison.Ordinal)) return new Color(s.r, s.g, s.b);
+            return asked;
         }
 
         static void ApplyLook(string path, Renderer[] renderers, Color? paint)
@@ -559,6 +616,8 @@ namespace DriveSim.Game
                         m.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
                         m.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
                         m.SetInt("_ZWrite", 0);
+                        // A build only keeps this kind of the Standard shader because Resources/DriveSim/CarGlass.mat uses it;
+                        // without that material every window is drawn solid.
                         m.EnableKeyword(urp ? "_SURFACE_TYPE_TRANSPARENT" : "_ALPHABLEND_ON");
                         m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
                     }

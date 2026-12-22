@@ -62,7 +62,7 @@ namespace DriveSim.Game
         readonly List<Transform> npcViews = new List<Transform>(); readonly List<Transform> pedViews = new List<Transform>();
         readonly List<CarBody> npcBodies = new List<CarBody>();
         readonly List<LorryBody> npcBoxes = new List<LorryBody>();   // vans and lorries, null for cars and buses
-        readonly List<Renderer[]> signalLamps = new List<Renderer[]>();   // per signal: red, yellow, green
+        readonly List<Renderer[]> signalLamps = new List<Renderer[]>();   // per signal: red, yellow, green, for each of its heads
         double accumulator;
         string error;
 
@@ -138,7 +138,7 @@ namespace DriveSim.Game
             SetPaused(false);
             foreach (var v in npcViews) if (v != null) Destroy(v.gameObject);
             npcViews.Clear(); npcBodies.Clear(); npcBoxes.Clear(); foreach (var v in pedViews) if (v != null) Destroy(v.gameObject); pedViews.Clear(); pedFigures.Clear(); havePrev = false;
-            foreach (var lamps in signalLamps) if (lamps.Length > 0 && lamps[0] != null) Destroy(lamps[0].transform.parent.gameObject); signalLamps.Clear(); direction = remarkText = null;
+            foreach (var lamps in signalLamps) for (int h = 0; h < lamps.Length; h += 3) if (lamps[h] != null) Destroy(lamps[h].transform.parent.gameObject); signalLamps.Clear(); direction = remarkText = null;
             sim = null; lesson = null; Report = null; error = null; Waiting = false; JustOpened = null;
             eventsSeen = 0; accumulator = 0; clock = 0; Aborted = false;
             if (Restarted != null) Restarted();
@@ -279,32 +279,95 @@ namespace DriveSim.Game
             Speak();
         }
 
-        // A vehicle signal: pole, black housing, red over yellow over green facing the traffic it governs.
+        // A vehicle signal, as TSFS 2014:30 wants it: the lower edge of the green lens 2.3 m up, 20 cm lenses, and at
+        // least two signals for every approach, one of them on the left. That one hangs on the pole of the signal for the
+        // oncoming traffic, across the junction. A third hangs across the junction on the right: at the stop line the
+        // near signal is above the windscreen and the left one behind the pillar, so that is the one the driver reads.
+        const float GreenLensY = 2.41f, LensM = 0.21f, LensStep = 0.30f;
+
         Renderer[] MakeSignal(TrafficSignal sg)
         {
+            var at = new Vector3((float)sg.Pos.X, 0f, (float)sg.Pos.Y);
+            float yaw = 90f - (float)sg.FacingDeg;
             var root = new GameObject("signal:" + sg.Id).transform;
             root.SetParent(transform, false);
-            root.position = new Vector3((float)sg.Pos.X, 0f, (float)sg.Pos.Y);
-            root.rotation = Quaternion.Euler(0f, 90f - (float)sg.FacingDeg, 0f);
-            Part(root, PrimitiveType.Cylinder, new Vector3(0, 1.5f, 0), new Vector3(0.12f, 1.5f, 0.12f), new Color(0.35f, 0.41f, 0.47f));
+            root.position = at; root.rotation = Quaternion.Euler(0f, yaw, 0f);
+            SignalPole(root);
+            var lamps = new List<Renderer>();
+            lamps.AddRange(SignalHead(root, 0.17f));
+
+            TrafficSignal across = null;
+            foreach (var o in track.Signals)
+            {
+                double turn = System.Math.Abs(((o.FacingDeg - sg.FacingDeg) % 360 + 360) % 360 - 180);
+                if (o != sg && turn < 20 && Vec2.Distance(o.Pos, sg.Pos) < 30) { across = o; break; }
+            }
+            var second = new GameObject("signal:" + sg.Id + " left").transform;
+            second.SetParent(transform, false);
+            second.rotation = root.rotation;
+            if (across != null) second.position = new Vector3((float)across.Pos.X, 0f, (float)across.Pos.Y);
+            else
+            {
+                // Nobody comes the other way: its own pole, straight across the street.
+                Vec2 a = sg.LineA, b = sg.LineB; if (Vec2.Distance(sg.Pos, a) > Vec2.Distance(sg.Pos, b)) { var t = a; a = b; b = t; }
+                Vec2 u = b - a; double l = System.Math.Max(0.1, u.Length); u = u * (1.0 / l);
+                Vec2 q = sg.Pos + u * (((b - sg.Pos).X * u.X + (b - sg.Pos).Y * u.Y) + 1.1);
+                second.position = new Vector3((float)q.X, 0f, (float)q.Y);
+                SignalPole(second);
+            }
+            lamps.AddRange(SignalHead(second, 0.17f));
+
+            // Across on the right, on the pole that stands there for the cross traffic, or on its own.
+            double face = sg.FacingDeg * System.Math.PI / 180.0;
+            Vec2 ahead = new Vec2(-System.Math.Cos(face), -System.Math.Sin(face));
+            double far = 13;   // as far as across an ordinary junction: nearer, the inside mirror hides it
+            if (across != null) { Vec2 d = across.Pos - sg.Pos; far = d.X * ahead.X + d.Y * ahead.Y; }
+            Vec2 corner = sg.Pos + ahead * far;
+            bool shared = false;
+            foreach (var o in track.Signals) if (o != sg && Vec2.Distance(o.Pos, corner) < 3) { corner = o.Pos; shared = true; break; }
+            var third = new GameObject("signal:" + sg.Id + " far right").transform;
+            third.SetParent(transform, false);
+            third.position = new Vector3((float)corner.X, 0f, (float)corner.Y); third.rotation = root.rotation;
+            if (!shared) SignalPole(third);
+            // Held further out, so it clears the heads facing the other streets.
+            const float arm = 0.44f;
+            for (int s = 0; s < 2; s++) Part(third, PrimitiveType.Cube, new Vector3(0f, GreenLensY + s * 2f * LensStep, arm * 0.5f), new Vector3(0.04f, 0.04f, arm), VisualLook.Graphite);
+            lamps.AddRange(SignalHead(third, arm));
+            return lamps.ToArray();
+        }
+
+        static void SignalPole(Transform root)
+        {
+            const float top = GreenLensY + 2f * LensStep + 0.3f;
+            Part(root, PrimitiveType.Cylinder, new Vector3(0, top * 0.5f, 0), new Vector3(0.11f, top * 0.5f, 0.11f), new Color(0.35f, 0.41f, 0.47f));
+        }
+
+        /// <summary>Red over yellow over green in a black housing with a dark screen behind, in front of the pole. Two of
+        /// them fit back to back on one pole.</summary>
+        static Renderer[] SignalHead(Transform root, float forward)
+        {
+            float mid = GreenLensY + LensStep;
+            Part(root, PrimitiveType.Cube, new Vector3(0, mid, forward - 0.07f), new Vector3(0.50f, 1.16f, 0.02f), VisualLook.Graphite);
             var housing = new GameObject("bevelled signal housing");
             housing.transform.SetParent(root, false);
-            housing.transform.localPosition = new Vector3(0, 3.35f, 0);
-            housing.transform.localScale = new Vector3(0.38f, 1.05f, 0.26f);
+            housing.transform.localPosition = new Vector3(0, mid, forward);
+            housing.transform.localScale = new Vector3(0.32f, 0.98f, 0.18f);
             housing.AddComponent<MeshFilter>().sharedMesh = VisualLook.ChamferedBox;
             housing.AddComponent<MeshRenderer>().sharedMaterial = SignalHousing(VisualLook.Graphite);
             var lamps = new Renderer[3];
             for (int k = 0; k < 3; k++)
             {
-                float y = 3.67f - k * 0.32f;
-                // The lamp centres, order and colour state stay the same; a small visor separates each lens.
-                Part(root, PrimitiveType.Cube, new Vector3(0, y + 0.134f, 0.15f), new Vector3(0.28f, 0.028f, 0.12f), VisualLook.Graphite);
+                float y = GreenLensY + (2 - k) * LensStep;
+                // A deep hood round each lens, so a driver at the line does not take the cross street's green for their own.
+                Part(root, PrimitiveType.Cube, new Vector3(0, y + 0.122f, forward + 0.215f), new Vector3(0.25f, 0.014f, 0.25f), VisualLook.Graphite);
+                for (int s = -1; s <= 1; s += 2)
+                    Part(root, PrimitiveType.Cube, new Vector3(s * 0.12f, y, forward + 0.215f), new Vector3(0.014f, 0.24f, 0.25f), VisualLook.Graphite);
                 var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 Destroy(go.GetComponent<Collider>());
                 go.transform.SetParent(root, false);
-                go.transform.localPosition = new Vector3(0, y, 0.12f);
+                go.transform.localPosition = new Vector3(0, y, forward + 0.09f);
                 go.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-                go.transform.localScale = new Vector3(0.24f, 0.04f, 0.24f);
+                go.transform.localScale = new Vector3(LensM, 0.015f, LensM);
                 lamps[k] = go.GetComponent<Renderer>();
                 lamps[k].sharedMaterial = LampMat(LampOff[k]);
             }
@@ -477,9 +540,12 @@ namespace DriveSim.Game
             {
                 SignalLight l = sim.Lights[i];
                 bool r = l == SignalLight.Red || l == SignalLight.RedYellow, y = l == SignalLight.Yellow || l == SignalLight.RedYellow, g = l == SignalLight.Green;
-                signalLamps[i][0].sharedMaterial = LampMat(r ? LampOn[0] : LampOff[0]);
-                signalLamps[i][1].sharedMaterial = LampMat(y ? LampOn[1] : LampOff[1]);
-                signalLamps[i][2].sharedMaterial = LampMat(g ? LampOn[2] : LampOff[2]);
+                for (int h = 0; h + 2 < signalLamps[i].Length; h += 3)   // every head of this signal shows the same
+                {
+                    signalLamps[i][h].sharedMaterial = LampMat(r ? LampOn[0] : LampOff[0]);
+                    signalLamps[i][h + 1].sharedMaterial = LampMat(y ? LampOn[1] : LampOff[1]);
+                    signalLamps[i][h + 2].sharedMaterial = LampMat(g ? LampOn[2] : LampOff[2]);
+                }
             }
             // Far away (beyond the fog's thick part) people and cars are not drawn or animated: a big town has
             // hundreds of each, and the CPU cost of posing them is real on a phone.
@@ -550,24 +616,33 @@ namespace DriveSim.Game
         // Full for `seconds`, then a one-second fade.
         float Fade(float saidAt, float seconds) { return Mathf.Clamp01(1f - (clock - saidAt - seconds)); }
 
+        /// <summary>Words on a card that always fit it: the card grows upwards to half as high again, then the letters shrink.</summary>
+        static void CardLabel(Rect r, string text)
+        {
+            GUIStyle st = GameUI.CardText; var c = new GUIContent(text); int keep = st.fontSize;
+            float most = r.height * 1.5f, need = st.CalcHeight(c, r.width);
+            while (need > most && st.fontSize > 9) { st.fontSize--; need = st.CalcHeight(c, r.width); }
+            float h = Mathf.Clamp(need, r.height, most);
+            GUI.Label(new Rect(r.x, r.yMax - h, r.width, h), c, st);
+            st.fontSize = keep;
+        }
+
         void OnGUI()
         {
             if (error != null) { GUI.Label(new Rect(10, 10, 900, 60), "Track error: " + error, GameUI.Label); return; }
             if (sim == null) return;
             float u = GameUI.Unit;
             bool sv = Language != "en";
-            // Speed: the Speedometer component draws it, top left under the pause button.
+            // Speed: the Speedometer component draws it, at the bottom beside the instructor's words.
             if (Report != null && lesson == null)
                 GUI.Label(new Rect(10f, 10f + u * 4.0f, u * 4f, u * 0.65f), string.Format("Score {0} ({1})", Report.Score, Report.Passed ? "pass" : "fail"), GameUI.Pill);
             if (lesson == null) return;
 
             // Between the pedals and the steering, never under them.
-            float side = Controls != null ? Mathf.Max(20f, Controls.SideReserve) : 20f;
-            float w = Mathf.Min(Screen.width - 2f * side, u * 13f), x = (Screen.width - w) / 2f;
-            Rect bottom = new Rect(x, Screen.height - u * 1.9f - 10f, w, u * 1.9f);
+            Rect bottom = Speedometer.BesideIt(this, u * 1.9f);
             if (Aborted)
             {
-                GUI.Label(bottom, sv ? "Lektionen avbröts. Den räknas inte som godkänd eller underkänd." : "Lesson stopped. It counts as neither passed nor failed.", GameUI.CardText);
+                CardLabel(bottom, sv ? "Lektionen avbröts. Den räknas inte som godkänd eller underkänd." : "Lesson stopped. It counts as neither passed nor failed.");
                 return;
             }
 
@@ -583,7 +658,7 @@ namespace DriveSim.Game
             if (direction != null)
             {
                 float a = directionIsVerdict ? 1f : Fade(directionAt, LineSeconds);
-                if (a > 0f) { GUI.color = GameUI.Alpha(keep, keep.a * a); GUI.Label(bottom, direction, GameUI.CardText); }
+                if (a > 0f) { GUI.color = GameUI.Alpha(keep, keep.a * a); CardLabel(bottom, direction); }
             }
             if (remarkText != null)
             {
