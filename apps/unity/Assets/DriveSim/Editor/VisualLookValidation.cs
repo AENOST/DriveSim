@@ -15,9 +15,9 @@ namespace DriveSim.EditorTools
             CheckMesh(VisualLook.ChamferedBox, 100, new Vector3(1f, 1f, 1f), 0.01f);
             CheckMesh(VisualLook.FacetedSphere, 100, Vector3.one, 0.13f);
             CheckMesh(VisualLook.SteeringRing, 300, new Vector3(0.404f, 0.404f, 0.034f), 0.008f);
-            CheckTexture(VisualLook.Asphalt, "asphalt");
-            CheckTexture(VisualLook.Paving, "paving");
-            CheckTexture(VisualLook.Island, "island");
+            CheckTexture(VisualLook.Asphalt, "asphalt", 512);   // 512 since 2026-12-22 (stones, cracks)
+            CheckTexture(VisualLook.Paving, "paving", 512);
+            CheckTexture(VisualLook.Island, "island", 256);
             Require(VisualLook.Asphalt == VisualLook.Asphalt && VisualLook.ChamferedBox == VisualLook.ChamferedBox,
                 "Procedural assets should be shared, not generated for each renderer.");
             Require(VisualLook.LearnerPaint.b > VisualLook.LearnerPaint.r && VisualLook.LearnerPaint.b > VisualLook.LearnerPaint.g,
@@ -43,10 +43,10 @@ namespace DriveSim.EditorTools
             }
         }
 
-        static void CheckTexture(Texture2D tex, string name)
+        static void CheckTexture(Texture2D tex, string name, int size)
         {
-            Require(tex != null && tex.width == 256 && tex.height == 256 && tex.mipmapCount > 1,
-                name + ": expected 256px mipmapped texture");
+            Require(tex != null && tex.width == size && tex.height == size && tex.mipmapCount > 1,
+                name + ": expected " + size + "px mipmapped texture");
             Require(tex.wrapMode == TextureWrapMode.Repeat && tex.filterMode == FilterMode.Trilinear,
                 name + ": surface sampling");
         }
