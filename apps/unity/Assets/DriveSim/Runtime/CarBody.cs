@@ -382,20 +382,29 @@ namespace DriveSim.Game
             plate.transform.localPosition = centre;
             plate.transform.localRotation = Quaternion.Euler(0, yaw, 0);
             Sub(plate.transform, new Vector3(0, 0, 0), new Vector3(0.52f, 0.11f, 0.01f), Flat(new Color(0.96f, 0.96f, 0.94f)));
-            Sub(plate.transform, new Vector3(-0.235f, 0, 0.002f), new Vector3(0.05f, 0.11f, 0.008f), Flat(new Color(0.0f, 0.2f, 0.6f)));
-            Font f = null;
-            try { f = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); } catch (System.ArgumentException) { }
-            if (f == null) try { f = Resources.GetBuiltinResource<Font>("Arial.ttf"); } catch (System.ArgumentException) { }
-            if (f == null) return;
-            var t = new GameObject("plate text");
-            t.transform.SetParent(plate.transform, false);
-            t.transform.localPosition = new Vector3(0.02f, 0, 0.007f);
-            t.transform.localRotation = Quaternion.Euler(0, 180f, 0);   // TextMesh reads from -z; the plate faces +z
-            var tm = t.AddComponent<TextMesh>();
-            tm.font = f; t.GetComponent<MeshRenderer>().sharedMaterial = f.material;
-            tm.text = "DRV 516"; tm.anchor = TextAnchor.MiddleCenter; tm.alignment = TextAlignment.Center;
-            tm.characterSize = 0.012f; tm.fontSize = 64; tm.color = new Color(0.08f, 0.08f, 0.08f);
+            // Blue at the left end as it is read: the plate faces +z, so that is +x.
+            Sub(plate.transform, new Vector3(0.235f, 0, 0.002f), new Vector3(0.05f, 0.11f, 0.008f), Flat(new Color(0.0f, 0.2f, 0.6f)));
+            // Lettered in strokes, not a TextMesh: the font's own shader draws over everything, so the far plate showed
+            // through the car, backwards.
+            var t = new GameObject("plate text").transform;
+            t.SetParent(plate.transform, false);
+            t.localPosition = new Vector3(-0.02f, 0, 0.0075f);
+            t.localRotation = Quaternion.Euler(0, 180f, 0);   // strokes face -z; the plate faces +z
+            var ink = new ShapeSink();
+            const float w = 0.036f, h = 0.068f, step = 0.056f;
+            for (int k = 0; k < PlateText.Length; k++)
+                ink.Strokes(Flat(new Color(0.08f, 0.08f, 0.08f)), PlateText[k], new Vector3(-3f * step - w * 0.5f + (k < 3 ? k : k + 1) * step, -h * 0.5f, 0f), w, h, 0.0095f);
+            ink.Flush(t);
         }
+
+        // DRV 516
+        static readonly float[][][] PlateText =
+        {
+            new[] { new float[] { 0, 0, 0, 1, .6f, 1, 1, .7f, 1, .3f, .6f, 0, 0, 0 } },
+            new[] { new float[] { 0, 0, 0, 1, 1, 1, 1, .5f, 0, .5f }, new float[] { .4f, .5f, 1, 0 } },
+            new[] { new float[] { 0, 1, .5f, 0, 1, 1 } },
+            TrackView.Digits[5], TrackView.Digits[1], TrackView.Digits[6],
+        };
 
         void Sub(Transform parent, Vector3 pos, Vector3 size, Material m)
         {
