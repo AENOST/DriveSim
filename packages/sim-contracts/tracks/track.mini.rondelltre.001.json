@@ -1,7 +1,7 @@
 {
   "schema": "drivesim.track/1",
   "id": "track.mini.rondelltre.001",
-  "version": 1,
+  "version": 2,
   "family": "urban",
   "title": {
     "sv": "Rondell med tre avfarter – mer trafik åt alla håll",
@@ -1262,7 +1262,144 @@
       }
     ],
     "crossings": [],
-    "pedestrians": [],
+    "pedestrians": [
+      {
+        "id": "walk_w1",
+        "path": [
+          [
+            -200,
+            7.5
+          ],
+          [
+            -60,
+            7.5
+          ]
+        ],
+        "speed_kmh": 4.5,
+        "spawn_t": 2,
+        "period_s": 115.0,
+        "vary": true
+      },
+      {
+        "id": "walk_w2",
+        "path": [
+          [
+            -60,
+            -7.5
+          ],
+          [
+            -170,
+            -7.5
+          ]
+        ],
+        "speed_kmh": 4,
+        "spawn_t": 9,
+        "period_s": 102.0,
+        "vary": true
+      },
+      {
+        "id": "walk_e1",
+        "path": [
+          [
+            50,
+            7.5
+          ],
+          [
+            180,
+            7.5
+          ]
+        ],
+        "speed_kmh": 4.5,
+        "spawn_t": 5,
+        "period_s": 107.0,
+        "vary": true
+      },
+      {
+        "id": "walk_e2",
+        "path": [
+          [
+            200,
+            -7.5
+          ],
+          [
+            70,
+            -7.5
+          ]
+        ],
+        "speed_kmh": 4,
+        "spawn_t": 12,
+        "period_s": 120.0,
+        "vary": true
+      },
+      {
+        "id": "walk_n1",
+        "path": [
+          [
+            7.5,
+            50
+          ],
+          [
+            7.5,
+            160
+          ]
+        ],
+        "speed_kmh": 4.5,
+        "spawn_t": 3,
+        "period_s": 91.0,
+        "vary": true
+      },
+      {
+        "id": "walk_n2",
+        "path": [
+          [
+            -7.5,
+            170
+          ],
+          [
+            -7.5,
+            60
+          ]
+        ],
+        "speed_kmh": 4,
+        "spawn_t": 7,
+        "period_s": 102.0,
+        "vary": true
+      },
+      {
+        "id": "walk_s1",
+        "path": [
+          [
+            7.5,
+            -160
+          ],
+          [
+            7.5,
+            -50
+          ]
+        ],
+        "speed_kmh": 4.5,
+        "spawn_t": 6,
+        "period_s": 91.0,
+        "vary": true
+      },
+      {
+        "id": "walk_s2",
+        "path": [
+          [
+            -7.5,
+            -60
+          ],
+          [
+            -7.5,
+            -170
+          ]
+        ],
+        "speed_kmh": 4,
+        "spawn_t": 11,
+        "period_s": 102.0,
+        "vary": true
+      }
+    ],
     "signals": [],
     "bumps": []
   },
@@ -1299,6 +1436,14 @@
           ],
           "gap_s": 4
         }
+      ],
+      "respawn_s": 32,
+      "vary_s": 90,
+      "follow_s": 2.0,
+      "accel": 2.5,
+      "alt": [
+        "r_e_n",
+        "r_e_s"
       ]
     },
     {
@@ -1325,6 +1470,14 @@
           ],
           "gap_s": 4
         }
+      ],
+      "respawn_s": 27,
+      "vary_s": 70,
+      "follow_s": 1.8,
+      "accel": 2.6,
+      "alt": [
+        "r_e_n",
+        "r_e_s"
       ]
     },
     {
@@ -1351,6 +1504,14 @@
           ],
           "gap_s": 4
         }
+      ],
+      "respawn_s": 39,
+      "vary_s": 34,
+      "follow_s": 2.3,
+      "accel": 2.1,
+      "alt": [
+        "r_e_n",
+        "r_e_s"
       ]
     },
     {
@@ -1377,6 +1538,14 @@
           ],
           "gap_s": 4
         }
+      ],
+      "respawn_s": 33,
+      "vary_s": 36,
+      "follow_s": 2.1,
+      "accel": 1.7,
+      "alt": [
+        "r_e_n",
+        "r_e_s"
       ]
     },
     {
@@ -1403,6 +1572,14 @@
           ],
           "gap_s": 4
         }
+      ],
+      "respawn_s": 17,
+      "vary_s": 66,
+      "follow_s": 2.6,
+      "accel": 2.0,
+      "alt": [
+        "r_e_n",
+        "r_e_s"
       ]
     },
     {
@@ -1429,6 +1606,14 @@
           ],
           "gap_s": 4
         }
+      ],
+      "respawn_s": 24,
+      "vary_s": 88,
+      "follow_s": 2.3,
+      "accel": 2.4,
+      "alt": [
+        "r_e_n",
+        "r_e_s"
       ]
     },
     {
@@ -1455,6 +1640,14 @@
           ],
           "gap_s": 4
         }
+      ],
+      "respawn_s": 35,
+      "vary_s": 57,
+      "follow_s": 2.3,
+      "accel": 1.7,
+      "alt": [
+        "r_e_n",
+        "r_e_s"
       ]
     },
     {
@@ -1481,6 +1674,14 @@
           ],
           "gap_s": 4
         }
+      ],
+      "respawn_s": 21,
+      "vary_s": 73,
+      "follow_s": 1.9,
+      "accel": 1.8,
+      "alt": [
+        "r_e_n",
+        "r_e_s"
       ]
     },
     {
@@ -1507,6 +1708,14 @@
           ],
           "gap_s": 4
         }
+      ],
+      "respawn_s": 45,
+      "vary_s": 75,
+      "follow_s": 2.2,
+      "accel": 1.8,
+      "alt": [
+        "r_e_n",
+        "r_e_s"
       ]
     },
     {
@@ -1533,7 +1742,13 @@
           ],
           "gap_s": 4
         }
-      ]
+      ],
+      "kind": "lorry",
+      "length_m": 8.5,
+      "accel": 1.2,
+      "respawn_s": 15,
+      "vary_s": 21,
+      "follow_s": 2.5
     },
     {
       "id": "e_n_1",
@@ -1559,6 +1774,16 @@
           ],
           "gap_s": 4
         }
+      ],
+      "kind": "van",
+      "length_m": 5.2,
+      "respawn_s": 37,
+      "vary_s": 81,
+      "follow_s": 1.8,
+      "accel": 1.7,
+      "alt": [
+        "r_e_s",
+        "r_e_w"
       ]
     },
     {
@@ -1585,6 +1810,14 @@
           ],
           "gap_s": 4
         }
+      ],
+      "respawn_s": 45,
+      "vary_s": 36,
+      "follow_s": 2.4,
+      "accel": 1.9,
+      "alt": [
+        "r_e_s",
+        "r_e_w"
       ]
     },
     {
@@ -1611,6 +1844,14 @@
           ],
           "gap_s": 4
         }
+      ],
+      "respawn_s": 34,
+      "vary_s": 90,
+      "follow_s": 1.7,
+      "accel": 2.1,
+      "alt": [
+        "r_e_s",
+        "r_e_w"
       ]
     },
     {
@@ -1637,6 +1878,14 @@
           ],
           "gap_s": 4
         }
+      ],
+      "respawn_s": 23,
+      "vary_s": 25,
+      "follow_s": 2.6,
+      "accel": 1.7,
+      "alt": [
+        "r_e_n",
+        "r_e_w"
       ]
     },
     {
@@ -1663,6 +1912,14 @@
           ],
           "gap_s": 4
         }
+      ],
+      "respawn_s": 16,
+      "vary_s": 66,
+      "follow_s": 2.6,
+      "accel": 2.0,
+      "alt": [
+        "r_e_n",
+        "r_e_w"
       ]
     },
     {
@@ -1689,6 +1946,16 @@
           ],
           "gap_s": 4
         }
+      ],
+      "kind": "van",
+      "length_m": 5.2,
+      "respawn_s": 34,
+      "vary_s": 54,
+      "follow_s": 2.0,
+      "accel": 2.1,
+      "alt": [
+        "r_e_n",
+        "r_e_w"
       ]
     },
     {
@@ -1715,6 +1982,14 @@
           ],
           "gap_s": 4
         }
+      ],
+      "respawn_s": 23,
+      "vary_s": 68,
+      "follow_s": 1.9,
+      "accel": 2.3,
+      "alt": [
+        "r_n_e",
+        "r_n_w"
       ]
     },
     {
@@ -1741,6 +2016,14 @@
           ],
           "gap_s": 4
         }
+      ],
+      "respawn_s": 41,
+      "vary_s": 46,
+      "follow_s": 2.0,
+      "accel": 2.3,
+      "alt": [
+        "r_n_e",
+        "r_n_w"
       ]
     },
     {
@@ -1767,6 +2050,14 @@
           ],
           "gap_s": 4
         }
+      ],
+      "respawn_s": 22,
+      "vary_s": 66,
+      "follow_s": 2.6,
+      "accel": 1.7,
+      "alt": [
+        "r_n_e",
+        "r_n_w"
       ]
     },
     {
@@ -1793,6 +2084,14 @@
           ],
           "gap_s": 4
         }
+      ],
+      "respawn_s": 16,
+      "vary_s": 68,
+      "follow_s": 1.8,
+      "accel": 2.5,
+      "alt": [
+        "r_n_e",
+        "r_n_w"
       ]
     },
     {
@@ -1819,6 +2118,14 @@
           ],
           "gap_s": 4
         }
+      ],
+      "respawn_s": 26,
+      "vary_s": 80,
+      "follow_s": 1.8,
+      "accel": 2.0,
+      "alt": [
+        "r_n_e",
+        "r_n_w"
       ]
     },
     {
@@ -1845,6 +2152,14 @@
           ],
           "gap_s": 4
         }
+      ],
+      "respawn_s": 18,
+      "vary_s": 74,
+      "follow_s": 1.7,
+      "accel": 2.4,
+      "alt": [
+        "r_n_e",
+        "r_n_w"
       ]
     },
     {
@@ -1871,6 +2186,16 @@
           ],
           "gap_s": 4
         }
+      ],
+      "kind": "van",
+      "length_m": 5.2,
+      "respawn_s": 28,
+      "vary_s": 89,
+      "follow_s": 2.4,
+      "accel": 2.1,
+      "alt": [
+        "r_n_e",
+        "r_n_s"
       ]
     },
     {
@@ -1897,6 +2222,14 @@
           ],
           "gap_s": 4
         }
+      ],
+      "respawn_s": 15,
+      "vary_s": 49,
+      "follow_s": 2.5,
+      "accel": 2.1,
+      "alt": [
+        "r_n_e",
+        "r_n_s"
       ]
     },
     {
@@ -1923,6 +2256,14 @@
           ],
           "gap_s": 4
         }
+      ],
+      "respawn_s": 34,
+      "vary_s": 45,
+      "follow_s": 2.0,
+      "accel": 2.1,
+      "alt": [
+        "r_n_e",
+        "r_n_s"
       ]
     },
     {
@@ -1949,6 +2290,14 @@
           ],
           "gap_s": 4
         }
+      ],
+      "respawn_s": 37,
+      "vary_s": 78,
+      "follow_s": 2.5,
+      "accel": 2.1,
+      "alt": [
+        "r_n_e",
+        "r_n_s"
       ]
     },
     {
@@ -1975,6 +2324,14 @@
           ],
           "gap_s": 4
         }
+      ],
+      "respawn_s": 30,
+      "vary_s": 57,
+      "follow_s": 1.9,
+      "accel": 2.2,
+      "alt": [
+        "r_n_s",
+        "r_n_w"
       ]
     },
     {
@@ -2001,6 +2358,14 @@
           ],
           "gap_s": 4
         }
+      ],
+      "respawn_s": 26,
+      "vary_s": 28,
+      "follow_s": 1.6,
+      "accel": 2.3,
+      "alt": [
+        "r_n_s",
+        "r_n_w"
       ]
     },
     {
@@ -2027,6 +2392,14 @@
           ],
           "gap_s": 4
         }
+      ],
+      "respawn_s": 29,
+      "vary_s": 21,
+      "follow_s": 2.5,
+      "accel": 1.8,
+      "alt": [
+        "r_n_s",
+        "r_n_w"
       ]
     },
     {
@@ -2053,6 +2426,14 @@
           ],
           "gap_s": 4
         }
+      ],
+      "respawn_s": 27,
+      "vary_s": 42,
+      "follow_s": 2.5,
+      "accel": 2.3,
+      "alt": [
+        "r_s_e",
+        "r_s_w"
       ]
     },
     {
@@ -2079,6 +2460,14 @@
           ],
           "gap_s": 4
         }
+      ],
+      "respawn_s": 38,
+      "vary_s": 89,
+      "follow_s": 2.3,
+      "accel": 2.1,
+      "alt": [
+        "r_s_e",
+        "r_s_w"
       ]
     },
     {
@@ -2105,6 +2494,14 @@
           ],
           "gap_s": 4
         }
+      ],
+      "respawn_s": 20,
+      "vary_s": 70,
+      "follow_s": 2.1,
+      "accel": 1.9,
+      "alt": [
+        "r_s_e",
+        "r_s_w"
       ]
     },
     {
@@ -2131,6 +2528,14 @@
           ],
           "gap_s": 4
         }
+      ],
+      "respawn_s": 32,
+      "vary_s": 74,
+      "follow_s": 2.4,
+      "accel": 2.0,
+      "alt": [
+        "r_s_e",
+        "r_s_w"
       ]
     },
     {
@@ -2157,6 +2562,14 @@
           ],
           "gap_s": 4
         }
+      ],
+      "respawn_s": 26,
+      "vary_s": 35,
+      "follow_s": 1.9,
+      "accel": 2.0,
+      "alt": [
+        "r_s_e",
+        "r_s_w"
       ]
     },
     {
@@ -2183,6 +2596,14 @@
           ],
           "gap_s": 4
         }
+      ],
+      "respawn_s": 23,
+      "vary_s": 78,
+      "follow_s": 1.7,
+      "accel": 2.5,
+      "alt": [
+        "r_s_e",
+        "r_s_w"
       ]
     },
     {
@@ -2209,6 +2630,14 @@
           ],
           "gap_s": 4
         }
+      ],
+      "respawn_s": 25,
+      "vary_s": 89,
+      "follow_s": 2.2,
+      "accel": 1.7,
+      "alt": [
+        "r_s_n",
+        "r_s_w"
       ]
     },
     {
@@ -2235,6 +2664,14 @@
           ],
           "gap_s": 4
         }
+      ],
+      "respawn_s": 23,
+      "vary_s": 30,
+      "follow_s": 1.6,
+      "accel": 2.5,
+      "alt": [
+        "r_s_n",
+        "r_s_w"
       ]
     },
     {
@@ -2261,6 +2698,14 @@
           ],
           "gap_s": 4
         }
+      ],
+      "respawn_s": 18,
+      "vary_s": 33,
+      "follow_s": 2.0,
+      "accel": 1.8,
+      "alt": [
+        "r_s_n",
+        "r_s_w"
       ]
     },
     {
@@ -2287,6 +2732,14 @@
           ],
           "gap_s": 4
         }
+      ],
+      "respawn_s": 28,
+      "vary_s": 42,
+      "follow_s": 1.7,
+      "accel": 2.3,
+      "alt": [
+        "r_s_e",
+        "r_s_n"
       ]
     },
     {
@@ -2313,6 +2766,16 @@
           ],
           "gap_s": 4
         }
+      ],
+      "kind": "van",
+      "length_m": 5.2,
+      "respawn_s": 45,
+      "vary_s": 31,
+      "follow_s": 2.1,
+      "accel": 2.5,
+      "alt": [
+        "r_s_e",
+        "r_s_n"
       ]
     },
     {
@@ -2339,6 +2802,14 @@
           ],
           "gap_s": 4
         }
+      ],
+      "respawn_s": 31,
+      "vary_s": 56,
+      "follow_s": 2.2,
+      "accel": 1.7,
+      "alt": [
+        "r_s_e",
+        "r_s_n"
       ]
     }
   ],

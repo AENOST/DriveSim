@@ -17,7 +17,7 @@ using UnityEngine;
 namespace DriveSim.Game
 {
     [ExecuteAlways]
-    public sealed class TownDressing : MonoBehaviour
+    public sealed partial class TownDressing : MonoBehaviour
     {
         [Tooltip("File name under Assets/StreamingAssets/tracks. Keep this the same as TrackRunner's.")]
         public string TrackFile = "track.roundabout.yield.001.json";
@@ -50,7 +50,7 @@ namespace DriveSim.Game
         static readonly Color[] Leaves = { new Color(0.29f, 0.43f, 0.23f), new Color(0.36f, 0.49f, 0.26f), new Color(0.23f, 0.36f, 0.21f) };
         // ---- END LOOK
 
-        readonly Dictionary<Color, Batch> batches = new Dictionary<Color, Batch>();
+        Dictionary<Color, Batch> batches = new Dictionary<Color, Batch>();
         readonly Dictionary<Color, Material> mats = new Dictionary<Color, Material>();
         readonly List<Vector2> segA = new List<Vector2>(), segB = new List<Vector2>();
         readonly List<float> segHw = new List<float>();   // half the road's width, per segment
@@ -91,7 +91,7 @@ namespace DriveSim.Game
         public string BuiltFor { get; private set; }
         System.Random rng;
 
-        void OnEnable() { Rebuild(); }
+        void OnEnable() { townsAlive++; Rebuild(); }
 
         [ContextMenu("Rebuild")]
         public void Rebuild()
@@ -104,6 +104,7 @@ namespace DriveSim.Game
             catch (IOException ex) { Debug.LogError("TownDressing: could not read " + path + ": " + ex.Message, this); return; }
 
             rng = new System.Random(Hash(track.Id));
+            modelTrees = modelVillas = modelBits = 0;
             // The streets: a two-way track's carriageways at their own widths, or an older track's lanes at LaneWidth.
             var roads = new List<KeyValuePair<Lane, float>>();
             if (track.Carriageways.Count > 0) foreach (var cw in track.Carriageways) { roads.Add(new KeyValuePair<Lane, float>(cw.Line, (float)cw.Width * 0.5f)); roadRural.Add(cw.Rural); }
@@ -128,14 +129,17 @@ namespace DriveSim.Game
             Houses(roads);
             GravelBoxes(roads);
             Flush();
+            FlushSquares();
+            if (UseModels) Debug.Log("TownDressing: " + modelTrees + " model trees, " + modelVillas + " model villas, " + modelBits + " garden plants in " + squares.Count + " squares", this);
             BuiltFor = track.Id;
         }
 
         void Clear()
         {
+            ClearSquares();
             var doomed = new List<GameObject>();
             foreach (Transform c in transform) doomed.Add(c.gameObject);
-            foreach (GameObject g in doomed) { if (Application.isPlaying) Destroy(g); else DestroyImmediate(g); }
+            foreach (GameObject g in doomed) { DropMeshes(g); Remove(g); }
             batches.Clear(); segA.Clear(); segB.Clear(); segHw.Clear(); placed.Clear(); Solids.Clear(); BuiltFor = null; segGrid.Clear(); roadRural.Clear();
         }
 
@@ -303,6 +307,7 @@ namespace DriveSim.Game
         {
             placed.Add(new Vector3(p.x, p.y, 1.6f * scale));
             Solids.Add(Obstacle.Circle(new Vec2(p.x, p.y), 0.25f * scale));   // the trunk; the crown is above the car
+            if (ModelTree(p, scale)) return;   // a CC0 birch or leaf tree (TownDressing.Models.cs)
             Box(Get(Trunk), V(p, 0f), 0.35f * scale, 2.55f * scale, 0.35f * scale, Mathf.Repeat(p.x * 17f + p.y * 11f, 90f));
             int leaf = rng.Next(Leaves.Length);
             float angle = CrownPhase(V(p, 0f));
@@ -312,7 +317,7 @@ namespace DriveSim.Game
             Crown(Get(Leaves[leaf]), V(p, 2.24f * scale) - offset * 0.69f, 0.84f * scale, 1.89f * scale);
         }
 
-        void Bush(Vector2 p, float scale) { Crown(Get(Leaves[rng.Next(Leaves.Length)]), V(p, 0f), 1.2f * scale, 1.0f * scale); }
+        void Bush(Vector2 p, float scale) { if (UseModels && ModelBit(p, rng.Next(2) == 0 ? "Bush_1" : "Bush_2", 1.3f * scale)) return; Crown(Get(Leaves[rng.Next(Leaves.Length)]), V(p, 0f), 1.2f * scale, 1.0f * scale); }
 
         void Lamp(Vector2 p, Vector2 towardRoad)
         {
@@ -364,7 +369,7 @@ namespace DriveSim.Game
                                 float off = setback + (villa ? 4f : 0f) + depth * 0.5f + row * (depth + behind);
                                 Vector2 p = a + left * off;
                                 int floors = core ? 3 + rng.Next(4) : villa ? 1 + rng.Next(2) : 2 + rng.Next(3);
-                                if (TryHouse(p, d, left, w, depth, PavementWidth + 1.5f, floors) && villa && rng.NextDouble() < 0.6)
+                                if (TryHouse(p, d, left, w, depth, PavementWidth + 1.5f, floors, villa && row == 0) && villa && rng.NextDouble() < 0.6)
                                 {
                                     Vector2 t = p + left * (depth * 0.5f + 3f) + d * ((float)rng.NextDouble() - 0.5f) * w;
                                     if (RoadEdge(t) > 3f && Free(t, 1.2f)) Tree(t, 0.8f + (float)rng.NextDouble() * 0.4f);
@@ -376,7 +381,7 @@ namespace DriveSim.Game
             }
         }
 
-        bool TryHouse(Vector2 p, Vector2 along, Vector2 out_, float w, float depth, float clearOfKerb, int floors)
+        bool TryHouse(Vector2 p, Vector2 along, Vector2 out_, float w, float depth, float clearOfKerb, int floors, bool villa = false)
         {
             float radius = Mathf.Sqrt(w * w + depth * depth) * 0.5f;
             if (!Free(p, radius * 0.8f)) return false;
@@ -384,6 +389,7 @@ namespace DriveSim.Game
                 for (int cy = -1; cy <= 1; cy += 2)
                     if (RoadEdge(p + along * (w * 0.5f * cx) + out_ * (depth * 0.5f * cy)) < clearOfKerb) return false;
             placed.Add(new Vector3(p.x, p.y, radius * 0.8f));
+            if (villa && ModelVilla(p, along, out_, w, depth)) return true;   // a CC0 villa with a front garden
             float yaw = Mathf.Atan2(along.x, along.y) * Mathf.Rad2Deg;
             House(p, yaw, w, depth, floors);
             return true;
@@ -805,21 +811,41 @@ namespace DriveSim.Game
                 }
                 foreach (var tile in tiles)
                 {
-                    var go = new GameObject("town " + ColorUtility.ToHtmlStringRGB(kv.Key));
-                    go.transform.SetParent(transform, false);
-                    var m = new Mesh { name = go.name, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
-                    var batch = tile.Value;
-                    var tri = new List<int>(batch.V.Count);
-                    for (int k = 0; k < batch.V.Count; k++) tri.Add(k);
-                    m.SetVertices(batch.V); m.SetTriangles(tri, 0); m.SetNormals(batch.N);
-                    if (kv.Key == Pavement) m.uv = VisualLook.PlanarUV(batch.V, 2.4f);
-                    m.RecalculateBounds();
-                    go.AddComponent<MeshFilter>().sharedMesh = m;
-                    var mr = go.AddComponent<MeshRenderer>();
-                    mr.sharedMaterial = Mat(kv.Key);
+                    Draw(kv.Key, tile.Value, transform);
                 }
             }
         }
+
+        /// <summary>A batch as one mesh under parent.</summary>
+        void Draw(Color colour, Batch batch, Transform parent)
+        {
+            var m = new Mesh { name = "town " + ColorUtility.ToHtmlStringRGB(colour), indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+            var tri = new List<int>(batch.V.Count);
+            for (int k = 0; k < batch.V.Count; k++) tri.Add(k);
+            m.SetVertices(batch.V); m.SetTriangles(tri, 0); m.SetNormals(batch.N);
+            if (colour == Pavement) m.uv = VisualLook.PlanarUV(batch.V, 2.4f);
+            m.RecalculateBounds();
+            Show(m, colour, parent);
+        }
+
+        void Show(Mesh m, Color colour, Transform parent)
+        {
+            var go = Child(m.name, parent);
+            go.AddComponent<MeshFilter>().sharedMesh = m;
+            go.AddComponent<MeshRenderer>().sharedMaterial = Mat(colour);
+        }
+
+        /// <summary>Everything here is built again each time the scene opens (OnEnable), so none of it is saved with the
+        /// scene: the big town's meshes made that one file 1 GB of the player (2026-12-22).</summary>
+        static GameObject Child(string name, Transform parent)
+        {
+            var go = new GameObject(name) { hideFlags = HideFlags.DontSaveInEditor | HideFlags.DontSaveInBuild };
+            go.transform.SetParent(parent, false);
+            return go;
+        }
+
+        static void Remove(Object o) { if (Application.isPlaying) Destroy(o); else DestroyImmediate(o); }
+        static void DropMeshes(GameObject g) { foreach (var mf in g.GetComponentsInChildren<MeshFilter>(true)) if (mf.sharedMesh != null) Remove(mf.sharedMesh); }
 
         Material Mat(Color c)
         {

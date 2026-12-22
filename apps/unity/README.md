@@ -161,3 +161,102 @@ A lesson is its own file in `packages/sim-contracts/lessons` (copied into `Asset
 the one in its `LessonFile` field — clear the field for a free drive. Everything that decides the outcome is
 in `Lesson.cs` in SimCore and covered by `SimCore.Tests`; Unity only prints the lines, and raises
 `InstructorSaid` for a voice player to hook into.
+
+## Busier, more varied traffic in Hela stan (2026-12-21)
+
+- **Busier.** 577 other road users instead of 349: five cars per route, 35-60 s apart, instead of three.
+- **It stays busy.** Before, the last timetabled car set off at 300 s and the town emptied while a lesson could
+  run 1200 s. Now a car that drives out of town comes back to its street end 15-45 s later (`respawn_s`). It waits
+  until nobody stands within 14 m of the entry, nothing else drove in there in the last 3 s, and the learner is
+  more than 25 m away, so a car never appears out of nothing in front of the learner.
+- **Vans and lorries.** About 1 in 6 is a van (`kind: "van"`, 5.2 m) and some routes that go straight through
+  get an 8.5 m lorry (`kind: "lorry"`), which keeps 60 on the country road, so queues form behind it. Lorries
+  never turn: the simulation follows one point along the lane, and a long body would cut across the kerb in a
+  4.5 m corner. Drawn by `LorryBody` (primitives, unbranded), with blinkers like the cars.
+- **Drivers differ.** Each keeps 1-6 km/h under the limit (`margin_kmh`), never over it.
+- **Checked in SimCore.Tests** (`dotnet ... SimCore.Tests.dll --only-helastan` runs just the big town): no two
+  road users drive into each other, nobody goes over a limit, a polite learner still passes every planned
+  lesson, the town is as busy at 600-720 s as at 300 s, and one simulated second still costs well under the
+  budget (about 116 ms here, was 64).
+
+Not yet seen in the Unity editor. The new bodies are compiled against API stubs only, and phone frame rate with
+up to ~540 vehicles driving at once is unmeasured (only those within 260 m of the camera are drawn).
+
+## Livelier traffic, CC0 trees and villas, richer asphalt (2026-12-22)
+
+Kirill: "make the NPCs move around more ... almost like a free will", and, after approving the second mock-up
+(`/mnt/project-files/mockups/cc0-street-detailed-mockup.png` in the project), put that look in the town.
+
+- **Every run is different.** `TrackRunner.Seed = 0` (the default) picks a new traffic seed each Play and logs
+  it (`Traffic seed …`); set a number to replay one exactly. Drivers come back at times that differ per run
+  (`vary_s`), pedestrians start their walks at a per-run offset (`vary`), so no two lessons look the same.
+- **Drivers have habits.** Each keeps its own following gap (`follow_s`, 1.6-2.6 s) and pulls away at its own
+  rate (`accel`, 1.6-2.6 m/s², lorries 1.2). Storgatan now also respawns and has vans, lorries and its bus.
+  What is right and wrong for the learner does not change: rules, lights and give-way are the same per lesson.
+- **Varied timings found real give-way bugs**, fixed in `Simulation.cs`: a car turning off the main road at the
+  corner was not counted as main-road traffic by the side-street car (`ApproachesAt`); a car coming in fast saw
+  the other only `gap_s` out, too late to stop (it now looks `gap_s` + its own stopping time ahead); a car stuck
+  in a queue on the conflict point counted as "not coming"; arrival times assumed everyone accelerates at 2 m/s².
+  Storgatan's right-turn radius is now 4.5 m, as Hela stan's.
+- **CC0 models** (Quaternius, listed in `ASSETS.md`): birches and leaf trees, bushes, flowers, and three villa
+  models in the villa rows, front facing the road, with small gardens. Loaded with `Resources.Load` from
+  `ThirdParty/Quaternius/Resources/DriveSim/CC0/`, recoloured from the LOOK block and merged into the existing
+  per-colour batches (`TownDressing.Models.cs`), so draw calls stay as before. `UseModels = false` turns it off.
+  `Editor/ThirdPartyModelImport.cs` makes those meshes readable on import (needed to merge them).
+- **Asphalt and paving** textures are 512 px now, with light stones, two repair patches and thin cracks in the
+  asphalt, and individually shaded 30 cm slabs on the pavement.
+
+Checked in Unity later the same day; see the next section for what that found.
+
+## Drivers choose their way; a lighter town (2026-12-22, later)
+
+- **Free will.** A car that comes back may take another way from the same street end (`alt` in the track: other
+  NPCs' lanes that start where its own does). Each return it picks one from the run's seed; its first appearance
+  is always its own, so a lesson's opening traffic is as designed. Not buses or lorries. `Simulation.NpcSpecOf(i)`
+  is the way it drives now; views and bots must use it, not `Track.Npcs[i]`.
+- **What that shook out**, fixed in `Simulation.cs`: a car committed on yellow behind a slow turner counted for the
+  box only once its middle was in (now its nose, and a committed car about to enter); cars standing at their red
+  light counted as "coming" for a left-turner, who then waited in the crossroads while the green side waited for
+  it; queues spilling into a junction (a car now waits short of a give-way point or a corner when there is no room
+  beyond it); a car standing across a path counts by its whole body. Left-turners wait 6 m short of the point.
+- **Seen in Unity on Kirill's PC** (commit 12745c9): 0 errors, validator passes, villas face the road. But the
+  town was 20.5 M triangles against 4.2 M without models, at half the frame rate. The first fix, a
+  triangle budget, ran out before the villa streets got any birches; the next section replaced it.
+- Known, not from this work: URP is installed but no pipeline asset is assigned.
+
+### Models near the camera, and roundabouts that flow (2026-12-22, night)
+
+From the second check on Kirill's PC (commit fc354b5: 349 FPS, 11.1 M triangles, 1.0 GB player):
+
+- **Models by distance** (`TownDressing.Models.cs`). The town is cut into 125 m squares. Squares within `DetailM`
+  (90 m, 60 on a phone) of the camera are drawn from the models, one mesh per colour; further off, light stand-ins in
+  the same size and colours. No budget any more, so villa streets, the country road and bushes all get models. Outside
+  Play the Scene view shows the stand-ins.
+- **The town is not saved in the scene.** It was always rebuilt on opening, yet its meshes were also saved, which was
+  most of the player's size.
+- **Roundabouts locked up after about five minutes** in Hela stan. The track generator gave some routes a give-way
+  point inside a roundabout 300 m from the junction it was meant for. `path_cross` in `towngen.py` now only looks at
+  that junction. Three seeds of 15 minutes: at most 3 cars waiting over a minute at once, and none locked up.
+- **Traffic costs less than half** with the same results, step for step: lights and zebras are only looked at once they
+  could slow a car, and lane lookups skip parts of the lane that are too far away.
+- **Cars on the wrong street**: `TrackRunner` now updates a returning car's lane before testing whether it is in view.
+- **Third check on Kirill's PC** (commit 3111394, RTX 5070 Ti): 0 errors, chase view 462 FPS (1% low 296), villa street
+  474, 2.8 M triangles, player 153 MB, no stutter as squares appear, no lock-up in ten minutes, no car on a wrong street.
+- **Fourth check, all confirmed** (commit ef48408, normal player build 142 MB, no crash on Storgatan or Hela stan): stand-in villas have the same roof shape as their models; the shared model
+  meshes are freed when the town goes; `TrackView`'s road is not saved with the scene either; and
+  `Editor/BuildShaders.cs` adds `Unlit/Color` to Always Included Shaders before a build, which ended the crash on
+  tracks with traffic lights.
+
+### The first lessons, and people (2026-12-22, evening)
+
+- **Course lessons 1-3** (`track.mini.*`, `scripts/tracks/mini.py`): the same varied traffic as the towns. Cars come
+  back, choose among the routes from their street end, and differ per run. Lesson 1 stays the lightest: its cars stay
+  away 60-140 s instead of 15-45. People walk on the pavements but never cross, so nothing new is asked of a beginner.
+- **Left fixed on purpose**: `track.roundabout.yield.001`, `track.roundabout.threeexits.001` and
+  `track.town.block.001`. No course lesson uses them. The unit tests and replays are pinned to the first two, and the
+  authored scenarios on the block need their one car or person to arrive at the right moment.
+- **People at zebras** (`roam`): each wait has its own way and distance along the pavement, and some rounds they stay
+  on their side. The second at the kerb facing the road still always means they are about to cross. They do not walk
+  to other streets: there is no pavement network to route on. People on plain pavement walks still go back and forth.
+- **Tests**: `--only-lively` drives the three lessons with 12 traffic seeds each. The whole suite in parallel:
+  `--no-towns`, `--only-lively`, `--only-storgatan` and `--only-helastan` side by side.

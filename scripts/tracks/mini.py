@@ -17,14 +17,22 @@ The sample tracks are kept unchanged: the SimCore tests and replay fixtures are 
 """
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from towngen import build, E, N, Wd, S
+from towngen import build, lively, E, N, Wd, S
 
 ROUNDABOUT_GOALS = ["rf.trafikregler.korfalt.hoger", "rf.trafikregler.mote.hoger",
                     "rf.trafikregler.cirkulationsplats.vajningsplikt", "rf.trafikregler.cirkulationsplats.motsols",
                     "rf.trafikregler.vagmarken.c31-hastighetsbegransning"]
 
 
-def roundabout(track_id, title, spawns):
+def walks(*lines):
+    """People on the pavements, back and forth: life beside the road. They never cross it, so nothing new is asked of a
+    beginner. (id, from, to, km/h, first walk, period)"""
+    return [("walk_" + i, [p, q], kmh, t0, per) for i, p, q, kmh, t0, per in lines]
+
+P = 7.5   # the middle of a street to the middle of its pavement
+
+
+def roundabout(track_id, title, spawns, seed, respawn):
     """A crossroads with a roundabout in the middle: four two-way arms, 40 km/h. The learner starts on the west arm."""
     streets = {
         "vagen": dict(horizontal=True, at=0.0, ext=(-240.0, 240.0), kmh=40),
@@ -45,9 +53,16 @@ def roundabout(track_id, title, spawns):
         "s_w": [("tvargatan", N, "r"), ("vagen", Wd, None)],
     }
     return build({
-        "id": track_id, "version": 1, "title": title, "learning_goals": ROUNDABOUT_GOALS,
+        "id": track_id, "version": 2, "title": title, "learning_goals": ROUNDABOUT_GOALS,
         "streets": streets, "junctions": junctions, "signals": {}, "start": ("vagen", E),
-        "zebras": [], "walks": [], "bumps": [], "routes": routes, "spawns": spawns, "bus_stops": {},
+        "zebras": [], "bumps": [], "routes": routes, "spawns": spawns, "bus_stops": {},
+        # Livelier (2026-12-22): cars come back, on another way if they like, each with its own habits, differently per
+        # run. Every arm still has cars both ways. 4.5 m right turns: see storgatan.py.
+        "npc_extra": lively(seed, set(), respawn), "npc_alt": True, "ped_vary": True, "right_turn_radius": 4.5,
+        "walks": walks(
+            ("w1", (-200, P), (-60, P), 4.5, 2, 116), ("w2", (-60, -P), (-170, -P), 4, 9, 104), ("e1", (50, P), (180, P), 4.5, 5, 108),
+            ("e2", (200, -P), (70, -P), 4, 12, 122), ("n1", (P, 50), (P, 160), 4.5, 3, 92), ("n2", (-P, 170), (-P, 60), 4, 7, 104),
+            ("s1", (P, -160), (P, -50), 4.5, 6, 92), ("s2", (-P, -60), (-P, -170), 4, 11, 104)),
     })
 
 
@@ -83,14 +98,22 @@ def kvarteret():
         "va_n": [6, 58, 116, 178], "va_s": [24, 88, 160, 228], "os_n": [12, 74, 138, 200], "os_s": [40, 104, 166],
     }
     return build({
-        "id": "track.mini.kvarteret.001", "version": 1,
+        "id": "track.mini.kvarteret.001", "version": 2,
         "title": {"sv": "Kvarteret – svängar och väjningsplikt med mötande trafik",
                   "en": "The block – turns and give way, with oncoming traffic"},
         "learning_goals": ["rf.trafikregler.korfalt.hoger", "rf.trafikregler.mote.hoger", "rf.trafikregler.svangning.forvissa",
                            "rf.trafikregler.svangning.vanstersvang", "rf.trafikregler.vagmarken.b1-vajningsplikt",
                            "rf.trafikregler.vagmarken.c31-hastighetsbegransning"],
         "streets": streets, "junctions": junctions, "signals": {}, "start": ("storgatan", E),
-        "zebras": [], "walks": [], "bumps": [], "routes": routes, "spawns": spawns, "bus_stops": {},
+        "zebras": [], "bumps": [], "routes": routes, "spawns": spawns, "bus_stops": {},
+        # Livelier (2026-12-22): cars come back, on another way if they like, each with its own habits, differently per
+        # run. Every arm still has cars both ways. 4.5 m right turns: see storgatan.py.
+        "npc_extra": lively(303, set()), "npc_alt": True, "ped_vary": True, "right_turn_radius": 4.5,
+        "walks": walks(
+            ("st1", (-60, P), (60, P), 4.5, 2, 100), ("st2", (50, -P), (-60, -P), 4, 8, 104), ("st3", (-230, P), (-120, P), 4.5, 5, 92),
+            ("st4", (120, -P), (230, -P), 4, 12, 104), ("no1", (-60, 130 - P), (60, 130 - P), 4.5, 4, 100), ("no2", (120, 130 + P), (230, 130 + P), 4, 9, 104),
+            ("va1", (-90 - P, 30), (-90 - P, 100), 4.5, 3, 60), ("va2", (-90 + P, 230), (-90 + P, 160), 4, 7, 66),
+            ("os1", (90 + P, 30), (90 + P, 100), 4.5, 6, 60), ("os2", (90 - P, -110), (90 - P, -30), 4, 10, 76)),
     })
 
 
@@ -103,9 +126,9 @@ BUSY = {"e_w": [0, 16, 34, 55, 77, 98, 122, 148, 175, 204], "e_n": [24, 90, 160]
 OUT = "packages/sim-contracts/tracks/"
 tracks = [
     roundabout("track.mini.rondell.001", {"sv": "Rondellen – en rondell med trafik åt alla håll",
-                                          "en": "The roundabout – one roundabout with traffic every way"}, LIGHT),
+                                          "en": "The roundabout – one roundabout with traffic every way"}, LIGHT, 301, (60, 140)),
     roundabout("track.mini.rondelltre.001", {"sv": "Rondell med tre avfarter – mer trafik åt alla håll",
-                                              "en": "Roundabout with three exits – more traffic every way"}, BUSY),
+                                              "en": "Roundabout with three exits – more traffic every way"}, BUSY, 302, (15, 45)),
     kvarteret(),
 ]
 for t in tracks:

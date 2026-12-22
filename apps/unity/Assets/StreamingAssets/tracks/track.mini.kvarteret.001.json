@@ -1,7 +1,7 @@
 {
   "schema": "drivesim.track/1",
   "id": "track.mini.kvarteret.001",
-  "version": 1,
+  "version": 2,
   "family": "urban",
   "title": {
     "sv": "Kvarteret – svängar och väjningsplikt med mötande trafik",
@@ -157,40 +157,40 @@
             2.25
           ],
           [
-            97.75,
+            96.75,
             2.25
           ],
           [
-            96.677,
-            2.356
+            95.872,
+            2.336
           ],
           [
-            95.645,
-            2.669
+            95.028,
+            2.593
           ],
           [
-            94.694,
-            3.177
+            94.25,
+            3.008
           ],
           [
-            93.861,
-            3.861
+            93.568,
+            3.568
           ],
           [
-            93.177,
-            4.694
+            93.008,
+            4.25
           ],
           [
-            92.669,
-            5.645
+            92.593,
+            5.028
           ],
           [
-            92.356,
-            6.677
+            92.336,
+            5.872
           ],
           [
             92.25,
-            7.75
+            6.75
           ],
           [
             92.25,
@@ -322,38 +322,38 @@
           ],
           [
             87.75,
-            7.75
+            6.75
           ],
           [
-            87.644,
-            6.677
+            87.664,
+            5.872
           ],
           [
-            87.331,
-            5.645
+            87.407,
+            5.028
           ],
           [
-            86.823,
-            4.694
+            86.992,
+            4.25
           ],
           [
-            86.139,
-            3.861
+            86.432,
+            3.568
           ],
           [
-            85.306,
-            3.177
+            85.75,
+            3.008
           ],
           [
-            84.355,
-            2.669
+            84.972,
+            2.593
           ],
           [
-            83.323,
-            2.356
+            84.128,
+            2.336
           ],
           [
-            82.25,
+            83.25,
             2.25
           ],
           [
@@ -2097,7 +2097,178 @@
       }
     ],
     "crossings": [],
-    "pedestrians": [],
+    "pedestrians": [
+      {
+        "id": "walk_st1",
+        "path": [
+          [
+            -60,
+            7.5
+          ],
+          [
+            60,
+            7.5
+          ]
+        ],
+        "speed_kmh": 4.5,
+        "spawn_t": 2,
+        "period_s": 99.0,
+        "vary": true
+      },
+      {
+        "id": "walk_st2",
+        "path": [
+          [
+            50,
+            -7.5
+          ],
+          [
+            -60,
+            -7.5
+          ]
+        ],
+        "speed_kmh": 4,
+        "spawn_t": 8,
+        "period_s": 102.0,
+        "vary": true
+      },
+      {
+        "id": "walk_st3",
+        "path": [
+          [
+            -230,
+            7.5
+          ],
+          [
+            -120,
+            7.5
+          ]
+        ],
+        "speed_kmh": 4.5,
+        "spawn_t": 5,
+        "period_s": 91.0,
+        "vary": true
+      },
+      {
+        "id": "walk_st4",
+        "path": [
+          [
+            120,
+            -7.5
+          ],
+          [
+            230,
+            -7.5
+          ]
+        ],
+        "speed_kmh": 4,
+        "spawn_t": 12,
+        "period_s": 102.0,
+        "vary": true
+      },
+      {
+        "id": "walk_no1",
+        "path": [
+          [
+            -60,
+            122.5
+          ],
+          [
+            60,
+            122.5
+          ]
+        ],
+        "speed_kmh": 4.5,
+        "spawn_t": 4,
+        "period_s": 99.0,
+        "vary": true
+      },
+      {
+        "id": "walk_no2",
+        "path": [
+          [
+            120,
+            137.5
+          ],
+          [
+            230,
+            137.5
+          ]
+        ],
+        "speed_kmh": 4,
+        "spawn_t": 9,
+        "period_s": 102.0,
+        "vary": true
+      },
+      {
+        "id": "walk_va1",
+        "path": [
+          [
+            -97.5,
+            30
+          ],
+          [
+            -97.5,
+            100
+          ]
+        ],
+        "speed_kmh": 4.5,
+        "spawn_t": 3,
+        "period_s": 59.0,
+        "vary": true
+      },
+      {
+        "id": "walk_va2",
+        "path": [
+          [
+            -82.5,
+            230
+          ],
+          [
+            -82.5,
+            160
+          ]
+        ],
+        "speed_kmh": 4,
+        "spawn_t": 7,
+        "period_s": 66,
+        "vary": true
+      },
+      {
+        "id": "walk_os1",
+        "path": [
+          [
+            97.5,
+            30
+          ],
+          [
+            97.5,
+            100
+          ]
+        ],
+        "speed_kmh": 4.5,
+        "spawn_t": 6,
+        "period_s": 59.0,
+        "vary": true
+      },
+      {
+        "id": "walk_os2",
+        "path": [
+          [
+            82.5,
+            -110
+          ],
+          [
+            82.5,
+            -30
+          ]
+        ],
+        "speed_kmh": 4,
+        "spawn_t": 10,
+        "period_s": 75.0,
+        "vary": true
+      }
+    ],
     "signals": [],
     "bumps": []
   },
@@ -2116,7 +2287,13 @@
       "s0": 0,
       "speed_kmh": 38,
       "spawn_t": 0,
-      "drive": "careful"
+      "drive": "careful",
+      "kind": "lorry",
+      "length_m": 8.5,
+      "accel": 1.2,
+      "respawn_s": 38,
+      "vary_s": 44,
+      "follow_s": 1.7
     },
     {
       "id": "st_w_2",
@@ -2124,7 +2301,15 @@
       "s0": 0,
       "speed_kmh": 38,
       "spawn_t": 22,
-      "drive": "careful"
+      "drive": "careful",
+      "respawn_s": 33,
+      "vary_s": 86,
+      "follow_s": 2.6,
+      "accel": 1.8,
+      "alt": [
+        "r_st_w_n",
+        "r_st_w_s"
+      ]
     },
     {
       "id": "st_w_3",
@@ -2132,7 +2317,15 @@
       "s0": 0,
       "speed_kmh": 38,
       "spawn_t": 50,
-      "drive": "careful"
+      "drive": "careful",
+      "respawn_s": 33,
+      "vary_s": 31,
+      "follow_s": 1.9,
+      "accel": 2.1,
+      "alt": [
+        "r_st_w_n",
+        "r_st_w_s"
+      ]
     },
     {
       "id": "st_w_4",
@@ -2140,7 +2333,15 @@
       "s0": 0,
       "speed_kmh": 38,
       "spawn_t": 81,
-      "drive": "careful"
+      "drive": "careful",
+      "respawn_s": 34,
+      "vary_s": 35,
+      "follow_s": 2.3,
+      "accel": 1.7,
+      "alt": [
+        "r_st_w_n",
+        "r_st_w_s"
+      ]
     },
     {
       "id": "st_w_5",
@@ -2148,7 +2349,15 @@
       "s0": 0,
       "speed_kmh": 38,
       "spawn_t": 112,
-      "drive": "careful"
+      "drive": "careful",
+      "respawn_s": 15,
+      "vary_s": 72,
+      "follow_s": 1.9,
+      "accel": 2.5,
+      "alt": [
+        "r_st_w_n",
+        "r_st_w_s"
+      ]
     },
     {
       "id": "st_w_6",
@@ -2156,7 +2365,15 @@
       "s0": 0,
       "speed_kmh": 38,
       "spawn_t": 146,
-      "drive": "careful"
+      "drive": "careful",
+      "respawn_s": 25,
+      "vary_s": 39,
+      "follow_s": 1.8,
+      "accel": 2.2,
+      "alt": [
+        "r_st_w_n",
+        "r_st_w_s"
+      ]
     },
     {
       "id": "st_w_7",
@@ -2164,7 +2381,15 @@
       "s0": 0,
       "speed_kmh": 38,
       "spawn_t": 180,
-      "drive": "careful"
+      "drive": "careful",
+      "respawn_s": 37,
+      "vary_s": 51,
+      "follow_s": 2.4,
+      "accel": 2.3,
+      "alt": [
+        "r_st_w_n",
+        "r_st_w_s"
+      ]
     },
     {
       "id": "st_w_8",
@@ -2172,7 +2397,15 @@
       "s0": 0,
       "speed_kmh": 38,
       "spawn_t": 215,
-      "drive": "careful"
+      "drive": "careful",
+      "respawn_s": 23,
+      "vary_s": 87,
+      "follow_s": 2.6,
+      "accel": 2.6,
+      "alt": [
+        "r_st_w_n",
+        "r_st_w_s"
+      ]
     },
     {
       "id": "st_w_n_1",
@@ -2214,6 +2447,14 @@
           ],
           "gap_s": 5
         }
+      ],
+      "respawn_s": 15,
+      "vary_s": 54,
+      "follow_s": 2.5,
+      "accel": 2.4,
+      "alt": [
+        "r_st_w",
+        "r_st_w_s"
       ]
     },
     {
@@ -2256,6 +2497,14 @@
           ],
           "gap_s": 5
         }
+      ],
+      "respawn_s": 37,
+      "vary_s": 36,
+      "follow_s": 2.4,
+      "accel": 2.3,
+      "alt": [
+        "r_st_w",
+        "r_st_w_s"
       ]
     },
     {
@@ -2298,6 +2547,16 @@
           ],
           "gap_s": 5
         }
+      ],
+      "kind": "van",
+      "length_m": 5.2,
+      "respawn_s": 43,
+      "vary_s": 83,
+      "follow_s": 1.8,
+      "accel": 2.6,
+      "alt": [
+        "r_st_w",
+        "r_st_w_s"
       ]
     },
     {
@@ -2324,6 +2583,16 @@
           ],
           "gap_s": 6
         }
+      ],
+      "kind": "van",
+      "length_m": 5.2,
+      "respawn_s": 18,
+      "vary_s": 42,
+      "follow_s": 2.1,
+      "accel": 1.8,
+      "alt": [
+        "r_st_w",
+        "r_st_w_n"
       ]
     },
     {
@@ -2350,6 +2619,14 @@
           ],
           "gap_s": 6
         }
+      ],
+      "respawn_s": 16,
+      "vary_s": 61,
+      "follow_s": 2.5,
+      "accel": 2.2,
+      "alt": [
+        "r_st_w",
+        "r_st_w_n"
       ]
     },
     {
@@ -2376,6 +2653,14 @@
           ],
           "gap_s": 6
         }
+      ],
+      "respawn_s": 20,
+      "vary_s": 29,
+      "follow_s": 2.3,
+      "accel": 1.6,
+      "alt": [
+        "r_st_w",
+        "r_st_w_n"
       ]
     },
     {
@@ -2418,7 +2703,11 @@
           ],
           "gap_s": 5
         }
-      ]
+      ],
+      "respawn_s": 20,
+      "vary_s": 52,
+      "follow_s": 1.8,
+      "accel": 2.3
     },
     {
       "id": "ny_e_2",
@@ -2460,7 +2749,11 @@
           ],
           "gap_s": 5
         }
-      ]
+      ],
+      "respawn_s": 31,
+      "vary_s": 20,
+      "follow_s": 1.9,
+      "accel": 2.3
     },
     {
       "id": "ny_e_3",
@@ -2502,7 +2795,13 @@
           ],
           "gap_s": 5
         }
-      ]
+      ],
+      "kind": "lorry",
+      "length_m": 8.5,
+      "accel": 1.2,
+      "respawn_s": 23,
+      "vary_s": 44,
+      "follow_s": 2.1
     },
     {
       "id": "ny_e_4",
@@ -2544,7 +2843,11 @@
           ],
           "gap_s": 5
         }
-      ]
+      ],
+      "respawn_s": 16,
+      "vary_s": 83,
+      "follow_s": 2.6,
+      "accel": 1.8
     },
     {
       "id": "ny_e_5",
@@ -2586,7 +2889,11 @@
           ],
           "gap_s": 5
         }
-      ]
+      ],
+      "respawn_s": 33,
+      "vary_s": 28,
+      "follow_s": 1.7,
+      "accel": 2.0
     },
     {
       "id": "ny_w_1",
@@ -2628,6 +2935,13 @@
           ],
           "gap_s": 5
         }
+      ],
+      "respawn_s": 29,
+      "vary_s": 64,
+      "follow_s": 2.1,
+      "accel": 2.5,
+      "alt": [
+        "r_ny_s"
       ]
     },
     {
@@ -2670,7 +2984,13 @@
           ],
           "gap_s": 5
         }
-      ]
+      ],
+      "kind": "lorry",
+      "length_m": 8.5,
+      "accel": 1.2,
+      "respawn_s": 44,
+      "vary_s": 79,
+      "follow_s": 2.0
     },
     {
       "id": "ny_w_3",
@@ -2712,6 +3032,13 @@
           ],
           "gap_s": 5
         }
+      ],
+      "respawn_s": 27,
+      "vary_s": 75,
+      "follow_s": 1.7,
+      "accel": 2.1,
+      "alt": [
+        "r_ny_s"
       ]
     },
     {
@@ -2754,6 +3081,13 @@
           ],
           "gap_s": 5
         }
+      ],
+      "respawn_s": 20,
+      "vary_s": 60,
+      "follow_s": 2.1,
+      "accel": 2.5,
+      "alt": [
+        "r_ny_s"
       ]
     },
     {
@@ -2796,6 +3130,13 @@
           ],
           "gap_s": 5
         }
+      ],
+      "respawn_s": 17,
+      "vary_s": 52,
+      "follow_s": 2.3,
+      "accel": 1.8,
+      "alt": [
+        "r_ny_s"
       ]
     },
     {
@@ -2825,7 +3166,7 @@
         {
           "to": "ego",
           "at": [
-            82.25,
+            83.25,
             2.25
           ],
           "gap_s": 5
@@ -2833,11 +3174,18 @@
         {
           "to": "storgatan_w",
           "at": [
-            82.25,
+            83.25,
             2.25
           ],
           "gap_s": 5
         }
+      ],
+      "respawn_s": 41,
+      "vary_s": 63,
+      "follow_s": 2.4,
+      "accel": 2.2,
+      "alt": [
+        "r_ny_w"
       ]
     },
     {
@@ -2867,7 +3215,7 @@
         {
           "to": "ego",
           "at": [
-            82.25,
+            83.25,
             2.25
           ],
           "gap_s": 5
@@ -2875,11 +3223,18 @@
         {
           "to": "storgatan_w",
           "at": [
-            82.25,
+            83.25,
             2.25
           ],
           "gap_s": 5
         }
+      ],
+      "respawn_s": 43,
+      "vary_s": 50,
+      "follow_s": 2.6,
+      "accel": 2.1,
+      "alt": [
+        "r_ny_w"
       ]
     },
     {
@@ -2922,7 +3277,11 @@
           ],
           "gap_s": 5
         }
-      ]
+      ],
+      "respawn_s": 16,
+      "vary_s": 52,
+      "follow_s": 1.8,
+      "accel": 2.6
     },
     {
       "id": "va_n_2",
@@ -2964,7 +3323,11 @@
           ],
           "gap_s": 5
         }
-      ]
+      ],
+      "respawn_s": 19,
+      "vary_s": 90,
+      "follow_s": 2.3,
+      "accel": 1.9
     },
     {
       "id": "va_n_3",
@@ -3006,7 +3369,11 @@
           ],
           "gap_s": 5
         }
-      ]
+      ],
+      "respawn_s": 41,
+      "vary_s": 23,
+      "follow_s": 1.8,
+      "accel": 2.2
     },
     {
       "id": "va_n_4",
@@ -3048,7 +3415,11 @@
           ],
           "gap_s": 5
         }
-      ]
+      ],
+      "respawn_s": 41,
+      "vary_s": 52,
+      "follow_s": 2.3,
+      "accel": 2.2
     },
     {
       "id": "va_s_1",
@@ -3090,7 +3461,11 @@
           ],
           "gap_s": 5
         }
-      ]
+      ],
+      "respawn_s": 40,
+      "vary_s": 44,
+      "follow_s": 2.5,
+      "accel": 1.6
     },
     {
       "id": "va_s_2",
@@ -3132,7 +3507,11 @@
           ],
           "gap_s": 5
         }
-      ]
+      ],
+      "respawn_s": 43,
+      "vary_s": 54,
+      "follow_s": 2.5,
+      "accel": 1.8
     },
     {
       "id": "va_s_3",
@@ -3174,7 +3553,11 @@
           ],
           "gap_s": 5
         }
-      ]
+      ],
+      "respawn_s": 20,
+      "vary_s": 80,
+      "follow_s": 2.3,
+      "accel": 1.9
     },
     {
       "id": "va_s_4",
@@ -3216,7 +3599,11 @@
           ],
           "gap_s": 5
         }
-      ]
+      ],
+      "respawn_s": 38,
+      "vary_s": 42,
+      "follow_s": 2.3,
+      "accel": 2.0
     },
     {
       "id": "os_n_1",
@@ -3322,7 +3709,11 @@
           ],
           "gap_s": 5
         }
-      ]
+      ],
+      "respawn_s": 32,
+      "vary_s": 43,
+      "follow_s": 2.4,
+      "accel": 2.5
     },
     {
       "id": "os_n_2",
@@ -3428,7 +3819,13 @@
           ],
           "gap_s": 5
         }
-      ]
+      ],
+      "kind": "van",
+      "length_m": 5.2,
+      "respawn_s": 16,
+      "vary_s": 50,
+      "follow_s": 2.1,
+      "accel": 2.4
     },
     {
       "id": "os_n_3",
@@ -3534,7 +3931,11 @@
           ],
           "gap_s": 5
         }
-      ]
+      ],
+      "respawn_s": 39,
+      "vary_s": 90,
+      "follow_s": 1.8,
+      "accel": 2.4
     },
     {
       "id": "os_n_4",
@@ -3640,7 +4041,13 @@
           ],
           "gap_s": 5
         }
-      ]
+      ],
+      "kind": "van",
+      "length_m": 5.2,
+      "respawn_s": 24,
+      "vary_s": 58,
+      "follow_s": 1.7,
+      "accel": 2.3
     },
     {
       "id": "os_s_1",
@@ -3714,7 +4121,11 @@
           ],
           "gap_s": 5
         }
-      ]
+      ],
+      "respawn_s": 31,
+      "vary_s": 37,
+      "follow_s": 2.5,
+      "accel": 2.3
     },
     {
       "id": "os_s_2",
@@ -3788,7 +4199,11 @@
           ],
           "gap_s": 5
         }
-      ]
+      ],
+      "respawn_s": 40,
+      "vary_s": 86,
+      "follow_s": 1.8,
+      "accel": 2.3
     },
     {
       "id": "os_s_3",
@@ -3862,7 +4277,11 @@
           ],
           "gap_s": 5
         }
-      ]
+      ],
+      "respawn_s": 18,
+      "vary_s": 83,
+      "follow_s": 1.8,
+      "accel": 2.5
     }
   ],
   "end": {

@@ -42,6 +42,65 @@ namespace SimCore.Tests
                "country road: signed 70 out onto it and 40 back into town at every crossing");
         }
 
+        static void HelaStanFlows(Track hs)
+        {
+            // Nobody inside a roundabout gives way to a car waiting to enter it: that locked two of them up for good
+            // after about five minutes (found on Kirill's PC, 2026-12-22). A give-way point may lie on a ring only as
+            // the entry (it gives way to the ring, or to the learner on it).
+            string inRing = "";
+            foreach (var n in hs.Npcs)
+                foreach (var y in n.Yields)
+                    foreach (var j in hs.Network.Junctions)
+                        if (j.Kind == "roundabout" && hs.Zones.ContainsKey(j.AtZone) && Vec2.Distance(hs.Zones[j.AtZone].Mid, y.At) < 14 && y.To != "ego" && !y.To.EndsWith("_ring"))
+                            inRing = " - " + n.Id + " to " + y.To + " in " + j.Id;
+            Ok(inRing == "", "hela stan: no one gives way inside a roundabout to a car waiting to enter it" + inRing);
+
+            // And the whole town still flows after seven minutes: no car stands still for two minutes.
+            var s = new Simulation(hs, 7919u) { StopAtEndZone = false }; s.Ego.Pos = new Vec2(5000, 5000);
+            var since = new double[s.Npcs.Length]; double longest = 0; string who = "";
+            while (s.Time < 420)
+            {
+                double before = s.Time;
+                s.Step(new VehicleInput(0, 1, 0));
+                if (s.Time == before) break;
+                for (int i = 0; i < since.Length; i++)
+                {
+                    if (!s.Npcs[i].Active || s.Npcs[i].Speed > 0.1) since[i] = s.Time;
+                    else if (s.Time - since[i] > longest) { longest = s.Time - since[i]; who = s.Npcs[i].Id + " at t=" + s.Time.ToString("0"); }
+                }
+            }
+            Ok(s.Time > 419 && longest < 120, "hela stan: traffic still flows after seven minutes, longest standstill " + longest.ToString("0") + " s (" + who + ")");
+
+            // The quick lane lookups give exactly what measuring every segment gives.
+            var rng = new Rng(5u); bool same = true, straight = true;
+            foreach (var lane in hs.Lanes.Values)
+            {
+                if (lane.IsRing) continue;
+                for (int k = 0; k < 12; k++)
+                {
+                    var at = lane.PointAt(rng.Next() * lane.Length) + new Vec2((rng.Next() - 0.5) * 200, (rng.Next() - 0.5) * 200);
+                    double best = double.MaxValue, along = 0, cum = 0;
+                    for (int i = 1; i < lane.Points.Length; i++)
+                    {
+                        Vec2 a = lane.Points[i - 1], ab = lane.Points[i] - a; double l2 = ab.X * ab.X + ab.Y * ab.Y;
+                        double f = l2 <= 0 ? 0 : Math.Max(0, Math.Min(1, ((at.X - a.X) * ab.X + (at.Y - a.Y) * ab.Y) / l2));
+                        double d = Vec2.Distance(at, a + ab * f);
+                        if (d < best) { best = d; along = cum + f * Math.Sqrt(l2); }
+                        cum += Math.Sqrt(l2);
+                    }
+                    if (Math.Abs(lane.ProjectS(at) - along) > 1e-6) same = false;
+                    double s0 = rng.Next() * Math.Max(0, lane.Length - 40);
+                    if (lane.StraightFor(s0, 36) && lane.Length > s0 + 36)
+                    {
+                        Vec2 p0 = lane.PointAt(s0), p1 = lane.PointAt(s0 + 36);
+                        if (Vec2.Distance(lane.PointAt(s0 + 18), (p0 + p1) * 0.5) > 1e-3) straight = false;
+                    }
+                }
+            }
+            Ok(same, "hela stan: nearest point on a lane is the same as measuring every segment");
+            Ok(straight, "hela stan: a stretch called straight is straight");
+        }
+
         static void HelaStanPeople(Track hs)
         {
             // People waiting at a zebra stroll along the pavement and come back; nobody stands at the kerb longer than
@@ -107,6 +166,50 @@ namespace SimCore.Tests
             Ok(bad == "", "minimap: the drawn route starts at the car, passes every junction the instructor will name and ends in the finish zone (30 plans)" + bad);
         }
 
+        static void HelaStanBusyAllDrive(Track hs)
+        {
+            // Denser, varied traffic that stays (Kirill, 2026-12-21: "a lot more populated and more realistic").
+            int vans = hs.Npcs.FindAll(x => x.Kind == "van").Count, lorries = hs.Npcs.FindAll(x => x.Kind == "lorry").Count;
+            Ok(hs.Npcs.Count >= 500 && vans >= 40 && lorries >= 8, "hela stan: " + hs.Npcs.Count + " road users - " + vans + " vans, " + lorries + " lorries, the rest cars and buses");
+            Ok(hs.Npcs.TrueForAll(x => x.MarginKmh >= 0) && hs.Npcs.ConvertAll(x => x.MarginKmh).FindAll(m => m != 2).Count > 100, "hela stan: drivers differ in how far under the limit they keep, none over it");
+            // Before respawning, the town emptied once the last timetabled car (t = 300 s) had driven out; a lesson can
+            // run 1200 s. Leave the learner parked at the start and count who is driving, early and late.
+            var s = new Simulation(hs, 7); var idle = new VehicleInput();
+            int early = 0, late = 0, lateMin = int.MaxValue; double nearEgo = double.MaxValue; var wasOn = new bool[hs.Npcs.Count];
+            while (s.Time < 720)
+            {
+                s.Step(idle);
+                if (s.Tick % 25 != 0) continue;
+                int active = 0;
+                for (int k = 0; k < s.Npcs.Length; k++)
+                {
+                    if (s.Npcs[k].Active) active++;
+                    // A car that just appeared, other than at the very start: never right next to the learner.
+                    if (s.Npcs[k].Active && !wasOn[k] && s.Time > 1) nearEgo = Math.Min(nearEgo, Vec2.Distance(s.Npcs[k].Pos, s.Ego.Pos));
+                    wasOn[k] = s.Npcs[k].Active;
+                }
+                if (early == 0 && s.Time >= 300) early = active;
+                if (s.Time >= 600) { late = Math.Max(late, active); lateMin = Math.Min(lateMin, active); }
+            }
+            Console.WriteLine("  hela stan, learner parked: " + early + " road users driving at 300 s, " + lateMin + "-" + late + " between 600 and 720 s; a returning car appeared " + nearEgo.ToString("0") + " m from the learner at the closest");
+            Ok(early >= 250 && lateMin >= 0.8 * early, "hela stan: still busy late in a long drive - " + early + " driving at 300 s, " + lateMin + "-" + late + " between 600 and 720 s");
+            // Runs differ (Kirill, 2026-12-22: "more active ... almost like a free will"): two seeds put the town's
+            // drivers and people in different places 40 s in; the same seed puts them in the same places.
+            Func<uint, string> snapshot = seed =>
+            {
+                var r = new Simulation(hs, seed);
+                while (r.Time < 40) r.Step(idle);
+                var sb = new System.Text.StringBuilder();
+                foreach (var x in r.Npcs) sb.Append(x.Active ? x.Pos.X.ToString("0") + "," + x.Pos.Y.ToString("0") + ";" : "-;");
+                foreach (var x in r.Pedestrians) sb.Append(x.Pos.X.ToString("0") + "," + x.Pos.Y.ToString("0") + ";");
+                return sb.ToString();
+            };
+            string a1 = snapshot(11), a2 = snapshot(11), b1 = snapshot(12);
+            Ok(a1 == a2 && a1 != b1, "hela stan: every run is a different town to drive through, and a run replays exactly from its seed");
+            Ok(hs.Npcs.FindAll(x => x.FollowS != 2.0).Count > 300 && hs.Pedestrians.TrueForAll(x => x.Vary), "hela stan: drivers keep their own gaps and pace; people start somewhere different each run");
+            Ok(nearEgo > 20, "hela stan: a car coming back never appears next to the learner (closest " + nearEgo.ToString("0") + " m)");
+        }
+
         static void HelaStan(string root)
         {
             string path = Path.Combine(root, "packages/sim-contracts/tracks/track.town.helastan.001.json");
@@ -125,10 +228,12 @@ namespace SimCore.Tests
             int rbt = hs.Network.Junctions.FindAll(x => x.Kind == "roundabout").Count;
             Ok(hs.Network.Junctions.Count >= 150 && rbt == 10 && hs.Signals.Count == 28, "hela stan: " + hs.Network.Junctions.Count + " junctions, " + rbt + " roundabouts, " + hs.Signals.Count / 4 + " sets of lights");
             Ok(hs.Npcs.Count >= 300 && hs.Pedestrians.Count >= 300 && hs.Crossings.Count >= 35, "hela stan: busy - " + hs.Npcs.Count + " road users, " + hs.Pedestrians.Count + " people, " + hs.Crossings.Count + " zebras");
-            Ok(hs.Npcs.FindAll(x => x.LengthM > 6).Count == 6, "hela stan: two bus lines, three buses each");
+            Ok(hs.Npcs.FindAll(x => x.Kind == "bus").Count == 6 && hs.Npcs.TrueForAll(x => x.Kind == "bus" || x.Stops.Count == 0), "hela stan: two bus lines, three buses each");
+            HelaStanBusyAllDrive(hs);
             bool limits = hs.Rules.TrueForAll(r => r.Type != "max_speed" || r.Kmh == 40 || r.Kmh == 30 || r.Kmh == 70);
             Ok(limits && hs.Signs.Exists(x => x.Type == "c31" && x.Kmh == 30) && hs.Bumps.Count >= 13, "hela stan: 40 in town, 30 on the residential streets, signed, with bumps (" + hs.Bumps.Count + ")");
             HelaStanCountryRoad(hs);
+            HelaStanFlows(hs);
             HelaStanPeople(hs);
             // Storgatan's centre is still where it was: the same light at J1, the same roundabouts.
             Ok(hs.Signals.Exists(x => x.Id == "sig_j1_e" && Math.Abs(x.Pos.X - sg.Signals.Find(y => y.Id == "sig_j1_e").Pos.X) < 1e-9)
@@ -185,7 +290,7 @@ namespace SimCore.Tests
                         active++;
                         for (int b = a + 1; b < x.Npcs.Length; b++)
                         {
-                            if (!x.Npcs[b].Active || hs.Npcs[a].Lane == hs.Npcs[b].Lane) continue;
+                            if (!x.Npcs[b].Active || x.NpcSpecOf(a).Lane == x.NpcSpecOf(b).Lane) continue;
                             double d = Vec2.Distance(x.Npcs[a].Pos, x.Npcs[b].Pos);
                             if (d < npcGap) { npcGap = d; gapAt = hs.Npcs[a].Id + "/" + hs.Npcs[b].Id + "@" + x.Time.ToString("0.0") + " (" + x.Npcs[a].Pos.X.ToString("0") + "," + x.Npcs[a].Pos.Y.ToString("0") + ") seed " + sd; }
                         }

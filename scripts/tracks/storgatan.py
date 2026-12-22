@@ -26,7 +26,7 @@ fact (nothing about reversing, say) there is no rule.
 """
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from towngen import build, O, W, E, N, Wd, S
+from towngen import build, lively, O, W, E, N, Wd, S
 
 YS0, YN = 0.0, 160.0          # Storgatan, Nygatan
 XK, XS2, XP = -100.0, 60.0, 170.0   # Kyrkogatan, Skolgatan, Parkvägen
@@ -147,6 +147,12 @@ track = build({
                        "rf.trafikregler.cirkulationsplats.motsols"],
     "streets": STREETS, "junctions": JUNCTIONS, "signals": {"j1": (EW, NS)}, "start": ("storgatan", E),
     "zebras": ZEBRAS, "walks": WALKS, "bumps": BUMPS, "routes": ROUTES, "spawns": SPAWNS, "bus_stops": {"bus": BUS_STOPS},
+    # Busier and less like a timetable (2026-12-22): towngen.lively - respawning, varied drivers, per-run variety.
+    "npc_extra": lively(1201, {"bus"}), "ped_vary": True, "npc_alt": True,
+    # 4.5 m, as Hela stan: a car turning right out of a side street then counts as that street's traffic where the
+    # main-road car looks for it. At 5.5 m it passed 2.3 m from that point, outside the 2 m, so neither gave way;
+    # the old fixed timetable never brought the two together, the varied one did (2026-12-22, 0.5 m apart).
+    "right_turn_radius": 4.5,
 })
 out = sys.argv[1] if len(sys.argv) > 1 else "packages/sim-contracts/tracks/track.town.storgatan.001.json"
 with open(out, "w") as f: f.write(json.dumps(track, ensure_ascii=False, indent=2) + "\n")

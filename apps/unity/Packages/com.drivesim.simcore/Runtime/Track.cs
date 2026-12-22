@@ -43,6 +43,14 @@ namespace DriveSim.Sim
         /// Never on the road: it only changes where they are while not crossing.</summary>
         public Vec2? StrollA, StrollB;
         public const double KerbS = 1.0;
+        /// <summary>Optional ("vary": true): each run starts this person at a different point of their walk-wait
+        /// cycle, drawn from the run's seed - so the same street is not the same street every lesson (Kirill,
+        /// 2026-12-22: "more active ... almost like a free will"). Off by default: an authored lesson keeps its timing.</summary>
+        public bool Vary;
+        /// <summary>Optional (needs vary and strolls): how far along the pavement it may wander from either kerb, as two
+        /// offsets, one each way. Each wait it picks a way and a distance, and now and then it does not cross but walks on
+        /// for a while (2026-12-22). Who is on the crossing, and the second at the kerb before it, mean what they did.</summary>
+        public Vec2? RoamBack, RoamOn;
         public double WalkS { get { return Vec2.Distance(A, B) / (SpeedKmh / 3.6); } }
     }
 
@@ -128,6 +136,39 @@ namespace DriveSim.Sim
         /// <summary>Body length in metres; 4.5 for a car, about 10 for a town bus. The body runs from 3.6 m ahead of
         /// the NPC's reference point back to LengthM behind its front, as the learner's car does.</summary>
         public double LengthM = 4.5;
+        /// <summary>What it is, for the view and nothing else: "car" (default), "van", "lorry" or "bus". The simulation
+        /// only ever uses LengthM; a renderer picks a body from this (2026-12-21, denser and more varied traffic).</summary>
+        public string Kind = "car";
+        public static readonly string[] Kinds = { "car", "van", "lorry", "bus" };
+        /// <summary>Careful NPCs only: once it has driven off the end of its way, it comes back to the start S0
+        /// RespawnS seconds later, as soon as nobody is standing there - so a town stays busy for the whole drive
+        /// instead of emptying once every timetabled car has passed through. 0 (default): it leaves for good, as on
+        /// the older tracks. Respawning NPCs also wait for a clear entry on their first appearance.</summary>
+        public double RespawnS;
+        /// <summary>Careful NPCs with FollowLimits only: how far under the signed limit it drives. Default 2 km/h;
+        /// a spread of 1-6 between drivers is what makes a queue form and a gap open, as on a real street. Never
+        /// negative: other road users in a learning app keep to the limit.</summary>
+        public double MarginKmh = 2;
+        /// <summary>Respawning NPCs only: each run moves its first appearance, and each return, by up to VaryS seconds,
+        /// drawn from the run's seed. 0 (default): the timetable in the file, the same every run.</summary>
+        public double VaryS;
+        /// <summary>Careful NPCs: the time gap it keeps to the vehicle in front (default 2 s) and how hard it pulls
+        /// away (default 2 m/s²). Drivers differ: some sit closer and pull away briskly, some hang back.</summary>
+        public double FollowS = 2.0, AccelMps2 = 2.0;
+        /// <summary>Respawning NPCs only: other ways it may take when it comes back, each another NPC's lane that starts
+        /// where its own does (2026-12-22, Kirill: NPCs "almost like a free will"). Each return it picks one of its own
+        /// way and these, from the run's seed; its first appearance always takes its own, so a lesson's opening traffic
+        /// is as designed. Alts holds the resolved specs: the same driver, that lane and that lane's give-way points.</summary>
+        public List<string> AltLanes = new List<string>();
+        public List<NpcSpec> Alts = new List<NpcSpec>();
+
+        /// <summary>This driver on another way: same habits, that lane, its give-way points.</summary>
+        public NpcSpec On(string lane, List<NpcYield> yields)
+        {
+            var c = (NpcSpec)MemberwiseClone();
+            c.Lane = lane; c.Yields = yields; c.AltLanes = new List<string>(); c.Alts = new List<NpcSpec>();
+            return c;
+        }
     }
 
     public sealed class NpcStop { public Vec2 At; public double WaitS; }
@@ -339,6 +380,20 @@ namespace DriveSim.Sim
                     if (Vec2.Distance(ps.A, ps.B) < 1) { problems.Add("pedestrian " + ps.Id + ": path shorter than 1 m"); continue; }
                     if (ps.SpawnT < 0) problems.Add("pedestrian " + ps.Id + ": spawn_t must be >= 0");
                     if (ps.PeriodS < ps.WalkS + 1) problems.Add("pedestrian " + ps.Id + ": period_s must leave at least 1 s after the walk");
+                    object vy;
+                    if (pd.TryGetValue("vary", out vy)) ps.Vary = Json.Bool(vy, "vary");
+                    object roam;
+                    if (pd.TryGetValue("roam", out roam))
+                    {
+                        var ro = Json.Arr(roam, "roam");
+                        if (ro.Count != 2) problems.Add("pedestrian " + ps.Id + ": roam needs two offsets, one each way");
+                        else
+                        {
+                            ps.RoamBack = Pt(ro[0], "roam[0]"); ps.RoamOn = Pt(ro[1], "roam[1]");
+                            if (ps.RoamBack.Value.Length > 40 || ps.RoamOn.Value.Length > 40) problems.Add("pedestrian " + ps.Id + ": roam must be within 40 m");
+                        }
+                        if (!ps.Vary || !pd.ContainsKey("strolls")) problems.Add("pedestrian " + ps.Id + ": roam needs vary and strolls");
+                    }
                     object strolls;
                     if (pd.TryGetValue("strolls", out strolls) && strolls != null)
                     {
@@ -492,9 +547,70 @@ namespace DriveSim.Sim
                         spec.LengthM = Json.Num(len, "length_m");
                         if (spec.LengthM < 3 || spec.LengthM > 14) problems.Add("npc " + spec.Id + ": length_m must be 3-14");
                     }
+                    object kind;
+                    if (n.TryGetValue("kind", out kind))
+                    {
+                        spec.Kind = Json.Str(kind, "kind");
+                        if (Array.IndexOf(NpcSpec.Kinds, spec.Kind) < 0) problems.Add("npc " + spec.Id + ": kind must be car, van, lorry or bus");
+                    }
+                    object rs;
+                    if (n.TryGetValue("respawn_s", out rs))
+                    {
+                        spec.RespawnS = Json.Num(rs, "respawn_s");
+                        if (spec.RespawnS < 5 || spec.RespawnS > 600) problems.Add("npc " + spec.Id + ": respawn_s must be 5-600");
+                        if (!spec.Careful) problems.Add("npc " + spec.Id + ": respawn_s needs drive: careful");
+                    }
+                    object vs;
+                    if (n.TryGetValue("vary_s", out vs))
+                    {
+                        spec.VaryS = Json.Num(vs, "vary_s");
+                        if (spec.VaryS < 0 || spec.VaryS > 300) problems.Add("npc " + spec.Id + ": vary_s must be 0-300");
+                        if (spec.RespawnS <= 0) problems.Add("npc " + spec.Id + ": vary_s needs respawn_s");
+                    }
+                    object fs;
+                    if (n.TryGetValue("follow_s", out fs))
+                    {
+                        spec.FollowS = Json.Num(fs, "follow_s");
+                        if (spec.FollowS < 1 || spec.FollowS > 4) problems.Add("npc " + spec.Id + ": follow_s must be 1-4");
+                        if (!spec.Careful) problems.Add("npc " + spec.Id + ": follow_s needs drive: careful");
+                    }
+                    object ac;
+                    if (n.TryGetValue("accel", out ac))
+                    {
+                        spec.AccelMps2 = Json.Num(ac, "accel");
+                        if (spec.AccelMps2 < 1 || spec.AccelMps2 > 3.5) problems.Add("npc " + spec.Id + ": accel must be 1-3.5");
+                        if (!spec.Careful) problems.Add("npc " + spec.Id + ": accel needs drive: careful");
+                    }
+                    object mk;
+                    if (n.TryGetValue("margin_kmh", out mk))
+                    {
+                        spec.MarginKmh = Json.Num(mk, "margin_kmh");
+                        if (spec.MarginKmh < 0 || spec.MarginKmh > 10) problems.Add("npc " + spec.Id + ": margin_kmh must be 0-10");
+                        if (!spec.FollowLimits) problems.Add("npc " + spec.Id + ": margin_kmh needs follow_limits");
+                    }
+                    object al;
+                    if (n.TryGetValue("alt", out al))
+                    {
+                        foreach (var a in Json.Arr(al, "alt")) spec.AltLanes.Add(Json.Str(a, "alt"));
+                        if (spec.RespawnS <= 0) problems.Add("npc " + spec.Id + ": alt needs respawn_s");
+                        if (spec.Stops.Count > 0) problems.Add("npc " + spec.Id + ": a bus keeps its route (alt with stops)");
+                    }
                     if (!t.Lanes.ContainsKey(spec.Lane)) problems.Add("npc " + spec.Id + ": unknown lane " + spec.Lane);
                     if (spec.S0 < 0 || spec.SpeedKmh < 0 || spec.SpawnT < 0) problems.Add("npc " + spec.Id + ": negative value");
                     t.Npcs.Add(spec);
+                }
+            // Alternative ways: each must be some NPC's own lane (whose give-way points it then uses) and start where
+            // this one's starts, so the car comes back from the same place.
+            var yieldsOf = new Dictionary<string, List<NpcYield>>();
+            foreach (var sp in t.Npcs) if (!yieldsOf.ContainsKey(sp.Lane)) yieldsOf[sp.Lane] = sp.Yields;
+            foreach (var sp in t.Npcs)
+                foreach (var al in sp.AltLanes)
+                {
+                    List<NpcYield> ys; Lane la, lb;
+                    if (!yieldsOf.TryGetValue(al, out ys) || !t.Lanes.TryGetValue(al, out la)) { problems.Add("npc " + sp.Id + ": alt " + al + " is no NPC's lane"); continue; }
+                    if (!t.Lanes.TryGetValue(sp.Lane, out lb)) continue;
+                    if (Vec2.Distance(la.PointAt(0), lb.PointAt(0)) > 1.0) { problems.Add("npc " + sp.Id + ": alt " + al + " does not start where its lane does"); continue; }
+                    sp.Alts.Add(sp.On(al, ys));
                 }
 
             var end = Json.Obj(Json.Get(r, "end", "track"), "end");

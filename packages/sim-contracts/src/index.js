@@ -67,6 +67,23 @@ function validateTrack(t, facts) {
       (Array.isArray(n.stops) ? n.stops : []).forEach(st => need(st && isPt(st.at) && isNum(st.wait_s) && st.wait_s > 0 && st.wait_s <= 60, `npc ${n.id}: a stop needs at and wait_s 0-60`));
     }
     need(n.length_m === undefined || (isNum(n.length_m) && n.length_m >= 3 && n.length_m <= 14), `npc ${n.id}: length_m must be 3-14`);
+    // Denser traffic (2026-12-21): what it is (for the view only), coming back after it leaves, its own margin.
+    need(n.kind === undefined || ['car', 'van', 'lorry', 'bus'].includes(n.kind), `npc ${n.id}: kind must be car, van, lorry or bus`);
+    need(n.respawn_s === undefined || (isNum(n.respawn_s) && n.respawn_s >= 5 && n.respawn_s <= 600 && n.drive === 'careful'), `npc ${n.id}: respawn_s must be 5-600 and needs drive: careful`);
+    need(n.vary_s === undefined || (isNum(n.vary_s) && n.vary_s >= 0 && n.vary_s <= 300 && n.respawn_s !== undefined), `npc ${n.id}: vary_s must be 0-300 and needs respawn_s`);
+    need(n.follow_s === undefined || (isNum(n.follow_s) && n.follow_s >= 1 && n.follow_s <= 4 && n.drive === 'careful'), `npc ${n.id}: follow_s must be 1-4 and needs drive: careful`);
+    need(n.accel === undefined || (isNum(n.accel) && n.accel >= 1 && n.accel <= 3.5 && n.drive === 'careful'), `npc ${n.id}: accel must be 1-3.5 and needs drive: careful`);
+    // Free will (2026-12-22): other ways a respawning car may come back on - other NPCs' lanes that start where its own does.
+    if (n.alt !== undefined) {
+      const primary = new Set((t.npcs || []).map(q => q.lane)), own = lanes.get(n.lane);
+      need(Array.isArray(n.alt) && n.respawn_s !== undefined && n.stops === undefined, `npc ${n.id}: alt is a list, needs respawn_s and no stops`);
+      (Array.isArray(n.alt) ? n.alt : []).forEach(a => {
+        const l = lanes.get(a);
+        need(l && primary.has(a), `npc ${n.id}: alt ${a} is no NPC's lane`);
+        need(l && own && Array.isArray(l.points) && Array.isArray(own.points) && Math.hypot(l.points[0][0] - own.points[0][0], l.points[0][1] - own.points[0][1]) <= 1, `npc ${n.id}: alt ${a} does not start where its lane does`);
+      });
+    }
+    need(n.margin_kmh === undefined || (isNum(n.margin_kmh) && n.margin_kmh >= 0 && n.margin_kmh <= 10 && n.follow_limits === true), `npc ${n.id}: margin_kmh must be 0-10 and needs follow_limits`);
     // NPCs that turn (ADR-0014): where a careful NPC must let others go first.
     if (n.yield !== undefined) {
       need(Array.isArray(n.yield), `npc ${n.id}: yield must be a list`);
@@ -117,11 +134,15 @@ function validateTrack(t, facts) {
     need(okPath, `pedestrian ${p.id}: path needs two points`);
     need(isNum(p.speed_kmh) && p.speed_kmh > 0 && p.speed_kmh <= 15, `pedestrian ${p.id}: speed_kmh must be in (0, 15]`);
     need(isNum(p.spawn_t) && p.spawn_t >= 0, `pedestrian ${p.id}: spawn_t must be >= 0`);
+    need(p.vary === undefined || typeof p.vary === 'boolean', `pedestrian ${p.id}: vary is a boolean`);
     if (okPath && isNum(p.speed_kmh) && p.speed_kmh > 0) {
       const len = Math.hypot(p.path[1][0] - p.path[0][0], p.path[1][1] - p.path[0][1]);
       need(len >= 1, `pedestrian ${p.id}: path shorter than 1 m`);
       need(isNum(p.period_s) && p.period_s >= len / (p.speed_kmh / 3.6) + 1, `pedestrian ${p.id}: period_s must leave at least 1 s after the walk`);
     }
+    // roam (optional): how far along the pavement they may wander from either kerb, one offset each way.
+    if (p.roam !== undefined) need(Array.isArray(p.roam) && p.roam.length === 2 && p.roam.every(q => isPt(q) && Math.hypot(q[0], q[1]) <= 40) && p.vary === true && Array.isArray(p.strolls),
+      `pedestrian ${p.id}: roam is two offsets within 40 m and needs vary and strolls`);
     // strolls (optional): per end, a point on the pavement they stroll to while waiting, so nobody stands at a zebra
     // for half a minute looking as if about to cross. Mirrors TrackLoader: two entries, each null or within 40 m.
     if (p.strolls !== undefined && p.strolls !== null) {

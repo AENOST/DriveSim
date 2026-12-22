@@ -14,8 +14,10 @@ namespace DriveSim.Game
         static Texture2D asphalt, paving, island;
         static Mesh chamfer, ellipsoid, wheelRing;
 
-        public static Texture2D Asphalt { get { if (asphalt == null) asphalt = Surface(256, 0); return asphalt; } }
-        public static Texture2D Paving { get { if (paving == null) paving = Surface(256, 1); return paving; } }
+        // 512 px (was 256) for the asphalt and paving: about 1 cm a pixel, enough for stones, cracks and slab joints to
+        // read from the driver's seat (Kirill, 2026-12-22: "make the asphalt more detailed").
+        public static Texture2D Asphalt { get { if (asphalt == null) asphalt = Surface(512, 0); return asphalt; } }
+        public static Texture2D Paving { get { if (paving == null) paving = Surface(512, 1); return paving; } }
         public static Texture2D Island { get { if (island == null) island = Surface(256, 2); return island; } }
 
         public static Vector2[] PlanarUV(IList<Vector3> vertices, float tileMetres)
@@ -46,17 +48,50 @@ namespace DriveSim.Game
                     float value = kind == 0 ? 0.91f + broad * 0.027f + grain * 0.09f : 0.91f + broad * 0.035f + grain * 0.07f;
                     if (kind == 1)
                     {
-                        // Subtle 4 x 4 slab grid, offset on alternate rows (not a road marking).
-                        float row = v * 4f, col = u * 4f + ((Mathf.FloorToInt(row) & 1) == 1 ? 0.5f : 0f);
+                        // 8 x 8 concrete slabs (30 cm on a 2.4 m tile), offset on alternate rows, each its own shade.
+                        float row = v * 8f, col = u * 8f + ((Mathf.FloorToInt(row) & 1) == 1 ? 0.5f : 0f);
                         float fx = Mathf.Repeat(col, 1f), fy = Mathf.Repeat(row, 1f);
-                        if (Mathf.Min(Mathf.Min(fx, 1f - fx), Mathf.Min(fy, 1f - fy)) < 0.025f) value -= 0.13f;
+                        int sx = Mathf.FloorToInt(Mathf.Repeat(col, 8f)), sy = Mathf.FloorToInt(row);
+                        value += (Hash01(sx, sy, 7) - 0.5f) * 0.10f;
+                        if (Mathf.Min(Mathf.Min(fx, 1f - fx), Mathf.Min(fy, 1f - fy)) < 0.035f) value -= 0.17f;
                     }
+                    if (kind == 0 && grain > 0.47f) value += 0.10f;   // the odd light stone in the aggregate
                     if (kind == 2) value += Mathf.Sin(2f * Mathf.PI * (u * 7f - v * 5f)) * 0.024f;
                     float n = Mathf.Clamp01(value);
                     pixels[y * size + x] = new Color(n, n, n, 1f);
                 }
+            if (kind == 0) Wear(pixels, size, rng);
             tex.SetPixels(pixels); tex.Apply(true, true);
             return tex;
+        }
+
+        static float Hash01(int x, int y, int salt) { unchecked { uint h = (uint)(x * 73856093 ^ y * 19349663 ^ salt * 83492791); h ^= h >> 13; h *= 0x5bd1e995; h ^= h >> 15; return (h & 0xffffff) / 16777216f; } }
+
+        /// <summary>Asphalt that has seen some winters: a couple of darker repair patches and thin cracks. Drawn with
+        /// wrap-around, so the texture still tiles; kept faint, because it repeats every tile.</summary>
+        static void Wear(Color[] px, int size, System.Random rng)
+        {
+            System.Action<int, int, float> darken = (x, y, by) =>
+            {
+                int i = ((y % size + size) % size) * size + ((x % size + size) % size);
+                float n = Mathf.Max(0f, px[i].r - by); px[i] = new Color(n, n, n, 1f);
+            };
+            for (int k = 0; k < 2; k++)   // patches
+            {
+                int x0 = rng.Next(size), y0 = rng.Next(size), w = size / 8 + rng.Next(size / 6), h = size / 10 + rng.Next(size / 5);
+                for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) darken(x0 + x, y0 + y, 0.07f);
+            }
+            for (int k = 0; k < 6; k++)   // cracks: short wandering lines
+            {
+                float x = rng.Next(size), y = rng.Next(size), a = (float)(rng.NextDouble() * Mathf.PI * 2);
+                int len = size / 8 + rng.Next(size / 4);
+                for (int s = 0; s < len; s++)
+                {
+                    a += ((float)rng.NextDouble() - 0.5f) * 0.6f;
+                    x += Mathf.Cos(a); y += Mathf.Sin(a);
+                    darken((int)x, (int)y, 0.22f);
+                }
+            }
         }
 
         public static void Matte(Material material, float gloss = 0.08f)

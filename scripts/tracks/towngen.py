@@ -25,6 +25,36 @@ def r3(p): return [round(p[0], 3), round(p[1], 3)]
 C31 = "rf.trafikregler.vagmarken.c31-hastighetsbegransning"
 
 
+def lively(seed, bus_names, respawn=(15, 45)):
+    """Road users that feel like people, not a timetable (Kirill, 2026-12-21/22: "a lot more populated and more
+    realistic", "more active ... almost like a free will"). Returns an npc_extra hook for build(): what each one is
+    (mostly cars, some vans, a few lorries on routes that go straight through - an 8.5 m lorry turning in a 4.5 m
+    corner would cut the kerb in the view), how far under the limit it keeps (1-6 km/h, never over), how close it
+    follows (1.6-2.6 s) and how briskly it pulls away; and that it comes back 15-45 s after leaving town, at a time
+    that differs from run to run by up to vary_s. Drawn from its own seeded generator, so the file is the same every
+    time it is generated, and adding a field never reshuffles the routes. respawn: the range of return times; longer
+    keeps a lesson that is meant to be light, light."""
+    import random
+    xrng = random.Random(seed)
+    def extra(name, k, seq, n):
+        out = {}
+        if name == "lead": return out
+        if name in bus_names:
+            out.update(kind="bus", respawn_s=60, vary_s=30)
+            return out
+        r = xrng.random()
+        if len(seq) == 1 and r < 0.07:
+            out.update(kind="lorry", length_m=8.5, accel=1.2)
+            if n.get("follow_limits"): out.update(speed_kmh=62, margin_kmh=4)   # keeps 60 on the country road
+        elif r < 0.17: out.update(kind="van", length_m=5.2)
+        if n.get("follow_limits"): out.setdefault("margin_kmh", xrng.choice([1, 2, 2, 3, 3, 4, 5, 6]))
+        out["respawn_s"] = xrng.randint(*respawn)
+        out["vary_s"] = xrng.randint(20, 90)
+        out["follow_s"] = round(xrng.uniform(1.6, 2.6), 1)
+        out.setdefault("accel", round(xrng.uniform(1.6, 2.6), 1))
+        return out
+    return extra
+
 def build(cfg):
     STREETS, JUNCTIONS = cfg["streets"], cfg["junctions"]
     # Optional, off for Storgatan so its file stays as it was tuned: a car turning left out of a give-way arm also
@@ -328,6 +358,10 @@ def build(cfg):
                 return None if L < 4 else r3((pt[0] + along[0] * sign * L, pt[1] + along[1] * sign * L))
             pedestrians.append({"id": "%s_p%d" % (i, k + 1), "path": [r3(p), r3(q)], "speed_kmh": kmh, "spawn_t": t0, "period_s": period,
                                 "strolls": [stroll(p), stroll(q)]})
+            # Free will (2026-12-22): where they may wander, each way, up to 25 m and as clear of corners as a stroll.
+            if cfg.get("ped_vary") and L >= 4:
+                back, on = max(0.0, min(25.0, room_neg)), max(0.0, min(25.0, room_pos))
+                pedestrians[-1]["roam"] = [r3((-along[0] * back, -along[1] * back)), r3((along[0] * on, along[1] * on))]
     for i, c, horiz, people in cfg["zebras"]: zebra(i, c, horiz, people)
     # People on the pavements, coming and going, and waiting at the bus stops.
     for i, path, kmh, t0, per in cfg["walks"]:
@@ -336,6 +370,9 @@ def build(cfg):
         walk_s = math.dist(path[0], path[-1]) / (kmh / 3.6)
         if walk_s > 10: per = min(per, round(walk_s + 3, 1))
         pedestrians.append({"id": i, "path": [r3(p) for p in path], "speed_kmh": kmh, "spawn_t": t0, "period_s": per})
+    # Per-run variety (2026-12-22): each run starts every person at a different point of their walk-wait cycle.
+    if cfg.get("ped_vary"):
+        for p_ in pedestrians: p_["vary"] = True
     # Speed bumps on the 30 streets (no rule: the catalogue has no fact; they slow careful drivers and shake the car).
     bumps = [{"id": bid, "at": r3(at), "heading_deg": hd, "width": W} for bid, at, hd in cfg["bumps"]]
 
@@ -401,7 +438,10 @@ def build(cfg):
                 if (ax - k) * (bx - k) <= 0 and ax != bx: t = (k - ax) / (bx - ax); p = (k, ay + (by - ay) * t)
                 else: continue
             if best is None or math.dist(p, near) < math.dist(best, near): best = p
-        return best
+        # Only at that junction. A right turn never crosses the far lane there, and the nearest place its way did
+        # cross that lane's line was inside a roundabout 300 m on: it then gave way in the ring to cars waiting to
+        # enter, they gave way to it, and the roundabout locked up for good (2026-12-22, Hela stan r4 and r5).
+        return best if best is not None and math.dist(best, near) < 12 else None
 
     def yields_for(seq, pts):
         """Where a car on this route must let others go first: at each give-way approach, both lanes of the crossing
@@ -419,7 +459,7 @@ def build(cfg):
             for od in street_dirs(other):
                 ol = lane_of[(other, od)]; lp = lane_pts(other, od)[0]
                 p = path_cross(pts, lp, STREETS[other]["horizontal"], c)
-                if p and math.dist(p, c) < 12: out.append({"to": "ego", "at": r3(p), "gap_s": 5}); out.append({"to": ol, "at": r3(p), "gap_s": 5})
+                if p: out.append({"to": "ego", "at": r3(p), "gap_s": 5}); out.append({"to": ol, "at": r3(p), "gap_s": 5})
         # Junctions a leg drives straight through: give way there too where its approach has a B1.
         prev = None
         for k, (st, d, j) in enumerate(seq):
@@ -472,8 +512,21 @@ def build(cfg):
             if name in cfg["bus_stops"]:
                 n["length_m"] = 10; n["speed_kmh"] = 34
                 n["stops"] = [{"at": r3(p), "wait_s": 12} for p in cfg["bus_stops"][name]]
+            # Optional, per NPC: kind/length, respawning, its own margin under the limit (helastan.py, 2026-12-21).
+            if "npc_extra" in cfg: n.update(cfg["npc_extra"](name, k, seq, n))
             npcs.append(n)
 
+    # Free will (2026-12-22, Kirill: "almost like a free will"): a respawning car may come back on any other way that
+    # starts where its own does - another turn at the first junction, another place to leave town. The simulation
+    # picks one per return from the run's seed. Not buses (their stops) and not lorries (they only go straight).
+    if cfg.get("npc_alt"):
+        start_of = {l["id"]: tuple(l["points"][0]) for l in lanes if l["id"].startswith("r_") and "points" in l}   # a ring has none
+        primary = {n["lane"] for n in npcs}
+        for n in npcs:
+            if not n.get("respawn_s") or n.get("stops") or n.get("kind") in ("lorry", "bus") or n["lane"] == "r_lead": continue
+            alts = sorted(l for l, p0 in start_of.items()
+                          if l != n["lane"] and l in primary and l != "r_lead" and math.dist(p0, start_of[n["lane"]]) < 0.5)
+            if alts: n["alt"] = alts
     ego = cfg["ego"] if "ego" in cfg else None
     if ego is None:
         a = ss["ext"][0] + 5
