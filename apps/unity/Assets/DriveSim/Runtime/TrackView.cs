@@ -97,6 +97,11 @@ namespace DriveSim.Game
                 Bar(transform, new Vector3((float)sg.LineA.X, 0.03f, (float)sg.LineA.Y), new Vector3((float)sg.LineB.X, 0.03f, (float)sg.LineB.Y), 0.4f);
             foreach (KeyValuePair<string, Zone> kv in track.Zones)
                 DrawZone(kv.Key, kv.Value, ruled.Contains(kv.Key) ? ZoneColour : IdleZoneColour);
+
+            // Drawn again every time the scene opens, so not saved with it: saving the big town's scene from the editor
+            // wrote 47 MB of road (2026-12-22).
+            foreach (Transform t in GetComponentsInChildren<Transform>(true))
+                if (t != transform) t.gameObject.hideFlags = HideFlags.DontSaveInEditor | HideFlags.DontSaveInBuild;
         }
 
         void Clear()

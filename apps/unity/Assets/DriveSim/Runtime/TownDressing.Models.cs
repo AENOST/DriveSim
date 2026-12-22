@@ -61,6 +61,17 @@ namespace DriveSim.Game
         sealed class ModelMesh { public readonly List<ModelPart> Parts = new List<ModelPart>(); public Vector3 Size; public Mesh Shared; public string[] Mats; }
         static readonly Dictionary<string, ModelMesh> modelCache = new Dictionary<string, ModelMesh>();
         static bool warnedUnreadable;
+        static int townsAlive;
+
+        /// <summary>The last town to go takes the shared model meshes with it: nothing else frees them, and in the editor
+        /// every Play left another set in memory.</summary>
+        void OnDisable()
+        {
+            if (--townsAlive > 0) return;
+            townsAlive = 0;
+            foreach (var mm in modelCache.Values) if (mm != null && mm.Shared != null) Remove(mm.Shared);
+            modelCache.Clear();
+        }
 
         /// <summary>The model's triangles in its own frame, moved so it stands on y = 0 centred over the origin. Null when
         /// it is not there or not readable (then the caller draws the code-built thing).</summary>
@@ -288,7 +299,8 @@ namespace DriveSim.Game
         /// white. Fitted to the lot's width along the road; the solid footprint is the model's own.</summary>
         bool ModelVilla(Vector2 p, Vector2 along, Vector2 out_, float w, float depth)
         {
-            var mm = LoadModel("Buildings", Villas[rng.Next(Villas.Length)]);
+            string model = Villas[rng.Next(Villas.Length)];
+            var mm = LoadModel("Buildings", model);
             if (mm == null || mm.Size.x < 0.01f) return false;
             modelVillas++;
             float k = Mathf.Min(w / mm.Size.x, depth / Mathf.Max(0.01f, mm.Size.z));
@@ -301,7 +313,7 @@ namespace DriveSim.Game
                 if (b == "RoofBricks" || b == "Roof") return VillaRoof;
                 return NatureColour(m);
             });
-            StandIn(p, () => FarVilla(p, along, -out_, mm.Size * k, facade));
+            StandIn(p, () => FarVilla(p, along, -out_, mm.Size * k, facade, model.Contains("Gable")));
             Solids.Add(Obstacle.Box(new Vec2(p.x, p.y), new Vec2(along.x, along.y), mm.Size.x * k * 0.5f, mm.Size.z * k * 0.5f));
             // A front garden between the house and the pavement.
             float front = mm.Size.z * k * 0.5f;
@@ -313,18 +325,21 @@ namespace DriveSim.Game
             return true;
         }
 
-        /// <summary>The villa seen from a distance: walls and a pitched roof, ridge along the road.</summary>
-        void FarVilla(Vector2 p, Vector2 along, Vector2 toRoad, Vector3 size, Color facade)
+        /// <summary>The villa seen from a distance: walls and a pitched roof with its gable to the road, as the gabled
+        /// models have; the flat-roofed one is a box with a dark top.</summary>
+        void FarVilla(Vector2 p, Vector2 along, Vector2 toRoad, Vector3 size, Color facade, bool gable)
         {
-            float wall = size.y * 0.62f, hx = size.x * 0.5f, hz = size.z * 0.5f;
-            Box(Get(facade), V(p, 0f), size.x * 0.94f, wall, size.z * 0.94f, Mathf.Atan2(toRoad.x, toRoad.y) * Mathf.Rad2Deg);
+            float wall = gable ? size.y * 0.62f : size.y * 0.95f, hx = size.x * 0.5f, hz = size.z * 0.5f;
+            float yaw = Mathf.Atan2(toRoad.x, toRoad.y) * Mathf.Rad2Deg;
+            Box(Get(facade), V(p, 0f), size.x * 0.94f, wall, size.z * 0.94f, yaw);
+            if (!gable) { Box(Get(VillaRoof), V(p, wall), size.x, size.y - wall, size.z, yaw); return; }
             Vector3 a = V(p - along * hx + toRoad * hz, wall), b = V(p + along * hx + toRoad * hz, wall);
             Vector3 c = V(p + along * hx - toRoad * hz, wall), d = V(p - along * hx - toRoad * hz, wall);
-            Vector3 e = V(p - along * hx, size.y), f = V(p + along * hx, size.y);
+            Vector3 e = V(p + toRoad * hz, size.y), f = V(p - toRoad * hz, size.y);   // the ridge, front to back
             Batch roof = Get(VillaRoof), walls = Get(facade);
-            Up(roof, a, b, f); Up(roof, a, f, e); Up(roof, c, d, e); Up(roof, c, e, f);
+            Up(roof, a, e, f); Up(roof, a, f, d); Up(roof, b, e, f); Up(roof, b, f, c);
             Vector3 mid = V(p, wall);
-            Outward(walls, a, e, d, mid); Outward(walls, b, f, c, mid);
+            Outward(walls, a, b, e, mid); Outward(walls, d, c, f, mid);
         }
 
         static void Up(Batch t, Vector3 a, Vector3 b, Vector3 c) { if (Vector3.Cross(b - a, c - a).y >= 0f) t.Tri(a, b, c); else t.Tri(a, c, b); }

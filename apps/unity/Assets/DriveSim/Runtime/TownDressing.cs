@@ -91,7 +91,7 @@ namespace DriveSim.Game
         public string BuiltFor { get; private set; }
         System.Random rng;
 
-        void OnEnable() { Rebuild(); }
+        void OnEnable() { townsAlive++; Rebuild(); }
 
         [ContextMenu("Rebuild")]
         public void Rebuild()

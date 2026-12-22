@@ -222,8 +222,7 @@ Checked in Unity later the same day; see the next section for what that found.
 - **Seen in Unity on Kirill's PC** (commit 12745c9): 0 errors, validator passes, villas face the road. But the
   town was 20.5 M triangles against 4.2 M without models, at half the frame rate. The first fix, a
   triangle budget, ran out before the villa streets got any birches; the next section replaced it.
-- Known, not from this work: player builds crash on tracks with traffic lights because `Unlit/Color` is not in
-  Always Included Shaders; URP is installed but no pipeline asset is assigned.
+- Known, not from this work: URP is installed but no pipeline asset is assigned.
 
 ### Models near the camera, and roundabouts that flow (2026-12-22, night)
 
@@ -232,7 +231,7 @@ From the second check on Kirill's PC (commit fc354b5: 349 FPS, 11.1 M triangles,
 - **Models by distance** (`TownDressing.Models.cs`). The town is cut into 125 m squares. Squares within `DetailM`
   (90 m, 60 on a phone) of the camera are drawn from the models, one mesh per colour; further off, light stand-ins in
   the same size and colours. No budget any more, so villa streets, the country road and bushes all get models. Outside
-  Play the Scene view shows the stand-ins. **Not opened in Unity yet**: compiled against stubs only.
+  Play the Scene view shows the stand-ins.
 - **The town is not saved in the scene.** It was always rebuilt on opening, yet its meshes were also saved, which was
   most of the player's size.
 - **Roundabouts locked up after about five minutes** in Hela stan. The track generator gave some routes a give-way
@@ -241,6 +240,12 @@ From the second check on Kirill's PC (commit fc354b5: 349 FPS, 11.1 M triangles,
 - **Traffic costs less than half** with the same results, step for step: lights and zebras are only looked at once they
   could slow a car, and lane lookups skip parts of the lane that are too far away.
 - **Cars on the wrong street**: `TrackRunner` now updates a returning car's lane before testing whether it is in view.
+- **Third check on Kirill's PC** (commit 3111394, RTX 5070 Ti): 0 errors, chase view 462 FPS (1% low 296), villa street
+  474, 2.8 M triangles, player 153 MB, no stutter as squares appear, no lock-up in ten minutes, no car on a wrong street.
+- **After that check, not opened in Unity**: stand-in villas have the same roof shape as their models; the shared model
+  meshes are freed when the town goes; `TrackView`'s road is not saved with the scene either; and
+  `Editor/BuildShaders.cs` adds `Unlit/Color` to Always Included Shaders before a build, which should end the crash on
+  tracks with traffic lights.
 
 ### The first lessons, and people (2026-12-22, evening)
 
