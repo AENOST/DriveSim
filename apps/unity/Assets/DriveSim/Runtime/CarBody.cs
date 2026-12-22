@@ -46,6 +46,9 @@ namespace DriveSim.Game
         GameObject trafficModel;
         bool trafficVisualReady;
         bool importedSignals;
+        /// <summary>The colour the bodywork is really drawn in, for the bonnet and mirrors seen from the seat: an imported
+        /// model may keep a paint of its own (the surface in its look.json whose id ends in "paint").</summary>
+        public Color ShownPaint { get; private set; } = VisualLook.LearnerPaint;
         float importedWidth;   // across the door mirrors, in metres: the signal positions are shares of it
 
         void OnEnable()
@@ -69,6 +72,7 @@ namespace DriveSim.Game
             System.Array.Clear(blinkR, 0, blinkR.Length);
             brakeOn = brakeOff = reverseLamp = null;
             importedSignals = imported;
+            ShownPaint = imported ? LocalDriveSimModel.PaintOf(modelPath, Paint) : Paint;
             if (imported) BuildImportedSignals(modelPath);
             else
             {
@@ -538,6 +542,17 @@ namespace DriveSim.Game
             root.transform.localPosition = centre - facing * Vector3.Scale(foot, scale);
             ApplyLook(path, renderers, paint);
             return true;
+        }
+
+        /// <summary>The model's own paint, or the asked-for one where the model is recoloured or names no paint.</summary>
+        public static Color PaintOf(string path, Color asked)
+        {
+            var json = Resources.Load<TextAsset>(path + "/look");
+            var look = json == null ? null : JsonUtility.FromJson<Look>(json.text);
+            if (look?.surfaces != null)
+                foreach (Surface s in look.surfaces)
+                    if (!s.paint && s.texture.Length == 0 && s.id.EndsWith("paint", System.StringComparison.Ordinal)) return new Color(s.r, s.g, s.b);
+            return asked;
         }
 
         static void ApplyLook(string path, Renderer[] renderers, Color? paint)

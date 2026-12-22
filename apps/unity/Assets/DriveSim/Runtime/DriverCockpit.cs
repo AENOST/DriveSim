@@ -121,7 +121,7 @@ namespace DriveSim.Game
         void Build()
         {
             var body = GetComponentInChildren<CarBody>();
-            if (body != null) paint = body.Paint;
+            if (body != null) paint = body.ShownPaint;
             root = Child("Cockpit", transform, Vector3.zero, Quaternion.identity);
             var s = new ShapeSink();
             Dashboard(s); Centre(s); Doors(s); Roof(s); Seats(s); Outside(s);
@@ -174,6 +174,8 @@ namespace DriveSim.Game
             s.Place(Vector3.zero);
             s.Box(Mat(Carpet, false, 0f, Grain.Carpet), new Vector3(0f, 0.30f, 0.95f), new Vector3(1.66f, 0.04f, 2.7f));
             s.Box(Mat(Carpet, false, 0f, Grain.Carpet), new Vector3(0f, 0.45f, 2.30f), new Vector3(1.66f, 0.40f, 0.05f));
+            // Kick panels: from the front edge of the door to the bulkhead, or the road shows beside the footwell.
+            for (int e = -1; e <= 1; e += 2) s.Box(panel, new Vector3(e * 0.868f, 0.60f, 2.10f), new Vector3(0.105f, 0.66f, 0.46f));
         }
 
         void Vent(ShapeSink s, Vector3 at, float w, float h)
@@ -287,8 +289,8 @@ namespace DriveSim.Game
             s.Round(lining, new Vector3(0f, 1.392f, 1.86f), new Vector3(1.40f, 0.05f, 0.07f), 0.02f);
             for (int e = -1; e <= 1; e += 2)
             {
-                Beam(s, pillar, new Vector3(e * 0.80f, 0.92f, 2.33f), new Vector3(e * 0.70f, 1.40f, 1.86f), 0.065f, 0.05f);   // A
-                Beam(s, dark, new Vector3(e * 0.832f, 0.93f, 2.34f), new Vector3(e * 0.732f, 1.40f, 1.87f), 0.012f, 0.07f);   // its window seal
+                Beam(s, pillar, new Vector3(e * 0.76f, 0.90f, 2.50f), new Vector3(e * 0.70f, 1.40f, 1.86f), 0.055f, 0.05f);   // A: leaning far enough forward to leave the door mirror in view
+                Beam(s, dark, new Vector3(e * 0.787f, 0.91f, 2.51f), new Vector3(e * 0.727f, 1.40f, 1.87f), 0.012f, 0.07f);   // its window seal
                 Beam(s, pillar, new Vector3(e * 0.82f, 0.90f, 0.31f), new Vector3(e * 0.70f, 1.40f, 0.29f), 0.055f, 0.11f);    // B
                 Beam(s, pillar, new Vector3(e * 0.80f, 0.90f, -0.62f), new Vector3(e * 0.68f, 1.40f, -0.30f), 0.06f, 0.16f);   // C
                 Beam(s, pillar, new Vector3(e * 0.715f, 1.385f, 1.88f), new Vector3(e * 0.715f, 1.385f, -0.32f), 0.055f, 0.05f); // roof rail
