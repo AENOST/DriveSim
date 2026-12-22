@@ -242,9 +242,9 @@ From the second check on Kirill's PC (commit fc354b5: 349 FPS, 11.1 M triangles,
 - **Cars on the wrong street**: `TrackRunner` now updates a returning car's lane before testing whether it is in view.
 - **Third check on Kirill's PC** (commit 3111394, RTX 5070 Ti): 0 errors, chase view 462 FPS (1% low 296), villa street
   474, 2.8 M triangles, player 153 MB, no stutter as squares appear, no lock-up in ten minutes, no car on a wrong street.
-- **After that check, not opened in Unity**: stand-in villas have the same roof shape as their models; the shared model
+- **Fourth check, all confirmed** (commit ef48408, normal player build 142 MB, no crash on Storgatan or Hela stan): stand-in villas have the same roof shape as their models; the shared model
   meshes are freed when the town goes; `TrackView`'s road is not saved with the scene either; and
-  `Editor/BuildShaders.cs` adds `Unlit/Color` to Always Included Shaders before a build, which should end the crash on
+  `Editor/BuildShaders.cs` adds `Unlit/Color` to Always Included Shaders before a build, which ended the crash on
   tracks with traffic lights.
 
 ### The first lessons, and people (2026-12-22, evening)
