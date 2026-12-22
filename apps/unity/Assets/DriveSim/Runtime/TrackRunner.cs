@@ -320,7 +320,7 @@ namespace DriveSim.Game
             // Across on the right, on the pole that stands there for the cross traffic, or on its own.
             double face = sg.FacingDeg * System.Math.PI / 180.0;
             Vec2 ahead = new Vec2(-System.Math.Cos(face), -System.Math.Sin(face));
-            double far = 8;
+            double far = 13;   // as far as across an ordinary junction: nearer, the inside mirror hides it
             if (across != null) { Vec2 d = across.Pos - sg.Pos; far = d.X * ahead.X + d.Y * ahead.Y; }
             Vec2 corner = sg.Pos + ahead * far;
             bool shared = false;
@@ -358,10 +358,10 @@ namespace DriveSim.Game
             for (int k = 0; k < 3; k++)
             {
                 float y = GreenLensY + (2 - k) * LensStep;
-                // A hood over each lens, top and sides, so it reads as a lamp in a housing and not a dot.
-                Part(root, PrimitiveType.Cube, new Vector3(0, y + 0.122f, forward + 0.16f), new Vector3(0.25f, 0.014f, 0.17f), VisualLook.Graphite);
+                // A deep hood round each lens, so a driver at the line does not take the cross street's green for their own.
+                Part(root, PrimitiveType.Cube, new Vector3(0, y + 0.122f, forward + 0.215f), new Vector3(0.25f, 0.014f, 0.25f), VisualLook.Graphite);
                 for (int s = -1; s <= 1; s += 2)
-                    Part(root, PrimitiveType.Cube, new Vector3(s * 0.12f, y + 0.055f, forward + 0.14f), new Vector3(0.014f, 0.14f, 0.13f), VisualLook.Graphite);
+                    Part(root, PrimitiveType.Cube, new Vector3(s * 0.12f, y, forward + 0.215f), new Vector3(0.014f, 0.24f, 0.25f), VisualLook.Graphite);
                 var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 Destroy(go.GetComponent<Collider>());
                 go.transform.SetParent(root, false);
