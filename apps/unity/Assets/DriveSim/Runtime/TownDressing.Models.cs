@@ -8,9 +8,11 @@
 // Assets/ThirdParty. If a model is missing or not readable, the code-built tree or house is drawn instead, so the
 // town never has holes.
 //
-// NOT YET SEEN IN THE EDITOR. Two things to check first: that the models stand upright and face the road (front
-// assumed to be the model's +Z after import; ModelFrontYaw turns them if not), and the frame rate - a model tree has
-// about ten times the triangles of a code-built one, which is why the countryside keeps code-built trees.
+// Seen in Unity 6.7 on Kirill's PC (2026-12-22): upright, villas face the road (ModelFrontYaw 0), but with a model
+// for every tree the town was 20.5 M triangles against 4.2 M without, at half the frame rate. So: model trees only
+// where the learner sees them up close (within ModelTreeRoadM of a road), only the lighter variants (1.6-1.7 k
+// triangles each, not the 2.3-2.9 k ones), three garden plants a villa instead of five, and a budget for the whole
+// town (ModelTriBudget) after which everything is code-built again. The countryside keeps code-built trees.
 using System.Collections.Generic;
 using DriveSim.Sim;
 using UnityEngine;
@@ -23,12 +25,18 @@ namespace DriveSim.Game
         public bool UseModels = true;
         [Tooltip("Degrees to turn every model if their fronts do not face the road after import.")]
         public float ModelFrontYaw = 0f;
+        [Tooltip("Model trees only this close to a road edge (m); further off, the code-built tree.")]
+        public float ModelTreeRoadM = 18f;
+        [Tooltip("Most model triangles in one town; past it, code-built trees and garden-less villas.")]
+        public int ModelTriBudget = 1500000;
+        int modelTris, modelTrees, modelVillas;
 
         const string ModelRoot = "DriveSim/CC0/";
-        static readonly string[] Birches = { "BirchTree_1", "BirchTree_2", "BirchTree_3", "BirchTree_4", "BirchTree_5" };
-        static readonly string[] LeafTrees = { "CommonTree_1", "CommonTree_2", "CommonTree_3" };
+        // The lighter variants only (BirchTree_4 and CommonTree_1/2 are 2.3-2.9 k triangles; these 1.6-1.7 k).
+        static readonly string[] Birches = { "BirchTree_1", "BirchTree_2", "BirchTree_3", "BirchTree_5" };
+        static readonly string[] LeafTrees = { "CommonTree_3" };
         static readonly string[] Villas = { "1Story_GableRoof_Mat", "2Story_GableRoof_Mat", "2Story_Sidehouse_Mat" };
-        static readonly string[] GardenBits = { "Bush_1", "Bush_2", "BushBerries_1", "Flowers", "Grass_Short", "Plant_2" };
+        static readonly string[] GardenBits = { "Bush_1", "Bush_2", "Flowers", "Grass_Short", "Plant_2" };   // not BushBerries (900 triangles)
         bool inCountry;   // the country road keeps the lighter code-built trees
 
         // ---- LOOK: the Visual lane may change anything between here and END LOOK. Rules: docs/agents/figures.md
@@ -43,6 +51,7 @@ namespace DriveSim.Game
             { "Yellow", new Color(0.86f, 0.74f, 0.33f) }, { "Leaves", new Color(0.38f, 0.35f, 0.29f) },
             { "Light", new Color(0.95f, 0.94f, 0.89f) }, { "Dark", new Color(0.35f, 0.34f, 0.31f) },
             { "Glass", new Color(0.24f, 0.31f, 0.36f) }, { "Windows", new Color(0.24f, 0.31f, 0.36f) },
+            { "DarkBrown", new Color(0.30f, 0.21f, 0.15f) },   // the flat-roofed villa's door (was drawn grey)
         };
         static readonly Color BirchBark = new Color(0.75f, 0.77f, 0.73f);
         static readonly Color[] VillaFacades = { new Color(0.55f, 0.18f, 0.12f), new Color(0.91f, 0.83f, 0.54f), new Color(0.55f, 0.18f, 0.12f), new Color(0.88f, 0.88f, 0.83f) };
@@ -50,7 +59,7 @@ namespace DriveSim.Game
         // ---- END LOOK
 
         sealed class ModelPart { public Vector3[] V, N; public int[] T; public string Mat; }
-        sealed class ModelMesh { public readonly List<ModelPart> Parts = new List<ModelPart>(); public Vector3 Size; }
+        sealed class ModelMesh { public readonly List<ModelPart> Parts = new List<ModelPart>(); public Vector3 Size; public int Tris; }
         static readonly Dictionary<string, ModelMesh> modelCache = new Dictionary<string, ModelMesh>();
         static bool warnedUnreadable;
 
@@ -96,6 +105,7 @@ namespace DriveSim.Game
             Vector3 foot = new Vector3((lo.x + hi.x) * 0.5f, lo.y, (lo.z + hi.z) * 0.5f);
             foreach (var arr in arrays) for (int i = 0; i < arr.Length; i++) arr[i] -= foot;
             mm.Size = hi - lo;
+            foreach (var pt in mm.Parts) mm.Tris += pt.T.Length / 3;
             modelCache[key] = mm;
             return mm;
         }
@@ -134,10 +144,11 @@ namespace DriveSim.Game
         /// Height about 6.5 m x scale, like the code-built tree, so placement and the solid trunk are unchanged.</summary>
         bool ModelTree(Vector2 p, float scale)
         {
-            if (inCountry) return false;
+            if (inCountry || !UseModels || RoadEdge(p) > ModelTreeRoadM) return false;
             bool birch = rng.NextDouble() < 0.67;
             var mm = LoadModel("Nature", birch ? Birches[rng.Next(Birches.Length)] : LeafTrees[rng.Next(LeafTrees.Length)]);
-            if (mm == null || mm.Size.y < 0.01f) return false;
+            if (mm == null || mm.Size.y < 0.01f || modelTris + mm.Tris > ModelTriBudget) return false;
+            modelTris += mm.Tris; modelTrees++;
             float k = 6.5f * scale * (birch ? 1.1f : 0.95f) / mm.Size.y;
             Stamp(mm, p, (float)rng.NextDouble() * 360f, Vector3.one * k, m => birch && BaseName(m) == "White" ? BirchBark : NatureColour(m));
             return true;
@@ -148,7 +159,8 @@ namespace DriveSim.Game
         {
             string name = GardenBits[rng.Next(GardenBits.Length)];
             var mm = LoadModel("Nature", name);
-            if (mm == null) { if (name.StartsWith("Bush")) Bush(p, 0.5f); return; }
+            if (mm == null || modelTris + mm.Tris > ModelTriBudget) { if (name.StartsWith("Bush")) Bush(p, 0.5f); return; }
+            modelTris += mm.Tris;
             float h = name.StartsWith("Bush") ? 1.1f : name == "Grass_Short" ? 0.45f : 0.7f;
             Stamp(mm, p, (float)rng.NextDouble() * 360f, Vector3.one * (h / Mathf.Max(0.01f, mm.Size.y)), NatureColour);
         }
@@ -159,6 +171,7 @@ namespace DriveSim.Game
         {
             var mm = LoadModel("Buildings", Villas[rng.Next(Villas.Length)]);
             if (mm == null || mm.Size.x < 0.01f) return false;
+            modelTris += mm.Tris; modelVillas++;   // villas always (few, and the look); they count against the budget
             float k = Mathf.Min(w / mm.Size.x, depth / Mathf.Max(0.01f, mm.Size.z));
             float yaw = Mathf.Atan2(-out_.x, -out_.y) * Mathf.Rad2Deg;   // front (+Z) towards the road
             Color facade = VillaFacades[rng.Next(VillaFacades.Length)];
@@ -172,7 +185,7 @@ namespace DriveSim.Game
             Solids.Add(Obstacle.Box(new Vec2(p.x, p.y), new Vec2(along.x, along.y), mm.Size.x * k * 0.5f, mm.Size.z * k * 0.5f));
             // A front garden between the house and the pavement.
             float front = mm.Size.z * k * 0.5f;
-            for (int g = 0; g < 5; g++)
+            for (int g = 0; g < 3; g++)
             {
                 Vector2 q = p - out_ * (front + 1.2f + (float)rng.NextDouble() * 2.2f) + along * (((float)rng.NextDouble() - 0.5f) * w * 0.9f);
                 if (RoadEdge(q) > 1.2f && Free(q, 0.5f)) GardenBit(q);

@@ -206,6 +206,22 @@ Kirill: "make the NPCs move around more ... almost like a free will", and, after
 - **Asphalt and paving** textures are 512 px now, with light stones, two repair patches and thin cracks in the
   asphalt, and individually shaded 30 cm slabs on the pavement.
 
-Not yet seen in the Unity editor: the model code and the import script are compiled against API stubs only. If
-a villa faces away from the road, flip `TownDressing.ModelFrontYaw` to 180. Model trees cost more triangles
-than the old primitive trees; phone frame rate is unmeasured.
+Checked in Unity later the same day; see the next section for what that found.
+
+## Drivers choose their way; a lighter town (2026-12-22, later)
+
+- **Free will.** A car that comes back may take another way from the same street end (`alt` in the track: other
+  NPCs' lanes that start where its own does). Each return it picks one from the run's seed; its first appearance
+  is always its own, so a lesson's opening traffic is as designed. Not buses or lorries. `Simulation.NpcSpecOf(i)`
+  is the way it drives now; views and bots must use it, not `Track.Npcs[i]`.
+- **What that shook out**, fixed in `Simulation.cs`: a car committed on yellow behind a slow turner counted for the
+  box only once its middle was in (now its nose, and a committed car about to enter); cars standing at their red
+  light counted as "coming" for a left-turner, who then waited in the crossroads while the green side waited for
+  it; queues spilling into a junction (a car now waits short of a give-way point or a corner when there is no room
+  beyond it); a car standing across a path counts by its whole body. Left-turners wait 6 m short of the point.
+- **Seen in Unity on Kirill's PC** (commit 12745c9): 0 errors, validator passes, villas face the road. But the
+  town was 20.5 M triangles against 4.2 M without models, at half the frame rate. Now model trees only within
+  `ModelTreeRoadM` (18 m) of a road, the lighter variants only, three garden plants a villa, and a budget
+  (`ModelTriBudget`, 1.5 M) after which everything is code-built. The build logs the counts. Not re-measured yet.
+- Known, not from this work: player builds crash on tracks with traffic lights because `Unlit/Color` is not in
+  Always Included Shaders; URP is installed but no pipeline asset is assigned.

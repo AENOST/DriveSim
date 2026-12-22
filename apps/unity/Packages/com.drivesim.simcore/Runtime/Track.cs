@@ -151,6 +151,20 @@ namespace DriveSim.Sim
         /// <summary>Careful NPCs: the time gap it keeps to the vehicle in front (default 2 s) and how hard it pulls
         /// away (default 2 m/s²). Drivers differ: some sit closer and pull away briskly, some hang back.</summary>
         public double FollowS = 2.0, AccelMps2 = 2.0;
+        /// <summary>Respawning NPCs only: other ways it may take when it comes back, each another NPC's lane that starts
+        /// where its own does (2026-12-22, Kirill: NPCs "almost like a free will"). Each return it picks one of its own
+        /// way and these, from the run's seed; its first appearance always takes its own, so a lesson's opening traffic
+        /// is as designed. Alts holds the resolved specs: the same driver, that lane and that lane's give-way points.</summary>
+        public List<string> AltLanes = new List<string>();
+        public List<NpcSpec> Alts = new List<NpcSpec>();
+
+        /// <summary>This driver on another way: same habits, that lane, its give-way points.</summary>
+        public NpcSpec On(string lane, List<NpcYield> yields)
+        {
+            var c = (NpcSpec)MemberwiseClone();
+            c.Lane = lane; c.Yields = yields; c.AltLanes = new List<string>(); c.Alts = new List<NpcSpec>();
+            return c;
+        }
     }
 
     public sealed class NpcStop { public Vec2 At; public double WaitS; }
@@ -558,9 +572,29 @@ namespace DriveSim.Sim
                         if (spec.MarginKmh < 0 || spec.MarginKmh > 10) problems.Add("npc " + spec.Id + ": margin_kmh must be 0-10");
                         if (!spec.FollowLimits) problems.Add("npc " + spec.Id + ": margin_kmh needs follow_limits");
                     }
+                    object al;
+                    if (n.TryGetValue("alt", out al))
+                    {
+                        foreach (var a in Json.Arr(al, "alt")) spec.AltLanes.Add(Json.Str(a, "alt"));
+                        if (spec.RespawnS <= 0) problems.Add("npc " + spec.Id + ": alt needs respawn_s");
+                        if (spec.Stops.Count > 0) problems.Add("npc " + spec.Id + ": a bus keeps its route (alt with stops)");
+                    }
                     if (!t.Lanes.ContainsKey(spec.Lane)) problems.Add("npc " + spec.Id + ": unknown lane " + spec.Lane);
                     if (spec.S0 < 0 || spec.SpeedKmh < 0 || spec.SpawnT < 0) problems.Add("npc " + spec.Id + ": negative value");
                     t.Npcs.Add(spec);
+                }
+            // Alternative ways: each must be some NPC's own lane (whose give-way points it then uses) and start where
+            // this one's starts, so the car comes back from the same place.
+            var yieldsOf = new Dictionary<string, List<NpcYield>>();
+            foreach (var sp in t.Npcs) if (!yieldsOf.ContainsKey(sp.Lane)) yieldsOf[sp.Lane] = sp.Yields;
+            foreach (var sp in t.Npcs)
+                foreach (var al in sp.AltLanes)
+                {
+                    List<NpcYield> ys; Lane la, lb;
+                    if (!yieldsOf.TryGetValue(al, out ys) || !t.Lanes.TryGetValue(al, out la)) { problems.Add("npc " + sp.Id + ": alt " + al + " is no NPC's lane"); continue; }
+                    if (!t.Lanes.TryGetValue(sp.Lane, out lb)) continue;
+                    if (Vec2.Distance(la.PointAt(0), lb.PointAt(0)) > 1.0) { problems.Add("npc " + sp.Id + ": alt " + al + " does not start where its lane does"); continue; }
+                    sp.Alts.Add(sp.On(al, ys));
                 }
 
             var end = Json.Obj(Json.Get(r, "end", "track"), "end");

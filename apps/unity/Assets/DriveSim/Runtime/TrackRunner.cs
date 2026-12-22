@@ -509,6 +509,9 @@ namespace DriveSim.Game
                 if (i < npcBodies.Count && npcBodies[i] != null) npcBodies[i].Signal = sim.Npcs[i].Turn;   // they blink before they turn
                 if (i < npcBoxes.Count && npcBoxes[i] != null) npcBoxes[i].Signal = sim.Npcs[i].Turn;
                 bool fresh = !running || !npcPrevOn[i] || sim.Npcs[i].S < npcPrevS[i];   // just appeared or respawned
+                // A car that came back may be on another of its ways (NpcSpec.Alts): follow the lane it drives now.
+                if (npcLanes != null && i < npcLanes.Length && fresh)
+                { Lane cur; if (track.Lanes.TryGetValue(sim.NpcSpecOf(i).Lane, out cur)) npcLanes[i] = cur; }
                 var lane = npcLanes != null && i < npcLanes.Length ? npcLanes[i] : null;
                 if (lane != null)
                 {

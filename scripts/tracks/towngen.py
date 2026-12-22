@@ -508,6 +508,17 @@ def build(cfg):
             if "npc_extra" in cfg: n.update(cfg["npc_extra"](name, k, seq, n))
             npcs.append(n)
 
+    # Free will (2026-12-22, Kirill: "almost like a free will"): a respawning car may come back on any other way that
+    # starts where its own does - another turn at the first junction, another place to leave town. The simulation
+    # picks one per return from the run's seed. Not buses (their stops) and not lorries (they only go straight).
+    if cfg.get("npc_alt"):
+        start_of = {l["id"]: tuple(l["points"][0]) for l in lanes if l["id"].startswith("r_")}
+        primary = {n["lane"] for n in npcs}
+        for n in npcs:
+            if not n.get("respawn_s") or n.get("stops") or n.get("kind") in ("lorry", "bus") or n["lane"] == "r_lead": continue
+            alts = sorted(l for l, p0 in start_of.items()
+                          if l != n["lane"] and l in primary and l != "r_lead" and math.dist(p0, start_of[n["lane"]]) < 0.5)
+            if alts: n["alt"] = alts
     ego = cfg["ego"] if "ego" in cfg else None
     if ego is None:
         a = ss["ext"][0] + 5

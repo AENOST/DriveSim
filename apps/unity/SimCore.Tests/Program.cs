@@ -901,7 +901,7 @@ namespace SimCore.Tests
                         if (!run.Done) run.Observe();
                         if (x.Tick % 5 == 0) for (int a = 0; a < x.Npcs.Length; a++) for (int b = a + 1; b < x.Npcs.Length; b++)
                         {
-                            if (!x.Npcs[a].Active || !x.Npcs[b].Active || sg.Npcs[a].Lane == sg.Npcs[b].Lane) continue;
+                            if (!x.Npcs[a].Active || !x.Npcs[b].Active || x.NpcSpecOf(a).Lane == x.NpcSpecOf(b).Lane) continue;
                             double d = Vec2.Distance(x.Npcs[a].Pos, x.Npcs[b].Pos);
                             if (d < npcGap) { npcGap = d; npcGapAt = sg.Npcs[a].Id + "/" + sg.Npcs[b].Id + "@" + x.Time.ToString("0.0") + " seed " + sd; }
                         }
@@ -914,6 +914,19 @@ namespace SimCore.Tests
                 Ok(sgPasses == sgDrives, "storgatan: a polite driver passes every planned lesson (" + sgPasses + "/" + sgDrives + ") " + string.Join(" | ", fails));
                 Ok(npcGap > Simulation.CollisionDist, "storgatan: no two other road users ever drive into each other (closest " + npcGap.ToString("0.0") + " m, " + npcGapAt + ")");
                 Ok(LessonText.VoiceProblems(sg, RoutePlanner.Plan(sg, 1)).Count == 0, "storgatan: lessons only ask for lines with clips");
+
+                // Free will (2026-12-22): a car that comes back may take another of its ways, differently per run.
+                {
+                    Func<uint, string> ways = seed =>
+                    {
+                        var s = new Simulation(sg, seed); s.StopAtEndZone = false; var used = new List<string>();
+                        while (s.Time < 590) { s.Step(new VehicleInput(0, 1, 0)); for (int k = 0; k < s.Npcs.Length; k++) if (s.Npcs[k].Active && sg.Npcs[k].Alts.Count > 0) { string w = sg.Npcs[k].Id + ">" + s.NpcSpecOf(k).Lane; if (!used.Contains(w)) used.Add(w); } }
+                        return string.Join(",", used);
+                    };
+                    string w1 = ways(3), w2 = ways(3), w3 = ways(4);
+                    int other = 0; foreach (var w in w1.Split(',')) { var p = w.Split('>'); if (sg.Npcs.Find(q => q.Id == p[0]).Lane != p[1]) other++; }
+                    Ok(other >= 10 && w1 == w2 && w1 != w3, "storgatan: returning cars choose other ways (" + other + " other ways taken in 10 min), the same seed replays them, another seed differs");
+                }
 
                 // keep_right: two trips into the oncoming lane are two faults; hugging the middle is fine.
                 {
@@ -984,7 +997,7 @@ namespace SimCore.Tests
                             {
                                 var n = x.Npcs[k];
                                 // Right of way here: on the crossing street, not on the learner's own.
-                                Lane ln = tr.Lanes[tr.Npcs[k].Lane]; Vec2 nd = ln.PointAt(n.S + 0.5) - ln.PointAt(n.S);
+                                Lane ln = tr.Lanes[x.NpcSpecOf(k).Lane]; Vec2 nd = ln.PointAt(n.S + 0.5) - ln.PointAt(n.S);
                                 bool crossing = Math.Abs(nd.X * d.X + nd.Y * d.Y) < 0.3 * nd.Length;
                                 bool near = n.Active && crossing && Vec2.Distance(n.Pos, c) < 16 && n.Speed < 0.1;
                                 still[k] = near ? still[k] + Simulation.Dt : 0;
@@ -1009,7 +1022,7 @@ namespace SimCore.Tests
                         for (int k = 0; k < s.Npcs.Length; k++)
                         {
                             if (!s.Npcs[k].Active || s.Npcs[k].Speed < 8 || s.Npcs[k].Pos.X < -90 || s.Npcs[k].Pos.X > -55 || Math.Abs(s.Npcs[k].Pos.Y - 2.25) > 0.3) continue;
-                            var ln = sg.Lanes[sg.Npcs[k].Lane]; double sk = ln.ProjectS(s.Npcs[k].Pos);
+                            var ln = sg.Lanes[s.NpcSpecOf(k).Lane]; double sk = ln.ProjectS(s.Npcs[k].Pos);
                             // Heading west, towards the junction, and due where the learner will cross its lane (x = -98.2) in
                             // 2-4 s, the time it takes to pull away and get there, at speed (8 m/s+): a slow car would
                             // already be past, and no conflict (2026-12-22, once traffic timings started to vary).
@@ -1057,13 +1070,13 @@ namespace SimCore.Tests
                         foreach (int k in turners)
                         {
                             var n = ts.Npcs[k]; if (!n.Active) continue;
-                            var ln = sg.Lanes[sg.Npcs[k].Lane];
+                            var ln = sg.Lanes[ts.NpcSpecOf(k).Lane];
                             double ta0 = Math.Atan2((ln.PointAt(n.S + 1) - ln.PointAt(n.S)).Y, (ln.PointAt(n.S + 1) - ln.PointAt(n.S)).X);
                             double ta1 = Math.Atan2((ln.PointAt(n.S + 2) - ln.PointAt(n.S + 1)).Y, (ln.PointAt(n.S + 2) - ln.PointAt(n.S + 1)).X);
                             double dh = Math.Abs(ta1 - ta0); if (dh > Math.PI) dh = 2 * Math.PI - dh;
                             if (dh > 0.05 && n.S + 2 < ln.Length) fastestInCorner = Math.Max(fastestInCorner, n.Speed * 3.6);
-                            if (n.Turn != Indicator.Off) blinked.Add(sg.Npcs[k].Lane);
-                            string lane = sg.Npcs[k].Lane;
+                            if (n.Turn != Indicator.Off) blinked.Add(ts.NpcSpecOf(k).Lane);
+                            string lane = ts.NpcSpecOf(k).Lane;
                             if ((n.Turn == Indicator.Left && onlyRight.Contains(lane)) || (n.Turn == Indicator.Right && onlyLeft.Contains(lane))) wrongBlink = true;
                         }
                     }
@@ -1084,7 +1097,7 @@ namespace SimCore.Tests
                             if (!go) continue;
                             for (int k = 0; k < x.Npcs.Length; k++)
                             {
-                                if (!x.Npcs[k].Active || tr.Npcs[k].Lane != "r_st_j3") continue;
+                                if (!x.Npcs[k].Active || x.NpcSpecOf(k).Lane != "r_st_j3") continue;
                                 if (x.Npcs[k].Speed > 1.0 && x.Npcs[k].Pos.Y < 1.7 && x.Npcs[k].Pos.X > x.Ego.Pos.X + 3.6) closest = Math.Min(closest, Vec2.Distance(x.Npcs[k].Pos, x.Ego.Pos + new Vec2(1.35, 0)));
                                 if (x.Npcs[k].Speed < 0.2 && x.Npcs[k].Pos.X > 166 && x.Npcs[k].Pos.X < 180 && x.Ego.Pos.X < 172 && x.Ego.Pos.X > 100) sawWait = true;
                             }

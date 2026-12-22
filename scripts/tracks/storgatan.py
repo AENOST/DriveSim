@@ -148,7 +148,7 @@ track = build({
     "streets": STREETS, "junctions": JUNCTIONS, "signals": {"j1": (EW, NS)}, "start": ("storgatan", E),
     "zebras": ZEBRAS, "walks": WALKS, "bumps": BUMPS, "routes": ROUTES, "spawns": SPAWNS, "bus_stops": {"bus": BUS_STOPS},
     # Busier and less like a timetable (2026-12-22): towngen.lively - respawning, varied drivers, per-run variety.
-    "npc_extra": lively(1201, {"bus"}), "ped_vary": True,
+    "npc_extra": lively(1201, {"bus"}), "ped_vary": True, "npc_alt": True,
     # 4.5 m, as Hela stan: a car turning right out of a side street then counts as that street's traffic where the
     # main-road car looks for it. At 5.5 m it passed 2.3 m from that point, outside the 2 m, so neither gave way;
     # the old fixed timetable never brought the two together, the varied one did (2026-12-22, 0.5 m apart).

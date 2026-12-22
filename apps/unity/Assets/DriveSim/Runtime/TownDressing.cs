@@ -104,6 +104,7 @@ namespace DriveSim.Game
             catch (IOException ex) { Debug.LogError("TownDressing: could not read " + path + ": " + ex.Message, this); return; }
 
             rng = new System.Random(Hash(track.Id));
+            modelTris = modelTrees = modelVillas = 0;
             // The streets: a two-way track's carriageways at their own widths, or an older track's lanes at LaneWidth.
             var roads = new List<KeyValuePair<Lane, float>>();
             if (track.Carriageways.Count > 0) foreach (var cw in track.Carriageways) { roads.Add(new KeyValuePair<Lane, float>(cw.Line, (float)cw.Width * 0.5f)); roadRural.Add(cw.Rural); }
@@ -128,6 +129,7 @@ namespace DriveSim.Game
             Houses(roads);
             GravelBoxes(roads);
             Flush();
+            if (UseModels) Debug.Log("TownDressing: " + modelTrees + " model trees, " + modelVillas + " model villas, " + modelTris + " model triangles (budget " + ModelTriBudget + ")", this);
             BuiltFor = track.Id;
         }
 

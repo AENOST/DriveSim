@@ -230,7 +230,7 @@ namespace SimCore.Tests
                         active++;
                         for (int b = a + 1; b < x.Npcs.Length; b++)
                         {
-                            if (!x.Npcs[b].Active || hs.Npcs[a].Lane == hs.Npcs[b].Lane) continue;
+                            if (!x.Npcs[b].Active || x.NpcSpecOf(a).Lane == x.NpcSpecOf(b).Lane) continue;
                             double d = Vec2.Distance(x.Npcs[a].Pos, x.Npcs[b].Pos);
                             if (d < npcGap) { npcGap = d; gapAt = hs.Npcs[a].Id + "/" + hs.Npcs[b].Id + "@" + x.Time.ToString("0.0") + " (" + x.Npcs[a].Pos.X.ToString("0") + "," + x.Npcs[a].Pos.Y.ToString("0") + ") seed " + sd; }
                         }

@@ -73,6 +73,16 @@ function validateTrack(t, facts) {
     need(n.vary_s === undefined || (isNum(n.vary_s) && n.vary_s >= 0 && n.vary_s <= 300 && n.respawn_s !== undefined), `npc ${n.id}: vary_s must be 0-300 and needs respawn_s`);
     need(n.follow_s === undefined || (isNum(n.follow_s) && n.follow_s >= 1 && n.follow_s <= 4 && n.drive === 'careful'), `npc ${n.id}: follow_s must be 1-4 and needs drive: careful`);
     need(n.accel === undefined || (isNum(n.accel) && n.accel >= 1 && n.accel <= 3.5 && n.drive === 'careful'), `npc ${n.id}: accel must be 1-3.5 and needs drive: careful`);
+    // Free will (2026-12-22): other ways a respawning car may come back on - other NPCs' lanes that start where its own does.
+    if (n.alt !== undefined) {
+      const primary = new Set((t.npcs || []).map(q => q.lane)), own = lanes.get(n.lane);
+      need(Array.isArray(n.alt) && n.respawn_s !== undefined && n.stops === undefined, `npc ${n.id}: alt is a list, needs respawn_s and no stops`);
+      (Array.isArray(n.alt) ? n.alt : []).forEach(a => {
+        const l = lanes.get(a);
+        need(l && primary.has(a), `npc ${n.id}: alt ${a} is no NPC's lane`);
+        need(l && own && Array.isArray(l.points) && Array.isArray(own.points) && Math.hypot(l.points[0][0] - own.points[0][0], l.points[0][1] - own.points[0][1]) <= 1, `npc ${n.id}: alt ${a} does not start where its lane does`);
+      });
+    }
     need(n.margin_kmh === undefined || (isNum(n.margin_kmh) && n.margin_kmh >= 0 && n.margin_kmh <= 10 && n.follow_limits === true), `npc ${n.id}: margin_kmh must be 0-10 and needs follow_limits`);
     // NPCs that turn (ADR-0014): where a careful NPC must let others go first.
     if (n.yield !== undefined) {

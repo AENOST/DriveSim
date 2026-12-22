@@ -130,6 +130,10 @@ ok(['storgatan', 'helastan'].every(k => { const tr = tracks.find(x => x.track.id
 badW(t => { const n = t.npcs.find(q => q.respawn_s); delete n.respawn_s; n.vary_s = 30; }, 'run-to-run variety on an NPC that never comes back');
 badW(t => { const n = t.npcs.find(q => q.drive === 'careful'); n.follow_s = 0.5; }, 'a 0.5 s following gap');
 badW(t => { t.map.pedestrians[0].vary = 'yes'; }, 'a pedestrian vary that is not a boolean');
+ok(['storgatan', 'helastan'].every(k => tracks.find(x => x.track.id === `track.town.${k}.001`).track.npcs.some(n => (n.alt || []).length > 0)), 'the two towns: drivers choose another way when they come back');
+badW(t => { const n = t.npcs.find(q => q.alt); n.alt = ['nowhere']; }, 'an alternative way that is no lane');
+badW(t => { const n = t.npcs.find(q => q.alt); const o = t.npcs.find(q => q.lane !== n.lane && !n.alt.includes(q.lane) && q.lane.startsWith('r_') && t.map.lanes.find(l => l.id === q.lane).points[0][0] !== t.map.lanes.find(l => l.id === n.lane).points[0][0]); n.alt = [o.lane]; }, 'an alternative way starting somewhere else');
+badW(t => { const n = t.npcs.find(q => q.alt); delete n.respawn_s; delete n.vary_s; }, 'alternative ways on a car that never comes back');
 badS(t => { t.rules.find(r => r.type === 'must_stop').zone = 'nowhere'; }, 'must_stop on an unknown zone');
 const mediumId = list.find(f => f.confidence === 'medium');
 if (mediumId) bad(t => { t.learning_goals = [mediumId.id]; }, 'medium-confidence fact');
