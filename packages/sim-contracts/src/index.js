@@ -140,6 +140,9 @@ function validateTrack(t, facts) {
       need(len >= 1, `pedestrian ${p.id}: path shorter than 1 m`);
       need(isNum(p.period_s) && p.period_s >= len / (p.speed_kmh / 3.6) + 1, `pedestrian ${p.id}: period_s must leave at least 1 s after the walk`);
     }
+    // roam (optional): how far along the pavement they may wander from either kerb, one offset each way.
+    if (p.roam !== undefined) need(Array.isArray(p.roam) && p.roam.length === 2 && p.roam.every(q => isPt(q) && Math.hypot(q[0], q[1]) <= 40) && p.vary === true && Array.isArray(p.strolls),
+      `pedestrian ${p.id}: roam is two offsets within 40 m and needs vary and strolls`);
     // strolls (optional): per end, a point on the pavement they stroll to while waiting, so nobody stands at a zebra
     // for half a minute looking as if about to cross. Mirrors TrackLoader: two entries, each null or within 40 m.
     if (p.strolls !== undefined && p.strolls !== null) {

@@ -114,6 +114,7 @@ namespace DriveSim.Sim
             variety = new Rng(seed ^ 0x5bd1e995u);
             pedOffset = new double[track.Pedestrians.Count];
             for (int i = 0; i < pedOffset.Length; i++) if (track.Pedestrians[i].Vary) pedOffset[i] = variety.Next() * 2 * track.Pedestrians[i].PeriodS;
+            pedSeed = seed * 2654435761u ^ 0x3c6ef372u;   // its own stream: roaming takes no draws from the traffic's
             npcShift = new double[track.Npcs.Count];
             for (int i = 0; i < npcShift.Length; i++) if (track.Npcs[i].VaryS > 0) npcShift[i] = variety.Next() * track.Npcs[i].VaryS;
             UpdatePedestrians(); UpdateNpcs();   // careful NPCs look at lights and people, so those come first
@@ -127,6 +128,7 @@ namespace DriveSim.Sim
         // Respawning NPCs (RespawnS > 0): on the road or not, when it last left, and when anything last drove in at
         // each entry point - two cars due at the same street end in the same step must not appear on top of each other.
         bool[] npcIn; double[] npcGoneAt;
+        readonly uint pedSeed;
         readonly Rng variety; readonly double[] pedOffset, npcShift;   // per-run variety (VaryS, Vary)
         readonly NpcSpec[] spec;
 
@@ -136,7 +138,46 @@ namespace DriveSim.Sim
 
         /// <summary>Where pedestrian i is at time t in this run: their timetable, shifted by this run's offset when
         /// they vary. A driver (or a test bot) looking ahead must ask this, not the bare timetable.</summary>
-        public PedestrianState PedestrianAt(int i, double t) { return PedestrianAt(Track.Pedestrians[i], t + pedOffset[i]); }
+        public PedestrianState PedestrianAt(int i, double t)
+        {
+            var p = Track.Pedestrians[i];
+            return p.RoamOn.HasValue ? RoamingAt(p, t + pedOffset[i], pedSeed + (uint)i * 7919u) : PedestrianAt(p, t + pedOffset[i]);
+        }
+
+        /// <summary>A person with a will of their own (PedestrianSpec.RoamOn): as PedestrianAt, but every wait has its own
+        /// way and distance along the pavement, and every other round there-and-back may be left out - then they stay on
+        /// their side and walk on. Pure in (p, t, seed), so looking ahead still shows what will happen.</summary>
+        static PedestrianState RoamingAt(PedestrianSpec p, double t, uint seed)
+        {
+            double since = t - p.SpawnT, round = 2 * p.PeriodS;
+            if (since < 0) return PedestrianAt(p, t);
+            int m = (int)Math.Floor(since / round);
+            double inRound = since - m * round, walk = p.WalkS;
+            bool skip = StaysIn(m, seed);
+            Vec2 ab = p.B - p.A;
+            if (!skip && (inRound < walk || (inRound >= p.PeriodS && inRound < p.PeriodS + walk))) return PedestrianAt(p, t);   // crossing
+            if (!skip && inRound < p.PeriodS)   // waiting at B, to come back
+                return Waiting(p, p.B, RoamTo(p, p.B, m * 2, p.PeriodS - walk, seed), ab * -1, inRound - walk, p.PeriodS - inRound);
+            // Waiting at A: from the last return to the next crossing, straight through a round it leaves out.
+            int from = skip ? m - 1 : m, next = m + 1;
+            if (!skip && StaysIn(next, seed)) next++;
+            double arrived = from * round + p.PeriodS + walk, leaves = next * round;
+            return Waiting(p, p.A, RoamTo(p, p.A, from * 2 + 1, leaves - arrived, seed), ab, since - arrived, leaves - since);
+        }
+
+        static double Draw(int n, uint seed) { unchecked { return new Rng(seed ^ ((uint)n * 0x9e3779b9u)).Next(); } }
+        /// <summary>Half of the odd rounds: never the first, never two in a row.</summary>
+        static bool StaysIn(int round, uint seed) { return (round & 1) == 1 && Draw(round, seed ^ 0x51edu) < 0.5; }
+        static Vec2? RoamTo(PedestrianSpec p, Vec2 kerb, int wait, double seconds, uint seed)
+        {
+            Vec2 back = p.RoamBack.Value, on = p.RoamOn.Value;
+            bool turn = Draw(wait, seed ^ 0xa11u) < 0.5;
+            Vec2 way = turn ? back : on; if (way.Length < 4) way = turn ? on : back;
+            // No further than there and back in the time, less a moment to stand; 40-100 % of that.
+            double most = Math.Min(way.Length, Math.Max(0, seconds - PedestrianSpec.KerbS) * 0.5 * p.SpeedKmh / 3.6);
+            if (most < 0.5) return null;
+            return kerb + way * (most / way.Length * (0.4 + 0.6 * Draw(wait, seed ^ 0xd157u)));
+        }
         readonly Dictionary<long, double> entryUsed = new Dictionary<long, double>();
         const double EntryClearM = 14.0, EntryEgoClearM = 25.0, EntrySpacingS = 3.0;
 
@@ -368,7 +409,7 @@ namespace DriveSim.Sim
             {
                 var lane = Track.Lanes[spec[k].Lane];
                 double s0 = lane.ProjectS(p);
-                // 3.5 m, not 2: a car turning at the corner passes 2-3 m from the point (see ApproachesAt).
+                // TurnReachM, not 2: a car turning at the corner passes 2-5 m from the point (see ApproachesAt).
                 hit = new KeyValuePair<double, bool>(s0, Vec2.Distance(lane.PointAt(s0), p) <= TurnReachM);
                 throughCache[key] = hit;
             }
@@ -468,7 +509,9 @@ namespace DriveSim.Sim
             return hit;
         }
         readonly Dictionary<(string, string, double, double), bool> approachCache = new Dictionary<(string, string, double, double), bool>();
-        const double TurnReachM = 3.5;
+        // 5 m: two left turns that cross in the middle (one off the main road, one out of the side street) pass 4.8 m from
+        // the point where the second joins the main road (2026-12-22, Kvarteret, 0.6 m between them at 3.5).
+        const double TurnReachM = 5.0;
 
         bool SameTrafficUncached(string laneId, string baseId, Vec2 p)
         {

@@ -225,3 +225,17 @@ Checked in Unity later the same day; see the next section for what that found.
   (`ModelTriBudget`, 1.5 M) after which everything is code-built. The build logs the counts. Not re-measured yet.
 - Known, not from this work: player builds crash on tracks with traffic lights because `Unlit/Color` is not in
   Always Included Shaders; URP is installed but no pipeline asset is assigned.
+
+### The first lessons, and people (2026-12-22, evening)
+
+- **Course lessons 1-3** (`track.mini.*`, `scripts/tracks/mini.py`): the same varied traffic as the towns. Cars come
+  back, choose among the routes from their street end, and differ per run. Lesson 1 stays the lightest: its cars stay
+  away 60-140 s instead of 15-45. People walk on the pavements but never cross, so nothing new is asked of a beginner.
+- **Left fixed on purpose**: `track.roundabout.yield.001`, `track.roundabout.threeexits.001` and
+  `track.town.block.001`. No course lesson uses them. The unit tests and replays are pinned to the first two, and the
+  authored scenarios on the block need their one car or person to arrive at the right moment.
+- **People at zebras** (`roam`): each wait has its own way and distance along the pavement, and some rounds they stay
+  on their side. The second at the kerb facing the road still always means they are about to cross. They do not walk
+  to other streets: there is no pavement network to route on. People on plain pavement walks still go back and forth.
+- **Tests**: `--only-lively` drives the three lessons with 12 traffic seeds each. The whole suite in parallel:
+  `--no-towns`, `--only-lively`, `--only-storgatan` and `--only-helastan` side by side.

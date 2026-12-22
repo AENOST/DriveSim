@@ -39,6 +39,17 @@ namespace SimCore.Tests
                 Environment.Exit(failed == 0 ? 0 : 1);
             }
 
+            // Only the first lessons' varied traffic and the people: dotnet SimCore.Tests.dll --only-lively
+            if (Array.IndexOf(args, "--only-lively") >= 0)
+            {
+                LivelyLessons(root); CourseTests(root);
+                Console.WriteLine(failed == 0 ? "✔ lively OK – " + n + " assertions" : "✖ lively: " + failed + " of " + n + " assertions failed");
+                Environment.Exit(failed == 0 ? 0 : 1);
+            }
+
+            // Everything but the towns and the lively lessons, to run beside the three --only- parts at the same time.
+            bool noTowns = Array.IndexOf(args, "--no-towns") >= 0;
+
             // Only the Storgatan grid (lights, give way, turning traffic): dotnet SimCore.Tests.dll --only-storgatan
             bool onlyStorgatan = Array.IndexOf(args, "--only-storgatan") >= 0;
             if (onlyStorgatan) goto storgatan;
@@ -840,6 +851,7 @@ namespace SimCore.Tests
             }
             storgatan:
             // ---- Storgatan: a grid of two-way streets - lights, give way, a school street, oncoming and turning traffic
+            if (!noTowns)
             {
                 string sgPath = Path.Combine(root, "packages/sim-contracts/tracks/track.town.storgatan.001.json");
                 string sgJson = File.ReadAllText(sgPath);
@@ -1152,9 +1164,9 @@ namespace SimCore.Tests
             Obstacles(root);
             FeedbackTests(root);
             SummaryTests(root);
-            CourseTests(root);
+            if (!noTowns) { CourseTests(root); LivelyLessons(root); }
             ScenarioTests(root);
-            HelaStan(root);
+            if (!noTowns) HelaStan(root);
 
             Console.WriteLine(failed == 0
                 ? "✔ SimCore OK – " + n + " assertions (json, rng parity with JS, track loader, vehicle vs catalog stopping distances, rules, scoring, determinism, replay, lessons)"

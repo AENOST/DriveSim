@@ -47,6 +47,10 @@ namespace DriveSim.Sim
         /// cycle, drawn from the run's seed - so the same street is not the same street every lesson (Kirill,
         /// 2026-12-22: "more active ... almost like a free will"). Off by default: an authored lesson keeps its timing.</summary>
         public bool Vary;
+        /// <summary>Optional (needs vary and strolls): how far along the pavement it may wander from either kerb, as two
+        /// offsets, one each way. Each wait it picks a way and a distance, and now and then it does not cross but walks on
+        /// for a while (2026-12-22). Who is on the crossing, and the second at the kerb before it, mean what they did.</summary>
+        public Vec2? RoamBack, RoamOn;
         public double WalkS { get { return Vec2.Distance(A, B) / (SpeedKmh / 3.6); } }
     }
 
@@ -378,6 +382,18 @@ namespace DriveSim.Sim
                     if (ps.PeriodS < ps.WalkS + 1) problems.Add("pedestrian " + ps.Id + ": period_s must leave at least 1 s after the walk");
                     object vy;
                     if (pd.TryGetValue("vary", out vy)) ps.Vary = Json.Bool(vy, "vary");
+                    object roam;
+                    if (pd.TryGetValue("roam", out roam))
+                    {
+                        var ro = Json.Arr(roam, "roam");
+                        if (ro.Count != 2) problems.Add("pedestrian " + ps.Id + ": roam needs two offsets, one each way");
+                        else
+                        {
+                            ps.RoamBack = Pt(ro[0], "roam[0]"); ps.RoamOn = Pt(ro[1], "roam[1]");
+                            if (ps.RoamBack.Value.Length > 40 || ps.RoamOn.Value.Length > 40) problems.Add("pedestrian " + ps.Id + ": roam must be within 40 m");
+                        }
+                        if (!ps.Vary || !pd.ContainsKey("strolls")) problems.Add("pedestrian " + ps.Id + ": roam needs vary and strolls");
+                    }
                     object strolls;
                     if (pd.TryGetValue("strolls", out strolls) && strolls != null)
                     {

@@ -25,14 +25,15 @@ def r3(p): return [round(p[0], 3), round(p[1], 3)]
 C31 = "rf.trafikregler.vagmarken.c31-hastighetsbegransning"
 
 
-def lively(seed, bus_names):
+def lively(seed, bus_names, respawn=(15, 45)):
     """Road users that feel like people, not a timetable (Kirill, 2026-12-21/22: "a lot more populated and more
     realistic", "more active ... almost like a free will"). Returns an npc_extra hook for build(): what each one is
     (mostly cars, some vans, a few lorries on routes that go straight through - an 8.5 m lorry turning in a 4.5 m
     corner would cut the kerb in the view), how far under the limit it keeps (1-6 km/h, never over), how close it
     follows (1.6-2.6 s) and how briskly it pulls away; and that it comes back 15-45 s after leaving town, at a time
     that differs from run to run by up to vary_s. Drawn from its own seeded generator, so the file is the same every
-    time it is generated, and adding a field never reshuffles the routes."""
+    time it is generated, and adding a field never reshuffles the routes. respawn: the range of return times; longer
+    keeps a lesson that is meant to be light, light."""
     import random
     xrng = random.Random(seed)
     def extra(name, k, seq, n):
@@ -47,7 +48,7 @@ def lively(seed, bus_names):
             if n.get("follow_limits"): out.update(speed_kmh=62, margin_kmh=4)   # keeps 60 on the country road
         elif r < 0.17: out.update(kind="van", length_m=5.2)
         if n.get("follow_limits"): out.setdefault("margin_kmh", xrng.choice([1, 2, 2, 3, 3, 4, 5, 6]))
-        out["respawn_s"] = xrng.randint(15, 45)
+        out["respawn_s"] = xrng.randint(*respawn)
         out["vary_s"] = xrng.randint(20, 90)
         out["follow_s"] = round(xrng.uniform(1.6, 2.6), 1)
         out.setdefault("accel", round(xrng.uniform(1.6, 2.6), 1))
@@ -357,6 +358,10 @@ def build(cfg):
                 return None if L < 4 else r3((pt[0] + along[0] * sign * L, pt[1] + along[1] * sign * L))
             pedestrians.append({"id": "%s_p%d" % (i, k + 1), "path": [r3(p), r3(q)], "speed_kmh": kmh, "spawn_t": t0, "period_s": period,
                                 "strolls": [stroll(p), stroll(q)]})
+            # Free will (2026-12-22): where they may wander, each way, up to 25 m and as clear of corners as a stroll.
+            if cfg.get("ped_vary") and L >= 4:
+                back, on = max(0.0, min(25.0, room_neg)), max(0.0, min(25.0, room_pos))
+                pedestrians[-1]["roam"] = [r3((-along[0] * back, -along[1] * back)), r3((along[0] * on, along[1] * on))]
     for i, c, horiz, people in cfg["zebras"]: zebra(i, c, horiz, people)
     # People on the pavements, coming and going, and waiting at the bus stops.
     for i, path, kmh, t0, per in cfg["walks"]:
@@ -512,7 +517,7 @@ def build(cfg):
     # starts where its own does - another turn at the first junction, another place to leave town. The simulation
     # picks one per return from the run's seed. Not buses (their stops) and not lorries (they only go straight).
     if cfg.get("npc_alt"):
-        start_of = {l["id"]: tuple(l["points"][0]) for l in lanes if l["id"].startswith("r_")}
+        start_of = {l["id"]: tuple(l["points"][0]) for l in lanes if l["id"].startswith("r_") and "points" in l}   # a ring has none
         primary = {n["lane"] for n in npcs}
         for n in npcs:
             if not n.get("respawn_s") or n.get("stops") or n.get("kind") in ("lorry", "bus") or n["lane"] == "r_lead": continue
