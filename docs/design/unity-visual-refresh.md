@@ -12,7 +12,7 @@ subdued. Yellow remains a warning/indicator colour, and red and green retain the
 - Bus and people: pane divisions, doors and wheel hubs, faceted clothes/head meshes and
   jacket detailing. Existing bus front reference and walking joint hierarchy remain unchanged.
 - Cockpit: navy/slate trim, vents, a shared 24-segment steering-wheel ring and cyan needle.
-  No camera, steering ratio or speed scale change.
+  No camera, steering ratio or speed scale change. (Rebuilt in much more detail 2026-12-22, see apps/unity/README.md.)
 - Town: Nordic facades, selected flat roofs, framed windows, varied rotated two-tier tree
   crowns, readable street furniture, open bus shelters, fountain and Swedish flags.
 - Surfaces: shared 256 px mipmapped asphalt, pavement and island textures, planar road UVs

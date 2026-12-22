@@ -56,7 +56,7 @@ dotnet apps/unity/SimCore.Tests/bin/Debug/net8.0/SimCore.Tests.dll
 - **Two views**: behind the car, or the driver's seat with a dashboard, steering wheel and bonnet. Switch with the
   button beside Paus or **C**. **Look around** by dragging (mouse or finger, anywhere that is not a control; right
   mouse anywhere); scroll to zoom behind the car. Driving, the view drifts back to straight ahead after 2.5 s.
-- **Speedometer**: a dial under the pause button, the speed in big figures, the limit in force as a sign. Figures turn
+- **Speedometer**: a dial (at the bottom of the screen since 2026-12-22; it was under the pause button), the speed in big figures, the limit in force as a sign. Figures turn
   yellow over the limit and red over limit + tolerance, where the simulation starts counting a speeding fault.
 - **Look**: sun with soft shadows, procedural sky, haze over distance, textured grass (`SceneLook`).
 - Scenes built before this get the speedometer and the look automatically; the bigger town needs the rebuild.
@@ -260,3 +260,18 @@ From the second check on Kirill's PC (commit fc354b5: 349 FPS, 11.1 M triangles,
   to other streets: there is no pavement network to route on. People on plain pavement walks still go back and forth.
 - **Tests**: `--only-lively` drives the three lessons with 12 traffic seeds each. The whole suite in parallel:
   `--no-towns`, `--only-lively`, `--only-storgatan` and `--only-helastan` side by side.
+
+## Road by the Swedish regulations, dial at the bottom, a detailed cockpit (2026-12-22, late)
+
+- **Zone outlines** (the yellow and green "hitboxes") are not drawn. `TrackView.ShowZones` turns them back on for debugging.
+- **Markings** follow TSFS 2010:171: centre line 3 m dashes with 3 m gaps in town and 9 m outside, give-way triangles
+  0.5 x 0.7 m, 0.5 m apart. Edge lines only on country roads.
+- **Signals** follow TSFS 2014:30: two heads per approach, one of them on the left across the junction, and the green
+  lens 2.3 m up. The pole stands 1.1 m past the stop line. Phase times are unchanged.
+- **Signs**: B1 and D3 at every roundabout entry, B3 on both sides of every zebra crossing.
+- **Speedometer** is at the bottom, beside the instructor's words; in the driver's view, left of the steering wheel.
+- **Cockpit** (`DriverCockpit.cs`, built with `ShapeSink.cs`, no assets): every light and needle in the cluster shows
+  something real. The left dial is speed, the right dial is measured acceleration (green) or braking (orange). The
+  centre screen has four plain menu tiles and shows no readings. The mirrors are plain glass; they reflect nothing.
+- Checked outside Unity: the cockpit, signal and track code was compiled against stand-in Unity classes and rendered
+  in a browser. That shows shapes and placement, not Unity's own lighting.

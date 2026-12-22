@@ -77118,6 +77118,26 @@
         "fact": "rf.trafikregler.vagmarken.c31-hastighetsbegransning"
       },
       {
+        "id": "b1_m1_180",
+        "type": "b1",
+        "pos": [
+          -1302.5,
+          1065.8
+        ],
+        "facing_deg": 0,
+        "line": [
+          [
+            -1303.8,
+            1064.5
+          ],
+          [
+            -1303.8,
+            1060.0
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
         "id": "a30_m1_180",
         "type": "a30",
         "pos": [
@@ -77129,6 +77149,46 @@
         "fact": "rf.trafikregler.vagmarken.a30-cirkulationsplats"
       },
       {
+        "id": "b1_m1_0",
+        "type": "b1",
+        "pos": [
+          -1337.5,
+          1054.2
+        ],
+        "facing_deg": 180,
+        "line": [
+          [
+            -1336.2,
+            1055.5
+          ],
+          [
+            -1336.2,
+            1060.0
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
+        "id": "b1_m1_90",
+        "type": "b1",
+        "pos": [
+          -1314.2,
+          1042.5
+        ],
+        "facing_deg": 270,
+        "line": [
+          [
+            -1315.5,
+            1043.8
+          ],
+          [
+            -1320.0,
+            1043.8
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
         "id": "a30_m1_90",
         "type": "a30",
         "pos": [
@@ -77138,6 +77198,26 @@
         "facing_deg": 270,
         "distance_m": 400,
         "fact": "rf.trafikregler.vagmarken.a30-cirkulationsplats"
+      },
+      {
+        "id": "b1_m1_270",
+        "type": "b1",
+        "pos": [
+          -1325.8,
+          1077.5
+        ],
+        "facing_deg": 90,
+        "line": [
+          [
+            -1324.5,
+            1076.2
+          ],
+          [
+            -1320.0,
+            1076.2
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
       },
       {
         "id": "b1_x01_90",
@@ -77260,6 +77340,46 @@
         "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
       },
       {
+        "id": "b1_m2_180",
+        "type": "b1",
+        "pos": [
+          1407.5,
+          1065.8
+        ],
+        "facing_deg": 0,
+        "line": [
+          [
+            1406.2,
+            1064.5
+          ],
+          [
+            1406.2,
+            1060.0
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
+        "id": "b1_m2_0",
+        "type": "b1",
+        "pos": [
+          1372.5,
+          1054.2
+        ],
+        "facing_deg": 180,
+        "line": [
+          [
+            1373.8,
+            1055.5
+          ],
+          [
+            1373.8,
+            1060.0
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
         "id": "a30_m2_0",
         "type": "a30",
         "pos": [
@@ -77271,6 +77391,26 @@
         "fact": "rf.trafikregler.vagmarken.a30-cirkulationsplats"
       },
       {
+        "id": "b1_m2_90",
+        "type": "b1",
+        "pos": [
+          1395.8,
+          1042.5
+        ],
+        "facing_deg": 270,
+        "line": [
+          [
+            1394.5,
+            1043.8
+          ],
+          [
+            1390.0,
+            1043.8
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
         "id": "a30_m2_90",
         "type": "a30",
         "pos": [
@@ -77280,6 +77420,26 @@
         "facing_deg": 270,
         "distance_m": 400,
         "fact": "rf.trafikregler.vagmarken.a30-cirkulationsplats"
+      },
+      {
+        "id": "b1_m2_270",
+        "type": "b1",
+        "pos": [
+          1384.2,
+          1077.5
+        ],
+        "facing_deg": 90,
+        "line": [
+          [
+            1385.5,
+            1076.2
+          ],
+          [
+            1390.0,
+            1076.2
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
       },
       {
         "id": "b1_x04_180",
@@ -78922,6 +79082,86 @@
         "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
       },
       {
+        "id": "b1_r6_180",
+        "type": "b1",
+        "pos": [
+          987.5,
+          485.8
+        ],
+        "facing_deg": 0,
+        "line": [
+          [
+            986.2,
+            484.5
+          ],
+          [
+            986.2,
+            480.0
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
+        "id": "b1_r6_0",
+        "type": "b1",
+        "pos": [
+          952.5,
+          474.2
+        ],
+        "facing_deg": 180,
+        "line": [
+          [
+            953.8,
+            475.5
+          ],
+          [
+            953.8,
+            480.0
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
+        "id": "b1_r6_90",
+        "type": "b1",
+        "pos": [
+          975.8,
+          462.5
+        ],
+        "facing_deg": 270,
+        "line": [
+          [
+            974.5,
+            463.8
+          ],
+          [
+            970.0,
+            463.8
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
+        "id": "b1_r6_270",
+        "type": "b1",
+        "pos": [
+          964.2,
+          497.5
+        ],
+        "facing_deg": 90,
+        "line": [
+          [
+            965.5,
+            496.2
+          ],
+          [
+            970.0,
+            496.2
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
         "id": "b1_x46_180",
         "type": "b1",
         "pos": [
@@ -79077,6 +79317,86 @@
           [
             -740.0,
             325.2
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
+        "id": "b1_r3_180",
+        "type": "b1",
+        "pos": [
+          -562.5,
+          325.8
+        ],
+        "facing_deg": 0,
+        "line": [
+          [
+            -563.8,
+            324.5
+          ],
+          [
+            -563.8,
+            320.0
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
+        "id": "b1_r3_0",
+        "type": "b1",
+        "pos": [
+          -597.5,
+          314.2
+        ],
+        "facing_deg": 180,
+        "line": [
+          [
+            -596.2,
+            315.5
+          ],
+          [
+            -596.2,
+            320.0
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
+        "id": "b1_r3_90",
+        "type": "b1",
+        "pos": [
+          -574.2,
+          302.5
+        ],
+        "facing_deg": 270,
+        "line": [
+          [
+            -575.5,
+            303.8
+          ],
+          [
+            -580.0,
+            303.8
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
+        "id": "b1_r3_270",
+        "type": "b1",
+        "pos": [
+          -585.8,
+          337.5
+        ],
+        "facing_deg": 90,
+        "line": [
+          [
+            -584.5,
+            336.2
+          ],
+          [
+            -580.0,
+            336.2
           ]
         ],
         "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
@@ -80342,6 +80662,86 @@
         "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
       },
       {
+        "id": "b1_r1_180",
+        "type": "b1",
+        "pos": [
+          -242.5,
+          5.8
+        ],
+        "facing_deg": 0,
+        "line": [
+          [
+            -243.8,
+            4.5
+          ],
+          [
+            -243.8,
+            0.0
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
+        "id": "b1_r1_0",
+        "type": "b1",
+        "pos": [
+          -277.5,
+          -5.8
+        ],
+        "facing_deg": 180,
+        "line": [
+          [
+            -276.2,
+            -4.5
+          ],
+          [
+            -276.2,
+            0.0
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
+        "id": "b1_r1_90",
+        "type": "b1",
+        "pos": [
+          -254.2,
+          -17.5
+        ],
+        "facing_deg": 270,
+        "line": [
+          [
+            -255.5,
+            -16.2
+          ],
+          [
+            -260.0,
+            -16.2
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
+        "id": "b1_r1_270",
+        "type": "b1",
+        "pos": [
+          -265.8,
+          17.5
+        ],
+        "facing_deg": 90,
+        "line": [
+          [
+            -264.5,
+            16.2
+          ],
+          [
+            -260.0,
+            16.2
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
         "id": "b1_j2_270",
         "type": "b1",
         "pos": [
@@ -80397,6 +80797,86 @@
           [
             170.0,
             5.2
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
+        "id": "b1_r2_180",
+        "type": "b1",
+        "pos": [
+          347.5,
+          5.8
+        ],
+        "facing_deg": 0,
+        "line": [
+          [
+            346.2,
+            4.5
+          ],
+          [
+            346.2,
+            0.0
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
+        "id": "b1_r2_0",
+        "type": "b1",
+        "pos": [
+          312.5,
+          -5.8
+        ],
+        "facing_deg": 180,
+        "line": [
+          [
+            313.8,
+            -4.5
+          ],
+          [
+            313.8,
+            0.0
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
+        "id": "b1_r2_90",
+        "type": "b1",
+        "pos": [
+          335.8,
+          -17.5
+        ],
+        "facing_deg": 270,
+        "line": [
+          [
+            334.5,
+            -16.2
+          ],
+          [
+            330.0,
+            -16.2
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
+        "id": "b1_r2_270",
+        "type": "b1",
+        "pos": [
+          324.2,
+          17.5
+        ],
+        "facing_deg": 90,
+        "line": [
+          [
+            325.5,
+            16.2
+          ],
+          [
+            330.0,
+            16.2
           ]
         ],
         "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
@@ -80677,6 +81157,86 @@
           [
             -900.0,
             -134.8
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
+        "id": "b1_r5_180",
+        "type": "b1",
+        "pos": [
+          -722.5,
+          -134.2
+        ],
+        "facing_deg": 0,
+        "line": [
+          [
+            -723.8,
+            -135.5
+          ],
+          [
+            -723.8,
+            -140.0
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
+        "id": "b1_r5_0",
+        "type": "b1",
+        "pos": [
+          -757.5,
+          -145.8
+        ],
+        "facing_deg": 180,
+        "line": [
+          [
+            -756.2,
+            -144.5
+          ],
+          [
+            -756.2,
+            -140.0
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
+        "id": "b1_r5_90",
+        "type": "b1",
+        "pos": [
+          -734.2,
+          -157.5
+        ],
+        "facing_deg": 270,
+        "line": [
+          [
+            -735.5,
+            -156.2
+          ],
+          [
+            -740.0,
+            -156.2
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
+        "id": "b1_r5_270",
+        "type": "b1",
+        "pos": [
+          -745.8,
+          -122.5
+        ],
+        "facing_deg": 90,
+        "line": [
+          [
+            -744.5,
+            -123.8
+          ],
+          [
+            -740.0,
+            -123.8
           ]
         ],
         "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
@@ -81557,6 +82117,86 @@
           [
             570.0,
             -294.8
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
+        "id": "b1_r4_180",
+        "type": "b1",
+        "pos": [
+          667.5,
+          -294.2
+        ],
+        "facing_deg": 0,
+        "line": [
+          [
+            666.2,
+            -295.5
+          ],
+          [
+            666.2,
+            -300.0
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
+        "id": "b1_r4_0",
+        "type": "b1",
+        "pos": [
+          632.5,
+          -305.8
+        ],
+        "facing_deg": 180,
+        "line": [
+          [
+            633.8,
+            -304.5
+          ],
+          [
+            633.8,
+            -300.0
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
+        "id": "b1_r4_90",
+        "type": "b1",
+        "pos": [
+          655.8,
+          -317.5
+        ],
+        "facing_deg": 270,
+        "line": [
+          [
+            654.5,
+            -316.2
+          ],
+          [
+            650.0,
+            -316.2
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
+        "id": "b1_r4_270",
+        "type": "b1",
+        "pos": [
+          644.2,
+          -282.5
+        ],
+        "facing_deg": 90,
+        "line": [
+          [
+            645.5,
+            -283.8
+          ],
+          [
+            650.0,
+            -283.8
           ]
         ],
         "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
@@ -83442,6 +84082,26 @@
         "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
       },
       {
+        "id": "b1_m3_180",
+        "type": "b1",
+        "pos": [
+          -1302.5,
+          -1034.2
+        ],
+        "facing_deg": 0,
+        "line": [
+          [
+            -1303.8,
+            -1035.5
+          ],
+          [
+            -1303.8,
+            -1040.0
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
         "id": "a30_m3_180",
         "type": "a30",
         "pos": [
@@ -83451,6 +84111,66 @@
         "facing_deg": 0,
         "distance_m": 400,
         "fact": "rf.trafikregler.vagmarken.a30-cirkulationsplats"
+      },
+      {
+        "id": "b1_m3_0",
+        "type": "b1",
+        "pos": [
+          -1337.5,
+          -1045.8
+        ],
+        "facing_deg": 180,
+        "line": [
+          [
+            -1336.2,
+            -1044.5
+          ],
+          [
+            -1336.2,
+            -1040.0
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
+        "id": "b1_m3_90",
+        "type": "b1",
+        "pos": [
+          -1314.2,
+          -1057.5
+        ],
+        "facing_deg": 270,
+        "line": [
+          [
+            -1315.5,
+            -1056.2
+          ],
+          [
+            -1320.0,
+            -1056.2
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
+        "id": "b1_m3_270",
+        "type": "b1",
+        "pos": [
+          -1325.8,
+          -1022.5
+        ],
+        "facing_deg": 90,
+        "line": [
+          [
+            -1324.5,
+            -1023.8
+          ],
+          [
+            -1320.0,
+            -1023.8
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
       },
       {
         "id": "a30_m3_270",
@@ -83584,6 +84304,46 @@
         "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
       },
       {
+        "id": "b1_m4_180",
+        "type": "b1",
+        "pos": [
+          1407.5,
+          -1034.2
+        ],
+        "facing_deg": 0,
+        "line": [
+          [
+            1406.2,
+            -1035.5
+          ],
+          [
+            1406.2,
+            -1040.0
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
+        "id": "b1_m4_0",
+        "type": "b1",
+        "pos": [
+          1372.5,
+          -1045.8
+        ],
+        "facing_deg": 180,
+        "line": [
+          [
+            1373.8,
+            -1044.5
+          ],
+          [
+            1373.8,
+            -1040.0
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
         "id": "a30_m4_0",
         "type": "a30",
         "pos": [
@@ -83593,6 +84353,46 @@
         "facing_deg": 180,
         "distance_m": 400,
         "fact": "rf.trafikregler.vagmarken.a30-cirkulationsplats"
+      },
+      {
+        "id": "b1_m4_90",
+        "type": "b1",
+        "pos": [
+          1395.8,
+          -1057.5
+        ],
+        "facing_deg": 270,
+        "line": [
+          [
+            1394.5,
+            -1056.2
+          ],
+          [
+            1390.0,
+            -1056.2
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
+      },
+      {
+        "id": "b1_m4_270",
+        "type": "b1",
+        "pos": [
+          1384.2,
+          -1022.5
+        ],
+        "facing_deg": 90,
+        "line": [
+          [
+            1385.5,
+            -1023.8
+          ],
+          [
+            1390.0,
+            -1023.8
+          ]
+        ],
+        "fact": "rf.trafikregler.vagmarken.b1-vajningsplikt"
       },
       {
         "id": "a30_m4_270",
@@ -91541,7 +92341,7 @@
       {
         "id": "sig_j1_e",
         "pos": [
-          -107.5,
+          -105.9,
           -5.6
         ],
         "facing_deg": 180,
@@ -91566,7 +92366,7 @@
       {
         "id": "sig_j1_w",
         "pos": [
-          -92.5,
+          -94.1,
           5.6
         ],
         "facing_deg": 0,
@@ -91592,7 +92392,7 @@
         "id": "sig_j1_n",
         "pos": [
           -94.4,
-          -7.5
+          -5.9
         ],
         "facing_deg": 270,
         "stop_line": [
@@ -91617,7 +92417,7 @@
         "id": "sig_j1_s",
         "pos": [
           -105.6,
-          7.5
+          5.9
         ],
         "facing_deg": 90,
         "stop_line": [
@@ -91641,7 +92441,7 @@
       {
         "id": "sig_s2_e",
         "pos": [
-          -427.5,
+          -425.9,
           -5.6
         ],
         "facing_deg": 180,
@@ -91666,7 +92466,7 @@
       {
         "id": "sig_s2_w",
         "pos": [
-          -412.5,
+          -414.1,
           5.6
         ],
         "facing_deg": 0,
@@ -91692,7 +92492,7 @@
         "id": "sig_s2_n",
         "pos": [
           -414.4,
-          -7.5
+          -5.9
         ],
         "facing_deg": 270,
         "stop_line": [
@@ -91717,7 +92517,7 @@
         "id": "sig_s2_s",
         "pos": [
           -425.6,
-          7.5
+          5.9
         ],
         "facing_deg": 90,
         "stop_line": [
@@ -91741,7 +92541,7 @@
       {
         "id": "sig_s3_e",
         "pos": [
-          482.5,
+          484.1,
           -5.6
         ],
         "facing_deg": 180,
@@ -91766,7 +92566,7 @@
       {
         "id": "sig_s3_w",
         "pos": [
-          497.5,
+          495.9,
           5.6
         ],
         "facing_deg": 0,
@@ -91792,7 +92592,7 @@
         "id": "sig_s3_n",
         "pos": [
           495.6,
-          -7.5
+          -5.9
         ],
         "facing_deg": 270,
         "stop_line": [
@@ -91817,7 +92617,7 @@
         "id": "sig_s3_s",
         "pos": [
           484.4,
-          7.5
+          5.9
         ],
         "facing_deg": 90,
         "stop_line": [
@@ -91841,7 +92641,7 @@
       {
         "id": "sig_s4_e",
         "pos": [
-          162.5,
+          164.1,
           314.4
         ],
         "facing_deg": 180,
@@ -91866,7 +92666,7 @@
       {
         "id": "sig_s4_w",
         "pos": [
-          177.5,
+          175.9,
           325.6
         ],
         "facing_deg": 0,
@@ -91892,7 +92692,7 @@
         "id": "sig_s4_n",
         "pos": [
           175.6,
-          312.5
+          314.1
         ],
         "facing_deg": 270,
         "stop_line": [
@@ -91917,7 +92717,7 @@
         "id": "sig_s4_s",
         "pos": [
           164.4,
-          327.5
+          325.9
         ],
         "facing_deg": 90,
         "stop_line": [
@@ -91941,7 +92741,7 @@
       {
         "id": "sig_s5_e",
         "pos": [
-          -107.5,
+          -105.9,
           -305.6
         ],
         "facing_deg": 180,
@@ -91966,7 +92766,7 @@
       {
         "id": "sig_s5_w",
         "pos": [
-          -92.5,
+          -94.1,
           -294.4
         ],
         "facing_deg": 0,
@@ -91992,7 +92792,7 @@
         "id": "sig_s5_n",
         "pos": [
           -94.4,
-          -307.5
+          -305.9
         ],
         "facing_deg": 270,
         "stop_line": [
@@ -92017,7 +92817,7 @@
         "id": "sig_s5_s",
         "pos": [
           -105.6,
-          -292.5
+          -294.1
         ],
         "facing_deg": 90,
         "stop_line": [
@@ -92041,7 +92841,7 @@
       {
         "id": "sig_s6_e",
         "pos": [
-          -907.5,
+          -905.9,
           -5.6
         ],
         "facing_deg": 180,
@@ -92066,7 +92866,7 @@
       {
         "id": "sig_s6_w",
         "pos": [
-          -892.5,
+          -894.1,
           5.6
         ],
         "facing_deg": 0,
@@ -92092,7 +92892,7 @@
         "id": "sig_s6_n",
         "pos": [
           -894.4,
-          -7.5
+          -5.9
         ],
         "facing_deg": 270,
         "stop_line": [
@@ -92117,7 +92917,7 @@
         "id": "sig_s6_s",
         "pos": [
           -905.6,
-          7.5
+          5.9
         ],
         "facing_deg": 90,
         "stop_line": [
@@ -92141,7 +92941,7 @@
       {
         "id": "sig_s7_e",
         "pos": [
-          962.5,
+          964.1,
           -5.6
         ],
         "facing_deg": 180,
@@ -92166,7 +92966,7 @@
       {
         "id": "sig_s7_w",
         "pos": [
-          977.5,
+          975.9,
           5.6
         ],
         "facing_deg": 0,
@@ -92192,7 +92992,7 @@
         "id": "sig_s7_n",
         "pos": [
           975.6,
-          -7.5
+          -5.9
         ],
         "facing_deg": 270,
         "stop_line": [
@@ -92217,7 +93017,7 @@
         "id": "sig_s7_s",
         "pos": [
           964.4,
-          7.5
+          5.9
         ],
         "facing_deg": 90,
         "stop_line": [

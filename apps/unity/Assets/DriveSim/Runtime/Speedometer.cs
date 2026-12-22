@@ -1,5 +1,7 @@
 // The speedometer (Kirill, 2026-12-13: "en mer synlig fartmätare"): a round dial with a needle and the speed in
-// big figures, under the pause button, and beside it the limit in force as a speed-limit sign.
+// big figures, and beside it the limit in force as a speed-limit sign. At the bottom of the screen since 2026-12-22
+// (Kirill: "so you don't have to look up"): from behind, together with the instructor's words in the middle; from the
+// driver's seat, left of the steering wheel, so it does not cover the car's own dials.
 //
 // Every number on it comes from the simulation: the speed is the car's, the limit is Track.SpeedLimitAt - the
 // lowest max_speed rule whose zone the car is in. Where no rule covers the car there is no sign, not a guess.
@@ -27,6 +29,29 @@ namespace DriveSim.Game
         /// <summary>Where it was drawn last frame, in GUI coordinates, so a press there is not taken as a look.</summary>
         public static Rect Area { get; private set; }
 
+        /// <summary>The dial's square. Between the steering and the pedals, never under them.</summary>
+        static Rect Dial(TrackRunner runner)
+        {
+            float u = GameUI.Unit, side = SideRoom(runner), room = Screen.width - 2f * side;
+            float d = Mathf.Min(u * 2.8f, Mathf.Min(room * 0.3f, Screen.height * 0.3f));
+            float x;
+            if (GameSettings.View == CameraView.Driver) x = Mathf.Max(side, Screen.width * 0.5f - Screen.height * 0.32f - d * SignRoom);
+            else x = (Screen.width - (d * SignRoom + u * 0.3f + CardWidth(room, d, u))) * 0.5f;
+            return new Rect(x, Screen.height - d - 10f, d, d);
+        }
+
+        /// <summary>Where the instructor's words go: right of the dial, along the bottom, h high.</summary>
+        public static Rect BesideIt(TrackRunner runner, float h)
+        {
+            float u = GameUI.Unit, side = SideRoom(runner), room = Screen.width - 2f * side;
+            Rect dial = Dial(runner);
+            return new Rect(dial.x + dial.width * SignRoom + u * 0.3f, Screen.height - h - 10f, CardWidth(room, dial.width, u), h);
+        }
+
+        const float SignRoom = 1.36f;   // the dial and the limit sign beside it, in dial widths
+        static float SideRoom(TrackRunner runner) { return runner != null && runner.Controls != null ? Mathf.Max(20f, runner.Controls.SideReserve) : 20f; }
+        static float CardWidth(float room, float d, float u) { return Mathf.Max(u * 3f, Mathf.Min(room - d * SignRoom - u * 0.3f, u * 13f)); }
+
         Texture2D face, needle, sign; int faceSize = -1, signSize = -1;
         GUIStyle digits, unitStyle, tick, signText;
         float shownKmh, needleVel; int shownFigure; bool shownReverse;
@@ -47,9 +72,8 @@ namespace DriveSim.Game
         void OnGUI()
         {
             if (Runner == null || Runner.Sim == null || Runner.Over) { Area = Rect.zero; return; }
-            float u = GameUI.Unit;
-            float d = Mathf.Min(u * 3.0f, Screen.height * 0.34f);
-            Rect r = new Rect(10f, 10f + u * 0.85f, d, d);
+            Rect r = Dial(Runner);
+            float d = r.width;
             Area = new Rect(r.x, r.y, r.width + d * 0.5f, r.height);
             Ensure(Mathf.RoundToInt(d));
 
