@@ -616,6 +616,8 @@ namespace DriveSim.Game
                         m.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
                         m.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
                         m.SetInt("_ZWrite", 0);
+                        // A build only keeps this kind of the Standard shader because Resources/DriveSim/CarGlass.mat uses it;
+                        // without that material every window is drawn solid.
                         m.EnableKeyword(urp ? "_SURFACE_TYPE_TRANSPARENT" : "_ALPHABLEND_ON");
                         m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
                     }
