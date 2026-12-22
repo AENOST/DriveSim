@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: eca00f69f6ec44f193af8dc5d1d207e8
+ModelImporter:
+  serializedVersion: 22200
+  materials:
+    materialImportMode: 1
+  animations:
+    importAnimation: 0
+  meshes:
+    isReadable: 1
+    importCameras: 0
+    importLights: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

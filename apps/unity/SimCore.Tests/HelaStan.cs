@@ -134,6 +134,20 @@ namespace SimCore.Tests
             }
             Console.WriteLine("  hela stan, learner parked: " + early + " road users driving at 300 s, " + lateMin + "-" + late + " between 600 and 720 s; a returning car appeared " + nearEgo.ToString("0") + " m from the learner at the closest");
             Ok(early >= 250 && lateMin >= 0.8 * early, "hela stan: still busy late in a long drive - " + early + " driving at 300 s, " + lateMin + "-" + late + " between 600 and 720 s");
+            // Runs differ (Kirill, 2026-12-22: "more active ... almost like a free will"): two seeds put the town's
+            // drivers and people in different places 40 s in; the same seed puts them in the same places.
+            Func<uint, string> snapshot = seed =>
+            {
+                var r = new Simulation(hs, seed);
+                while (r.Time < 40) r.Step(idle);
+                var sb = new System.Text.StringBuilder();
+                foreach (var x in r.Npcs) sb.Append(x.Active ? x.Pos.X.ToString("0") + "," + x.Pos.Y.ToString("0") + ";" : "-;");
+                foreach (var x in r.Pedestrians) sb.Append(x.Pos.X.ToString("0") + "," + x.Pos.Y.ToString("0") + ";");
+                return sb.ToString();
+            };
+            string a1 = snapshot(11), a2 = snapshot(11), b1 = snapshot(12);
+            Ok(a1 == a2 && a1 != b1, "hela stan: every run is a different town to drive through, and a run replays exactly from its seed");
+            Ok(hs.Npcs.FindAll(x => x.FollowS != 2.0).Count > 300 && hs.Pedestrians.TrueForAll(x => x.Vary), "hela stan: drivers keep their own gaps and pace; people start somewhere different each run");
             Ok(nearEgo > 20, "hela stan: a car coming back never appears next to the learner (closest " + nearEgo.ToString("0") + " m)");
         }
 

@@ -281,10 +281,10 @@ namespace SimCore.Tests
         {
             var walk = sim.Track.Zones[r.WalkZone];
             double v = Math.Max(sim.Ego.Speed, 2.0), until = sim.Time + (dist + 9) / v + 1.0;
-            foreach (var p in sim.Track.Pedestrians)
+            for (int i = 0; i < sim.Track.Pedestrians.Count; i++)
                 for (double t = sim.Time; t <= until; t += 0.25)
                 {
-                    var st = Simulation.PedestrianAt(p, t);
+                    var st = sim.PedestrianAt(i, t);
                     if (st.Active && walk.Contains(st.Pos)) return false;
                 }
             return true;

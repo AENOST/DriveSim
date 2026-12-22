@@ -20,7 +20,7 @@ routes drawn from a fixed seed, so the file is the same every time it is generat
 """
 import json, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from towngen import build, O, W, E, N, Wd, S, RING_OUT, add, right, ANG
+from towngen import build, lively, O, W, E, N, Wd, S, RING_OUT, add, right, ANG
 import math
 
 # ---- streets: horizontal (y) and vertical (x). ext = where they start and end.
@@ -296,25 +296,7 @@ BUS_STOPS = {"bus": [(700.0, O), (200.0, O), (-55.0, O), (-650.0, O)],
              "bus2": [(-500.0, -140.0 - O), (250.0, -140.0 - O), (720.0, -140.0 - O)]}
 if len(sys.argv) > 2: SPAWNS.update(json.loads(sys.argv[2]))
 
-# What each road user is, drawn from its own seeded generator so adding a field never reshuffles the routes above.
-# Roughly what passes on a Swedish town street: mostly cars, some vans (skåpbilar), a few lorries. Lorries only on
-# routes that go straight through - an 8.5 m rigid lorry turning in a 4.5 m corner would cut across the kerb in the
-# view, since the simulation follows one point along the lane. Drivers differ: 1-6 km/h under the limit, never over.
-# Lorries keep 60 on the country road (lastbil with släp-like caution), so queues form behind them, as they do.
-xrng = random.Random(2112)
-def npc_extra(name, k, seq, n):
-    out = {}
-    if name == "lead": return out
-    if name in BUS_STOPS:
-        out["kind"] = "bus"; out["respawn_s"] = 60
-        return out
-    r = xrng.random()
-    straight = len(seq) == 1
-    if straight and r < 0.07: out.update(kind="lorry", length_m=8.5, speed_kmh=62, margin_kmh=4)
-    elif r < 0.17: out.update(kind="van", length_m=5.2)
-    out.setdefault("margin_kmh", xrng.choice([1, 2, 2, 3, 3, 4, 5, 6]))
-    out["respawn_s"] = xrng.randint(15, 45)
-    return out
+npc_extra = lively(2112, BUS_STOPS)   # kinds, margins, personalities, respawn and per-run variety: towngen.lively
 
 track = build({
     "id": "track.town.helastan.001", "version": 1,
@@ -328,7 +310,7 @@ track = build({
     "streets": STREETS, "junctions": JUNCTIONS, "signals": SIGNALS, "start": ("storgatan", E),
     "zebras": ZEBRAS, "walks": WALKS, "bumps": BUMPS, "routes": ROUTES, "spawns": SPAWNS, "bus_stops": BUS_STOPS,
     "left_turn_yields_from_minor": True, "timeout_s": 1200, "right_turn_radius": 4.5, "npc_follow_limits": True,
-    "npc_extra": npc_extra,
+    "npc_extra": npc_extra, "ped_vary": True,
 })
 out = sys.argv[1] if len(sys.argv) > 1 else "packages/sim-contracts/tracks/track.town.helastan.001.json"
 with open(out, "w") as f: f.write(json.dumps(track, ensure_ascii=False, indent=2) + "\n")

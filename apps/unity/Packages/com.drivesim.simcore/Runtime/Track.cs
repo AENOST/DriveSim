@@ -43,6 +43,10 @@ namespace DriveSim.Sim
         /// Never on the road: it only changes where they are while not crossing.</summary>
         public Vec2? StrollA, StrollB;
         public const double KerbS = 1.0;
+        /// <summary>Optional ("vary": true): each run starts this person at a different point of their walk-wait
+        /// cycle, drawn from the run's seed - so the same street is not the same street every lesson (Kirill,
+        /// 2026-12-22: "more active ... almost like a free will"). Off by default: an authored lesson keeps its timing.</summary>
+        public bool Vary;
         public double WalkS { get { return Vec2.Distance(A, B) / (SpeedKmh / 3.6); } }
     }
 
@@ -141,6 +145,12 @@ namespace DriveSim.Sim
         /// a spread of 1-6 between drivers is what makes a queue form and a gap open, as on a real street. Never
         /// negative: other road users in a learning app keep to the limit.</summary>
         public double MarginKmh = 2;
+        /// <summary>Respawning NPCs only: each run moves its first appearance, and each return, by up to VaryS seconds,
+        /// drawn from the run's seed. 0 (default): the timetable in the file, the same every run.</summary>
+        public double VaryS;
+        /// <summary>Careful NPCs: the time gap it keeps to the vehicle in front (default 2 s) and how hard it pulls
+        /// away (default 2 m/s²). Drivers differ: some sit closer and pull away briskly, some hang back.</summary>
+        public double FollowS = 2.0, AccelMps2 = 2.0;
     }
 
     public sealed class NpcStop { public Vec2 At; public double WaitS; }
@@ -352,6 +362,8 @@ namespace DriveSim.Sim
                     if (Vec2.Distance(ps.A, ps.B) < 1) { problems.Add("pedestrian " + ps.Id + ": path shorter than 1 m"); continue; }
                     if (ps.SpawnT < 0) problems.Add("pedestrian " + ps.Id + ": spawn_t must be >= 0");
                     if (ps.PeriodS < ps.WalkS + 1) problems.Add("pedestrian " + ps.Id + ": period_s must leave at least 1 s after the walk");
+                    object vy;
+                    if (pd.TryGetValue("vary", out vy)) ps.Vary = Json.Bool(vy, "vary");
                     object strolls;
                     if (pd.TryGetValue("strolls", out strolls) && strolls != null)
                     {
@@ -517,6 +529,27 @@ namespace DriveSim.Sim
                         spec.RespawnS = Json.Num(rs, "respawn_s");
                         if (spec.RespawnS < 5 || spec.RespawnS > 600) problems.Add("npc " + spec.Id + ": respawn_s must be 5-600");
                         if (!spec.Careful) problems.Add("npc " + spec.Id + ": respawn_s needs drive: careful");
+                    }
+                    object vs;
+                    if (n.TryGetValue("vary_s", out vs))
+                    {
+                        spec.VaryS = Json.Num(vs, "vary_s");
+                        if (spec.VaryS < 0 || spec.VaryS > 300) problems.Add("npc " + spec.Id + ": vary_s must be 0-300");
+                        if (spec.RespawnS <= 0) problems.Add("npc " + spec.Id + ": vary_s needs respawn_s");
+                    }
+                    object fs;
+                    if (n.TryGetValue("follow_s", out fs))
+                    {
+                        spec.FollowS = Json.Num(fs, "follow_s");
+                        if (spec.FollowS < 1 || spec.FollowS > 4) problems.Add("npc " + spec.Id + ": follow_s must be 1-4");
+                        if (!spec.Careful) problems.Add("npc " + spec.Id + ": follow_s needs drive: careful");
+                    }
+                    object ac;
+                    if (n.TryGetValue("accel", out ac))
+                    {
+                        spec.AccelMps2 = Json.Num(ac, "accel");
+                        if (spec.AccelMps2 < 1 || spec.AccelMps2 > 3.5) problems.Add("npc " + spec.Id + ": accel must be 1-3.5");
+                        if (!spec.Careful) problems.Add("npc " + spec.Id + ": accel needs drive: careful");
                     }
                     object mk;
                     if (n.TryGetValue("margin_kmh", out mk))

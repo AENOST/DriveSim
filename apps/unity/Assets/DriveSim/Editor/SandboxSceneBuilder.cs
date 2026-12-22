@@ -132,7 +132,7 @@ namespace DriveSim.EditorTools
             var runnerGo = new GameObject("TrackRunner");
             TrackRunner runner = runnerGo.AddComponent<TrackRunner>();
             runner.TrackFile = trackFile;
-            runner.Seed = 1;
+            runner.Seed = 0;   // a different town every drive; the seed is logged
             runner.EgoView = egoRoot.transform;
             runner.NpcPrefab = npcPrefab;
             runner.SteeredWheels = frontHubs;

@@ -11,3 +11,6 @@ The rules are in `docs/design/adr/0015-third-party-3d-models.md`. In short: **CC
 
 | Path | Pack | Author | Licence | Source |
 |---|---|---|---|---|
+| `Quaternius/Resources/DriveSim/CC0/Nature/` | Ultimate Nature Pack (Jun 2019): birches, leaf trees, bushes, flowers, grass | Quaternius | CC0-1.0 | https://opengameart.org/content/low-poly-nature-pack-1 |
+| `Quaternius/License-UltimateNaturePack.txt` | Ultimate Nature Pack (Jun 2019): its licence file | Quaternius | CC0-1.0 | https://opengameart.org/content/low-poly-nature-pack-1 |
+| `Quaternius/Resources/DriveSim/CC0/Buildings/` | Ultimate Textured Building Pack (Dec 2019): three villas, "Models with Materials" | Quaternius | CC0-1.0 | https://opengameart.org/content/lowpoly-buildings-pack |

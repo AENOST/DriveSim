@@ -181,3 +181,31 @@ in `Lesson.cs` in SimCore and covered by `SimCore.Tests`; Unity only prints the 
 
 Not yet seen in the Unity editor. The new bodies are compiled against API stubs only, and phone frame rate with
 up to ~540 vehicles driving at once is unmeasured (only those within 260 m of the camera are drawn).
+
+## Livelier traffic, CC0 trees and villas, richer asphalt (2026-12-22)
+
+Kirill: "make the NPCs move around more ... almost like a free will", and, after approving the second mock-up
+(`/mnt/project-files/mockups/cc0-street-detailed-mockup.png` in the project), put that look in the town.
+
+- **Every run is different.** `TrackRunner.Seed = 0` (the default) picks a new traffic seed each Play and logs
+  it (`Traffic seed …`); set a number to replay one exactly. Drivers come back at times that differ per run
+  (`vary_s`), pedestrians start their walks at a per-run offset (`vary`), so no two lessons look the same.
+- **Drivers have habits.** Each keeps its own following gap (`follow_s`, 1.6-2.6 s) and pulls away at its own
+  rate (`accel`, 1.6-2.6 m/s², lorries 1.2). Storgatan now also respawns and has vans, lorries and its bus.
+  What is right and wrong for the learner does not change: rules, lights and give-way are the same per lesson.
+- **Varied timings found real give-way bugs**, fixed in `Simulation.cs`: a car turning off the main road at the
+  corner was not counted as main-road traffic by the side-street car (`ApproachesAt`); a car coming in fast saw
+  the other only `gap_s` out, too late to stop (it now looks `gap_s` + its own stopping time ahead); a car stuck
+  in a queue on the conflict point counted as "not coming"; arrival times assumed everyone accelerates at 2 m/s².
+  Storgatan's right-turn radius is now 4.5 m, as Hela stan's.
+- **CC0 models** (Quaternius, listed in `ASSETS.md`): birches and leaf trees, bushes, flowers, and three villa
+  models in the villa rows, front facing the road, with small gardens. Loaded with `Resources.Load` from
+  `ThirdParty/Quaternius/Resources/DriveSim/CC0/`, recoloured from the LOOK block and merged into the existing
+  per-colour batches (`TownDressing.Models.cs`), so draw calls stay as before. `UseModels = false` turns it off.
+  `Editor/ThirdPartyModelImport.cs` makes those meshes readable on import (needed to merge them).
+- **Asphalt and paving** textures are 512 px now, with light stones, two repair patches and thin cracks in the
+  asphalt, and individually shaded 30 cm slabs on the pavement.
+
+Not yet seen in the Unity editor: the model code and the import script are compiled against API stubs only. If
+a villa faces away from the road, flip `TownDressing.ModelFrontYaw` to 180. Model trees cost more triangles
+than the old primitive trees; phone frame rate is unmeasured.

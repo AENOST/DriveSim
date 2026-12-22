@@ -17,7 +17,7 @@ using UnityEngine;
 namespace DriveSim.Game
 {
     [ExecuteAlways]
-    public sealed class TownDressing : MonoBehaviour
+    public sealed partial class TownDressing : MonoBehaviour
     {
         [Tooltip("File name under Assets/StreamingAssets/tracks. Keep this the same as TrackRunner's.")]
         public string TrackFile = "track.roundabout.yield.001.json";
@@ -303,6 +303,7 @@ namespace DriveSim.Game
         {
             placed.Add(new Vector3(p.x, p.y, 1.6f * scale));
             Solids.Add(Obstacle.Circle(new Vec2(p.x, p.y), 0.25f * scale));   // the trunk; the crown is above the car
+            if (ModelTree(p, scale)) return;   // a CC0 birch or leaf tree (TownDressing.Models.cs)
             Box(Get(Trunk), V(p, 0f), 0.35f * scale, 2.55f * scale, 0.35f * scale, Mathf.Repeat(p.x * 17f + p.y * 11f, 90f));
             int leaf = rng.Next(Leaves.Length);
             float angle = CrownPhase(V(p, 0f));
@@ -364,7 +365,7 @@ namespace DriveSim.Game
                                 float off = setback + (villa ? 4f : 0f) + depth * 0.5f + row * (depth + behind);
                                 Vector2 p = a + left * off;
                                 int floors = core ? 3 + rng.Next(4) : villa ? 1 + rng.Next(2) : 2 + rng.Next(3);
-                                if (TryHouse(p, d, left, w, depth, PavementWidth + 1.5f, floors) && villa && rng.NextDouble() < 0.6)
+                                if (TryHouse(p, d, left, w, depth, PavementWidth + 1.5f, floors, villa && row == 0) && villa && rng.NextDouble() < 0.6)
                                 {
                                     Vector2 t = p + left * (depth * 0.5f + 3f) + d * ((float)rng.NextDouble() - 0.5f) * w;
                                     if (RoadEdge(t) > 3f && Free(t, 1.2f)) Tree(t, 0.8f + (float)rng.NextDouble() * 0.4f);
@@ -376,7 +377,7 @@ namespace DriveSim.Game
             }
         }
 
-        bool TryHouse(Vector2 p, Vector2 along, Vector2 out_, float w, float depth, float clearOfKerb, int floors)
+        bool TryHouse(Vector2 p, Vector2 along, Vector2 out_, float w, float depth, float clearOfKerb, int floors, bool villa = false)
         {
             float radius = Mathf.Sqrt(w * w + depth * depth) * 0.5f;
             if (!Free(p, radius * 0.8f)) return false;
@@ -384,6 +385,7 @@ namespace DriveSim.Game
                 for (int cy = -1; cy <= 1; cy += 2)
                     if (RoadEdge(p + along * (w * 0.5f * cx) + out_ * (depth * 0.5f * cy)) < clearOfKerb) return false;
             placed.Add(new Vector3(p.x, p.y, radius * 0.8f));
+            if (villa && ModelVilla(p, along, out_, w, depth)) return true;   // a CC0 villa with a front garden
             float yaw = Mathf.Atan2(along.x, along.y) * Mathf.Rad2Deg;
             House(p, yaw, w, depth, floors);
             return true;
@@ -394,6 +396,12 @@ namespace DriveSim.Game
         void Countryside(Lane lane, float hw)
         {
             if (lane.IsRing) return;
+            inCountry = true;   // lighter code-built trees out here; cleared at the end
+            try { CountrysideTrees(lane, hw); } finally { inCountry = false; }
+        }
+
+        void CountrysideTrees(Lane lane, float hw)
+        {
             for (double s = 10; s < lane.Length - 10; s += 14 + rng.NextDouble() * 10)
             {
                 Vector2 a = P(lane.PointAt(s)), b = P(lane.PointAt(System.Math.Min(s + 0.5, lane.Length)));

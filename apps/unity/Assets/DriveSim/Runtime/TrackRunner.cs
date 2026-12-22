@@ -15,7 +15,8 @@ namespace DriveSim.Game
     {
         [Tooltip("File name under Assets/StreamingAssets/tracks, e.g. track.roundabout.yield.001.json")]
         public string TrackFile = "track.roundabout.yield.001.json";
-        public uint Seed = 1;
+        [Tooltip("Seed for the other road users and people. 0 = different every run (the seed used is logged, so a run can be repeated). Tracks only vary where they say so (vary_s, vary).")]
+        public uint Seed = 0;
         [Tooltip("Metres per Unity unit is 1:1; the sim is 2D (x, y) and y maps to Unity z.")]
         public Transform EgoView;
         public GameObject NpcPrefab;
@@ -216,7 +217,10 @@ namespace DriveSim.Game
             catch (IOException ex) { error = "Could not read " + path + ": " + ex.Message; Debug.LogError(error); return; }
 
             if (Controls != null) Controls.Language = Language;
-            sim = new Simulation(track, Seed);
+            // A different town every drive (Kirill, 2026-12-22): a fresh seed per run unless one is set.
+            uint simSeed = Seed != 0 ? Seed : (uint)UnityEngine.Random.Range(1, int.MaxValue);
+            if (Seed == 0) Debug.Log("Traffic seed " + simSeed + " (set TrackRunner.Seed to this to repeat the run)");
+            sim = new Simulation(track, simSeed);
             // The trees, lamp posts and houses the town is dressed with are solid (Kirill, 2026-12-14).
             var town = UnityEngine.Object.FindAnyObjectByType<TownDressing>();
             if (town != null && town.BuiltFor == track.Id && town.Solids.Count > 0) sim.SetObstacles(town.Solids);

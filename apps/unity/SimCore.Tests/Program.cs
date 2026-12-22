@@ -39,6 +39,10 @@ namespace SimCore.Tests
                 Environment.Exit(failed == 0 ? 0 : 1);
             }
 
+            // Only the Storgatan grid (lights, give way, turning traffic): dotnet SimCore.Tests.dll --only-storgatan
+            bool onlyStorgatan = Array.IndexOf(args, "--only-storgatan") >= 0;
+            if (onlyStorgatan) goto storgatan;
+
             // ---- JSON reader
             Ok(Json.Num(((Dictionary<string, object>)Json.Parse("{\"a\":-1.5e2}"))["a"], "a") == -150, "json: numbers");
             Ok(Json.Str(((Dictionary<string, object>)Json.Parse("{\"a\":\"\\u00e5\\n\"}"))["a"], "a") == "å\n", "json: escapes");
@@ -834,6 +838,7 @@ namespace SimCore.Tests
                 b.Observe(double.NaN);
                 Ok(b.State == Indicator.Left, "blinker: NaN input is ignored");
             }
+            storgatan:
             // ---- Storgatan: a grid of two-way streets - lights, give way, a school street, oncoming and turning traffic
             {
                 string sgPath = Path.Combine(root, "packages/sim-contracts/tracks/track.town.storgatan.001.json");
@@ -997,24 +1002,29 @@ namespace SimCore.Tests
                     var turn = new Bots.RoutePath().To(new Vec2(-108, -2.25), 20).To(new Vec2(-104.75, -2.25), 20).Arc(new Vec2(-104.75, 4.75), 7, -90, 0, 20).To(new Vec2(-97.75, 60), 25);
                     var f = new Bots.Follower(go.Points, 6); bool turned = false;
                     var sigEb = sg.Signals.Find(x => x.Id == "sig_j1_e"); int sigIdx = sg.Signals.IndexOf(sigEb);
-                    while (s.Time < 300 && !turned)
+                    while (s.Time < 590 && !turned)   // under the track's 600 s timeout, after which time stops
                     {
                         bool green = s.Lights[sigIdx] == SignalLight.Green && sigEb.At(s.Time + 5) == SignalLight.Green;
                         int onc = -1;
                         for (int k = 0; k < s.Npcs.Length; k++)
                         {
-                            if (!s.Npcs[k].Active || s.Npcs[k].Speed < 5 || s.Npcs[k].Pos.X < -90 || s.Npcs[k].Pos.X > -72 || Math.Abs(s.Npcs[k].Pos.Y - 2.25) > 0.3) continue;
+                            if (!s.Npcs[k].Active || s.Npcs[k].Speed < 8 || s.Npcs[k].Pos.X < -90 || s.Npcs[k].Pos.X > -55 || Math.Abs(s.Npcs[k].Pos.Y - 2.25) > 0.3) continue;
                             var ln = sg.Lanes[sg.Npcs[k].Lane]; double sk = ln.ProjectS(s.Npcs[k].Pos);
-                            if (ln.PointAt(sk + 1).X < s.Npcs[k].Pos.X) onc = k;   // heading west, towards the junction
+                            // Heading west, towards the junction, and due where the learner will cross its lane (x = -98.2) in
+                            // 2-4 s, the time it takes to pull away and get there, at speed (8 m/s+): a slow car would
+                            // already be past, and no conflict (2026-12-22, once traffic timings started to vary).
+                            double eta = (s.Npcs[k].Pos.X + 98.2) / s.Npcs[k].Speed;
+                            if (ln.PointAt(sk + 1).X < s.Npcs[k].Pos.X && eta > 2.0 && eta < 4.0) onc = k;
                         }
                         bool leadThere = s.Npcs[0].Active && s.Npcs[0].Pos.Y > -12 && s.Npcs[0].Pos.X < -95 && s.Npcs[0].Pos.X > s.Ego.Pos.X;   // ahead of us, about to turn
                         if (leadThere) { var hc = Bots.Speed(s.Ego.Speed, s.Ego.Pos.X > -135 ? 0 : 8); s.Step(new VehicleInput(hc.Throttle, s.Ego.Pos.X > -135 ? 1 : hc.Brake, f.Steer(s))); continue; }
-                        if (s.Ego.Pos.X > -112 && green && onc >= 0) turned = true;
-                        else { var c = Bots.Speed(s.Ego.Speed, s.Ego.Pos.X > -113 ? 0 : 8); s.Step(new VehicleInput(c.Throttle, s.Ego.Pos.X > -112.5 ? 1 : c.Brake, f.Steer(s))); }
+                        if (s.Ego.Pos.X > -114 && green && onc >= 0) turned = true;
+                        // Slow to 3 m/s for the last 22 m: from 8 m/s it could not always stop short of a red line.
+                        else { var c = Bots.Speed(s.Ego.Speed, s.Ego.Pos.X > -113 ? 0 : s.Ego.Pos.X > -135 ? 3 : 8); s.Step(new VehicleInput(c.Throttle, s.Ego.Pos.X > -112.5 ? 1 : c.Brake, f.Steer(s))); }
                     }
                     var ft = new Bots.Follower(turn.Points, 6);
                     for (int k = 0; turned && k < 400; k++) { var c = Bots.Speed(s.Ego.Speed, 20 / 3.6); s.Step(new VehicleInput(c.Throttle, c.Brake, ft.Steer(s))); }
-                    Ok(turned && s.Faults.Exists(x => x.RuleId == "yield_left_j1_0" && x.FactId == "rf.trafikregler.svangning.forvissa"), "left turn: cutting across an oncoming car at the lights is a fault, citing TrF 3 kap. 24 § (" + string.Join(",", s.Faults.ConvertAll(x => x.RuleId)) + ")");
+                    Ok(turned && s.Faults.Exists(x => x.RuleId == "yield_left_j1_0" && x.FactId == "rf.trafikregler.svangning.forvissa"), "left turn: cutting across an oncoming car at the lights is a fault, citing TrF 3 kap. 24 § (" + string.Join(",", s.Faults.ConvertAll(x => x.RuleId + "@" + x.T.ToString("0.0"))) + " turned=" + turned + " t=" + s.Time.ToString("0.0") + ")");
                 }
                 {
                     // Westbound cars wait at their own stop line, never inside the crossroads at the other direction's.
@@ -1085,6 +1095,7 @@ namespace SimCore.Tests
                     Ok(waitedForLearner > 0, "npc turns: and sometimes it visibly waits mid-junction for the learner (" + waitedForLearner + " runs)");
                 }
             }
+            if (onlyStorgatan) { Console.WriteLine(failed == 0 ? "✔ storgatan OK – " + n + " assertions" : "✖ storgatan: " + failed + " of " + n + " assertions failed"); Environment.Exit(failed == 0 ? 0 : 1); }
 
             // ---- Reverse gear (2026-12-11)
             {

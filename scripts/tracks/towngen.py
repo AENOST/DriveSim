@@ -25,6 +25,35 @@ def r3(p): return [round(p[0], 3), round(p[1], 3)]
 C31 = "rf.trafikregler.vagmarken.c31-hastighetsbegransning"
 
 
+def lively(seed, bus_names):
+    """Road users that feel like people, not a timetable (Kirill, 2026-12-21/22: "a lot more populated and more
+    realistic", "more active ... almost like a free will"). Returns an npc_extra hook for build(): what each one is
+    (mostly cars, some vans, a few lorries on routes that go straight through - an 8.5 m lorry turning in a 4.5 m
+    corner would cut the kerb in the view), how far under the limit it keeps (1-6 km/h, never over), how close it
+    follows (1.6-2.6 s) and how briskly it pulls away; and that it comes back 15-45 s after leaving town, at a time
+    that differs from run to run by up to vary_s. Drawn from its own seeded generator, so the file is the same every
+    time it is generated, and adding a field never reshuffles the routes."""
+    import random
+    xrng = random.Random(seed)
+    def extra(name, k, seq, n):
+        out = {}
+        if name == "lead": return out
+        if name in bus_names:
+            out.update(kind="bus", respawn_s=60, vary_s=30)
+            return out
+        r = xrng.random()
+        if len(seq) == 1 and r < 0.07:
+            out.update(kind="lorry", length_m=8.5, accel=1.2)
+            if n.get("follow_limits"): out.update(speed_kmh=62, margin_kmh=4)   # keeps 60 on the country road
+        elif r < 0.17: out.update(kind="van", length_m=5.2)
+        if n.get("follow_limits"): out.setdefault("margin_kmh", xrng.choice([1, 2, 2, 3, 3, 4, 5, 6]))
+        out["respawn_s"] = xrng.randint(15, 45)
+        out["vary_s"] = xrng.randint(20, 90)
+        out["follow_s"] = round(xrng.uniform(1.6, 2.6), 1)
+        out.setdefault("accel", round(xrng.uniform(1.6, 2.6), 1))
+        return out
+    return extra
+
 def build(cfg):
     STREETS, JUNCTIONS = cfg["streets"], cfg["junctions"]
     # Optional, off for Storgatan so its file stays as it was tuned: a car turning left out of a give-way arm also
@@ -336,6 +365,9 @@ def build(cfg):
         walk_s = math.dist(path[0], path[-1]) / (kmh / 3.6)
         if walk_s > 10: per = min(per, round(walk_s + 3, 1))
         pedestrians.append({"id": i, "path": [r3(p) for p in path], "speed_kmh": kmh, "spawn_t": t0, "period_s": per})
+    # Per-run variety (2026-12-22): each run starts every person at a different point of their walk-wait cycle.
+    if cfg.get("ped_vary"):
+        for p_ in pedestrians: p_["vary"] = True
     # Speed bumps on the 30 streets (no rule: the catalogue has no fact; they slow careful drivers and shake the car).
     bumps = [{"id": bid, "at": r3(at), "heading_deg": hd, "width": W} for bid, at, hd in cfg["bumps"]]
 

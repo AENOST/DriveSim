@@ -126,6 +126,10 @@ badW(t => { t.npcs[0].kind = 'tank'; }, 'an NPC kind that is not car, van, lorry
 badW(t => { const n = t.npcs.find(q => q.drive === 'careful'); n.respawn_s = 2; }, 'a respawn time under 5 s');
 badW(t => { const n = t.npcs.find(q => q.drive === 'careful'); n.drive = 'fixed'; delete n.yield; delete n.stops; delete n.follow_limits; n.respawn_s = 30; }, 'a fixed-time NPC that respawns');
 badW(t => { const n = t.npcs.find(q => q.drive === 'careful'); n.follow_limits = false; n.margin_kmh = 3; }, 'a margin under the limit without follow_limits');
+ok(['storgatan', 'helastan'].every(k => { const tr = tracks.find(x => x.track.id === `track.town.${k}.001`).track; return tr.npcs.some(n => n.vary_s > 0) && tr.map.pedestrians.every(p => p.vary === true); }), 'the two towns vary from run to run: drivers and people');
+badW(t => { const n = t.npcs.find(q => q.respawn_s); delete n.respawn_s; n.vary_s = 30; }, 'run-to-run variety on an NPC that never comes back');
+badW(t => { const n = t.npcs.find(q => q.drive === 'careful'); n.follow_s = 0.5; }, 'a 0.5 s following gap');
+badW(t => { t.map.pedestrians[0].vary = 'yes'; }, 'a pedestrian vary that is not a boolean');
 badS(t => { t.rules.find(r => r.type === 'must_stop').zone = 'nowhere'; }, 'must_stop on an unknown zone');
 const mediumId = list.find(f => f.confidence === 'medium');
 if (mediumId) bad(t => { t.learning_goals = [mediumId.id]; }, 'medium-confidence fact');
