@@ -33,7 +33,7 @@ namespace DriveSim.Game
         static readonly string[] Names = { "hips", "spine", "chest", "head", "armL", "foreL", "armR", "foreR", "thighL", "shinL", "footL", "thighR", "shinR", "footR" };
         readonly Transform[] joint = new Transform[(int)J.Count];
         readonly Quaternion[] rest = new Quaternion[(int)J.Count], axes = new Quaternion[(int)J.Count];   // axes: the joint's own, at rest, seen from the figure
-        Transform bodyRoot; Vector3 bodyRest;
+        Transform bodyRoot, handset; Vector3 bodyRest;   // handset: the phone of somebody who looks at one while walking
         // Legs at rest, metres in the figure's own space: hip to knee, knee to ankle, ankle to heel and toes (forward, up).
         struct Leg { public Vector2 Thigh, Shin, Heel, Toe; public float HipY; }
         Leg legL, legR;
@@ -97,8 +97,12 @@ namespace DriveSim.Game
             if (asset == null || texture == null) { Missing(path, "not found"); return false; }
             var model = Instantiate(asset, bodyRoot, false);
             var animator = model.GetComponent<Animator>(); if (animator != null) Destroy(animator);
+            Transform hand = null;
             foreach (var t in model.GetComponentsInChildren<Transform>(true))
+            {
                 for (int i = 0; i < Names.Length; i++) if (t.name == Names[i]) joint[i] = t;
+                if (t.name == "handR") hand = t;
+            }
             var skins = model.GetComponentsInChildren<SkinnedMeshRenderer>(true);
             if (skins.Length < 3 || System.Array.IndexOf(joint, null) >= 0) { Missing(path, "has " + skins.Length + " skinned meshes, or a joint is missing"); Destroy(model); System.Array.Clear(joint, 0, joint.Length); return false; }
 
@@ -120,10 +124,11 @@ namespace DriveSim.Game
                 s.shadowCastingMode = s == far && mobile ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On;
                 s.quality = s == far ? SkinQuality.Bone2 : SkinQuality.Auto;
             }
+            Renderer held = hand != null ? Handset(hand) : null;   // too small to see from further off
             if (near != null && mid != null && far != null)
             {
                 var group = gameObject.AddComponent<LODGroup>();
-                group.SetLODs(new[] { new LOD(0.13f, new[] { near }), new LOD(0.042f, new[] { mid }), new LOD(0f, new[] { far }) });
+                group.SetLODs(new[] { new LOD(0.13f, held != null ? new[] { near, held } : new[] { near }), new LOD(0.042f, new[] { mid }), new LOD(0f, new[] { far }) });
                 group.RecalculateBounds();
             }
             // Which way the file's front points depends on who wrote it and who reads it: the person's own left is at -x.
@@ -131,7 +136,36 @@ namespace DriveSim.Game
             bodyRoot.localRotation = Quaternion.FromToRotation(across.normalized, Vector3.left);
             // FromToRotation of exactly opposite directions may pick any axis; only turning on the spot is right here.
             if (Vector3.Dot(bodyRoot.localRotation * Vector3.up, Vector3.up) < 0.99f) bodyRoot.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            if (handset != null)
+            {
+                // The arm hangs here. With the forearm raised to look at the phone, what faces forward now faces the eyes.
+                float size = At(J.Head).y / 1.5f;
+                handset.position = transform.TransformPoint(transform.InverseTransformPoint(hand.position) + new Vector3(-0.015f, -0.085f, 0.04f) * size);
+                handset.rotation = transform.rotation;
+            }
             return true;
+        }
+
+        static Mesh handsetMesh; static Material handsetMaterial;
+
+        Renderer Handset(Transform hand)
+        {
+            if (handsetMesh == null)
+            {
+                var c = GameObject.CreatePrimitive(PrimitiveType.Cube); handsetMesh = c.GetComponent<MeshFilter>().sharedMesh;
+                if (Application.isPlaying) Destroy(c); else DestroyImmediate(c);
+            }
+            if (handsetMaterial == null)
+            {
+                bool urp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline != null;
+                handsetMaterial = new Material(Shader.Find(urp ? "Universal Render Pipeline/Lit" : "Standard")) { name = "handset", hideFlags = HideFlags.DontSave, color = new Color(0.05f, 0.05f, 0.06f) };
+            }
+            var g = new GameObject("handset"); handset = g.transform; handset.SetParent(hand, false);
+            Vector3 s = hand.lossyScale; handset.localScale = new Vector3(0.072f / s.x, 0.148f / s.y, 0.009f / s.z);
+            g.AddComponent<MeshFilter>().sharedMesh = handsetMesh; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = handsetMaterial;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            g.SetActive(false);
+            return r;
         }
 
         static void Missing(string path, string why)
@@ -257,6 +291,7 @@ namespace DriveSim.Game
             }
             look = Mathf.MoveTowards(look, lookTo, dt * Mathf.Min(fast, 40f + Mathf.Abs(lookTo - look) * 6f));
             phone = Mathf.MoveTowards(phone, style.Phone && doing == Doing.Strolling ? 1f : 0f, dt * 1.6f);
+            if (handset != null && handset.gameObject.activeSelf != phone > 0.6f) handset.gameObject.SetActive(phone > 0.6f);
         }
 
         // ---- the simple figure, for when the models cannot be used. Same joints, plain boxes.
