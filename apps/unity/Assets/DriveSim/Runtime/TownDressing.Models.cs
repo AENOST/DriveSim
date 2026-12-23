@@ -1,8 +1,8 @@
 // CC0 models in the town (Kirill, 2026-12-22, after two mock-ups: "that looks much better"): Quaternius trees,
-// bushes, flowers and grass, and the villas at the edge of town recoloured falu red and pale yellow. Licences and
+// bushes, flowers and grass. (The villas that came with them were replaced on 2026-12-23: SwedishHouse.cs.) Licences and
 // sources: apps/unity/ASSETS.md (ADR-0015, CC0 only).
 //
-// How they are drawn (2026-12-22, third version). Every model tree, bush and villa is a placement: which model, where,
+// How they are drawn (2026-12-22, third version). Every model tree and bush is a placement: which model, where,
 // which colours. The town is cut into DetailCell squares. A square the camera is near is drawn from the models, merged
 // into one mesh per colour (Mesh.CombineMeshes) when it comes near and thrown away when it is left behind; a square
 // further off is drawn with light stand-ins in the same size and colours. So the models are everywhere the learner
@@ -11,7 +11,7 @@
 // (measured on Kirill's PC).
 //
 // The meshes must be readable: ThirdPartyModelImport (Editor) switches Read/Write on for everything under
-// Assets/ThirdParty. If a model is missing or not readable, the code-built tree or house is drawn instead, so the
+// Assets/ThirdParty. If a model is missing or not readable, the code-built tree is drawn instead, so the
 // town never has holes. Outside Play the Scene view shows the stand-ins.
 using System.Collections.Generic;
 using DriveSim.Sim;
@@ -21,7 +21,7 @@ namespace DriveSim.Game
 {
     public sealed partial class TownDressing
     {
-        [Tooltip("Use the CC0 models (trees, bushes, villas) where they exist; off = everything code-built, as before.")]
+        [Tooltip("Use the CC0 models (trees, bushes) where they exist; off = everything code-built, as before.")]
         public bool UseModels = true;
         [Tooltip("Degrees to turn every model if their fronts do not face the road after import.")]
         public float ModelFrontYaw = 0f;
@@ -29,18 +29,17 @@ namespace DriveSim.Game
         public float DetailM = 90f;
         [Tooltip("The same on a phone.")]
         public float DetailPhoneM = 60f;
-        int modelTrees, modelVillas, modelBits;
+        int modelTrees, modelBits;
 
         const string ModelRoot = "DriveSim/CC0/";
         // The lighter variants only (BirchTree_4 and CommonTree_1/2 are 2.3-2.9 k triangles; these 1.6-1.7 k).
         static readonly string[] Birches = { "BirchTree_1", "BirchTree_2", "BirchTree_3", "BirchTree_5" };
         static readonly string[] LeafTrees = { "CommonTree_3" };
-        static readonly string[] Villas = { "1Story_GableRoof_Mat", "2Story_GableRoof_Mat", "2Story_Sidehouse_Mat" };
         static readonly string[] GardenBits = { "Bush_1", "Bush_2", "Flowers", "Grass_Short", "Plant_2" };   // not BushBerries (900 triangles)
 
         // ---- LOOK: the Visual lane may change anything between here and END LOOK. Rules: docs/agents/figures.md
         // Material name in the model -> colour. Quaternius ships linear colours; these are the same converted to sRGB,
-        // as in the approved mock-up. "facade" and "roof" are replaced per house.
+        // as in the approved mock-up.
         static readonly Dictionary<string, Color> ModelColours = new Dictionary<string, Color>
         {
             { "Green", new Color(0.29f, 0.38f, 0.25f) }, { "DarkGreen", new Color(0.22f, 0.29f, 0.19f) },
@@ -48,13 +47,8 @@ namespace DriveSim.Game
             { "Wood", new Color(0.38f, 0.27f, 0.25f) }, { "DarkWood", new Color(0.28f, 0.18f, 0.12f) },
             { "Berry", new Color(0.64f, 0.15f, 0.19f) }, { "Cyan", new Color(0.36f, 0.42f, 0.70f) },
             { "Yellow", new Color(0.86f, 0.74f, 0.33f) }, { "Leaves", new Color(0.38f, 0.35f, 0.29f) },
-            { "Light", new Color(0.95f, 0.94f, 0.89f) }, { "Dark", new Color(0.35f, 0.34f, 0.31f) },
-            { "Glass", new Color(0.24f, 0.31f, 0.36f) }, { "Windows", new Color(0.24f, 0.31f, 0.36f) },
-            { "DarkBrown", new Color(0.30f, 0.21f, 0.15f) },   // the flat-roofed villa's door (was drawn grey)
         };
         static readonly Color BirchBark = new Color(0.75f, 0.77f, 0.73f);
-        static readonly Color[] VillaFacades = { new Color(0.55f, 0.18f, 0.12f), new Color(0.91f, 0.83f, 0.54f), new Color(0.55f, 0.18f, 0.12f), new Color(0.88f, 0.88f, 0.83f) };
-        static readonly Color VillaRoof = new Color(0.23f, 0.25f, 0.27f);
         // ---- END LOOK
 
         sealed class ModelPart { public Vector3[] V, N; public int[] T; public string Mat; }
@@ -155,6 +149,8 @@ namespace DriveSim.Game
         {
             public readonly List<Placement> Models = new List<Placement>();
             public readonly Dictionary<Color, Batch> Far = new Dictionary<Color, Batch>();
+            public readonly List<Lot> Lots = new List<Lot>(), Extras = new List<Lot>();   // TownDressing.Houses.cs
+            public HouseMesh Work; public int Next, Surface; public GameObject HousesFar, HousesNear, Coming;
             public Rect Area; public GameObject FarGo, NearGo;
         }
         readonly Dictionary<long, Square> squares = new Dictionary<long, Square>();
@@ -191,13 +187,14 @@ namespace DriveSim.Game
                 q.FarGo = Child("far", transform);
                 foreach (var kv in q.Far) Draw(kv.Key, kv.Value, q.FarGo.transform);
                 q.Far.Clear();
+                if (!Application.isPlaying) FarHouses(q);   // in Play: KeepFar
             }
             firstLook = true;
         }
 
         void ClearSquares()
         {
-            foreach (var q in squares.Values) { DropNear(q); if (q.FarGo != null) DropMeshes(q.FarGo); }
+            foreach (var q in squares.Values) { DropNear(q); if (q.FarGo != null) DropMeshes(q.FarGo); if (q.HousesFar != null) DropMeshes(q.HousesFar); }
             squares.Clear();
         }
 
@@ -209,12 +206,15 @@ namespace DriveSim.Game
             Vector3 at = transform.InverseTransformPoint(eyeCam.transform.position); Vector2 eye = new Vector2(at.x, at.z);
             float near = Application.isMobilePlatform ? DetailPhoneM : DetailM;
             int budget = firstLook ? int.MaxValue : 1;   // one new square a frame, so driving into it never stutters
+            int houses = firstLook ? int.MaxValue : HousesPerFrame; bool all = firstLook, busy = false; int far = all ? int.MaxValue : 1;
             firstLook = false;
             foreach (var q in squares.Values)
             {
                 float dx = Mathf.Max(0f, Mathf.Max(q.Area.xMin - eye.x, eye.x - q.Area.xMax)), dy = Mathf.Max(0f, Mathf.Max(q.Area.yMin - eye.y, eye.y - q.Area.yMax));
                 float d = Mathf.Sqrt(dx * dx + dy * dy);
-                if (q.NearGo == null) { if (d < near && budget > 0) { budget--; ShowNear(q); } }
+                KeepFar(q, d, ref far);
+                if (q.NearGo == null) { if (d < near && budget > 0) { budget--; ShowNear(q); if (all) BuildHouses(q, houses); } }
+                else if (!busy && q.HousesNear == null && d < near + 40f) busy = !BuildHouses(q, houses);
                 else if (d > near + 40f) DropNear(q);   // 40 m of slack: turning round on the spot does not flicker
             }
         }
@@ -242,6 +242,7 @@ namespace DriveSim.Game
         void DropNear(Square q)
         {
             if (q.NearGo == null) return;
+            DropHouses(q);
             DropMeshes(q.NearGo); Remove(q.NearGo); q.NearGo = null;
             if (q.FarGo != null) q.FarGo.SetActive(true);
         }
@@ -291,59 +292,12 @@ namespace DriveSim.Game
 
         void GardenBit(Vector2 p)
         {
-            string name = GardenBits[rng.Next(GardenBits.Length)];
+            int what = rng.Next(GardenBits.Length);
+            if (Plant(p, GardenGreens[what], GardenHeights[what])) return;
+            string name = GardenBits[what];
             ModelBit(p, name, name.StartsWith("Bush") ? 1.1f : name == "Grass_Short" ? 0.45f : 0.7f);
         }
 
-        /// <summary>A CC0 villa instead of a code-built box, its front to the road; recoloured falu red, pale yellow or
-        /// white. Fitted to the lot's width along the road; the solid footprint is the model's own.</summary>
-        bool ModelVilla(Vector2 p, Vector2 along, Vector2 out_, float w, float depth)
-        {
-            string model = Villas[rng.Next(Villas.Length)];
-            var mm = LoadModel("Buildings", model);
-            if (mm == null || mm.Size.x < 0.01f) return false;
-            modelVillas++;
-            float k = Mathf.Min(w / mm.Size.x, depth / Mathf.Max(0.01f, mm.Size.z));
-            float yaw = Mathf.Atan2(-out_.x, -out_.y) * Mathf.Rad2Deg;   // front (+Z) towards the road
-            Color facade = VillaFacades[rng.Next(VillaFacades.Length)];
-            Stamp(mm, p, yaw, k, m =>
-            {
-                string b = BaseName(m);
-                if (b == "Main" || b == "Bricks") return facade;
-                if (b == "RoofBricks" || b == "Roof") return VillaRoof;
-                return NatureColour(m);
-            });
-            StandIn(p, () => FarVilla(p, along, -out_, mm.Size * k, facade, model.Contains("Gable")));
-            Solids.Add(Obstacle.Box(new Vec2(p.x, p.y), new Vec2(along.x, along.y), mm.Size.x * k * 0.5f, mm.Size.z * k * 0.5f));
-            // A front garden between the house and the pavement.
-            float front = mm.Size.z * k * 0.5f;
-            for (int g = 0; g < 5; g++)
-            {
-                Vector2 q = p - out_ * (front + 1.2f + (float)rng.NextDouble() * 2.2f) + along * (((float)rng.NextDouble() - 0.5f) * w * 0.9f);
-                if (RoadEdge(q) > 1.2f && Free(q, 0.5f)) GardenBit(q);
-            }
-            return true;
-        }
-
-        /// <summary>The villa seen from a distance: walls and a pitched roof with its gable to the road, as the gabled
-        /// models have; the flat-roofed one is a box with a dark top.</summary>
-        void FarVilla(Vector2 p, Vector2 along, Vector2 toRoad, Vector3 size, Color facade, bool gable)
-        {
-            float wall = gable ? size.y * 0.62f : size.y * 0.95f, hx = size.x * 0.5f, hz = size.z * 0.5f;
-            float yaw = Mathf.Atan2(toRoad.x, toRoad.y) * Mathf.Rad2Deg;
-            Box(Get(facade), V(p, 0f), size.x * 0.94f, wall, size.z * 0.94f, yaw);
-            if (!gable) { Box(Get(VillaRoof), V(p, wall), size.x, size.y - wall, size.z, yaw); return; }
-            Vector3 a = V(p - along * hx + toRoad * hz, wall), b = V(p + along * hx + toRoad * hz, wall);
-            Vector3 c = V(p + along * hx - toRoad * hz, wall), d = V(p - along * hx - toRoad * hz, wall);
-            Vector3 e = V(p + toRoad * hz, size.y), f = V(p - toRoad * hz, size.y);   // the ridge, front to back
-            Batch roof = Get(VillaRoof), walls = Get(facade);
-            Up(roof, a, e, f); Up(roof, a, f, d); Up(roof, b, e, f); Up(roof, b, f, c);
-            Vector3 mid = V(p, wall);
-            Outward(walls, a, b, e, mid); Outward(walls, d, c, f, mid);
-        }
-
         static void Up(Batch t, Vector3 a, Vector3 b, Vector3 c) { if (Vector3.Cross(b - a, c - a).y >= 0f) t.Tri(a, b, c); else t.Tri(a, c, b); }
-        static void Outward(Batch t, Vector3 a, Vector3 b, Vector3 c, Vector3 from)
-        { if (Vector3.Dot(Vector3.Cross(b - a, c - a), a - from) >= 0f) t.Tri(a, b, c); else t.Tri(a, c, b); }
     }
 }
