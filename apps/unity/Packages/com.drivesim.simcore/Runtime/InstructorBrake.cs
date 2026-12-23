@@ -40,7 +40,7 @@ namespace DriveSim.Sim
         const double HitDist = 1.1, ClearDist = HitDist + 0.25;   // from the car's centreline to a person
         // Before the last possible moment: would this much braking, after this long, still be enough?
         const double FirmBrake = 0.7, FirmAfterS = 0.3, LookS = 4.0, CoarseDt = 0.1;
-        // Passing someone this closely in time is too close; a stopped car must not be in anyone's way this long.
+        // Passing this soon before or after someone is too close; a stopped car must not be in anyone's way this long.
         const double PassS = 1.0, StandS = 3.0;
         // Aims to stop this much further back than touching distance: before the crossing, not on it.
         const double StopShortM = 2.5;
@@ -104,12 +104,13 @@ namespace DriveSim.Sim
         VehicleInput ForPeople(VehicleInput input)
         {
             FindClose();
-            if (close.Count == 0) { pedBrake = false; plan = input; return input; }
+            bool hold = pedBrake && CrossingAhead(input);   // also for someone too far off to be reached
+            if (close.Count == 0 && !hold) { pedBrake = false; plan = input; return input; }
 
             var stop = new VehicleInput(0, 1, input.Steer, input.Reverse);
             bool danger = (!ClearFirm(input) && !ClearIfKept(input, CoarseDt, PassS) && ClearAfter(stop, true))
                        || (!ClearAfter(input, false) && !ClearIfKept(input, Dt, 0));
-            if (danger || (pedBrake && CrossingAhead(input)))
+            if (danger || hold)
             {
                 clearS = 0;
                 if (!pedBrake)
@@ -199,21 +200,22 @@ namespace DriveSim.Sim
             for (double u = 0; u < 20; u += CoarseDt)
             {
                 var prev = car; car = VehicleModel.Step(prev, u < FirmAfterS ? input : firm, Track.Friction, CoarseDt, Params);
-                if (Touches(prev, car, Time + u + CoarseDt, StopShortM)) return false;
+                // Also where they were up to PassS ago: do not count on slipping by behind someone.
+                for (double e = -PassS; e <= 1e-9; e += 0.25) if (Touches(prev, car, Time + u + CoarseDt + e, StopShortM)) return false;
                 if (u >= FirmAfterS && Math.Abs(car.Speed) <= StopSpeed) return StandsClear(car, Time + u + CoarseDt, StopShortM);
             }
             return true;
         }
 
-        /// <summary>If the learner keeps doing exactly this for the next seconds, is everyone left untouched - also by
-        /// someone who gets there up to `early` seconds after the car?</summary>
-        bool ClearIfKept(VehicleInput input, double dt, double early)
+        /// <summary>If the learner keeps doing exactly this for the next seconds, is everyone left untouched - also
+        /// anyone who was there, or gets there, within `margin` seconds of the car?</summary>
+        bool ClearIfKept(VehicleInput input, double dt, double margin)
         {
             var car = Ego; int steps = (int)Math.Round(LookS / dt);
             for (int k = 1; k <= steps; k++)
             {
                 var prev = car; car = VehicleModel.Step(prev, input, Track.Friction, dt, Params);
-                for (double e = 0; e <= early + 1e-9; e += 0.25) if (Touches(prev, car, Tick * Dt + k * dt + e)) return false;
+                for (double e = -margin; e <= margin + 1e-9; e += 0.25) if (Touches(prev, car, Tick * Dt + k * dt + e)) return false;
             }
             return true;
         }

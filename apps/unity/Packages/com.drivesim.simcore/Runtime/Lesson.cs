@@ -168,7 +168,7 @@ namespace DriveSim.Sim
         public int Score { get { return Math.Max(0, 100 - RouteLost - RulesLost); } }
         public bool Passed { get { return passed; } }
 
-        int cur, faultsSeen, brakesSeen; bool announced, started, finished, passed, inStopZone, hitPedestrian;
+        int cur, faultsSeen, brakesSeen; double speedSaid = -1e9; bool announced, started, finished, passed, inStopZone, hitPedestrian;
         readonly bool[] missed;
         readonly List<Sign> limitSigns = new List<Sign>(); readonly bool[] inLimit; double lastLimit;
 
@@ -214,6 +214,8 @@ namespace DriveSim.Sim
             {
                 var iv = Sim.Interventions[brakesSeen];
                 if (iv.Faulted) continue;
+                // With the throttle held it brakes again and again: say why once in a while, not every time.
+                if (iv.Reason == BrakeReason.Speed) { if (iv.T - speedSaid < 10) continue; speedSaid = iv.T; }
                 Emit(new LessonEvent { Kind = LessonEventKind.InstructorBrake, Brake = iv.Reason, StepId = cur < Lesson.Steps.Count ? Lesson.Steps[cur].Id : null });
             }
 
