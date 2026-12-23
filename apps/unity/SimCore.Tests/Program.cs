@@ -63,6 +63,14 @@ namespace SimCore.Tests
                 Environment.Exit(failed == 0 ? 0 : 1);
             }
 
+            // Only the dashboard's engine: dotnet SimCore.Tests.dll --only-engine
+            if (Array.IndexOf(args, "--only-engine") >= 0)
+            {
+                EngineTests();
+                Console.WriteLine(failed == 0 ? "✔ engine OK – " + n + " assertions" : "✖ engine: " + failed + " of " + n + " assertions failed");
+                Environment.Exit(failed == 0 ? 0 : 1);
+            }
+
             // Everything but the towns and the lively lessons, to run beside the three --only- parts at the same time.
             bool noTowns = Array.IndexOf(args, "--no-towns") >= 0;
 
@@ -1181,6 +1189,7 @@ namespace SimCore.Tests
             FeedbackTests(root);
             SummaryTests(root);
             InstructorBrakeTests(root);
+            EngineTests();
             if (!noTowns) { CourseTests(root); LivelyLessons(root); PeopleRoundTheBlocks(root, "helastan", 1500); PeopleRoundTheBlocks(root, "storgatan", 200); }
             ScenarioTests(root);
             if (!noTowns) { HelaStan(root); Turning(root); }
