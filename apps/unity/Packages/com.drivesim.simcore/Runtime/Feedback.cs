@@ -121,6 +121,9 @@ namespace DriveSim.Sim
             { "keep_right", (f, r, sv) => sv
                 ? "Bilen var på vänster sida av vägens mitt i mer än en sekund."
                 : "The car was left of the middle of the road for more than a second." },
+            { Simulation.InstructorBrakeFault, (f, r, sv) => sv
+                ? "Du höll " + N0(f.SpeedKmh) + " km/h mot en gående och bromsade inte i tid, så läraren bromsade åt dig."
+                : "You were doing " + N0(f.SpeedKmh) + " km/h towards a pedestrian and did not brake in time, so the instructor braked for you." },
             { "collision", (f, r, sv) => sv ? "Du krockade, i " + N0(f.SpeedKmh) + " km/h." : "You crashed, at " + N0(f.SpeedKmh) + " km/h." },
             { Simulation.HitPedestrian, (f, r, sv) => sv ? "Du körde på en gående, i " + N0(f.SpeedKmh) + " km/h." : "You hit a pedestrian, at " + N0(f.SpeedKmh) + " km/h." },
         };

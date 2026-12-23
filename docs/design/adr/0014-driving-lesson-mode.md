@@ -288,4 +288,17 @@ speed instead of a fixed fraction of it. Weak spots: the bus has no rule of its 
 way when it signals out - is in the catalogue but not judged yet); NPCs do not overtake a standing bus; buildings
 are still procedural boxes.
 
+**The instructor's own brake, 2026-12-23.** Kirill: like a Swedish driving-school car, the instructor has a second
+brake pedal. Hitting a pedestrian used to be judged after it happened; now it is prevented. Before every step the
+simulation checks that the car can still either stop clear of everyone or drive on past them, and the instructor
+takes over if the learner's next input would end that. Usually it brakes a little earlier: when 70 % braking, 0.3 s
+later, would no longer stop short of where they walk, and driving on would hit them or pass within a second of them,
+in front or behind. It holds the
+car until the crossing is empty. Saving someone is a critical fault, `instructor_brake`: the lesson goes on but cannot be passed. For speed it brakes to the
+limit after a second at more than 10 km/h (or 20 %) over it - where the limit is
+30 or lower, half a second at more than 5 km/h - unless the learner is already braking; below that the
+ordinary speeding fault stands alone. The thresholds are design choices. Off by default in SimCore, on in the game.
+Weak spots: no brake for other cars, red lights or solid objects; people keep their timetable, so one can still walk
+into a car that is standing on a crossing (not counted as a hit).
+
 Not built yet: blinker scoring, a first-person camera (Kirill, 2026-12-09: wanted as a choice later, not now), and a device build.
