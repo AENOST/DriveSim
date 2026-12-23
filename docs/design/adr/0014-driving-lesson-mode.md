@@ -292,9 +292,10 @@ are still procedural boxes.
 brake pedal. Hitting a pedestrian used to be judged after it happened; now it is prevented. Before every step the
 simulation checks that the car can still either stop clear of everyone or drive on past them, and the instructor
 takes over if the learner's next input would end that. Usually it brakes a little earlier: when 70 % braking, 0.3 s
-later, would no longer stop short of where they walk, and driving on would hit them or pass within a second. Saving
-someone is a critical fault, `instructor_brake`: the lesson goes on but cannot be passed. For speed it brakes to the
-limit after a second at more than 10 km/h (or 20 %) over it, unless the learner is already braking; below that the
+later, would no longer stop short of where they walk, and driving on would hit them or pass within a second. It holds the
+car until the crossing is empty. Saving someone is a critical fault, `instructor_brake`: the lesson goes on but cannot be passed. For speed it brakes to the
+limit after a second at more than 10 km/h (or 20 %) over it - where the limit is
+30 or lower, half a second at more than 5 km/h - unless the learner is already braking; below that the
 ordinary speeding fault stands alone. The thresholds are design choices. Off by default in SimCore, on in the game.
 Weak spots: no brake for other cars, red lights or solid objects; people keep their timetable, so one can still walk
 into a car that is standing on a crossing (not counted as a hit).

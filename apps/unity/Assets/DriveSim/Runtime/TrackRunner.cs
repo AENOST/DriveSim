@@ -263,7 +263,7 @@ namespace DriveSim.Game
             // Wait at the start menu. Nothing moves and the instructor stays quiet until StartDriving().
             Waiting = true;
             keyReverse = false;
-            if (Controls != null) { Controls.Suspended = true; Controls.ResetGear(); }   // every lesson starts in drive
+            if (Controls != null) { Controls.Suspended = true; Controls.ResetGear(); Controls.InstructorBraking = false; }   // every lesson starts in drive
         }
 
         /// <summary>"Starta körlektionen": the instructor's first words, and the clock starts.</summary>
@@ -425,6 +425,7 @@ namespace DriveSim.Game
                 if (lesson != null) lesson.Observe();
                 accumulator -= Simulation.Dt;
             }
+            if (Controls != null) Controls.InstructorBraking = sim.Braking != BrakeReason.None;
             Speak();
             Draw();
             if ((sim.Done || (lesson != null && lesson.Done)) && Report == null && !Aborted)

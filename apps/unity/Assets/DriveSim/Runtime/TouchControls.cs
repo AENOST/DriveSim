@@ -41,6 +41,8 @@ namespace DriveSim.Game
         float wheelDeg;
         bool gas, brake, left, right;
         readonly BrakePedal pedal = new BrakePedal();
+        /// <summary>The instructor's foot is on their own brake (TrackRunner sets it): the brake lights come on for that too.</summary>
+        public bool InstructorBraking { get; set; }
 
         Rect gasR, brakeR, leftR, rightR, blinkLR, blinkRR, gearR;
         Vector2 wheelC;

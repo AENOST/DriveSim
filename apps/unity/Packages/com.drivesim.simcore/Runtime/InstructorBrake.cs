@@ -1,11 +1,11 @@
 // The instructor's own brake pedal (Kirill, 2026-12-23): a Swedish driving-school car has a second set of pedals
 // (dubbelkommando), and the instructor brakes when the learner does not. Two reasons, and only these two:
 //
-//   Speed       more than 10 km/h over the limit (20 % over on faster roads) for a second, without the learner
-//               braking: the instructor brakes firmly down to the limit. Less than that stays the learner's own
+//   Speed       more than 10 km/h over the limit (20 % over on faster roads) for a second - by a school or anywhere
+//               else signed 30 or lower, 5 km/h for half a second - without the learner braking: the instructor brakes firmly down to the limit. Less than that stays the learner's own
 //               mistake - the ordinary speeding fault, from limit + tolerance, comes first.
 //   Pedestrian  the car is about to hit someone, or to pass within a second of them. The instructor waits as long
-//               as is safe, then stops the car short of where they walk.
+//               as is safe, then stops the car short of where they walk, and holds it until the crossing is empty.
 //
 // Why nobody can be hit: before every step two ways on are worked out with the same vehicle model and the same
 // people (PedestrianAt) as the drive itself - braking fully, and driving on past them. A step that leaves neither
@@ -33,6 +33,8 @@ namespace DriveSim.Sim
         public const string InstructorBrakeFault = "instructor_brake";
         /// <summary>How far over the limit the instructor lets it go, and for how long.</summary>
         public const double SpeedMarginKmh = 10, SpeedMarginShare = 0.2, SpeedGraceS = 1.0;
+        /// <summary>Stricter where the limit is this or lower: there are children about.</summary>
+        public const double SlowZoneKmh = 30, SlowZoneMarginKmh = 5, SlowZoneGraceS = 0.5;
         /// <summary>Braking for speed: firm, but below what counts as a hard brake.</summary>
         public const double SpeedBrakeDecel = 3.5;
         const double HitDist = 1.1, ClearDist = HitDist + 0.25;   // from the car's centreline to a person
@@ -62,7 +64,7 @@ namespace DriveSim.Sim
         }
 
         /// <summary>The speed above which the instructor brakes, for a limit in km/h.</summary>
-        public static double SpeedCeiling(double limit) { return limit + Math.Max(SpeedMarginKmh, limit * SpeedMarginShare); }
+        public static double SpeedCeiling(double limit) { return limit + (limit <= SlowZoneKmh ? SlowZoneMarginKmh : Math.Max(SpeedMarginKmh, limit * SpeedMarginShare)); }
 
         /// <summary>What the car's pedals get: the learner's input, or the instructor's brake on top of it.</summary>
         VehicleInput WithInstructor(VehicleInput learner)
@@ -87,7 +89,7 @@ namespace DriveSim.Sim
             if (double.IsNaN(limitKmh) || kmh <= limitKmh) { overS = 0; speedBrake = false; return learner; }
             bool slowing = learner.Throttle <= 0 && learner.Brake >= 0.25;
             overS = kmh > SpeedCeiling(limitKmh) && !slowing ? overS + Dt : 0;
-            if (!speedBrake && overS >= SpeedGraceS)
+            if (!speedBrake && overS >= (limitKmh <= SlowZoneKmh ? SlowZoneGraceS : SpeedGraceS))
             {
                 speedBrake = true;
                 Interventions.Add(new Intervention { T = Time, Reason = BrakeReason.Speed, SpeedKmh = kmh, LimitKmh = limitKmh });
@@ -105,7 +107,7 @@ namespace DriveSim.Sim
             var stop = new VehicleInput(0, 1, input.Steer, input.Reverse);
             bool danger = (!ClearFirm(input) && !ClearIfKept(input, CoarseDt, PassS) && ClearAfter(stop, true))
                        || (!ClearAfter(input, false) && !ClearIfKept(input, Dt, 0));
-            if (danger)
+            if (danger || (pedBrake && CrossingAhead(input)))
             {
                 clearS = 0;
                 if (!pedBrake)
@@ -138,6 +140,26 @@ namespace DriveSim.Sim
             if (ClearAfter(held, false)) return plan = held;
             return ClearIfKept(plan, Dt, 0) ? plan : held;
         }
+
+        /// <summary>Is the car just short of a crossing that someone is still using? Once the instructor has braked they
+        /// hold it there until everyone is over, as the learner should have.</summary>
+        bool CrossingAhead(VehicleInput input)
+        {
+            if (input.Reverse) return false;
+            Vec2 h = new Vec2(Math.Cos(Ego.Heading), Math.Sin(Ego.Heading)), front = Ego.Pos + h * CarFrontM;
+            foreach (var r in Track.Rules)
+            {
+                if (r.Type != "must_yield_pedestrian") continue;
+                var z = Track.Zones[r.Zone]; Vec2 to = z.Mid - front;
+                if (z.Contains(front) || z.DistanceTo(front) > 8 || to.X * h.X + to.Y * h.Y <= 0) continue;
+                var walk = Track.Zones[r.WalkZone];
+                foreach (var p in Pedestrians) if (p.Active && walk.Contains(p.Pos)) return true;
+            }
+            return false;
+        }
+
+        /// <summary>The instructor has just braked for someone: that is one mistake, not also a give-way fault.</summary>
+        bool JustBrakedForSomeone { get { return InstructorOn && Time - lastPedBrake < PedEpisodeS; } }
 
         /// <summary>Everyone the car could reach before it has stopped, walking or waiting, with how near they are now.</summary>
         void FindClose()

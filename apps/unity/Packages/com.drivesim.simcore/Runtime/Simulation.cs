@@ -1097,7 +1097,7 @@ namespace DriveSim.Sim
                         for (int i = 0; i < Pedestrians.Length; i++)
                             if (walk.DistanceTo(Pedestrians[i].Pos) < 6) { Exp(spec.Type).Tested++; break; }
                         for (int i = 0; i < Pedestrians.Length; i++)
-                            if (Pedestrians[i].Active && walk.Contains(Pedestrians[i].Pos)) { AddFault(spec.Id, spec.FactId, spec.Severity); break; }
+                            if (Pedestrians[i].Active && walk.Contains(Pedestrians[i].Pos) && !JustBrakedForSomeone) { AddFault(spec.Id, spec.FactId, spec.Severity); break; }
                     }
                     st.InZone = inZ;
                 }
