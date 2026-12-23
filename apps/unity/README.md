@@ -277,8 +277,10 @@ From the second check on Kirill's PC (commit fc354b5: 349 FPS, 11.1 M triangles,
 - **Indicators in turns** stay on until about 11 degrees are left to turn. Before, they went off half way round.
 - **Cost**: cars more than 150 m from the learner choose their speed every third step (`NpcFarEvery`, `NpcFarM`). With that
   the town's step takes about 40 % less time than without. Never measured on a phone.
-- **In Unity** (Kirill's PC, 1080p, before that saving): no errors, 389-393 FPS in the driver's view against 426-428 for the
-  version before, at the same place. The busiest street: 226-255 against 258-278.
+- **In Unity** (Kirill's PC, 1080p): no errors. A traffic step takes 1.6-1.7 ms (3.5-3.9 before that saving). The frame rate
+  at the old test place was lower than in the version before (driver's view 322-356 against 372-444 FPS), about equal on
+  the busiest street. Two runs of one version differ by up to 25 %. Single frames of 21-27 ms remain (10-11 before);
+  after that run the step was changed to leave a tenth of the garbage (40 -> 3 kB), not yet measured in Unity.
 - **Tests**: `--only-turning` (seconds) checks all of the above that can be measured.
 
 ## Road by the Swedish regulations, dial at the bottom, a detailed cockpit (2026-12-22, late)

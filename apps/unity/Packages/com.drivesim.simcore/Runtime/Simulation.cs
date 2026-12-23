@@ -339,6 +339,8 @@ namespace DriveSim.Sim
         }
 
         /// <summary>NPC i's fixed points along its current way: limits, give-way points, stops. Again on a new way.</summary>
+        readonly Dictionary<Lane, double[]> laneLimit = new Dictionary<Lane, double[]>();
+
         void CacheNpc(int i)
         {
             {
@@ -349,11 +351,19 @@ namespace DriveSim.Sim
                     // The signed limit along its way, every LimitStepM, in m/s (2 km/h under it); no sign = SpeedKmh.
                     int cnt = (int)Math.Ceiling(lane.Length / LimitStepM) + 1;
                     npcLimit[i] = new double[cnt];
-                    for (int k = 0; k < cnt; k++)
+                    double[] signed;
+                    if (!laneLimit.TryGetValue(lane, out signed))
                     {
-                        double kmh, tol;
-                        npcLimit[i][k] = Track.SpeedLimitAt(lane.PointAt(k * LimitStepM), out kmh, out tol) ? Math.Min(n.SpeedKmh, kmh - n.MarginKmh) / 3.6 : n.SpeedKmh / 3.6;
+                        // Looked up once per way and shared by everyone who drives it: a car coming back on another way
+                        // used to cost one long step for this.
+                        laneLimit[lane] = signed = new double[cnt];
+                        for (int k = 0; k < cnt; k++)
+                        {
+                            double kmh, tol;
+                            signed[k] = Track.SpeedLimitAt(lane.PointAt(k * LimitStepM), out kmh, out tol) ? kmh : double.PositiveInfinity;
+                        }
                     }
+                    for (int k = 0; k < cnt; k++) npcLimit[i][k] = Math.Min(n.SpeedKmh, signed[k] - n.MarginKmh) / 3.6;
                     npcTop[i] = 0; foreach (var v in npcLimit[i]) npcTop[i] = Math.Max(npcTop[i], v);   // the fastest it will ever drive
                 }
                 npcLaneIx[i] = IxOf(laneIx, n.Lane); yieldId[i] = new int[n.Yields.Count];
@@ -660,6 +670,9 @@ namespace DriveSim.Sim
             return true;
         }
 
+        /// <summary>The speed from which gentle braking still stops within gap.</summary>
+        static double StopBy(double gap) { return Math.Sqrt(2 * NpcComfortBrake * Math.Max(0, gap)); }
+
         void UpdateCareful(int i, NpcSpec n, Lane lane)
         {
             if (n.RespawnS > 0)
@@ -700,7 +713,6 @@ namespace DriveSim.Sim
             if (n.RespawnS > 0 && n.Stops.Count == 0 && (Tick + i) % NpcFarEvery != 0 && !double.IsNaN(npcTarget[i])
                 && Vec2.Distance(Npcs[i].Pos, Ego.Pos) > NpcFarM) { MoveNpc(i, n, lane, s, v, npcTarget[i]); return; }
             double front = s + NpcCarLength * 0.8, limit = n.SpeedKmh / 3.6;
-            Func<double, double> stopBy = gap => Math.Sqrt(2 * NpcComfortBrake * Math.Max(0, gap));
             var lim = npcLimit[i];
             if (lim != null)
             {
@@ -724,7 +736,7 @@ namespace DriveSim.Sim
                     if (npcDwell[i] <= 0) npcNextStop[i]++;
                     else limit = 0;
                 }
-                else limit = Math.Min(limit, stopBy(toStop));
+                else limit = Math.Min(limit, StopBy(toStop));
             }
             // Speed bumps ahead: over them at BumpKmh, slowing gently on the way.
             var lc = CacheFor(n.Lane, lane);
@@ -755,7 +767,7 @@ namespace DriveSim.Sim
                     if (Lights[k] == SignalLight.Green && sl > front - 6.5)
                     {
                         var box = SignalBox(k);
-                        if (box != null && !box.Contains(lane.PointAt(Math.Min(front, lane.Length))) && SignalBoxBusy(k, i, lc.SigDir[k])) limit = Math.Min(limit, stopBy(0.2));
+                        if (box != null && !box.Contains(lane.PointAt(Math.Min(front, lane.Length))) && SignalBoxBusy(k, i, lc.SigDir[k])) limit = Math.Min(limit, StopBy(0.2));
                     }
                     continue;
                 }
@@ -766,7 +778,7 @@ namespace DriveSim.Sim
                     // Green, but not into a junction someone is still crossing: wait at the line until it is clear.
                     // Only looked at once stopping there could slow it (like the give-way points below): this scan of
                     // everyone, for every light on a route kilometres long, was a third of the big town's cost.
-                    if (gap > -0.5 && npcGoing[i] != k && stopBy(gap) < limit && SignalBoxBusy(k, i, lc.SigDir[k])) limit = Math.Min(limit, stopBy(gap));
+                    if (gap > -0.5 && npcGoing[i] != k && StopBy(gap) < limit && SignalBoxBusy(k, i, lc.SigDir[k])) limit = Math.Min(limit, StopBy(gap));
                     continue;
                 }
                 // Too close to stop when it turned yellow: drive on, and do not then brake in the junction at red.
@@ -774,7 +786,7 @@ namespace DriveSim.Sim
                 // A car crawling up a queue (2026-12-13: 3 km/h, 0.3 m from the line, behind a learner turning left) can
                 // always stop; the reaction-distance sum called that "too close" and it drove through on red later.
                 if (l == SignalLight.Yellow && v > 2.5 && gap < v * SignalReactionS + v * v / (2 * SignalStopDecel)) { npcGoing[i] = k; continue; }
-                limit = Math.Min(limit, stopBy(gap));
+                limit = Math.Min(limit, StopBy(gap));
                 if (gap < 15) heldByLight = true;
             }
             npcHeld[i] = heldByLight && v < 2.0;
@@ -784,10 +796,10 @@ namespace DriveSim.Sim
                 var r = Track.Rules[lc.PedRule[pk]];
                 var walk = Track.Zones[r.WalkZone];
                 double sz = lc.PedS[pk];
-                if (sz < front - 3 || stopBy(sz - 3 - front) >= limit) continue;   // passed, or too far off to matter yet
+                if (sz < front - 3 || StopBy(sz - 3 - front) >= limit) continue;   // passed, or too far off to matter yet
                 bool someone = false;
                 for (int k = 0; k < Pedestrians.Length; k++) if (Pedestrians[k].Active && walk.Contains(Pedestrians[k].Pos)) { someone = true; break; }
-                if (someone) limit = Math.Min(limit, stopBy(sz - 3 - front));
+                if (someone) limit = Math.Min(limit, StopBy(sz - 3 - front));
             }
             // Bends ahead: slow to a speed the corner allows (2.5 m/s² sideways), braking gently on the way in.
             bool living = n.RespawnS > 0;
@@ -815,12 +827,12 @@ namespace DriveSim.Sim
                 double sp = yieldS[i][ym], wait = yieldWaitS[i][ym] - 6 - front;
                 // Only just pulling out, its nose still short of the street, and the learner is on the way across: let the
                 // learner finish, rather than meet it in the middle where neither can go on (2026-12-23, Kvarteret).
-                if (y.To == "ego" && yieldOn[i][ym] && wait >= -2.5 && v < 4 && EgoTurnsAcross(lane, s)) limit = Math.Min(limit, stopBy(Math.Max(0, wait)));
+                if (y.To == "ego" && yieldOn[i][ym] && wait >= -2.5 && v < 4 && EgoTurnsAcross(lane, s)) limit = Math.Min(limit, StopBy(Math.Max(0, wait)));
                 if (!yieldOn[i][ym] || wait < -0.5) continue;
                 // Far enough ahead that stopping there allows at least the speed it is already held to: whoever is
                 // coming cannot change anything this step, so do not look. Exact - the result is a min - and it is
                 // what kept the bigger town affordable (yields were two thirds of a step).
-                if (stopBy(wait) >= limit) continue;
+                if (StopBy(wait) >= limit) continue;
                 bool someone = false;
                 if (y.To == "ego")
                 {
@@ -857,7 +869,7 @@ namespace DriveSim.Sim
                         someone = ArrivalS(k, sAt) < horizon;
                     }
                 }
-                if (someone) limit = Math.Min(limit, stopBy(wait));
+                if (someone) limit = Math.Min(limit, StopBy(wait));
             }
             // The car in front, with a 2 s gap: any other NPC ahead on this NPC's own path going the same way (a car
             // on another lane id shares the road before or after a turn), or the learner if they are on it. Anything
@@ -924,7 +936,7 @@ namespace DriveSim.Sim
             if (lead < double.MaxValue)
             {
                 double gap = lead - leadLen - 2.0;
-                limit = Math.Min(limit, Math.Min(stopBy(gap), gap / n.FollowS + 1.0));
+                limit = Math.Min(limit, Math.Min(StopBy(gap), gap / n.FollowS + 1.0));
                 // Do not drive into a crossing it cannot get out of: where it gives way, a queue standing ahead with no
                 // room for it beyond the point means waiting at its place short of it, not stopping across the other
                 // street (2026-12-22, a left-turner stood with its tail in the oncoming lane).
@@ -943,7 +955,7 @@ namespace DriveSim.Sim
                     }
                     double toBend = bendFrom - NpcCarLength * 0.8;   // from its nose
                     if (bendFrom >= 0 && toBend > -1.0 && lead - leadLen < bendTo + n.LengthM + 2.0)
-                        limit = Math.Min(limit, stopBy(Math.Max(0, toBend)));
+                        limit = Math.Min(limit, StopBy(Math.Max(0, toBend)));
                 }
                 if (leadV < 3.0)   // standing, or crawling in a queue that may stop with it half across
                     for (int ym = 0; ym < n.Yields.Count; ym++)
@@ -952,7 +964,7 @@ namespace DriveSim.Sim
                         double wait = yieldWaitS[i][ym] - 6 - front;
                         // Up to 2 m past its waiting place: its nose is still short of the other street there.
                         if (wait < -2.0 || wait > 40) continue;
-                        if (lead - leadLen < yieldS[i][ym] - s + n.LengthM + 3.0) limit = Math.Min(limit, stopBy(Math.Max(0, wait)));
+                        if (lead - leadLen < yieldS[i][ym] - s + n.LengthM + 3.0) limit = Math.Min(limit, StopBy(Math.Max(0, wait)));
                     }
             }
 
@@ -1201,6 +1213,13 @@ namespace DriveSim.Sim
             }
         }
 
+        Dictionary<string, int> signalIx;
+        int SignalIndex(string id)
+        {
+            if (signalIx == null) { signalIx = new Dictionary<string, int>(); for (int k = Track.Signals.Count - 1; k >= 0; k--) signalIx[Track.Signals[k].Id] = k; }
+            int at; return id != null && signalIx.TryGetValue(id, out at) ? at : -1;
+        }
+
         void EvaluateRules()
         {
             bool underLimit = false;
@@ -1233,7 +1252,7 @@ namespace DriveSim.Sim
                     // VMF 3 kap. 6 §. Judged as the front bumper crosses into `zone` (the stop line onwards):
                     // red or red+yellow -> the rule's severity; yellow -> YellowSeverity, but only if the car could
                     // have stopped when the light turned (distance to the line vs. reaction + braking at 3.5 m/s²).
-                    int si = Track.Signals.FindIndex(x => x.Id == spec.Signal);
+                    int si = SignalIndex(spec.Signal);
                     SignalLight light = Lights[si];
                     var zone = Track.Zones[spec.Zone];
                     Vec2 front = Ego.Pos + new Vec2(Math.Cos(Ego.Heading), Math.Sin(Ego.Heading)) * 3.6;

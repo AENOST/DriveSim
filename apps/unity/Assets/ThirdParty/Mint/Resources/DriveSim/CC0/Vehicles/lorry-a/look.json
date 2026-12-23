@@ -143,6 +143,18 @@
    "smoothness": 0.12,
    "paint": false,
    "transparent": false
+  },
+  {
+   "id": "lorry_rim",
+   "texture": "",
+   "r": 0.66,
+   "g": 0.68,
+   "b": 0.7,
+   "a": 1,
+   "metallic": 0.35,
+   "smoothness": 0.55,
+   "paint": false,
+   "transparent": false
   }
  ],
  "variants": [
