@@ -29,8 +29,9 @@ namespace DriveSim.Game
         public string DetailsFile = "";
 
         // ---- LOOK: the Visual lane (Gemini) may change anything between here and END LOOK. Rules: docs/agents/figures.md
-        static readonly Color Pavement = new Color(0.68f, 0.70f, 0.72f);
-        static readonly Color Kerb = new Color(0.77f, 0.80f, 0.82f);
+        static readonly Color Pavement = new Color(0.60f, 0.595f, 0.58f);   // concrete slabs
+        static readonly Color Setts = new Color(0.50f, 0.49f, 0.475f);      // the row of small granite stones inside the kerb
+        static readonly Color Kerb = new Color(0.68f, 0.67f, 0.655f);
         static readonly Color Trunk = new Color(0.33f, 0.28f, 0.22f);
         static readonly Color LampGrey = new Color(0.23f, 0.29f, 0.35f);
         static readonly Color LampGlow = new Color(0.90f, 0.93f, 0.90f);
@@ -116,6 +117,7 @@ namespace DriveSim.Game
             foreach (var r in roads) if (r.Key.IsRing) IslandTrees(r.Key, r.Value);
             for (int q = 0; q < roads.Count; q++) { if (roadRural[q]) Countryside(roads[q].Key, roads[q].Value); else StreetFurniture(roads[q].Key, roads[q].Value); }
             Houses(roads, track);
+            StreetLife(roads, track);
             GravelBoxes(roads);
             Flush();
             FlushSquares();
@@ -211,14 +213,16 @@ namespace DriveSim.Game
                     if (RoadEdge(ao) < -0.05f || RoadEdge(bo) < -0.05f) continue;
                     // Unity draws clockwise faces; which order is clockwise flips with the side of the road.
                     var top = Get(Pavement); var kerb = Get(Kerb);
+                    const float strip = 0.11f; Vector2 am = Vector2.Lerp(ai, ao, strip), bm = Vector2.Lerp(bi, bo, strip); var setts = Get(Setts);
+                    if (side < 0) setts.Quad(V(ai, lift), V(bi, lift), V(bm, lift), V(am, lift)); else setts.Quad(V(am, lift), V(bm, lift), V(bi, lift), V(ai, lift));
                     if (side < 0)
                     {
-                        top.Quad(V(ai, lift), V(bi, lift), V(bo, lift), V(ao, lift));
+                        top.Quad(V(am, lift), V(bm, lift), V(bo, lift), V(ao, lift));
                         kerb.Quad(V(ai, 0.02f), V(bi, 0.02f), V(bi, lift), V(ai, lift));   // the kerb face towards the road
                     }
                     else
                     {
-                        top.Quad(V(ao, lift), V(bo, lift), V(bi, lift), V(ai, lift));
+                        top.Quad(V(ao, lift), V(bo, lift), V(bm, lift), V(am, lift));
                         kerb.Quad(V(ai, lift), V(bi, lift), V(bi, 0.02f), V(ai, 0.02f));
                     }
                 }
@@ -319,6 +323,7 @@ namespace DriveSim.Game
         {
             placed.Add(new Vector3(p.x, p.y, 0.6f));
             Solids.Add(Obstacle.Circle(new Vec2(p.x, p.y), 0.12f));
+            if (StreetThings) { SquareAt(p).Extras.Add(new Lot { Extra = 5, Thing = Density(p) < 0.3f ? Thing.OldLamp : Thing.Lamp, P = p, Front = towardRoad }); return; }
             Box(Get(LampGrey), V(p, 0f), 0.14f, 5.2f, 0.14f, 0f);
             Vector2 arm = p + towardRoad * 0.9f;
             Box(Get(LampGrey), V((p + arm) * 0.5f, 5.1f), 0.12f, 0.12f, 1.0f, Mathf.Atan2(towardRoad.x, towardRoad.y) * Mathf.Rad2Deg);
@@ -699,6 +704,7 @@ namespace DriveSim.Game
             for (int k = 0; k < batch.V.Count; k++) tri.Add(k);
             m.SetVertices(batch.V); m.SetTriangles(tri, 0); m.SetNormals(batch.N);
             if (colour == Pavement) m.uv = VisualLook.PlanarUV(batch.V, 2.4f);
+            else if (colour == Setts) m.uv = VisualLook.PlanarUV(batch.V, 0.7f);
             m.RecalculateBounds();
             Show(m, colour, parent);
         }
@@ -732,7 +738,7 @@ namespace DriveSim.Game
             m = new Material(s) { name = "TownDressing", hideFlags = HideFlags.DontSave, color = c };
             // Matte: houses and trees, not polished plastic.
             VisualLook.Matte(m);
-            if (c == Pavement) m.mainTexture = VisualLook.Paving;
+            if (c == Pavement || c == Setts) m.mainTexture = VisualLook.Paving;
             mats[c] = m;
             return m;
         }

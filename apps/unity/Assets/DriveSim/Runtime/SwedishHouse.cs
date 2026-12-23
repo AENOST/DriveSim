@@ -20,7 +20,7 @@ namespace DriveSim.Game
     public enum HouseKind { Stone, Governor, Folkhem, TownWood, Cottage, Villa, Barn, Shed }
 
     /// <summary>What a triangle is made of. One material each, whatever the colour (that is in the vertices).</summary>
-    public enum Surf { Panel, Plaster, Brick, Tile, Metal, Stone, Window, Shop, Hedge, Bark, Leaf }
+    public enum Surf { Panel, Plaster, Brick, Tile, Metal, Stone, Window, Shop, Hedge, Bark, Leaf, Street }
 
     /// <summary>Triangles by surface, ready to become one mesh per surface.</summary>
     public sealed class HouseMesh
@@ -38,7 +38,7 @@ namespace DriveSim.Game
         public Part Of(Surf s) { return Parts[(int)s] ?? (Parts[(int)s] = new Part()); }
     }
 
-    public sealed class SwedishHouse
+    public sealed partial class SwedishHouse
     {
         // ---- LOOK: the Visual lane may change anything between here and END LOOK. Rules: docs/agents/figures.md
         static Color C(int r, int g, int b) { return new Color(r / 255f, g / 255f, b / 255f); }
@@ -58,7 +58,7 @@ namespace DriveSim.Game
         // ---- END LOOK
 
         // Metres one repeat of each surface's picture covers.
-        static readonly float[] TileM = { 2.0f, 3.0f, 1.4f, 3.0f, 2.4f, 1.9f, 1f, 1f, 1.6f, 1f, 1f };
+        static readonly float[] TileM = { 2.0f, 3.0f, 1.4f, 3.0f, 2.4f, 1.9f, 1f, 1f, 1.6f, 1f, 1f, 1f };
 
         readonly HouseMesh mesh; readonly bool detail;
         readonly Vector3 origin, ax, az;

@@ -29,9 +29,9 @@ namespace DriveSim.EditorTools
             importer.textureShape = TextureImporterShape.Texture2D;
             if (assetPath.EndsWith("_n.jpg")) importer.textureType = TextureImporterType.NormalMap;
             importer.mipmapEnabled = true;
-            if (assetPath.EndsWith("/leaf.png"))   // cut-out leaves: keep as much of them in the small mipmaps, or trees go bald with distance
+            if (assetPath.EndsWith(".png"))   // cut-out leaves and bikes: keep as much of them in the small mipmaps, or trees go bald with distance
             {
-                importer.alphaIsTransparency = false;   // the colour already runs on under the see-through part (tree_textures.py)
+                importer.alphaIsTransparency = false;   // the colour already runs on under the see-through part (tree_textures.py, street_textures.py)
                 importer.wrapMode = TextureWrapMode.Clamp;
                 importer.mipMapsPreserveCoverage = true;
                 importer.alphaTestReferenceValue = 0.4f;

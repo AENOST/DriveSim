@@ -154,7 +154,7 @@ namespace DriveSim.Game
 
         static void Shrub(Pen p, float h, int cell)
         {
-            float r = h * (cell == 4 ? 0.48f : 0.62f); p.Middle = p.Foot + Vector3.up * h * 0.15f;
+            float r = h * (cell == 4 ? 0.48f : 0.62f); p.Middle = p.Foot - Vector3.up * h * 0.35f;
             int n = Count(p, cell == 4 ? 34 : 22, 5); float size = h * 0.27f * Grow(p, 1.7f);
             for (int k = 0; k < n; k++)
             {

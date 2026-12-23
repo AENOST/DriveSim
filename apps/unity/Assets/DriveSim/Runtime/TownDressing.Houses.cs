@@ -22,8 +22,8 @@ namespace DriveSim.Game
         struct Lot
         {
             public HouseKind Kind; public Vector2 P, Front, Along; public float W, D; public int Seed, Free; public bool Behind;
-            public Vector2 A, B; public int Extra;   // Extra 1 fence, 2 hedge (A to B), 3 yard gate, 4 something green (W its height); 0 a house
-            public Green Green;
+            public Vector2 A, B; public int Extra;   // Extra 1 fence, 2 hedge (A to B), 3 yard gate, 4 something green (W its height), 5 street furniture; 0 a house
+            public Green Green; public Thing Thing;
         }
         readonly List<Lot> lots = new List<Lot>();                                         // houses only: what others must keep clear of
         readonly Dictionary<long, List<int>> lotGrid = new Dictionary<long, List<int>>();
@@ -259,6 +259,7 @@ namespace DriveSim.Game
             Vector3 front = new Vector3(l.Front.x, 0f, l.Front.y);
             if (l.Extra == 1 || l.Extra == 2) SwedishHouse.FrontGarden(into, detail, V(l.A, 0f), V(l.B, 0f), l.Extra == 2, l.Extra == 2 ? 1.0f : 0.95f);
             else if (l.Extra == 4) SwedishTree.Draw(into, detail, l.Green, V(l.P, 0f), l.W, l.Seed);
+            else if (l.Extra == 5) SwedishHouse.Street(into, detail, l.Thing, V(l.P, l.W), front, l.Seed);
             else if (l.Extra == 3) SwedishHouse.YardGate(into, detail, V(l.P, 0f), front, l.W, l.Seed);
             else SwedishHouse.Draw(into, detail && !l.Behind, l.Kind, V(l.P, 0f), front, l.W, l.D, l.Seed, l.Free);
         }
@@ -328,20 +329,22 @@ namespace DriveSim.Game
         }
 
         // ---- LOOK: the Visual lane may change the gloss and bump numbers. Rules: docs/agents/figures.md
-        static readonly float[] Gloss = { 0.16f, 0.08f, 0.10f, 0.22f, 0.42f, 0.12f, 0.80f, 0.74f, 0.05f, 0.06f, 0.10f }, Bumpy = { 1f, 0.7f, 1f, 1f, 0.8f, 1f, 0f, 0f, 1f, 1f, 0f };
+        static readonly float[] Gloss = { 0.16f, 0.08f, 0.10f, 0.22f, 0.42f, 0.12f, 0.80f, 0.74f, 0.05f, 0.06f, 0.10f, 0.15f }, Bumpy = { 1f, 0.7f, 1f, 1f, 0.8f, 1f, 0f, 0f, 1f, 1f, 0f, 0f };
         // ---- END LOOK
         static readonly Material[] houseMats = new Material[HouseMesh.Surfaces];
+
+        static bool CutOut(Surf s) { return s == Surf.Leaf || s == Surf.Street; }
 
         /// <summary>One material per surface: DriveSim/TownHouse multiplies the picture by the colour in the vertices, so
         /// a red and a yellow house share a mesh and a draw call.</summary>
         static Material HouseMat(Surf s)
         {
             var m = houseMats[(int)s]; if (m != null) return m;
-            Shader sh = Resources.Load<Shader>(s == Surf.Leaf ? "DriveSim/Houses/TownLeaf" : "DriveSim/Houses/TownHouse"); bool own = sh != null && sh.isSupported;
+            Shader sh = Resources.Load<Shader>(CutOut(s) ? "DriveSim/Houses/TownLeaf" : "DriveSim/Houses/TownHouse"); bool own = sh != null && sh.isSupported;
             if (!own) { Debug.LogWarning("TownDressing: the TownHouse shader is missing or unsupported here; houses are drawn without their colours."); sh = Shader.Find("Standard"); }
             m = new Material(sh) { name = "House " + s, hideFlags = HideFlags.DontSave, mainTexture = HouseTexture(s, "") };
             VisualLook.Matte(m, Gloss[(int)s]);
-            if (own && s != Surf.Leaf) { m.SetTexture("_BumpMap", HouseTexture(s, "_n")); m.SetFloat("_BumpScale", Bumpy[(int)s]); }
+            if (own && !CutOut(s)) { m.SetTexture("_BumpMap", HouseTexture(s, "_n")); m.SetFloat("_BumpScale", Bumpy[(int)s]); }
             return houseMats[(int)s] = m;
         }
 

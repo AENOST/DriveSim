@@ -307,3 +307,13 @@ From the second check on Kirill's PC (commit fc354b5: 349 FPS, 11.1 M triangles,
   (`TownDressing.Trees.cs`). Trunks stand exactly where they stood, so nothing the car can hit has moved.
 - They share the houses' near and far versions. Hela stan needs fewer triangles than with the low-poly models.
 - Switch: `RealTrees` on TownDressing. Off gives the low-poly models back.
+
+## Street details (2026-12-23)
+
+- **Things on the pavement**: parked bikes, cafe tables, benches, flower tubs, signboards, bins, granite bollards, electric boxes
+  and yellow letter boxes, in a strip 0.55 m from the kerb (`TownDressing.Street.cs`, `SwedishStreet.cs`). Many in the centre, few
+  among the villas, none at junction corners or within 12 m of a zebra. They are solid.
+- **In the road**: manhole covers, gullies, sealed cracks and patched trenches. Flat, nothing to hit.
+- **Gardens**: letter boxes, wheelie bins, now and then a Swedish flag. **Lamps**: old town lanterns in the centre, slim steel
+  posts elsewhere. The pavement is concrete grey with a row of small stones along the kerb.
+- `street.png` is drawn by `scripts/unity/street_textures.py`. Switch: `StreetThings` on TownDressing.
