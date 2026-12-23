@@ -26,6 +26,9 @@ save(neutral(load('roof_09'),.80,1.0,.5),'tile'); save(load('roof_09_n'),'tile_n
 save(neutral(load('red_brick'),1,1,0)*np.array([.80,.60,.53])*.92*(1+(load('red_brick')/load('red_brick').mean((0,1))-1)*.35),'brick'); save(load('red_brick_n'),'brick_n',90)
 save(neutral(load('granite_wall'),.86,.75,.12),'stone'); save(load('granite_wall_n'),'stone_n',90)
 save(neutral(load('painted_plaster_wall'),.95,1.3,.3),'plaster'); save(load('painted_plaster_wall_n'),'plaster_n',90)
+# how rough: the maps' own variation round half grey, which means "as the material says" (NAME_rough.jpg from Poly Haven, 512 px)
+for n,o in(('red_brick','brick'),('granite_wall','stone'),('painted_plaster_wall','plaster'),('roof_09','tile')):
+    r=np.asarray(Image.open(f'{src}/{n}_rough.jpg').convert('L').resize((512,512),Image.LANCZOS)).astype(np.float32)/255; save((r-r.mean())*min(2.,.13/max(r.std(),.01))+.5,o+'_r',80)
 # lockpanel: 10 boards of 20 cm on 2 m, a batten over every joint
 x=(np.arange(S)+.5)/S*10; fx=x%1; bi=np.floor(x).astype(int)
 bat=np.clip((.5-np.abs(fx-.5))*-1+.16,-1,1)                       # >0 inside the batten (joint at 0/1)

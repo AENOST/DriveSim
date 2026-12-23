@@ -376,7 +376,8 @@ namespace DriveSim.Game
             if (lampMats.TryGetValue(c, out m) && m != null) return m;
             bool srp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline != null;
             Shader s = Shader.Find(srp ? "Universal Render Pipeline/Unlit" : "Unlit/Color");   // unlit: a lit lamp glows in shade
-            m = new Material(s) { color = c };
+            m = c.maxColorComponent > 0.5f ? LookMat.Lamp(c, 2.3f, 0.7f, false) : null;   // a lit one shines, and scatters in its glass
+            if (m == null) m = new Material(s) { color = c };
             lampMats[c] = m;
             return m;
         }

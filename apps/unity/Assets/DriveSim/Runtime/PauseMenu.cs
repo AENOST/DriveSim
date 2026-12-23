@@ -63,7 +63,7 @@ namespace DriveSim.Game
             }
 
             Dim();
-            Card(11f, 9.6f);
+            Card(11f, 13f);
             GUILayout.Label(sv ? "Paus" : "Paused", GameUI.Title);
             SettingsRows(sv);
             GUILayout.FlexibleSpace();
@@ -165,7 +165,7 @@ namespace DriveSim.Game
 
         void SettingsScreen(bool sv)
         {
-            Card(11f, 8.6f);
+            Card(11f, 12f);
             GUILayout.Label(sv ? "Inställningar" : "Settings", GameUI.Title);
             SettingsRows(sv);
             GUILayout.FlexibleSpace();
@@ -173,8 +173,10 @@ namespace DriveSim.Game
             GUILayout.EndArea();
         }
 
+        Vector2 settingsScroll;
         void SettingsRows(bool sv)
         {
+            settingsScroll = GUILayout.BeginScrollView(settingsScroll);
             Row(sv ? "Språk" : "Language", () =>
             {
                 if (Choice("Svenska", sv)) GameSettings.Language = "sv";
@@ -206,9 +208,32 @@ namespace DriveSim.Game
                 if (Choice(sv ? "Ratt" : "Wheel", s == ControlScheme.Wheel)) GameSettings.Scheme = ControlScheme.Wheel;
                 if (Choice(sv ? "Luta" : "Tilt", s == ControlScheme.Tilt)) GameSettings.Scheme = ControlScheme.Tilt;
             });
+            Row(sv ? "Väder" : "Weather", () =>
+            {
+                var w = GameSettings.Weather;
+                if (Choice(sv ? "Klart" : "Clear", w == Weather.Clear)) GameSettings.Weather = Weather.Clear;
+                if (Choice(sv ? "Regn" : "Rain", w == Weather.Rain)) GameSettings.Weather = Weather.Rain;
+                if (Choice(sv ? "Dimma" : "Fog", w == Weather.Fog)) GameSettings.Weather = Weather.Fog;
+            });
+            Row(sv ? "Tid" : "Time", () =>
+            {
+                bool e = GameSettings.Evening;
+                if (Choice(sv ? "Dag" : "Day", !e)) GameSettings.Evening = false;
+                if (Choice(sv ? "Kväll" : "Evening", e)) GameSettings.Evening = true;
+            });
+            Row(sv ? "Grafik" : "Graphics", () =>
+            {
+                var g = GameSettings.Graphics;
+                if (Choice(sv ? "Enkel" : "Simple", g == GraphicsLevel.Simple)) GameSettings.Graphics = GraphicsLevel.Simple;
+                if (Choice(sv ? "Mellan" : "Medium", g == GraphicsLevel.Medium)) GameSettings.Graphics = GraphicsLevel.Medium;
+                if (Choice(sv ? "Full" : "Full", g == GraphicsLevel.Full)) GameSettings.Graphics = GraphicsLevel.Full;
+            });
+            if (GameSettings.Weather == Weather.Rain)
+                GUILayout.Label(sv ? "Regnet syns bara: bilen bromsar som på torr väg här. På riktigt blir bromssträckan längre." : "The rain is only for show: the car brakes as on a dry road here. For real, stopping takes longer.", GameUI.Muted_);
             // Both off means the learner gets no directions at all. Allowed - it is their choice - but said.
             if (!GameSettings.Voice && !GameSettings.Text)
                 GUILayout.Label(sv ? "Med både röst och text av får du inga instruktioner." : "With voice and text both off you get no directions.", GameUI.Muted_);
+            GUILayout.EndScrollView();
         }
 
         // ---- pieces

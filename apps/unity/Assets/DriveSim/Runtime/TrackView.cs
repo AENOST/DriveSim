@@ -35,9 +35,10 @@ namespace DriveSim.Game
         {
             if (roadMat == null)
             {
-                roadMat = Lit("TrackView road", RoadColour);
+                roadMat = Lit("TrackView road", Color.Lerp(RoadColour, new Color(RoadColour.grayscale, RoadColour.grayscale, RoadColour.grayscale), 0.55f));   // the filmic tone curve deepens colours: less blue in, the same out
                 roadMat.mainTexture = VisualLook.Asphalt;
-                VisualLook.Matte(roadMat);
+                VisualLook.Matte(roadMat, 0.14f);
+                LookMat.Detail(roadMat, 1f, 0f, 512f, 1f, true, true);
             }
             return roadMat;
         }
@@ -49,6 +50,7 @@ namespace DriveSim.Game
                 islandMat = Lit("TrackView island", IslandColour);
                 islandMat.mainTexture = VisualLook.Island;
                 VisualLook.Matte(islandMat);
+                LookMat.Detail(islandMat, 0.7f, 0.6f, 700f, 0f, true, false);
             }
             return islandMat;
         }
@@ -789,7 +791,7 @@ namespace DriveSim.Game
             Material m;
             if (flat.TryGetValue(c, out m) && m != null) return m;
             // Unlit: a sign should read the same in shade as in sun, which is roughly what retroreflection buys.
-            m = new Material(PipelineShader("Unlit")) { name = "TrackView flat", hideFlags = HideFlags.DontSave };
+            m = LookMat.Paint("TrackView flat") ?? new Material(PipelineShader("Unlit")) { name = "TrackView flat", hideFlags = HideFlags.DontSave };
             m.color = c;
             flat[c] = m;
             return m;
@@ -797,7 +799,7 @@ namespace DriveSim.Game
 
         static Material Lit(string name, Color colour)
         {
-            var m = new Material(PipelineShader("Lit")) { name = name, hideFlags = HideFlags.DontSave };
+            var m = new Material(LookMat.Surface != null ? LookMat.Surface : PipelineShader("Lit")) { name = name, hideFlags = HideFlags.DontSave };
             m.color = colour;
             return m;
         }
@@ -805,6 +807,7 @@ namespace DriveSim.Game
         Material LineMaterial()
         {
             if (lineMat != null) return lineMat;
+            lineMat = LookMat.Paint("TrackView line", true); if (lineMat != null) return lineMat;
             // Sprites/Default is unlit and present in both pipelines, which is what a line wants.
             Shader s = Shader.Find("Sprites/Default");
             if (s == null) s = PipelineShader("Unlit");

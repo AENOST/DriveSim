@@ -82,7 +82,7 @@ dotnet apps/unity/SimCore.Tests/bin/Debug/net8.0/SimCore.Tests.dll
 - **After a pass**, *Nästa: <lesson>* appears, and says "Upplåst!" when this drive opened it.
 - **Switching lessons** rebuilds the road and the town for the new track (`TrackView` and `TownDressing`
   `Rebuild()`).
-- **Not added:** night, rain, snow and ice. They need the simulation to change grip and visibility first. They
+- **Not added as lessons:** night, rain, snow and ice (rain and evening can be seen since 2026-12-23, but only seen). They need the simulation to change grip and visibility first. They
   are not shown as locked placeholders either, since a locked button for something that doesn't exist would be
   a promise the game can't keep.
 
@@ -317,3 +317,30 @@ From the second check on Kirill's PC (commit fc354b5: 349 FPS, 11.1 M triangles,
 - **Gardens**: letter boxes, wheelie bins, now and then a Swedish flag. **Lamps**: old town lanterns in the centre, slim steel
   posts elsewhere. The pavement is concrete grey with a row of small stones along the kerb.
 - `street.png` is drawn by `scripts/unity/street_textures.py`. Switch: `StreetThings` on TownDressing.
+
+## Light, materials, weather and evening (2026-12-23)
+
+Kirill's list, and where each thing is. Built-in pipeline, gamma colours, no new package.
+
+| Asked for | What it is | Where |
+|---|---|---|
+| Procedural noise for grain | noise in the shader, finer than the pictures; fades out before it can flicker | `DriveSimLook.cginc`, `Surface.shader`, `TownHouse.shader` |
+| Normal maps, roughness maps | roads, paving and the cabin: worked out from their own pictures (`LookMat.AddRelief`); brick, stone, plaster and roof tiles: Poly Haven's | `LookMat.cs`, `Houses/*_r.jpg` |
+| Ambient occlusion | from the depth picture, at half size | `Post.shader` pass 0 |
+| Soft sun shadows | were there; four cascades out to 170 m, now at the highest resolution | `LookDirector.Apply` |
+| Subsurface scattering for lamps | an approximation: brightest where the way through the glass is short, deeper in colour at the edges, the sun shines through from behind | `Glow.shader` |
+| Planar reflections | the road and its puddles have a true one. **Windows and car paint do not**: they reflect a cube picture of the street, drawn again as the car moves. A mirror for each window direction would draw the town once more each | `LookDirector.MirrorRoad`, `Probe` |
+| Caustics in puddles | a moving net of light on the bottom, faint by day as it is under a grey sky | `DSCaustic` |
+| Volumetric fog | marched from the eye, with drifting banks and halos round street lamps and in the headlights. It does not know the shadow map, so no shafts between houses | `Post.shader` pass 2 |
+| Bloom | from anything brighter than white: street lamps, shop windows and signs, traffic lights, brake lamps, blinkers | `Post.shader` passes 4-6 |
+| ACES | Stephen Hill's fit | `Post.shader` pass 7 |
+
+- **Weather and evening did not exist**, so the settings have three new rows: weather (clear, rain, fog), time (day, evening)
+  and graphics (simple, medium, full). Numbers for each: `LookPresets.cs`.
+- **For show only.** The simulation does not know it rains: grip and stopping distance are those of a dry road. The settings
+  say so when rain is chosen.
+- **Phones start on medium:** bloom, ACES, materials, puddles that reflect the sky, Unity's own fog, six street lamps instead of
+  sixteen. No ambient occlusion pass, no road mirror, no volumetric fog. Simple turns the last step off altogether.
+  No phone has ever been measured.
+- **Street lamps are not Unity lights.** Each would draw every house around it once more. The nearest sixteen are added up in
+  the shaders. People and cars use Unity's own shader and do not catch that light.

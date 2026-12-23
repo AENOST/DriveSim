@@ -56,15 +56,15 @@ namespace DriveSim.Game
             Tube(Surf.Metal, LampSteel, L(0, 0, 0), 0.085f, 0.085f, 1.1f, n); Tube(Surf.Metal, LampSteel, L(0, 1.1f, 0), 0.06f, 0.04f, h - 1.1f, n);
             Beam(Surf.Metal, LampSteel, L(0, h - 0.10f, -0.03f), L(0, 0.16f, 1.15f), 0.055f);
             Box(Surf.Metal, LampSteel, 0f, h + 0.04f, 1.32f, 0.24f, 0.07f, 0.56f, true);
-            if (!detail) return;
-            Box(Surf.Plaster, LampGlass, 0f, h + 0.025f, 1.36f, 0.17f, 0.02f, 0.36f, true); Box(Surf.Metal, C(70, 76, 80), 0f, 0.55f, 0.084f, 0.09f, 0.32f, 0.012f, false);
+            Box(Surf.Glow, LampGlass, 0f, h + 0.025f, 1.36f, 0.17f, 0.02f, 0.36f, true); if (!detail) return;
+            Box(Surf.Metal, C(70, 76, 80), 0f, 0.55f, 0.084f, 0.09f, 0.32f, 0.012f, false);
         }
 
         /// <summary>The black cast-iron lamp of an old town centre: a fluted foot and a six-sided lantern.</summary>
         void TownLamp()
         {
             int n = detail ? 8 : 3; Tube(Surf.Metal, Iron, L(0, 0, 0), 0.15f, 0.11f, 0.5f, n); Tube(Surf.Metal, Iron, L(0, 0.5f, 0), 0.06f, 0.04f, 3.3f, n);
-            Tube(Surf.Plaster, LampGlass, L(0, 3.9f, 0), 0.11f, 0.19f, 0.44f, detail ? 6 : 3); Tube(Surf.Metal, Iron, L(0, 4.34f, 0), 0.25f, 0.03f, 0.2f, detail ? 6 : 3);
+            Tube(Surf.Glow, LampGlass, L(0, 3.9f, 0), 0.11f, 0.19f, 0.44f, detail ? 6 : 3); Tube(Surf.Metal, Iron, L(0, 4.34f, 0), 0.25f, 0.03f, 0.2f, detail ? 6 : 3);
             if (!detail) return;
             Tube(Surf.Metal, Iron, L(0, 0.5f, 0), 0.10f, 0.06f, 0.08f, n); Tube(Surf.Metal, Iron, L(0, 2.9f, 0), 0.065f, 0.065f, 0.07f, n); Tube(Surf.Metal, Iron, L(0, 3.8f, 0), 0.05f, 0.13f, 0.1f, 6); Tube(Surf.Metal, Iron, L(0, 4.54f, 0), 0.03f, 0.008f, 0.12f, 5);
             for (int k = 0; k < 6; k++) { float a = k * Mathf.PI / 3f; Vector3 d = L(Mathf.Cos(a), 0, Mathf.Sin(a)); Strut(Iron, d * 0.115f + L(0, 3.9f, 0), d * 0.195f + L(0, 4.35f, 0), 0.012f); }

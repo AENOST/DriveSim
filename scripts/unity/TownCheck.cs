@@ -1,4 +1,4 @@
-// A look at the town without a person: compiles the shaders, checks the textures, takes six pictures. Outside Assets on purpose:
+// A look at the town without a person: compiles the shaders, checks the textures, takes pictures: six on a clear day, then rain, fog and evening. Outside Assets on purpose:
 // copy it to Assets/DriveSim/Editor of a TEST worktree, and do not commit it there. Then:
 //   Unity.exe -batchmode -projectPath <worktree>\apps\unity -executeMethod DriveSim.EditorTools.TownCheck.Run -logFile <results>\towncheck.log
 // (no -nographics and no -quit: it needs the graphics card, and quits by itself). Pictures and report.txt go to the
@@ -19,7 +19,7 @@ namespace DriveSim.EditorTools
             try
             {
                 r.AppendLine(Application.unityVersion + ", " + SystemInfo.graphicsDeviceName + ", " + SystemInfo.graphicsDeviceType + ", colour space " + QualitySettings.activeColorSpace);
-                foreach (string n in new[] { "Houses/TownHouse", "Houses/TownLeaf", "Sky" })
+                foreach (string n in new[] { "Houses/TownHouse", "Houses/TownLeaf", "Sky", "Look/Surface", "Look/Glow", "Look/Rain", "Look/Post" })
                 {
                     var s = Resources.Load<Shader>("DriveSim/" + n);
                     if (s == null) { r.AppendLine("SHADER MISSING " + n); bad = true; continue; }
@@ -43,7 +43,12 @@ namespace DriveSim.EditorTools
                     Tuple.Create("1-centre", new Vector3(-170f, 1.5f, -3.2f), new Vector3(-140f, 2.0f, -4.2f)), Tuple.Create("2-wooden-street", new Vector3(-470f, 1.35f, 156.4f), new Vector3(-435f, 3.0f, 157f)),
                     Tuple.Create("3-villas", new Vector3(-330f, 1.35f, -781.9f), new Vector3(-295f, 2.2f, -781f)), Tuple.Create("4-country-road", new Vector3(-1180f, 1.35f, 1058.2f), new Vector3(-1140f, 2.2f, 1058.6f)),
                     Tuple.Create("5-junction", new Vector3(-120f, 1.35f, -1.9f), new Vector3(-90f, 1.6f, -1.9f)), Tuple.Create("6-close-up", new Vector3(-155f, 1.6f, -4.2f), new Vector3(-150f, 1.4f, -9f)) };
-                foreach (var shot in shots)
+                var director = UnityEngine.Object.FindObjectsByType<LookDirector>()[0]; var runs = new List<Tuple<string, Vector3, Vector3, Weather, bool, GraphicsLevel>>();
+                foreach (var s in shots) runs.Add(Tuple.Create(s.Item1, s.Item2, s.Item3, Weather.Clear, false, GraphicsLevel.Full));
+                foreach (int k in new[] { 0, 1 }) foreach (bool evening in new[] { false, true }) foreach (Weather w in new[] { Weather.Clear, Weather.Rain, Weather.Fog })
+                    if (evening || w != Weather.Clear) runs.Add(Tuple.Create(shots[k].Item1 + "-" + w.ToString().ToLowerInvariant() + (evening ? "-evening" : "-day"), shots[k].Item2, shots[k].Item3, w, evening, GraphicsLevel.Full));
+                foreach (var g in new[] { GraphicsLevel.Medium, GraphicsLevel.Simple }) runs.Add(Tuple.Create("1-centre-rain-evening-" + g.ToString().ToLowerInvariant(), shots[0].Item2, shots[0].Item3, Weather.Rain, true, g));
+                foreach (var shot in runs)
                 {
                     foreach (var q in ((IDictionary)Get(town, "squares")).Values)
                     {
@@ -51,7 +56,7 @@ namespace DriveSim.EditorTools
                         bool near = Mathf.Sqrt(dx * dx + dy * dy) < town.DetailM;
                         if (near && Get(q, "NearGo") == null) { Call(town, "ShowNear", q); Call(town, "BuildHouses", q, int.MaxValue); } else if (!near) Call(town, "DropNear", q);
                     }
-                    cam.transform.position = shot.Item2; cam.transform.LookAt(shot.Item3); cam.targetTexture = rt; cam.Render(); cam.Render(); RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0); tex.Apply();
+                    cam.transform.position = shot.Item2; cam.transform.LookAt(shot.Item3); cam.targetTexture = rt; director.Apply(shot.Item4, shot.Item5, shot.Item6); director.Follow(); cam.Render(); director.Follow(); cam.Render(); RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0); tex.Apply();
                     int pink = 0; foreach (var c in tex.GetPixels32()) if (c.r > 240 && c.g < 20 && c.b > 240) pink++; if (pink > 200) bad = true;
                     File.WriteAllBytes(Path.Combine(dir, shot.Item1 + ".jpg"), tex.EncodeToJPG(90)); r.AppendLine(shot.Item1 + ": pink pixels " + pink);
                 }

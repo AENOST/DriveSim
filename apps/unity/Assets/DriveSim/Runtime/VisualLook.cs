@@ -61,6 +61,7 @@ namespace DriveSim.Game
                     pixels[y * size + x] = new Color(n, n, n, 1f);
                 }
             if (kind == 0) Wear(pixels, size, rng);
+            LookMat.AddRelief(tex, pixels, size, kind == 1 ? 5f : 1.8f);
             tex.SetPixels(pixels); tex.Apply(true, true);
             return tex;
         }
@@ -79,7 +80,7 @@ namespace DriveSim.Game
             for (int k = 0; k < 2; k++)   // patches
             {
                 int x0 = rng.Next(size), y0 = rng.Next(size), w = size / 8 + rng.Next(size / 6), h = size / 10 + rng.Next(size / 5);
-                for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) darken(x0 + x, y0 + y, 0.07f);
+                for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) darken(x0 + x, y0 + y, 0.045f);
             }
             for (int k = 0; k < 6; k++)   // cracks: short wandering lines
             {

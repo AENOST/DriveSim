@@ -1,0 +1,221 @@
+// Weather, time of day and graphics quality, put in place (Kirill, 2026-12-23). SceneLook.cs adds this. It follows the
+// settings and, every frame, the learner's camera:
+//   - the sun, sky, haze and ambient light of LookPresets.cs
+//   - the numbers all the game's shaders share (DriveSimLook.cginc): how wet it is, the nearest street lamps, the headlights
+//   - full quality: the town mirrored in the wet road (a planar reflection), and a reflection probe that moves with the
+//     learner, which windows, car paint and glass reflect. A true planar mirror needs the whole town drawn once more
+//     for every pane that faces another way, so only the road has one.
+//   - the falling rain
+// Looks only. The simulation does not know what the weather is: grip and stopping distances are those of a dry road.
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace DriveSim.Game
+{
+    [DefaultExecutionOrder(500)]   // after the camera has moved
+    public sealed class LookDirector : MonoBehaviour
+    {
+        public static bool IsEvening { get; private set; }
+
+        [System.NonSerialized] public LookPreset ClearDay;
+        [System.NonSerialized] public Light Sun;
+        [System.NonSerialized] public Material Sky;
+
+        LookPreset now; GraphicsLevel level; Camera cam; LookCamera post; TownDressing town; TrackRunner runner;
+        Camera mirrorCam; RenderTexture mirror; ReflectionProbe probe; int probeRun = -1; Vector3 probeAt; float probeTime = -99f, lampTime = -99f;
+        GameObject rain; Mesh rainMesh; Material rainMat;
+        const int Lamps = 16; readonly Vector4[] lamp = new Vector4[Lamps]; readonly float[] nearest = new float[Lamps + 1]; readonly int[] which = new int[Lamps + 1];
+        const float RoadY = 0.03f;
+
+        void OnEnable() { GameSettings.Changed += Apply; }
+        void OnDisable()
+        {
+            GameSettings.Changed -= Apply; IsEvening = false;
+            foreach (var g in new[] { "_DSWeather", "_DSLampColour", "_DSHeadPos", "_DSMirrorOn" }) Shader.SetGlobalVector(g, Vector4.zero);
+            DropMirror();
+            if (rain != null) Kill(rain); if (rainMesh != null) Kill(rainMesh); if (rainMat != null) Kill(rainMat);
+            if (probe != null) Kill(probe.gameObject);
+        }
+        static void Kill(Object o) { if (Application.isPlaying) Destroy(o); else DestroyImmediate(o); }
+
+        public void Apply() { Apply(GameSettings.Weather, GameSettings.Evening, GameSettings.Graphics); }
+
+        public void Apply(Weather weather, bool evening, GraphicsLevel quality)
+        {
+            now = LookPreset.Of(ClearDay, weather, evening); level = quality; IsEvening = evening; bool full = quality == GraphicsLevel.Full;
+            if (Sun != null)
+            {
+                Sun.transform.rotation = Quaternion.Euler(now.SunAngles); Sun.color = now.Sun; Sun.intensity = now.SunPower; Sun.shadowStrength = now.Shadow;
+            }
+            RenderSettings.ambientSkyColor = now.AmbientSky; RenderSettings.ambientEquatorColor = now.AmbientHorizon; RenderSettings.ambientGroundColor = now.AmbientGround;
+            bool near = !full && now.FogPerMetre > 0f;   // no volumetric fog here: Unity's own, closer
+            RenderSettings.fogColor = now.Haze; RenderSettings.fogStartDistance = near ? now.NearHazeStart : now.HazeStart; RenderSettings.fogEndDistance = near ? now.NearHazeEnd : now.HazeEnd;
+            if (Sky != null)
+            {
+                bool hidden = near && weather == Weather.Fog;   // then the sky is fog too
+                Sky.SetColor("_Top", hidden ? Color.Lerp(now.Haze, now.SkyTop, 0.35f) : now.SkyTop); Sky.SetColor("_Middle", hidden ? now.Haze : now.SkyMiddle); Sky.SetColor("_Horizon", now.Haze);
+                Sky.SetColor("_SunColour", weather == Weather.Rain ? Color.black : weather == Weather.Fog ? now.Sun * 0.35f : now.Sun * (evening ? 0.6f : 1f));
+                Sky.SetVector("_SunDir", -(Quaternion.Euler(now.SunAngles) * Vector3.forward)); Sky.SetColor("_Dusk", now.Dusk); Sky.SetFloat("_Cloud", now.Cloud);
+            }
+
+            // Shadows far enough to see the next block's houses shade the street, with soft edges.
+            QualitySettings.shadowDistance = full ? 170f : 90f;
+            QualitySettings.shadowCascades = full ? 4 : 2;
+            QualitySettings.shadowResolution = full ? ShadowResolution.VeryHigh : ShadowResolution.Medium;
+            QualitySettings.antiAliasing = full ? 4 : 2;
+            QualitySettings.realtimeReflectionProbes = full;
+
+            Shader.SetGlobalVector("_DSWeather", new Vector4(now.Wet, now.Rain, evening ? 1f : 0f, full ? 1f : 0f));
+            Shader.SetGlobalVector("_DSRainMove", new Vector4(1.1f, -9.5f, 0.7f, 0f));
+            if (!evening) { Shader.SetGlobalVector("_DSLampColour", Vector4.zero); Shader.SetGlobalVector("_DSHeadPos", Vector4.zero); }
+            lampTime = probeTime = -99f;
+
+            FindCamera();
+            if (post != null) { post.Set(now, level); post.Mirror = null; }
+            DropMirror();
+            if (probe != null) probe.gameObject.SetActive(full);
+            MakeRain();
+            DynamicGI.UpdateEnvironment();   // what shiny things reflect where there is no probe
+        }
+
+        void FindCamera()
+        {
+            if (cam != null) return;
+            cam = Camera.main; if (cam == null) return;
+            if (LookMat.Find("Post") == null) return;
+            post = cam.GetComponent<LookCamera>(); if (post == null) post = cam.gameObject.AddComponent<LookCamera>();
+            post.Set(now, level);
+        }
+
+        void LateUpdate() { Follow(); }
+
+        /// <summary>Everything that depends on where the learner's camera is now.</summary>
+        public void Follow()
+        {
+            FindCamera(); if (cam == null) return;
+            if (IsEvening) { StreetLamps(); Headlights(); }
+            if (level == GraphicsLevel.Full) { Probe(); if (now.Wet > 0f) MirrorRoad(); }
+            if (rain != null) rain.transform.position = cam.transform.position;   // only so Unity does not think it is out of view
+        }
+
+        // ---- evening
+
+        void StreetLamps()
+        {
+            if (Time.unscaledTime - lampTime < 0.1f && Application.isPlaying) return;
+            lampTime = Time.unscaledTime;
+            if (town == null) { var all = FindObjectsByType<TownDressing>(); if (all.Length == 0) return; town = all[0]; }
+            List<Vector3> heads = town.LampHeads; int most = level == GraphicsLevel.Full ? Lamps : 6, have = 0;
+            Vector3 fwd = cam.transform.forward; fwd.y = 0f; Vector3 at = cam.transform.position + fwd.normalized * (level == GraphicsLevel.Full ? 28f : 14f);
+            for (int i = 0; i < heads.Count; i++)   // the nearest ones, and the first that did not make it
+            {
+                float dx = heads[i].x - at.x, dz = heads[i].z - at.z, d = dx * dx + dz * dz; int k = have;
+                if (have == most + 1) { if (d >= nearest[most]) continue; k = most; } else have++;
+                while (k > 0 && nearest[k - 1] > d) { nearest[k] = nearest[k - 1]; which[k] = which[k - 1]; k--; }
+                nearest[k] = d; which[k] = i;
+            }
+            int n = Mathf.Min(have, most); float edge = have > most ? Mathf.Sqrt(nearest[most]) : 1e9f;
+            for (int i = 0; i < Lamps; i++)
+            {
+                if (i >= n) { lamp[i] = Vector4.zero; continue; }
+                Vector3 p = heads[which[i]];   // fades to nothing before another lamp takes its place
+                lamp[i] = new Vector4(p.x, p.y, p.z, Mathf.Clamp01((edge - Mathf.Sqrt(nearest[i])) / 12f));
+            }
+            Color c = LookPreset.StreetLamp;
+            Shader.SetGlobalVectorArray("_DSLamp", lamp); Shader.SetGlobalVector("_DSLampColour", new Vector4(c.r, c.g, c.b, n));
+        }
+
+        void Headlights()
+        {
+            if (runner == null) { var all = FindObjectsByType<TrackRunner>(); if (all.Length > 0) runner = all[0]; }
+            Transform car = runner != null ? runner.EgoView : null;
+            if (car == null) { Shader.SetGlobalVector("_DSHeadPos", Vector4.zero); return; }
+            Vector3 p = car.TransformPoint(new Vector3(0f, 0.66f, 3.55f)), d = (car.forward + Vector3.down * 0.035f).normalized;   // the front of the car, slightly down
+            Shader.SetGlobalVector("_DSHeadPos", new Vector4(p.x, p.y, p.z, 0.9f)); Shader.SetGlobalVector("_DSHeadDir", d);
+        }
+
+        // ---- reflections
+
+        /// <summary>What windows and paint reflect: the street round the learner, drawn again when they have moved on, one side of
+        /// the cube a frame.</summary>
+        void Probe()
+        {
+            if (probe == null)
+            {
+                var go = new GameObject("Street reflections") { hideFlags = HideFlags.DontSave }; go.transform.SetParent(transform, false);
+                probe = go.AddComponent<ReflectionProbe>();
+                probe.mode = ReflectionProbeMode.Realtime; probe.refreshMode = ReflectionProbeRefreshMode.ViaScripting; probe.timeSlicingMode = ReflectionProbeTimeSlicingMode.IndividualFaces;
+                probe.resolution = 128; probe.hdr = true; probe.shadowDistance = 0f; probe.nearClipPlane = 2.6f; probe.farClipPlane = 220f;   // near: the learner's own car is not in it
+                probe.clearFlags = ReflectionProbeClearFlags.Skybox; probe.size = new Vector3(900f, 200f, 900f);
+            }
+            Vector3 at = cam.transform.position; at.y = 3.4f;
+            bool moved = (at - probeAt).sqrMagnitude > 36f, late = Time.unscaledTime - probeTime > 4f;
+            if (!(moved || late) || (probeRun >= 0 && !probe.IsFinishedRendering(probeRun))) return;
+            probe.transform.position = at; probeAt = at; probeTime = Time.unscaledTime;
+            probeRun = probe.RenderProbe();
+        }
+
+        /// <summary>The town as the road mirrors it: the learner's camera turned upside down under the road.</summary>
+        void MirrorRoad()
+        {
+            if (post == null || !post.enabled) return;
+            Vector3 eye = cam.transform.position; if (eye.y < RoadY + 0.05f) return;
+            if (mirrorCam == null)
+            {
+                var go = new GameObject("Road mirror") { hideFlags = HideFlags.DontSave }; go.transform.SetParent(transform, false);
+                mirrorCam = go.AddComponent<Camera>(); mirrorCam.enabled = false;
+            }
+            int w = Mathf.Clamp(cam.pixelWidth / 2, 64, 1280), h = Mathf.Clamp(cam.pixelHeight / 2, 36, 720);
+            if (mirror == null || mirror.width != w || mirror.height != h)
+            {
+                DropMirror();
+                mirror = new RenderTexture(w, h, 16, SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.ARGBHalf) ? RenderTextureFormat.ARGBHalf : RenderTextureFormat.Default)
+                { name = "Road mirror", useMipMap = true, autoGenerateMips = true, filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+            }
+            mirrorCam.CopyFrom(cam); mirrorCam.enabled = false; mirrorCam.targetTexture = mirror; mirrorCam.depthTextureMode = DepthTextureMode.None;
+            mirrorCam.allowMSAA = false; mirrorCam.useOcclusionCulling = false; mirrorCam.renderingPath = RenderingPath.Forward;
+            mirrorCam.transform.SetPositionAndRotation(new Vector3(eye.x, 2f * RoadY - eye.y, eye.z), cam.transform.rotation);
+            var flip = Matrix4x4.identity; flip.m11 = -1f; flip.m13 = 2f * RoadY;   // y becomes 2 * RoadY - y
+            mirrorCam.worldToCameraMatrix = cam.worldToCameraMatrix * flip;
+            // Nothing under the road: the near plane is laid along it.
+            Matrix4x4 view = mirrorCam.worldToCameraMatrix; Vector3 n = view.MultiplyVector(Vector3.up).normalized, on = view.MultiplyPoint(new Vector3(0f, RoadY + 0.01f, 0f));
+            mirrorCam.projectionMatrix = cam.CalculateObliqueMatrix(new Vector4(n.x, n.y, n.z, -Vector3.Dot(on, n)));
+            float shadows = QualitySettings.shadowDistance; bool back = GL.invertCulling;
+            QualitySettings.shadowDistance = 0f; GL.invertCulling = !back;
+            Shader.SetGlobalVector("_DSMirrorOn", Vector4.zero);
+            try { mirrorCam.Render(); } finally { GL.invertCulling = back; QualitySettings.shadowDistance = shadows; }
+            post.Mirror = mirror;
+        }
+
+        void DropMirror()
+        {
+            if (post != null) post.Mirror = null;
+            if (mirrorCam != null) mirrorCam.targetTexture = null;
+            if (mirror != null) { mirror.Release(); Kill(mirror); mirror = null; }
+        }
+
+        // ---- rain
+
+        void MakeRain()
+        {
+            if (rain != null) { Kill(rain); Kill(rainMesh); rain = null; }
+            if (now.Rain <= 0f) return;
+            Shader s = LookMat.Find("Rain"); if (s == null) return;
+            if (rainMat == null) rainMat = new Material(s) { hideFlags = HideFlags.DontSave };
+            int n = level == GraphicsLevel.Full ? 6000 : level == GraphicsLevel.Medium ? 2500 : 1200; var rnd = new System.Random(77);
+            var v = new Vector3[n * 4]; var uv = new Vector2[n * 4]; var tri = new int[n * 6];
+            for (int i = 0; i < n; i++)
+            {
+                var p = new Vector3((float)rnd.NextDouble(), (float)rnd.NextDouble(), (float)rnd.NextDouble()); int a = i * 4, t = i * 6;
+                for (int k = 0; k < 4; k++) { v[a + k] = p; uv[a + k] = new Vector2(k == 0 || k == 1 ? -1f : 1f, k == 1 || k == 2 ? 1f : 0f); }
+                tri[t] = a; tri[t + 1] = a + 1; tri[t + 2] = a + 2; tri[t + 3] = a; tri[t + 4] = a + 2; tri[t + 5] = a + 3;
+            }
+            rainMesh = new Mesh { name = "rain", hideFlags = HideFlags.DontSave, indexFormat = IndexFormat.UInt32 };
+            rainMesh.vertices = v; rainMesh.uv = uv; rainMesh.triangles = tri; rainMesh.bounds = new Bounds(Vector3.zero, Vector3.one * 60f);
+            rain = new GameObject("Rain") { hideFlags = HideFlags.DontSave };
+            rain.AddComponent<MeshFilter>().sharedMesh = rainMesh;
+            var r = rain.AddComponent<MeshRenderer>(); r.sharedMaterial = rainMat; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false; r.reflectionProbeUsage = ReflectionProbeUsage.Off;
+        }
+    }
+}

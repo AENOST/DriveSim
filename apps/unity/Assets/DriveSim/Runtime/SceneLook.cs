@@ -17,7 +17,7 @@ namespace DriveSim.Game
         public Renderer Ground;
         [Tooltip("Metres a grass texture tile covers.")]
         public float GrassTileM = 13f;
-        Mesh groundVisual;
+        Mesh groundVisual; Material skyMat;
 
         // ---- LOOK: the Visual lane (Gemini) may change anything between here and END LOOK. Rules: docs/agents/figures.md
         static readonly Vector3 SunAngles = new Vector3(47f, -36f, 0f);   // elevation, compass: mid-morning in May
@@ -58,7 +58,7 @@ namespace DriveSim.Game
                 var m = new Material(own);
                 m.SetColor("_Top", SkyTop); m.SetColor("_Middle", SkyMiddle); m.SetColor("_Horizon", Haze); m.SetColor("_SunColour", SunColour);
                 m.SetVector("_SunDir", -(Quaternion.Euler(SunAngles) * Vector3.forward));
-                RenderSettings.skybox = m;
+                RenderSettings.skybox = skyMat = m;
             }
             if (sky != null)
             {
@@ -72,12 +72,7 @@ namespace DriveSim.Game
                 RenderSettings.skybox = m;
             }
 
-            // Shadows far enough to see the next block's houses shade the street; smooth edges. A phone gets less.
-            bool phone = Application.isMobilePlatform;
-            QualitySettings.shadowDistance = phone ? 90f : 170f;
-            QualitySettings.shadowCascades = phone ? 2 : 4;
-            QualitySettings.shadowProjection = ShadowProjection.StableFit;
-            QualitySettings.antiAliasing = phone ? 2 : 4;
+            QualitySettings.shadowProjection = ShadowProjection.StableFit;   // how far and how fine: LookDirector
             QualitySettings.anisotropicFiltering = AnisotropicFiltering.ForceEnable;
 
             var cam = Camera.main;
@@ -99,14 +94,25 @@ namespace DriveSim.Game
                     groundVisual.vertices = verts; groundVisual.RecalculateBounds();
                     filter.sharedMesh = groundVisual;
                 }
-                var gm = new Material(Ground.sharedMaterial) { color = Color.white, mainTexture = Grass(256) };
+                var gm = new Material(Ground.sharedMaterial) { color = Color.white };
+                if (LookMat.Surface != null) gm = new Material(LookMat.Surface);
+                gm.mainTexture = Grass(256);
                 // A Plane is 10 m across at scale 1: tile so one texture covers about GrassTileM metres.
                 float metres = 10f * Mathf.Max(Ground.transform.localScale.x, Ground.transform.localScale.z);
                 VisualLook.Matte(gm);
                 gm.mainTextureScale = new Vector2(metres / GrassTileM, metres / GrassTileM);
+                LookMat.Detail(gm, 0f, 1.2f, 900f, 0f, true, false);
                 Ground.sharedMaterial = gm;
             }
-            DynamicGI.UpdateEnvironment();
+            // Weather, evening, reflections and the finished picture start from this clear day.
+            var director = GetComponent<LookDirector>(); if (director == null) director = gameObject.AddComponent<LookDirector>();
+            director.Sun = Sun; director.Sky = skyMat; director.ClearDay = new LookPreset
+            {
+                SunAngles = SunAngles, Sun = SunColour, SunPower = SunIntensity, Shadow = ShadowStrength,
+                AmbientSky = AmbientSky, AmbientHorizon = AmbientHorizon, AmbientGround = AmbientGround,
+                Haze = Haze, HazeStart = HazeStartM, HazeEnd = HazeEndM, SkyTop = SkyTop, SkyMiddle = SkyMiddle,
+            };
+            director.Apply();
         }
 
         void OnDestroy() { if (groundVisual != null) Destroy(groundVisual); }

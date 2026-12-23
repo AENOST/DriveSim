@@ -43,6 +43,7 @@ namespace DriveSim.Game
                     px[y * Size + x] = new Color(a, a, a, 1f);
                 }
             var t = new Texture2D(Size, Size, TextureFormat.RGB24, true) { name = "grain " + g, wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = 4, hideFlags = HideFlags.DontSave };
+            LookMat.AddRelief(t, px, Size, g == Grain.Leather ? 1.6f : g == Grain.Wood ? 0.6f : 0.9f);
             t.SetPixels(px); t.Apply(true, true);
             return made[k] = t;
         }
