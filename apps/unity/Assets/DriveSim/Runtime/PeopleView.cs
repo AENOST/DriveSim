@@ -22,7 +22,7 @@ namespace DriveSim.Game
         sealed class Person
         {
             public int I, Look, Seen; public PedestrianFigure Fig; public Vector3 Pos; public float Yaw, Aside, AsideV, Y, Score, Due;
-            public Vector2 Ahead, Going; public float Room, WallOn; public bool Fresh, Unposed; public string Group;
+            public Vector2 Ahead, Going, Slip; public float Room, WallOn; public bool Fresh, Unposed; public string Group;
         }
         struct Candidate { public int I; public float Score; }
 
@@ -183,7 +183,17 @@ namespace DriveSim.Game
             float y = OnCrossing(st.Pos) ? 0f : 0.12f; p.Y = p.Fresh ? y : Mathf.MoveTowards(p.Y, y, 0.55f * dt);
             Vector3 was = p.Pos; p.Pos = new Vector3((float)at.X, p.Y, (float)at.Y);
             if (dt > 0f) p.Going = p.Fresh ? Vector2.zero : Vector2.ClampMagnitude(new Vector2(p.Pos.x - was.x, p.Pos.z - was.z) / dt, 2.5f);
-            p.Ahead = new Vector2((float)System.Math.Cos(st.Heading), (float)System.Math.Sin(st.Heading));
+            Vector2 ahead = new Vector2((float)System.Math.Cos(st.Heading), (float)System.Math.Sin(st.Heading));
+            if (p.Fresh) p.Slip = Vector2.zero;
+            else
+            {
+                // Aside is measured from the way they face. When they turn round or go round a corner they are still where
+                // they were: what no longer fits in Aside goes into Slip, and they walk that off.
+                float c = p.Ahead.x * ahead.x + p.Ahead.y * ahead.y;
+                p.Slip += (new Vector2(-p.Ahead.y, p.Ahead.x) - new Vector2(-ahead.y, ahead.x) * c) * p.Aside;
+                p.Aside *= c; p.AsideV *= c; p.Slip = Vector2.MoveTowards(p.Slip, Vector2.zero, 0.7f * dt);
+            }
+            p.Ahead = ahead;
             // Whoever crosses is where the simulation has them; on the way to the kerb people come back to their line.
             p.Room = st.Active ? 0f : spec.Loop != null || !ByCrossing(st.Pos) ? MostAside
                 : MostAside * Mathf.Clamp01(((float)System.Math.Min(Vec2.Distance(st.Pos, spec.A), Vec2.Distance(st.Pos, spec.B)) - 0.5f) / 1.5f);
@@ -204,7 +214,7 @@ namespace DriveSim.Game
                 p.Aside += Mathf.Clamp(p.AsideV, -most, most) * dt;
             }
             p.Fresh = false;
-            Vector3 at = p.Pos + new Vector3(-p.Ahead.y, 0f, p.Ahead.x) * p.Aside;
+            Vector3 at = p.Pos + new Vector3(-p.Ahead.y, 0f, p.Ahead.x) * p.Aside + new Vector3(p.Slip.x, 0f, p.Slip.y);
 
             // Far off, every third frame is enough: nobody can tell, and it is most of the people.
             p.Due += dt;
