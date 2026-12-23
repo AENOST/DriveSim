@@ -640,7 +640,7 @@ namespace DriveSim.Game
             }
 
             // Score, top right.
-            Rect sr = new Rect(Screen.width - u * 4.2f - 10f, 10f, u * 4.2f, u * 1.35f);
+            Rect sr = new Rect(GameUI.Safe.xMax - u * 4.2f - GameUI.Edge, GameUI.Safe.y + GameUI.Edge, u * 4.2f, u * 1.35f);
             GUI.Box(sr, GUIContent.none, GameUI.CardStyle);
             GUI.Label(new Rect(sr.x + u * 0.3f, sr.y + u * 0.08f, sr.width - u * 0.6f, u * 0.65f), (sv ? "Poäng " : "Score ") + lesson.Score, GameUI.Title);
             GUI.Label(new Rect(sr.x + u * 0.3f, sr.y + u * 0.7f, sr.width - u * 0.6f, u * 0.55f),

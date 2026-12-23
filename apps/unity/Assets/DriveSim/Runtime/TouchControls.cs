@@ -2,7 +2,8 @@
 // buttons, a wheel or phone tilt, and two blinker stalks. All the maths (wheel angle, tilt, blinker self-cancel)
 // is in SimCore's Controls.cs and tested headless; this file only reads fingers and draws.
 //
-// Look: GameUI, the web app's dark palette - half see-through pedals and buttons (Kirill, 2026-12-10).
+// Look: GameUI, the web app's dark palette. The size follows the screen (SimCore HudSize), and how see-through they
+// are and a little smaller or larger is the learner's choice in the settings (Kirill, 2026-12-23).
 // Not yet run on a phone. The tilt axes are worked out from Unity's documented device axes, not measured.
 using DriveSim.Sim;
 using UnityEngine;
@@ -25,7 +26,7 @@ namespace DriveSim.Game
         public bool Reverse { get; private set; }
         /// <summary>Set while the pause menu is open: fingers are the menu's, and the car gets no input.</summary>
         public bool Suspended;
-        /// <summary>Pixels the controls take at each side of the bottom of the screen, so the instructor's card
+        /// <summary>Pixels the controls take at each side of the bottom of the screen, inside GameUI.Safe, so the instructor's card
         /// can sit between them instead of under a pedal. Zero when the controls are not drawn.</summary>
         public float SideReserve { get { return Visible && !Suspended ? sideReserve : 0f; } }
         float sideReserve;
@@ -129,7 +130,7 @@ namespace DriveSim.Game
                 }
             }
 
-            float pad = unit * 0.1f;
+            float pad = unit * 0.15f;   // half the gap between two buttons: the blinkers are low, a thumb is not
             if (Hit(gasR, p, pad)) gas = true;
             if (Hit(brakeR, p, pad)) brake = true;
             if (Scheme == ControlScheme.Buttons)
@@ -180,29 +181,35 @@ namespace DriveSim.Game
 
         void Layout()
         {
-            float w = Screen.width, h = Screen.height;
-            float dpi = Screen.dpi > 0 ? Screen.dpi : 160f;
-            unit = Mathf.Clamp(dpi * 0.55f, 60f, h / 5f);   // ~14 mm, never more than a fifth of the screen
+            Rect safe = GameUI.Safe;   // clear of a notch and the home bar
+            float w = safe.xMax, h = safe.yMax, x0 = safe.x;
+            unit = (float)HudSize.ButtonUnit(safe.width, safe.height, GameUI.PerMm, GameSettings.ButtonScale);
             float m = unit * 0.3f;
 
             // Like a real car: a narrow, tall accelerator and a wider, lower brake beside it.
             gasR = new Rect(w - m - unit * 0.85f, h - m - unit * 1.75f, unit * 0.85f, unit * 1.75f);
             brakeR = new Rect(gasR.x - m - unit * 1.3f, h - m - unit * 1.15f, unit * 1.3f, unit * 1.15f);
-            leftR = new Rect(m, h - m - unit * 1.2f, unit * 1.2f, unit * 1.2f);
+            leftR = new Rect(x0 + m, h - m - unit * 1.2f, unit * 1.2f, unit * 1.2f);
             rightR = new Rect(leftR.xMax + m, leftR.y, leftR.width, leftR.height);
             wheelRadius = unit * 1.3f;
-            wheelC = new Vector2(m + wheelRadius, h - m - wheelRadius);
-            float leftEdge = Scheme == ControlScheme.Wheel ? m + wheelRadius * 2f : Scheme == ControlScheme.Buttons ? rightR.xMax : 0f;
+            wheelC = new Vector2(x0 + m + wheelRadius, h - m - wheelRadius);
+            float leftEdge = Scheme == ControlScheme.Wheel ? m + wheelRadius * 2f : Scheme == ControlScheme.Buttons ? rightR.xMax - x0 : 0f;
             sideReserve = Mathf.Max(leftEdge, w - brakeR.x) + m;
-            blinkLR = new Rect(w / 2f - m / 2f - unit, m, unit, unit * 0.6f);
-            blinkRR = new Rect(w / 2f + m / 2f, m, unit, unit * 0.6f);
+            blinkLR = new Rect(safe.center.x - m / 2f - unit, safe.y + m, unit, unit * 0.6f);
+            blinkRR = new Rect(safe.center.x + m / 2f, safe.y + m, unit, unit * 0.6f);
             // The gear selector sits above the brake, where a thumb finds it between stops.
             gearR = new Rect(brakeR.x + (brakeR.width - unit * 0.9f) / 2f, brakeR.y - m - unit * 0.6f, unit * 0.9f, unit * 0.6f);
         }
 
         void OnGUI()
         {
-            if (!Visible || Suspended) return;
+            if (Visible && !Suspended) Draw();
+        }
+
+        /// <summary>The buttons as they are now. The settings call it too, behind their card, so a change shows at once.</summary>
+        public void Draw()
+        {
+            if (!Visible) return;
             if (labelStyle == null)
             {
                 wheelTex = MakeWheel(256);
@@ -214,27 +221,33 @@ namespace DriveSim.Game
             bool sv = Language != "en";
             Color keep = GUI.color;
 
-            // Pedals: half see-through so the town shows through; yellow while pressed, like the app's accent.
-            GUI.DrawTexture(brakeR, GameUI.Pedal(brake));
+            // Pedals: as see-through as the learner chose; blue while pressed.
+            float ink = GameUI.InkAlpha;
+            Plate(brakeR, GameUI.Pedal(brake), brake);
+            GUI.color = GameUI.Alpha(keep, ink);
             labelStyle.normal.textColor = brake ? GameUI.ActionInk : GameUI.Ink;   // stays readable on blue
             GUI.Label(new Rect(brakeR.x, brakeR.y, brakeR.width, brakeR.height - unit * 0.08f), pedal.Emergency ? (sv ? "NÖDBROMS" : "EMERGENCY") : (sv ? "BROMS" : "BRAKE"), labelStyle);
-            GUI.DrawTexture(gasR, GameUI.Pedal(gas));
+            Plate(gasR, GameUI.Pedal(gas), gas);
+            GUI.color = GameUI.Alpha(keep, ink);
             labelStyle.normal.textColor = gas ? GameUI.ActionInk : GameUI.Ink;
             GUI.Label(new Rect(gasR.x, gasR.y, gasR.width, gasR.height - unit * 0.08f), "GAS", labelStyle);
             // Gear: D for drive, R for reverse - yellow while in reverse, so it is hard to forget.
-            GUI.Box(gearR, GUIContent.none, GameUI.Pill);
-            GUI.color = Reverse ? GameUI.Yellow : keep;
+            GUI.color = GameUI.Alpha(keep, GameUI.PlateAlpha(false));
+            GUI.Box(gearR, GUIContent.none, GameUI.Plate);
+            GUI.color = Reverse ? GameUI.Yellow : GameUI.Alpha(keep, ink);
             GUI.Label(gearR, Reverse ? "R" : "D", arrowStyle);
             GUI.color = keep;
 
             if (Scheme == ControlScheme.Buttons)
             {
-                GUI.DrawTexture(leftR, GameUI.Disc(left)); GUI.Label(leftR, "◀", arrowStyle);
-                GUI.DrawTexture(rightR, GameUI.Disc(right)); GUI.Label(rightR, "▶", arrowStyle);
+                Plate(leftR, GameUI.Disc(left), left); Plate(rightR, GameUI.Disc(right), right);
+                GUI.color = GameUI.Alpha(keep, ink);
+                GUI.Label(leftR, "◀", arrowStyle); GUI.Label(rightR, "▶", arrowStyle);
+                GUI.color = keep;
             }
             else if (Scheme == ControlScheme.Wheel)
             {
-                GUI.color = wheelFinger != NoFinger ? GameUI.Accent : GameUI.Alpha(GameUI.Ink, 0.75f);
+                GUI.color = wheelFinger != NoFinger ? GameUI.Accent : GameUI.Alpha(GameUI.Ink, GameUI.PlateAlpha(false));
                 Matrix4x4 m = GUI.matrix;
                 // Screen-up counter-clockwise is positive in the maths; GUI rotation is clockwise-positive.
                 GUIUtility.RotateAroundPivot(-wheelDeg, wheelC);
@@ -250,10 +263,20 @@ namespace DriveSim.Game
             GUI.color = keep;
         }
 
+        static void Plate(Rect r, Texture2D tex, bool pressed)
+        {
+            Color keep = GUI.color;
+            GUI.color = GameUI.Alpha(keep, GameUI.PlateAlpha(pressed));
+            GUI.DrawTexture(r, tex);
+            GUI.color = keep;
+        }
+
         void Blink(Rect r, string arrow, bool on, bool flash)
         {
-            GUI.Box(r, GUIContent.none, GameUI.Pill);
             Color keep = GUI.color;
+            GUI.color = GameUI.Alpha(keep, GameUI.PlateAlpha(false));
+            GUI.Box(r, GUIContent.none, GameUI.Plate);
+            GUI.color = GameUI.Alpha(keep, GameUI.InkAlpha);
             if (on && flash) GUI.color = GameUI.Ok;
             else if (on) GUI.color = GameUI.OkInk;
             GUI.Label(r, arrow, arrowStyle);

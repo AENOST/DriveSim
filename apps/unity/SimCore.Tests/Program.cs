@@ -1180,6 +1180,7 @@ namespace SimCore.Tests
             Obstacles(root);
             FeedbackTests(root);
             SummaryTests(root);
+            HudSizeTests();
             InstructorBrakeTests(root);
             if (!noTowns) { CourseTests(root); LivelyLessons(root); PeopleRoundTheBlocks(root, "helastan", 1500); PeopleRoundTheBlocks(root, "storgatan", 200); }
             ScenarioTests(root);

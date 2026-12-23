@@ -49,13 +49,14 @@ namespace DriveSim.Game
             var sim = Runner.Sim;
             float u = GameUI.Unit;
             float size = Mathf.Min(u * 3.4f, Screen.height * 0.34f);
-            float top = 10f + u * 1.35f + 8f;   // under the score pill
+            Rect safe = GameUI.Safe; float edge = GameUI.Edge;
+            float top = safe.y + edge + u * 1.35f + 8f;   // under the score pill
             // On a phone the map ends above the right door mirror, and its button lies on the map's lower edge: under the
             // map it would cover the mirror and reach the accelerator.
             bool phone = Screen.height < u * 12f;
             if (phone) size = Mathf.Min(size, Screen.height * 0.47f - top);
-            Rect map = new Rect(Screen.width - size - 10f, top, size, size);
-            Rect button = new Rect(Screen.width - u * 2.2f - 10f, !GameSettings.Minimap ? top : phone ? map.yMax - u * 0.7f : map.yMax + 6f, u * 2.2f, u * 0.7f);
+            Rect map = new Rect(safe.xMax - size - edge, top, size, size);
+            Rect button = new Rect(safe.xMax - u * 2.2f - edge, !GameSettings.Minimap ? top : phone ? map.yMax - u * 0.7f : map.yMax + 6f, u * 2.2f, u * 0.7f);
 
             Area = GameSettings.Minimap ? Rect.MinMaxRect(map.xMin, map.yMin, map.xMax, Mathf.Max(map.yMax, button.yMax)) : button;
             if (!GameSettings.Minimap) { Button(button); return; }
@@ -98,7 +99,7 @@ namespace DriveSim.Game
         void Button(Rect at)
         {
             bool sv = Runner.Language == "sv", on = GameSettings.Minimap;
-            if (GUI.Button(at, on ? (sv ? "Dölj karta" : "Hide map") : (sv ? "Karta" : "Map"), GameUI.Pill)) GameSettings.Minimap = !on;
+            if (GameUI.RoadButton(at, on ? (sv ? "Dölj karta" : "Hide map") : (sv ? "Karta" : "Map"))) GameSettings.Minimap = !on;
         }
 
         Vector2 ToScreen(Rect map, Vec2 car, Vec2 p)
