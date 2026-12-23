@@ -92,7 +92,15 @@ namespace DriveSim.Game
                 case HouseKind.Barn: h.BarnHouse(w, d); break;
                 default: h.ShedHouse(w, d); break;
             }
+            if (kind < HouseKind.Cottage) for (int e = 0; e < 2; e++) if ((freeEnds & (1 << e)) == 0) h.Seal((e == 0 ? -1f : 1f) * w * 0.5f);
             return h.Height;
+        }
+
+        /// <summary>Two houses in a row stand 2 cm apart, and the sun drew that gap as a bright line across the street. A
+        /// strip inside the joint, up to the ridge, closes it.</summary>
+        void Seal(float x)
+        {
+            foreach (int s in new[] { -1, 1 }) QuadOut(Surf.Plaster, C(120, 116, 110), L(x - (x < 0f ? 0.04f : 0.2f), 0f, 0f), L(0.24f, 0f, 0f), L(0f, Height - 0.25f, 0f), L(0f, 0f, s));
         }
 
         // ---- the kinds
@@ -689,12 +697,13 @@ namespace DriveSim.Game
         void Tri(Surf s, Color c, Vector3 a, Vector3 b, Vector3 d, Vector3 out_)
         {
             if (Vector3.Dot(Vector3.Cross(b - a, d - a), out_) < 0f) { Vector3 q = b; b = d; d = q; }
-            var p = mesh.Of(s); int i = p.V.Count; float t = TileM[(int)s]; Vector3 n = Vector3.Cross(b - a, d - a).normalized, r = Vector3.Cross(n, Vector3.up).normalized;
+            var p = mesh.Of(s); int i = p.V.Count; float t = TileM[(int)s]; Vector3 n = Vector3.Cross(b - a, d - a).normalized;
+            bool flat = Mathf.Abs(n.y) > 0.98f; Vector3 r = flat ? Vector3.right : Vector3.Cross(n, Vector3.up).normalized;   // a table top has no "along the wall"
             Vector3 wn = Turn(n), wr = Turn(r);
             foreach (Vector3 v in new[] { a, b, d })
             {
                 p.V.Add(origin + Turn(v)); p.N.Add(wn); p.T.Add(new Vector4(wr.x, wr.y, wr.z, -1f)); p.C.Add(c);
-                p.UV.Add(new Vector2(Vector3.Dot(v, r), v.y) / t); p.I.Add(i++);
+                p.UV.Add(new Vector2(Vector3.Dot(v, r), flat ? v.z : v.y) / t); p.I.Add(i++);
             }
         }
 

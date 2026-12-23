@@ -1,6 +1,7 @@
 // A look at the town without a person: compiles the shaders, checks the textures, takes six pictures. Outside Assets on purpose:
 // copy it to Assets/DriveSim/Editor of a TEST worktree, and do not commit it there. Then:
 //   Unity.exe -batchmode -projectPath <worktree>\apps\unity -executeMethod DriveSim.EditorTools.TownCheck.Run -logFile <results>\towncheck.log
+// (no -nographics and no -quit: it needs the graphics card, and quits by itself). Pictures and report.txt go to the
 // folder in the environment variable TOWNCHECK_OUT. Exit code 0 = no shader or import problem found.
 using System; using System.Collections; using System.Collections.Generic; using System.IO; using System.Reflection; using System.Text;
 using DriveSim.Game; using UnityEditor; using UnityEditor.Rendering; using UnityEditor.SceneManagement; using UnityEngine;
@@ -33,6 +34,7 @@ namespace DriveSim.EditorTools
                 }
                 SandboxSceneBuilder.Build();
                 foreach (var l in UnityEngine.Object.FindObjectsByType<SceneLook>()) Call(l, "Awake");
+                foreach (var v in UnityEngine.Object.FindObjectsByType<TrackView>()) v.Rebuild();   // the scene builder names the track after the view has drawn the default one
                 var town = UnityEngine.Object.FindObjectsByType<TownDressing>()[0]; var watch = System.Diagnostics.Stopwatch.StartNew(); town.Rebuild(); r.AppendLine("town rebuilt in " + watch.ElapsedMilliseconds + " ms (editor, whole town drawn far)");
                 var cam = Camera.main; cam.transform.SetParent(null); foreach (var b in cam.GetComponents<MonoBehaviour>()) b.enabled = false; foreach (var g in GameObject.Find("EgoRoot").GetComponentsInChildren<Renderer>(true)) g.enabled = false;
                 cam.fieldOfView = 42.6f; cam.nearClipPlane = 0.1f;   // the mock-ups' 26 mm lens on 36 mm film, 16:9

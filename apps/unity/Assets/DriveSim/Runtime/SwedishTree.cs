@@ -69,7 +69,7 @@ namespace DriveSim.Game
             {
                 float t = (k + p.R()) / n, y = 0.27f + 0.71f * t, u = Mathf.Sqrt(p.R()), a = k * 2.39996f + p.R(-0.5f, 0.5f);
                 // Widest a third of the way up the crown, narrow at the top; boughs stand out, with sky between them.
-                float wide = r * Mathf.Pow(Mathf.Clamp01(t * 2.6f + 0.22f), 0.7f) * Mathf.Pow(1f - t, 0.6f) * (1f + 0.18f * Mathf.Sin(3f * a + 11f * t)) + h * 0.012f;
+                float wide = r * Mathf.Pow(Mathf.Clamp01(t * 2.6f + 0.22f), 0.7f) * Mathf.Pow(1f - t, 0.6f) * (1f + 0.10f * Mathf.Sin(3f * a + 11f * t)) + h * 0.012f;
                 Vector3 at = stem(Mathf.Min(1f, y / 0.94f)) + Out(a) * wide * u; float light = Light(u, t);
                 if (p.R() < 0.55f)   // twigs that hang
                 {

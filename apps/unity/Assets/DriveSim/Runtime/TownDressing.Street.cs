@@ -32,7 +32,7 @@ namespace DriveSim.Game
             for (int q = 0; q < roads.Count; q++)
             {
                 Lane lane = roads[q].Key; float hw = roads[q].Value; if (lane.IsRing) continue;
-                InTheRoad(lane, hw);
+                InTheRoad(lane, hw, zebras);
                 if (roadRural[q] || PavementWidth < 2.5f) continue;
                 for (int side = -1; side <= 1; side += 2)
                     for (double s = 8 + deco.NextDouble() * 6; s < lane.Length - 8; )
@@ -83,7 +83,7 @@ namespace DriveSim.Game
         }
 
         /// <summary>Manhole covers in the lanes, gullies at the kerb, sealed cracks and patched trenches. Flat: nothing to hit.</summary>
-        void InTheRoad(Lane lane, float hw)
+        void InTheRoad(Lane lane, float hw, List<Vector2> zebras)
         {
             for (double s = 6 + deco.NextDouble() * 14; s < lane.Length - 6; s += 9 + deco.NextDouble() * 16)
             {
@@ -91,6 +91,7 @@ namespace DriveSim.Game
                 Thing t = k < 0.26 ? Thing.Manhole : k < 0.5 ? Thing.Gully : k < 0.88 ? Thing.Seal : Thing.Patch;
                 float off = t == Thing.Gully ? hw - 0.32f : hw * (0.25f + 0.4f * (float)deco.NextDouble());
                 if (t == Thing.Manhole || t == Thing.Gully) off = Mathf.Min(off, hw - 0.32f); else off = Mathf.Min(off, hw - 1.0f);
+                if (!ClearOfJunctions(a) || zebras.Exists(z => (z - a).sqrMagnitude < 36f)) { deco.Next(); continue; }   // never under a stop line or a zebra
                 Put(t, a + left * (side * off), left, 0.034f);   // the road itself is drawn at 0.02 (SandboxSceneBuilder), its paint from 0.045
             }
         }
