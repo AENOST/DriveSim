@@ -27,6 +27,7 @@ namespace DriveSim.Game
         static readonly Color Haze = new Color(0.72f, 0.81f, 0.89f);
         const float HazeStartM = 165f, HazeEndM = 1250f;
         static readonly Color SkyTint = new Color(0.53f, 0.63f, 0.75f), SkyGround = new Color(0.42f, 0.45f, 0.43f);
+        static readonly Color SkyTop = new Color(0.34f, 0.53f, 0.80f), SkyMiddle = new Color(0.55f, 0.71f, 0.88f);   // down to Haze at the horizon
         const float SkyExposure = 1.04f, Atmosphere = 1.02f, SunSize = 0.035f;
         static readonly Color GrassA = new Color(0.29f, 0.38f, 0.25f), GrassB = new Color(0.36f, 0.46f, 0.30f), GrassDry = new Color(0.46f, 0.48f, 0.33f);
         // ---- END LOOK
@@ -49,7 +50,16 @@ namespace DriveSim.Game
             RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogColor = Haze; RenderSettings.fogStartDistance = HazeStartM; RenderSettings.fogEndDistance = HazeEndM;
 
-            Shader sky = Shader.Find("Skybox/Procedural");
+            // Our own sky: blue down to the colour of the haze, so far houses fade into it. Unity's procedural sky turned
+            // yellow-green at the horizon in this project's gamma colours; it stays as the way out if ours is missing.
+            Shader own = Resources.Load<Shader>("DriveSim/Sky"), sky = own != null && own.isSupported ? null : Shader.Find("Skybox/Procedural");
+            if (own != null && own.isSupported)
+            {
+                var m = new Material(own);
+                m.SetColor("_Top", SkyTop); m.SetColor("_Middle", SkyMiddle); m.SetColor("_Horizon", Haze); m.SetColor("_SunColour", SunColour);
+                m.SetVector("_SunDir", -(Quaternion.Euler(SunAngles) * Vector3.forward));
+                RenderSettings.skybox = m;
+            }
             if (sky != null)
             {
                 var m = new Material(sky);
