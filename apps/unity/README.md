@@ -323,3 +323,39 @@ From the second check on Kirill's PC (commit fc354b5: 349 FPS, 11.1 M triangles,
 
 Run in Unity 6000.7.0f1 on 2026-12-23 (RTX 5070 Ti, 1920 x 1080, together with the houses of PR #142): no errors; driver view
 in full traffic 178 to 197 FPS with people, 270 with them hidden in the same build. Frame rate on a phone is unmeasured.
+
+## Swedish houses, closer together (2026-12-23)
+
+- **Houses are built in code again, as eight Swedish types** (`SwedishHouse.cs`): stone blocks with shops, landshövdingehus,
+  1940s blocks with balconies, wooden rows, falu red cottages, villas with glazed verandas, barns and sheds. The
+  Quaternius villas are gone. Walls have openings with frames, casings and reveals; roofs have eaves, gutters, chimneys.
+- **Textures**: tiles, brick, granite and plaster from Poly Haven (CC0, `ASSETS.md`); panel, sheet metal, windows, shop
+  displays and signs drawn by `scripts/unity/house_textures.py`. The colour sits in the vertices, so one material per
+  surface is enough (`TownHouse.shader`, built-in pipeline only).
+- **Layout** (`TownDressing.Houses.cs`): footprints are tested as rectangles, so rows can stand wall to wall. Hela stan has
+  8,400 houses and sheds instead of 5,500. Villas are 3-5 m apart (was 7-16).
+- **View at junctions**, 320 give-way and stop lines checked with rays: from 2.5 m behind the line nothing blocks the
+  view 70 m each way, as before. From 10 m back, 30 m each way is now always clear (59 of 640 rays were blocked);
+  50-70 m away more is hidden than before, because rows no longer have gaps.
+- Checked outside Unity by running this code against a small stand-in for UnityEngine. The shader has not been compiled
+  there. FPS and phone: see the pull request.
+
+## Swedish trees (2026-12-23)
+
+- **Birch, linden, pine, spruce, lilac, spirea, roses and grass, built in code** (`SwedishTree.cs`): a bent trunk and a crown of
+  cards, each a picture of a twig with the background cut out (`TownLeaf.shader`). Both pictures, `leaf.png` and `bark.jpg`, are
+  drawn by `scripts/unity/tree_textures.py`.
+- Streets get birches and lindens, gardens also pines and spruces, the countryside birches, spruces and pines
+  (`TownDressing.Trees.cs`). Trunks stand exactly where they stood, so nothing the car can hit has moved.
+- They share the houses' near and far versions. Hela stan needs fewer triangles than with the low-poly models.
+- Switch: `RealTrees` on TownDressing. Off gives the low-poly models back.
+
+## Street details (2026-12-23)
+
+- **Things on the pavement**: parked bikes, cafe tables, benches, flower tubs, signboards, bins, granite bollards, electric boxes
+  and yellow letter boxes, in a strip 0.55 m from the kerb (`TownDressing.Street.cs`, `SwedishStreet.cs`). Many in the centre, few
+  among the villas, none at junction corners or within 12 m of a zebra. They are solid.
+- **In the road**: manhole covers, gullies, sealed cracks and patched trenches. Flat, nothing to hit.
+- **Gardens**: letter boxes, wheelie bins, now and then a Swedish flag. **Lamps**: old town lanterns in the centre, slim steel
+  posts elsewhere. The pavement is concrete grey with a row of small stones along the kerb.
+- `street.png` is drawn by `scripts/unity/street_textures.py`. Switch: `StreetThings` on TownDressing.
