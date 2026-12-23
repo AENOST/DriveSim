@@ -111,8 +111,8 @@ namespace DriveSim.Game
                 if (!roadRural[q]) for (double s = 0; s <= roads[q].Key.Length; s += 20) far = Mathf.Max(far, (P(roads[q].Key.PointAt(s)) - townCentre).magnitude);
             townRadius = Mathf.Max(200f, far * 0.75f);
 
-            int i = 0;
-            for (int q = 0; q < roads.Count; q++) { if (!roadRural[q]) Pavements(roads[q].Key, roads[q].Value, i); i++; }
+            PavementLevels(roads);
+            for (int q = 0; q < roads.Count; q++) if (!roadRural[q]) Pavements(roads[q].Key, roads[q].Value, paveLevel[q]);
             Details(track);   // first, so trees and houses keep clear of what the details author placed
             foreach (var r in roads) if (r.Key.IsRing) IslandTrees(r.Key, r.Value);
             for (int q = 0; q < roads.Count; q++) { if (roadRural[q]) Countryside(roads[q].Key, roads[q].Value); else StreetFurniture(roads[q].Key, roads[q].Value); }
@@ -183,11 +183,41 @@ namespace DriveSim.Game
 
         // ---- pavements and kerbs
 
-        void Pavements(Lane lane, float hw, int index)
+        int[] paveLevel;               // per road: which of a few heights its pavement has
+        const float LevelStep = 0.003f;
+
+        /// <summary>Where two pavements overlap at a corner they must not lie at the same height, or they flicker. Each road
+        /// takes the lowest level that no road it meets has, so a town of 66 streets needs a few levels of 3 mm and no
+        /// pavement ends in a step.</summary>
+        void PavementLevels(List<KeyValuePair<Lane, float>> roads)
+        {
+            const float cell = 4f;
+            paveLevel = new int[roads.Count];
+            var at = new Dictionary<long, List<int>>(); var met = new HashSet<int>();
+            for (int q = 0; q < roads.Count; q++)
+            {
+                if (roadRural[q]) continue;
+                Lane lane = roads[q].Key; float off = roads[q].Value + PavementWidth * 0.5f; var mine = new HashSet<long>(); met.Clear();
+                for (double s = 0; s < lane.Length; s += 2)
+                {
+                    Vector2 a = P(lane.PointAt(s)), d = (P(lane.PointAt(System.Math.Min(s + 0.5, lane.Length - 1e-6))) - a).normalized, n = new Vector2(-d.y, d.x) * off;
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        Vector2 p = a + n * side; int cx = Mathf.FloorToInt(p.x / cell), cy = Mathf.FloorToInt(p.y / cell); mine.Add(((long)cx << 32) ^ (uint)cy);
+                        for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++)
+                            if (at.TryGetValue(((long)(cx + x) << 32) ^ (uint)(cy + y), out var others)) foreach (int o in others) met.Add(paveLevel[o]);
+                    }
+                }
+                while (met.Contains(paveLevel[q])) paveLevel[q]++;
+                foreach (long c in mine) { if (!at.TryGetValue(c, out var l)) at[c] = l = new List<int>(); l.Add(q); }
+            }
+        }
+
+        void Pavements(Lane lane, float hw, int level)
         {
             // Each lane gets a pavement both sides, cut wherever it would lie on another road - that is what
             // opens the corners at junctions without the track having to say where the junctions are.
-            float lift = KerbHeight + index * 0.002f;   // overlapping corners must not flicker
+            float lift = KerbHeight + level * LevelStep;
             int n = Mathf.Max(8, (int)(lane.Length / 2.0));
             for (int side = -1; side <= 1; side += 2)
             {
@@ -265,7 +295,7 @@ namespace DriveSim.Game
                     if (edge < radius || edge > PavementWidth - width * 0.5f || !Free(p, radius)) continue;
                     if (boxes.Exists(box => (box - p).sqrMagnitude < spacing * spacing)) continue;
                     float yaw = Mathf.Atan2(forward.x, forward.y) * Mathf.Rad2Deg + (side > 0 ? 180f : 0f);
-                    if (!LocalDriveSimModel.Place(asset, path, transform, V(p, KerbHeight + i * 0.002f),
+                    if (!LocalDriveSimModel.Place(asset, path, transform, V(p, KerbHeight + paveLevel[i] * LevelStep),
                         Quaternion.Euler(0f, yaw, 0f), width, length)) continue;
                     boxes.Add(p);
                     Solids.Add(Obstacle.Box(new Vec2(p.x, p.y), new Vec2(forward.x, forward.y), length * 0.5f, width * 0.5f));
