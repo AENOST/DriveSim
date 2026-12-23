@@ -73,6 +73,18 @@ namespace DriveSim.Game
             return f;
         }
 
+        Renderer[] drawn;
+        /// <summary>Is any camera, a mirror's too, drawing this figure or its shadow?</summary>
+        public bool Seen
+        {
+            get
+            {
+                if (drawn == null) drawn = GetComponentsInChildren<Renderer>(true);
+                foreach (var r in drawn) if (r != null && r.isVisible) return true;
+                return false;
+            }
+        }
+
         /// <summary>From now on this figure is that person: their height and their way of walking.</summary>
         public void Become(string id, int look)
         {

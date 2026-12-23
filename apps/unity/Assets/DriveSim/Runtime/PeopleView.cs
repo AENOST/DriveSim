@@ -2,8 +2,9 @@
 // body, taken from a small stock and given back when they are out of sight, so the cost is the same however big the
 // town is. Somebody using a crossing always comes before somebody on the pavement: the learner has to see them.
 //
-// On the pavement people keep out of each other's way and round trees and lamp posts. That moves only the drawing, by
-// at most 65 cm, and never anybody who is crossing or about to: there the picture is exactly what is judged.
+// On the pavement people keep out of each other's way and round trees, lamp posts, benches and parked bikes. That moves
+// only the drawing, by at most 65 cm, and never anybody who is crossing or about to: there the picture is exactly what
+// is judged.
 using System.Collections.Generic;
 using DriveSim.Sim;
 using UnityEngine;
@@ -14,14 +15,14 @@ namespace DriveSim.Game
     {
         // Bodies at once, and how far off people on the pavement are drawn. Not yet measured on a phone.
         const int Most = 90, MostPhone = 34;
-        const float FarM = 170f, FarPhoneM = 95f, TurnDegS = 260f, AsideMS = 0.9f, MostAside = 0.65f, ByWall = 0.1f;
-        const float TwinsM = 18f;
+        const float FarM = 170f, FarPhoneM = 95f, TurnDegS = 260f, AsideMS = 0.9f, AsideMS2 = 5f, MostAside = 0.65f, ByWall = 0.1f;
+        const float TwinsM = 30f, ChangeM = 70f;
         const int NewPerFrame = 3;
 
         sealed class Person
         {
-            public int I, Look, Seen; public PedestrianFigure Fig; public Vector3 Pos; public float Yaw, Aside, Y, Score, Due;
-            public Vector2 Ahead, Going; public float Room, WallOn; public bool Fresh; public string Group;
+            public int I, Look, Seen; public PedestrianFigure Fig; public Vector3 Pos; public float Yaw, Aside, AsideV, Y, Score, Due;
+            public Vector2 Ahead, Going; public float Room, WallOn; public bool Fresh, Unposed; public string Group;
         }
         struct Candidate { public int I; public float Score; }
 
@@ -36,8 +37,8 @@ namespace DriveSim.Game
         static readonly System.Comparison<Person> NearestPerson = (a, b) => a.Score.CompareTo(b.Score);
         int frame, round;
         // For the one person being placed: what is in the way across their path, metres to their left, and how close they may come.
-        struct InTheWay { public float At, Room, Weight; }
-        readonly List<InTheWay> way = new List<InTheWay>();
+        struct InTheWay { public float At, Room, Weight; public bool Beside; }
+        readonly List<InTheWay> way = new List<InTheWay>(); bool mustGiveWay;
         readonly Dictionary<WalkLoop, float> wallOn = new Dictionary<WalkLoop, float>();
 
         public PeopleView(Track track, Transform parent, IList<Obstacle> solids)
@@ -46,7 +47,7 @@ namespace DriveSim.Game
             prev = new Vec2[track.Pedestrians.Count]; onPath = new bool[prev.Length];
             if (solids != null) foreach (var o in solids)
             {
-                if (o.Radius > 1.2) continue;   // trees, posts, bins, benches; nobody walks into houses
+                if (o.IsBox ? o.HalfWidth > 0.32 || o.HalfLength > 1.9 : o.Radius > 1.2) continue;   // houses, hedges: nobody walks into those
                 long k = Key(o.Center.X, o.Center.Y); List<Obstacle> l;
                 if (!posts.TryGetValue(k, out l)) posts[k] = l = new List<Obstacle>();
                 l.Add(o);
@@ -100,28 +101,49 @@ namespace DriveSim.Game
             for (int n = list.Count - 1; n >= 0; n--)
             {
                 var p = list[n]; if (p.Seen == round) continue;
-                if (p.Fig != null)
-                {
-                    Stack<PedestrianFigure> s; if (!stock.TryGetValue(p.Look, out s)) stock[p.Look] = s = new Stack<PedestrianFigure>();
-                    p.Fig.gameObject.SetActive(false); s.Push(p.Fig);
-                }
-                shown.Remove(p.I); list.RemoveAt(n);
+                PutAway(p); shown.Remove(p.I); list.RemoveAt(n);
             }
             list.Sort(NearestPerson);   // the nearest are dressed first
+            PartTwins(sim);
         }
 
-        /// <summary>Their own look, unless somebody close by is already the same person in the same or other clothes.</summary>
+        /// <summary>People move, so two who look the same can come close to each other later on. One of them is then dressed
+        /// as somebody else, but only where nobody sees it happen: out of every camera's view, or far away.</summary>
+        void PartTwins(Simulation sim)
+        {
+            for (int a = 0; a < list.Count; a++) for (int b = a + 1; b < list.Count; b++)
+            {
+                Person p = list[a], q = list[b];
+                if (p.Look / 4 != q.Look / 4 || Vec2.Distance(sim.Pedestrians[p.I].Pos, sim.Pedestrians[q.I].Pos) > TwinsM * 0.6f) continue;
+                Person who = Unseen(q) ? q : Unseen(p) ? p : null; if (who == null) continue;
+                int look = LookFor(sim, who.I); if (look / 4 == who.Look / 4) continue;
+                PutAway(who); who.Look = look;
+                return;   // one at a time, this is looked at five times a second
+            }
+        }
+
+        static bool Unseen(Person p) { return p.Fig == null || p.Score > ChangeM || !p.Fig.Seen; }
+
+        void PutAway(Person p)
+        {
+            if (p.Fig == null) return;
+            Stack<PedestrianFigure> s; if (!stock.TryGetValue(p.Look, out s)) stock[p.Look] = s = new Stack<PedestrianFigure>();
+            p.Fig.gameObject.SetActive(false); s.Push(p.Fig); p.Fig = null;
+        }
+
+        /// <summary>Their own look, unless somebody close by is already the same person in the same or other clothes (the same
+        /// clothes count double). When everybody is close by somewhere, the one who is furthest off.</summary>
         int LookFor(Simulation sim, int i)
         {
-            string id = track.Pedestrians[i].Id; Vec2 at = sim.Pedestrians[i].Pos; int look = PedestrianFigure.LookOf(id);
-            for (int n = 1; n < 6; n++)
+            string id = track.Pedestrians[i].Id; Vec2 at = sim.Pedestrians[i].Pos; int best = 0; double furthest = -1;
+            for (int n = 0; n < 12; n++)
             {
-                bool twin = false;
-                foreach (var q in list) if (q.Look / 4 == look / 4 && Vec2.Distance(sim.Pedestrians[q.I].Pos, at) < TwinsM) { twin = true; break; }
-                if (!twin) break;
-                look = PedestrianFigure.LookOf(id + "/" + n);
+                int look = PedestrianFigure.LookOf(n == 0 ? id : id + "/" + n); double nearest = TwinsM;
+                foreach (var q in list) if (q.I != i && q.Look / 4 == look / 4) nearest = System.Math.Min(nearest, Vec2.Distance(sim.Pedestrians[q.I].Pos, at) * (q.Look == look ? 0.5 : 1));
+                if (nearest > furthest) { furthest = nearest; best = look; }
+                if (nearest >= TwinsM) break;
             }
-            return look;
+            return best;
         }
 
         void Consider(Simulation sim, IList<int> people, Vector3 eye, float farM)
@@ -146,7 +168,7 @@ namespace DriveSim.Game
                 if (stock.TryGetValue(p.Look, out s) && s.Count > 0) { p.Fig = s.Pop(); p.Fig.gameObject.SetActive(true); }
                 else if (made < NewPerFrame || p.Score < 12f) { p.Fig = PedestrianFigure.Build(p.Look, parent); made++; }
                 else continue;
-                p.Fig.Become(track.Pedestrians[p.I].Id, p.Look);
+                p.Fig.Become(track.Pedestrians[p.I].Id, p.Look); p.Unposed = true;
             }
         }
 
@@ -171,14 +193,22 @@ namespace DriveSim.Game
         void Step(Simulation sim, Person p, Vector3 eye, float dt)
         {
             float d2 = (p.Pos.x - eye.x) * (p.Pos.x - eye.x) + (p.Pos.z - eye.z) * (p.Pos.z - eye.z);
-            float aside = p.Room > 0f && d2 < 60f * 60f ? Aside(p) : 0f;
-            p.Aside = p.Fresh ? aside : Mathf.MoveTowards(p.Aside, aside, AsideMS * dt);
+            mustGiveWay = false; float aside = p.Room > 0f && d2 < 60f * 60f ? Aside(p) : 0f;
+            if (p.Fresh) { p.Aside = aside; p.AsideV = 0f; }
+            else if (dt > 0f)
+            {
+                // Sideways only as part of walking: who stands still stays put, unless they must be back on their line
+                // or somebody comes who will not step aside.
+                float most = Mathf.Abs(p.Aside) > p.Room ? AsideMS : Mathf.Clamp(0.7f * (p.Going.x * p.Ahead.x + p.Going.y * p.Ahead.y), mustGiveWay ? 0.35f : 0f, AsideMS);
+                p.AsideV = Mathf.MoveTowards(p.AsideV, Mathf.Clamp((aside - p.Aside) * 7f, -most, most), AsideMS2 * dt);
+                p.Aside += Mathf.Clamp(p.AsideV, -most, most) * dt;
+            }
             p.Fresh = false;
             Vector3 at = p.Pos + new Vector3(-p.Ahead.y, 0f, p.Ahead.x) * p.Aside;
 
             // Far off, every third frame is enough: nobody can tell, and it is most of the people.
             p.Due += dt;
-            if (dt > 0f && d2 > 45f * 45f && (frame + p.I) % 3 != 0) return;
+            if (!p.Unposed && dt > 0f && d2 > 45f * 45f && (frame + p.I) % 3 != 0) return;
             var st = sim.Pedestrians[p.I]; var spec = track.Pedestrians[p.I]; var doing = PedestrianFigure.Doing.Strolling; float share = 0f;
             if (st.Active && spec.Loop == null && OnCrossing(st.Pos)) { doing = PedestrianFigure.Doing.Crossing; share = Crossed(spec, st); }
             else if (!st.Active && spec.Loop == null && ByCrossing(st.Pos))
@@ -187,7 +217,7 @@ namespace DriveSim.Game
                 for (float s = 0.1f; s <= 1.05f; s += 0.1f)
                     if (sim.PedestrianAt(p.I, sim.Time + s).Active) { doing = PedestrianFigure.Doing.AboutToCross; share = 1f - s; break; }
             }
-            p.Fig.Pose(at, p.Yaw, doing, share, p.Due); p.Due = 0f;
+            p.Fig.Pose(at, p.Yaw, doing, share, p.Due); p.Due = 0f; p.Unposed = false;
         }
 
         static float Crossed(PedestrianSpec spec, PedestrianState st)
@@ -219,14 +249,22 @@ namespace DriveSim.Game
             for (int x = cx - 1; x <= cx + 1; x++) for (int y = cy - 1; y <= cy + 1; y++)
             {
                 List<Obstacle> l; if (!posts.TryGetValue(((long)x << 32) ^ (uint)y, out l)) continue;
-                foreach (var o in l) Meet(p, (float)o.Center.X, (float)o.Center.Y, (float)(o.IsBox ? System.Math.Max(o.HalfWidth, 0.2) : o.Radius) + 0.33f, 1.6f, Vector2.zero);
+                foreach (var o in l)
+                {
+                    // Half its size along and across the way they walk. A bike stand is 3.5 m long: it is in the way until its end.
+                    float c = Mathf.Abs((float)o.Axis.X * p.Ahead.x + (float)o.Axis.Y * p.Ahead.y), n = Mathf.Sqrt(Mathf.Max(0f, 1f - c * c));
+                    float along = o.IsBox ? c * (float)o.HalfLength + n * (float)o.HalfWidth : (float)o.Radius, across = o.IsBox ? n * (float)o.HalfLength + c * (float)o.HalfWidth : (float)o.Radius;
+                    Meet(p, (float)o.Center.X, (float)o.Center.Y, across + 0.25f, 3.2f, Vector2.zero, along, 2f);
+                }
             }
             foreach (var q in list)
             {
                 if (q == p || q.Fig == null) continue;
                 float dx = q.Pos.x - p.Pos.x, dz = q.Pos.z - p.Pos.z; if (dx * dx + dz * dz > 16f) continue;
                 bool friends = q.Group != null && q.Group == p.Group, meeting = q.Ahead.x * p.Ahead.x + q.Ahead.y * p.Ahead.y < 0f;
-                Meet(p, q.Pos.x - q.Ahead.y * q.Aside, q.Pos.z + q.Ahead.x * q.Aside, friends ? 0.5f : 0.62f, meeting ? 3.4f : 1.8f, q.Going);
+                bool stays = q.Room <= 0f || q.Going.sqrMagnitude < 0.09f;   // will not step aside, so it is up to this one
+                if (q.Room <= 0f && dx * dx + dz * dz < 6f) mustGiveWay = true;
+                Meet(p, q.Pos.x - q.Ahead.y * q.Aside, q.Pos.z + q.Ahead.x * q.Aside, friends ? 0.5f : 0.62f, meeting ? 3.4f : stays ? 2.6f : 1.8f, q.Going, 0f, stays ? 2.2f : 1f);
             }
             if (way.Count == 0) return 0f;
 
@@ -243,19 +281,24 @@ namespace DriveSim.Game
         // Being too close counts most; then how far it is out of the way, a change of mind, and passing on the left.
         float Cost(float at, Person p)
         {
-            float c = Mathf.Abs(at) * 0.12f + Mathf.Abs(at - p.Aside) * 0.08f + (at > 0f ? 0.02f : 0f);
-            foreach (var w in way) c += Mathf.Max(0f, w.Room - Mathf.Abs(at - w.At)) * w.Weight;
+            float c = Mathf.Abs(at) * 0.12f + Mathf.Abs(at - p.Aside) * 0.14f + (at > 0f ? 0.02f : 0f);
+            foreach (var w in way)
+            {
+                c += Mathf.Max(0f, w.Room - Mathf.Abs(at - w.At)) * w.Weight;
+                if (w.Beside && (at - w.At) * (p.Aside - w.At) < 0f) c += 0.6f;   // to the other side, right through them
+            }
             return c;
         }
 
-        void Meet(Person p, float x, float z, float room, float reach, Vector2 going)
+        void Meet(Person p, float x, float z, float room, float reach, Vector2 going, float along = 0f, float weight = 1f)
         {
             float dx = x - p.Pos.x, dz = z - p.Pos.z, ahead = dx * p.Ahead.x + dz * p.Ahead.y;
-            if (ahead > reach || ahead < -0.7f) return;
+            ahead = ahead > along ? ahead - along : ahead < -along ? ahead + along : 0f;
+            if (ahead > reach || ahead < (along > 0f ? -0.3f : -0.7f)) return;
             // Where they will be across the path by the time we get there: somebody may be walking out of it, or into it.
             float closing = (p.Going.x - going.x) * p.Ahead.x + (p.Going.y - going.y) * p.Ahead.y, soon = Mathf.Clamp(ahead / Mathf.Max(closing, 0.4f), 0f, 1.5f);
             float across = going.y * p.Ahead.x - going.x * p.Ahead.y;
-            way.Add(new InTheWay { At = dz * p.Ahead.x - dx * p.Ahead.y + across * soon, Room = room, Weight = 1f - 0.6f * Mathf.Clamp01(ahead / reach) });
+            way.Add(new InTheWay { At = dz * p.Ahead.x - dx * p.Ahead.y + across * soon, Room = room, Weight = weight * (1f - 0.6f * Mathf.Clamp01(ahead / reach)), Beside = Mathf.Abs(ahead) < 0.6f });
         }
 
         bool OnCrossing(Vec2 p) { return Beside(p, 0); }

@@ -321,8 +321,10 @@ From the second check on Kirill's PC (commit fc354b5: 349 FPS, 11.1 M triangles,
 - **They keep out of each other's way** (`PeopleView.Aside`), and nobody walks beside their double.
 - **Check after a change to the models:** `scripts/unity/PeopleCheck.cs` measures and photographs everybody in Unity.
 
-Run in Unity 6000.7.0f1 on 2026-12-23 (RTX 5070 Ti, 1920 x 1080, together with the houses of PR #142): no errors; driver view
-in full traffic 178 to 197 FPS with people, 270 with them hidden in the same build. Frame rate on a phone is unmeasured.
+Run in Unity 6000.7.0f1 on 2026-12-23 (RTX 5070 Ti, 1920 x 1080, with the houses and the busier traffic, commit 9a5d0ff): no
+errors; driver view in the centre 209 to 212 FPS with people, 296 to 313 with them hidden in the same build. Frame rate on a
+phone is unmeasured. The run showed people walking through parked bikes, sliding sideways and doubles close together; that was
+changed afterwards and has only been checked outside Unity.
 
 ## Swedish houses, closer together (2026-12-23)
 
