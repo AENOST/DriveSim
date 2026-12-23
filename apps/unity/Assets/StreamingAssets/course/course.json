@@ -1,6 +1,6 @@
 {
   "schema": "drivesim.course/1",
-  "note": "The driving course: lessons in order, each opened by passing the one before. Add a lesson by adding an entry. 'lesson' names an authored file in ../lessons; without it the instructor plans a route with min_decisions..max_decisions junctions. See SimCore Course.cs.",
+  "note": "The driving course: lessons in order, each opened by passing the one before. Add a lesson by adding an entry. 'lesson' names an authored file in ../lessons; without it the instructor plans a route with min_decisions..max_decisions junctions. 'weather' (clear, rain, fog) and 'time' (day, evening) are how it looks; left out means a clear day. See SimCore Course.cs.",
   "lessons": [
     {
       "id": "c1.rondell",

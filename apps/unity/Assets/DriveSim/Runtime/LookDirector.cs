@@ -1,5 +1,6 @@
-// Weather, time of day and graphics quality, put in place (Kirill, 2026-12-23). SceneLook.cs adds this. It follows the
-// settings and, every frame, the learner's camera:
+// Weather, time of day and graphics quality, put in place (Kirill, 2026-12-23). SceneLook.cs adds this. Weather and
+// time come from the lesson and are put in place before it starts, never while driving (Kirill, 2026-12-24); the graphics
+// quality is the learner's setting. It keeps, every frame, the learner's camera:
 //   - the sun, sky, haze and ambient light of LookPresets.cs
 //   - the numbers all the game's shaders share (DriveSimLook.cginc): how wet it is, the nearest street lamps, the headlights
 //   - full quality: the town mirrored in the wet road (a planar reflection), and a reflection probe that moves with the
@@ -8,6 +9,7 @@
 //   - the falling rain
 // Looks only. The simulation does not know what the weather is: grip and stopping distances are those of a dry road.
 using System.Collections.Generic;
+using DriveSim.Sim;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -36,10 +38,25 @@ namespace DriveSim.Game
         readonly float[] mirrorCull = new float[32];
         const float RoadY = 0.03f;
 
-        void OnEnable() { GameSettings.Changed += Apply; }
+        static Weather lessonWeather; static bool lessonEvening;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Forget() { lessonWeather = Weather.Clear; lessonEvening = false; }
+
+        /// <summary>The weather and time of day of the lesson about to load. TrackRunner calls this before the lesson is built.</summary>
+        public static void Lesson(Weather weather, bool evening)
+        {
+            if (weather == lessonWeather && evening == lessonEvening) return;
+            lessonWeather = weather; lessonEvening = evening;
+            foreach (var d in FindObjectsByType<LookDirector>()) d.Apply();   // none yet at the very start: SceneLook applies it then
+        }
+
+        // Any setting raises Changed, the volume too: only another graphics quality is work for this.
+        void OnSettings() { if (GameSettings.Graphics != level) Apply(); }
+
+        void OnEnable() { GameSettings.Changed += OnSettings; }
         void OnDisable()
         {
-            GameSettings.Changed -= Apply; IsEvening = false; mirrorHaze = Vector2.zero;
+            GameSettings.Changed -= OnSettings; IsEvening = false; mirrorHaze = Vector2.zero;
             foreach (var g in new[] { "_DSWeather", "_DSLampColour", "_DSHeadPos", "_DSMirrorOn" }) Shader.SetGlobalVector(g, Vector4.zero);
             DropMirror();
             if (rain != null) Kill(rain); if (rainMesh != null) Kill(rainMesh); if (rainMat != null) Kill(rainMat);
@@ -47,7 +64,7 @@ namespace DriveSim.Game
         }
         static void Kill(Object o) { if (Application.isPlaying) Destroy(o); else DestroyImmediate(o); }
 
-        public void Apply() { Apply(GameSettings.Weather, GameSettings.Evening, GameSettings.Graphics); }
+        public void Apply() { Apply(lessonWeather, lessonEvening, GameSettings.Graphics); }
 
         public void Apply(Weather weather, bool evening, GraphicsLevel quality)
         {

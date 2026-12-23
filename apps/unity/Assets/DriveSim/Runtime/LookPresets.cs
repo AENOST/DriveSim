@@ -1,5 +1,6 @@
 // What clear, rain and fog look like, by day and in the evening. Numbers only; LookDirector.cs puts them in place. The clear
 // day is SceneLook's own.
+using DriveSim.Sim;
 using UnityEngine;
 
 namespace DriveSim.Game

@@ -15,11 +15,16 @@ using System.Text;
 
 namespace DriveSim.Sim
 {
+    /// <summary>What it looks like out there. It belongs to the lesson, never to the learner's settings (Kirill, 2026-12-24). Only a
+    /// look so far: rain does not change the grip.</summary>
+    public enum Weather { Clear = 0, Rain = 1, Fog = 2 }
+
     public sealed class CourseStep
     {
         public string Id, TrackFile, LessonFile;   // LessonFile: an authored lesson; null = the instructor plans a route
         public string TitleSv, TitleEn, GoalSv, GoalEn;
         public int MinDecisions, MaxDecisions;
+        public Weather Weather; public bool Evening;   // "weather": clear (when left out), rain or fog; "time": day (when left out) or evening
         public bool Planned { get { return LessonFile == null; } }
         public string Title(bool sv) { return sv ? TitleSv : TitleEn; }
         public string Goal(bool sv) { return sv ? GoalSv : GoalEn; }
@@ -62,6 +67,11 @@ namespace DriveSim.Sim
                     s.MaxDecisions = (int)Json.Num(Json.Get(d, "max_decisions", "lesson " + s.Id), "max_decisions");
                     if (s.MinDecisions < 1 || s.MaxDecisions < s.MinDecisions) throw new CourseFormatException("lesson " + s.Id + ": need 1 <= min_decisions <= max_decisions");
                 }
+                string weather = d.TryGetValue("weather", out v) && v != null ? Json.Str(v, "weather") : "clear", time = d.TryGetValue("time", out v) && v != null ? Json.Str(v, "time") : "day";
+                if (weather == "rain") s.Weather = Weather.Rain; else if (weather == "fog") s.Weather = Weather.Fog;
+                else if (weather != "clear") throw new CourseFormatException("lesson " + s.Id + ": weather must be clear, rain or fog");
+                if (time != "day" && time != "evening") throw new CourseFormatException("lesson " + s.Id + ": time must be day or evening");
+                s.Evening = time == "evening";
                 if (c.Steps.Exists(x => x.Id == s.Id)) throw new CourseFormatException("duplicate lesson id " + s.Id);
                 c.Steps.Add(s);
             }

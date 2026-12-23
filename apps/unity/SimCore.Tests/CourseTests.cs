@@ -16,6 +16,12 @@ namespace SimCore.Tests
             var course = Course.Parse(File.ReadAllText(Path.Combine(sa, "course/course.json")));
             Ok(course.Steps.Count >= 5 && course.Steps[0].Id == "c1.rondell", "course: " + course.Steps.Count + " lessons load, starting with the roundabout");
 
+            // Weather belongs to the lesson: a clear day when left out, and a misspelt one is refused, not guessed.
+            Func<string, string> one = extra => "{\"schema\":\"drivesim.course/1\",\"lessons\":[{\"id\":\"a\",\"track\":\"t\",\"lesson\":\"l\",\"title\":{\"sv\":\"\",\"en\":\"\"},\"goal\":{\"sv\":\"\",\"en\":\"\"}" + extra + "}]}";
+            var plain = Course.Parse(one("")).Steps[0]; var wet = Course.Parse(one(",\"weather\":\"rain\",\"time\":\"evening\"")).Steps[0]; int refused = 0;
+            foreach (var bad in new[] { ",\"weather\":\"snow\"", ",\"time\":\"night\"" }) try { Course.Parse(one(bad)); } catch (CourseFormatException) { refused++; }
+            Ok(plain.Weather == Weather.Clear && !plain.Evening && wet.Weather == Weather.Rain && wet.Evening && refused == 2, "course: a lesson brings its own weather and time of day");
+
             // Every lesson is real: its track loads, an authored lesson fits its track, a planned one plans within its range.
             string broken = "";
             foreach (var st in course.Steps)

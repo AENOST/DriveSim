@@ -378,10 +378,11 @@ Kirill's list, and where each thing is. Built-in pipeline, gamma colours, no new
 | Bloom | from anything brighter than white: street lamps, shop windows and signs, traffic lights, brake lamps, blinkers | `Post.shader` passes 4-6 |
 | ACES | Stephen Hill's fit | `Post.shader` pass 7 |
 
-- **Weather and evening did not exist**, so the settings have three new rows: weather (clear, rain, fog), time (day, evening)
-  and graphics (simple, medium, full). Numbers for each: `LookPresets.cs`.
-- **For show only.** The simulation does not know it rains: grip and stopping distance are those of a dry road. The settings
-  say so when rain is chosen.
+- **Weather and evening did not exist**, and since 2026-12-24 they belong to the lesson, not to the learner: `"weather"` (clear, rain, fog)
+  and `"time"` (day, evening) in `course.json`, in place before the lesson starts. Left out means a clear day. Graphics (simple, medium, full)
+  is still a setting. Numbers for each: `LookPresets.cs`.
+- **For show only.** The simulation does not know it rains: grip and stopping distance are those of a dry road. The start
+  menu of a lesson in rain says so.
 - **Phones start on medium:** bloom, ACES, materials, puddles that reflect the colour of the haze, Unity's own fog, six street lamps instead of
   sixteen. No ambient occlusion pass, no road mirror, no volumetric fog. Simple turns the last step off altogether.
   No phone has ever been measured.
