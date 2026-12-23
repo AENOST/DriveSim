@@ -292,10 +292,12 @@ namespace DriveSim.Game
             }
         }
 
-        void Tree(Vector2 p, float scale)
+        /// <summary>where: 0 a street or an island, 1 a garden, 2 the countryside. It decides what grows there.</summary>
+        void Tree(Vector2 p, float scale, int where = 0)
         {
             placed.Add(new Vector3(p.x, p.y, 1.6f * scale));
             Solids.Add(Obstacle.Circle(new Vec2(p.x, p.y), 0.25f * scale));   // the trunk; the crown is above the car
+            if (RealTree(p, scale, where)) return;   // TownDressing.Trees.cs
             if (ModelTree(p, scale)) return;   // a CC0 birch or leaf tree (TownDressing.Models.cs)
             Box(Get(Trunk), V(p, 0f), 0.35f * scale, 2.55f * scale, 0.35f * scale, Mathf.Repeat(p.x * 17f + p.y * 11f, 90f));
             int leaf = rng.Next(Leaves.Length);
@@ -306,7 +308,12 @@ namespace DriveSim.Game
             Crown(Get(Leaves[leaf]), V(p, 2.24f * scale) - offset * 0.69f, 0.84f * scale, 1.89f * scale);
         }
 
-        void Bush(Vector2 p, float scale) { if (UseModels && ModelBit(p, rng.Next(2) == 0 ? "Bush_1" : "Bush_2", 1.3f * scale)) return; Crown(Get(Leaves[rng.Next(Leaves.Length)]), V(p, 0f), 1.2f * scale, 1.0f * scale); }
+        void Bush(Vector2 p, float scale)
+        {
+            bool one = rng.Next(2) == 0;
+            if (Plant(p, one ? Green.Spirea : Green.Rose, 1.3f * scale) || (UseModels && ModelBit(p, one ? "Bush_1" : "Bush_2", 1.3f * scale))) return;
+            Crown(Get(Leaves[rng.Next(Leaves.Length)]), V(p, 0f), 1.2f * scale, 1.0f * scale);
+        }
 
         void Lamp(Vector2 p, Vector2 towardRoad)
         {
@@ -339,7 +346,7 @@ namespace DriveSim.Game
                     if (rng.NextDouble() < 0.4)
                     {
                         Vector2 t = a + left * (hw + 6f + (float)rng.NextDouble() * 12f);
-                        if (RoadEdge(t) > 4f && Free(t, 1.5f)) Tree(t, 0.9f + (float)rng.NextDouble() * 0.6f);
+                        if (RoadEdge(t) > 4f && Free(t, 1.5f)) Tree(t, 0.9f + (float)rng.NextDouble() * 0.6f, 2);
                     }
                     if (rng.NextDouble() < 0.025)   // a farm, set well back, gable to the road
                     {

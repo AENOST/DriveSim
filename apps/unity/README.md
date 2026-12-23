@@ -297,3 +297,13 @@ From the second check on Kirill's PC (commit fc354b5: 349 FPS, 11.1 M triangles,
   50-70 m away more is hidden than before, because rows no longer have gaps.
 - Checked outside Unity by running this code against a small stand-in for UnityEngine. The shader has not been compiled
   there. FPS and phone: see the pull request.
+
+## Swedish trees (2026-12-23)
+
+- **Birch, linden, pine, spruce, lilac, spirea, roses and grass, built in code** (`SwedishTree.cs`): a bent trunk and a crown of
+  cards, each a picture of a twig with the background cut out (`TownLeaf.shader`). Both pictures, `leaf.png` and `bark.jpg`, are
+  drawn by `scripts/unity/tree_textures.py`.
+- Streets get birches and lindens, gardens also pines and spruces, the countryside birches, spruces and pines
+  (`TownDressing.Trees.cs`). Trunks stand exactly where they stood, so nothing the car can hit has moved.
+- They share the houses' near and far versions. Hela stan needs fewer triangles than with the low-poly models.
+- Switch: `RealTrees` on TownDressing. Off gives the low-poly models back.

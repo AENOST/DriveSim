@@ -292,7 +292,9 @@ namespace DriveSim.Game
 
         void GardenBit(Vector2 p)
         {
-            string name = GardenBits[rng.Next(GardenBits.Length)];
+            int what = rng.Next(GardenBits.Length);
+            if (Plant(p, GardenGreens[what], GardenHeights[what])) return;
+            string name = GardenBits[what];
             ModelBit(p, name, name.StartsWith("Bush") ? 1.1f : name == "Grass_Short" ? 0.45f : 0.7f);
         }
 
