@@ -71,6 +71,7 @@ function validateTrack(t, facts) {
     need(n.kind === undefined || ['car', 'van', 'lorry', 'bus'].includes(n.kind), `npc ${n.id}: kind must be car, van, lorry or bus`);
     need(n.respawn_s === undefined || (isNum(n.respawn_s) && n.respawn_s >= 5 && n.respawn_s <= 600 && n.drive === 'careful'), `npc ${n.id}: respawn_s must be 5-600 and needs drive: careful`);
     need(n.vary_s === undefined || (isNum(n.vary_s) && n.vary_s >= 0 && n.vary_s <= 300 && n.respawn_s !== undefined), `npc ${n.id}: vary_s must be 0-300 and needs respawn_s`);
+    need(n.start_s === undefined || (isNum(n.start_s) && n.start_s >= 0 && n.respawn_s !== undefined), `npc ${n.id}: start_s must not be negative and needs respawn_s`);
     need(n.follow_s === undefined || (isNum(n.follow_s) && n.follow_s >= 1 && n.follow_s <= 4 && n.drive === 'careful'), `npc ${n.id}: follow_s must be 1-4 and needs drive: careful`);
     need(n.accel === undefined || (isNum(n.accel) && n.accel >= 1 && n.accel <= 3.5 && n.drive === 'careful'), `npc ${n.id}: accel must be 1-3.5 and needs drive: careful`);
     // Free will (2026-12-22): other ways a respawning car may come back on - other NPCs' lanes that start where its own does.

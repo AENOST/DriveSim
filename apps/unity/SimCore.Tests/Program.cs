@@ -34,8 +34,16 @@ namespace SimCore.Tests
             // Only the big town, for working on traffic (the full run takes minutes): dotnet SimCore.Tests.dll --only-helastan
             if (Array.IndexOf(args, "--only-helastan") >= 0)
             {
-                HelaStan(root);
+                HelaStan(root); Turning(root);
                 Console.WriteLine(failed == 0 ? "✔ hela stan OK – " + n + " assertions" : "✖ hela stan: " + failed + " of " + n + " assertions failed");
+                Environment.Exit(failed == 0 ? 0 : 1);
+            }
+
+            // Only how other road users turn, seconds: dotnet SimCore.Tests.dll --only-turning
+            if (Array.IndexOf(args, "--only-turning") >= 0)
+            {
+                Turning(root);
+                Console.WriteLine(failed == 0 ? "✔ turning OK – " + n + " assertions" : "✖ turning: " + failed + " of " + n + " assertions failed");
                 Environment.Exit(failed == 0 ? 0 : 1);
             }
 
@@ -1175,7 +1183,7 @@ namespace SimCore.Tests
             InstructorBrakeTests(root);
             if (!noTowns) { CourseTests(root); LivelyLessons(root); }
             ScenarioTests(root);
-            if (!noTowns) HelaStan(root);
+            if (!noTowns) { HelaStan(root); Turning(root); }
 
             Console.WriteLine(failed == 0
                 ? "✔ SimCore OK – " + n + " assertions (json, rng parity with JS, track loader, vehicle vs catalog stopping distances, rules, scoring, determinism, replay, lessons)"
