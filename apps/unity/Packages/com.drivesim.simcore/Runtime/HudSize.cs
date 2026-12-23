@@ -30,7 +30,7 @@ namespace DriveSim.Sim
         /// learner's own choice. Never so big that the two sides of the screen meet.</summary>
         public static double ButtonUnit(double w, double h, double perMm, double choice)
         {
-            return Math.Min(Math.Max(Math.Min(w, h) * 0.09, perMm * 11) * choice, Math.Min(h / 5, w / 7.5));
+            return Math.Min(Math.Max(Math.Min(w, h) * 0.09, perMm * 11) * choice, Math.Min(h * 0.195, w / 7.5));
         }
 
         /// <summary>The speedometer, across: 21 % of the screen, at least 15 mm, but it must fit in the room between the
