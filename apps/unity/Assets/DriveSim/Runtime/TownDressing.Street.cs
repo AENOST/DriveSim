@@ -91,7 +91,7 @@ namespace DriveSim.Game
                 Thing t = k < 0.26 ? Thing.Manhole : k < 0.5 ? Thing.Gully : k < 0.88 ? Thing.Seal : Thing.Patch;
                 float off = t == Thing.Gully ? hw - 0.32f : hw * (0.25f + 0.4f * (float)deco.NextDouble());
                 if (t == Thing.Manhole || t == Thing.Gully) off = Mathf.Min(off, hw - 0.32f); else off = Mathf.Min(off, hw - 1.0f);
-                Put(t, a + left * (side * off), left, 0.016f);
+                Put(t, a + left * (side * off), left, 0.034f);   // the road itself is drawn at 0.02 (SandboxSceneBuilder), its paint from 0.045
             }
         }
 
