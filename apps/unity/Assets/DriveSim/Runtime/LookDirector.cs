@@ -197,7 +197,7 @@ namespace DriveSim.Game
             {
                 RenderSettings.fogStartDistance = now.NearHazeStart; RenderSettings.fogEndDistance = now.NearHazeEnd;
                 for (int i = 0; i < mirrorCull.Length; i++) mirrorCull[i] = now.NearHazeEnd;
-                mirrorCam.layerCullDistances = mirrorCull;
+                mirrorCam.layerCullDistances = mirrorCull; mirrorCam.layerCullSpherical = true;   // measured from the eye: the slanted far plane would drop near houses
             }
             float shadows = QualitySettings.shadowDistance; bool back = GL.invertCulling;
             QualitySettings.shadowDistance = 0f; GL.invertCulling = !back;
