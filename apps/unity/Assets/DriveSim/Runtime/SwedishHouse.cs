@@ -568,6 +568,7 @@ namespace DriveSim.Game
                 foreach (int e in new[] { -1, 1 })
                 {
                     if (overEnd > 0f) QuadOut(Surf.Plaster, trim, eave + a * (e * (hl + 0.01f)) - Vector3.up * 0.24f, slope, Vector3.up * 0.26f, a * e);   // barge board
+                    else QuadOut(wallS, wall, eave + a * (e * hl) - Vector3.up * thick, slope, Vector3.up * thick, a * e);   // the roof's own edge: open, it let a line of sun through to the street
                     if (overEnd > 0f && detail) QuadOut(Surf.Plaster, trim, eave + a * (e * (hl - 0.015f)) - Vector3.up * 0.24f, slope, Vector3.up * 0.26f, a * -e);
                 }
                 if (detail) Beam(Surf.Metal, Zinc, eave - a * hl + b * (k * 0.06f) - Vector3.up * 0.05f, a * (2 * hl), 0.12f);

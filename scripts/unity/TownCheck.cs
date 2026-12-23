@@ -19,9 +19,9 @@ namespace DriveSim.EditorTools
             try
             {
                 r.AppendLine(Application.unityVersion + ", " + SystemInfo.graphicsDeviceName + ", " + SystemInfo.graphicsDeviceType + ", colour space " + QualitySettings.activeColorSpace);
-                foreach (string n in new[] { "TownHouse", "TownLeaf" })
+                foreach (string n in new[] { "Houses/TownHouse", "Houses/TownLeaf", "Sky" })
                 {
-                    var s = Resources.Load<Shader>("DriveSim/Houses/" + n);
+                    var s = Resources.Load<Shader>("DriveSim/" + n);
                     if (s == null) { r.AppendLine("SHADER MISSING " + n); bad = true; continue; }
                     r.AppendLine("shader " + s.name + ": supported " + s.isSupported + ", errors " + ShaderUtil.ShaderHasError(s)); if (!s.isSupported || ShaderUtil.ShaderHasError(s)) bad = true;
                     foreach (var m in ShaderUtil.GetShaderMessages(s)) r.AppendLine("  " + m.severity + " line " + m.line + ": " + m.message + " [" + m.platform + "]");

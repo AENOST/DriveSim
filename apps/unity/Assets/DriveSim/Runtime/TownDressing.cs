@@ -192,7 +192,7 @@ namespace DriveSim.Game
             for (int side = -1; side <= 1; side += 2)
             {
                 if (lane.IsRing && (lane.Ccw ? side > 0 : side < 0)) continue;   // a ring's inner side is the island
-                float inner = hw, outer = hw + PavementWidth;
+                float inner = hw, outer = hw + PavementWidth; bool open = true; Vector2 endI = Vector2.zero, endO = Vector2.zero;
                 for (int k = 0; k < n; k++)
                 {
                     double s0 = lane.Length * k / n, s1 = lane.Length * (k + 1) / n;
@@ -209,8 +209,10 @@ namespace DriveSim.Game
                         ai = a + ra * inner; ao = a + ra * outer; bi = b + rb * inner; bo = b + rb * outer;
                     }
                     Vector2 mid = (a + b) * 0.5f + left * (inner + outer) * 0.5f;
-                    if (RoadEdge(mid) < PavementWidth * 0.5f - 0.05f) continue;   // lies on another road
-                    if (RoadEdge(ao) < -0.05f || RoadEdge(bo) < -0.05f) continue;
+                    if (RoadEdge(mid) < PavementWidth * 0.5f - 0.05f || RoadEdge(ao) < -0.05f || RoadEdge(bo) < -0.05f)   // lies on another road
+                    { if (!open) KerbEnd(endI, endO, lift); open = true; continue; }
+                    if (open && k > 0) KerbEnd(ai, ao, lift);
+                    open = false; endI = bi; endO = bo;
                     // Unity draws clockwise faces; which order is clockwise flips with the side of the road.
                     var top = Get(Pavement); var kerb = Get(Kerb);
                     const float strip = 0.11f; Vector2 am = Vector2.Lerp(ai, ao, strip), bm = Vector2.Lerp(bi, bo, strip); var setts = Get(Setts);
@@ -227,6 +229,14 @@ namespace DriveSim.Game
                     }
                 }
             }
+        }
+
+        /// <summary>Where a pavement stops at a corner: a kerb across its end, seen from both sides, instead of a gap with
+        /// grass in it.</summary>
+        void KerbEnd(Vector2 i, Vector2 o, float lift)
+        {
+            var kerb = Get(Kerb);
+            kerb.Quad(V(i, 0f), V(o, 0f), V(o, lift), V(i, lift)); kerb.Quad(V(o, 0f), V(i, 0f), V(i, lift), V(o, lift));
         }
 
         // ---- trees and lamps

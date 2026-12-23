@@ -43,7 +43,7 @@ namespace DriveSim.Game
                 case Thing.WheelBin: g.Box(Surf.Metal, g.Chance(0.5f) ? C(58, 84, 62) : C(64, 66, 68), 0f, 0.08f, 0f, 0.52f, 0.86f, 0.56f, false); g.Box(Surf.Metal, C(44, 58, 48), 0f, 0.94f, -0.02f, 0.58f, 0.08f, 0.66f, true); break;
                 case Thing.Manhole: g.Decal(0, 300, 256, 256, 0.34f, 0.34f); break;
                 case Thing.Gully: g.Decal(256, 300, 256, 256, 0.26f, 0.26f); break;
-                case Thing.Seal: g.Decal(g.Chance(0.5f) ? 0 : 512, 556, 512, 212, 1.9f, 0.8f); break;
+                case Thing.Seal: g.Decal(g.Chance(0.5f) ? 0 : 512, 564, 512, 196, 1.9f, 0.74f); break;
                 default: g.Decal(0, 768, 1024, 128, 3.6f, 0.45f); break;
             }
         }
