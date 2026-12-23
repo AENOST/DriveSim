@@ -13,4 +13,11 @@ The rules are in `docs/design/adr/0015-third-party-3d-models.md`. In short: **CC
 |---|---|---|---|---|
 | `Quaternius/Resources/DriveSim/CC0/Nature/` | Ultimate Nature Pack (Jun 2019): birches, leaf trees, bushes, flowers, grass | Quaternius | CC0-1.0 | https://opengameart.org/content/low-poly-nature-pack-1 |
 | `Quaternius/License-UltimateNaturePack.txt` | Ultimate Nature Pack (Jun 2019): its licence file | Quaternius | CC0-1.0 | https://opengameart.org/content/low-poly-nature-pack-1 |
-| `Quaternius/Resources/DriveSim/CC0/Buildings/` | Ultimate Textured Building Pack (Dec 2019): three villas, "Models with Materials" | Quaternius | CC0-1.0 | https://opengameart.org/content/lowpoly-buildings-pack |
+| `PolyHaven/Resources/DriveSim/CC0/Houses/tile.jpg` | Roof 09: colour, evened out and made neutral so the game can tint it | Poly Haven | CC0-1.0 | https://polyhaven.com/a/roof_09 |
+| `PolyHaven/Resources/DriveSim/CC0/Houses/tile_n.jpg` | Roof 09: normal map | Poly Haven | CC0-1.0 | https://polyhaven.com/a/roof_09 |
+| `PolyHaven/Resources/DriveSim/CC0/Houses/brick.jpg` | Red Brick: colour, evened out and made neutral so the game can tint it | Poly Haven | CC0-1.0 | https://polyhaven.com/a/red_brick |
+| `PolyHaven/Resources/DriveSim/CC0/Houses/brick_n.jpg` | Red Brick: normal map | Poly Haven | CC0-1.0 | https://polyhaven.com/a/red_brick |
+| `PolyHaven/Resources/DriveSim/CC0/Houses/stone.jpg` | Granite Wall: colour, evened out and made neutral so the game can tint it | Poly Haven | CC0-1.0 | https://polyhaven.com/a/granite_wall |
+| `PolyHaven/Resources/DriveSim/CC0/Houses/stone_n.jpg` | Granite Wall: normal map | Poly Haven | CC0-1.0 | https://polyhaven.com/a/granite_wall |
+| `PolyHaven/Resources/DriveSim/CC0/Houses/plaster.jpg` | Painted Plaster Wall: colour, evened out and made neutral so the game can tint it | Poly Haven | CC0-1.0 | https://polyhaven.com/a/painted_plaster_wall |
+| `PolyHaven/Resources/DriveSim/CC0/Houses/plaster_n.jpg` | Painted Plaster Wall: normal map | Poly Haven | CC0-1.0 | https://polyhaven.com/a/painted_plaster_wall |

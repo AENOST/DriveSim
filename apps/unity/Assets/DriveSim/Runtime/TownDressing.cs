@@ -35,18 +35,7 @@ namespace DriveSim.Game
         static readonly Color LampGrey = new Color(0.23f, 0.29f, 0.35f);
         static readonly Color LampGlow = new Color(0.90f, 0.93f, 0.90f);
         static readonly Color Window = new Color(0.24f, 0.31f, 0.36f);
-        static readonly Color WindowSky = new Color(0.32f, 0.39f, 0.44f);
-        static readonly Color Trim = new Color(0.68f, 0.66f, 0.60f);
-        static readonly Color Door = new Color(0.25f, 0.27f, 0.29f);
-        // Facades seen in Swedish small towns: falu red, ochre, white, pale yellow, grey-blue, brick, sage.
-        static readonly Color[] Facades =
-        {
-            new Color(0.61f, 0.22f, 0.18f), new Color(0.78f, 0.61f, 0.40f), new Color(0.88f, 0.88f, 0.83f),
-            new Color(0.91f, 0.82f, 0.61f), new Color(0.55f, 0.67f, 0.76f), new Color(0.67f, 0.40f, 0.31f),
-            new Color(0.61f, 0.71f, 0.63f),
-        };
         static readonly Color[] Roofs = { new Color(0.20f, 0.24f, 0.29f), new Color(0.49f, 0.23f, 0.18f), new Color(0.35f, 0.40f, 0.46f) };
-        static readonly Color FaluRed = new Color(0.58f, 0.20f, 0.16f);   // farmhouses along the country road
         static readonly Color[] Leaves = { new Color(0.29f, 0.43f, 0.23f), new Color(0.36f, 0.49f, 0.26f), new Color(0.23f, 0.36f, 0.21f) };
         // ---- END LOOK
 
@@ -104,7 +93,7 @@ namespace DriveSim.Game
             catch (IOException ex) { Debug.LogError("TownDressing: could not read " + path + ": " + ex.Message, this); return; }
 
             rng = new System.Random(Hash(track.Id));
-            modelTrees = modelVillas = modelBits = 0;
+            modelTrees = modelBits = 0;
             // The streets: a two-way track's carriageways at their own widths, or an older track's lanes at LaneWidth.
             var roads = new List<KeyValuePair<Lane, float>>();
             if (track.Carriageways.Count > 0) foreach (var cw in track.Carriageways) { roads.Add(new KeyValuePair<Lane, float>(cw.Line, (float)cw.Width * 0.5f)); roadRural.Add(cw.Rural); }
@@ -126,11 +115,11 @@ namespace DriveSim.Game
             Details(track);   // first, so trees and houses keep clear of what the details author placed
             foreach (var r in roads) if (r.Key.IsRing) IslandTrees(r.Key, r.Value);
             for (int q = 0; q < roads.Count; q++) { if (roadRural[q]) Countryside(roads[q].Key, roads[q].Value); else StreetFurniture(roads[q].Key, roads[q].Value); }
-            Houses(roads);
+            Houses(roads, track);
             GravelBoxes(roads);
             Flush();
             FlushSquares();
-            if (UseModels) Debug.Log("TownDressing: " + modelTrees + " model trees, " + modelVillas + " model villas, " + modelBits + " garden plants in " + squares.Count + " squares", this);
+            Debug.Log("TownDressing: " + modelTrees + " model trees, " + lots.Count + " houses, " + modelBits + " garden plants in " + squares.Count + " squares", this);
             BuiltFor = track.Id;
         }
 
@@ -140,7 +129,7 @@ namespace DriveSim.Game
             var doomed = new List<GameObject>();
             foreach (Transform c in transform) doomed.Add(c.gameObject);
             foreach (GameObject g in doomed) { DropMeshes(g); Remove(g); }
-            batches.Clear(); segA.Clear(); segB.Clear(); segHw.Clear(); placed.Clear(); Solids.Clear(); BuiltFor = null; segGrid.Clear(); roadRural.Clear();
+            batches.Clear(); segA.Clear(); segB.Clear(); segHw.Clear(); placed.Clear(); Solids.Clear(); BuiltFor = null; segGrid.Clear(); roadRural.Clear(); lots.Clear(); lotGrid.Clear();
         }
 
         // ---- where the roads are
@@ -187,7 +176,7 @@ namespace DriveSim.Game
         bool Free(Vector2 p, float r)
         {
             foreach (var o in placed.Near(p)) if ((new Vector2(o.x, o.y) - p).sqrMagnitude < (o.z + r) * (o.z + r)) return false;
-            return true;
+            return !HouseNear(p, r);
         }
 
         // ---- pavements and kerbs
@@ -285,7 +274,7 @@ namespace DriveSim.Game
                     Vector2 p = a + left * side * off;
                     if (RoadEdge(p) < 0.8f || !Free(p, 1.5f)) continue;
                     if (lamp && side < 0) Lamp(p, -side * left);
-                    else if (rng.NextDouble() < 0.7) Tree(p, 0.8f + (float)rng.NextDouble() * 0.5f);
+                    else if (rng.NextDouble() < TreeChance(p)) Tree(p, 0.8f + (float)rng.NextDouble() * 0.5f);
                 }
             }
         }
@@ -330,70 +319,10 @@ namespace DriveSim.Game
             Box(Get(LampGlow), V(arm, 4.95f), 0.38f, 0.065f, 0.25f, 0f);
         }
 
-        // ---- houses
+        // ---- houses: TownDressing.Houses.cs
 
         /// <summary>0 in the middle of town, 1 at the edge of the built-up area and beyond.</summary>
         float Density(Vector2 p) { return Mathf.Clamp01((p - townCentre).magnitude / townRadius); }
-
-        void Houses(List<KeyValuePair<Lane, float>> roads)
-        {
-            // Houses stand in rows along the streets, fronts to the road. How tightly depends on where in town
-            // (Kirill, 2026-12-14: "centrum mer packat än utsidan"): in the middle, blocks shoulder to shoulder, up
-            // to three rows deep and 3-6 floors; further out, gaps and 2-4 floors; at the edge, villas with front
-            // gardens, wide gaps and a tree. A spot is kept only if the whole footprint stays off every road and
-            // pavement and clear of what already stands (trees, lamps, other houses). Never along a country road.
-            for (int q = 0; q < roads.Count; q++)
-            {
-                if (roadRural[q]) continue;
-                Lane lane = roads[q].Key; float setback = roads[q].Value + PavementWidth + 1.5f;
-                if (lane.IsRing) continue;
-                for (int row = 0; row < 3; row++)
-                    for (int side = -1; side <= 1; side += 2)
-                    {
-                        double s = 4 + rng.NextDouble() * 4;
-                        while (s < lane.Length - 4)
-                        {
-                            float r = Density(P(lane.PointAt(s)));
-                            bool core = r < 0.3f, villa = r > 0.65f;
-                            float w = villa ? 9f + (float)rng.NextDouble() * 3f : core ? 10f + (float)rng.NextDouble() * 8f : 8f + (float)rng.NextDouble() * 6f;
-                            float depth = villa ? 8f + (float)rng.NextDouble() * 2f : core ? 9f + (float)rng.NextDouble() * 4f : 7f + (float)rng.NextDouble() * 4f;
-                            float gap = villa ? 7f + (float)rng.NextDouble() * 9f : core ? 0.2f + (float)rng.NextDouble() * 1.0f : 1.5f + (float)rng.NextDouble() * 3.5f;
-                            double sm = s + w * 0.5;
-                            if (sm > lane.Length - 2) break;
-                            float keep = row == 0 ? (villa ? 0.85f : 1f) : row == 1 ? (core ? 0.9f : villa ? 0f : 0.6f) : (core ? 0.7f : 0f);
-                            if (rng.NextDouble() < keep)
-                            {
-                                Vector2 a = P(lane.PointAt(sm)), b = P(lane.PointAt(System.Math.Min(sm + 0.5, lane.Length)));
-                                Vector2 d = (b - a).normalized, left = new Vector2(-d.y, d.x) * side;
-                                float behind = core ? 4f : 7f;
-                                float off = setback + (villa ? 4f : 0f) + depth * 0.5f + row * (depth + behind);
-                                Vector2 p = a + left * off;
-                                int floors = core ? 3 + rng.Next(4) : villa ? 1 + rng.Next(2) : 2 + rng.Next(3);
-                                if (TryHouse(p, d, left, w, depth, PavementWidth + 1.5f, floors, villa && row == 0) && villa && rng.NextDouble() < 0.6)
-                                {
-                                    Vector2 t = p + left * (depth * 0.5f + 3f) + d * ((float)rng.NextDouble() - 0.5f) * w;
-                                    if (RoadEdge(t) > 3f && Free(t, 1.2f)) Tree(t, 0.8f + (float)rng.NextDouble() * 0.4f);
-                                }
-                            }
-                            s += w + gap;
-                        }
-                    }
-            }
-        }
-
-        bool TryHouse(Vector2 p, Vector2 along, Vector2 out_, float w, float depth, float clearOfKerb, int floors, bool villa = false)
-        {
-            float radius = Mathf.Sqrt(w * w + depth * depth) * 0.5f;
-            if (!Free(p, radius * 0.8f)) return false;
-            for (int cx = -1; cx <= 1; cx += 2)
-                for (int cy = -1; cy <= 1; cy += 2)
-                    if (RoadEdge(p + along * (w * 0.5f * cx) + out_ * (depth * 0.5f * cy)) < clearOfKerb) return false;
-            placed.Add(new Vector3(p.x, p.y, radius * 0.8f));
-            if (villa && ModelVilla(p, along, out_, w, depth)) return true;   // a CC0 villa with a front garden
-            float yaw = Mathf.Atan2(along.x, along.y) * Mathf.Rad2Deg;
-            House(p, yaw, w, depth, floors);
-            return true;
-        }
 
         // ---- the country road: no pavements, lamps or houses in rows - trees in loose groups and now and then a farm
 
@@ -415,73 +344,12 @@ namespace DriveSim.Game
                     if (rng.NextDouble() < 0.025)   // a farm, set well back, gable to the road
                     {
                         Vector2 f = a + left * (hw + 28f + (float)rng.NextDouble() * 10f);
-                        float radius = 7f;
-                        if (RoadEdge(f) < 12f || !Free(f, radius)) continue;
-                        placed.Add(new Vector3(f.x, f.y, radius));
-                        House(f, Mathf.Atan2(left.x, left.y) * Mathf.Rad2Deg, 7f, 11f, 1, FaluRed);
-                        Vector2 barn = f + d * 16f;
-                        if (RoadEdge(barn) > 12f && Free(barn, 8f)) { placed.Add(new Vector3(barn.x, barn.y, 8f)); House(barn, Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg, 14f, 9f, 1, FaluRed); }
+                        if (RoadEdge(f) < 12f || !Free(f, 7f) || !AddLot(HouseKind.Cottage, f, -left, 11f, 8f, 5f)) continue;
+                        Vector2 barn = f + d * 17f + left * 3f;
+                        if (RoadEdge(barn) > 12f && Free(barn, 8f)) AddLot(HouseKind.Barn, barn, -left, 15f, 9f, 5f);
                     }
                 }
             }
-        }
-
-        void House(Vector2 p, float yaw, float w, float depth, int floors) { House(p, yaw, w, depth, floors, null); }
-
-        void House(Vector2 p, float yaw, float w, float depth, int floors, Color? colour)
-        {
-            const float floorH = 3f;
-            float h = floors * floorH + 0.4f;
-            float yr = yaw * Mathf.Deg2Rad;   // yaw = atan2(along.x, along.y): along the road is (sin, cos)
-            Solids.Add(Obstacle.Box(new Vec2(p.x, p.y), new Vec2(Mathf.Sin(yr), Mathf.Cos(yr)), w * 0.5f, depth * 0.5f));
-            Color facade = colour ?? Facades[rng.Next(Facades.Length)];
-            Box(Get(facade), V(p, 0f), depth, h, w, yaw);   // box along the road: length w on the road's axis
-            var trim = Get(Trim);
-            Box(trim, V(p, 0f), depth + 0.08f, 0.30f, w + 0.08f, yaw);
-            Box(trim, V(p, h - 0.22f), depth + 0.16f, 0.22f, w + 0.16f, yaw);
-            // Gable roof along the long side.
-            float roofH = 1.6f + (float)rng.NextDouble() * 1.4f;
-            var roof = Get(Roofs[rng.Next(Roofs.Length)]);
-            if (floors >= 4 && Mathf.Repeat(p.x * 0.17f + p.y * 0.31f, 1f) > 0.52f)
-            {
-                Box(roof, V(p, h), depth + 0.6f, 0.28f, w + 0.6f, yaw);
-                Box(roof, V(p, h + 0.28f), depth * 0.46f, roofH * 0.48f, w * 0.45f, yaw);
-            }
-            else Roof(roof, V(p, h), depth + 0.6f, roofH, w + 0.6f, yaw);
-
-            // Windows and a door on both long faces. Which face looks at the road does not matter: both get them.
-            Quaternion q = Quaternion.Euler(0, yaw, 0);
-            int perRow = Mathf.Max(1, (int)(w / 2.6f));
-            for (int side = -1; side <= 1; side += 2)
-            {
-                Vector3 normal = q * new Vector3(side, 0, 0);
-                Vector3 along = q * Vector3.forward;
-                Vector3 face = V(p, 0f) + normal * (depth * 0.5f + 0.02f);
-                for (int f = 0; f < floors; f++)
-                    for (int k = 0; k < perRow; k++)
-                    {
-                        float t = (k + 0.5f) / perRow - 0.5f;
-                        bool door = f == 0 && k == perRow / 2;
-                        Vector3 c = face + along * (t * w) + Vector3.up * (f * floorH + (door ? 1.1f : 1.6f));
-                        float ww = door ? 1.0f : 1.1f, wh = door ? 2.2f : 1.3f;
-                        Vector3 a = along * (ww * 0.5f), u = Vector3.up * (wh * 0.5f);
-                        FacePanel(trim, c, a + along * 0.06f, u + Vector3.up * 0.06f, side);
-                        FacePanel(Get(door ? Door : (f + k) % 3 == 0 ? WindowSky : Window),
-                            c + normal * 0.016f, a, u, side);
-                        if (!door)
-                        {
-                            FacePanel(trim, c + normal * 0.031f, along * 0.024f, u, side);
-                            Box(trim, c - u - Vector3.up * 0.07f + normal * 0.055f, 0.19f, 0.07f, ww + 0.20f, yaw);
-                        }
-                    }
-            }
-        }
-
-        static void FacePanel(Batch batch, Vector3 centre, Vector3 halfWidth, Vector3 halfHeight, int side)
-        {
-            Vector3 right = halfWidth * side;
-            batch.Quad(centre + right - halfHeight, centre - right - halfHeight,
-                centre - right + halfHeight, centre + right + halfHeight);
         }
 
         // ---- authored details (drivesim.details/1)

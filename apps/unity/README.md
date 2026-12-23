@@ -281,3 +281,19 @@ From the second check on Kirill's PC (commit fc354b5: 349 FPS, 11.1 M triangles,
   the body built in code otherwise. The downloaded model's licence does not allow it in this public repo.
 - Checked outside Unity: the cockpit, signal and track code was compiled against stand-in Unity classes and rendered
   in a browser. That shows shapes and placement, not Unity's own lighting.
+
+## Swedish houses, closer together (2026-12-23)
+
+- **Houses are built in code again, as eight Swedish types** (`SwedishHouse.cs`): stone blocks with shops, landshövdingehus,
+  1940s blocks with balconies, wooden rows, falu red cottages, villas with glazed verandas, barns and sheds. The
+  Quaternius villas are gone. Walls have openings with frames, casings and reveals; roofs have eaves, gutters, chimneys.
+- **Textures**: tiles, brick, granite and plaster from Poly Haven (CC0, `ASSETS.md`); panel, sheet metal, windows, shop
+  displays and signs drawn by `scripts/unity/house_textures.py`. The colour sits in the vertices, so one material per
+  surface is enough (`TownHouse.shader`, built-in pipeline only).
+- **Layout** (`TownDressing.Houses.cs`): footprints are tested as rectangles, so rows can stand wall to wall. Hela stan has
+  8,400 houses and sheds instead of 5,500. Villas are 3-5 m apart (was 7-16).
+- **View at junctions**, 320 give-way and stop lines checked with rays: from 2.5 m behind the line nothing blocks the
+  view 70 m each way, as before. From 10 m back, 30 m each way is now always clear (59 of 640 rays were blocked);
+  50-70 m away more is hidden than before, because rows no longer have gaps.
+- Checked outside Unity by running this code against a small stand-in for UnityEngine. The shader has not been compiled
+  there. FPS and phone: see the pull request.
