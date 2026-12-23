@@ -61,6 +61,7 @@ namespace DriveSim.Game
         public float RemarkSeconds = 3f;
         readonly List<Transform> npcViews = new List<Transform>();
         readonly List<CarBody> npcBodies = new List<CarBody>();
+        CarBody egoBody;
         readonly List<Renderer[]> signalLamps = new List<Renderer[]>();   // per signal: red, yellow, green, for each of its heads
         double accumulator;
         string error;
@@ -69,7 +70,7 @@ namespace DriveSim.Game
         // screen runs at 60 Hz or more, so drawing the latest step alone shows some steps twice and skips others -
         // a judder you see most while speeding up or braking. Instead every frame draws the moment between the last
         // two steps that the screen is actually at. Visual only: the sim, its scoring and replays are untouched.
-        VehicleState egoPrev; Vec2[] npcPrev; double[] npcPrevS, npcPrevV; float[] npcBrake; bool[] npcPrevOn; Lane[] npcLanes; float[] npcHalfBase; bool havePrev;
+        VehicleState egoPrev; Vec2[] npcPrev; double[] npcPrevS, npcPrevV; float[] npcBrake; bool[] npcPrevOn; Lane[] npcLanes; float[] npcPull, npcMid; RollingPose[] npcPose; bool havePrev;
         PeopleView people;   // everybody on foot
         /// <summary>The car where the screen shows it (between sim steps), and how fast it is turning, for CarFeel.</summary>
         public Vector3 EgoDrawPos { get; private set; }
@@ -244,14 +245,8 @@ namespace DriveSim.Game
                 }
             people = new PeopleView(track, transform, town != null && town.BuiltFor == track.Id ? town.Solids : null);
             npcPrev = new Vec2[track.Npcs.Count]; npcPrevOn = new bool[track.Npcs.Count]; npcPrevS = new double[track.Npcs.Count]; npcPrevV = new double[track.Npcs.Count]; npcBrake = new float[track.Npcs.Count];
-            npcLanes = new Lane[track.Npcs.Count]; npcHalfBase = new float[track.Npcs.Count];
-            for (int i = 0; i < track.Npcs.Count; i++)
-            {
-                Lane ln; npcLanes[i] = track.Lanes.TryGetValue(track.Npcs[i].Lane, out ln) ? ln : null;
-                // Half the distance between the axles: a car's is about 2.7 m, a van's 3.2, a lorry's 5, a city bus's about 6 m.
-                string kind = track.Npcs[i].Kind;
-                npcHalfBase[i] = kind == "van" ? 1.6f : kind == "lorry" ? 2.5f : kind == "bus" || track.Npcs[i].LengthM > 6 ? 3.0f : 1.35f;
-            }
+            npcLanes = new Lane[track.Npcs.Count]; npcPull = new float[track.Npcs.Count]; npcMid = new float[track.Npcs.Count]; npcPose = new RollingPose[track.Npcs.Count];
+            for (int i = 0; i < track.Npcs.Count; i++) { Lane ln; npcLanes[i] = track.Lanes.TryGetValue(track.Npcs[i].Lane, out ln) ? ln : null; }
             havePrev = false;
             foreach (var sg in track.Signals) signalLamps.Add(MakeSignal(sg));
             StartLesson();
@@ -492,6 +487,7 @@ namespace DriveSim.Game
                 // moment after, so that they do not flicker while a driver follows another.
                 double v = sim.Npcs[i].Speed;
                 npcBrake[i] = v < 0.1 || (npcPrevV[i] - v) / Simulation.Dt > 0.7 ? 0.3f : npcBrake[i] - (float)Simulation.Dt;
+                npcPull[i] = (float)((v - npcPrevV[i]) / Simulation.Dt);   // speeding up (+) or slowing down, for the body's pitch
                 npcPrevV[i] = v;
                 npcPrev[i] = sim.Npcs[i].Pos; npcPrevS[i] = sim.Npcs[i].S; npcPrevOn[i] = sim.Npcs[i].Active;
             }
@@ -515,6 +511,12 @@ namespace DriveSim.Game
             {
                 EgoView.position = EgoDrawPos;
                 EgoView.rotation = Quaternion.Euler(0f, 90f - Mathf.LerpAngle(hPrev, hNow, k), 0f);
+            }
+            if (egoBody == null && EgoView != null) egoBody = EgoView.GetComponentInChildren<CarBody>();
+            if (egoBody != null)
+            {
+                float rolled = running ? (float)sim.Ego.Speed * Time.deltaTime : 0f;
+                egoBody.Drive(-(float)(sim.Ego.SteerAngle * Mathf.Rad2Deg), rolled, 0f, 0f, 0f);
             }
             if (SteeredWheels != null)
             {
@@ -562,23 +564,24 @@ namespace DriveSim.Game
                 var lane = npcLanes != null && i < npcLanes.Length ? npcLanes[i] : null;
                 if (lane != null)
                 {
-                    // Both axles on the lane, a wheelbase apart, and the body pointing from the rear one to the front
-                    // one - the way a real car goes round a corner: it sweeps an arc instead of turning on the spot
-                    // (Kirill, 2026-12-14: "svänger också mjukt inte bara vrider sig om"). The middle of the chord
-                    // cuts the corner a little, as a real car's body does.
+                    // The body follows its path the way a real car does: the rear wheels never slide sideways, the nose
+                    // swings a little wide and the front wheels steer (RollingPose; Kirill, 2026-12-14 "svänger också
+                    // mjukt inte bara vrider sig om" and 2026-12-23 "more natural while turning").
                     double sNow = fresh ? sim.Npcs[i].S : npcPrevS[i] + (sim.Npcs[i].S - npcPrevS[i]) * k;
                     if (!lane.IsRing) sNow = System.Math.Min(sNow, lane.Length);
-                    float hb = npcHalfBase[i];
-                    Vec2 front = lane.PointAt(sNow + hb), rear = lane.PointAt(System.Math.Max(0, sNow - hb));
-                    if (sNow + hb > lane.Length && !lane.IsRing)   // past the end of its lane: carry straight on
+                    var body = i < npcBodies.Count ? npcBodies[i] : null;
+                    float rear = body != null ? body.RearAxleZ : 0f, front = body != null ? body.FrontAxleZ : 2.7f;
+                    float mid = (rear + front) * 0.5f;     // ahead of the simulation's point on the lane
+                    npcPose[i].Follow(lane, sNow + mid, (front - rear) * 0.5f, fresh || npcMid[i] != mid);
+                    npcMid[i] = mid;
+                    var facing = Quaternion.Euler(0f, 90f - (float)npcPose[i].Heading * Mathf.Rad2Deg, 0f);
+                    npcViews[i].rotation = facing;
+                    npcViews[i].position = new Vector3((float)npcPose[i].Mid.X, 0f, (float)npcPose[i].Mid.Y) - facing * new Vector3(0f, 0f, mid);
+                    if (body != null)
                     {
-                        Vec2 e1 = lane.PointAt(lane.Length), e0 = lane.PointAt(System.Math.Max(0, lane.Length - 1.0));
-                        Vec2 dir = e1 - e0; double dl = System.Math.Sqrt(dir.X * dir.X + dir.Y * dir.Y);
-                        if (dl > 1e-6) front = e1 + dir * ((sNow + hb - lane.Length) / dl);
+                        float v = (float)sim.Npcs[i].Speed;
+                        body.Drive(-(float)npcPose[i].Steer * Mathf.Rad2Deg, (float)npcPose[i].Moved, -v * v * (float)npcPose[i].Curvature, fresh ? 0f : npcPull[i], running ? Time.deltaTime : 0f);
                     }
-                    Vector3 chord = new Vector3((float)(front.X - rear.X), 0f, (float)(front.Y - rear.Y));
-                    if (chord.sqrMagnitude > 1e-4f) npcViews[i].rotation = Quaternion.LookRotation(chord, Vector3.up);
-                    npcViews[i].position = new Vector3((float)(front.X + rear.X) * 0.5f, 0f, (float)(front.Y + rear.Y) * 0.5f);
                     continue;
                 }
                 var to = fresh ? new Vector3((float)sim.Npcs[i].Pos.X, 0f, (float)sim.Npcs[i].Pos.Y) : Lerp(npcPrev[i], sim.Npcs[i].Pos, k);

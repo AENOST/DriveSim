@@ -246,7 +246,7 @@ rng = random.Random(1213)
 ROUTES = {"lead": [("storgatan", E, "j1"), ("kyrkogatan", S, None)]}
 entries = [(st, d) for st in STREETS for d in dirs(st) if STREETS[st]["kmh"] >= 40]
 tries = 0
-while len(ROUTES) < 115 and tries < 8000:
+while len(ROUTES) < 135 and tries < 12000:
     tries += 1
     st, d = rng.choice(entries)
     seq, used, ok = [], set(), True
@@ -289,7 +289,7 @@ SPAWNS = {"lead": [0], "bus": [5, 125, 245], "bus2": [20, 140, 260]}
 for name in ROUTES:
     if name in SPAWNS: continue
     first = rng.randint(0, 40)
-    SPAWNS[name] = [first + k * rng.randint(35, 60) for k in range(5)]
+    SPAWNS[name] = [first + k * rng.randint(35, 60) for k in range(6)]
 # Two cars may not appear at the same street end at once: routes that come in the same way are spaced 9 s apart.
 by_entry = {}
 for name, seq in ROUTES.items():
@@ -320,6 +320,7 @@ track = build({
     "zebras": ZEBRAS, "walks": WALKS, "bumps": BUMPS, "routes": ROUTES, "spawns": SPAWNS, "bus_stops": BUS_STOPS,
     "left_turn_yields_from_minor": True, "timeout_s": 1200, "right_turn_radius": 4.5, "npc_follow_limits": True,
     "npc_extra": npc_extra, "ped_vary": True, "npc_alt": True, "walk_loops": WALK_LOOPS, "loop_people": LOOP_PEOPLE,
+    "eased_turns": True, "npc_started": 1223,
 })
 out = sys.argv[1] if len(sys.argv) > 1 else "packages/sim-contracts/tracks/track.town.helastan.001.json"
 with open(out, "w") as f: f.write(json.dumps(track, ensure_ascii=False, indent=2) + "\n")
