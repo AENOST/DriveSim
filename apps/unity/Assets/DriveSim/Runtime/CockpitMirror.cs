@@ -28,7 +28,8 @@ namespace DriveSim.Game
             int wide = Application.isMobilePlatform ? pixels / 2 : pixels;
             picture = new RenderTexture(wide, Mathf.Max(16, Mathf.RoundToInt(wide * h / w)), 16) { name = name, hideFlags = HideFlags.DontSave, antiAliasing = Application.isMobilePlatform ? 1 : 4 };
             bool srp = GraphicsSettings.currentRenderPipeline != null;
-            material = new Material(Shader.Find(srp ? "Universal Render Pipeline/Unlit" : "Unlit/Texture")) { mainTexture = picture, hideFlags = HideFlags.DontSave };
+            Shader pane = srp ? null : LookMat.Find("MirrorGlass");
+            material = new Material(pane != null ? pane : Shader.Find(srp ? "Universal Render Pipeline/Unlit" : "Unlit/Texture")) { mainTexture = picture, hideFlags = HideFlags.DontSave };
             r.sharedMaterial = material;
 
             var go = new GameObject(name + " camera");
@@ -47,8 +48,9 @@ namespace DriveSim.Game
         public void Draw()
         {
             float shadows = QualitySettings.shadowDistance;
-            QualitySettings.shadowDistance = 0f;
-            try { cam.Render(); } finally { QualitySettings.shadowDistance = shadows; }
+            float hazeStart = RenderSettings.fogStartDistance, hazeEnd = RenderSettings.fogEndDistance;
+            QualitySettings.shadowDistance = 0f; LookDirector.HazeForMirrors();   // the volumetric fog is not in this picture
+            try { cam.Render(); } finally { QualitySettings.shadowDistance = shadows; RenderSettings.fogStartDistance = hazeStart; RenderSettings.fogEndDistance = hazeEnd; }
         }
 
         public void Release()

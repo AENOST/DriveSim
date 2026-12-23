@@ -35,9 +35,10 @@ namespace DriveSim.Game
         {
             if (roadMat == null)
             {
-                roadMat = Lit("TrackView road", RoadColour);
+                roadMat = Lit("TrackView road", Color.Lerp(RoadColour, new Color(RoadColour.grayscale, RoadColour.grayscale, RoadColour.grayscale), 0.55f));   // the filmic tone curve deepens colours: less blue in, the same out
                 roadMat.mainTexture = VisualLook.Asphalt;
-                VisualLook.Matte(roadMat);
+                VisualLook.Matte(roadMat, 0.14f);
+                LookMat.Detail(roadMat, 1f, 0f, 512f, 1f, true, true);
             }
             return roadMat;
         }
@@ -49,6 +50,7 @@ namespace DriveSim.Game
                 islandMat = Lit("TrackView island", IslandColour);
                 islandMat.mainTexture = VisualLook.Island;
                 VisualLook.Matte(islandMat);
+                LookMat.Detail(islandMat, 0.7f, 0.6f, 700f, 0f, true, false);
             }
             return islandMat;
         }
@@ -245,7 +247,7 @@ namespace DriveSim.Game
                 w.transform.localPosition = new Vector3(k * (float)b.Width / 5.5f, 0.085f, 0f);
                 w.transform.localRotation = Quaternion.Euler(0f, 45f, 0f);
                 w.transform.localScale = new Vector3(0.35f, 0.01f, 0.35f);
-                w.GetComponent<Renderer>().sharedMaterial = Flat(Marking);
+                var paint = w.GetComponent<Renderer>(); paint.sharedMaterial = Flat(Marking); paint.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
         }
 
@@ -448,7 +450,7 @@ namespace DriveSim.Game
             pole.transform.SetParent(root.transform, false);
             pole.transform.localScale = new Vector3(0.08f, plateH * 0.5f, 0.08f);
             pole.transform.localPosition = new Vector3(0f, plateH * 0.5f, 0f);
-            pole.GetComponent<MeshRenderer>().sharedMaterial = Flat(PoleGrey);
+            var steel = pole.GetComponent<MeshRenderer>(); steel.sharedMaterial = Flat(PoleGrey); steel.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
             var plate = new GameObject("plate");
             plate.transform.SetParent(root.transform, false);
@@ -559,7 +561,7 @@ namespace DriveSim.Game
             pole.transform.SetParent(root.transform, false);
             pole.transform.localScale = new Vector3(0.08f, plateH * 0.5f, 0.08f);
             pole.transform.localPosition = new Vector3(0f, plateH * 0.5f, 0f);
-            pole.GetComponent<MeshRenderer>().sharedMaterial = Flat(PoleGrey);
+            var steel = pole.GetComponent<MeshRenderer>(); steel.sharedMaterial = Flat(PoleGrey); steel.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             var plate = new GameObject("plate");
             plate.transform.SetParent(root.transform, false);
             plate.transform.localPosition = new Vector3(0f, plateH, 0f) - travel * 0.06f;
@@ -789,15 +791,16 @@ namespace DriveSim.Game
             Material m;
             if (flat.TryGetValue(c, out m) && m != null) return m;
             // Unlit: a sign should read the same in shade as in sun, which is roughly what retroreflection buys.
-            m = new Material(PipelineShader("Unlit")) { name = "TrackView flat", hideFlags = HideFlags.DontSave };
+            m = LookMat.Paint("TrackView flat") ?? new Material(PipelineShader("Unlit")) { name = "TrackView flat", hideFlags = HideFlags.DontSave };
             m.color = c;
+            if (c == Marking) m.SetFloat("_Line", 1f);   // road paint: brighter in the evening, as the edge lines are
             flat[c] = m;
             return m;
         }
 
         static Material Lit(string name, Color colour)
         {
-            var m = new Material(PipelineShader("Lit")) { name = name, hideFlags = HideFlags.DontSave };
+            var m = new Material(LookMat.Surface != null ? LookMat.Surface : PipelineShader("Lit")) { name = name, hideFlags = HideFlags.DontSave };
             m.color = colour;
             return m;
         }
@@ -805,6 +808,7 @@ namespace DriveSim.Game
         Material LineMaterial()
         {
             if (lineMat != null) return lineMat;
+            lineMat = LookMat.Paint("TrackView line", true); if (lineMat != null) return lineMat;
             // Sprites/Default is unlit and present in both pipelines, which is what a line wants.
             Shader s = Shader.Find("Sprites/Default");
             if (s == null) s = PipelineShader("Unlit");

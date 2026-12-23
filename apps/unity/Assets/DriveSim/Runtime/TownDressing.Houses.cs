@@ -325,11 +325,11 @@ namespace DriveSim.Game
             var go = Child(m.name, root);
             go.AddComponent<MeshFilter>().sharedMesh = m;
             var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = HouseMat((Surf)s);
-            if (s == (int)Surf.Window || s == (int)Surf.Shop) mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            if (s == (int)Surf.Window || s == (int)Surf.Shop || s == (int)Surf.Glow) mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
         // ---- LOOK: the Visual lane may change the gloss and bump numbers. Rules: docs/agents/figures.md
-        static readonly float[] Gloss = { 0.16f, 0.08f, 0.10f, 0.22f, 0.42f, 0.12f, 0.80f, 0.74f, 0.05f, 0.06f, 0.10f, 0.15f }, Bumpy = { 1f, 0.7f, 1f, 1f, 0.8f, 1f, 0f, 0f, 1f, 1f, 0f, 0f };
+        static readonly float[] Gloss = { 0.16f, 0.08f, 0.10f, 0.22f, 0.42f, 0.12f, 0.80f, 0.74f, 0.05f, 0.06f, 0.10f, 0.15f, 0.3f }, Bumpy = { 1f, 0.7f, 1f, 1f, 0.8f, 1f, 0f, 0f, 1f, 1f, 0f, 0f, 0f }, Grainy = { 0.7f, 1f, 1f, 0.7f, 0.25f, 1f, 0f, 0f, 0f, 1f, 0f, 0f, 0f };
         // ---- END LOOK
         static readonly Material[] houseMats = new Material[HouseMesh.Surfaces];
 
@@ -340,11 +340,15 @@ namespace DriveSim.Game
         static Material HouseMat(Surf s)
         {
             var m = houseMats[(int)s]; if (m != null) return m;
+            if (s == Surf.Glow)
+            {
+                m = LookMat.Lamp(new Color(1f, 0.86f, 0.62f), 2.6f, 0.8f, true); if (m != null) return houseMats[(int)s] = m;
+            }
             Shader sh = Resources.Load<Shader>(CutOut(s) ? "DriveSim/Houses/TownLeaf" : "DriveSim/Houses/TownHouse"); bool own = sh != null && sh.isSupported;
             if (!own) { Debug.LogWarning("TownDressing: the TownHouse shader is missing or unsupported here; houses are drawn without their colours."); sh = Shader.Find("Standard"); }
             m = new Material(sh) { name = "House " + s, hideFlags = HideFlags.DontSave, mainTexture = HouseTexture(s, "") };
             VisualLook.Matte(m, Gloss[(int)s]);
-            if (own && !CutOut(s)) { m.SetTexture("_BumpMap", HouseTexture(s, "_n")); m.SetFloat("_BumpScale", Bumpy[(int)s]); }
+            if (own && !CutOut(s)) { m.SetTexture("_BumpMap", HouseTexture(s, "_n")); m.SetFloat("_BumpScale", Bumpy[(int)s]); m.SetFloat("_Grain", Grainy[(int)s]); m.SetFloat("_Lit", s == Surf.Window || s == Surf.Shop ? 1f : 0f); var rough = HouseTexture(s, "_r"); if (rough != null) m.SetTexture("_RoughMap", rough); }
             return houseMats[(int)s] = m;
         }
 

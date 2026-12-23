@@ -33,6 +33,7 @@ namespace DriveSim.Game
         static readonly Color Head = new Color(0.93f, 0.97f, 1.0f);
         static readonly Color TailDim = new Color(0.56f, 0.035f, 0.055f);
         static readonly Color TailBright = new Color(1.0f, 0.10f, 0.13f);
+        static readonly Color ReverseWhite = new Color(1f, 1f, 0.95f), TailEvening = new Color(0.80f, 0.05f, 0.06f);
         static readonly Color Amber = new Color(1.0f, 0.62f, 0.05f);
         static readonly Color AmberOff = new Color(0.45f, 0.32f, 0.12f);
         // ---- END LOOK
@@ -222,7 +223,7 @@ namespace DriveSim.Game
             }
             brakeOn.SetActive(false);
             // A reversing lamp, lit in reverse gear: white, low beside the number plate.
-            reverseLamp = Lamp("reverse", new Vector3(-x * 0.55f, 0.62f, rz), new Vector3(0.16f, 0.08f, 0.02f), new Color(1f, 1f, 0.95f));
+            reverseLamp = Lamp("reverse", new Vector3(-x * 0.55f, 0.62f, rz), new Vector3(0.16f, 0.08f, 0.02f), ReverseWhite);
             reverseLamp.SetActive(false);
             // Blinkers at the four corners, wrapping round so they show from the side too. Unity is left-handed:
             // with the car facing +z, its LEFT side is -x. (They were the wrong way round until Kirill saw the
@@ -288,11 +289,42 @@ namespace DriveSim.Game
                 lens.SetActive(true);
             }
             brakeOn.SetActive(false);
+            EveningLamps(layout);
             GameObject reverse = Lens("reverse", "reverse", layout.reverse, 0.065f, Head);
             if (Controls != null) reverseLamp = reverse;   // other road users never reverse: theirs stays off
         }
 
         Transform lampParts;
+        GameObject eveningHead, eveningTail;
+
+        /// <summary>Headlamps and tail lamps an imported car has lit in the evening. The models have no headlamp of their own to
+        /// light, so that is a lens beside the blinker; the tail lamp is the brake lamp, dimmer.</summary>
+        void EveningLamps(SignalLayout layout)
+        {
+            eveningHead = new GameObject("head lamps"); eveningHead.transform.SetParent(transform, false); eveningHead.SetActive(false);
+            eveningTail = new GameObject("tail lamps"); eveningTail.transform.SetParent(transform, false); eveningTail.SetActive(false);
+            foreach (var front in new[] { layout.frontLeft, layout.frontRight })
+            {
+                GameObject lens = Lens("head", "head", front, 0.13f, Head); if (lens == null) continue;
+                lens.transform.localPosition -= new Vector3(Mathf.Sign(lens.transform.localPosition.x) * 0.13f, 0f, -0.012f);
+                lens.transform.localScale = new Vector3(0.13f, 0.055f, 0.01f);
+                lens.transform.SetParent(eveningHead.transform, true); lens.SetActive(true);
+            }
+            foreach (Transform lit in brakeOn.transform)
+            {
+                GameObject tail = Instantiate(lit.gameObject, lit.position, lit.rotation, eveningTail.transform);
+                tail.transform.localScale = lit.localScale;
+                var tr = tail.GetComponent<Renderer>(); tr.sharedMaterial = Flat(TailEvening); tr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+        }
+
+        void ShowEveningLamps(bool braking)
+        {
+            if (eveningHead == null) return;
+            bool on = LookDirector.IsEvening;
+            if (eveningHead.activeSelf != on) eveningHead.SetActive(on);
+            if (eveningTail.activeSelf != (on && !braking)) eveningTail.SetActive(on && !braking);   // braking: the bright lamp takes its place
+        }
 
         static bool Socket(SignalSocket socket) { return socket != null && socket.normal.sqrMagnitude >= 0.01f; }
 
@@ -383,6 +415,7 @@ namespace DriveSim.Game
             }
             Indicator ind = Controls != null ? Controls.Indicator : Signal;
             bool braking = Controls != null ? Controls.Current.Brake > 0.05 || Controls.InstructorBraking : Braking;
+            ShowEveningLamps(braking);
             if (braking != brakeShown)
             {
                 brakeShown = braking;
@@ -549,7 +582,7 @@ namespace DriveSim.Game
             if (col != null) { if (Application.isPlaying) Destroy(col); else DestroyImmediate(col); }
             go.transform.SetParent(parent, false);
             go.transform.localPosition = pos; go.transform.localScale = size;
-            go.GetComponent<Renderer>().sharedMaterial = m;
+            var r = go.GetComponent<Renderer>(); r.sharedMaterial = m; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
         void Part(string name, Mesh m, Material mat)
@@ -570,7 +603,7 @@ namespace DriveSim.Game
             go.transform.SetParent(transform, false);
             go.transform.localPosition = centre;
             go.transform.localScale = size;
-            go.GetComponent<Renderer>().sharedMaterial = Flat(c);   // unlit: lamps glow in shade too
+            var r = go.GetComponent<Renderer>(); r.sharedMaterial = Flat(c); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;   // unlit: lamps glow in shade too
             return go;
         }
 
@@ -633,6 +666,13 @@ namespace DriveSim.Game
             bool srp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline != null;
             Shader s = Shader.Find(srp ? "Universal Render Pipeline/" + kind : kind == "Lit" ? "Standard" : "Unlit/Color");
             if (s == null) s = Shader.Find("Standard");
+            if (kind == "Unlit")
+            {
+                // Lamps that are lit shine (LookMat.Lamp); a dim tail lamp, a blinker that is off and a number plate are paint.
+                bool lamp = c == TailBright || c == Amber || c == Head || c == ReverseWhite || c == TailEvening;
+                m = lamp ? LookMat.Lamp(c, c == TailEvening ? 1.25f : 2.4f, 0.5f, false) : LookMat.Paint("CarBody Unlit");
+                if (m != null) { m.color = c; cache[c] = m; return m; }
+            }
             m = new Material(s) { name = "CarBody " + kind, hideFlags = HideFlags.DontSave, color = c };
             if (kind == "Lit")
             {

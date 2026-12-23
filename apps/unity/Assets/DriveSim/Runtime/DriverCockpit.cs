@@ -566,9 +566,10 @@ namespace DriveSim.Game
             if (mats.TryGetValue(key, out m) && m != null) return m;
             bool srp = GraphicsSettings.currentRenderPipeline != null;
             Shader s = Shader.Find(unlit ? (srp ? "Universal Render Pipeline/Unlit" : "Unlit/Color") : (srp ? "Universal Render Pipeline/Lit" : "Standard"));
+            if (!unlit && LookMat.Surface != null) s = LookMat.Surface;
             m = new Material(s) { color = c };
             if (!unlit) VisualLook.Matte(m, gloss);
-            if (grain != Grain.None) { m.mainTexture = CockpitGrain.Of(grain); float k = 1f / CockpitGrain.Tile(grain); m.mainTextureScale = new Vector2(k, k); }
+            if (grain != Grain.None) { m.mainTexture = CockpitGrain.Of(grain); float k = 1f / CockpitGrain.Tile(grain); m.mainTextureScale = new Vector2(k, k); if (!unlit) LookMat.Detail(m, 1f, 0.35f, 60f); }
             mats[key] = m;
             return m;
         }

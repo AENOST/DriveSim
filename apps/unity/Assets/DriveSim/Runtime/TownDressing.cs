@@ -77,6 +77,8 @@ namespace DriveSim.Game
         }
         /// <summary>What the car cannot drive through, in track coordinates. Filled by Rebuild.</summary>
         public readonly List<Obstacle> Solids = new List<Obstacle>();
+        /// <summary>Where the street lamps' light comes from, for the evening (LookDirector).</summary>
+        public readonly List<Vector3> LampHeads = new List<Vector3>();
         /// <summary>The track id the Solids were built for, so a runner on another track does not use them.</summary>
         public string BuiltFor { get; private set; }
         System.Random rng;
@@ -131,7 +133,7 @@ namespace DriveSim.Game
             var doomed = new List<GameObject>();
             foreach (Transform c in transform) doomed.Add(c.gameObject);
             foreach (GameObject g in doomed) { DropMeshes(g); Remove(g); }
-            batches.Clear(); segA.Clear(); segB.Clear(); segHw.Clear(); placed.Clear(); Solids.Clear(); BuiltFor = null; segGrid.Clear(); roadRural.Clear(); lots.Clear(); lotGrid.Clear();
+            batches.Clear(); segA.Clear(); segB.Clear(); segHw.Clear(); placed.Clear(); Solids.Clear(); LampHeads.Clear(); BuiltFor = null; segGrid.Clear(); roadRural.Clear(); lots.Clear(); lotGrid.Clear();
         }
 
         // ---- where the roads are
@@ -387,6 +389,8 @@ namespace DriveSim.Game
         {
             placed.Add(new Vector3(p.x, p.y, 0.6f));
             Solids.Add(Obstacle.Circle(new Vec2(p.x, p.y), 0.12f));
+            bool old = StreetThings && Density(p) < 0.3f; Vector2 head = p + towardRoad.normalized * (old ? 0f : StreetThings ? 1.36f : 0.9f);
+            LampHeads.Add(new Vector3(head.x, old ? 4.1f : StreetThings ? 5.95f : 4.85f, head.y));
             if (StreetThings) { SquareAt(p).Extras.Add(new Lot { Extra = 5, Thing = Density(p) < 0.3f ? Thing.OldLamp : Thing.Lamp, P = p, Front = towardRoad }); return; }
             Box(Get(LampGrey), V(p, 0f), 0.14f, 5.2f, 0.14f, 0f);
             Vector2 arm = p + towardRoad * 0.9f;
@@ -799,10 +803,13 @@ namespace DriveSim.Game
             bool srp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline != null;
             Shader s = Shader.Find(srp ? "Universal Render Pipeline/Lit" : "Standard");
             if (s == null) s = Shader.Find("Standard");
+            if (LookMat.Surface != null) s = LookMat.Surface;
             m = new Material(s) { name = "TownDressing", hideFlags = HideFlags.DontSave, color = c };
             // Matte: houses and trees, not polished plastic.
             VisualLook.Matte(m);
-            if (c == Pavement || c == Setts) m.mainTexture = VisualLook.Paving;
+            if (c == Pavement || c == Setts) { m.mainTexture = VisualLook.Paving; VisualLook.Matte(m, 0.12f); LookMat.Detail(m, 1f, 0.8f, 900f, 0f, true, true); }
+            else LookMat.Detail(m, 0f, 0f, 300f, 0f, true, false);
+            if (c == LampGlow) { var glass = LookMat.Lamp(c, 2.2f, 0.6f, true); if (glass != null) m = glass; }
             mats[c] = m;
             return m;
         }

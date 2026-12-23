@@ -20,7 +20,7 @@ namespace DriveSim.Game
     public enum HouseKind { Stone, Governor, Folkhem, TownWood, Cottage, Villa, Barn, Shed }
 
     /// <summary>What a triangle is made of. One material each, whatever the colour (that is in the vertices).</summary>
-    public enum Surf { Panel, Plaster, Brick, Tile, Metal, Stone, Window, Shop, Hedge, Bark, Leaf, Street }
+    public enum Surf { Panel, Plaster, Brick, Tile, Metal, Stone, Window, Shop, Hedge, Bark, Leaf, Street, Glow }
 
     /// <summary>Triangles by surface, ready to become one mesh per surface.</summary>
     public sealed class HouseMesh
@@ -58,7 +58,7 @@ namespace DriveSim.Game
         // ---- END LOOK
 
         // Metres one repeat of each surface's picture covers.
-        static readonly float[] TileM = { 2.0f, 3.0f, 1.4f, 3.0f, 2.4f, 1.9f, 1f, 1f, 1.6f, 1f, 1f, 1f };
+        static readonly float[] TileM = { 2.0f, 3.0f, 1.4f, 3.0f, 2.4f, 1.9f, 1f, 1f, 1.6f, 1f, 1f, 1f, 1f };
 
         readonly HouseMesh mesh; readonly bool detail;
         readonly Vector3 origin, ax, az;
@@ -682,7 +682,11 @@ namespace DriveSim.Game
         void Picture(Face f, Surf s, float x, float y, float w, float h, Rect cell)
         {
             Vector3 right = Vector3.Cross(f.N, Vector3.up);   // the onlooker's right
-            Quad(s, Color.white, f.At(x, y, 0) - right * (w * 0.5f), right * w, Vector3.up * h, new Vector2(cell.x, cell.y), new Vector2(cell.width, 0), new Vector2(0, cell.height));
+            // The blue of a window's vertices tells TownHouse.shader if somebody is at home in the evening: two in five are.
+            // From where the window is, so the plain and the detailed house agree, and no random number is used up.
+            Vector3 at = origin + Turn(f.At(x, y, 0)); int spot = Mathf.RoundToInt(at.x * 0.5f) * 73856093 ^ Mathf.RoundToInt(at.y * 0.5f) * 19349663 ^ Mathf.RoundToInt(at.z * 0.5f) * 83492791;
+            bool home = s != Surf.Window || ((spot >> 5 ^ spot >> 13) & 0x7fffffff) % 5 < 2;
+            Quad(s, home ? Color.white : new Color(1f, 1f, 0f), f.At(x, y, 0) - right * (w * 0.5f), right * w, Vector3.up * h, new Vector2(cell.x, cell.y), new Vector2(cell.width, 0), new Vector2(0, cell.height));
         }
 
         void Quad(Surf s, Color c, Vector3 o, Vector3 r, Vector3 u, Vector2 at, Vector2 ru, Vector2 uu)
