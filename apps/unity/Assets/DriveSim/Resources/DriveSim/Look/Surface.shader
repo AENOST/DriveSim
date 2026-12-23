@@ -77,7 +77,7 @@ Shader "DriveSim/Surface"
                 {
                     c = lerp(c, dry * 0.40, water);
                     // Light gathered by the ripples, on the bottom of the puddle.
-                    glow += dry * DSCaustic(wp.xz + slope * 0.5, _Time.y * 0.9) * water * close * (0.24 * (1.0 - _DSWeather.z) + 0.5 * DSStreetLight(wp, float3(0, 1, 0)));
+                    glow += dry * DSCaustic(wp.xz + slope * 0.5, _Time.y * 0.9) * water * close * lerp(0.35, 1.0, _DSMirrorOn.x) * (0.24 * (1.0 - _DSWeather.z) + 0.5 * DSStreetLight(wp, float3(0, 1, 0)));
                     gloss = lerp(gloss, 0.96, water); occ = lerp(occ, 1.0, water);
                 }
                 float3 eye = normalize(_WorldSpaceCameraPos - wp); float f = 0.03 + 0.97 * pow(1.0 - saturate(eye.y), 5.0);
@@ -86,7 +86,7 @@ Shader "DriveSim/Surface"
                     float2 suv = IN.screenPos.xy / max(IN.screenPos.w, 1e-4);
                     // Without the mirror (medium, simple, and the car's own mirrors): the haze between the houses, darker, as
                     // the houses stand in the way of most of the sky. Unity's own reflection is the open sky: it looked like snow.
-                    float3 seenIn = unity_FogColor.rgb * lerp(0.50, 0.52, water) * (1.0 + (slope.x + slope.y) * 1.2 * water);
+                    float3 seenIn = unity_FogColor.rgb * lerp(0.44, 0.40, water) * (1.0 + (slope.x + slope.y) * 0.7 * water);
                     if (_DSMirrorOn.x > 0) seenIn = DSMirrored(suv, slope * float2(0.05, 0.09) * lerp(0.35, 1.0, water) * (0.35 + 0.65 * close), max(1.0 - water, 0.30 * _DSWeather.y));
                     float k = up * lerp(0.36 * wet * saturate(f * 1.4 + 0.05), saturate(f * 1.25 + 0.10), water);
                     glow += seenIn * k; c *= 1.0 - k;

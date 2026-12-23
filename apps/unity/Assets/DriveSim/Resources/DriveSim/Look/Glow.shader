@@ -62,5 +62,5 @@ Shader "DriveSim/Glow"
             ENDCG
         }
     }
-    FallBack "Unlit/Color"
+    FallBack "VertexLit"   // its ShadowCaster pass puts signs and lamps in the depth picture: the fog needs to know how far away they are
 }

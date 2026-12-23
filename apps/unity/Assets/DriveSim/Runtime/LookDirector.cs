@@ -17,6 +17,13 @@ namespace DriveSim.Game
     public sealed class LookDirector : MonoBehaviour
     {
         public static bool IsEvening { get; private set; }
+        static Vector2 mirrorHaze;   // where Unity's own fog starts and ends in a picture without the volumetric fog; 0 = as it is
+
+        /// <summary>For a camera without the volumetric fog, just before it draws: Unity's own fog, closer. The caller puts it back.</summary>
+        public static void HazeForMirrors()
+        {
+            if (mirrorHaze.y > 0f) { RenderSettings.fogStartDistance = mirrorHaze.x; RenderSettings.fogEndDistance = mirrorHaze.y; }
+        }
 
         [System.NonSerialized] public LookPreset ClearDay;
         [System.NonSerialized] public Light Sun;
@@ -32,7 +39,7 @@ namespace DriveSim.Game
         void OnEnable() { GameSettings.Changed += Apply; }
         void OnDisable()
         {
-            GameSettings.Changed -= Apply; IsEvening = false;
+            GameSettings.Changed -= Apply; IsEvening = false; mirrorHaze = Vector2.zero;
             foreach (var g in new[] { "_DSWeather", "_DSLampColour", "_DSHeadPos", "_DSMirrorOn" }) Shader.SetGlobalVector(g, Vector4.zero);
             DropMirror();
             if (rain != null) Kill(rain); if (rainMesh != null) Kill(rainMesh); if (rainMat != null) Kill(rainMat);
@@ -50,6 +57,7 @@ namespace DriveSim.Game
                 Sun.transform.rotation = Quaternion.Euler(now.SunAngles); Sun.color = now.Sun; Sun.intensity = now.SunPower; Sun.shadowStrength = now.Shadow;
             }
             RenderSettings.ambientSkyColor = now.AmbientSky; RenderSettings.ambientEquatorColor = now.AmbientHorizon; RenderSettings.ambientGroundColor = now.AmbientGround;
+            mirrorHaze = full && now.FogPerMetre > 0f ? new Vector2(now.NearHazeStart, now.NearHazeEnd) : Vector2.zero;
             bool near = !full && now.FogPerMetre > 0f;   // no volumetric fog here: Unity's own, closer
             RenderSettings.fogColor = now.Haze; RenderSettings.fogStartDistance = near ? now.NearHazeStart : now.HazeStart; RenderSettings.fogEndDistance = near ? now.NearHazeEnd : now.HazeEnd;
             if (Sky != null)
@@ -163,7 +171,7 @@ namespace DriveSim.Game
         {
             bool full = level == GraphicsLevel.Full; int size = full ? 128 : 32;
             if (probe.resolution != size) probe.resolution = size;
-            probe.cullingMask = full ? ~0 : 0;
+            probe.cullingMask = full ? ~0 : 0; probe.intensity = full ? 1f : 0.55f;   // only sky in it: the houses would hide about half
         }
 
         /// <summary>The town as the road mirrors it: the learner's camera turned upside down under the road.</summary>
@@ -195,7 +203,7 @@ namespace DriveSim.Game
             float hazeStart = RenderSettings.fogStartDistance, hazeEnd = RenderSettings.fogEndDistance; bool foggy = now.FogPerMetre > 0f;
             if (foggy)
             {
-                RenderSettings.fogStartDistance = now.NearHazeStart; RenderSettings.fogEndDistance = now.NearHazeEnd;
+                HazeForMirrors();
                 for (int i = 0; i < mirrorCull.Length; i++) mirrorCull[i] = now.NearHazeEnd;
                 mirrorCam.layerCullDistances = mirrorCull; mirrorCam.layerCullSpherical = true;   // measured from the eye: the slanted far plane would drop near houses
             }
