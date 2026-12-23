@@ -8,7 +8,7 @@
    "b": 1,
    "a": 1,
    "metallic": 0,
-   "smoothness": 0.62,
+   "smoothness": 0.6,
    "paint": false,
    "transparent": false
   },
@@ -20,7 +20,7 @@
    "b": 1,
    "a": 1,
    "metallic": 0,
-   "smoothness": 0.93,
+   "smoothness": 0.68,
    "paint": false,
    "transparent": false
   },
@@ -32,7 +32,79 @@
    "b": 1,
    "a": 1,
    "metallic": 0,
-   "smoothness": 0.22,
+   "smoothness": 0.45,
+   "paint": false,
+   "transparent": false
+  },
+  {
+   "id": "bus_window",
+   "texture": "",
+   "r": 0.06,
+   "g": 0.08,
+   "b": 0.085,
+   "a": 0.34,
+   "metallic": 0,
+   "smoothness": 0.93,
+   "paint": false,
+   "transparent": true
+  },
+  {
+   "id": "bus_inside",
+   "texture": "",
+   "r": 0.27,
+   "g": 0.27,
+   "b": 0.28,
+   "a": 1,
+   "metallic": 0,
+   "smoothness": 0.15,
+   "paint": false,
+   "transparent": false
+  },
+  {
+   "id": "bus_seat",
+   "texture": "",
+   "r": 0.08,
+   "g": 0.16,
+   "b": 0.36,
+   "a": 1,
+   "metallic": 0,
+   "smoothness": 0.1,
+   "paint": false,
+   "transparent": false
+  },
+  {
+   "id": "bus_pole",
+   "texture": "",
+   "r": 0.85,
+   "g": 0.62,
+   "b": 0.05,
+   "a": 1,
+   "metallic": 0,
+   "smoothness": 0.6,
+   "paint": false,
+   "transparent": false
+  },
+  {
+   "id": "bus_rim",
+   "texture": "",
+   "r": 0.66,
+   "g": 0.68,
+   "b": 0.7,
+   "a": 1,
+   "metallic": 0.35,
+   "smoothness": 0.55,
+   "paint": false,
+   "transparent": false
+  },
+  {
+   "id": "bus_tyre",
+   "texture": "",
+   "r": 0.055,
+   "g": 0.055,
+   "b": 0.06,
+   "a": 1,
+   "metallic": 0,
+   "smoothness": 0.12,
    "paint": false,
    "transparent": false
   }
