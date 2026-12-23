@@ -3,7 +3,9 @@
   "fallbacks": {
     "collision": "rf.trafikregler.foretrade.omsorg",
     "hit_pedestrian": "rf.trafikregler.foretrade.omsorg",
-    "instructor_brake": "rf.trafikregler.foretrade.omsorg"
+    "instructor_brake": "rf.trafikregler.foretrade.omsorg",
+    "instructor_steer": "rf.trafikregler.korfalt.hoger",
+    "instructor_brake_speed": "rf.trafikregler.vagmarken.c31-hastighetsbegransning"
   },
   "facts": [
     {

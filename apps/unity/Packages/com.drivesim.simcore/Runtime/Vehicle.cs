@@ -10,11 +10,14 @@ namespace DriveSim.Sim
         /// <summary>Reverse gear (2026-12-11). The throttle then drives backwards, but only once the car has
         /// stopped rolling forwards - as in a real car, you stop before you change direction.</summary>
         public bool Reverse;
-        public VehicleInput(double throttle, double brake, double steer) { Throttle = throttle; Brake = brake; Steer = steer; Reverse = false; }
-        public VehicleInput(double throttle, double brake, double steer, bool reverse) { Throttle = throttle; Brake = brake; Steer = steer; Reverse = reverse; }
+        /// <summary>The indicator, and whether the learner has switched the instructor's steering off. Neither moves the car:
+        /// InstructorSteering reads them, and they are recorded so that a run replays (2026-12-23).</summary>
+        public Indicator Signal; public bool NoSteeringHelp;
+        public VehicleInput(double throttle, double brake, double steer) { Throttle = throttle; Brake = brake; Steer = steer; Reverse = false; Signal = Indicator.Off; NoSteeringHelp = false; }
+        public VehicleInput(double throttle, double brake, double steer, bool reverse) { Throttle = throttle; Brake = brake; Steer = steer; Reverse = reverse; Signal = Indicator.Off; NoSteeringHelp = false; }
         public VehicleInput Clamped()
         {
-            return new VehicleInput(Clamp(Throttle, 0, 1), Clamp(Brake, 0, 1), Clamp(Steer, -1, 1), Reverse);
+            return new VehicleInput(Clamp(Throttle, 0, 1), Clamp(Brake, 0, 1), Clamp(Steer, -1, 1), Reverse) { Signal = Signal, NoSteeringHelp = NoSteeringHelp };
         }
         static double Clamp(double v, double lo, double hi) { return double.IsNaN(v) ? 0 : (v < lo ? lo : (v > hi ? hi : v)); }
     }

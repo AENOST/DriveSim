@@ -124,6 +124,14 @@ namespace DriveSim.Sim
             { Simulation.InstructorBrakeFault, (f, r, sv) => sv
                 ? "Du höll " + N0(f.SpeedKmh) + " km/h mot en gående och bromsade inte i tid, så läraren bromsade åt dig."
                 : "You were doing " + N0(f.SpeedKmh) + " km/h towards a pedestrian and did not brake in time, so the instructor braked for you." },
+            { Simulation.InstructorSpeedFault, (f, r, sv) => double.IsNaN(f.Measured) ? null : sv
+                ? "Du körde i " + N0(f.SpeedKmh) + " km/h där gränsen är " + N0(f.Measured) + " km/h, så läraren bromsade åt dig."
+                : "You were doing " + N0(f.SpeedKmh) + " km/h where the limit is " + N0(f.Measured) + " km/h, so the instructor braked for you." },
+            { Simulation.InstructorSteerFault, (f, r, sv) => f.Measured > 0
+                ? (sv ? "Bilen var på väg av vägen (i " + N0(f.SpeedKmh) + " km/h) och du styrde inte tillbaka i tid, så läraren tog ratten."
+                      : "The car was leaving the road (at " + N0(f.SpeedKmh) + " km/h) and you did not steer back in time, so the instructor took the wheel.")
+                : (sv ? "Bilen var över på fel sida av vägen (i " + N0(f.SpeedKmh) + " km/h) och du styrde inte tillbaka i tid, så läraren tog ratten."
+                      : "The car was over on the wrong side of the road (at " + N0(f.SpeedKmh) + " km/h) and you did not steer back in time, so the instructor took the wheel.") },
             { "collision", (f, r, sv) => sv ? "Du krockade, i " + N0(f.SpeedKmh) + " km/h." : "You crashed, at " + N0(f.SpeedKmh) + " km/h." },
             { Simulation.HitPedestrian, (f, r, sv) => sv ? "Du körde på en gående, i " + N0(f.SpeedKmh) + " km/h." : "You hit a pedestrian, at " + N0(f.SpeedKmh) + " km/h." },
         };

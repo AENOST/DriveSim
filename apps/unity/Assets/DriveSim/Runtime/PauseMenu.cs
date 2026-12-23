@@ -208,6 +208,13 @@ namespace DriveSim.Game
                 if (Choice(sv ? "Ratt" : "Wheel", s == ControlScheme.Wheel)) GameSettings.Scheme = ControlScheme.Wheel;
                 if (Choice(sv ? "Luta" : "Tilt", s == ControlScheme.Tilt)) GameSettings.Scheme = ControlScheme.Tilt;
             });
+            Row(sv ? "Rätthjälp" : "Lane help", () =>
+            {
+                bool h = GameSettings.InstructorSteers;
+                if (Choice(sv ? "På" : "On", h)) GameSettings.InstructorSteers = true;
+                if (Choice(sv ? "Av" : "Off", !h)) GameSettings.InstructorSteers = false;
+            });
+            GUILayout.Label(sv ? "På: läraren tar ratten om bilen lämnar körfältet och du inte styr tillbaka. Det kostar poäng." : "On: the instructor takes the wheel if the car leaves its lane and you don't steer back. It costs points.", GameUI.Muted_);
             Row(sv ? "Väder" : "Weather", () =>
             {
                 var w = GameSettings.Weather;
