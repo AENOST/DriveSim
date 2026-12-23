@@ -136,8 +136,8 @@ namespace SimCore.Tests
                     }
             }
             Ok(onRoad == "", "people: strolls and pavement walks stay on the pavement, off every road" + onRoad);
-            int walkers = hs.Pedestrians.FindAll(p => p.Id.StartsWith("walk_")).Count;
-            Ok(walkers >= 200, "people: " + walkers + " people walking the pavements");
+            int walkers = hs.Pedestrians.FindAll(p => p.Id.StartsWith("walk_") || p.Loop != null).Count;
+            Ok(walkers >= 2000, "people: " + walkers + " people walking the pavements");
         }
 
         static void RouteOutlines(Track hs)

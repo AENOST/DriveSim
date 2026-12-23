@@ -134,6 +134,11 @@ badW(t => { t.map.pedestrians[0].vary = 'yes'; }, 'a pedestrian vary that is not
 ok(['storgatan', 'helastan'].every(k => tracks.find(x => x.track.id === `track.town.${k}.001`).track.npcs.some(n => (n.alt || []).length > 0)), 'the two towns: drivers choose another way when they come back');
 ok(['rondell', 'rondelltre', 'kvarteret'].every(k => { const tr = tracks.find(x => x.track.id === `track.mini.${k}.001`).track; return tr.npcs.every(n => n.respawn_s && n.vary_s) && tr.npcs.some(n => (n.alt || []).length > 0) && tr.map.pedestrians.length > 0; }), 'the first three lessons: cars come back, on other ways, and people walk beside the road');
 ok(['storgatan', 'helastan'].every(k => tracks.find(x => x.track.id === `track.town.${k}.001`).track.map.pedestrians.some(p => p.roam)), 'the two towns: people at zebras choose where they walk');
+ok(['storgatan', 'helastan'].every(k => { const m = tracks.find(x => x.track.id === `track.town.${k}.001`).track.map; return m.walk_loops.length >= 10 && m.pedestrians.filter(p => p.loop).length >= 200; }), 'the two towns: people walk round the blocks');
+badW(t => { t.map.pedestrians.find(q => q.loop).loop = 'nowhere'; }, 'a person on a loop that does not exist');
+badW(t => { t.map.pedestrians.find(q => q.loop).side_m = 4; }, 'a person walking 4 m beside the loop, in the road');
+badW(t => { const p = t.map.pedestrians.find(q => q.loop); p.pause = [1e6, 5]; }, 'a pause beyond the end of the loop');
+badW(t => { t.map.walk_loops[0].points = [[0, 0], [1, 1]]; }, 'a loop of two points');
 badW(t => { const p = t.map.pedestrians.find(q => q.roam); p.roam[1] = [60, 0]; }, 'a roam further than 40 m');
 badW(t => { const p = t.map.pedestrians.find(q => q.roam); delete p.vary; }, 'a roam without per-run variety');
 badW(t => { const n = t.npcs.find(q => q.alt); n.alt = ['nowhere']; }, 'an alternative way that is no lane');

@@ -304,6 +304,27 @@ From the second check on Kirill's PC (commit fc354b5: 349 FPS, 11.1 M triangles,
 - Checked outside Unity: the cockpit, signal and track code was compiled against stand-in Unity classes and rendered
   in a browser. That shows shapes and placement, not Unity's own lighting.
 
+## More people, and more lifelike ones (2026-12-23)
+
+- **How many.** Hela stan has 2,657 people instead of 383, Storgatan 356 instead of 31. The new ones walk round the
+  blocks on the pavement (`map.walk_loops`, and `loop` on a pedestrian), alone or two together, and some stop for a while.
+- **They never cross a road.** The zebras have the same people as before, so the lessons test the same things. Pavement
+  people do not count as crossing (`OnPavement`) and use their own random stream, so the traffic is unchanged. Driving
+  into one is still a crash.
+- **What they look like.** 15 people from CC0 models (`ASSETS.md`), ten of them with a second set of clothes colours.
+  `PedestrianFigure.cs` moves the skeleton, `PeopleMotion.cs` holds the walk.
+- **Kept cheap for a phone.** Each person has three levels of detail (about 5,200, 1,500 and 420 triangles).
+  `PeopleView.cs` reuses a small pool: at most 34 bodies within 95 m on a phone, 90 within 170 m elsewhere. The simulation
+  moves only pavement people within 260 m of the learner.
+- **Regenerate** with `scripts/tracks/helastan.py` and `storgatan.py`. Do not merge the track JSON by hand.
+
+- **They keep out of each other's way** (`PeopleView.Aside`), and nobody walks beside their double.
+- **Check after a change to the models:** `scripts/unity/PeopleCheck.cs` measures and photographs everybody in Unity.
+
+Run in Unity 6000.7.0f1 on 2026-12-23 (RTX 5070 Ti, 1920 x 1080, with the houses, the busier traffic and the instructor's
+brake, commit 2001f1c): no errors; driver view in the centre 195 to 197 FPS with people, 287 to 301 with them hidden in the
+same build. Frame rate on a phone is unmeasured.
+
 ## Swedish houses, closer together (2026-12-23)
 
 - **Houses are built in code again, as eight Swedish types** (`SwedishHouse.cs`): stone blocks with shops, landshövdingehus,
