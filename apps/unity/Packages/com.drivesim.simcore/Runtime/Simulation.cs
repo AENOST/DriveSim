@@ -51,7 +51,7 @@ namespace DriveSim.Sim
         public bool OnPavement;
     }
 
-    public sealed class Simulation
+    public sealed partial class Simulation
     {
         public const double Dt = 0.02;       // 50 Hz, fixed
         public const int SimVersion = 1;
@@ -1133,6 +1133,7 @@ namespace DriveSim.Sim
             input = input.Clamped();
             Recorder.Record(Tick, input);
             var before = Ego;
+            if (InstructorOn) input = WithInstructor(input);   // recorded above as the learner gave it
             Ego = VehicleModel.Step(Ego, input, Track.Friction, Dt, Params);
             DistanceM += Math.Abs(Ego.Speed) * Dt; if (Math.Abs(Ego.Speed) > 1 / 3.6) MovingS += Dt;
             if (obstacles != null) Solid(before);
@@ -1244,10 +1245,11 @@ namespace DriveSim.Sim
 
         /// <summary>Shortest distance from p to the car's centreline, rear bumper to front bumper (the car's origin is
         /// its rear axle, so the body runs from 0.9 m behind it to 3.6 m ahead).</summary>
-        public double DistanceToCar(Vec2 p)
+        public double DistanceToCar(Vec2 p) { return DistanceToCar(Ego, p); }
+        static double DistanceToCar(VehicleState car, Vec2 p, double ahead = 0)
         {
-            Vec2 h = new Vec2(Math.Cos(Ego.Heading), Math.Sin(Ego.Heading));
-            Vec2 a = Ego.Pos - h * 0.9, b = Ego.Pos + h * 3.6, ab = b - a, ap = p - a;
+            Vec2 h = new Vec2(Math.Cos(car.Heading), Math.Sin(car.Heading));
+            Vec2 a = car.Pos - h * 0.9, b = car.Pos + h * (3.6 + ahead), ab = b - a, ap = p - a;
             double t = Math.Max(0, Math.Min(1, (ap.X * ab.X + ap.Y * ab.Y) / (ab.X * ab.X + ab.Y * ab.Y)));
             return Vec2.Distance(p, a + ab * t);
         }
@@ -1256,8 +1258,10 @@ namespace DriveSim.Sim
         {
             for (int i = 0; i < Pedestrians.Length; i++)
             {
-                if (!Pedestrians[i].Active && !Pedestrians[i].OnPavement) { pedContact[i] = false; continue; }
+                if (!Pedestrians[i].Active && !Pedestrians[i].OnPavement) { pedContact[i] = InstructorOn && DistanceToCar(Pedestrians[i].Pos) < 1.1; continue; }
                 double d = DistanceToCar(Pedestrians[i].Pos);
+                // With an instructor's brake, someone walking up to a standing car has not been hit by it.
+                if (InstructorOn && d < 1.1 && Math.Abs(Ego.Speed) <= StopSpeed) { pedContact[i] = true; continue; }
                 // Its own fault id, not "collision": hitting a person ends a driving lesson on the spot (LessonRun).
                 if (d < 1.1 && !pedContact[i]) { pedContact[i] = true; Collisions++; AddFault(HitPedestrian, null, Severity.Critical); }
                 else if (d > 2.0) pedContact[i] = false;
@@ -1352,7 +1356,7 @@ namespace DriveSim.Sim
                         for (int i = 0; i < Pedestrians.Length; i++)
                             if (!Pedestrians[i].OnPavement && walk.DistanceTo(Pedestrians[i].Pos) < 6) { Exp(spec.Type).Tested++; break; }
                         for (int i = 0; i < Pedestrians.Length; i++)
-                            if (Pedestrians[i].Active && walk.Contains(Pedestrians[i].Pos)) { AddFault(spec.Id, spec.FactId, spec.Severity); break; }
+                            if (Pedestrians[i].Active && walk.Contains(Pedestrians[i].Pos) && !JustBrakedForSomeone) { AddFault(spec.Id, spec.FactId, spec.Severity); break; }
                     }
                     st.InZone = inZ;
                 }
@@ -1449,7 +1453,8 @@ namespace DriveSim.Sim
             if (a > 0) SumPosAccelSq += a * a;
             if (started) { double j = (a - prevAccel) / Dt; SumJerkSq += j * j; }
             started = true; prevAccel = a;
-            if (a < -4.5) { if (!hardBraking[0]) { hardBraking[0] = true; HarshBrakes++; } } else if (a > -3.5) hardBraking[0] = false;
+            if (a < -4.5) { if (!hardBraking[0]) { hardBraking[0] = true; if (Braking == BrakeReason.None) HarshBrakes++; } }   // the instructor's is not the learner's
+            else if (a > -3.5) hardBraking[0] = false;
             int sign = input.Steer > 0.1 ? 1 : (input.Steer < -0.1 ? -1 : 0);
             if (sign != 0) { if (lastSteerSign != 0 && sign != lastSteerSign) SteerReversals++; lastSteerSign = sign; }
         }

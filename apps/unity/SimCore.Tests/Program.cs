@@ -55,6 +55,14 @@ namespace SimCore.Tests
                 Environment.Exit(failed == 0 ? 0 : 1);
             }
 
+            // Only the instructor's brake: dotnet SimCore.Tests.dll --only-instructor
+            if (Array.IndexOf(args, "--only-instructor") >= 0)
+            {
+                InstructorBrakeTests(root);
+                Console.WriteLine(failed == 0 ? "✔ instructor brake OK – " + n + " assertions" : "✖ instructor brake: " + failed + " of " + n + " assertions failed");
+                Environment.Exit(failed == 0 ? 0 : 1);
+            }
+
             // Everything but the towns and the lively lessons, to run beside the three --only- parts at the same time.
             bool noTowns = Array.IndexOf(args, "--no-towns") >= 0;
 
@@ -1172,6 +1180,7 @@ namespace SimCore.Tests
             Obstacles(root);
             FeedbackTests(root);
             SummaryTests(root);
+            InstructorBrakeTests(root);
             if (!noTowns) { CourseTests(root); LivelyLessons(root); PeopleRoundTheBlocks(root, "helastan", 1500); PeopleRoundTheBlocks(root, "storgatan", 200); }
             ScenarioTests(root);
             if (!noTowns) { HelaStan(root); Turning(root); }
