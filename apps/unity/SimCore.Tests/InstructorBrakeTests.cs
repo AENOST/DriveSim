@@ -76,17 +76,18 @@ namespace SimCore.Tests
                     Vec2 ab = (p.B - p.A) * (1 / (p.B - p.A).Length), way = new Vec2(-ab.Y, ab.X), mid = (p.A + p.B) * 0.5;
                     var s = new Simulation(t, 1) { StopAtEndZone = false }; s.EnableInstructorBrake();
                     s.Ego = new VehicleState { Pos = mid - way * 45, Heading = Math.Atan2(way.Y, way.X) };
-                    bool stands = false, passed = false; double worst = 99, stoodS = 0;
+                    bool stands = false, passed = false; double worst = 99, stoodS = 0, noseAt = 99;
                     while (s.Time < 40 && !passed)
                     {
                         s.Step(new VehicleInput(1, 0, 0));
                         if (s.Pedestrians[0].Active) worst = Math.Min(worst, s.DistanceToCar(s.Pedestrians[0].Pos));
-                        if (s.Pedestrians[0].Active && s.Ego.Speed < 0.1 && s.Time > 3) { stands = true; stoodS += Simulation.Dt; }
+                        if (s.Pedestrians[0].Active && s.Ego.Speed < 0.1 && s.Time > 3) { stands = true; stoodS += Simulation.Dt; Vec2 q = mid - s.Ego.Pos; noseAt = Math.Min(noseAt, q.X * way.X + q.Y * way.Y - 3.6); }
                         Vec2 d = s.Ego.Pos - mid; if (d.X * way.X + d.Y * way.Y > 10) passed = true;
                     }
                     if (stands) stood++;
                     // Saved: one fault for it, not a give-way fault as well.
                     if (s.Faults.Exists(f => f.RuleId == Simulation.InstructorBrakeFault) && s.Faults.Exists(f => { RuleSpec _; return Feedback.RuleTypeOf(f, t, out _) == "must_yield_pedestrian"; })) bad += " " + late.ToString("0.00") + "s:two faults";
+                    if (late == 0 && noseAt < 2.5) bad += " stopped " + noseAt.ToString("0.0") + " m from where they walk";
                     if (late == 0 && stoodS < 1.5) bad += " let go after " + stoodS.ToString("0.0") + " s";
                     if (!passed || worst < 1.1 || s.Faults.Exists(f => f.RuleId == Simulation.HitPedestrian)) bad += " " + late.ToString("0.00") + "s:" + worst.ToString("0.00") + "m" + (passed ? "" : " stuck");
                 }

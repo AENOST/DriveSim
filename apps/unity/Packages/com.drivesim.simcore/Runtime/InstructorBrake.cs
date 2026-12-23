@@ -42,6 +42,8 @@ namespace DriveSim.Sim
         const double FirmBrake = 0.7, FirmAfterS = 0.3, LookS = 4.0, CoarseDt = 0.1;
         // Passing someone this closely in time is too close; a stopped car must not be in anyone's way this long.
         const double PassS = 1.0, StandS = 3.0;
+        // Aims to stop this much further back than touching distance: before the crossing, not on it.
+        const double StopShortM = 2.5;
         // Below this it is holding the car still for someone, not saving them: said, but no fault.
         const double PedFaultKmh = 5, PedEpisodeS = 5;
 
@@ -197,8 +199,8 @@ namespace DriveSim.Sim
             for (double u = 0; u < 20; u += CoarseDt)
             {
                 var prev = car; car = VehicleModel.Step(prev, u < FirmAfterS ? input : firm, Track.Friction, CoarseDt, Params);
-                if (Touches(prev, car, Time + u + CoarseDt)) return false;
-                if (u >= FirmAfterS && Math.Abs(car.Speed) <= StopSpeed) return StandsClear(car, Time + u + CoarseDt);
+                if (Touches(prev, car, Time + u + CoarseDt, StopShortM)) return false;
+                if (u >= FirmAfterS && Math.Abs(car.Speed) <= StopSpeed) return StandsClear(car, Time + u + CoarseDt, StopShortM);
             }
             return true;
         }
@@ -217,23 +219,23 @@ namespace DriveSim.Sim
         }
 
         /// <summary>Does nobody walk into the car where it stands, for StandS from t? Someone already there does not count.</summary>
-        bool StandsClear(VehicleState car, double t)
+        bool StandsClear(VehicleState car, double t, double ahead = 0)
         {
             for (double u = 0; u <= StandS; u += CoarseDt)
                 for (int k = 0; k < close.Count; k++)
-                    if (closeD[k] >= HitDist && DistanceToCar(car, PedestrianAt(close[k], t + u).Pos) < HitDist) return false;
+                    if (closeD[k] >= HitDist && DistanceToCar(car, PedestrianAt(close[k], t + u).Pos, ahead) < HitDist) return false;
             return true;
         }
 
         /// <summary>Does the moving car touch anyone at time t? Someone already up against it (they walked up to a
         /// standing car) only counts if it moves towards them, so it can always drive away.</summary>
-        bool Touches(VehicleState prev, VehicleState car, double t)
+        bool Touches(VehicleState prev, VehicleState car, double t, double ahead = 0)
         {
             if (Math.Abs(car.Speed) <= StopSpeed) return false;
             for (int k = 0; k < close.Count; k++)
             {
-                Vec2 p = PedestrianAt(close[k], t).Pos; double d = DistanceToCar(car, p);
-                if (closeD[k] >= ClearDist ? d < ClearDist : closeD[k] >= HitDist ? d < HitDist : d < HitDist && d < DistanceToCar(prev, p) - 1e-9) return true;
+                Vec2 p = PedestrianAt(close[k], t).Pos; double d = DistanceToCar(car, p, ahead);
+                if (closeD[k] >= ClearDist ? d < ClearDist : closeD[k] >= HitDist ? d < HitDist : d < HitDist && d < DistanceToCar(prev, p, ahead) - 1e-9) return true;
             }
             return false;
         }

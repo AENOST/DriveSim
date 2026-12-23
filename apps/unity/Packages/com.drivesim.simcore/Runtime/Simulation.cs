@@ -994,10 +994,10 @@ namespace DriveSim.Sim
         /// <summary>Shortest distance from p to the car's centreline, rear bumper to front bumper (the car's origin is
         /// its rear axle, so the body runs from 0.9 m behind it to 3.6 m ahead).</summary>
         public double DistanceToCar(Vec2 p) { return DistanceToCar(Ego, p); }
-        static double DistanceToCar(VehicleState car, Vec2 p)
+        static double DistanceToCar(VehicleState car, Vec2 p, double ahead = 0)
         {
             Vec2 h = new Vec2(Math.Cos(car.Heading), Math.Sin(car.Heading));
-            Vec2 a = car.Pos - h * 0.9, b = car.Pos + h * 3.6, ab = b - a, ap = p - a;
+            Vec2 a = car.Pos - h * 0.9, b = car.Pos + h * (3.6 + ahead), ab = b - a, ap = p - a;
             double t = Math.Max(0, Math.Min(1, (ap.X * ab.X + ap.Y * ab.Y) / (ab.X * ab.X + ab.Y * ab.Y)));
             return Vec2.Distance(p, a + ab * t);
         }
