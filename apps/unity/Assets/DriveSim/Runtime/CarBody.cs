@@ -314,7 +314,7 @@ namespace DriveSim.Game
             {
                 GameObject tail = Instantiate(lit.gameObject, lit.position, lit.rotation, eveningTail.transform);
                 tail.transform.localScale = lit.localScale;
-                tail.GetComponent<Renderer>().sharedMaterial = Flat(TailEvening);
+                var tr = tail.GetComponent<Renderer>(); tr.sharedMaterial = Flat(TailEvening); tr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
         }
 
@@ -582,7 +582,7 @@ namespace DriveSim.Game
             if (col != null) { if (Application.isPlaying) Destroy(col); else DestroyImmediate(col); }
             go.transform.SetParent(parent, false);
             go.transform.localPosition = pos; go.transform.localScale = size;
-            go.GetComponent<Renderer>().sharedMaterial = m;
+            var r = go.GetComponent<Renderer>(); r.sharedMaterial = m; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
         void Part(string name, Mesh m, Material mat)
@@ -603,7 +603,7 @@ namespace DriveSim.Game
             go.transform.SetParent(transform, false);
             go.transform.localPosition = centre;
             go.transform.localScale = size;
-            go.GetComponent<Renderer>().sharedMaterial = Flat(c);   // unlit: lamps glow in shade too
+            var r = go.GetComponent<Renderer>(); r.sharedMaterial = Flat(c); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;   // unlit: lamps glow in shade too
             return go;
         }
 

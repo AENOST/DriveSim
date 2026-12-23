@@ -361,7 +361,7 @@ namespace DriveSim.Game
                 go.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
                 go.transform.localScale = new Vector3(LensM, 0.015f, LensM);
                 lamps[k] = go.GetComponent<Renderer>();
-                lamps[k].sharedMaterial = LampMat(LampOff[k]);
+                lamps[k].sharedMaterial = LampMat(LampOff[k]); lamps[k].shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
             return lamps;
         }

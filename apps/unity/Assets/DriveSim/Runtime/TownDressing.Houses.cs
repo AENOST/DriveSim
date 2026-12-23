@@ -325,7 +325,7 @@ namespace DriveSim.Game
             var go = Child(m.name, root);
             go.AddComponent<MeshFilter>().sharedMesh = m;
             var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = HouseMat((Surf)s);
-            if (s == (int)Surf.Window || s == (int)Surf.Shop) mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            if (s == (int)Surf.Window || s == (int)Surf.Shop || s == (int)Surf.Glow) mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
         // ---- LOOK: the Visual lane may change the gloss and bump numbers. Rules: docs/agents/figures.md
