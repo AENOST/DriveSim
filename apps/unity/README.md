@@ -172,7 +172,7 @@ in `Lesson.cs` in SimCore and covered by `SimCore.Tests`; Unity only prints the 
 - **Vans and lorries.** About 1 in 6 is a van (`kind: "van"`, 5.2 m) and some routes that go straight through
   get an 8.5 m lorry (`kind: "lorry"`), which keeps 60 on the country road, so queues form behind it. Lorries
   never turn: the simulation follows one point along the lane, and a long body would cut across the kerb in a
-  4.5 m corner. Drawn by `LorryBody` (primitives, unbranded), with blinkers like the cars.
+  4.5 m corner. Drawn by `CarBody.BuildLarge` from CC0 models (`ASSETS.md`), with blinkers and brake lights like the cars.
 - **Drivers differ.** Each keeps 1-6 km/h under the limit (`margin_kmh`), never over it.
 - **Checked in SimCore.Tests** (`dotnet ... SimCore.Tests.dll --only-helastan` runs just the big town): no two
   road users drive into each other, nobody goes over a limit, a polite learner still passes every planned

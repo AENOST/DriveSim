@@ -1,0 +1,106 @@
+{
+ "surfaces": [
+  {
+   "id": "lorry_paint",
+   "texture": "lorry",
+   "r": 1,
+   "g": 1,
+   "b": 1,
+   "a": 1,
+   "metallic": 0,
+   "smoothness": 0.62,
+   "paint": false,
+   "transparent": false
+  },
+  {
+   "id": "lorry_glass",
+   "texture": "lorry",
+   "r": 1,
+   "g": 1,
+   "b": 1,
+   "a": 1,
+   "metallic": 0,
+   "smoothness": 0.93,
+   "paint": false,
+   "transparent": false
+  },
+  {
+   "id": "lorry_trim",
+   "texture": "lorry",
+   "r": 1,
+   "g": 1,
+   "b": 1,
+   "a": 1,
+   "metallic": 0,
+   "smoothness": 0.22,
+   "paint": false,
+   "transparent": false
+  },
+  {
+   "id": "lorry_black",
+   "texture": "",
+   "r": 0.05,
+   "g": 0.05,
+   "b": 0.055,
+   "a": 1,
+   "metallic": 0,
+   "smoothness": 0.3,
+   "paint": false,
+   "transparent": false
+  },
+  {
+   "id": "lorry_red",
+   "texture": "",
+   "r": 0.5,
+   "g": 0.02,
+   "b": 0.03,
+   "a": 1,
+   "metallic": 0,
+   "smoothness": 0.8,
+   "paint": false,
+   "transparent": false
+  },
+  {
+   "id": "lorry_amber",
+   "texture": "",
+   "r": 0.65,
+   "g": 0.28,
+   "b": 0.04,
+   "a": 1,
+   "metallic": 0,
+   "smoothness": 0.8,
+   "paint": false,
+   "transparent": false
+  },
+  {
+   "id": "lorry_mirror",
+   "texture": "",
+   "r": 0.45,
+   "g": 0.5,
+   "b": 0.55,
+   "a": 1,
+   "metallic": 0.8,
+   "smoothness": 0.9,
+   "paint": false,
+   "transparent": false
+  },
+  {
+   "id": "lorry_clear",
+   "texture": "",
+   "r": 0.8,
+   "g": 0.8,
+   "b": 0.78,
+   "a": 1,
+   "metallic": 0,
+   "smoothness": 0.8,
+   "paint": false,
+   "transparent": false
+  }
+ ],
+ "variants": [
+  "lorry",
+  "lorry_blue",
+  "lorry_red"
+ ],
+ "length": 8.636
+}

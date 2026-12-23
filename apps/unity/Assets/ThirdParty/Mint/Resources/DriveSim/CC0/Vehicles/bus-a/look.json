@@ -1,0 +1,45 @@
+{
+ "surfaces": [
+  {
+   "id": "bus_paint",
+   "texture": "bus",
+   "r": 1,
+   "g": 1,
+   "b": 1,
+   "a": 1,
+   "metallic": 0,
+   "smoothness": 0.62,
+   "paint": false,
+   "transparent": false
+  },
+  {
+   "id": "bus_glass",
+   "texture": "bus",
+   "r": 1,
+   "g": 1,
+   "b": 1,
+   "a": 1,
+   "metallic": 0,
+   "smoothness": 0.93,
+   "paint": false,
+   "transparent": false
+  },
+  {
+   "id": "bus_trim",
+   "texture": "bus",
+   "r": 1,
+   "g": 1,
+   "b": 1,
+   "a": 1,
+   "metallic": 0,
+   "smoothness": 0.22,
+   "paint": false,
+   "transparent": false
+  }
+ ],
+ "variants": [
+  "bus",
+  "bus_green"
+ ],
+ "length": 10.11
+}
