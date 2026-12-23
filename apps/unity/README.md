@@ -296,5 +296,8 @@ From the second check on Kirill's PC (commit fc354b5: 349 FPS, 11.1 M triangles,
   moves only pavement people within 260 m of the learner.
 - **Regenerate** with `scripts/tracks/helastan.py` and `storgatan.py`. Do not merge the track JSON by hand.
 
-Not yet seen in the Unity editor. The runtime code compiles against Unity 2021.3's published API, not 6000.7, the import
-settings in `PeopleModelImport.cs` have not been compiled, and frame rate on a phone is unmeasured.
+- **They keep out of each other's way** (`PeopleView.Aside`), and nobody walks beside their double.
+- **Check after a change to the models:** `scripts/unity/PeopleCheck.cs` measures and photographs everybody in Unity.
+
+Run in Unity 6000.7.0f1 on 2026-12-23 (RTX 5070 Ti, 1920 x 1080, together with the houses of PR #142): no errors; driver view
+in full traffic 178 to 197 FPS with people, 270 with them hidden in the same build. Frame rate on a phone is unmeasured.
