@@ -29,7 +29,7 @@ namespace DriveSim.Game
         static readonly Color SkyTint = new Color(0.53f, 0.63f, 0.75f), SkyGround = new Color(0.42f, 0.45f, 0.43f);
         static readonly Color SkyTop = new Color(0.34f, 0.53f, 0.80f), SkyMiddle = new Color(0.55f, 0.71f, 0.88f);   // down to Haze at the horizon
         const float SkyExposure = 1.04f, Atmosphere = 1.02f, SunSize = 0.035f;
-        static readonly Color GrassA = new Color(0.29f, 0.38f, 0.25f), GrassB = new Color(0.36f, 0.46f, 0.30f), GrassDry = new Color(0.46f, 0.48f, 0.33f);
+        static readonly Color GrassA = new Color(0.21f, 0.31f, 0.11f), GrassB = new Color(0.27f, 0.38f, 0.14f), GrassDry = new Color(0.38f, 0.39f, 0.20f);
         // ---- END LOOK
 
         void Awake()

@@ -8,12 +8,13 @@ Shader "Hidden/DriveSim/Post"
     CGINCLUDE
     #include "UnityCG.cginc"
     #include "DriveSimLook.cginc"
-    sampler2D _MainTex, _AO, _Fog, _Bloom; float4 _MainTex_TexelSize;
+    sampler2D _MainTex, _AO, _Fog, _Bloom; float4 _MainTex_TexelSize, _Fog_TexelSize;
     sampler2D_float _CameraDepthTexture;
     float4 _RayX, _RayY, _RayZ;      // the camera's right, up and forward, right and up as long as half the picture at 1 m
     float4 _Tan;                     // xy half the picture at 1 m, zw this pass's pixel
     float4 _Step;                    // blur direction in uv
     float4 _FogColour, _FogSun, _FogSunDir, _FogShape;   // shape: x thickness per metre, y height it thins out over, z how patchy, w furthest metres
+    float _Fine;                     // 1 = there is volumetric fog
     float4 _Grade;                   // x exposure, y bloom, z bloom threshold, w occlusion
 
     struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; float2 up : TEXCOORD1; };
@@ -99,12 +100,25 @@ Shader "Hidden/DriveSim/Post"
         return float4(sum + T * (1.0 - end) * day, T * end);
     }
 
+    // The fog is half as big as the picture. At an edge, take it from the side of the edge this pixel is on, or thin things
+    // get steps along them.
+    float4 FogFine(float2 uv)
+    {
+        float z = Depth(uv); float2 p = uv * _Fog_TexelSize.zw - 0.5, f = frac(p), at = (floor(p) + 0.5) * _Fog_TexelSize.xy; float4 sum = 0; float w = 0;
+        [unroll] for (int k = 0; k < 4; k++)
+        {
+            float2 o = float2(k & 1 ? 1 : 0, k & 2 ? 1 : 0), u = at + o * _Fog_TexelSize.xy, b = lerp(1.0 - f, f, o);
+            float g = (b.x * b.y + 0.02) / (0.02 + abs(Depth(u) - z) / z); sum += tex2Dlod(_Fog, float4(u, 0, 0)) * g; w += g;
+        }
+        return sum / w;
+    }
+
     // ---- 4: the picture so reach, in linear light, and of that what is brighter than white
-    float3 Compose(float2 uv, float2 up)
+    float3 Compose(float2 uv, float2 up, float fine)
     {
         float3 c = max(tex2Dlod(_MainTex, float4(uv, 0, 0)).rgb, 0.0);
         c *= lerp(1.0, tex2Dlod(_AO, float4(up, 0, 0)).r, _Grade.w);
-        float4 f = tex2Dlod(_Fog, float4(up, 0, 0));
+        float4 f = fine > 0 ? FogFine(up) : tex2Dlod(_Fog, float4(up, 0, 0));
         return pow(min(c * f.a + f.rgb, 12.0), 2.2);
     }
     float4 fragBright (v2f i) : SV_Target
@@ -113,7 +127,7 @@ Shader "Hidden/DriveSim/Post"
         [unroll] for (int k = 0; k < 4; k++)
         {
             float2 o = float2(k & 1 ? 1 : -1, k & 2 ? 1 : -1) * _MainTex_TexelSize.xy, ou = float2(o.x, _MainTex_TexelSize.y < 0 ? -o.y : o.y);
-            float3 c = Compose(i.uv + o, i.up + ou); float b = max(c.r, max(c.g, c.b)), soft = clamp(b - _Grade.z + 0.35, 0.0, 0.7); soft = soft * soft / 1.4;
+            float3 c = Compose(i.uv + o, i.up + ou, 0); float b = max(c.r, max(c.g, c.b)), soft = clamp(b - _Grade.z + 0.35, 0.0, 0.7); soft = soft * soft / 1.4;
             float g = 1.0 / (1.0 + b); sum += c * max(soft, b - _Grade.z) / max(b, 1e-4) * g; w += g;   // one hot pixel must not flicker
         }
         return float4(sum / w, 1);
@@ -138,7 +152,7 @@ Shader "Hidden/DriveSim/Post"
     }
     float4 fragFinal (v2f i) : SV_Target
     {
-        float3 c = Compose(i.uv, i.up) + tex2D(_Bloom, i.up).rgb * _Grade.y;
+        float3 c = Compose(i.uv, i.up, _Fine) + tex2D(_Bloom, i.up).rgb * _Grade.y;
         c = pow(Aces(c * _Grade.x), 1.0 / 2.2);
         return float4(c + (Dither(i.pos.xy) - 0.5) / 255.0, 1);   // half a step of noise, or slow gradients show as bands
     }

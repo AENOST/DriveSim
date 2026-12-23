@@ -26,6 +26,7 @@ namespace DriveSim.Game
         Camera mirrorCam; RenderTexture mirror; ReflectionProbe probe; int probeRun = -1; Vector3 probeAt; float probeTime = -99f, lampTime = -99f;
         GameObject rain; Mesh rainMesh; Material rainMat;
         const int Lamps = 16; readonly Vector4[] lamp = new Vector4[Lamps]; readonly float[] nearest = new float[Lamps + 1]; readonly int[] which = new int[Lamps + 1];
+        readonly float[] mirrorCull = new float[32];
         const float RoadY = 0.03f;
 
         void OnEnable() { GameSettings.Changed += Apply; }
@@ -64,7 +65,7 @@ namespace DriveSim.Game
             QualitySettings.shadowCascades = full ? 4 : 2;
             QualitySettings.shadowResolution = full ? ShadowResolution.VeryHigh : ShadowResolution.Medium;
             QualitySettings.antiAliasing = full ? 4 : 2;
-            QualitySettings.realtimeReflectionProbes = full;
+            QualitySettings.realtimeReflectionProbes = true;   // drawn when Probe() says so
 
             Shader.SetGlobalVector("_DSWeather", new Vector4(now.Wet, now.Rain, evening ? 1f : 0f, full ? 1f : 0f));
             Shader.SetGlobalVector("_DSRainMove", new Vector4(1.1f, -9.5f, 0.7f, 0f));
@@ -74,7 +75,7 @@ namespace DriveSim.Game
             FindCamera();
             if (post != null) { post.Set(now, level); post.Mirror = null; }
             DropMirror();
-            if (probe != null) probe.gameObject.SetActive(full);
+            probeRun = -1; if (probe != null) SetProbe();
             MakeRain();
             DynamicGI.UpdateEnvironment();   // what shiny things reflect where there is no probe
         }
@@ -95,7 +96,7 @@ namespace DriveSim.Game
         {
             FindCamera(); if (cam == null) return;
             if (IsEvening) { StreetLamps(); Headlights(); }
-            if (level == GraphicsLevel.Full) { Probe(); if (now.Wet > 0f) MirrorRoad(); }
+            Probe(); if (level == GraphicsLevel.Full && now.Wet > 0f) MirrorRoad();
             if (rain != null) rain.transform.position = cam.transform.position;   // only so Unity does not think it is out of view
         }
 
@@ -119,8 +120,8 @@ namespace DriveSim.Game
             for (int i = 0; i < Lamps; i++)
             {
                 if (i >= n) { lamp[i] = Vector4.zero; continue; }
-                Vector3 p = heads[which[i]];   // fades to nothing before another lamp takes its place
-                lamp[i] = new Vector4(p.x, p.y, p.z, Mathf.Clamp01((edge - Mathf.Sqrt(nearest[i])) / 12f));
+                Vector3 p = heads[which[i]]; float tall = p.y / 4.1f;   // a tall lamp is a stronger one; each fades to nothing before another lamp takes its place
+                lamp[i] = new Vector4(p.x, p.y, p.z, Mathf.Clamp01((edge - Mathf.Sqrt(nearest[i])) / 12f) * tall * tall);
             }
             Color c = LookPreset.StreetLamp;
             Shader.SetGlobalVectorArray("_DSLamp", lamp); Shader.SetGlobalVector("_DSLampColour", new Vector4(c.r, c.g, c.b, n));
@@ -138,7 +139,7 @@ namespace DriveSim.Game
         // ---- reflections
 
         /// <summary>What windows and paint reflect: the street round the learner, drawn again when they have moved on, one side of
-        /// the cube a frame.</summary>
+        /// the cube a frame. Below full quality only the sky, once: without it Unity reflects a day sky in the evening.</summary>
         void Probe()
         {
             if (probe == null)
@@ -146,14 +147,23 @@ namespace DriveSim.Game
                 var go = new GameObject("Street reflections") { hideFlags = HideFlags.DontSave }; go.transform.SetParent(transform, false);
                 probe = go.AddComponent<ReflectionProbe>();
                 probe.mode = ReflectionProbeMode.Realtime; probe.refreshMode = ReflectionProbeRefreshMode.ViaScripting; probe.timeSlicingMode = ReflectionProbeTimeSlicingMode.IndividualFaces;
-                probe.resolution = 128; probe.hdr = true; probe.shadowDistance = 0f; probe.nearClipPlane = 2.6f; probe.farClipPlane = 220f;   // near: the learner's own car is not in it
-                probe.clearFlags = ReflectionProbeClearFlags.Skybox; probe.size = new Vector3(900f, 200f, 900f);
+                probe.hdr = true; probe.shadowDistance = 0f; probe.nearClipPlane = 2.6f; probe.farClipPlane = 220f;   // near: the learner's own car is not in it
+                probe.clearFlags = ReflectionProbeClearFlags.Skybox; probe.size = new Vector3(20000f, 2000f, 20000f);
+                SetProbe();
             }
+            if (level != GraphicsLevel.Full && probeRun >= 0) return;
             Vector3 at = cam.transform.position; at.y = 3.4f;
             bool moved = (at - probeAt).sqrMagnitude > 36f, late = Time.unscaledTime - probeTime > 4f;
             if (!(moved || late) || (probeRun >= 0 && !probe.IsFinishedRendering(probeRun))) return;
             probe.transform.position = at; probeAt = at; probeTime = Time.unscaledTime;
             probeRun = probe.RenderProbe();
+        }
+
+        void SetProbe()
+        {
+            bool full = level == GraphicsLevel.Full; int size = full ? 128 : 32;
+            if (probe.resolution != size) probe.resolution = size;
+            probe.cullingMask = full ? ~0 : 0;
         }
 
         /// <summary>The town as the road mirrors it: the learner's camera turned upside down under the road.</summary>
@@ -181,10 +191,18 @@ namespace DriveSim.Game
             // Nothing under the road: the near plane is laid along it.
             Matrix4x4 view = mirrorCam.worldToCameraMatrix; Vector3 n = view.MultiplyVector(Vector3.up).normalized, on = view.MultiplyPoint(new Vector3(0f, RoadY + 0.01f, 0f));
             mirrorCam.projectionMatrix = cam.CalculateObliqueMatrix(new Vector4(n.x, n.y, n.z, -Vector3.Dot(on, n)));
+            // The volumetric fog is not in this picture, so Unity's own comes closer; what it hides need not be drawn.
+            float hazeStart = RenderSettings.fogStartDistance, hazeEnd = RenderSettings.fogEndDistance; bool foggy = now.FogPerMetre > 0f;
+            if (foggy)
+            {
+                RenderSettings.fogStartDistance = now.NearHazeStart; RenderSettings.fogEndDistance = now.NearHazeEnd;
+                for (int i = 0; i < mirrorCull.Length; i++) mirrorCull[i] = now.NearHazeEnd;
+                mirrorCam.layerCullDistances = mirrorCull;
+            }
             float shadows = QualitySettings.shadowDistance; bool back = GL.invertCulling;
             QualitySettings.shadowDistance = 0f; GL.invertCulling = !back;
             Shader.SetGlobalVector("_DSMirrorOn", Vector4.zero);
-            try { mirrorCam.Render(); } finally { GL.invertCulling = back; QualitySettings.shadowDistance = shadows; }
+            try { mirrorCam.Render(); } finally { GL.invertCulling = back; QualitySettings.shadowDistance = shadows; RenderSettings.fogStartDistance = hazeStart; RenderSettings.fogEndDistance = hazeEnd; }
             post.Mirror = mirror;
         }
 

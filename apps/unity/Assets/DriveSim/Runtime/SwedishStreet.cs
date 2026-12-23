@@ -56,7 +56,7 @@ namespace DriveSim.Game
             Tube(Surf.Metal, LampSteel, L(0, 0, 0), 0.085f, 0.085f, 1.1f, n); Tube(Surf.Metal, LampSteel, L(0, 1.1f, 0), 0.06f, 0.04f, h - 1.1f, n);
             Beam(Surf.Metal, LampSteel, L(0, h - 0.10f, -0.03f), L(0, 0.16f, 1.15f), 0.055f);
             Box(Surf.Metal, LampSteel, 0f, h + 0.04f, 1.32f, 0.24f, 0.07f, 0.56f, true);
-            Box(Surf.Glow, LampGlass, 0f, h + 0.025f, 1.36f, 0.17f, 0.02f, 0.36f, true); if (!detail) return;
+            Box(Surf.Glow, LampGlass, 0f, h - 0.02f, 1.36f, 0.17f, 0.065f, 0.36f, true); if (!detail) return;
             Box(Surf.Metal, C(70, 76, 80), 0f, 0.55f, 0.084f, 0.09f, 0.32f, 0.012f, false);
         }
 

@@ -28,7 +28,7 @@ Shader "DriveSim/TownLeaf"
             o.Albedo = c.rgb * IN.color.rgb * lerp(0.72, 1.0, IN.color.a);
             o.Occlusion = IN.color.a;
             o.Albedo *= 1.0 - 0.18 * _DSWeather.x;
-            o.Smoothness = lerp(_Glossiness, 0.45, _DSWeather.x);
+            o.Smoothness = lerp(_Glossiness, 0.16, _DSWeather.x);   // more, and a birch in the rain looks frosty
             if (_DSWeather.z > 0) o.Emission = o.Albedo * DSEvening(IN.worldPos, normalize(IN.worldNormal)) * IN.color.a;
             o.Metallic = 0;
             o.Alpha = c.a;

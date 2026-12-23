@@ -82,6 +82,8 @@ namespace DriveSim.Game
             post.SetTexture("_AO", ao != null ? (Texture)ao : Texture2D.whiteTexture);
             post.SetTexture("_Fog", fogged != null ? (Texture)fogged : noFog);
 
+            post.SetFloat("_Fine", fogged != null ? 1f : 0f);
+
             // Bloom: what is brighter than white, smaller and smaller, then added back up.
             int n = 0, bw = w / (full ? 2 : 4), bh = h / (full ? 2 : 4), most = full ? Sizes : 4;
             var last = src;

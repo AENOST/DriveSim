@@ -29,7 +29,7 @@ namespace DriveSim.Game
         {
             Shader s = Find("Glow"); if (s == null) return null;
             var m = new Material(s) { name = name, hideFlags = HideFlags.DontSave };
-            if (lines) { m.SetFloat("_Cull", 0f); m.SetFloat("_ZWrite", 0f); m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent; }
+            if (lines) { m.SetFloat("_Line", 1f); m.SetFloat("_Cull", 0f); m.SetFloat("_ZWrite", 0f); m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent; }
             return m;
         }
 

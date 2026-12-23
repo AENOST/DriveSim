@@ -52,7 +52,9 @@ Shader "DriveSim/Surface"
             float3 g = DSNoise(gp); c *= 1.0 + (g.x - 0.5) * 0.5 * seen; slope += g.yz * 0.22 * seen; rough += (g.x - 0.5) * 0.5 * seen;
             if (_Stones > 0)
             {
-                float2 sp = wp.xz * 105.0; float s1 = DSSeen(sp) * _Stones; float3 st = DSNoise(sp);
+                float2 sp = float2(dot(wp.xz, float2(0.89, -0.456)), dot(wp.xz, float2(0.456, 0.89))) * 105.0; float s1 = saturate(DSSeen(sp) * 1.6 - 0.6) * _Stones;   // turned: rows across the road show as bands
+                float2 tp = float2(dot(wp.xz, float2(0.80, 0.60)), dot(wp.xz, float2(-0.60, 0.80))) * 223.0;   // finer: one size alone looks like worms
+                float3 st = DSNoise(sp) * 0.55 + DSNoise(tp) * 0.45 * DSSeen(tp) + float3(0.225, 0, 0) * (1.0 - DSSeen(tp));
                 float top = smoothstep(0.50, 0.80, st.x); c *= 1.0 + (top * 0.55 - 0.17) * s1; slope += st.yz * 0.17 * s1; rough -= top * 0.25 * s1;
                 // Wear: the wheels polish it, the weather bleaches it, in big soft patches.
                 float worn = DSNoise(wp.xz * 0.35).x * 0.6 + DSNoise(wp.xz * 1.7).x * 0.4; c *= 0.90 + 0.20 * worn; rough += (0.5 - worn) * 0.4;
@@ -67,7 +69,7 @@ Shader "DriveSim/Surface"
                 float water = _Puddles > 0 ? DSPuddle(wp.xz, _DSWeather.x) * up : 0;
                 float3 dry = c;
                 c *= lerp(1.0, 0.62, wet);                                      // wet stone is darker
-                gloss = lerp(gloss, lerp(0.55, 0.75, saturate(1.2 - rough)), wet * lerp(0.6, 1.0, up));
+                gloss = lerp(gloss, _Puddles > 0 ? lerp(0.55, 0.75, saturate(1.2 - rough)) : 0.30, wet * lerp(0.6, 1.0, up));   // grass does not shine
                 float2 rings = close > 0 && _DSWeather.y > 0 ? DSRipples(wp.xz, _Time.y) * _DSWeather.y * close : 0;
                 float2 waves = (DSNoise(wp.xz * 5.0 + _Time.y * 0.7).yz + DSNoise(wp.xz * 9.0 - _Time.y * 1.1).yz) * 0.012 * close;
                 slope = lerp(slope * (1.0 - 0.5 * wet), rings * 0.30 + waves, water);
@@ -79,13 +81,16 @@ Shader "DriveSim/Surface"
                     gloss = lerp(gloss, 0.96, water); occ = lerp(occ, 1.0, water);
                 }
                 float3 eye = normalize(_WorldSpaceCameraPos - wp); float f = 0.03 + 0.97 * pow(1.0 - saturate(eye.y), 5.0);
-                if (_DSMirrorOn.x > 0 && up > 0)
+                if (_Puddles > 0 && up > 0)
                 {
                     float2 suv = IN.screenPos.xy / max(IN.screenPos.w, 1e-4);
-                    float3 seenIn = DSMirrored(suv, slope * float2(0.05, 0.09) * lerp(0.35, 1.0, water) * (0.35 + 0.65 * close), max(1.0 - water, 0.30 * _DSWeather.y));
-                    float k = up * lerp(0.42 * wet * saturate(f * 1.4 + 0.05), saturate(f * 1.25 + 0.10), water);
+                    // Without the mirror (medium, simple, and the car's own mirrors): the haze between the houses, darker, as
+                    // the houses stand in the way of most of the sky. Unity's own reflection is the open sky: it looked like snow.
+                    float3 seenIn = unity_FogColor.rgb * lerp(0.50, 0.52, water) * (1.0 + (slope.x + slope.y) * 1.2 * water);
+                    if (_DSMirrorOn.x > 0) seenIn = DSMirrored(suv, slope * float2(0.05, 0.09) * lerp(0.35, 1.0, water) * (0.35 + 0.65 * close), max(1.0 - water, 0.30 * _DSWeather.y));
+                    float k = up * lerp(0.36 * wet * saturate(f * 1.4 + 0.05), saturate(f * 1.25 + 0.10), water);
                     glow += seenIn * k; c *= 1.0 - k;
-                    // The mirror replaces what Unity would reflect here.
+                    // This replaces what Unity would reflect here.
                     gloss = lerp(gloss, 0.25, up);
                 }
             }

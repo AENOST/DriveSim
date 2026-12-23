@@ -361,8 +361,13 @@ Kirill's list, and where each thing is. Built-in pipeline, gamma colours, no new
   and graphics (simple, medium, full). Numbers for each: `LookPresets.cs`.
 - **For show only.** The simulation does not know it rains: grip and stopping distance are those of a dry road. The settings
   say so when rain is chosen.
-- **Phones start on medium:** bloom, ACES, materials, puddles that reflect the sky, Unity's own fog, six street lamps instead of
+- **Phones start on medium:** bloom, ACES, materials, puddles that reflect the colour of the haze, Unity's own fog, six street lamps instead of
   sixteen. No ambient occlusion pass, no road mirror, no volumetric fog. Simple turns the last step off altogether.
   No phone has ever been measured.
+- **Run in Unity on 2026-12-23** at 1a726d8 (RTX 5070 Ti, 1920x1080, driver view, Hela stan): clear day 255 FPS on average, clear
+  evening 255, fog 201, rain in the evening 194, rain by day 189; medium 298-305, simple 306. One of four runs with rain by day ended
+  in a driver reset; the PC had logged the same one before that build existed. The fixes that followed (wet road below full
+  quality, birches, puddles in fog, lane lines, lamps) have not been run in Unity yet.
+- Unity says that surface shaders, which this look and the houses are built on, end with version 6.7.
 - **Street lamps are not Unity lights.** Each would draw every house around it once more. The nearest sixteen are added up in
   the shaders. People and cars use Unity's own shader and do not catch that light.
