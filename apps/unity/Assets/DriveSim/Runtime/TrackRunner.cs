@@ -25,6 +25,9 @@ namespace DriveSim.Game
         [Tooltip("On-screen controls. Empty = keyboard only.")]
         public TouchControls Controls;
 
+        [Tooltip("The instructor has a brake of their own (dubbelkommando): stops the car for people, and brakes when it is far too fast.")]
+        public bool InstructorBrake = true;
+
         [Header("Lesson (ADR-0014)")]
         [Tooltip("File name under Assets/StreamingAssets/lessons. Empty = free drive, no instructor.")]
         public string LessonFile = "lesson.roundabout.exit.001.json";
@@ -220,6 +223,7 @@ namespace DriveSim.Game
             uint simSeed = Seed != 0 ? Seed : (uint)UnityEngine.Random.Range(1, int.MaxValue);
             if (Seed == 0) Debug.Log("Traffic seed " + simSeed + " (set TrackRunner.Seed to this to repeat the run)");
             sim = new Simulation(track, simSeed);
+            if (InstructorBrake) sim.EnableInstructorBrake();
             // The trees, lamp posts and houses the town is dressed with are solid (Kirill, 2026-12-14).
             var town = UnityEngine.Object.FindAnyObjectByType<TownDressing>();
             if (town != null && town.BuiltFor == track.Id && town.Solids.Count > 0) sim.SetObstacles(town.Solids);
@@ -638,6 +642,14 @@ namespace DriveSim.Game
             float u = GameUI.Unit;
             bool sv = Language != "en";
             // Speed: the Speedometer component draws it, at the bottom beside the instructor's words.
+            // While the instructor's foot is on the brake, say so - also with the instructor's words switched off, or
+            // the car seems to brake by itself.
+            if (!Over && sim.Braking != BrakeReason.None)
+            {
+                var bst = GameUI.Remark; bst.normal.background = GameUI.RemarkBackground(LineTone.Bad);
+                float bw = Mathf.Min(Screen.width - 40f, u * 5f);
+                GUI.Label(new Rect((Screen.width - bw) / 2f, Screen.height * 0.2f + u * 1.35f, bw, u * 0.9f), sv ? "Läraren bromsar" : "Instructor braking", bst);
+            }
             if (Report != null && lesson == null)
                 GUI.Label(new Rect(10f, 10f + u * 4.0f, u * 4f, u * 0.65f), string.Format("Score {0} ({1})", Report.Score, Report.Passed ? "pass" : "fail"), GameUI.Pill);
             if (lesson == null) return;

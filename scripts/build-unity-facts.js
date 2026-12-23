@@ -18,7 +18,7 @@ const TRACKS = path.join(ROOT, 'packages/sim-contracts/tracks');
 const OUT = path.join(ROOT, 'apps/unity/Assets/StreamingAssets/facts/rule-facts.json');
 
 // Faults that no track rule names, and the fact behind them: TrF 2 kap. 1 § (care and caution to avoid accidents).
-const FALLBACKS = { collision: 'rf.trafikregler.foretrade.omsorg', hit_pedestrian: 'rf.trafikregler.foretrade.omsorg' };
+const FALLBACKS = { collision: 'rf.trafikregler.foretrade.omsorg', hit_pedestrian: 'rf.trafikregler.foretrade.omsorg', instructor_brake: 'rf.trafikregler.foretrade.omsorg' };
 
 function build() {
   const { facts } = catalog.load();
