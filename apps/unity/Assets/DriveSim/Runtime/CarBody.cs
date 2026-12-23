@@ -626,7 +626,7 @@ namespace DriveSim.Game
             if (near == null || mid == null || far == null) return;
             var group = root.AddComponent<LODGroup>();
             // Shares of the screen's height. Never culled here: the runner hides what is beyond the drawing distance.
-            group.SetLODs(new[] { new LOD(0.16f, new[] { near }), new LOD(0.05f, new[] { mid }), new LOD(0f, new[] { far }) });
+            group.SetLODs(new[] { new LOD(0.16f, new[] { near }), new LOD(0.04f, new[] { mid }), new LOD(0f, new[] { far }) });
             group.RecalculateBounds();
         }
 
