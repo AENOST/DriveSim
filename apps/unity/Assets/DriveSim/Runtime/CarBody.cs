@@ -41,9 +41,12 @@ namespace DriveSim.Game
         readonly GameObject[] blinkL = new GameObject[3], blinkR = new GameObject[3];
         const string LocalVehicles = "DriveSim/LocalVehicles";
         const string LearnerModel = "car-sedan-a";
+        /// <summary>The van, lorry and bus of the town's traffic: CC0, so they are in the repo (apps/unity/ASSETS.md).</summary>
+        const string Cc0Vehicles = "DriveSim/CC0/Vehicles";
         static GameObject[] trafficModels;
-        static readonly System.Random TrafficModelRandom = new System.Random();
+        string trafficPath;          // where trafficModel was loaded from; null until it is chosen
         GameObject trafficModel;
+        string kind = "";            // "van", "lorry", "bus", or empty for a car
         bool trafficVisualReady;
         bool importedSignals;
         /// <summary>The colour the bodywork is really drawn in, for the bonnet and mirrors seen from the seat: an imported
@@ -53,6 +56,7 @@ namespace DriveSim.Game
 
         void OnEnable()
         {
+            if (kind.Length > 0) return;   // drawn on the first visible frame, see Update
             if (!Application.isPlaying || brakeOn == null) Rebuild();
         }
 
@@ -71,6 +75,7 @@ namespace DriveSim.Game
             System.Array.Clear(blinkL, 0, blinkL.Length);
             System.Array.Clear(blinkR, 0, blinkR.Length);
             brakeOn = brakeOff = reverseLamp = null;
+            brakeShown = false;
             importedSignals = imported;
             ShownPaint = imported ? LocalDriveSimModel.PaintOf(modelPath, Paint) : Paint;
             if (imported) BuildImportedSignals(modelPath);
@@ -219,7 +224,6 @@ namespace DriveSim.Game
             blinkR[0] = Lens("blink FR", "frontRight", layout.frontRight, 0.075f, Amber);
             blinkR[1] = Lens("blink RR", "rearRight", layout.rearRight, 0.075f, Amber);
             blinkR[2] = Lens("repeater R", "sideRight", layout.sideRight, 0.065f, Amber);
-            if (Controls == null) return;
 
             brakeOn = new GameObject("tail (braking)");
             brakeOn.transform.SetParent(transform, false);
@@ -231,7 +235,8 @@ namespace DriveSim.Game
                 lens.SetActive(true);
             }
             brakeOn.SetActive(false);
-            reverseLamp = Lens("reverse", "reverse", layout.reverse, 0.065f, Head);
+            GameObject reverse = Lens("reverse", "reverse", layout.reverse, 0.065f, Head);
+            if (Controls != null) reverseLamp = reverse;   // other road users never reverse: theirs stays off
         }
 
         Transform lampParts;
@@ -277,10 +282,19 @@ namespace DriveSim.Game
                 asset = trafficModel;
             }
             if (asset == null) return false;
-            modelPath = LocalVehicles + "/" + asset.name;
+            modelPath = (Controls != null ? LocalVehicles : trafficPath) + "/" + asset.name;
+            if (Controls == null) FitTo(modelPath);
             importedWidth = 0f;   // keep the model's own proportions
             return LocalDriveSimModel.Place(asset, modelPath, transform,
-                Vector3.forward * CentreZ, Quaternion.identity, ref importedWidth, Length, Controls != null ? Paint : (Color?)null);
+                Vector3.forward * CentreZ, Quaternion.identity, ref importedWidth, Length, Paint, Hash(transform.parent != null ? transform.parent.name : name, 43));
+        }
+
+        /// <summary>A model of traffic is drawn as long as the real thing, not stretched to one length for all. A van,
+        /// lorry or bus keeps its front where the simulation has it (3.6 m ahead of the origin); a car keeps its middle.</summary>
+        void FitTo(string modelPath)
+        {
+            float real = LocalDriveSimModel.LengthOf(modelPath);
+            if (real > 0f && kind.Length == 0) Length = real;
         }
 
         void ShowOriginalWheels(bool visible)
@@ -293,6 +307,9 @@ namespace DriveSim.Game
 
         /// <summary>Other road users: the indicator the sim says this car shows (NpcState.Turn). Set by the runner.</summary>
         [System.NonSerialized] public Indicator Signal;
+        /// <summary>Other road users: slowing down or held at a stop, so the brake lights are on. Set by the runner.</summary>
+        [System.NonSerialized] public bool Braking;
+        bool brakeShown;
         Indicator shown = (Indicator)(-1); bool flashOn;
 
         void Update()
@@ -302,21 +319,25 @@ namespace DriveSim.Game
             if (Application.isPlaying && Controls == null && !trafficVisualReady)
             {
                 trafficVisualReady = true;
-                if (trafficModels == null)
-                    trafficModels = System.Array.FindAll(Resources.LoadAll<GameObject>(LocalVehicles),
-                        a => a.name != LearnerModel);
-                if (trafficModels.Length > 0)
+                if (kind.Length > 0)
                 {
-                    trafficModel = trafficModels[TrafficModelRandom.Next(trafficModels.Length)];
-                    Rebuild();
+                    trafficPath = Cc0Vehicles;
+                    trafficModel = Resources.Load<GameObject>(Cc0Vehicles + "/" + kind + "-a/" + kind + "-a");
+                    if (trafficModel == null) Debug.LogError("No model for a " + kind + " under Resources/" + Cc0Vehicles);
+                    else Rebuild();
                 }
+                else if (PickTrafficModel()) Rebuild();
             }
             Indicator ind = Controls != null ? Controls.Indicator : Signal;
-            if (Controls != null)
+            bool braking = Controls != null ? Controls.Current.Brake > 0.05 : Braking;
+            if (braking != brakeShown)
             {
-                bool braking = Controls.Current.Brake > 0.05;
+                brakeShown = braking;
                 if (brakeOn != null) brakeOn.SetActive(braking);
                 if (brakeOff != null) brakeOff.SetActive(!braking);
+            }
+            if (Controls != null)
+            {
                 if (reverseLamp != null && reverseLamp.activeSelf != Controls.Reverse) reverseLamp.SetActive(Controls.Reverse);
             }
             bool flash = Mathf.Repeat(Time.time * 1.5f, 1f) < 0.5f;   // same rate as the on-screen blinker
@@ -335,6 +356,46 @@ namespace DriveSim.Game
             }
             Material material = Flat(on ? Amber : AmberOff);
             foreach (var lamp in lamps) if (lamp != null) lamp.GetComponent<Renderer>().sharedMaterial = material;
+        }
+
+        /// <summary>A van, lorry or bus of the town's traffic. Same origin as a car: on the road, with the front 3.6 m
+        /// ahead, so the simulation's reference point and gaps work unchanged.</summary>
+        public static CarBody BuildLarge(string id, string kind, float length, Transform parent)
+        {
+            var root = new GameObject("npc:" + id);
+            root.transform.SetParent(parent, false);
+            var go = new GameObject(kind);
+            go.SetActive(false);   // so that OnEnable sees the fields below
+            go.transform.SetParent(root.transform, false);
+            var body = go.AddComponent<CarBody>();
+            body.kind = kind;
+            body.Length = length;
+            body.CentreZ = 3.6f - length * 0.5f;
+            go.SetActive(true);
+            return body;
+        }
+
+        /// <summary>One of the local car models of this car's shape, picked from its id: same id, same car, every run.</summary>
+        bool PickTrafficModel()
+        {
+            if (trafficModels == null)
+                trafficModels = System.Array.FindAll(Resources.LoadAll<GameObject>(LocalVehicles), a => a.name != LearnerModel);
+            var fit = new List<GameObject>();
+            string shape = Shape.ToString().ToLowerInvariant();
+            foreach (var a in trafficModels)
+                if (LocalDriveSimModel.ShapeOf(LocalVehicles + "/" + a.name) == shape)
+                    for (int n = LocalDriveSimModel.ShareOf(LocalVehicles + "/" + a.name); n > 0; n--) fit.Add(a);
+            if (fit.Count == 0) fit.AddRange(trafficModels);
+            if (fit.Count == 0) return false;
+            trafficPath = LocalVehicles;
+            trafficModel = fit[Hash(transform.parent != null ? transform.parent.name : name, 41) % fit.Count];
+            return true;
+        }
+
+        static int Hash(string id, int by)
+        {
+            int h = 29; unchecked { foreach (char c in id ?? "") h = h * by + c; }
+            return h & 0x7fffffff;
         }
 
         /// <summary>A traffic colour for another road user, picked from its id: same id, same colour, every run.
@@ -511,7 +572,14 @@ namespace DriveSim.Game
     static class LocalDriveSimModel
     {
         [System.Serializable]
-        sealed class Look { public Surface[] surfaces = null; }
+        sealed class Look
+        {
+            public Surface[] surfaces = null;
+            public string shape = "";            // the CarBody.Style it stands in for, in lower case
+            public int share = 1;                // how common it is among the models of that shape
+            public float length = 0f;            // the real length, metres
+            public string[] variants = null;     // textures that may stand in for the first one: other paint
+        }
 
         [System.Serializable]
         sealed class Surface
@@ -529,10 +597,43 @@ namespace DriveSim.Game
             return Place(asset, path, parent, centre, facing, ref width, length, paint);
         }
 
+        static readonly Dictionary<string, Look> Files = new Dictionary<string, Look>();
+
+        static Look Read(string path)
+        {
+            if (Files.TryGetValue(path, out var look)) return look;
+            var json = Resources.Load<TextAsset>(path + "/look");
+            look = json == null ? null : JsonUtility.FromJson<Look>(json.text);
+            Files[path] = look;
+            return look;
+        }
+
+        public static float LengthOf(string path) { return Read(path)?.length ?? 0f; }
+        public static string ShapeOf(string path) { return Read(path)?.shape ?? ""; }
+        public static int ShareOf(string path) { return Mathf.Max(1, Read(path)?.share ?? 1); }
+
+        /// <summary>Three versions of the same body, named near, mid and far: the lighter ones take over with distance.
+        /// Lamps are parts of their own and are shown at any distance.</summary>
+        static void Distances(GameObject root, Renderer[] renderers)
+        {
+            Renderer near = null, mid = null, far = null;
+            foreach (Renderer r in renderers)
+            {
+                if (r.name == "near") near = r;
+                else if (r.name == "mid") mid = r;
+                else if (r.name == "far") far = r;
+            }
+            if (near == null || mid == null || far == null) return;
+            var group = root.AddComponent<LODGroup>();
+            // Shares of the screen's height. Never culled here: the runner hides what is beyond the drawing distance.
+            group.SetLODs(new[] { new LOD(0.16f, new[] { near }), new LOD(0.04f, new[] { mid }), new LOD(0f, new[] { far }) });
+            group.RecalculateBounds();
+        }
+
         /// <summary>Width 0: one scale all round, from the length; `width` comes back as the width that gave. A car's
         /// bounds are as wide as its door mirrors, so fitting them to the body's width made it narrow and low.</summary>
         public static bool Place(GameObject asset, string path, Transform parent, Vector3 centre,
-            Quaternion facing, ref float width, float length, Color? paint)
+            Quaternion facing, ref float width, float length, Color? paint, int pick = 0)
         {
             var root = new GameObject(asset.name) { hideFlags = HideFlags.DontSave };
             root.transform.SetParent(parent, false);
@@ -571,34 +672,34 @@ namespace DriveSim.Game
             root.transform.localRotation = facing;
             root.transform.localScale = scale;
             root.transform.localPosition = centre - facing * Vector3.Scale(foot, scale);
-            ApplyLook(path, renderers, paint);
+            ApplyLook(path, renderers, paint, pick);
+            Distances(root, renderers);
             return true;
         }
 
         /// <summary>The model's own paint, or the asked-for one where the model is recoloured or names no paint.</summary>
         public static Color PaintOf(string path, Color asked)
         {
-            var json = Resources.Load<TextAsset>(path + "/look");
-            var look = json == null ? null : JsonUtility.FromJson<Look>(json.text);
+            var look = Read(path);
             if (look?.surfaces != null)
                 foreach (Surface s in look.surfaces)
                     if (!s.paint && s.texture.Length == 0 && s.id.EndsWith("paint", System.StringComparison.Ordinal)) return new Color(s.r, s.g, s.b);
             return asked;
         }
 
-        static void ApplyLook(string path, Renderer[] renderers, Color? paint)
+        static void ApplyLook(string path, Renderer[] renderers, Color? paint, int pick)
         {
+            Look look = Read(path);
+            string first = look?.variants != null && look.variants.Length > 0 ? look.variants[0] : null;
+            string wears = first == null ? null : look.variants[pick % look.variants.Length];
             bool urp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline != null;
-            string key = path + (paint.HasValue ? ColorUtility.ToHtmlStringRGBA(paint.Value) : "") + urp;
+            string key = path + (paint.HasValue ? ColorUtility.ToHtmlStringRGBA(paint.Value) : "") + wears + urp;
             if (!Looks.TryGetValue(key, out var materials))
             {
                 materials = new Dictionary<string, Material>();
                 Looks[key] = materials;
-                var json = Resources.Load<TextAsset>(path + "/look");
                 var shader = Shader.Find(urp ? "Universal Render Pipeline/Lit" : "Standard");
-                if (json == null || shader == null) return;
-                var look = JsonUtility.FromJson<Look>(json.text);
-                if (look?.surfaces == null) return;
+                if (shader == null || look?.surfaces == null) return;
                 foreach (Surface s in look.surfaces)
                 {
                     bool recolour = s.paint && paint.HasValue;
@@ -608,7 +709,8 @@ namespace DriveSim.Game
                     };
                     m.SetFloat("_Metallic", s.metallic);
                     m.SetFloat(urp ? "_Smoothness" : "_Glossiness", s.smoothness);
-                    if (!recolour && s.texture.Length > 0) m.mainTexture = Resources.Load<Texture2D>(path + "/" + s.texture);
+                    if (!recolour && s.texture.Length > 0) 
+                        m.mainTexture = Resources.Load<Texture2D>(path + "/" + (s.texture == first ? wears : s.texture));
                     if (s.transparent)
                     {
                         m.SetOverrideTag("RenderType", "Transparent");

@@ -61,7 +61,6 @@ namespace DriveSim.Game
         public float RemarkSeconds = 3f;
         readonly List<Transform> npcViews = new List<Transform>(); readonly List<Transform> pedViews = new List<Transform>();
         readonly List<CarBody> npcBodies = new List<CarBody>();
-        readonly List<LorryBody> npcBoxes = new List<LorryBody>();   // vans and lorries, null for cars and buses
         readonly List<Renderer[]> signalLamps = new List<Renderer[]>();   // per signal: red, yellow, green, for each of its heads
         double accumulator;
         string error;
@@ -70,7 +69,7 @@ namespace DriveSim.Game
         // screen runs at 60 Hz or more, so drawing the latest step alone shows some steps twice and skips others -
         // a judder you see most while speeding up or braking. Instead every frame draws the moment between the last
         // two steps that the screen is actually at. Visual only: the sim, its scoring and replays are untouched.
-        VehicleState egoPrev; Vec2[] npcPrev; double[] npcPrevS; bool[] npcPrevOn; Lane[] npcLanes; float[] npcHalfBase; Vec2[] pedPrev; double[] pedPrevH; bool havePrev;
+        VehicleState egoPrev; Vec2[] npcPrev; double[] npcPrevS, npcPrevV; float[] npcBrake; bool[] npcPrevOn; Lane[] npcLanes; float[] npcHalfBase; Vec2[] pedPrev; double[] pedPrevH; bool havePrev;
         readonly List<PedestrianFigure> pedFigures = new List<PedestrianFigure>();
         /// <summary>The car where the screen shows it (between sim steps), and how fast it is turning, for CarFeel.</summary>
         public Vector3 EgoDrawPos { get; private set; }
@@ -137,7 +136,7 @@ namespace DriveSim.Game
         {
             SetPaused(false);
             foreach (var v in npcViews) if (v != null) Destroy(v.gameObject);
-            npcViews.Clear(); npcBodies.Clear(); npcBoxes.Clear(); foreach (var v in pedViews) if (v != null) Destroy(v.gameObject); pedViews.Clear(); pedFigures.Clear(); havePrev = false;
+            npcViews.Clear(); npcBodies.Clear(); foreach (var v in pedViews) if (v != null) Destroy(v.gameObject); pedViews.Clear(); pedFigures.Clear(); havePrev = false;
             foreach (var lamps in signalLamps) for (int h = 0; h < lamps.Length; h += 3) if (lamps[h] != null) Destroy(lamps[h].transform.parent.gameObject); signalLamps.Clear(); direction = remarkText = null;
             sim = null; lesson = null; Report = null; error = null; Waiting = false; JustOpened = null;
             eventsSeen = 0; accumulator = 0; clock = 0; Aborted = false;
@@ -228,18 +227,12 @@ namespace DriveSim.Game
             if (NpcPrefab != null)
                 foreach (var n in track.Npcs)
                 {
-                    if (n.Kind == "van" || n.Kind == "lorry")
+                    // Vans, lorries and buses have bodies of their own. (Older tracks carry no kind: anything long is a bus.)
+                    string large = n.Kind == "van" || n.Kind == "lorry" ? n.Kind : n.Kind == "bus" || n.LengthM > 6 ? "bus" : null;
+                    if (large != null)
                     {
-                        // Vans and lorries (2026-12-21): their own bodies, which blink like the cars.
-                        var box = LorryBody.Build(n.Id, n.Kind, (float)n.LengthM, transform);
-                        npcViews.Add(box.transform); npcBodies.Add(null); npcBoxes.Add(box);
-                        continue;
-                    }
-                    if (n.Kind == "bus" || n.LengthM > 6)
-                    {
-                        // A bus: its own body, no car prefab. (Older tracks carry no kind: anything long is a bus.)
-                        var bus = BusBody.Build(n.Id, (float)n.LengthM, transform);
-                        npcViews.Add(bus.transform); npcBodies.Add(null); npcBoxes.Add(null);
+                        var big = CarBody.BuildLarge(n.Id, large, (float)n.LengthM, transform);
+                        npcViews.Add(big.transform.parent); npcBodies.Add(big);
                         continue;
                     }
                     var go = Instantiate(NpcPrefab, transform);
@@ -247,17 +240,17 @@ namespace DriveSim.Game
                     var body = go.GetComponentInChildren<CarBody>();
                     if (body != null) { body.Paint = CarBody.TrafficColour(n.Id); body.Shape = CarBody.TrafficShape(n.Id); body.Rebuild(); }
                     go.name = "npc:" + n.Id;
-                    npcViews.Add(go.transform); npcBodies.Add(body); npcBoxes.Add(null);
+                    npcViews.Add(go.transform); npcBodies.Add(body);
                 }
             foreach (var pd in track.Pedestrians) { var fig = PedestrianFigure.Build(pd.Id, transform); pedFigures.Add(fig); pedViews.Add(fig.transform); }
-            npcPrev = new Vec2[track.Npcs.Count]; npcPrevOn = new bool[track.Npcs.Count]; npcPrevS = new double[track.Npcs.Count];
+            npcPrev = new Vec2[track.Npcs.Count]; npcPrevOn = new bool[track.Npcs.Count]; npcPrevS = new double[track.Npcs.Count]; npcPrevV = new double[track.Npcs.Count]; npcBrake = new float[track.Npcs.Count];
             npcLanes = new Lane[track.Npcs.Count]; npcHalfBase = new float[track.Npcs.Count];
             for (int i = 0; i < track.Npcs.Count; i++)
             {
                 Lane ln; npcLanes[i] = track.Lanes.TryGetValue(track.Npcs[i].Lane, out ln) ? ln : null;
                 // Half the distance between the axles: a car's is about 2.7 m, a van's 3.2, a lorry's 5, a city bus's about 6 m.
                 string kind = track.Npcs[i].Kind;
-                npcHalfBase[i] = kind == "van" ? 1.6f : kind == "lorry" ? 2.5f : i < npcBodies.Count && npcBodies[i] == null ? 3.0f : 1.35f;
+                npcHalfBase[i] = kind == "van" ? 1.6f : kind == "lorry" ? 2.5f : kind == "bus" || track.Npcs[i].LengthM > 6 ? 3.0f : 1.35f;
             }
             pedPrev = new Vec2[track.Pedestrians.Count]; pedPrevH = new double[track.Pedestrians.Count]; havePrev = false;
             foreach (var sg in track.Signals) signalLamps.Add(MakeSignal(sg));
@@ -493,7 +486,15 @@ namespace DriveSim.Game
         void Remember()
         {
             egoPrev = sim.Ego;
-            for (int i = 0; i < npcPrev.Length && i < sim.Npcs.Length; i++) { npcPrev[i] = sim.Npcs[i].Pos; npcPrevS[i] = sim.Npcs[i].S; npcPrevOn[i] = sim.Npcs[i].Active; }
+            for (int i = 0; i < npcPrev.Length && i < sim.Npcs.Length; i++)
+            {
+                // Brake lights: slowing harder than lifting off the throttle does, or held at a standstill. They stay on a
+                // moment after, so that they do not flicker while a driver follows another.
+                double v = sim.Npcs[i].Speed;
+                npcBrake[i] = v < 0.1 || (npcPrevV[i] - v) / Simulation.Dt > 0.7 ? 0.3f : npcBrake[i] - (float)Simulation.Dt;
+                npcPrevV[i] = v;
+                npcPrev[i] = sim.Npcs[i].Pos; npcPrevS[i] = sim.Npcs[i].S; npcPrevOn[i] = sim.Npcs[i].Active;
+            }
             for (int i = 0; i < pedPrev.Length && i < sim.Pedestrians.Length; i++) { pedPrev[i] = sim.Pedestrians[i].Pos; pedPrevH[i] = sim.Pedestrians[i].Heading; }
             havePrev = true;
         }
@@ -580,8 +581,11 @@ namespace DriveSim.Game
                 bool show = sim.Npcs[i].Active && ndx * ndx + ndz * ndz < farSq;
                 if (npcViews[i].gameObject.activeSelf != show) npcViews[i].gameObject.SetActive(show);
                 if (!show) continue;
-                if (i < npcBodies.Count && npcBodies[i] != null) npcBodies[i].Signal = sim.Npcs[i].Turn;   // they blink before they turn
-                if (i < npcBoxes.Count && npcBoxes[i] != null) npcBoxes[i].Signal = sim.Npcs[i].Turn;
+                if (i < npcBodies.Count && npcBodies[i] != null) 
+                {
+                    npcBodies[i].Signal = sim.Npcs[i].Turn;   // they blink before they turn
+                    npcBodies[i].Braking = npcBrake[i] > 0f;
+                }
                 bool fresh = newWay || !running || !npcPrevOn[i] || sim.Npcs[i].S < npcPrevS[i];   // just appeared or respawned
                 var lane = npcLanes != null && i < npcLanes.Length ? npcLanes[i] : null;
                 if (lane != null)

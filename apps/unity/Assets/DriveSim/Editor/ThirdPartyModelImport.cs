@@ -12,7 +12,8 @@ namespace DriveSim.EditorTools
         {
             if (!assetPath.StartsWith("Assets/ThirdParty/")) return;
             var importer = (ModelImporter)assetImporter;
-            importer.isReadable = true;
+            // Vehicles are drawn as they are, never merged: a readable copy of each would only take memory.
+            importer.isReadable = !assetPath.Contains("/Vehicles/");
             importer.importAnimation = false;
             importer.importCameras = false;
             importer.importLights = false;

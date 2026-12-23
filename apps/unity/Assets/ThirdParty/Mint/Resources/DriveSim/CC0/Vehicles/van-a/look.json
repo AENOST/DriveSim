@@ -1,0 +1,47 @@
+{
+ "surfaces": [
+  {
+   "id": "van_paint",
+   "texture": "van",
+   "r": 1,
+   "g": 1,
+   "b": 1,
+   "a": 1,
+   "metallic": 0,
+   "smoothness": 0.62,
+   "paint": false,
+   "transparent": false
+  },
+  {
+   "id": "van_glass",
+   "texture": "van",
+   "r": 1,
+   "g": 1,
+   "b": 1,
+   "a": 1,
+   "metallic": 0,
+   "smoothness": 0.93,
+   "paint": false,
+   "transparent": false
+  },
+  {
+   "id": "van_trim",
+   "texture": "van",
+   "r": 1,
+   "g": 1,
+   "b": 1,
+   "a": 1,
+   "metallic": 0,
+   "smoothness": 0.22,
+   "paint": false,
+   "transparent": false
+  }
+ ],
+ "variants": [
+  "van",
+  "van",
+  "van_grey",
+  "van_blue"
+ ],
+ "length": 5.3
+}
