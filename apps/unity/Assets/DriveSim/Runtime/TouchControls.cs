@@ -27,8 +27,9 @@ namespace DriveSim.Game
         /// <summary>Set while the pause menu is open: fingers are the menu's, and the car gets no input.</summary>
         public bool Suspended;
         /// <summary>Pixels the controls take at each side of the bottom of the screen, inside GameUI.Safe, so the instructor's card
-        /// can sit between them instead of under a pedal. Zero when the controls are not drawn.</summary>
-        public float SideReserve { get { return Visible && !Suspended ? sideReserve : 0f; } }
+        /// can sit between them instead of under a pedal. The same while a menu is open, so the
+        /// speedometer does not jump under the buttons the menu shows. Zero when the controls are never drawn.</summary>
+        public float SideReserve { get { return Visible ? sideReserve : 0f; } }
         float sideReserve;
 
         readonly Blinker blinker = new Blinker();

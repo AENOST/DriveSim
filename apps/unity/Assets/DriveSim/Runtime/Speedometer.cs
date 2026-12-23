@@ -104,7 +104,7 @@ namespace DriveSim.Game
             for (int k = 0; k <= (int)MaxKmh; k += 20)
             {
                 float a = Angle(k) * Mathf.Deg2Rad;
-                Vector2 p = c + new Vector2(Mathf.Sin(a), -Mathf.Cos(a)) * rad * 0.64f;
+                Vector2 p = c + new Vector2(Mathf.Sin(a), -Mathf.Cos(a)) * rad * 0.61f;
                 GUI.Label(new Rect(p.x - rad * 0.25f, p.y - rad * 0.12f, rad * 0.5f, rad * 0.24f), k.ToString(), tick);
             }
             // The limit, marked on the scale.
@@ -118,7 +118,7 @@ namespace DriveSim.Game
             // The needle.
             GUI.color = state == GameUI.Ink ? GameUI.Accent : state;
             GUIUtility.RotateAroundPivot(Angle(Mathf.Min(shownKmh, MaxKmh + 4f)), c);
-            GUI.DrawTexture(new Rect(c.x - rad * 0.045f, c.y - rad * 0.86f, rad * 0.09f, rad * 0.98f), needle);
+            GUI.DrawTexture(new Rect(c.x - rad * 0.045f, c.y - rad * 0.86f, rad * 0.09f, rad * 0.94f), needle);
             GUI.matrix = m;
             GUI.color = GameUI.Card;
             GUI.DrawTexture(new Rect(c.x - rad * 0.12f, c.y - rad * 0.12f, rad * 0.24f, rad * 0.24f), GameUI.Disc(false));
