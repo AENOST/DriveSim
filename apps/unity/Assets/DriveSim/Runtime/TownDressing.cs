@@ -242,24 +242,48 @@ namespace DriveSim.Game
                     }
                     Vector2 mid = (a + b) * 0.5f + left * (inner + outer) * 0.5f;
                     if (RoadEdge(mid) < PavementWidth * 0.5f - 0.05f || RoadEdge(ao) < -0.05f || RoadEdge(bo) < -0.05f)   // lies on another road
-                    { if (!open) KerbEnd(endI, endO, lift); open = true; continue; }
-                    if (open && k > 0) KerbEnd(ai, ao, lift);
+                    { if (!open) ToTheRoad(lane, side, inner, s0, 1, endI, endO, lift); open = true; continue; }
+                    if (open && k > 0) ToTheRoad(lane, side, inner, s0, -1, ai, ao, lift);
                     open = false; endI = bi; endO = bo;
-                    // Unity draws clockwise faces; which order is clockwise flips with the side of the road.
-                    var top = Get(Pavement); var kerb = Get(Kerb);
-                    const float strip = 0.11f; Vector2 am = Vector2.Lerp(ai, ao, strip), bm = Vector2.Lerp(bi, bo, strip); var setts = Get(Setts);
-                    if (side < 0) setts.Quad(V(ai, lift), V(bi, lift), V(bm, lift), V(am, lift)); else setts.Quad(V(am, lift), V(bm, lift), V(bi, lift), V(ai, lift));
-                    if (side < 0)
-                    {
-                        top.Quad(V(am, lift), V(bm, lift), V(bo, lift), V(ao, lift));
-                        kerb.Quad(V(ai, 0.02f), V(bi, 0.02f), V(bi, lift), V(ai, lift));   // the kerb face towards the road
-                    }
-                    else
-                    {
-                        top.Quad(V(ao, lift), V(bo, lift), V(bm, lift), V(am, lift));
-                        kerb.Quad(V(ai, lift), V(bi, lift), V(bi, 0.02f), V(ai, 0.02f));
-                    }
+                    Slab(side, ai, ao, bi, bo, lift);
                 }
+            }
+        }
+
+        /// <summary>The pieces above are about 2 m long, so the last whole one stops short of a crossing road. This lays the
+        /// rest, up to that road's edge, and closes it with a kerb. No grass is left in the corner.</summary>
+        void ToTheRoad(Lane lane, int side, float inner, double s, int way, Vector2 i, Vector2 o, float lift)
+        {
+            Vector2 toI = i, toO = o; bool longer = false;
+            for (int k = 1; k <= 80; k++)
+            {
+                double at = s + way * k * 0.05; if (at < 0.0 || at > lane.Length - 0.01) break;
+                Vector2 a = P(lane.PointAt(at)), n;
+                if (lane.IsRing) n = (a - P(lane.Center)).normalized;
+                else { double back = System.Math.Max(0.0, at - 0.25); Vector2 d = (P(lane.PointAt(System.Math.Min(lane.Length - 1e-6, back + 0.5))) - P(lane.PointAt(back))).normalized; n = new Vector2(-d.y, d.x) * side; }
+                Vector2 ni = a + n * inner, no = a + n * (inner + PavementWidth);
+                if (RoadEdge(Vector2.Lerp(ni, no, 0.1f)) < 0f || RoadEdge((ni + no) * 0.5f) < 0f || RoadEdge(no) < 0f) break;
+                toI = ni; toO = no; longer = true;
+            }
+            if (longer) { if (way > 0) Slab(side, i, o, toI, toO, lift); else Slab(side, toI, toO, i, o, lift); }
+            KerbEnd(toI, toO, lift);
+        }
+
+        void Slab(int side, Vector2 ai, Vector2 ao, Vector2 bi, Vector2 bo, float lift)
+        {
+            // Unity draws clockwise faces; which order is clockwise flips with the side of the road.
+            var top = Get(Pavement); var kerb = Get(Kerb);
+            const float strip = 0.11f; Vector2 am = Vector2.Lerp(ai, ao, strip), bm = Vector2.Lerp(bi, bo, strip); var setts = Get(Setts);
+            if (side < 0) setts.Quad(V(ai, lift), V(bi, lift), V(bm, lift), V(am, lift)); else setts.Quad(V(am, lift), V(bm, lift), V(bi, lift), V(ai, lift));
+            if (side < 0)
+            {
+                top.Quad(V(am, lift), V(bm, lift), V(bo, lift), V(ao, lift));
+                kerb.Quad(V(ai, 0.02f), V(bi, 0.02f), V(bi, lift), V(ai, lift));   // the kerb face towards the road
+            }
+            else
+            {
+                top.Quad(V(ao, lift), V(bo, lift), V(bm, lift), V(am, lift));
+                kerb.Quad(V(ai, lift), V(bi, lift), V(bi, 0.02f), V(ai, 0.02f));
             }
         }
 

@@ -414,7 +414,7 @@ namespace DriveSim.Game
                 else if (PickTrafficModel()) Rebuild();
             }
             Indicator ind = Controls != null ? Controls.Indicator : Signal;
-            bool braking = Controls != null ? Controls.Current.Brake > 0.05 : Braking;
+            bool braking = Controls != null ? Controls.Current.Brake > 0.05 || Controls.InstructorBraking : Braking;
             ShowEveningLamps(braking);
             if (braking != brakeShown)
             {

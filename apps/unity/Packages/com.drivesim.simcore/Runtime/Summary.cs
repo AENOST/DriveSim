@@ -53,6 +53,10 @@ namespace DriveSim.Sim
                 Strength = (e, sv) => null,
                 Practise = (e, sv) => sv ? "Du körde på en gående. Sänk farten där det finns människor och var beredd att stanna – en gående har alltid ett skydd som bilen saknar."
                                          : "You hit a pedestrian. Slow down where people are about and be ready to stop - a pedestrian has none of the protection a car has." },
+            new Topic { RuleType = Simulation.InstructorBrakeFault, Weight = 95,
+                Strength = (e, sv) => null,
+                Practise = (e, sv) => sv ? "Läraren bromsade för en gående " + Times(e.Faults, true) + ". Titta efter människor vid vägen och börja bromsa så fort någon är på väg ut."
+                                         : "The instructor braked for a pedestrian " + Times(e.Faults, false) + ". Watch for people by the road and start braking as soon as someone is heading out." },
             new Topic { RuleType = "collision", Weight = 90,
                 Strength = (e, sv) => null,
                 Practise = (e, sv) => sv ? "Krockar: " + Times(e.Faults, true) + ". Håll farten nere där det är trångt och lämna utrymme så att du hinner stanna."
@@ -103,6 +107,10 @@ namespace DriveSim.Sim
             var faults = new Dictionary<string, int>();
             foreach (var f in sim.Faults) { RuleSpec _; string type = Feedback.RuleTypeOf(f, t, out _); int n; faults.TryGetValue(type, out n); faults[type] = n + 1; }
 
+            // What the instructor's brake saved is not the learner's strength.
+            int savedPeople = 0, savedSpeed = 0;
+            foreach (var iv in sim.Interventions) if (iv.Reason == BrakeReason.Pedestrian) savedPeople++; else savedSpeed++;
+
             var practise = new List<KeyValuePair<int, string>>();
             foreach (var topic in Topics)
             {
@@ -112,15 +120,20 @@ namespace DriveSim.Sim
                 // A rule this track does not have is never a strength (a crash and hitting someone have no rule).
                 bool onTrack = e.Rule != null || topic.RuleType == "collision" || topic.RuleType == Simulation.HitPedestrian;
                 if (e.Faults > 0) practise.Add(new KeyValuePair<int, string>(topic.Weight * 1000 + e.Faults, topic.Practise(e, sv)));
-                else if (onTrack) { var line = topic.Strength(e, sv); if (line != null) s.Strengths.Add(line); }
+                else if (onTrack && !(savedPeople > 0 && topic.RuleType == "must_yield_pedestrian") && !(savedSpeed > 0 && topic.RuleType == "max_speed")) { var line = topic.Strength(e, sv); if (line != null) s.Strengths.Add(line); }
             }
+
+            if (savedSpeed > 0)
+                practise.Add(new KeyValuePair<int, string>(55 * 1000 + savedSpeed, sv
+                    ? "Läraren bromsade för farten " + Times(savedSpeed, true) + ". Håll ett öga på hastighetsmätaren när du gasar."
+                    : "The instructor braked for your speed " + Times(savedSpeed, false) + ". Keep an eye on the speedometer when you accelerate."));
 
             // Driving smoothly: the hard brakes the simulation counted (over 4.5 m/s²). One can be an emergency.
             if (sim.HarshBrakes >= 2)
                 practise.Add(new KeyValuePair<int, string>(20 * 1000 + sim.HarshBrakes, sv
                     ? "Inbromsningar: " + sim.HarshBrakes + " hårda inbromsningar. Se längre fram och börja bromsa tidigare och mjukare."
                     : "Braking: " + sim.HarshBrakes + " hard brakes. Look further ahead and start braking earlier and more gently."));
-            else if (sim.HarshBrakes == 0 && sim.MovingS >= 120)
+            else if (sim.HarshBrakes == 0 && sim.Interventions.Count == 0 && sim.MovingS >= 120)
                 s.Strengths.Add(sv ? "Mjuk körning: inga hårda inbromsningar." : "Smooth driving: no hard braking.");
 
             // Following the instructor's directions.
