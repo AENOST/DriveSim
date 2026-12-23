@@ -13,6 +13,9 @@
 // always the brake. Braking when it is too late to stop short would leave the car standing in someone's path, so
 // then the car is let past.
 //
+// People walking along the pavement (OnPavement) only count at that last moment. A car in a bend always points at the
+// pavement for a while; braking early for that would fail a learner who does nothing wrong.
+//
 // The chosen numbers are design choices, not measurements of what a real instructor does.
 //
 // Off unless EnableInstructorBrake() is called, and then every run is bit for bit what it was before. The recorder
@@ -201,8 +204,8 @@ namespace DriveSim.Sim
             {
                 var prev = car; car = VehicleModel.Step(prev, u < FirmAfterS ? input : firm, Track.Friction, CoarseDt, Params);
                 // Also where they were up to PassS ago: do not count on slipping by behind someone.
-                for (double e = -PassS; e <= 1e-9; e += 0.25) if (Touches(prev, car, Time + u + CoarseDt + e, StopShortM)) return false;
-                if (u >= FirmAfterS && Math.Abs(car.Speed) <= StopSpeed) return StandsClear(car, Time + u + CoarseDt, StopShortM);
+                for (double e = -PassS; e <= 1e-9; e += 0.25) if (Touches(prev, car, Time + u + CoarseDt + e, StopShortM, true)) return false;
+                if (u >= FirmAfterS && Math.Abs(car.Speed) <= StopSpeed) return StandsClear(car, Time + u + CoarseDt, StopShortM, true);
             }
             return true;
         }
@@ -215,27 +218,28 @@ namespace DriveSim.Sim
             for (int k = 1; k <= steps; k++)
             {
                 var prev = car; car = VehicleModel.Step(prev, input, Track.Friction, dt, Params);
-                for (double e = -margin; e <= margin + 1e-9; e += 0.25) if (Touches(prev, car, Tick * Dt + k * dt + e)) return false;
+                for (double e = -margin; e <= margin + 1e-9; e += 0.25) if (Touches(prev, car, Tick * Dt + k * dt + e, 0, margin > 0)) return false;
             }
             return true;
         }
 
         /// <summary>Does nobody walk into the car where it stands, for StandS from t? Someone already there does not count.</summary>
-        bool StandsClear(VehicleState car, double t, double ahead = 0)
+        bool StandsClear(VehicleState car, double t, double ahead = 0, bool early = false)
         {
             for (double u = 0; u <= StandS; u += CoarseDt)
                 for (int k = 0; k < close.Count; k++)
-                    if (closeD[k] >= HitDist && DistanceToCar(car, PedestrianAt(close[k], t + u).Pos, ahead) < HitDist) return false;
+                    if (closeD[k] >= HitDist && !(early && Pedestrians[close[k]].OnPavement) && DistanceToCar(car, PedestrianAt(close[k], t + u).Pos, ahead) < HitDist) return false;
             return true;
         }
 
-        /// <summary>Does the moving car touch anyone at time t? Someone already up against it (they walked up to a
+        /// <summary>Does the moving car touch anyone at time t (early: anyone but people on the pavement)? Someone already up against it (they walked up to a
         /// standing car) only counts if it moves towards them, so it can always drive away.</summary>
-        bool Touches(VehicleState prev, VehicleState car, double t, double ahead = 0)
+        bool Touches(VehicleState prev, VehicleState car, double t, double ahead = 0, bool early = false)
         {
             if (Math.Abs(car.Speed) <= StopSpeed) return false;
             for (int k = 0; k < close.Count; k++)
             {
+                if (early && Pedestrians[close[k]].OnPavement) continue;
                 Vec2 p = PedestrianAt(close[k], t).Pos; double d = DistanceToCar(car, p, ahead);
                 if (closeD[k] >= ClearDist ? d < ClearDist : closeD[k] >= HitDist ? d < HitDist : d < HitDist && d < DistanceToCar(prev, p, ahead) - 1e-9) return true;
             }

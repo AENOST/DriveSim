@@ -1,140 +1,353 @@
-// A person on the street who looks alive (Kirill, 2026-12-10: "kan du göra människorna lite levande"). Built
-// from primitives in the town's style, with hips, shoulders and a neck that move: legs and arms swing in step with
-// the distance actually walked (so feet do not skate), the body bobs and sways a little, and someone waiting at the
-// kerb shifts their weight, breathes and looks left and right for traffic before crossing - the habit the app
-// teaches. Height, build, skin, clothes, hair and an occasional bag are picked from the id, so the same person
-// looks the same every run. Cosmetic only: the simulation knows a point, a heading and whether they are walking.
+// A person on the street who looks alive (Kirill, 2026-12-10: "kan du göra människorna lite levande"; 2026-12-23: more
+// realistic). The body is one of the CC0 people under Assets/ThirdParty/Mint/.../People: a skinned mesh with the joints
+// named below, in three versions that take over from each other with distance. How it moves is PeopleMotion. Two things
+// are worked out from the body itself, so that they hold for any height: how far a stride carries it (so feet do not
+// skate) and how high the hips are at every moment (so the lower foot is always on the ground).
+//
+// Who somebody is - body, clothes, height, way of walking - is picked from their id, so the same person looks the same
+// every run. Cosmetic only: the simulation knows a point, a heading and whether they are crossing.
+//
+// If the models are missing or cannot be read, people are built from simple shapes instead: whoever is on a crossing
+// must be visible, always.
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace DriveSim.Game
 {
     public sealed class PedestrianFigure : MonoBehaviour
     {
-        Transform hipL, hipR, kneeL, kneeR, shoulderL, shoulderR, elbowL, elbowR, torso, neck;
-        float stride, phase, swing, look, lookTarget, nextLook, seed, scale;
-        Vector3 lastPos; bool primed;
-
-        // ---- LOOK: the Visual lane (Gemini) may change anything between here and END LOOK. Rules: docs/agents/figures.md
-        static readonly Color[] Skins = { new Color(0.96f, 0.80f, 0.69f), new Color(0.87f, 0.69f, 0.56f), new Color(0.72f, 0.53f, 0.40f), new Color(0.55f, 0.38f, 0.26f), new Color(0.36f, 0.25f, 0.18f) };
-        static readonly Color[] Coats = { new Color(0.20f, 0.42f, 0.67f), new Color(0.71f, 0.29f, 0.25f), new Color(0.86f, 0.66f, 0.28f), new Color(0.29f, 0.51f, 0.37f), new Color(0.48f, 0.55f, 0.62f), new Color(0.58f, 0.36f, 0.55f), new Color(0.93f, 0.91f, 0.85f), new Color(0.18f, 0.24f, 0.32f) };
-        static readonly Color[] Trousers = { new Color(0.18f, 0.18f, 0.22f), new Color(0.20f, 0.26f, 0.42f), new Color(0.35f, 0.30f, 0.25f), new Color(0.10f, 0.10f, 0.10f) };
-        static readonly Color[] Hair = { new Color(0.10f, 0.08f, 0.06f), new Color(0.35f, 0.22f, 0.12f), new Color(0.75f, 0.60f, 0.35f), new Color(0.55f, 0.55f, 0.55f), new Color(0.55f, 0.20f, 0.10f) };
-        // ---- END LOOK
-
-        public static PedestrianFigure Build(string id, Transform parent)
+        const string Folder = "DriveSim/CC0/People/";
+        /// <summary>One entry per body. Old and child change how they move; share is how common they are.</summary>
+        struct Body { public string Name; public bool Old, Child; public int Share, Clothes; }
+        static readonly Body[] Bodies =
         {
-            uint h = 2166136261; unchecked { foreach (char ch in id) h = (h ^ ch) * 16777619; }
-            System.Func<int, int> pick = n => { unchecked { h = h * 1103515245 + 12345; } return (int)((h >> 8) % (uint)n); };
+            new Body { Name = "man-a", Share = 3, Clothes = 2 }, new Body { Name = "man-b", Share = 3, Clothes = 2 }, new Body { Name = "man-c", Share = 3, Clothes = 1, Old = true },
+            new Body { Name = "man-d", Share = 3, Clothes = 2 }, new Body { Name = "man-e", Share = 4, Clothes = 2 }, new Body { Name = "man-f", Share = 2, Clothes = 1 },
+            new Body { Name = "man-g", Share = 2, Clothes = 2 }, new Body { Name = "man-h", Share = 2, Clothes = 1 }, new Body { Name = "man-i", Share = 4, Clothes = 2 },
+            new Body { Name = "woman-a", Share = 5, Clothes = 2 }, new Body { Name = "woman-b", Share = 5, Clothes = 2 }, new Body { Name = "woman-c", Share = 6, Clothes = 2 },
+            new Body { Name = "woman-e", Share = 4, Clothes = 1 }, new Body { Name = "woman-f", Share = 4, Clothes = 1 }, new Body { Name = "child-a", Share = 3, Clothes = 2, Child = true },
+        };
 
-            var root = new GameObject("pedestrian:" + id);
+        // ---- the joints. Children turn with their parents; every one is optional.
+        enum J { Hips, Spine, Chest, Head, ArmL, ForeL, ArmR, ForeR, ThighL, ShinL, FootL, ThighR, ShinR, FootR, Count }
+        static readonly string[] Names = { "hips", "spine", "chest", "head", "armL", "foreL", "armR", "foreR", "thighL", "shinL", "footL", "thighR", "shinR", "footR" };
+        readonly Transform[] joint = new Transform[(int)J.Count];
+        readonly Quaternion[] rest = new Quaternion[(int)J.Count], axes = new Quaternion[(int)J.Count];   // axes: the joint's own, at rest, seen from the figure
+        Transform bodyRoot, handset; Vector3 bodyRest;   // handset: the phone of somebody who looks at one while walking
+        // Legs at rest, metres in the figure's own space: hip to knee, knee to ankle, ankle to heel and toes (forward, up).
+        struct Leg { public Vector2 Thigh, Shin, Heel, Toe; public float HipY; }
+        Leg legL, legR;
+        // How far the ground goes by per stride at each moment of a step, metres: what keeps the carrying foot where it stands.
+        const int Moments = 20;
+        readonly float[] ground = new float[Moments + 1];
+        float hangL, hangR;
+
+        MotionStyle style;
+        float phase, walk, look, lookTo, nod, nextLook, phone, reach = 1f, speed;
+        Vector3 lastPos; float lastYaw; bool primed;
+
+        /// <summary>What they are doing, as far as the head is concerned.</summary>
+        public enum Doing { Strolling, AboutToCross, Crossing }
+
+        static uint Hash(string id) { uint h = 2166136261; unchecked { foreach (char ch in id) h = (h ^ ch) * 16777619; } return h; }
+
+        /// <summary>Which body and clothes this person has. Figures with the same look can stand in for each other.</summary>
+        public static int LookOf(string id)
+        {
+            int total = 0; foreach (var b in Bodies) total += b.Share;
+            uint h = Hash(id); int n = (int)((h >> 7) % (uint)total);
+            for (int i = 0; i < Bodies.Length; i++) { n -= Bodies[i].Share; if (n < 0) return i * 4 + (int)((h >> 19) % (uint)Bodies[i].Clothes); }
+            return 0;
+        }
+
+        /// <summary>A body with this look, for whoever needs it: see Become.</summary>
+        public static PedestrianFigure Build(int look, Transform parent)
+        {
+            var b = Bodies[look / 4];
+            var root = new GameObject("pedestrian " + b.Name) { hideFlags = HideFlags.DontSave };
             root.transform.SetParent(parent, false);
             var f = root.AddComponent<PedestrianFigure>();
-            bool child = pick(6) == 0;
-            f.scale = child ? 0.68f + pick(10) * 0.01f : 0.92f + pick(16) * 0.01f;
-            float wide = child ? 0.9f : 0.9f + pick(4) * 0.06f;
-            f.seed = pick(1000) * 0.0137f;
-            f.stride = 0.72f * f.scale;
-            f.nextLook = pick(20) * 0.1f;
-
-            Color skin = Skins[pick(Skins.Length)], coat = Coats[pick(Coats.Length)], legs = Trousers[pick(Trousers.Length)], hair = Hair[pick(Hair.Length)];
-            Color shoes = VisualLook.Graphite;
-
-            var body = new GameObject("body").transform;
-            body.SetParent(root.transform, false);
-            body.localScale = new Vector3(f.scale * wide, f.scale, f.scale * wide);
-
-            // Legs: hip pivots at 0.9 m, thigh, then a knee pivot for the shin and a shoe.
-            f.hipL = Joint(body, "hipL", new Vector3(-0.09f, 0.9f, 0));
-            f.hipR = Joint(body, "hipR", new Vector3(0.09f, 0.9f, 0));
-            foreach (var hip in new[] { f.hipL, f.hipR })
-            {
-                Part(hip, PrimitiveType.Cube, new Vector3(0, -0.22f, 0), new Vector3(0.14f, 0.46f, 0.16f), legs);
-                var knee = Joint(hip, "knee", new Vector3(0, -0.45f, 0));
-                Part(knee, PrimitiveType.Cube, new Vector3(0, -0.2f, 0), new Vector3(0.12f, 0.42f, 0.14f), legs);
-                Part(knee, PrimitiveType.Cube, new Vector3(0, -0.42f, 0.05f), new Vector3(0.12f, 0.07f, 0.26f), shoes);
-                if (hip == f.hipL) f.kneeL = knee; else f.kneeR = knee;
-            }
-
-            // Torso pivots at the hips, so the sway and the breathing move the shoulders, arms and head with it.
-            f.torso = Joint(body, "torso", new Vector3(0, 0.9f, 0));
-            Part(f.torso, PrimitiveType.Cube, new Vector3(0, 0.33f, 0), new Vector3(0.42f, 0.62f, 0.24f), coat);
-            // Slim jacket opening and a collar, part of the torso (not separate animated joints).
-            Part(f.torso, PrimitiveType.Cube, new Vector3(0, 0.31f, 0.124f), new Vector3(0.025f, 0.44f, 0.012f), legs);
-            Part(f.torso, PrimitiveType.Cube, new Vector3(0, 0.60f, 0.012f), new Vector3(0.27f, 0.085f, 0.22f), coat);
-            if (pick(3) == 0) Part(f.torso, PrimitiveType.Cube, new Vector3(0, 0.32f, -0.17f), new Vector3(0.3f, 0.36f, 0.12f), Coats[pick(Coats.Length)]);   // backpack
-            f.neck = Joint(f.torso, "neck", new Vector3(0, 0.66f, 0));
-            Part(f.neck, PrimitiveType.Sphere, new Vector3(0, 0.14f, 0), new Vector3(0.22f, 0.25f, 0.22f), skin);
-            Part(f.neck, PrimitiveType.Sphere, new Vector3(0, 0.2f, -0.015f), new Vector3(0.235f, 0.16f, 0.235f), hair);
-            if (pick(4) == 0) Part(f.neck, PrimitiveType.Cylinder, new Vector3(0, 0.28f, 0), new Vector3(0.25f, 0.035f, 0.25f), Coats[pick(Coats.Length)]);   // a hat
-
-            f.shoulderL = Joint(f.torso, "shoulderL", new Vector3(-0.27f, 0.6f, 0));
-            f.shoulderR = Joint(f.torso, "shoulderR", new Vector3(0.27f, 0.6f, 0));
-            foreach (var sh in new[] { f.shoulderL, f.shoulderR })
-            {
-                Part(sh, PrimitiveType.Cube, new Vector3(0, -0.15f, 0), new Vector3(0.11f, 0.32f, 0.13f), coat);
-                var elbow = Joint(sh, "elbow", new Vector3(0, -0.3f, 0));
-                Part(elbow, PrimitiveType.Cube, new Vector3(0, -0.13f, 0), new Vector3(0.1f, 0.26f, 0.11f), coat);
-                Part(elbow, PrimitiveType.Sphere, new Vector3(0, -0.29f, 0), new Vector3(0.08f, 0.09f, 0.08f), skin);
-                if (sh == f.shoulderL) f.elbowL = elbow; else f.elbowR = elbow;
-            }
-            if (!child && pick(4) == 0) Part(f.elbowR, PrimitiveType.Cube, new Vector3(0, -0.42f, 0), new Vector3(0.08f, 0.26f, 0.32f), Coats[pick(Coats.Length)]);   // a bag in the hand
+            f.bodyRoot = new GameObject("body").transform; f.bodyRoot.SetParent(root.transform, false);
+            if (!f.Dress(b, look % 4)) f.Simple(look, b);
+            f.Measure();
             return f;
         }
 
-        /// <summary>Place and animate. walking: on the move (the sim's Active). dt: this frame's time.</summary>
-        public void Pose(Vector3 pos, Quaternion facing, bool walking, float dt)
+        Renderer[] drawn;
+        /// <summary>Is any camera, a mirror's too, drawing this figure or its shadow?</summary>
+        public bool Seen
         {
-            if (!primed) { lastPos = pos; primed = true; }
-            float moved = new Vector2(pos.x - lastPos.x, pos.z - lastPos.z).magnitude;
-            lastPos = pos;
-            if (moved > 1f) moved = 0f;   // a respawn, not a step
-
-            // Legs follow the ground covered: one full cycle every two strides.
-            phase += moved / stride * Mathf.PI;
-            swing = Mathf.MoveTowards(swing, walking && moved > 1e-4f ? 1f : 0f, dt * 4f);
-            float s = Mathf.Sin(phase), c = Mathf.Cos(phase);
-            float t = Time.time + seed * 10f;
-
-            float legDeg = 28f * swing, armDeg = 24f * swing;
-            hipL.localRotation = Quaternion.Euler(s * legDeg, 0, 0);
-            hipR.localRotation = Quaternion.Euler(-s * legDeg, 0, 0);
-            // Knees bend on the leg swinging forward, never backwards.
-            kneeL.localRotation = Quaternion.Euler(-Mathf.Max(0f, -c) * 35f * swing, 0, 0);
-            kneeR.localRotation = Quaternion.Euler(-Mathf.Max(0f, c) * 35f * swing, 0, 0);
-            // Standing: arms hang slightly out; walking: opposite arm to opposite leg, elbows a little bent.
-            float hang = 4f + Mathf.Sin(t * 0.7f) * 1.5f * (1f - swing);
-            shoulderL.localRotation = Quaternion.Euler(-s * armDeg, 0, -hang);
-            shoulderR.localRotation = Quaternion.Euler(s * armDeg, 0, hang);
-            elbowL.localRotation = Quaternion.Euler(-12f * swing - 6f, 0, 0);
-            elbowR.localRotation = Quaternion.Euler(-12f * swing - 6f, 0, 0);
-
-            // Waiting: shift weight now and then, breathe, and look both ways. Walking: a slight sway with the step.
-            float weight = Mathf.Sin(t * 0.45f) * 3f * (1f - swing);
-            float breathe = 1f + Mathf.Sin(t * 1.6f) * 0.012f * (1f - swing);
-            torso.localRotation = Quaternion.Euler(3f * swing, s * 4f * swing, weight + s * 2f * swing);
-            torso.localScale = new Vector3(1f, breathe, 1f);
-            if (!walking && Time.time >= nextLook)
+            get
             {
-                lookTarget = lookTarget > 0f ? -55f : 55f;
-                nextLook = Time.time + 1.2f + Mathf.Repeat(seed * 7.3f + Time.time, 1.8f);
+                if (drawn == null) drawn = GetComponentsInChildren<Renderer>(true);
+                foreach (var r in drawn) if (r != null && r.isVisible) return true;
+                return false;
             }
-            if (walking) { lookTarget = 0f; nextLook = Time.time + 0.5f; }
-            look = Mathf.MoveTowards(look, lookTarget, dt * 140f);
-            neck.localRotation = Quaternion.Euler(0, look, 0);
-
-            float bob = Mathf.Abs(s) * 0.045f * swing * scale;
-            transform.SetPositionAndRotation(pos + Vector3.up * bob, facing);
         }
 
-        static Transform Joint(Transform parent, string name, Vector3 at)
+        /// <summary>From now on this figure is that person: their height and their way of walking.</summary>
+        public void Become(string id, int look)
         {
-            var j = new GameObject(name).transform;
-            j.SetParent(parent, false);
-            j.localPosition = at;
-            return j;
+            uint h = Hash(id) ^ 0x9e3779b9u;
+            System.Func<int, int> pick = n => { unchecked { h = h * 1103515245 + 12345; } return (int)((h >> 8) % (uint)n); };
+            var b = Bodies[look / 4];
+            transform.localScale = Vector3.one * (0.96f + pick(9) * 0.01f);
+            style = MotionStyle.Of(pick, b.Old, b.Child);
+            phase = pick(100) * 0.01f; walk = 0f; this.look = lookTo = nod = phone = 0f; nextLook = 0f; primed = false; speed = 0f;
         }
 
-        static readonly System.Collections.Generic.Dictionary<Color, Material> mats = new System.Collections.Generic.Dictionary<Color, Material>();
+        // ---- the models
+
+        static readonly Dictionary<string, Material> Clothes = new Dictionary<string, Material>();
+        static bool toldMissing;
+
+        bool Dress(Body b, int clothes)
+        {
+            string path = Folder + b.Name + "/" + b.Name;
+            var asset = Resources.Load<GameObject>(path);
+            var texture = Resources.Load<Texture2D>(clothes == 0 ? path : path + "_" + (clothes + 1));
+            if (asset == null || texture == null) { Missing(path, "not found"); return false; }
+            var model = Instantiate(asset, bodyRoot, false);
+            var animator = model.GetComponent<Animator>(); if (animator != null) Destroy(animator);
+            Transform hand = null;
+            foreach (var t in model.GetComponentsInChildren<Transform>(true))
+            {
+                for (int i = 0; i < Names.Length; i++) if (t.name == Names[i]) joint[i] = t;
+                if (t.name == "handR") hand = t;
+            }
+            var skins = model.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            if (skins.Length < 3 || System.Array.IndexOf(joint, null) >= 0) { Missing(path, "has " + skins.Length + " skinned meshes, or a joint is missing"); Destroy(model); System.Array.Clear(joint, 0, joint.Length); return false; }
+
+            Material m;
+            if (!Clothes.TryGetValue(texture.name, out m) || m == null)
+            {
+                bool urp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline != null;
+                var shader = Shader.Find(urp ? "Universal Render Pipeline/Lit" : "Standard");
+                m = new Material(shader) { name = texture.name, hideFlags = HideFlags.DontSave, mainTexture = texture, color = Color.white };
+                VisualLook.Matte(m, 0.14f);
+                Clothes[texture.name] = m;
+            }
+            // Three versions, as the cars have. Heights are shares of the screen's height: about 13 and 40 m away.
+            bool mobile = Application.isMobilePlatform; Renderer near = null, mid = null, far = null;
+            foreach (var s in skins)
+            {
+                s.sharedMaterial = m; s.updateWhenOffscreen = false; s.skinnedMotionVectors = false;
+                if (s.name.StartsWith("near")) near = s; else if (s.name.StartsWith("mid")) mid = s; else far = s;
+                s.shadowCastingMode = s == far && mobile ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On;
+                s.quality = s == far ? SkinQuality.Bone2 : SkinQuality.Auto;
+            }
+            Renderer held = hand != null ? Handset(hand) : null;   // too small to see from further off
+            if (near != null && mid != null && far != null)
+            {
+                var group = gameObject.AddComponent<LODGroup>();
+                group.SetLODs(new[] { new LOD(0.13f, held != null ? new[] { near, held } : new[] { near }), new LOD(0.042f, new[] { mid }), new LOD(0f, new[] { far }) });
+                group.RecalculateBounds();
+            }
+            // Which way the file's front points depends on who wrote it and who reads it: the person's own left is at -x.
+            Vector3 across = At(J.ThighL) - At(J.ThighR); across.y = 0f;
+            bodyRoot.localRotation = Quaternion.FromToRotation(across.normalized, Vector3.left);
+            // FromToRotation of exactly opposite directions may pick any axis; only turning on the spot is right here.
+            if (Vector3.Dot(bodyRoot.localRotation * Vector3.up, Vector3.up) < 0.99f) bodyRoot.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            if (handset != null)
+            {
+                // The arm hangs here. With the forearm raised to look at the phone, what faces forward now faces the eyes.
+                float size = At(J.Head).y / 1.5f;
+                handset.position = transform.TransformPoint(transform.InverseTransformPoint(hand.position) + new Vector3(-0.015f, -0.085f, 0.04f) * size);
+                handset.rotation = transform.rotation;
+            }
+            return true;
+        }
+
+        static Mesh handsetMesh; static Material handsetMaterial;
+
+        Renderer Handset(Transform hand)
+        {
+            if (handsetMesh == null)
+            {
+                var c = GameObject.CreatePrimitive(PrimitiveType.Cube); handsetMesh = c.GetComponent<MeshFilter>().sharedMesh;
+                if (Application.isPlaying) Destroy(c); else DestroyImmediate(c);
+            }
+            if (handsetMaterial == null)
+            {
+                bool urp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline != null;
+                handsetMaterial = new Material(Shader.Find(urp ? "Universal Render Pipeline/Lit" : "Standard")) { name = "handset", hideFlags = HideFlags.DontSave, color = new Color(0.05f, 0.05f, 0.06f) };
+            }
+            var g = new GameObject("handset"); handset = g.transform; handset.SetParent(hand, false);
+            Vector3 s = hand.lossyScale; handset.localScale = new Vector3(0.072f / s.x, 0.148f / s.y, 0.009f / s.z);
+            g.AddComponent<MeshFilter>().sharedMesh = handsetMesh; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = handsetMaterial;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            g.SetActive(false);
+            return r;
+        }
+
+        static void Missing(string path, string why)
+        {
+            if (!toldMissing) Debug.LogWarning("PedestrianFigure: " + path + " " + why + "; people are drawn as simple shapes.");
+            toldMissing = true;
+        }
+
+        Vector3 At(J j) { return transform.InverseTransformPoint(joint[(int)j].position); }
+
+        /// <summary>Remember how the joints lie at rest, and what the legs measure. The figure stands at the origin of its
+        /// own space, unturned relative to it, when this runs.</summary>
+        void Measure()
+        {
+            Quaternion toFigure = Quaternion.Inverse(transform.rotation);
+            for (int i = 0; i < joint.Length; i++) { rest[i] = joint[i].localRotation; axes[i] = toFigure * joint[i].rotation; }
+            bodyRest = bodyRoot.localPosition;
+            legL = LegOf(J.ThighL, J.ShinL, J.FootL); legR = LegOf(J.ThighR, J.ShinR, J.FootR);
+            // The models stand with their arms a little out. Walking people let them hang closer.
+            hangL = Mathf.Clamp(Out(J.ArmL, J.ForeL) - 9f, 0f, 14f); hangR = Mathf.Clamp(Out(J.ArmR, J.ForeR) - 9f, 0f, 14f);
+            // While a foot carries, it stays put and the body moves past it. How fast the walk goes on is worked out from that,
+            // moment by moment over one step (half a stride), so feet do not slide. Kept within bounds near the changes of foot.
+            const float from = 0.1f, to = 0.48f, d = 0.02f;
+            float stride = Mathf.Max(0.3f, (Under(legL, from) - Under(legL, to)) / (to - from));
+            for (int i = 0; i <= Moments; i++)
+            {
+                float at = 0.05f + 0.5f * (i % Moments) / Moments;   // the left foot carries from just after its heel lands
+                ground[i] = Mathf.Clamp((Under(legL, at - d) - Under(legL, at + d)) / (2f * d), stride * 0.72f, stride * 1.35f);
+            }
+        }
+
+        float GroundPerStride()
+        {
+            float at = Mathf.Repeat(phase - 0.05f, 0.5f) * 2f * Moments; int i = Mathf.Min((int)at, Moments - 1);
+            return Mathf.Lerp(ground[i], ground[i + 1], at - i);
+        }
+
+        float Out(J a, J b) { Vector3 d = At(b) - At(a); return Mathf.Atan2(Mathf.Abs(d.x), -d.y) * Mathf.Rad2Deg; }
+
+        Leg LegOf(J thigh, J shin, J foot)
+        {
+            Vector3 h = At(thigh), k = At(shin), a = At(foot);
+            float size = h.y / 0.9f;   // a child's shoe is shorter
+            return new Leg { HipY = h.y, Thigh = new Vector2(k.z - h.z, k.y - h.y), Shin = new Vector2(a.z - k.z, a.y - k.y), Heel = new Vector2(-0.055f * size, -a.y), Toe = new Vector2(0.175f * size, -a.y) };
+        }
+
+        // (forward, up) turned so that a hanging leg goes forward by deg.
+        static Vector2 Swing(Vector2 v, float deg)
+        {
+            float a = deg * Mathf.Deg2Rad, c = Mathf.Cos(a), s = Mathf.Sin(a);
+            return new Vector2(v.x * c - v.y * s, v.x * s + v.y * c);
+        }
+
+        /// <summary>How far in front of the hip the middle of the sole is at this moment of a stride.</summary>
+        static float Under(Leg l, float phase)
+        {
+            float hip = PeopleMotion.HipAt(phase), shin = hip - PeopleMotion.KneeAt(phase), foot = shin + PeopleMotion.AnkleAt(phase);
+            return (Swing(l.Thigh, hip) + Swing(l.Shin, shin) + Swing((l.Heel + l.Toe) * 0.5f, foot)).x;
+        }
+
+        /// <summary>The height of the lowest point of the foot, with the hip where it is at rest.</summary>
+        static float Sole(Leg l, float hip, float knee, float ankle)
+        {
+            float at = l.HipY + Swing(l.Thigh, hip).y + Swing(l.Shin, hip - knee).y, foot = hip - knee + ankle;
+            return at + Mathf.Min(Swing(l.Heel, foot).y, Swing(l.Toe, foot).y);
+        }
+
+        // Turn a joint by q, where q is about the figure's own axes (x right, y up, z ahead) as if everything above it were at rest.
+        void Turn(J j, Quaternion q) { int i = (int)j; joint[i].localRotation = rest[i] * (Quaternion.Inverse(axes[i]) * q * axes[i]); }
+        static Quaternion X(float deg) { return Quaternion.AngleAxis(deg, Vector3.right); }
+
+        /// <summary>Place and animate. dt: this frame's time (0 while the game stands still).</summary>
+        public void Pose(Vector3 pos, float yaw, Doing doing, float crossed, float dt)
+        {
+            if (!primed) { lastPos = pos; lastYaw = yaw; primed = true; walk = -1f; }
+            float moved = new Vector2(pos.x - lastPos.x, pos.z - lastPos.z).magnitude, turned = Mathf.Abs(Mathf.DeltaAngle(lastYaw, yaw));
+            lastPos = pos; lastYaw = yaw;
+            if (moved > 1f) moved = 0f;   // appeared somewhere else, not a step
+            if (dt > 0f)
+            {
+                float v = moved / dt; speed = Mathf.Lerp(speed, v, 1f - Mathf.Exp(-dt * 8f));
+                bool going = v > 0.15f, turning = !going && turned / dt > 25f;
+                if (walk < 0f) { walk = going ? 1f : 0f; speed = v; }   // first seen: already on the way
+                walk = Mathf.MoveTowards(walk, going ? 1f : turning ? 0.45f : 0f, dt * 3.2f);
+                // Faster means longer steps as well as more of them.
+                float size = transform.localScale.x;
+                reach = Mathf.Lerp(reach, going ? Mathf.Clamp(Mathf.Sqrt(speed / (1.25f * size)) / style.Tempo, 0.6f, 1.15f) : turning ? 0.4f : reach, 1f - Mathf.Exp(-dt * 5f));
+                phase += moved / (GroundPerStride() * size * reach) + (turning ? dt * 0.8f : 0f);
+                if (phase > 1000f) phase -= 1000f;
+            }
+            LookAbout(doing, crossed, dt);
+
+            var p = PeopleMotion.At(phase, Mathf.Max(0f, walk), reach, Time.time, look, nod, phone, style);
+            Turn(J.Hips, Quaternion.Euler(0f, p.HipsTurn, -p.HipsTip));
+            // The legs swing straight ahead, whatever the hips do above them.
+            Quaternion undo = Quaternion.Inverse(Quaternion.Euler(0f, p.HipsTurn * 0.8f, -p.HipsTip));
+            Turn(J.ThighL, undo * X(-p.HipL)); Turn(J.ThighR, undo * X(-p.HipR));
+            Turn(J.ShinL, X(p.KneeL)); Turn(J.ShinR, X(p.KneeR));
+            Turn(J.FootL, X(-p.AnkleL)); Turn(J.FootR, X(-p.AnkleR));
+            Turn(J.Spine, Quaternion.Euler(p.Lean * 0.5f, (p.ChestTurn - p.HipsTurn) * 0.5f, -p.ChestTip * 0.5f));
+            Turn(J.Chest, Quaternion.Euler(p.Lean * 0.5f, (p.ChestTurn - p.HipsTurn) * 0.5f, -p.ChestTip * 0.5f));
+            Turn(J.Head, Quaternion.Euler(p.HeadNod, p.HeadTurn + p.HipsTurn, 0f));
+            Turn(J.ArmL, X(-p.ArmL) * Quaternion.Euler(0f, 0f, hangL)); Turn(J.ArmR, X(-p.ArmR) * Quaternion.Euler(0f, 0f, -hangR));
+            Turn(J.ForeL, X(-p.ElbowL)); Turn(J.ForeR, X(-p.ElbowR));
+
+            float low = Mathf.Min(Sole(legL, p.HipL, p.KneeL, p.AnkleL), Sole(legR, p.HipR, p.KneeR, p.AnkleR));
+            bodyRoot.localPosition = bodyRest + new Vector3(p.Sway, -low, 0f);
+            transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, yaw, 0f));
+        }
+
+        /// <summary>Someone about to cross looks left and then right, and once more on the way over: the habit the app
+        /// teaches. The rest of the time people look where they go, and now and then at something else.</summary>
+        void LookAbout(Doing doing, float crossed, float dt)
+        {
+            float now = Time.time, fast = 130f;
+            if (doing == Doing.AboutToCross) { lookTo = crossed < 0.45f ? -62f : 58f; fast = 260f; nextLook = now + 2f; }
+            else if (doing == Doing.Crossing) { lookTo = crossed < 0.08f ? 40f : crossed < 0.4f ? -38f : crossed < 0.8f ? 38f : 0f; nextLook = now + 2f; }
+            else if (now >= nextLook)
+            {
+                bool away = lookTo == 0f && !style.Phone;
+                lookTo = away ? Random.Range(-42f, 42f) : 0f;
+                nextLook = now + (away ? Random.Range(0.8f, 2f) : Random.Range(2.5f, 9f));
+            }
+            look = Mathf.MoveTowards(look, lookTo, dt * Mathf.Min(fast, 40f + Mathf.Abs(lookTo - look) * 6f));
+            phone = Mathf.MoveTowards(phone, style.Phone && doing == Doing.Strolling ? 1f : 0f, dt * 1.6f);
+            if (handset != null && handset.gameObject.activeSelf != phone > 0.6f) handset.gameObject.SetActive(phone > 0.6f);
+        }
+
+        // ---- the simple figure, for when the models cannot be used. Same joints, plain boxes.
+
+        // ---- LOOK: the Visual lane (Gemini) may change anything between here and END LOOK. Rules: docs/agents/figures.md
+        static readonly Color[] Skins = { new Color(0.96f, 0.80f, 0.69f), new Color(0.87f, 0.69f, 0.56f), new Color(0.72f, 0.53f, 0.40f), new Color(0.36f, 0.25f, 0.18f) };
+        static readonly Color[] Coats = { new Color(0.20f, 0.42f, 0.67f), new Color(0.71f, 0.29f, 0.25f), new Color(0.86f, 0.66f, 0.28f), new Color(0.29f, 0.51f, 0.37f), new Color(0.48f, 0.55f, 0.62f), new Color(0.18f, 0.24f, 0.32f) };
+        static readonly Color[] Trousers = { new Color(0.18f, 0.18f, 0.22f), new Color(0.20f, 0.26f, 0.42f), new Color(0.35f, 0.30f, 0.25f) };
+        static readonly Color[] Hair = { new Color(0.10f, 0.08f, 0.06f), new Color(0.35f, 0.22f, 0.12f), new Color(0.75f, 0.60f, 0.35f), new Color(0.55f, 0.55f, 0.55f) };
+        // ---- END LOOK
+
+        void Simple(int look, Body b)
+        {
+            Color skin = Skins[look % Skins.Length], coat = Coats[look % Coats.Length], legs = Trousers[look % Trousers.Length], hair = Hair[look / 4 % Hair.Length];
+            bodyRoot.localScale = Vector3.one * (b.Child ? 0.72f : 1f);
+            Transform hips = New(J.Hips, bodyRoot, new Vector3(0f, 0.93f, 0f)), spine = New(J.Spine, hips, new Vector3(0f, 0.1f, 0f)), chest = New(J.Chest, spine, new Vector3(0f, 0.22f, 0f)), head = New(J.Head, chest, new Vector3(0f, 0.31f, 0f));
+            Part(hips, PrimitiveType.Cube, new Vector3(0f, 0.03f, 0f), new Vector3(0.34f, 0.2f, 0.22f), legs);
+            Part(spine, PrimitiveType.Cube, new Vector3(0f, 0.09f, 0f), new Vector3(0.37f, 0.3f, 0.22f), coat);
+            Part(chest, PrimitiveType.Cube, new Vector3(0f, 0.12f, 0f), new Vector3(0.42f, 0.34f, 0.24f), coat);
+            Part(head, PrimitiveType.Sphere, new Vector3(0f, 0.13f, 0f), new Vector3(0.21f, 0.26f, 0.22f), skin);
+            Part(head, PrimitiveType.Sphere, new Vector3(0f, 0.18f, -0.015f), new Vector3(0.225f, 0.17f, 0.235f), hair);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                bool l = side < 0;
+                Transform thigh = New(l ? J.ThighL : J.ThighR, hips, new Vector3(0.09f * side, -0.03f, 0f)), shin = New(l ? J.ShinL : J.ShinR, thigh, new Vector3(0f, -0.42f, 0f)), foot = New(l ? J.FootL : J.FootR, shin, new Vector3(0f, -0.4f, 0f));
+                Part(thigh, PrimitiveType.Cube, new Vector3(0f, -0.2f, 0f), new Vector3(0.15f, 0.46f, 0.17f), legs);
+                Part(shin, PrimitiveType.Cube, new Vector3(0f, -0.2f, 0f), new Vector3(0.12f, 0.42f, 0.13f), legs);
+                Part(foot, PrimitiveType.Cube, new Vector3(0f, -0.04f, 0.06f), new Vector3(0.1f, 0.08f, 0.26f), VisualLook.Graphite);
+                Transform arm = New(l ? J.ArmL : J.ArmR, chest, new Vector3(0.25f * side, 0.23f, 0f)), fore = New(l ? J.ForeL : J.ForeR, arm, new Vector3(0f, -0.29f, 0f));
+                Part(arm, PrimitiveType.Cube, new Vector3(0f, -0.14f, 0f), new Vector3(0.11f, 0.32f, 0.12f), coat);
+                Part(fore, PrimitiveType.Cube, new Vector3(0f, -0.12f, 0f), new Vector3(0.09f, 0.26f, 0.1f), coat);
+                Part(fore, PrimitiveType.Sphere, new Vector3(0f, -0.29f, 0f), new Vector3(0.08f, 0.11f, 0.09f), skin);
+            }
+        }
+
+        Transform New(J j, Transform parent, Vector3 at)
+        {
+            var t = new GameObject(Names[(int)j]).transform;
+            t.SetParent(parent, false); t.localPosition = at;
+            joint[(int)j] = t;
+            return t;
+        }
+
+        static readonly Dictionary<Color, Material> mats = new Dictionary<Color, Material>();
 
         static void Part(Transform parent, PrimitiveType type, Vector3 pos, Vector3 size, Color col)
         {

@@ -46,6 +46,9 @@ namespace DriveSim.Sim
     public struct PedestrianState
     {
         public string Id; public bool Active; public Vec2 Pos; public double Heading;
+        /// <summary>Walking round a block (PedestrianSpec.Loop): never on the road, never about to cross. Active stays
+        /// false, because to every crossing rule Active means "using the crossing".</summary>
+        public bool OnPavement;
     }
 
     public sealed partial class Simulation
@@ -113,8 +116,17 @@ namespace DriveSim.Sim
             // Per-run variety, drawn once from the seed in a fixed order, so a run still replays exactly.
             variety = new Rng(seed ^ 0x5bd1e995u);
             pedOffset = new double[track.Pedestrians.Count];
-            for (int i = 0; i < pedOffset.Length; i++) if (track.Pedestrians[i].Vary) pedOffset[i] = variety.Next() * 2 * track.Pedestrians[i].PeriodS;
+            for (int i = 0; i < pedOffset.Length; i++) if (track.Pedestrians[i].Vary && track.Pedestrians[i].Loop == null) pedOffset[i] = variety.Next() * 2 * track.Pedestrians[i].PeriodS;
             pedSeed = seed * 2654435761u ^ 0x3c6ef372u;   // its own stream: roaming takes no draws from the traffic's
+            // Round a block, the offset is a share of a lap in seconds, the same for everybody in a group. Same stream as
+            // roaming, so adding people leaves the traffic exactly as it was.
+            for (int i = 0; i < pedOffset.Length; i++)
+            {
+                var p = track.Pedestrians[i]; if (p.Loop == null || !p.Vary) continue;
+                uint who = 2166136261u; unchecked { foreach (char ch in p.Group ?? p.Id) who = (who ^ ch) * 16777619u; }
+                pedOffset[i] = Draw((int)(who & 0x7fffffff), pedSeed) * LapS(p);
+            }
+            FindCrossers();
             npcShift = new double[track.Npcs.Count];
             for (int i = 0; i < npcShift.Length; i++) if (track.Npcs[i].VaryS > 0) npcShift[i] = variety.Next() * track.Npcs[i].VaryS;
             // After every other draw, and only for the NPCs that have a place to start: other tracks replay as before.
@@ -145,8 +157,42 @@ namespace DriveSim.Sim
         public PedestrianState PedestrianAt(int i, double t)
         {
             var p = Track.Pedestrians[i];
+            if (p.Loop != null) return OnLoopAt(p, t + pedOffset[i]);
             return p.RoamOn.HasValue ? RoamingAt(p, t + pedOffset[i], pedSeed + (uint)i * 7919u) : PedestrianAt(p, t + pedOffset[i]);
         }
+
+        static double LapS(PedestrianSpec p) { return p.Loop.Length / (p.SpeedKmh / 3.6) + p.PauseS; }
+
+        /// <summary>Someone walking round a block at time t: a pure function of time, like everyone else.</summary>
+        static PedestrianState OnLoopAt(PedestrianSpec p, double t)
+        {
+            double v = p.SpeedKmh / 3.6, lap = LapS(p), s = 0;
+            double into = t - Math.Floor(t / lap) * lap, before = p.PauseAtM / v;   // counted from the loop's start
+            bool stands = into >= before && into < before + p.PauseS;
+            s = stands ? p.PauseAtM : (into < before ? into : into - p.PauseS) * v;
+            // The way they face is taken over the metre around them, so nobody snaps round where the way bends.
+            double h; s += p.StartM; Vec2 at = p.Loop.At(s, out h), d = p.Loop.At(s + 0.5, out h) - p.Loop.At(s - 0.5, out h);
+            h = Math.Atan2(d.Y, d.X);
+            return new PedestrianState { Id = p.Id, OnPavement = true, Heading = h, Pos = at + new Vec2(-Math.Sin(h), Math.Cos(h)) * p.SideM };
+        }
+
+        // People who never leave the pavement are only followed near the learner: a town has a thousand of them, and
+        // nothing further off can touch the car or be seen. Which loops are near is looked up twice a second.
+        const double LoopNearM = 260.0;
+        const int LoopEvery = 25;
+        int[] crossers, loopers; readonly List<int> nearby = new List<int>();
+        void FindCrossers()
+        {
+            var c = new List<int>(); var l = new List<int>();
+            for (int i = 0; i < Track.Pedestrians.Count; i++) (Track.Pedestrians[i].Loop == null ? c : l).Add(i);
+            crossers = c.ToArray(); loopers = l.ToArray();
+            foreach (int i in loopers) Pedestrians[i] = PedestrianAt(i, 0);
+        }
+        /// <summary>The people round the blocks near the learner now, as indices in Pedestrians. The others stand where they
+        /// were last seen, further than LoopNearM away: a view should skip them.</summary>
+        public IList<int> NearbyWalkers { get { return nearby; } }
+        /// <summary>Everybody else: people who use a crossing or walk a stretch to and fro. Always up to date.</summary>
+        public IList<int> OtherPeople { get { return crossers; } }
 
         /// <summary>A person with a will of their own (PedestrianSpec.RoamOn): as PedestrianAt, but every wait has its own
         /// way and distance along the pavement, and every other round there-and-back may be left out - then they stay on
@@ -793,13 +839,9 @@ namespace DriveSim.Sim
             // Crossings: wait while anyone is on the crossing or at its kerb edge.
             for (int pk = 0; pk < lc.PedRule.Length; pk++)
             {
-                var r = Track.Rules[lc.PedRule[pk]];
-                var walk = Track.Zones[r.WalkZone];
                 double sz = lc.PedS[pk];
                 if (sz < front - 3 || StopBy(sz - 3 - front) >= limit) continue;   // passed, or too far off to matter yet
-                bool someone = false;
-                for (int k = 0; k < Pedestrians.Length; k++) if (Pedestrians[k].Active && walk.Contains(Pedestrians[k].Pos)) { someone = true; break; }
-                if (someone) limit = Math.Min(limit, StopBy(sz - 3 - front));
+                if (someoneOn[lc.PedRule[pk]]) limit = Math.Min(limit, StopBy(sz - 3 - front));
             }
             // Bends ahead: slow to a speed the corner allows (2.5 m/s² sideways), braking gently on the way in.
             bool living = n.RespawnS > 0;
@@ -1048,9 +1090,35 @@ namespace DriveSim.Sim
 
         void UpdateSignals() { for (int i = 0; i < Lights.Length; i++) Lights[i] = Track.Signals[i].At(Time); }
 
+        // Per rule: is anyone on that crossing or at its kerb? Asked by every car near it, so found once a step.
+        bool[] someoneOn;
+        void FindWhoIsCrossing()
+        {
+            if (someoneOn == null) someoneOn = new bool[Track.Rules.Count];
+            for (int r = 0; r < someoneOn.Length; r++)
+            {
+                if (Track.Rules[r].Type != "must_yield_pedestrian") continue;
+                var walk = Track.Zones[Track.Rules[r].WalkZone]; bool on = false;
+                foreach (int k in crossers) if (Pedestrians[k].Active && walk.Contains(Pedestrians[k].Pos)) { on = true; break; }
+                someoneOn[r] = on;
+            }
+        }
+
         void UpdatePedestrians()
         {
-            for (int i = 0; i < Pedestrians.Length; i++) Pedestrians[i] = PedestrianAt(i, Time);
+            foreach (int i in crossers) Pedestrians[i] = PedestrianAt(i, Time);
+            if (Tick % LoopEvery == 0)
+            {
+                nearby.Clear();
+                foreach (int i in loopers)
+                {
+                    var l = Track.Pedestrians[i].Loop;
+                    double dx = Math.Max(0, Math.Max(l.Min.X - Ego.Pos.X, Ego.Pos.X - l.Max.X)), dy = Math.Max(0, Math.Max(l.Min.Y - Ego.Pos.Y, Ego.Pos.Y - l.Max.Y));
+                    if (dx * dx + dy * dy < LoopNearM * LoopNearM) nearby.Add(i);
+                }
+            }
+            foreach (int i in nearby) Pedestrians[i] = PedestrianAt(i, Time);
+            FindWhoIsCrossing();
         }
 
         void AddFault(string rule, string fact, Severity sev, double measured = double.NaN, double speedKmh = double.NaN)
@@ -1190,7 +1258,7 @@ namespace DriveSim.Sim
         {
             for (int i = 0; i < Pedestrians.Length; i++)
             {
-                if (!Pedestrians[i].Active) { pedContact[i] = InstructorOn && DistanceToCar(Pedestrians[i].Pos) < 1.1; continue; }
+                if (!Pedestrians[i].Active && !Pedestrians[i].OnPavement) { pedContact[i] = InstructorOn && DistanceToCar(Pedestrians[i].Pos) < 1.1; continue; }
                 double d = DistanceToCar(Pedestrians[i].Pos);
                 // With an instructor's brake, someone walking up to a standing car has not been hit by it.
                 if (InstructorOn && d < 1.1 && Math.Abs(Ego.Speed) <= StopSpeed) { pedContact[i] = true; continue; }
@@ -1286,7 +1354,7 @@ namespace DriveSim.Sim
                         var walk = Track.Zones[spec.WalkZone];
                         // A test only if someone was on the crossing or within a few metres of it.
                         for (int i = 0; i < Pedestrians.Length; i++)
-                            if (walk.DistanceTo(Pedestrians[i].Pos) < 6) { Exp(spec.Type).Tested++; break; }
+                            if (!Pedestrians[i].OnPavement && walk.DistanceTo(Pedestrians[i].Pos) < 6) { Exp(spec.Type).Tested++; break; }
                         for (int i = 0; i < Pedestrians.Length; i++)
                             if (Pedestrians[i].Active && walk.Contains(Pedestrians[i].Pos) && !JustBrakedForSomeone) { AddFault(spec.Id, spec.FactId, spec.Severity); break; }
                     }

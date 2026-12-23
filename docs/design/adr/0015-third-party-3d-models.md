@@ -67,3 +67,11 @@ blinkers and brake lamps as it does for cars. Cars stay code-built in the repo, 
 enough; on a machine that has models in the git-ignored `LocalVehicles` folder, those are drawn instead.
 
 The 1024 px limit in decision 5 is 2048 px for these: one texture covers a whole vehicle, 5 to 10 m long.
+
+## Amendment, 2026-12-23: people are models too
+
+Kirill asked for more, and more realistic, pedestrians. People built from capsules and boxes cannot get there, so
+pedestrians also move out of the left column in decision 2. They are CC0 models from Mint, the source of the vans, lorries
+and buses. The originals stand still; the skeleton was fitted by us, and `PedestrianFigure` moves the joints in code, so
+walking speed, waiting and looking left and right still follow the simulation. Textures keep the 1024 px limit. If a model
+is missing, the old shape-built person is drawn instead and a warning is logged.

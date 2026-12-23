@@ -98,6 +98,35 @@ namespace SimCore.Tests
                 Ok(bad == "" && stood >= 3, "instructor brake: whenever someone crosses, the car stays clear of them and then drives on (stood waiting in " + stood + " of 21)" + bad);
             }
 
+            // ---- people on the pavement. Off the road at them with the throttle down: nobody is hit. Past them on the road, a
+            // little to and fro in the lane: the instructor does nothing.
+            {
+                var t = LoadTrack(root, sg); t.Npcs.Clear(); t.Pedestrians.RemoveAll(p => p.Loop == null);
+                var streets = new List<Lane>(); foreach (var l in t.Lanes.Values) if (!l.IsRing && l.Length > 120) streets.Add(l);
+                var rng = new Rng(5); int without = 0, with = 0, saves = 0, bothered = 0, near = 0;
+                for (int d = 0; d < 120; d++)
+                {
+                    var l = streets[(int)(rng.Next() * streets.Count)]; double from = 5 + rng.Next() * (l.Length - 90), off = 0.03 + 0.09 * rng.Next(); uint seed = (uint)(900 + d);
+                    Vec2 a = l.PointAt(from), b = l.PointAt(from + 2);
+                    for (int kind = 0; kind < 3; kind++)
+                    {
+                        var s = new Simulation(t, seed) { StopAtEndZone = false }; if (kind > 0) s.EnableInstructorBrake();
+                        s.Ego = new VehicleState { Pos = a, Heading = Math.Atan2(b.Y - a.Y, b.X - a.X), Speed = 9 };
+                        for (int k = 0; k < 50 * 7; k++)
+                        {
+                            if (kind < 2) { s.Step(new VehicleInput(0.6, 0, off)); continue; }
+                            double at = l.ProjectS(s.Ego.Pos); if (at > l.Length - 14) break;
+                            Vec2 to = l.PointAt(at + 7) - s.Ego.Pos; double turn = Math.IEEERemainder(Math.Atan2(to.Y, to.X) - s.Ego.Heading, 2 * Math.PI);
+                            s.Step(new VehicleInput(s.Ego.Speed < 9 ? 0.4 : 0, 0, Math.Max(-1, Math.Min(1, turn * 1.6 + 0.03 * Math.Sin(k * 0.05)))));
+                            if (k % 25 == 0) foreach (int i in s.NearbyWalkers) if (Vec2.Distance(s.Pedestrians[i].Pos, s.Ego.Pos) < 8) { near++; break; }
+                        }
+                        bool hit = s.Faults.Exists(f => f.RuleId == Simulation.HitPedestrian), stepped = s.Interventions.Exists(x => x.Reason == BrakeReason.Pedestrian);
+                        if (kind == 0 && hit) without++; if (kind == 1) { if (hit) with++; if (stepped) saves++; } if (kind == 2 && stepped) bothered++;
+                    }
+                }
+                Ok(without >= 3 && with == 0 && saves >= without && bothered == 0 && near > 100, "instructor brake: 120 drives off the road hit " + without + " people on the pavement without the instructor, " + with + " with (braked in " + saves + "); braked in " + bothered + " of 120 drives past them on the road");
+            }
+
             // ---- speed: the throttle held down on a long street
             {
                 var t = LoadTrack(root, sg); t.Npcs.Clear(); t.Pedestrians.Clear();

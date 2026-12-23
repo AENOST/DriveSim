@@ -26,7 +26,7 @@ fact (nothing about reversing, say) there is no rule.
 """
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from towngen import build, lively, O, W, E, N, Wd, S
+from towngen import build, lively, blocks_and_people, O, W, E, N, Wd, S
 
 YS0, YN = 0.0, 160.0          # Storgatan, Nygatan
 XK, XS2, XP = -100.0, 60.0, 170.0   # Kyrkogatan, Skolgatan, Parkvägen
@@ -136,6 +136,9 @@ SPAWNS = {
 BUS_STOPS = [(200.0, YS0 + O), (-55.0, YS0 + O)]
 if len(sys.argv) > 2: SPAWNS.update(json.loads(sys.argv[2]))
 
+# People round the blocks (2026-12-23), as in the middle of Hela stan.
+WALK_LOOPS, LOOP_PEOPLE = blocks_and_people(STREETS, JUNCTIONS, lambda x, y: 7, 20261224)
+
 track = build({
     "id": "track.town.storgatan.001", "version": 3,
     "title": {"sv": "Storgatan – stadskärna med mötande trafik, trafikljus, väjningsplikt och skolgata",
@@ -148,7 +151,7 @@ track = build({
     "streets": STREETS, "junctions": JUNCTIONS, "signals": {"j1": (EW, NS)}, "start": ("storgatan", E),
     "zebras": ZEBRAS, "walks": WALKS, "bumps": BUMPS, "routes": ROUTES, "spawns": SPAWNS, "bus_stops": {"bus": BUS_STOPS},
     # Busier and less like a timetable (2026-12-22): towngen.lively - respawning, varied drivers, per-run variety.
-    "npc_extra": lively(1201, {"bus"}), "ped_vary": True, "npc_alt": True,
+    "npc_extra": lively(1201, {"bus"}), "ped_vary": True, "npc_alt": True, "walk_loops": WALK_LOOPS, "loop_people": LOOP_PEOPLE,
     # 4.5 m, as Hela stan: a car turning right out of a side street then counts as that street's traffic where the
     # main-road car looks for it. At 5.5 m it passed 2.3 m from that point, outside the 2 m, so neither gave way;
     # the old fixed timetable never brought the two together, the varied one did (2026-12-22, 0.5 m apart).
