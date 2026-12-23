@@ -261,6 +261,22 @@ From the second check on Kirill's PC (commit fc354b5: 349 FPS, 11.1 M triangles,
 - **Tests**: `--only-lively` drives the three lessons with 12 traffic seeds each. The whole suite in parallel:
   `--no-towns`, `--only-lively`, `--only-storgatan` and `--only-helastan` side by side.
 
+## Cars that turn like cars, and a busier town (2026-12-23)
+
+- **The ways have no corners** (`eased()` in `towngen.py`, Hela stan only): a bend tightens and opens gradually. Before, a
+  car met a 1 m kink on its way into and out of every roundabout. The sharpest bend now has a radius of 3.7 m.
+- **The body follows like a real one** (`RollingPose` in SimCore, drawing only): the rear wheels never slide sideways,
+  the nose swings a little wide, long vehicles more so. The front wheels steer, all wheels roll, and the body leans a little.
+  Wheels are parts of their own in the near model (`wheel frontLeft` ...); a model without them works as before.
+- **Slow in, gently out**: cars that come back (`respawn_s`) brake for bends at 1.7 m/s² and squeeze the throttle.
+- **Indicators at roundabouts**: right on the way in only for the first exit, nothing for straight on, right before leaving.
+  Before, they followed the shape of the lane: left on the way in, right nearly all the way round.
+- **Hitting the learner**: a car now sees the nose of the learner's car, not only its rear axle, and does not set off across a
+  learner who is already turning in front of it. Kvarteret, 400 seeds with the polite test driver: 1 still ends in a fault.
+- **Busy from the first second** (`start_s`): 811 road users (was 577), about 550 driving when a lesson starts (was 80).
+- **Cost**: the step was made cheaper, so 811 cars cost about what 577 did. Measured on a PC, never on a phone.
+- **Tests**: `--only-turning` (seconds) checks all of the above that can be measured. Not yet seen in the Unity editor.
+
 ## Road by the Swedish regulations, dial at the bottom, a detailed cockpit (2026-12-22, late)
 
 - **Zone outlines** (the yellow and green "hitboxes") are not drawn. `TrackView.ShowZones` turns them back on for debugging.

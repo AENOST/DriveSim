@@ -128,6 +128,7 @@ badW(t => { const n = t.npcs.find(q => q.drive === 'careful'); n.drive = 'fixed'
 badW(t => { const n = t.npcs.find(q => q.drive === 'careful'); n.follow_limits = false; n.margin_kmh = 3; }, 'a margin under the limit without follow_limits');
 ok(['storgatan', 'helastan'].every(k => { const tr = tracks.find(x => x.track.id === `track.town.${k}.001`).track; return tr.npcs.some(n => n.vary_s > 0) && tr.map.pedestrians.every(p => p.vary === true); }), 'the two towns vary from run to run: drivers and people');
 badW(t => { const n = t.npcs.find(q => q.respawn_s); delete n.respawn_s; n.vary_s = 30; }, 'run-to-run variety on an NPC that never comes back');
+badW(t => { const n = t.npcs.find(q => q.respawn_s); delete n.respawn_s; delete n.vary_s; delete n.alt; n.start_s = 50; }, 'a place to start on an NPC that never comes back');
 badW(t => { const n = t.npcs.find(q => q.drive === 'careful'); n.follow_s = 0.5; }, 'a 0.5 s following gap');
 badW(t => { t.map.pedestrians[0].vary = 'yes'; }, 'a pedestrian vary that is not a boolean');
 ok(['storgatan', 'helastan'].every(k => tracks.find(x => x.track.id === `track.town.${k}.001`).track.npcs.some(n => (n.alt || []).length > 0)), 'the two towns: drivers choose another way when they come back');

@@ -54,6 +54,58 @@ namespace DriveSim.Game
         public Color ShownPaint { get; private set; } = VisualLook.LearnerPaint;
         float importedWidth;   // across the door mirrors, in metres: the signal positions are shares of it
 
+        /// <summary>Where the axles are, metres ahead of the origin: the model's own once it is there.</summary>
+        public float RearAxleZ { get; private set; } = 0f;
+        public float FrontAxleZ { get; private set; } = 2.7f;
+        Transform[] steered, rolling;      // the model's front hubs, and all four wheels; null when it has none of its own
+        float[] hubY; Vector3[] hubAt;
+        float wheelRadius = 0.32f, wheelTurn, lean, pitch;
+
+        /// <summary>How the car is moving, once a frame: the front wheels' angle (degrees, right positive), metres rolled
+        /// since the last call, and the sideways (right positive) and forward acceleration in m/s², which lean the body
+        /// a little on its springs - out of the bend, nose down when it brakes. The wheels stay on the road.</summary>
+        public void Drive(float steerDeg, float metres, float sideways, float forward, float dt)
+        {
+            if (rolling == null || rolling.Length == 0 || rolling[0] == null) return;
+            foreach (Transform hub in steered) hub.localRotation = Quaternion.Euler(0f, steerDeg, 0f);
+            if (metres != 0f)
+            {
+                wheelTurn = Mathf.Repeat(wheelTurn + metres / wheelRadius * Mathf.Rad2Deg, 360f);
+                foreach (Transform wheel in rolling) wheel.localRotation = Quaternion.Euler(wheelTurn, 0f, 0f);
+            }
+            if (dt <= 0f) return;
+            float ease = 1f - Mathf.Exp(-dt / 0.25f), most = kind.Length > 0 ? 1.6f : 1.3f;
+            lean = Mathf.Lerp(lean, Mathf.Clamp(sideways * 0.45f, -most, most), ease);
+            pitch = Mathf.Lerp(pitch, Mathf.Clamp(-forward * 0.28f, -0.6f, 1.0f), ease);
+            // Tilted about the middle of the wheelbase, on the road.
+            var tilt = Quaternion.Euler(pitch, 0f, lean);
+            var pivot = new Vector3(0f, 0f, (RearAxleZ + FrontAxleZ) * 0.5f);
+            transform.localRotation = tilt;
+            transform.localPosition = pivot - tilt * pivot;
+            for (int i = 0; i < hubY.Length; i++)
+            {
+                float lifted = (tilt * (hubAt[i] - pivot)).y - hubAt[i].y;
+                Transform hub = rolling[i].parent; Vector3 at = hub.localPosition;
+                at.y = hubY[i] - lifted / hub.parent.localScale.y;
+                hub.localPosition = at;
+            }
+        }
+
+        /// <summary>The four wheels of the model just placed, if it has them as parts of their own ("wheel frontLeft" ...).</summary>
+        void FindWheels(Transform model)
+        {
+            steered = rolling = null; RearAxleZ = 0f; FrontAxleZ = 2.7f;
+            transform.localRotation = Quaternion.identity; transform.localPosition = Vector3.zero; lean = pitch = 0f;
+            var hubs = LocalDriveSimModel.Hubs(model);
+            if (hubs == null) return;
+            rolling = System.Array.ConvertAll(hubs, h => h.GetChild(0));
+            steered = new[] { hubs[0], hubs[1] };
+            hubY = System.Array.ConvertAll(hubs, h => h.localPosition.y);
+            hubAt = System.Array.ConvertAll(hubs, h => transform.InverseTransformPoint(h.position));
+            FrontAxleZ = (hubAt[0].z + hubAt[1].z) * 0.5f; RearAxleZ = (hubAt[2].z + hubAt[3].z) * 0.5f;
+            wheelRadius = Mathf.Max(0.2f, hubAt[2].y);
+        }
+
         void OnEnable()
         {
             if (kind.Length > 0) return;   // drawn on the first visible frame, see Update
@@ -78,9 +130,10 @@ namespace DriveSim.Game
             brakeShown = false;
             importedSignals = imported;
             ShownPaint = imported ? LocalDriveSimModel.PaintOf(modelPath, Paint) : Paint;
-            if (imported) BuildImportedSignals(modelPath);
+            if (imported) { FindWheels(transform.GetChild(transform.childCount - 1)); BuildImportedSignals(modelPath); }
             else
             {
+                FindWheels(null);
                 BuildBody(h);
                 BuildSignals(h);
             }
@@ -434,8 +487,8 @@ namespace DriveSim.Game
             go.GetComponent<Renderer>().sharedMaterial = Lit(c);
         }
 
-        // A Swedish plate: white with the blue EU band on the left, and three letters, three digits. The text is made
-        // up from nothing real - "DRV 516" on every car - so no real registration ends up in the game.
+        // A Swedish plate: white with the blue EU band on the left, and three letters, three digits. Every text has a V,
+        // a letter that ordinary Swedish plates never use, so no ordinary registration ends up in the game.
         void Plate(Vector3 centre, float yaw)
         {
             var plate = new GameObject("plate");
@@ -453,18 +506,40 @@ namespace DriveSim.Game
             t.localRotation = Quaternion.Euler(0, 180f, 0);   // strokes face -z; the plate faces +z
             var ink = new ShapeSink();
             const float w = 0.036f, h = 0.068f, step = 0.056f;
-            for (int k = 0; k < PlateText.Length; k++)
-                ink.Strokes(Flat(new Color(0.08f, 0.08f, 0.08f)), PlateText[k], new Vector3(-3f * step - w * 0.5f + (k < 3 ? k : k + 1) * step, -h * 0.5f, 0f), w, h, 0.0095f);
+            string text = PlateText();
+            for (int k = 0; k < text.Length; k++)
+                ink.Strokes(Flat(new Color(0.08f, 0.08f, 0.08f)), text[k] >= '0' && text[k] <= '9' ? TrackView.Digits[text[k] - '0'] : PlateLetters[text[k]], new Vector3(-3f * step - w * 0.5f + (k < 3 ? k : k + 1) * step, -h * 0.5f, 0f), w, h, 0.0095f);
             ink.Flush(t);
         }
 
-        // DRV 516
-        static readonly float[][][] PlateText =
+        static readonly string[] PlateSeries =
         {
-            new[] { new float[] { 0, 0, 0, 1, .6f, 1, 1, .7f, 1, .3f, .6f, 0, 0, 0 } },
-            new[] { new float[] { 0, 0, 0, 1, 1, 1, 1, .5f, 0, .5f }, new float[] { .4f, .5f, 1, 0 } },
-            new[] { new float[] { 0, 1, .5f, 0, 1, 1 } },
-            TrackView.Digits[5], TrackView.Digits[1], TrackView.Digits[6],
+            "DVK", "KVT", "MVR", "RVK", "TVH", "HVD", "LVN", "NVB", "BVK", "PVL", "FVR", "JVD", "VKR", "VLM", "VTN", "VDH",
+        };
+
+        /// <summary>The learner's car is DRV516. Another road user's plate comes from its id: the same one every run.</summary>
+        string PlateText()
+        {
+            if (Controls != null) return "DRV516";
+            string id = transform.parent != null ? transform.parent.name : name;
+            return PlateSeries[Hash(id, 43) % PlateSeries.Length] + (100 + Hash(id, 47) % 900);
+        }
+
+        static readonly Dictionary<char, float[][]> PlateLetters = new Dictionary<char, float[][]>
+        {
+            { 'B', new[] { new float[] { 0, 0, 0, 1, .8f, 1, .9f, .75f, .8f, .5f, 0, .5f }, new float[] { .8f, .5f, 1, .25f, .8f, 0, 0, 0 } } },
+            { 'D', new[] { new float[] { 0, 0, 0, 1, .6f, 1, 1, .7f, 1, .3f, .6f, 0, 0, 0 } } },
+            { 'F', new[] { new float[] { 0, 0, 0, 1, 1, 1 }, new float[] { 0, .5f, .8f, .5f } } },
+            { 'H', new[] { new float[] { 0, 0, 0, 1 }, new float[] { 1, 0, 1, 1 }, new float[] { 0, .5f, 1, .5f } } },
+            { 'J', new[] { new float[] { 1, 1, 1, .25f, .7f, 0, .3f, 0, 0, .25f } } },
+            { 'K', new[] { new float[] { 0, 0, 0, 1 }, new float[] { 1, 1, 0, .45f }, new float[] { .3f, .62f, 1, 0 } } },
+            { 'L', new[] { new float[] { 0, 1, 0, 0, 1, 0 } } },
+            { 'M', new[] { new float[] { 0, 0, 0, 1, .5f, .4f, 1, 1, 1, 0 } } },
+            { 'N', new[] { new float[] { 0, 0, 0, 1, 1, 0, 1, 1 } } },
+            { 'P', new[] { new float[] { 0, 0, 0, 1, 1, 1, 1, .5f, 0, .5f } } },
+            { 'R', new[] { new float[] { 0, 0, 0, 1, 1, 1, 1, .5f, 0, .5f }, new float[] { .4f, .5f, 1, 0 } } },
+            { 'T', new[] { new float[] { 0, 1, 1, 1 }, new float[] { .5f, 1, .5f, 0 } } },
+            { 'V', new[] { new float[] { 0, 1, .5f, 0, 1, 1 } } },
         };
 
         void Sub(Transform parent, Vector3 pos, Vector3 size, Material m)
@@ -612,21 +687,50 @@ namespace DriveSim.Game
         public static string ShapeOf(string path) { return Read(path)?.shape ?? ""; }
         public static int ShareOf(string path) { return Mathf.Max(1, Read(path)?.share ?? 1); }
 
+        static readonly string[] WheelNames = { "wheel frontLeft", "wheel frontRight", "wheel rearLeft", "wheel rearRight" };
+
+        /// <summary>A hub for each wheel of a placed model, in the order of WheelNames, with the wheel under it: turn the
+        /// hub to steer and its only child to roll. Null when the model's wheels are not parts of their own.</summary>
+        public static Transform[] Hubs(Transform root)
+        {
+            if (root == null) return null;
+            var hubs = new Transform[WheelNames.Length];
+            var found = new Renderer[WheelNames.Length];
+            foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
+            {
+                int n = System.Array.IndexOf(WheelNames, r.name);
+                if (n >= 0) found[n] = r;
+            }
+            if (System.Array.IndexOf(found, null) >= 0) return null;
+            for (int i = 0; i < found.Length; i++)
+            {
+                hubs[i] = new GameObject("hub " + WheelNames[i]) { hideFlags = HideFlags.DontSave }.transform;
+                hubs[i].SetParent(root, false);
+                hubs[i].position = found[i].localToWorldMatrix.MultiplyPoint3x4(found[i].localBounds.center);
+                var roll = new GameObject("roll") { hideFlags = HideFlags.DontSave }.transform;
+                roll.SetParent(hubs[i], false);
+                found[i].transform.SetParent(roll, true);
+            }
+            return hubs;
+        }
+
         /// <summary>Three versions of the same body, named near, mid and far: the lighter ones take over with distance.
-        /// Lamps are parts of their own and are shown at any distance.</summary>
+        /// Wheels that turn belong to the near one; further away they are part of the body. Lamps are parts of their own and are shown at any distance.</summary>
         static void Distances(GameObject root, Renderer[] renderers)
         {
             Renderer near = null, mid = null, far = null;
+            var close = new List<Renderer>();
             foreach (Renderer r in renderers)
             {
-                if (r.name == "near") near = r;
+                if (r.name == "near") { near = r; close.Add(r); }
+                else if (System.Array.IndexOf(WheelNames, r.name) >= 0) close.Add(r);
                 else if (r.name == "mid") mid = r;
                 else if (r.name == "far") far = r;
             }
             if (near == null || mid == null || far == null) return;
             var group = root.AddComponent<LODGroup>();
             // Shares of the screen's height. Never culled here: the runner hides what is beyond the drawing distance.
-            group.SetLODs(new[] { new LOD(0.16f, new[] { near }), new LOD(0.04f, new[] { mid }), new LOD(0f, new[] { far }) });
+            group.SetLODs(new[] { new LOD(0.16f, close.ToArray()), new LOD(0.04f, new[] { mid }), new LOD(0f, new[] { far }) });
             group.RecalculateBounds();
         }
 
