@@ -25,6 +25,7 @@ namespace DriveSim.EditorTools
         {
             if (!assetPath.Contains("/Resources/DriveSim/") || !assetPath.Contains("/Houses/")) return;
             var importer = (TextureImporter)assetImporter;
+            importer.textureShape = TextureImporterShape.Texture2D;
             if (assetPath.EndsWith("_n.jpg")) importer.textureType = TextureImporterType.NormalMap;
             importer.mipmapEnabled = true;
             importer.filterMode = FilterMode.Trilinear;
