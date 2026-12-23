@@ -793,6 +793,7 @@ namespace DriveSim.Game
             // Unlit: a sign should read the same in shade as in sun, which is roughly what retroreflection buys.
             m = LookMat.Paint("TrackView flat") ?? new Material(PipelineShader("Unlit")) { name = "TrackView flat", hideFlags = HideFlags.DontSave };
             m.color = c;
+            if (c == Marking) m.SetFloat("_Line", 1f);   // road paint: brighter in the evening, as the edge lines are
             flat[c] = m;
             return m;
         }
