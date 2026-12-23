@@ -388,6 +388,9 @@ Kirill's list, and where each thing is. Built-in pipeline, gamma colours, no new
 - **Run in Unity on 2026-12-23** at 1cdb7b5 (RTX 5070 Ti, 1920x1080, driver view, Hela stan, average of two runs): clear day 272 FPS,
   fog 247, rain by day 223, rain in the evening 220; medium in rain 281-285. An earlier run with rain ended in a driver reset once;
   the PC had logged the same one before that build existed, and it did not come back in the 12 runs that followed.
+- Run at ad1b27b: no errors, but other road users had no headlamps in the evening, painted window frames glowed on far houses, and the sun
+  shone through houses. Fixed since: `Look/HeadLamps.json` (where each model's headlamps are), `_Panes` in `TownHouse.shader`, and glass that
+  casts a shadow. Not run in Unity yet.
 - A last run at e26c409 showed signs clear in near fog, fog in all three mirrors and darker puddles on medium, but 6-15 % fewer FPS
   (clear day 232, one run each), probably because signs and lamps had begun to cast shadows. They no longer do; that change is not measured yet.
 - Unity says that surface shaders, which this look and the houses are built on, end with version 6.7.
