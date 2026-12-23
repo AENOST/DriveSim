@@ -274,8 +274,12 @@ From the second check on Kirill's PC (commit fc354b5: 349 FPS, 11.1 M triangles,
 - **Hitting the learner**: a car now sees the nose of the learner's car, not only its rear axle, and does not set off across a
   learner who is already turning in front of it. Kvarteret, 400 seeds with the polite test driver: 1 still ends in a fault.
 - **Busy from the first second** (`start_s`): 811 road users (was 577), about 550 driving when a lesson starts (was 80).
-- **Cost**: the step was made cheaper, so 811 cars cost about what 577 did. Measured on a PC, never on a phone.
-- **Tests**: `--only-turning` (seconds) checks all of the above that can be measured. Not yet seen in the Unity editor.
+- **Indicators in turns** stay on until about 11 degrees are left to turn. Before, they went off half way round.
+- **Cost**: cars more than 150 m from the learner choose their speed every third step (`NpcFarEvery`, `NpcFarM`). With that
+  the town's step takes about 40 % less time than without. Never measured on a phone.
+- **In Unity** (Kirill's PC, 1080p, before that saving): no errors, 389-393 FPS in the driver's view against 426-428 for the
+  version before, at the same place. The busiest street: 226-255 against 258-278.
+- **Tests**: `--only-turning` (seconds) checks all of the above that can be measured.
 
 ## Road by the Swedish regulations, dial at the bottom, a detailed cockpit (2026-12-22, late)
 

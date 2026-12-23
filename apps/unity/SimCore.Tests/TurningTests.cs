@@ -60,6 +60,24 @@ namespace SimCore.Tests
                 if (c.S > bend && a > 0 && a0 >= 0) onset = Math.Max(onset, (a - a0) / Simulation.Dt);
                 a0 = a;
             }
+            // The indicator in a plain turn: on before it, and on until the car is nearly straight again.
+            double unturned = 0; int turns = 0;
+            foreach (var l in hs.Lanes.Values)
+            {
+                if (l.IsRing || turns >= 60) continue;
+                var now = Indicator.Off;
+                for (double s = 5; s < l.Length - 45; s += 0.5)
+                {
+                    var next = Simulation.TurnAhead(l, s, now);
+                    if (now != Indicator.Off && next == Indicator.Off)
+                    {
+                        Vec2 a = l.PointAt(s + 0.5) - l.PointAt(s), b = l.PointAt(s + 10.5) - l.PointAt(s + 10); turns++;
+                        unturned = Math.Max(unturned, Math.Abs(Math.Atan2(a.X * b.Y - a.Y * b.X, a.X * b.X + a.Y * b.Y)));
+                    }
+                    now = next;
+                }
+            }
+            Ok(turns >= 60 && unturned < 0.25, "turning: the indicator goes off when the car is nearly straight again (at most " + (unturned * 57.3).ToString("0") + " degrees left to turn, " + turns + " turns)");
             Ok(before > 8 && inBend < 4.6 && inBend > 2 && after > 8, "turning: slow in, faster out (" + (before * 3.6).ToString("0") + " km/h before, " + (inBend * 3.6).ToString("0") + " in the bend, " + (after * 3.6).ToString("0") + " after)");
             Ok(onset < 6, "turning: the throttle is squeezed, not stamped on (" + onset.ToString("0.0") + " m/s³)");
         }

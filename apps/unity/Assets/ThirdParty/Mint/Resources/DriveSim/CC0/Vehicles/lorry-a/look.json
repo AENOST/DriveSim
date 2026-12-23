@@ -8,7 +8,7 @@
    "b": 1,
    "a": 1,
    "metallic": 0,
-   "smoothness": 0.62,
+   "smoothness": 0.6,
    "paint": false,
    "transparent": false
   },
@@ -20,7 +20,7 @@
    "b": 1,
    "a": 1,
    "metallic": 0,
-   "smoothness": 0.93,
+   "smoothness": 0.68,
    "paint": false,
    "transparent": false
   },
@@ -32,7 +32,7 @@
    "b": 1,
    "a": 1,
    "metallic": 0,
-   "smoothness": 0.22,
+   "smoothness": 0.45,
    "paint": false,
    "transparent": false
   },

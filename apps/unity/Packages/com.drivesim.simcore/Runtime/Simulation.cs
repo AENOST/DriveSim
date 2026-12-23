@@ -123,6 +123,7 @@ namespace DriveSim.Sim
             UpdatePedestrians(); UpdateNpcs();   // careful NPCs look at lights and people, so those come first
         }
 
+        double[] npcTarget;             // the speed each careful NPC last chose (NaN: not chosen yet)
         double[] npcS, npcV, npcPull;   // careful NPCs carry state; fixed ones are recomputed from time
         int[] npcGoing;        // a signal a careful NPC decided to drive through on yellow: it keeps going when it turns red
         int[] npcNextStop; double[] npcDwell;   // careful NPCs with stops (a bus): the next stop, and time left there
@@ -386,7 +387,7 @@ namespace DriveSim.Sim
 
         void UpdateNpcs()
         {
-            if (npcS == null) { npcS = new double[Npcs.Length]; npcV = new double[Npcs.Length]; npcPull = new double[Npcs.Length]; for (int i = 0; i < Npcs.Length; i++) { npcS[i] = spec[i].S0; npcV[i] = spec[i].Careful ? 0 : spec[i].SpeedKmh / 3.6; } npcGoing = new int[Npcs.Length]; for (int i = 0; i < Npcs.Length; i++) npcGoing[i] = -1; npcNextStop = new int[Npcs.Length]; npcDwell = new double[Npcs.Length]; npcBlocked = new bool[Npcs.Length]; npcHeld = new bool[Npcs.Length]; CacheNpcPoints(); maxTop = 0; foreach (var v in npcTop) maxTop = Math.Max(maxTop, v); }   // careful NPCs pull away from standstill
+            if (npcS == null) { npcS = new double[Npcs.Length]; npcV = new double[Npcs.Length]; npcPull = new double[Npcs.Length]; for (int i = 0; i < Npcs.Length; i++) { npcS[i] = spec[i].S0; npcV[i] = spec[i].Careful ? 0 : spec[i].SpeedKmh / 3.6; } npcGoing = new int[Npcs.Length]; for (int i = 0; i < Npcs.Length; i++) npcGoing[i] = -1; npcNextStop = new int[Npcs.Length]; npcDwell = new double[Npcs.Length]; npcBlocked = new bool[Npcs.Length]; npcHeld = new bool[Npcs.Length]; npcTarget = new double[Npcs.Length]; for (int i = 0; i < Npcs.Length; i++) npcTarget[i] = double.NaN; CacheNpcPoints(); maxTop = 0; foreach (var v in npcTop) maxTop = Math.Max(maxTop, v); }   // careful NPCs pull away from standstill
             BuildNpcCells();
             for (int i = 0; i < Npcs.Length; i++)
             {
@@ -410,7 +411,7 @@ namespace DriveSim.Sim
 
         /// <summary>Left, right or off: how the lane bends over the next 35 m (ahead of the turn, and through it
         /// until the last 45°). Positive heading change is to the left in track coordinates.</summary>
-        public static Indicator TurnAhead(Lane lane, double s)
+        public static Indicator TurnAhead(Lane lane, double s, Indicator now = Indicator.Off)
         {
             if (lane.IsRing) return Indicator.Off;   // roundabouts: the planner's business, not a lane's shape
             if (lane.StraightFor(s, 36)) return Indicator.Off;   // most cars, most of the time
@@ -422,14 +423,16 @@ namespace DriveSim.Sim
                 while (dh > Math.PI) dh -= 2 * Math.PI; while (dh < -Math.PI) dh += 2 * Math.PI;
                 if (Math.Abs(dh) > Math.Abs(best)) best = dh;
             }
-            return best > Math.PI / 4 ? Indicator.Left : best < -Math.PI / 4 ? Indicator.Right : Indicator.Off;
+            // Already blinking that way: until the car is nearly straight again, as the stalk cancels itself.
+            double left = now == Indicator.Left ? 0.2 : Math.PI / 4, right = now == Indicator.Right ? 0.2 : Math.PI / 4;
+            return best > left ? Indicator.Left : best < -right ? Indicator.Right : Indicator.Off;
         }
 
         /// <summary>The indicator of a car at s on its way. At a roundabout what the lane's shape says is wrong - it swings right
         /// on the way in and left all round it - and a learner reads these lamps. So as the rule has it: right on the way in
         /// when it leaves at the first exit, left when it goes most of the way round, nothing for straight on, and always
         /// right once it has passed the exit before its own (TrF 3 kap. 65 §: in good time, plain and unmistakable).</summary>
-        Indicator Blink(Lane lane, double s)
+        Indicator Blink(Lane lane, double s, Indicator now)
         {
             if (lane.IsRing) return Indicator.Off;
             List<RingPass> passes;
@@ -440,7 +443,7 @@ namespace DriveSim.Sim
                 if (r.Sweep < 1.9 || s > r.Out - 13) return s < r.In - 30 ? Indicator.Off : Indicator.Right;
                 return r.Sweep > 3.6 && s > r.In - 30 ? Indicator.Left : Indicator.Off;
             }
-            return TurnAhead(lane, s);
+            return TurnAhead(lane, s, now);
         }
 
         struct RingPass { public double In, Out, Sweep; }   // metres along the lane; radians round the ring
@@ -523,6 +526,7 @@ namespace DriveSim.Sim
         // throttle instead of stamping on it: the pull grows by NpcSqueeze m/s² a second, and eases off as it gets up
         // to speed (Kirill, 2026-12-23, "more natural while turning"). Stopping for others is as firm as ever, and
         // because a squeezed start takes a moment longer, it asks for NpcSqueezeGapS more before it goes.
+        const int NpcFarEvery = 3; const double NpcFarM = 150;
         const double NpcBendBrake = 1.7, NpcSqueeze = 4.5, NpcEaseOffS = 0.8, NpcSqueezeGapS = 0.4;
 
         /// <summary>Is the learner, pointing h, moving with one of the streams of traffic NPC n yields to at p?</summary>
@@ -684,12 +688,17 @@ namespace DriveSim.Sim
                         var next = pick == 0 || pick > home.Alts.Count ? home : home.Alts[pick - 1];
                         if (next != spec[i]) { spec[i] = n = next; lane = Track.Lanes[n.Lane]; CacheNpc(i); maxTop = Math.Max(maxTop, npcTop[i]); }
                     }
-                    npcIn[i] = true; npcS[i] = n.S0; npcV[i] = 0; npcPull[i] = 0; npcNextStop[i] = 0; npcDwell[i] = 0; npcGoing[i] = -1; npcBlocked[i] = false;
+                    npcIn[i] = true; npcS[i] = n.S0; npcV[i] = 0; npcPull[i] = 0; npcNextStop[i] = 0; npcDwell[i] = 0; npcGoing[i] = -1; npcBlocked[i] = false; npcTarget[i] = double.NaN;
                 }
             }
             bool active = Time >= n.SpawnT || npcStart[i] > 0;
             double s = npcS[i], v = npcV[i];
             if (!active) { Npcs[i] = new NpcState { Id = n.Id, Active = false, S = s, Speed = v, Pos = lane.PointAt(s) }; return; }
+            // Far from the learner, a driver looks around every third step (0.06 s) and holds its last choice of speed in
+            // between. Nobody can see the difference out there, and looking around is nearly all a step costs: this is
+            // what lets a phone keep a whole town moving. Near the learner everyone looks every step.
+            if (n.RespawnS > 0 && n.Stops.Count == 0 && (Tick + i) % NpcFarEvery != 0 && !double.IsNaN(npcTarget[i])
+                && Vec2.Distance(Npcs[i].Pos, Ego.Pos) > NpcFarM) { MoveNpc(i, n, lane, s, v, npcTarget[i]); return; }
             double front = s + NpcCarLength * 0.8, limit = n.SpeedKmh / 3.6;
             Func<double, double> stopBy = gap => Math.Sqrt(2 * NpcComfortBrake * Math.Max(0, gap));
             var lim = npcLimit[i];
@@ -947,11 +956,17 @@ namespace DriveSim.Sim
                     }
             }
 
-            double target = Math.Max(0, limit);
+            npcTarget[i] = Math.Max(0, limit);
+            MoveNpc(i, n, lane, s, v, npcTarget[i]);
+        }
+
+        /// <summary>One step towards the speed the driver chose, and along its lane.</summary>
+        void MoveNpc(int i, NpcSpec n, Lane lane, double s, double v, double target)
+        {
             if (v < target)
             {
                 double pull = n.AccelMps2;
-                if (living) pull = npcPull[i] = Math.Min(Math.Min(pull, npcPull[i] + NpcSqueeze * Dt), 0.3 + (target - v) / NpcEaseOffS);
+                if (n.RespawnS > 0) pull = npcPull[i] = Math.Min(Math.Min(pull, npcPull[i] + NpcSqueeze * Dt), 0.3 + (target - v) / NpcEaseOffS);
                 v = Math.Min(target, v + pull * Dt);
             }
             else v = Math.Max(target, v - NpcBrake * Dt);
@@ -961,7 +976,7 @@ namespace DriveSim.Sim
             bool gone = !lane.IsRing && s > lane.Length;
             if (gone && n.RespawnS > 0) { npcIn[i] = false; npcGoneAt[i] = Time; if (n.VaryS > 0) npcShift[i] = variety.Next() * n.VaryS; }
             npcS[i] = s; npcV[i] = v;
-            Npcs[i] = new NpcState { Id = n.Id, Active = !gone, S = s, Speed = v, Pos = lane.PointAt(Math.Min(s, lane.Length)), Turn = Blink(lane, s) };
+            Npcs[i] = new NpcState { Id = n.Id, Active = !gone, S = s, Speed = v, Pos = lane.PointAt(Math.Min(s, lane.Length)), Turn = Blink(lane, s, n.RespawnS > 0 ? Npcs[i].Turn : Indicator.Off) };
         }
 
         /// <summary>Where a pedestrian is at time t: walking A->B, waiting, walking B->A, waiting, ... from spawn_t.
