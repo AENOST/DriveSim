@@ -29,6 +29,9 @@ namespace DriveSim.Game
         readonly List<Vector3> junctions = new List<Vector3>();                             // x, y and how far houses keep from it
         const float LotCell = 32f, CornerSetback = 2.0f;
         const int HousesPerFrame = 2;
+        // Houses further off than this are not in memory. On a computer that is where the haze is solid (SceneLook:
+        // 1250 m), so nothing is missing; a phone gives up the last hazy stretch for half the memory.
+        const float HousesM = 1300f, HousesPhoneM = 700f;
         static readonly Color Gravel = new Color(0.60f, 0.57f, 0.52f);
 
         void Houses(List<KeyValuePair<Lane, float>> roads, Track track)
@@ -272,17 +275,33 @@ namespace DriveSim.Game
         {
             if (q.HousesNear != null) return true;
             int all = q.Lots.Count + q.Extras.Count; if (all == 0) return true;
+            bool atOnce = n == int.MaxValue;
             if (q.Work == null) { q.Work = new HouseMesh(); q.Next = 0; }
             for (; n > 0 && q.Next < all; n--, q.Next++) DrawLot(q.Work, q.Next < q.Lots.Count ? q.Lots[q.Next] : q.Extras[q.Next - q.Lots.Count], true);
             if (q.Next < all) return false;
-            q.HousesNear = ShowHouses(q.Work, "houses near"); q.Work = null;
+            // The meshes, one surface a call: sending all of a square to the graphics card at once is a visible hitch.
+            if (q.Coming == null) { q.Coming = Child("houses near", transform); q.Coming.SetActive(false); q.Surface = 0; }
+            do { ShowPart(q.Work, q.Surface++, q.Coming.transform); } while (atOnce && q.Surface < q.Work.Parts.Length);
+            if (q.Surface < q.Work.Parts.Length) return false;
+            q.HousesNear = q.Coming; q.Coming = null; q.Work = null;
+            q.HousesNear.SetActive(true);
             if (q.HousesFar != null) q.HousesFar.SetActive(false);
             return true;
+        }
+
+        /// <summary>The plain houses of squares come into memory and leave it with distance (Play only; the editor's Scene
+        /// view shows the whole town). One square a frame.</summary>
+        void KeepFar(Square q, float d, ref int budget)
+        {
+            float reach = Application.isMobilePlatform ? HousesPhoneM : HousesM;
+            if (q.HousesFar == null) { if (d < reach && budget > 0 && q.Lots.Count + q.Extras.Count > 0) { budget--; FarHouses(q); if (q.HousesNear != null) q.HousesFar.SetActive(false); } }
+            else if (d > reach + 60f) { DropMeshes(q.HousesFar); Remove(q.HousesFar); q.HousesFar = null; }
         }
 
         void DropHouses(Square q)
         {
             q.Work = null;
+            if (q.Coming != null) { DropMeshes(q.Coming); Remove(q.Coming); q.Coming = null; }
             if (q.HousesNear != null) { DropMeshes(q.HousesNear); Remove(q.HousesNear); q.HousesNear = null; }
             if (q.HousesFar != null) q.HousesFar.SetActive(true);
         }
@@ -290,18 +309,20 @@ namespace DriveSim.Game
         GameObject ShowHouses(HouseMesh h, string name)
         {
             var root = Child(name, transform);
-            for (int s = 0; s < h.Parts.Length; s++)
-            {
-                var p = h.Parts[s]; if (p == null || p.I.Count == 0) continue;
-                var m = new Mesh { name = name + " " + (Surf)s, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
-                m.SetVertices(p.V); m.SetNormals(p.N); m.SetTangents(p.T); m.SetUVs(0, p.UV); m.SetColors(p.C); m.SetTriangles(p.I, 0);
-                m.RecalculateBounds(); m.UploadMeshData(true);
-                var go = Child(m.name, root.transform);
-                go.AddComponent<MeshFilter>().sharedMesh = m;
-                var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = HouseMat((Surf)s);
-                if (s == (int)Surf.Window || s == (int)Surf.Shop) mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            }
+            for (int s = 0; s < h.Parts.Length; s++) ShowPart(h, s, root.transform);
             return root;
+        }
+
+        void ShowPart(HouseMesh h, int s, Transform root)
+        {
+            var p = h.Parts[s]; if (p == null || p.I.Count == 0) return;
+            var m = new Mesh { name = root.name + " " + (Surf)s, indexFormat = p.V.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
+            m.SetVertices(p.V); m.SetNormals(p.N); m.SetTangents(p.T); m.SetUVs(0, p.UV); m.SetColors(p.C); m.SetTriangles(p.I, 0);
+            m.RecalculateBounds(); m.UploadMeshData(true);
+            var go = Child(m.name, root);
+            go.AddComponent<MeshFilter>().sharedMesh = m;
+            var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = HouseMat((Surf)s);
+            if (s == (int)Surf.Window || s == (int)Surf.Shop) mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
         // ---- LOOK: the Visual lane may change the gloss and bump numbers. Rules: docs/agents/figures.md

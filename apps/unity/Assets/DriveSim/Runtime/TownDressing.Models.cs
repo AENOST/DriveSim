@@ -150,7 +150,7 @@ namespace DriveSim.Game
             public readonly List<Placement> Models = new List<Placement>();
             public readonly Dictionary<Color, Batch> Far = new Dictionary<Color, Batch>();
             public readonly List<Lot> Lots = new List<Lot>(), Extras = new List<Lot>();   // TownDressing.Houses.cs
-            public HouseMesh Work; public int Next; public GameObject HousesFar, HousesNear;
+            public HouseMesh Work; public int Next, Surface; public GameObject HousesFar, HousesNear, Coming;
             public Rect Area; public GameObject FarGo, NearGo;
         }
         readonly Dictionary<long, Square> squares = new Dictionary<long, Square>();
@@ -187,7 +187,7 @@ namespace DriveSim.Game
                 q.FarGo = Child("far", transform);
                 foreach (var kv in q.Far) Draw(kv.Key, kv.Value, q.FarGo.transform);
                 q.Far.Clear();
-                FarHouses(q);
+                if (!Application.isPlaying) FarHouses(q);   // in Play: KeepFar
             }
             firstLook = true;
         }
@@ -206,12 +206,13 @@ namespace DriveSim.Game
             Vector3 at = transform.InverseTransformPoint(eyeCam.transform.position); Vector2 eye = new Vector2(at.x, at.z);
             float near = Application.isMobilePlatform ? DetailPhoneM : DetailM;
             int budget = firstLook ? int.MaxValue : 1;   // one new square a frame, so driving into it never stutters
-            int houses = firstLook ? int.MaxValue : HousesPerFrame; bool all = firstLook, busy = false;
+            int houses = firstLook ? int.MaxValue : HousesPerFrame; bool all = firstLook, busy = false; int far = all ? int.MaxValue : 1;
             firstLook = false;
             foreach (var q in squares.Values)
             {
                 float dx = Mathf.Max(0f, Mathf.Max(q.Area.xMin - eye.x, eye.x - q.Area.xMax)), dy = Mathf.Max(0f, Mathf.Max(q.Area.yMin - eye.y, eye.y - q.Area.yMax));
                 float d = Mathf.Sqrt(dx * dx + dy * dy);
+                KeepFar(q, d, ref far);
                 if (q.NearGo == null) { if (d < near && budget > 0) { budget--; ShowNear(q); if (all) BuildHouses(q, houses); } }
                 else if (!busy && q.HousesNear == null && d < near + 40f) busy = !BuildHouses(q, houses);
                 else if (d > near + 40f) DropNear(q);   // 40 m of slack: turning round on the spot does not flicker

@@ -63,6 +63,9 @@ namespace DriveSim.Game
         readonly HouseMesh mesh; readonly bool detail;
         readonly Vector3 origin, ax, az;
         System.Random rng;
+        float eave = -1f;                     // where the walls meet the roof: the strip under it is shaded
+        const float EaveStrip = 0.42f;
+        float shade0 = 1f, shade1 = 1f;       // daylight reaching the lower and upper edge of the next quads (vertex alpha)
         /// <summary>Total height of the house drawn last, to the ridge.</summary>
         public float Height { get; private set; }
 
@@ -102,7 +105,7 @@ namespace DriveSim.Game
             Color wall = brick ? C(196, 150, 132) : Pick(StonePlaster), pale = Color.Lerp(wall, White, 0.55f), frame = Pick(FrameColours);
             Color baseCol = Chance(0.5f) ? Granite : Color.Lerp(wall, C(120, 112, 104), 0.35f);
             Surf wallS = brick ? Surf.Brick : Surf.Plaster, baseS = baseCol == Granite ? Surf.Stone : Surf.Plaster;
-            bool shops = Chance(0.7f), balconies = Chance(0.4f);
+            eave = top; bool shops = Chance(0.7f), balconies = Chance(0.4f);
             float[] xs = Bays(w, 2.35f + Rand() * 0.35f); int n = xs.Length, door = shops ? n / 2 : rng.Next(n), balcony = n >= 5 ? (Chance(0.5f) ? n / 2 : 1) : n / 2;
             var win = new Win { W = 1.12f, H = 1.75f, Recess = 0.16f, Frame = frame, Casing = pale, Style = brick ? 0 : 1, Cross = true };
             var street = Front(w, d);
@@ -147,7 +150,7 @@ namespace DriveSim.Game
         void Governor(float w, float d, int free)
         {
             float ground = 3.3f + Rand() * 0.5f, fh = 2.75f + Rand() * 0.3f, top = ground + 2 * fh + 0.25f;
-            bool brick = Chance(0.6f), shops = Chance(0.35f);
+            eave = top; bool brick = Chance(0.6f), shops = Chance(0.35f);
             Color wood = Pick(WoodPaint), stone = brick ? C(216, 190, 176) : Pick(StonePlaster);
             float[] xs = Bays(w, 2.5f + Rand() * 0.3f); int n = xs.Length, door = n / 2;
             var win = new Win { W = 1.15f, H = 1.55f, Recess = 0.12f, Frame = White, Casing = Color.Lerp(stone, White, 0.5f), Style = brick ? 0 : 1, Cross = true };
@@ -182,7 +185,7 @@ namespace DriveSim.Game
 
         void Folkhem(float w, float d, int free)
         {
-            const float ground = 3.1f, fh = 2.8f, plinth = 0.7f; float top = ground + 2 * fh + 0.3f;
+            const float ground = 3.1f, fh = 2.8f, plinth = 0.7f; float top = ground + 2 * fh + 0.3f; eave = top;
             Color wall = Pick(FolkhemPlaster), dc = Pick(Doors), front = Pick(BalconyFronts);
             float[] xs = Bays(w, 3.0f); int n = xs.Length, stairs = n / 2;
             var win = new Win { W = 1.6f, H = 1.3f, Recess = 0.10f, Frame = White, Casing = Color.Lerp(wall, White, 0.6f), Style = 1, Panes = 2 };
@@ -209,7 +212,7 @@ namespace DriveSim.Game
 
         void TownWood(float w, float d, int free)
         {
-            bool two = Chance(0.65f); float ground = 3.05f, fh = 2.75f, top = two ? ground + fh + 0.2f : ground + 0.55f, pitch = two ? 34f : 43f;
+            bool two = Chance(0.65f); float ground = 3.05f, fh = 2.75f, top = two ? ground + fh + 0.2f : ground + 0.55f, pitch = two ? 34f : 43f; eave = top;
             Color wood = Pick(WoodPaint), trim = wood.r > 0.9f && wood.b > 0.8f ? C(128, 150, 138) : White, dc = Pick(Doors);
             float[] xs = Bays(w, 2.35f + Rand() * 0.35f); int n = xs.Length, door = rng.Next(n); bool shop = Chance(0.3f);
             var win = new Win { W = 1.05f, H = 1.45f, Recess = 0.03f, Frame = White, Casing = trim, Style = 2, Cross = Chance(0.6f), Bars = 2 };
@@ -259,6 +262,7 @@ namespace DriveSim.Game
             var win = new Win { W = 1.1f, H = 1.45f, Recess = 0.03f, Frame = White, Casing = trim, Style = 2, Cross = true };
             FreeStanding(w, d, 2, top, fh, Surf.Panel, wood, trim, win, dc, true);
             GableRoof(0f, 0f, w, d, top, pitch, true, 0.45f, 0.5f, Surf.Tile, roof, Surf.Panel, wood, trim, win);
+            eave = -1f;
             // Frontespis: the middle of the front carries on up into a gable of its own.
             float gw = Mathf.Min(4.0f, w * 0.42f), rise = Mathf.Tan(pitch * Mathf.Deg2Rad) * d * 0.5f;
             float gTop = top + rise * 0.42f, gRise = gw * 0.5f * Mathf.Tan(40f * Mathf.Deg2Rad), deep = d * 0.5f;
@@ -350,6 +354,10 @@ namespace DriveSim.Game
         /// <summary>A wall from x0 to x1 and y0 to y1 with holes in it (sorted along x), each filled with its window or door.</summary>
         void WallWith(Face f, Surf s, Color c, float x0, float x1, float y0, float y1, List<Hole> holes, Win win, Color door)
         {
+            if (Mathf.Abs(y1 - eave) < 0.01f)
+            {
+                y1 -= EaveStrip; shade1 = 0.45f; WallQuad(f, s, c, x0, x1, y1, y1 + EaveStrip); shade1 = 1f;
+            }
             if (!detail)
             {
                 WallQuad(f, s, c, x0, x1, y0, y1);
@@ -362,9 +370,10 @@ namespace DriveSim.Game
                 float l = h.X - h.W * 0.5f, r = h.X + h.W * 0.5f, b = Mathf.Max(y0, h.Y), t = Mathf.Min(y1, h.Y + h.H);
                 WallQuad(f, s, c, at, l, y0, y1); WallQuad(f, s, c, l, r, y0, b); WallQuad(f, s, c, l, r, t, y1); at = r;
                 float dep = h.Kind == 0 ? win.Recess : 0.22f;
-                Color inside = c * 0.92f; inside.a = 1f;   // the reveals: the thickness of the wall
+                Color inside = c * 0.92f; inside.a = 1f; shade0 = shade1 = 0.6f;   // the reveals: the thickness of the wall
                 QuadOut(s, inside, f.At(l, b, -dep), f.N * dep, Vector3.up * (t - b), f.R); QuadOut(s, inside, f.At(r, b, -dep), f.N * dep, Vector3.up * (t - b), -f.R);
                 QuadOut(s, inside, f.At(l, t, -dep), f.R * (r - l), f.N * dep, Vector3.down); QuadOut(s, inside, f.At(l, b, -dep), f.R * (r - l), f.N * dep, Vector3.up);
+                shade0 = shade1 = 1f;
                 if (h.Kind == 0) Window(f, h, win); else if (h.Kind == 1) DoorIn(f.Out(-dep), h, door); else ShopWindow(f.Out(-dep), h);
             }
             WallQuad(f, s, c, at, x1, y0, y1);
@@ -490,7 +499,7 @@ namespace DriveSim.Game
         /// <summary>The walls of a house with garden all round: windows on every side, white corner boards (knutar).</summary>
         void FreeStanding(float w, float d, int floors, float top, float fh, Surf s, Color c, Color trim, Win win, Color door, bool midClear)
         {
-            var faces = new[] { Front(w, d), End(w, d, -1), End(w, d, 1), Back(w, d) };
+            eave = top; var faces = new[] { Front(w, d), End(w, d, -1), End(w, d, 1), Back(w, d) };
             for (int q = 0; q < 4; q++)
             {
                 float len = q == 0 || q == 3 ? w : d; float[] xs = Bays(len, 2.7f);
@@ -669,10 +678,11 @@ namespace DriveSim.Game
 
         void Quad(Surf s, Color c, Vector3 o, Vector3 r, Vector3 u, Vector2 at, Vector2 ru, Vector2 uu)
         {
-            var p = mesh.Of(s); int i = p.V.Count; Vector3 n = Turn(Vector3.Cross(u, r).normalized), tan = Turn(r.normalized); Color32 col = c;
+            var p = mesh.Of(s); int i = p.V.Count; Vector3 n = Turn(Vector3.Cross(u, r).normalized), tan = Turn(r.normalized); Color32 low = c, high = c;
+            low.a = (byte)(255f * shade0); high.a = (byte)(255f * shade1);
             p.V.Add(origin + Turn(o)); p.V.Add(origin + Turn(o + u)); p.V.Add(origin + Turn(o + u + r)); p.V.Add(origin + Turn(o + r));
             p.UV.Add(at); p.UV.Add(at + uu); p.UV.Add(at + uu + ru); p.UV.Add(at + ru);
-            for (int k = 0; k < 4; k++) { p.N.Add(n); p.T.Add(new Vector4(tan.x, tan.y, tan.z, -1f)); p.C.Add(col); }
+            for (int k = 0; k < 4; k++) { p.N.Add(n); p.T.Add(new Vector4(tan.x, tan.y, tan.z, -1f)); p.C.Add(k == 1 || k == 2 ? high : low); }
             p.I.Add(i); p.I.Add(i + 1); p.I.Add(i + 2); p.I.Add(i); p.I.Add(i + 2); p.I.Add(i + 3);
         }
 
