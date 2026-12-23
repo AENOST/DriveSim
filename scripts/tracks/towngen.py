@@ -6,7 +6,7 @@ roundabouts, zebra crossings, speed bumps, a bus, and careful drivers on routes 
 was hand-tuned) and helastan.py (the whole town around it). Every rule names a sourced fact in
 packages/rule-catalog; where the catalogue has no fact, there is no rule.
 """
-import math
+import math, random
 
 O = 2.25                      # lane centre from the street's centre line (4.5 m lanes: room to turn in)
 W = 9.0                       # carriageway width
@@ -34,7 +34,6 @@ def lively(seed, bus_names, respawn=(15, 45)):
     that differs from run to run by up to vary_s. Drawn from its own seeded generator, so the file is the same every
     time it is generated, and adding a field never reshuffles the routes. respawn: the range of return times; longer
     keeps a lesson that is meant to be light, light."""
-    import random
     xrng = random.Random(seed)
     def extra(name, k, seq, n):
         out = {}
@@ -379,6 +378,9 @@ def build(cfg):
         walk_s = math.dist(path[0], path[-1]) / (kmh / 3.6)
         if walk_s > 10: per = min(per, round(walk_s + 3, 1))
         pedestrians.append({"id": i, "path": [r3(p) for p in path], "speed_kmh": kmh, "spawn_t": t0, "period_s": per})
+    # People walking round the blocks (2026-12-23): walk_loops and the people on them, from blocks_and_people below.
+    walk_loops = cfg.get("walk_loops", [])
+    pedestrians += cfg.get("loop_people", [])
     # Per-run variety (2026-12-22): each run starts every person at a different point of their walk-wait cycle.
     if cfg.get("ped_vary"):
         for p_ in pedestrians: p_["vary"] = True
@@ -547,8 +549,8 @@ def build(cfg):
         "learning_goals": cfg["learning_goals"],
         "conditions": {"time": "day", "weather": "clear", "friction": 0.8},
         "map": {"lanes": lanes, "carriageways": carriageways, "zones": zones, "conflict_points": conflict_points,
-                "network": network, "signs": signs, "crossings": crossings, "pedestrians": pedestrians, "signals": signals,
-                "bumps": bumps},
+                "network": network, "signs": signs, "crossings": crossings, **({"walk_loops": walk_loops} if walk_loops else {}), "pedestrians": pedestrians,
+                "signals": signals, "bumps": bumps},
         "ego": ego,
         "npcs": npcs,
         "end": {"zone": [r["finish_zone"] for r in roads if r["id"].startswith(end_prefix) and "finish_zone" in r][-1], "timeout_s": cfg.get("timeout_s", 600)},
@@ -556,3 +558,72 @@ def build(cfg):
         "scoring": {"weights": {"rules": 0.5, "risk": 0.3, "smooth": 0.1, "eco": 0.1}},
         "pass": {"min_score": 75, "no_critical_faults": True},
     }
+
+
+# ---- people walking round the blocks (Kirill, 2026-12-23: more people, and more realistic ones)
+# A closed way along the pavement on the inside of a block's streets never meets a road, so nobody on it has to cross
+# one or turn round in the middle of the street. Two ways per block: 1.45 m from the road's edge one way round, and
+# 3.0 m, inside the lamps and trees (which stand 2.4 m from it), the other way.
+NEAR_KERB, NEAR_WALL = 1.45, 3.0
+
+def _corner(c, sx, sy, off, rbt):
+    """The way round one corner of a block: c the junction, (sx, sy) which quadrant of it the block lies in."""
+    e = W / 2 + off
+    if rbt:   # along the roundabout's own pavement, between the two streets
+        R = RING_OUT + off; q = math.sqrt(R * R - e * e); a0, a1 = math.atan2(e, q), math.atan2(q, e)
+        pts = [(R * math.cos(a0 + (a1 - a0) * k / 8), R * math.sin(a0 + (a1 - a0) * k / 8)) for k in range(9)]
+    else:     # people cut a corner a little
+        r = 1.6; m = e + r
+        pts = [(m - r * math.sin(math.pi / 2 * k / 5), m - r * math.cos(math.pi / 2 * k / 5)) for k in range(6)]
+    return [(c[0] + sx * x, c[1] + sy * y) for x, y in pts]      # from the horizontal street to the vertical one
+
+def blocks(streets, junctions):
+    """Every rectangle of town streets with no street inside it: (x0, y0, x1, y1)."""
+    town = {k: v for k, v in streets.items() if not v.get("rural")}
+    xs = sorted({v["at"] for v in streets.values() if not v["horizontal"]}); ys = sorted({v["at"] for v in streets.values() if v["horizontal"]})
+    def runs(st, horizontal, at, a, b):
+        return any(v["horizontal"] == horizontal and abs(v["at"] - at) < 1e-6 and v["ext"][0] <= a + 1e-6 and v["ext"][1] >= b - 1e-6 for v in st.values())
+    def touches(horizontal, at, a, b):
+        return any(v["horizontal"] == horizontal and abs(v["at"] - at) < 1e-6 and v["ext"][0] < b - 1e-6 and v["ext"][1] > a + 1e-6 for v in streets.values())
+    at_junction = {(round(j[0][0], 3), round(j[0][1], 3)) for j in junctions.values()}
+    out = []
+    for i, x0 in enumerate(xs):
+        for k, y0 in enumerate(ys):
+            found = None
+            for x1 in xs[i + 1:]:
+                for y1 in ys[k + 1:]:
+                    if not (runs(town, True, y0, x0, x1) and runs(town, True, y1, x0, x1) and runs(town, False, x0, y0, y1) and runs(town, False, x1, y0, y1)): continue
+                    if any(touches(True, y, x0, x1) for y in ys if y0 < y < y1) or any(touches(False, x, y0, y1) for x in xs if x0 < x < x1): continue
+                    if all((round(x, 3), round(y, 3)) in at_junction for x in (x0, x1) for y in (y0, y1)): found = (x0, y0, x1, y1)
+                    break
+                if found: break
+            if found: out.append(found)
+    return out
+
+def blocks_and_people(streets, junctions, per_100m, seed):
+    """walk_loops and loop_people for build(). per_100m(x, y): people per 100 m of block edge around there. Fixed draw."""
+    rnd = random.Random(seed); loops, people = [], []
+    kind = {(round(j[0][0], 3), round(j[0][1], 3)): j[3] == "roundabout" for j in junctions.values()}
+    for n, (x0, y0, x1, y1) in enumerate(blocks(streets, junctions)):
+        ring = {}
+        for tag, off in (("a", NEAR_KERB), ("b", NEAR_WALL)):
+            pts = []
+            # Anticlockwise from the south-west corner. _corner goes horizontal street -> vertical street.
+            for x, y, sx, sy, back in ((x0, y0, 1, 1, True), (x1, y0, -1, 1, False), (x1, y1, -1, -1, True), (x0, y1, 1, -1, False)):
+                c = _corner((x, y), sx, sy, off, kind[(round(x, 3), round(y, 3))]); pts += c[::-1] if back else c
+            if tag == "b": pts = pts[::-1]                      # near the walls they go the other way round
+            ring[tag] = sum(math.dist(p, q) for p, q in zip(pts, pts[1:] + pts[:1]))
+            loops.append({"id": "b%d%s" % (n, tag), "points": [r3(p) for p in pts]})
+        count = ring["a"] / 100 * per_100m((x0 + x1) / 2, (y0 + y1) / 2)
+        count = int(count) + (rnd.random() < count % 1); k = 0
+        while k < count:
+            tag = "a" if rnd.random() < 0.55 else "b"; L = ring[tag]
+            two = tag == "a" and k + 1 < count and rnd.random() < 0.3   # friends and couples, side by side
+            kmh = round(3.6 + rnd.random() * (0.9 if two else 1.9), 1); start = round(rnd.random() * L, 1)
+            pause = [round(rnd.random() * L, 1), rnd.choice([6, 10, 15, 25, 40])] if rnd.random() < 0.5 else None
+            for side in ((-0.3, 0.3) if two else (round(rnd.uniform(-0.12, 0.12), 2),)):
+                p = {"id": "loop_%d_%d" % (n, k), "loop": "b%d%s" % (n, tag), "speed_kmh": kmh, "start_m": start, "side_m": side}
+                if pause: p["pause"] = pause
+                if two: p["group"] = "g_%d_%d" % (n, k if side < 0 else k - 1)
+                people.append(p); k += 1
+    return loops, people

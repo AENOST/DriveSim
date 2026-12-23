@@ -51,7 +51,45 @@ namespace DriveSim.Sim
         /// offsets, one each way. Each wait it picks a way and a distance, and now and then it does not cross but walks on
         /// for a while (2026-12-22). Who is on the crossing, and the second at the kerb before it, mean what they did.</summary>
         public Vec2? RoamBack, RoamOn;
+        /// <summary>Optional ("loop"), instead of a path: a closed way round a block that this person keeps walking (2026-12-23,
+        /// Kirill: more people, more real). It is all pavement, never a road, so they turn corners instead of pacing to and
+        /// fro. No crossing rule ever sees them (PedestrianState.Active stays false); hitting one still counts.</summary>
+        public WalkLoop Loop;
+        /// <summary>With a loop: metres along it at t = 0 (plus this run's offset), and how far to the left of it they walk.</summary>
+        public double StartM, SideM;
+        /// <summary>With a loop: they stand still at this many metres along it, for this long, once a lap (a shop window, a chat).</summary>
+        public double PauseAtM, PauseS;
+        /// <summary>With a loop: people with the same group walk together and share this run's offset. Empty: alone.</summary>
+        public string Group;
         public double WalkS { get { return Vec2.Distance(A, B) / (SpeedKmh / 3.6); } }
+    }
+
+    /// <summary>A closed way along the pavement round one block, in the direction it is walked.</summary>
+    public sealed class WalkLoop
+    {
+        public readonly string Id; public readonly Vec2[] Points; public readonly double Length; public readonly Vec2 Min, Max;
+        readonly double[] upTo;   // metres along it at each point; the last entry is back at the first point
+        public WalkLoop(string id, Vec2[] points)
+        {
+            Id = id; Points = points; upTo = new double[points.Length + 1];
+            Min = Max = points[0];
+            for (int i = 0; i < points.Length; i++)
+            {
+                upTo[i + 1] = upTo[i] + Vec2.Distance(points[i], points[(i + 1) % points.Length]);
+                Min = new Vec2(Math.Min(Min.X, points[i].X), Math.Min(Min.Y, points[i].Y)); Max = new Vec2(Math.Max(Max.X, points[i].X), Math.Max(Max.Y, points[i].Y));
+            }
+            Length = upTo[points.Length];
+        }
+        /// <summary>The place s metres along (any s: it goes round), and the direction of travel there in radians.</summary>
+        public Vec2 At(double s, out double heading)
+        {
+            s -= Math.Floor(s / Length) * Length;
+            int lo = 0, hi = Points.Length - 1;
+            while (lo < hi) { int mid = (lo + hi + 1) / 2; if (upTo[mid] <= s) lo = mid; else hi = mid - 1; }
+            Vec2 a = Points[lo], d = Points[(lo + 1) % Points.Length] - a; double l = upTo[lo + 1] - upTo[lo];
+            heading = Math.Atan2(d.Y, d.X);
+            return l < 1e-9 ? a : a + d * ((s - upTo[lo]) / l);
+        }
     }
 
     /// <summary>A zebra crossing as drawn: the centre line across the road (A to B) and how wide the stripes run along it.
@@ -201,6 +239,7 @@ namespace DriveSim.Sim
         public List<Sign> Signs = new List<Sign>();
         public List<PedestrianSpec> Pedestrians = new List<PedestrianSpec>();
         public List<Crossing> Crossings = new List<Crossing>();
+        public Dictionary<string, WalkLoop> WalkLoops = new Dictionary<string, WalkLoop>();
         public List<TrafficSignal> Signals = new List<TrafficSignal>();
         public List<Carriageway> Carriageways = new List<Carriageway>();
         public List<Bump> Bumps = new List<Bump>();
@@ -364,12 +403,47 @@ namespace DriveSim.Sim
                     }
                     t.Signs.Add(sg);
                 }
+            object loops;
+            if (map.TryGetValue("walk_loops", out loops))
+                foreach (var lo in Json.Arr(loops, "walk_loops"))
+                {
+                    var ld = Json.Obj(lo, "walk_loop"); string id = Json.Str(Json.Get(ld, "id", "walk_loop"), "walk_loop.id");
+                    var pts = Json.Arr(Json.Get(ld, "points", "walk_loop " + id), "points"); var ring = new Vec2[pts.Count];
+                    for (int i = 0; i < ring.Length; i++) ring[i] = Pt(pts[i], "points[" + i + "]");
+                    if (ring.Length < 3) { problems.Add("walk_loop " + id + ": needs at least three points"); continue; }
+                    if (t.WalkLoops.ContainsKey(id)) { problems.Add("walk_loop " + id + ": used twice"); continue; }
+                    var wl = new WalkLoop(id, ring);
+                    if (wl.Length < 20) { problems.Add("walk_loop " + id + ": shorter than 20 m"); continue; }
+                    t.WalkLoops[id] = wl;
+                }
             object peds;
             if (map.TryGetValue("pedestrians", out peds))
                 foreach (var po in Json.Arr(peds, "pedestrians"))
                 {
                     var pd = Json.Obj(po, "pedestrian");
                     var ps = new PedestrianSpec { Id = Json.Str(Json.Get(pd, "id", "pedestrian"), "pedestrian.id") };
+                    object onLoop;
+                    if (pd.TryGetValue("loop", out onLoop))
+                    {
+                        WalkLoop wl; object x;
+                        if (!t.WalkLoops.TryGetValue(Json.Str(onLoop, "loop"), out wl)) { problems.Add("pedestrian " + ps.Id + ": no such walk_loop"); continue; }
+                        ps.Loop = wl; double h; ps.A = wl.At(0, out h); ps.B = wl.At(wl.Length / 2, out h);
+                        ps.SpeedKmh = Json.Num(Json.Get(pd, "speed_kmh", "pedestrian " + ps.Id), "speed_kmh");
+                        if (ps.SpeedKmh <= 0 || ps.SpeedKmh > 15) { problems.Add("pedestrian " + ps.Id + ": speed_kmh must be in (0, 15]"); continue; }
+                        if (pd.TryGetValue("start_m", out x)) ps.StartM = Json.Num(x, "start_m");
+                        if (pd.TryGetValue("side_m", out x)) ps.SideM = Json.Num(x, "side_m");
+                        if (pd.TryGetValue("pause", out x))
+                        {
+                            var pa = Json.Arr(x, "pause");
+                            if (pa.Count != 2) problems.Add("pedestrian " + ps.Id + ": pause needs [metres, seconds]");
+                            else { ps.PauseAtM = Json.Num(pa[0], "pause[0]"); ps.PauseS = Json.Num(pa[1], "pause[1]"); }
+                            if (ps.PauseAtM < 0 || ps.PauseAtM > wl.Length || ps.PauseS < 0) problems.Add("pedestrian " + ps.Id + ": pause must lie on the loop and last a while");
+                        }
+                        if (pd.TryGetValue("group", out x)) ps.Group = Json.Str(x, "group");
+                        if (Math.Abs(ps.SideM) > 0.5) problems.Add("pedestrian " + ps.Id + ": side_m must be within 0.5 m");
+                        if (pd.TryGetValue("vary", out x)) ps.Vary = Json.Bool(x, "vary");
+                        t.Pedestrians.Add(ps); continue;
+                    }
                     var path = Json.Arr(Json.Get(pd, "path", "pedestrian " + ps.Id), "path");
                     if (path.Count != 2) { problems.Add("pedestrian " + ps.Id + ": path needs two points"); continue; }
                     ps.A = Pt(path[0], "path[0]"); ps.B = Pt(path[1], "path[1]");

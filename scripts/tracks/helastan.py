@@ -20,7 +20,7 @@ routes drawn from a fixed seed, so the file is the same every time it is generat
 """
 import json, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from towngen import build, lively, O, W, E, N, Wd, S, RING_OUT, add, right, ANG
+from towngen import build, lively, blocks, blocks_and_people, O, W, E, N, Wd, S, RING_OUT, add, right, ANG
 import math
 
 # ---- streets: horizontal (y) and vertical (x). ext = where they start and end.
@@ -195,6 +195,7 @@ _rw = random.Random(20261214)
 def _crowd(mx, my):
     d = math.hypot(mx, my)
     return 0.85 if d < 350 else 0.6 if d < 650 else 0.4 if d < 950 else 0.25
+_blocks = blocks(STREETS, JUNCTIONS)
 for st, s_ in STREETS.items():
     if s_.get("rural"): continue
     k_ = 0 if s_["horizontal"] else 1
@@ -212,10 +213,18 @@ for st, s_ in STREETS.items():
             if _rw.random() > _crowd(mx, my): continue
             L = min(v - u, 70 + _rw.random() * 50); u2 = u + _rw.random() * (v - u - L)
             off = s_["at"] + side * P
+            # Where a block can be walked round, people do that (below) instead of pacing to and fro.
+            if any(x0 < mx + (0 if s_["horizontal"] else side) < x1 and y0 < my + (side if s_["horizontal"] else 0) < y1 for x0, y0, x1, y1 in _blocks): continue
             path = [(u2, off), (u2 + L, off)] if s_["horizontal"] else [(off, u2), (off, u2 + L)]
             if _rw.random() < 0.5: path = path[::-1]
             WALKS.append(("walk_%s_%d_%s" % (st, int(a_), "a" if side > 0 else "b"), [tuple(round(c, 1) for c in q) for q in path],
                           round(3.6 + _rw.random() * 1.4, 1), _rw.randint(0, 40), 999))
+
+# Round the blocks (Kirill, 2026-12-23: "more pedestrians", "more realistic"): people per 100 m of block edge.
+def _per_100m(x, y):
+    d = math.hypot(x, y)
+    return 9 if d < 260 else 6 if d < 450 else 3.2 if d < 750 else 1.7
+WALK_LOOPS, LOOP_PEOPLE = blocks_and_people(STREETS, JUNCTIONS, _per_100m, 20261223)
 
 BUMPS = [("bump_li_1", (-215, 80.0), 0), ("bump_li_2", (-140, 80.0), 0), ("bump_bj_1", (215, -70.0), 0), ("bump_bj_2", (290, -70.0), 0),
          ("bump_sk_1", (60.0, 80), 90),
@@ -310,7 +319,7 @@ track = build({
     "streets": STREETS, "junctions": JUNCTIONS, "signals": SIGNALS, "start": ("storgatan", E),
     "zebras": ZEBRAS, "walks": WALKS, "bumps": BUMPS, "routes": ROUTES, "spawns": SPAWNS, "bus_stops": BUS_STOPS,
     "left_turn_yields_from_minor": True, "timeout_s": 1200, "right_turn_radius": 4.5, "npc_follow_limits": True,
-    "npc_extra": npc_extra, "ped_vary": True, "npc_alt": True,
+    "npc_extra": npc_extra, "ped_vary": True, "npc_alt": True, "walk_loops": WALK_LOOPS, "loop_people": LOOP_PEOPLE,
 })
 out = sys.argv[1] if len(sys.argv) > 1 else "packages/sim-contracts/tracks/track.town.helastan.001.json"
 with open(out, "w") as f: f.write(json.dumps(track, ensure_ascii=False, indent=2) + "\n")

@@ -127,9 +127,31 @@ function validateTrack(t, facts) {
 
   // Pedestrians and crossings (ADR-0014). Mirrors TrackLoader: a timetable walker, and the zebra that makes the
   // pedestrian rule fair to judge - it has to be visible.
+  // walk_loops (optional): a closed way along the pavement round a block. People on one never cross a road.
+  const loopLen = new Map();
+  (m.walk_loops || []).forEach(l => {
+    need(typeof l.id === 'string' && !loopLen.has(l.id), `walk_loop id missing or duplicate: ${l.id}`);
+    const okPts = Array.isArray(l.points) && l.points.length >= 3 && l.points.every(isPt);
+    need(okPts, `walk_loop ${l.id}: needs at least three points`);
+    const len = okPts ? l.points.reduce((s, q, i) => { const r = l.points[(i + 1) % l.points.length]; return s + Math.hypot(r[0] - q[0], r[1] - q[1]); }, 0) : 0;
+    if (okPts) need(len >= 20, `walk_loop ${l.id}: shorter than 20 m`);
+    loopLen.set(l.id, len);
+  });
   const pedIds = new Set();
   (m.pedestrians || []).forEach(p => {
     need(typeof p.id === 'string' && !pedIds.has(p.id), `pedestrian id missing or duplicate: ${p.id}`); pedIds.add(p.id);
+    if (p.loop !== undefined) {   // walks round a block instead of along a path
+      need(loopLen.has(p.loop), `pedestrian ${p.id}: no such walk_loop`);
+      need(p.path === undefined, `pedestrian ${p.id}: a loop or a path, not both`);
+      need(isNum(p.speed_kmh) && p.speed_kmh > 0 && p.speed_kmh <= 15, `pedestrian ${p.id}: speed_kmh must be in (0, 15]`);
+      need(p.vary === undefined || typeof p.vary === 'boolean', `pedestrian ${p.id}: vary is a boolean`);
+      need(p.start_m === undefined || isNum(p.start_m), `pedestrian ${p.id}: start_m is a number of metres`);
+      need(p.side_m === undefined || (isNum(p.side_m) && Math.abs(p.side_m) <= 0.5), `pedestrian ${p.id}: side_m must be within 0.5 m`);
+      need(p.group === undefined || typeof p.group === 'string', `pedestrian ${p.id}: group is a name`);
+      need(p.pause === undefined || (Array.isArray(p.pause) && p.pause.length === 2 && p.pause.every(isNum) && p.pause[0] >= 0 && p.pause[0] <= (loopLen.get(p.loop) || 0) && p.pause[1] >= 0),
+        `pedestrian ${p.id}: pause is [metres along the loop, seconds]`);
+      return;
+    }
     const okPath = Array.isArray(p.path) && p.path.length === 2 && p.path.every(isPt);
     need(okPath, `pedestrian ${p.id}: path needs two points`);
     need(isNum(p.speed_kmh) && p.speed_kmh > 0 && p.speed_kmh <= 15, `pedestrian ${p.id}: speed_kmh must be in (0, 15]`);

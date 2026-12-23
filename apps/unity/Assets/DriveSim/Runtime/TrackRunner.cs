@@ -59,7 +59,7 @@ namespace DriveSim.Game
         public float LineSeconds = 4f;
         [Tooltip("Seconds a remark (Bra., a fault, a new limit) stays before it fades.")]
         public float RemarkSeconds = 3f;
-        readonly List<Transform> npcViews = new List<Transform>(); readonly List<Transform> pedViews = new List<Transform>();
+        readonly List<Transform> npcViews = new List<Transform>();
         readonly List<CarBody> npcBodies = new List<CarBody>();
         readonly List<Renderer[]> signalLamps = new List<Renderer[]>();   // per signal: red, yellow, green, for each of its heads
         double accumulator;
@@ -69,8 +69,8 @@ namespace DriveSim.Game
         // screen runs at 60 Hz or more, so drawing the latest step alone shows some steps twice and skips others -
         // a judder you see most while speeding up or braking. Instead every frame draws the moment between the last
         // two steps that the screen is actually at. Visual only: the sim, its scoring and replays are untouched.
-        VehicleState egoPrev; Vec2[] npcPrev; double[] npcPrevS, npcPrevV; float[] npcBrake; bool[] npcPrevOn; Lane[] npcLanes; float[] npcHalfBase; Vec2[] pedPrev; double[] pedPrevH; bool havePrev;
-        readonly List<PedestrianFigure> pedFigures = new List<PedestrianFigure>();
+        VehicleState egoPrev; Vec2[] npcPrev; double[] npcPrevS, npcPrevV; float[] npcBrake; bool[] npcPrevOn; Lane[] npcLanes; float[] npcHalfBase; bool havePrev;
+        PeopleView people;   // everybody on foot
         /// <summary>The car where the screen shows it (between sim steps), and how fast it is turning, for CarFeel.</summary>
         public Vector3 EgoDrawPos { get; private set; }
         public float EgoYawRate { get; private set; }
@@ -136,7 +136,7 @@ namespace DriveSim.Game
         {
             SetPaused(false);
             foreach (var v in npcViews) if (v != null) Destroy(v.gameObject);
-            npcViews.Clear(); npcBodies.Clear(); foreach (var v in pedViews) if (v != null) Destroy(v.gameObject); pedViews.Clear(); pedFigures.Clear(); havePrev = false;
+            npcViews.Clear(); npcBodies.Clear(); if (people != null) people.Clear(); people = null; havePrev = false;
             foreach (var lamps in signalLamps) for (int h = 0; h < lamps.Length; h += 3) if (lamps[h] != null) Destroy(lamps[h].transform.parent.gameObject); signalLamps.Clear(); direction = remarkText = null;
             sim = null; lesson = null; Report = null; error = null; Waiting = false; JustOpened = null;
             eventsSeen = 0; accumulator = 0; clock = 0; Aborted = false;
@@ -242,7 +242,7 @@ namespace DriveSim.Game
                     go.name = "npc:" + n.Id;
                     npcViews.Add(go.transform); npcBodies.Add(body);
                 }
-            foreach (var pd in track.Pedestrians) { var fig = PedestrianFigure.Build(pd.Id, transform); pedFigures.Add(fig); pedViews.Add(fig.transform); }
+            people = new PeopleView(track, transform, town != null && town.BuiltFor == track.Id ? town.Solids : null);
             npcPrev = new Vec2[track.Npcs.Count]; npcPrevOn = new bool[track.Npcs.Count]; npcPrevS = new double[track.Npcs.Count]; npcPrevV = new double[track.Npcs.Count]; npcBrake = new float[track.Npcs.Count];
             npcLanes = new Lane[track.Npcs.Count]; npcHalfBase = new float[track.Npcs.Count];
             for (int i = 0; i < track.Npcs.Count; i++)
@@ -252,7 +252,7 @@ namespace DriveSim.Game
                 string kind = track.Npcs[i].Kind;
                 npcHalfBase[i] = kind == "van" ? 1.6f : kind == "lorry" ? 2.5f : kind == "bus" || track.Npcs[i].LengthM > 6 ? 3.0f : 1.35f;
             }
-            pedPrev = new Vec2[track.Pedestrians.Count]; pedPrevH = new double[track.Pedestrians.Count]; havePrev = false;
+            havePrev = false;
             foreach (var sg in track.Signals) signalLamps.Add(MakeSignal(sg));
             StartLesson();
             Draw();
@@ -495,22 +495,8 @@ namespace DriveSim.Game
                 npcPrevV[i] = v;
                 npcPrev[i] = sim.Npcs[i].Pos; npcPrevS[i] = sim.Npcs[i].S; npcPrevOn[i] = sim.Npcs[i].Active;
             }
-            for (int i = 0; i < pedPrev.Length && i < sim.Pedestrians.Length; i++) { pedPrev[i] = sim.Pedestrians[i].Pos; pedPrevH[i] = sim.Pedestrians[i].Heading; }
+            people.Remember(sim);
             havePrev = true;
-        }
-
-        bool OnCrossing(Vec2 p)
-        {
-            foreach (var c in track.Crossings)
-            {
-                Vec2 ab = c.B - c.A, ap = p - c.A; double l2 = ab.X * ab.X + ab.Y * ab.Y;
-                if (l2 < 1e-9) continue;
-                double t = (ap.X * ab.X + ap.Y * ab.Y) / l2;
-                if (t < 0 || t > 1) continue;
-                double side = System.Math.Abs(ap.X * ab.Y - ap.Y * ab.X) / System.Math.Sqrt(l2);
-                if (side <= c.Width / 2) return true;
-            }
-            return false;
         }
 
         static Vector3 Lerp(Vec2 a, Vec2 b, float k) { return new Vector3((float)(a.X + (b.X - a.X) * k), 0f, (float)(a.Y + (b.Y - a.Y) * k)); }
@@ -552,21 +538,7 @@ namespace DriveSim.Game
             // hundreds of each, and the CPU cost of posing them is real on a phone.
             var cam = Camera.main; Vector3 eye = cam != null ? cam.transform.position : EgoView != null ? EgoView.position : Vector3.zero;
             float farSq = DrawDistance * DrawDistance;
-            for (int i = 0; i < pedFigures.Count && i < sim.Pedestrians.Length; i++)
-            {
-                var pd = sim.Pedestrians[i];
-                float dx = (float)pd.Pos.X - eye.x, dz = (float)pd.Pos.Y - eye.z;
-                bool near = dx * dx + dz * dz < farSq;
-                if (pedFigures[i].gameObject.activeSelf != near) pedFigures[i].gameObject.SetActive(near);
-                if (!near) continue;
-                // Waiting means standing on the pavement (12 cm up); walking means on the road. The figure
-                // animates itself from how far it moved, so legs keep pace with the walk.
-                bool jumped = running && Vec2.Distance(pedPrev[i], pd.Pos) > 1.0;   // a respawn: no sliding back
-                Vector3 at = running && !jumped ? Lerp(pedPrev[i], pd.Pos, k) : new Vector3((float)pd.Pos.X, 0f, (float)pd.Pos.Y);
-                at.y = OnCrossing(pd.Pos) ? 0f : 0.12f;   // on the pavement unless on a zebra (strollers walk too)
-                float hd = running && !jumped ? Mathf.LerpAngle((float)(pedPrevH[i] * Mathf.Rad2Deg), (float)(pd.Heading * Mathf.Rad2Deg), k) : (float)(pd.Heading * Mathf.Rad2Deg);
-                pedFigures[i].Pose(at, Quaternion.Euler(0f, 90f - hd, 0f), pd.Active, running ? Time.deltaTime : 0f);
-            }
+            people.Draw(sim, running, k, eye, DrawDistance);
             for (int i = 0; i < npcViews.Count && i < sim.Npcs.Length; i++)
             {
                 float ndx = (float)sim.Npcs[i].Pos.X - eye.x, ndz = (float)sim.Npcs[i].Pos.Y - eye.z;

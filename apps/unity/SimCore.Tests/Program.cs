@@ -42,7 +42,7 @@ namespace SimCore.Tests
             // Only the first lessons' varied traffic and the people: dotnet SimCore.Tests.dll --only-lively
             if (Array.IndexOf(args, "--only-lively") >= 0)
             {
-                LivelyLessons(root); CourseTests(root);
+                LivelyLessons(root); CourseTests(root); PeopleRoundTheBlocks(root, "helastan", 1500); PeopleRoundTheBlocks(root, "storgatan", 200);
                 Console.WriteLine(failed == 0 ? "✔ lively OK – " + n + " assertions" : "✖ lively: " + failed + " of " + n + " assertions failed");
                 Environment.Exit(failed == 0 ? 0 : 1);
             }
@@ -1164,7 +1164,7 @@ namespace SimCore.Tests
             Obstacles(root);
             FeedbackTests(root);
             SummaryTests(root);
-            if (!noTowns) { CourseTests(root); LivelyLessons(root); }
+            if (!noTowns) { CourseTests(root); LivelyLessons(root); PeopleRoundTheBlocks(root, "helastan", 1500); PeopleRoundTheBlocks(root, "storgatan", 200); }
             ScenarioTests(root);
             if (!noTowns) HelaStan(root);
 
