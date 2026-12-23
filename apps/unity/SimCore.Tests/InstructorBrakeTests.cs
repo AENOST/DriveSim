@@ -13,7 +13,7 @@ namespace SimCore.Tests
 
         /// <summary>Somebody driving at a crossing with the throttle down, over and over, at different moments: along
         /// every lane that passes someone's way across, from a standstill 25-60 m before it. Returns the drives.</summary>
-        static List<Simulation> Reckless(Track t, bool instructor, int drives, uint seed, bool swerve)
+        static List<Simulation> Reckless(Track t, bool instructor, int drives, uint seed, bool swerve, List<bool> walkedInto = null)
         {
             var spots = new List<KeyValuePair<Lane, double>>();
             foreach (var p in t.Pedestrians)
@@ -31,13 +31,14 @@ namespace SimCore.Tests
                 for (int k = (int)(rng.Next() * 50 * 40); k > 0; k--) sim.Step(new VehicleInput(0, 1, 0));
                 Vec2 a = at.Key.PointAt(from), b = at.Key.PointAt(from + 2);
                 sim.Ego = new VehicleState { Pos = a, Heading = Math.Atan2(b.Y - a.Y, b.X - a.X) };
-                double steer = 0;
+                double steer = 0; bool into = false;
                 for (int k = 0; k < 50 * 14 && !sim.Done; k++)
                 {
                     if (swerve && k % 20 == 0) steer = (rng.Next() - 0.5) * 0.5;
                     sim.Step(new VehicleInput(1, 0, steer));
+                    foreach (var p in sim.Pedestrians) if (p.Active && Vec2.Distance(p.Pos, sim.Ego.Pos) < 6 && sim.DistanceToCar(p.Pos) < 1.0) into = true;
                 }
-                all.Add(sim);
+                all.Add(sim); if (walkedInto != null) walkedInto.Add(into);
             }
             return all;
         }
@@ -48,37 +49,45 @@ namespace SimCore.Tests
             var empty = LoadTrack(root, sg); empty.Npcs.Clear();   // only the people: the other cars are not what is tested
 
             // ---- people
-            int hitWithout = 0, hitWith = 0, braked = 0, unsaid = 0; double worst = 99;
+            int into = 0, hitWithout = 0, hitWith = 0, braked = 0, unsaid = 0;
             foreach (bool swerve in new[] { false, true })
             {
                 foreach (var s in Reckless(empty, false, 150, 11, swerve)) if (s.Faults.Exists(f => f.RuleId == Simulation.HitPedestrian)) hitWithout++;
-                foreach (var s in Reckless(empty, true, 150, 11, swerve))
+                var walked = new List<bool>();
+                foreach (var s in Reckless(empty, true, 150, 11, swerve, walked))
                 {
                     if (s.Faults.Exists(f => f.RuleId == Simulation.HitPedestrian)) hitWith++;
                     var iv = s.Interventions.FindAll(x => x.Reason == BrakeReason.Pedestrian); if (iv.Count > 0) braked++;
                     if (iv.FindAll(x => x.Faulted).Count != s.Faults.FindAll(f => f.RuleId == Simulation.InstructorBrakeFault).Count) unsaid++;
                 }
+                if (!swerve) into += walked.FindAll(x => x).Count;   // swerving, it can end up stopped on a pavement people use
             }
-            Ok(hitWithout >= 20 && hitWith == 0 && braked >= hitWithout && unsaid == 0,
-               "instructor brake: 300 drives at crossings with the throttle down hit " + hitWithout + " people without the instructor and " + hitWith + " with (braked in " + braked + ")");
+            Ok(hitWithout >= 20 && hitWith == 0 && braked >= hitWithout && unsaid == 0 && into == 0,
+               "instructor brake: 300 drives at crossings with the throttle down hit " + hitWithout + " people without the instructor and " + hitWith + " with (braked in " + braked + "; someone walked into the car in " + into + ")");
 
-            // The car stops short of the person, and stays there with the throttle still down.
+            // Someone reaches the middle of the lane from 2 s before to 3 s after the car would, throttle down: nobody is
+            // hit, nobody walks into the car stopped in their way, and it drives on afterwards.
             {
-                var t = LoadTrack(root, sg); t.Npcs.Clear(); t.Pedestrians.RemoveRange(1, t.Pedestrians.Count - 1);
-                var p = t.Pedestrians[0]; p.RoamOn = null; p.RoamBack = null; p.Vary = false; p.SpawnT = Math.Max(0, 5.6 - p.WalkS / 2);   // half-way across as the car gets there
-                Vec2 ab = (p.B - p.A) * (1 / (p.B - p.A).Length), way = new Vec2(-ab.Y, ab.X), mid = (p.A + p.B) * 0.5;
-                var s = new Simulation(t, 1) { StopAtEndZone = false }; s.EnableInstructorBrake();
-                s.Ego = new VehicleState { Pos = mid - way * 45, Heading = Math.Atan2(way.Y, way.X) };
-                bool stood = false, passed = false;
-                while (s.Time < 60 && !passed)
+                string bad = ""; int stood = 0;
+                for (double late = -2; late <= 3.01; late += 0.25)
                 {
-                    s.Step(new VehicleInput(1, 0, 0));
-                    if (s.Pedestrians[0].Active) worst = Math.Min(worst, s.DistanceToCar(s.Pedestrians[0].Pos));
-                    if (s.Pedestrians[0].Active && s.Ego.Speed < 0.1) stood = true;
-                    Vec2 d = s.Ego.Pos - mid; if (d.X * way.X + d.Y * way.Y > 10) passed = true;
+                    var t = LoadTrack(root, sg); t.Npcs.Clear(); t.Pedestrians.RemoveRange(1, t.Pedestrians.Count - 1);
+                    var p = t.Pedestrians[0]; p.RoamOn = null; p.RoamBack = null; p.Vary = false; p.SpawnT = 5.6 + late - p.WalkS / 2;
+                    Vec2 ab = (p.B - p.A) * (1 / (p.B - p.A).Length), way = new Vec2(-ab.Y, ab.X), mid = (p.A + p.B) * 0.5;
+                    var s = new Simulation(t, 1) { StopAtEndZone = false }; s.EnableInstructorBrake();
+                    s.Ego = new VehicleState { Pos = mid - way * 45, Heading = Math.Atan2(way.Y, way.X) };
+                    bool stands = false, passed = false; double worst = 99;
+                    while (s.Time < 40 && !passed)
+                    {
+                        s.Step(new VehicleInput(1, 0, 0));
+                        if (s.Pedestrians[0].Active) worst = Math.Min(worst, s.DistanceToCar(s.Pedestrians[0].Pos));
+                        if (s.Pedestrians[0].Active && s.Ego.Speed < 0.1 && s.Time > 3) stands = true;
+                        Vec2 d = s.Ego.Pos - mid; if (d.X * way.X + d.Y * way.Y > 10) passed = true;
+                    }
+                    if (stands) stood++;
+                    if (!passed || worst < 1.1 || s.Faults.Exists(f => f.RuleId == Simulation.HitPedestrian)) bad += " " + late.ToString("0.00") + "s:" + worst.ToString("0.00") + "m" + (passed ? "" : " stuck");
                 }
-                Ok(stood && passed && worst > 1.1 && !s.Faults.Exists(f => f.RuleId == Simulation.HitPedestrian),
-                   "instructor brake: stops for the person, stands until they are clear, then lets the learner go (nearest " + worst.ToString("0.00") + " m from the car's middle; stood " + stood + ", drove on " + passed + ")");
+                Ok(bad == "" && stood >= 3, "instructor brake: whenever someone crosses, the car stays clear of them and then drives on (stood waiting in " + stood + " of 21)" + bad);
             }
 
             // ---- speed: the throttle held down on a long street
