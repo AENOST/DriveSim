@@ -30,6 +30,7 @@ namespace DriveSim.Game
             if (body == null) body = new GUIStyle(GameUI.Label) { wordWrap = true };
             body.fontSize = GameUI.Label.fontSize;
 
+            if (Runner.Loading) { LoadingScreen(sv); return; }
             if (Runner.Waiting)
             {
                 Dim();
@@ -77,6 +78,19 @@ namespace DriveSim.Game
         }
 
         // ---- screens
+
+        /// <summary>Covers the half-built town. The bar shows building steps done, so it moves only when something was built.</summary>
+        void LoadingScreen(bool sv)
+        {
+            GUI.depth = -100;   // over the controls
+            Color keep = GUI.color; float w = Mathf.Min(Screen.width - 40f, unit * 8f), h = Mathf.Max(6f, unit * 0.16f), x = (Screen.width - w) / 2f, y = Screen.height * 0.55f;
+            GUI.color = GameUI.Bg; GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
+            GUI.color = GameUI.Line; GUI.DrawTexture(new Rect(x, y, w, h), Texture2D.whiteTexture);
+            GUI.color = GameUI.Accent; GUI.DrawTexture(new Rect(x, y, w * Mathf.Clamp01(Runner.LoadProgress), h), Texture2D.whiteTexture);
+            GUI.color = keep;
+            GUI.Label(new Rect(x, y - unit * 1.5f, w, unit * 0.7f), Runner.Step != null ? Runner.Step.Title(sv) : "DriveSim", GameUI.Title);
+            GUI.Label(new Rect(x, y - unit * 0.75f, w, unit * 0.5f), sv ? "Bygger vägar, hus och trafik ..." : "Building roads, houses and traffic ...", GameUI.Muted_);
+        }
 
         void StartMenu(bool sv)
         {

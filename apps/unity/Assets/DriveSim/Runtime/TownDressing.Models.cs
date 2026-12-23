@@ -155,7 +155,7 @@ namespace DriveSim.Game
         }
         readonly Dictionary<long, Square> squares = new Dictionary<long, Square>();
         const float DetailCell = 125f;
-        Camera eyeCam; bool firstLook;
+        Camera eyeCam; bool firstLook, settling;
 
         Square SquareAt(Vector2 p)
         {
@@ -180,14 +180,16 @@ namespace DriveSim.Game
         }
 
         /// <summary>The stand-ins' meshes, all shown to begin with. Called at the end of Rebuild.</summary>
-        void FlushSquares()
+        IEnumerable<float> FlushSquares()
         {
+            int done = 0;
             foreach (var q in squares.Values)
             {
                 q.FarGo = Child("far", transform);
                 foreach (var kv in q.Far) Draw(kv.Key, kv.Value, q.FarGo.transform);
                 q.Far.Clear();
                 if (!Application.isPlaying) FarHouses(q);   // in Play: KeepFar
+                yield return (float)++done / squares.Count;
             }
             firstLook = true;
         }
@@ -198,9 +200,34 @@ namespace DriveSim.Game
             squares.Clear();
         }
 
+        /// <summary>Everything that will be seen from here, in small steps and before the learner sees it: the plain houses as
+        /// far as they are drawn, and the detailed ones close by. Gives how far it has come, 0 to 1.</summary>
+        public IEnumerator<float> Settle(Vector3 from)
+        {
+            if (BuiltFor == null) yield break;
+            settling = true; firstLook = false;   // LateUpdate waits: the camera may still be somewhere else
+            Vector3 at = transform.InverseTransformPoint(from); Vector2 eye = new Vector2(at.x, at.z);
+            float near = Application.isMobilePlatform ? DetailPhoneM : DetailM; int done = 0;
+            foreach (var q in squares.Values)
+            {
+                float part = (float)done++ / squares.Count, d = Away(q, eye); int one = 1;
+                if (q.HousesFar == null) { KeepFar(q, d, ref one); if (q.HousesFar != null) yield return part; }
+                if (d >= near) continue;
+                if (q.NearGo == null) { ShowNear(q); yield return part; }
+                while (!BuildHouses(q, HousesPerFrame)) yield return part;
+            }
+            settling = false;
+        }
+
+        static float Away(Square q, Vector2 eye)
+        {
+            float dx = Mathf.Max(0f, Mathf.Max(q.Area.xMin - eye.x, eye.x - q.Area.xMax)), dy = Mathf.Max(0f, Mathf.Max(q.Area.yMin - eye.y, eye.y - q.Area.yMax));
+            return Mathf.Sqrt(dx * dx + dy * dy);
+        }
+
         void LateUpdate()
         {
-            if (!Application.isPlaying || squares.Count == 0) return;
+            if (!Application.isPlaying || squares.Count == 0 || BuiltFor == null || settling) return;
             if (eyeCam == null || !eyeCam.isActiveAndEnabled) eyeCam = Camera.main;
             if (eyeCam == null) return;
             Vector3 at = transform.InverseTransformPoint(eyeCam.transform.position); Vector2 eye = new Vector2(at.x, at.z);
@@ -210,8 +237,7 @@ namespace DriveSim.Game
             firstLook = false;
             foreach (var q in squares.Values)
             {
-                float dx = Mathf.Max(0f, Mathf.Max(q.Area.xMin - eye.x, eye.x - q.Area.xMax)), dy = Mathf.Max(0f, Mathf.Max(q.Area.yMin - eye.y, eye.y - q.Area.yMax));
-                float d = Mathf.Sqrt(dx * dx + dy * dy);
+                float d = Away(q, eye);
                 KeepFar(q, d, ref far);
                 if (q.NearGo == null) { if (d < near && budget > 0) { budget--; ShowNear(q); if (all) BuildHouses(q, houses); } }
                 else if (!busy && q.HousesNear == null && d < near + 40f) busy = !BuildHouses(q, houses);

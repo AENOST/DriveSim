@@ -22,9 +22,9 @@ namespace DriveSim.Game
         const float StripM = 0.55f, ZebraClearM = 12f, SignClearM = 2.2f;
         System.Random deco; int things;
 
-        void StreetLife(List<KeyValuePair<Lane, float>> roads, Track track)
+        IEnumerable<float> StreetLife(List<KeyValuePair<Lane, float>> roads, Track track)
         {
-            things = 0; if (!StreetThings) return;
+            things = 0; if (!StreetThings) yield break;
             deco = new System.Random(Hash(track.Id) ^ 0x5eed);
             var clear = new Placed();   // x, z, metres to keep
             foreach (var s in track.Signs) clear.Add(new Vector3((float)s.Pos.X, (float)s.Pos.Y, SignClearM));
@@ -32,6 +32,7 @@ namespace DriveSim.Game
             for (int q = 0; q < roads.Count; q++)
             {
                 Lane lane = roads[q].Key; float hw = roads[q].Value; if (lane.IsRing) continue;
+                yield return (float)q / roads.Count;
                 InTheRoad(lane, hw, zebras);
                 if (roadRural[q] || PavementWidth < 2.5f) continue;
                 for (int side = -1; side <= 1; side += 2)

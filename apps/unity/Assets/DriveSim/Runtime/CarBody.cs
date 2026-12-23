@@ -110,6 +110,7 @@ namespace DriveSim.Game
         void OnEnable()
         {
             if (kind.Length > 0) return;   // drawn on the first visible frame, see Update
+            if (Application.isPlaying && Controls == null) return;   // other road users too: most of a big town's cars are never near
             if (!Application.isPlaying || brakeOn == null) Rebuild();
         }
 
@@ -403,6 +404,7 @@ namespace DriveSim.Game
             // Instantiate detailed meshes on the first visible frame instead of for every parked or distant car.
             if (Application.isPlaying && Controls == null && !trafficVisualReady)
             {
+                if (!MayBuild()) return;
                 trafficVisualReady = true;
                 if (kind.Length > 0)
                 {
@@ -411,7 +413,7 @@ namespace DriveSim.Game
                     if (trafficModel == null) Debug.LogError("No model for a " + kind + " under Resources/" + Cc0Vehicles);
                     else Rebuild();
                 }
-                else if (PickTrafficModel()) Rebuild();
+                else { PickTrafficModel(); Rebuild(); }   // without a model: the body built in code
             }
             Indicator ind = Controls != null ? Controls.Indicator : Signal;
             bool braking = Controls != null ? Controls.Current.Brake > 0.05 || Controls.InstructorBraking : Braking;
@@ -432,6 +434,22 @@ namespace DriveSim.Game
             ShowBlinkers(blinkL, ind == Indicator.Left && flash);
             ShowBlinkers(blinkR, ind == Indicator.Right && flash);
         }
+
+        const int NewPerFrame = 6;
+        static int buildFrame, builtNow, heldBack = -10;
+        /// <summary>A few new cars a frame: a whole street of them at once is a visible stop.</summary>
+        static bool MayBuild()
+        {
+            if (buildFrame != Time.frameCount) { buildFrame = Time.frameCount; builtNow = 0; }
+            if (builtNow >= NewPerFrame) { heldBack = Time.frameCount; return false; }
+            builtNow++; return true;
+        }
+        /// <summary>Some cars in view are still waiting for their bodies.</summary>
+        public static bool StillBuilding { get { return Time.frameCount - heldBack <= 1; } }
+
+        /// <summary>Throws away whatever the prefab was drawn with, so copies of it are light. The body comes back when the
+        /// car is first near.</summary>
+        public void Strip() { for (int i = transform.childCount - 1; i >= 0; i--) Destroy(transform.GetChild(i).gameObject); }
 
         void ShowBlinkers(GameObject[] lamps, bool on)
         {

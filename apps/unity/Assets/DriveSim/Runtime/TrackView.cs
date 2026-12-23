@@ -71,18 +71,28 @@ namespace DriveSim.Game
         static readonly Color SignBlack = new Color(0.08f, 0.08f, 0.08f);
         static readonly Color PoleGrey = new Color(0.55f, 0.60f, 0.65f);
 
-        void OnEnable() { Rebuild(); }
+        // In Play the runner draws it, a little each frame (TrackRunner.LoadSteps).
+        void OnEnable() { if (!Application.isPlaying || FindAnyObjectByType<TrackRunner>() == null) Rebuild(); }
 
         [ContextMenu("Rebuild")]
         public void Rebuild()
         {
             Clear();
-
             Track track;
-            string path = Path.Combine(Application.streamingAssetsPath, "tracks", TrackFile);
-            try { track = TrackLoader.Parse(File.ReadAllText(path)); }
+            try { track = TrackFiles.Get(TrackFile); }
             catch (TrackFormatException ex) { Debug.LogError("TrackView: " + ex.Message, this); return; }
-            catch (IOException ex) { Debug.LogError("TrackView: could not read " + path + ": " + ex.Message, this); return; }
+            catch (IOException ex) { Debug.LogError("TrackView: could not read " + TrackFile + ": " + ex.Message, this); return; }
+            for (var steps = Build(track); steps.MoveNext();) { }
+        }
+
+        /// <summary>The track id the road was drawn for; null while there is none.</summary>
+        public string BuiltFor { get; private set; }
+
+        /// <summary>The same work in small steps, for the loading screen. Gives how far it has come, 0 to 1.</summary>
+        public IEnumerator<float> Build(Track track)
+        {
+            Clear();
+            int all = System.Math.Max(1, track.Carriageways.Count + track.Signs.Count + track.Crossings.Count), done = 0;
 
             // A zone matters to the learner when a rule points at it. Which ones those are is in the track,
             // so colour them from that rather than from a list of names I would have to keep in step.
@@ -91,11 +101,11 @@ namespace DriveSim.Game
 
             // Two-way streets draw their road surface; their lanes are only where the cars drive, 1.75 m either side
             // of the middle, and drawing those as roads would put a road on each half of the street.
-            if (track.Carriageways.Count > 0) foreach (Carriageway cw in track.Carriageways) DrawCarriageway(cw, track.Carriageways, track.Crossings);
+            if (track.Carriageways.Count > 0) foreach (Carriageway cw in track.Carriageways) { DrawCarriageway(cw, track.Carriageways, track.Crossings); yield return (float)++done / all; }
             else foreach (KeyValuePair<string, Lane> kv in track.Lanes) DrawLane(kv.Key, kv.Value);
             foreach (Bump b in track.Bumps) DrawBump(b);
-            foreach (Sign sg in track.Signs) DrawSign(sg, track);
-            foreach (Crossing x in track.Crossings) { DrawCrossing(x); CrossingSigns(x); }
+            foreach (Sign sg in track.Signs) { DrawSign(sg, track); yield return (float)++done / all; }
+            foreach (Crossing x in track.Crossings) { DrawCrossing(x); CrossingSigns(x); yield return (float)++done / all; }
             // Traffic signals: the stop line is road paint, drawn here; the lights change, so TrackRunner draws those.
             foreach (TrafficSignal sg in track.Signals)
                 Bar(transform, new Vector3((float)sg.LineA.X, 0.03f, (float)sg.LineA.Y), new Vector3((float)sg.LineB.X, 0.03f, (float)sg.LineB.Y), 0.4f);
@@ -106,10 +116,12 @@ namespace DriveSim.Game
             // wrote 47 MB of road (2026-12-22).
             foreach (Transform t in GetComponentsInChildren<Transform>(true))
                 if (t != transform) t.gameObject.hideFlags = HideFlags.DontSaveInEditor | HideFlags.DontSaveInBuild;
+            BuiltFor = track.Id;
         }
 
         void Clear()
         {
+            BuiltFor = null;
             // OnEnable runs on every recompile, so without this the track stacks up copy on copy.
             var doomed = new List<GameObject>();
             foreach (Transform c in transform) doomed.Add(c.gameObject);

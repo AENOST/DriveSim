@@ -82,6 +82,10 @@ dotnet apps/unity/SimCore.Tests/bin/Debug/net8.0/SimCore.Tests.dll
 - **After a pass**, *Nästa: <lesson>* appears, and says "Upplåst!" when this drive opened it.
 - **Switching lessons** rebuilds the road and the town for the new track (`TrackView` and `TownDressing`
   `Rebuild()`).
+- **Loading** (`TrackRunner.LoadSteps`, 2026-12-24): the road, the town and the traffic are built about 25 ms a frame behind a
+  loading screen (`PauseMenu`), not in one go. The track file is read once, on another thread (`TrackFiles`), and other road users
+  get a body only when they are first near. The Console says how long each part took. In the editor's Scene view the town is
+  still built in one go.
 - **Not added as lessons:** night, rain, snow and ice (rain and evening can be seen since 2026-12-23, but only seen). They need the simulation to change grip and visibility first. They
   are not shown as locked placeholders either, since a locked button for something that doesn't exist would be
   a promise the game can't keep.
