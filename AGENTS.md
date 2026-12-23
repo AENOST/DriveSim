@@ -28,7 +28,7 @@ Four agents share this repo. Nobody reviews anybody in real time, so the lanes a
 - `apps/web/css/**`, `apps/web/index.html` (the shell), `apps/web/assets/**`, `docs/screenshots/**`
 - the *markup* inside the template literals in `apps/web/js/*.js` — not the logic around it
 - `apps/web/js/figures.js`
-- in Unity, the look: `CarBody`, `BusBody`, `PedestrianFigure`, `TownDressing`, `DriverCockpit`, `SceneLook`,
+- in Unity, the look: `CarBody`, `PedestrianFigure`, `TownDressing`, `DriverCockpit`, `SceneLook`,
   `Minimap`, `VisualLook` (from #97), and the `// ---- LOOK` blocks in `TrackView.cs`. Rules for both: `docs/agents/figures.md`.
 
 **You own alone — the Unity editor side**, because you run on Kirill's machine and can open the real editor:

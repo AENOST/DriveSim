@@ -58,3 +58,12 @@ The repo is public, so any model in it is redistributed to anyone who clones it.
   Q8's 1 GB threshold for Git LFS or a split stands.
 - Importing happens in the Unity editor on Kirill's machine, which is the ChatGPT lane. The brief is
   `docs/agents/briefs/unity-cc0-models.md`.
+
+## Amendment, 2026-12-23: vans, lorries and buses are models too
+
+Kirill asked for all traffic to look at least as good as his own car, with ready-made models. So "all other road users"
+moves out of the left column in decision 2 for vans, lorries and buses: they are CC0 models, and `CarBody` lights their
+blinkers and brake lamps as it does for cars. Cars stay code-built in the repo, because no CC0 car found so far is good
+enough; on a machine that has models in the git-ignored `LocalVehicles` folder, those are drawn instead.
+
+The 1024 px limit in decision 5 is 2048 px for these: one texture covers a whole vehicle, 5 to 10 m long.

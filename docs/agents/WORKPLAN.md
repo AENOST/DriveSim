@@ -187,7 +187,7 @@ directly. Web: all drawing of cars, pedestrians, junction signs, lights, badges 
 from `board.js` into `apps/web/js/figures.js`, which Visual owns. `board.js` keeps placement, rotation,
 animation and the answer. The move is byte-identical: all 38 renders (every junction before and after
 answering, every sign) produce the same SVG as before. Unity: `// ---- LOOK` markers around the colour
-blocks of `CarBody`, `BusBody`, `PedestrianFigure`, `TownDressing` (comments only). Rules are in
+blocks of `CarBody`, `PedestrianFigure`, `TownDressing` (comments only). Rules are in
 `docs/agents/figures.md`; the web side is guarded by `tests/e2e/figures.py`, in CI.
 
 ---
