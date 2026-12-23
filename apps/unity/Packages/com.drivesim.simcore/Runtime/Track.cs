@@ -152,6 +152,10 @@ namespace DriveSim.Sim
         /// <summary>Respawning NPCs only: each run moves its first appearance, and each return, by up to VaryS seconds,
         /// drawn from the run's seed. 0 (default): the timetable in the file, the same every run.</summary>
         public double VaryS;
+        /// <summary>Respawning NPCs only: already on the road when the run starts, this far along its lane and at speed, in
+        /// most runs (four in five, drawn from the seed); in the others it drives in by its timetable. 0 (default):
+        /// always the timetable. Without it a big town starts empty and takes minutes to fill (2026-12-23).</summary>
+        public double StartS;
         /// <summary>Careful NPCs: the time gap it keeps to the vehicle in front (default 2 s) and how hard it pulls
         /// away (default 2 m/s²). Drivers differ: some sit closer and pull away briskly, some hang back.</summary>
         public double FollowS = 2.0, AccelMps2 = 2.0;
@@ -566,6 +570,13 @@ namespace DriveSim.Sim
                         spec.VaryS = Json.Num(vs, "vary_s");
                         if (spec.VaryS < 0 || spec.VaryS > 300) problems.Add("npc " + spec.Id + ": vary_s must be 0-300");
                         if (spec.RespawnS <= 0) problems.Add("npc " + spec.Id + ": vary_s needs respawn_s");
+                    }
+                    object ss;
+                    if (n.TryGetValue("start_s", out ss))
+                    {
+                        spec.StartS = Json.Num(ss, "start_s");
+                        if (spec.StartS < 0) problems.Add("npc " + spec.Id + ": start_s must not be negative");
+                        if (spec.RespawnS <= 0) problems.Add("npc " + spec.Id + ": start_s needs respawn_s");
                     }
                     object fs;
                     if (n.TryGetValue("follow_s", out fs))

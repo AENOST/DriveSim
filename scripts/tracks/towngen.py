@@ -25,6 +25,29 @@ def r3(p): return [round(p[0], 3), round(p[1], 3)]
 C31 = "rf.trafikregler.vagmarken.c31-hastighetsbegransning"
 
 
+def eased(raw, w1, w2, a, b, step=0.6):
+    """The way a driver really takes a corner: the wheel is turned in and out gradually, so the bend tightens and opens
+    again instead of starting at full lock (Kirill, 2026-12-23: "more natural while turning"). The sharp polyline raw is
+    averaged over a window of w1 metres and then w2 along itself, between a and b metres along it; the bend then runs
+    w1 + w2 metres, passes about 0.18 * w1 inside the sharp corner, and has no jump in curvature."""
+    cum = [0.0]
+    for p, q in zip(raw, raw[1:]): cum.append(cum[-1] + math.dist(p, q))
+    L = cum[-1]
+    def at(u):
+        if u <= 0: k, t = 0, u / max(cum[1], 1e-9)                       # beyond an end: straight on
+        elif u >= L: k = len(raw) - 2; t = (u - cum[k]) / max(L - cum[k], 1e-9)
+        else:
+            k = max(i for i in range(len(raw) - 1) if cum[i] <= u); t = (u - cum[k]) / max(cum[k + 1] - cum[k], 1e-9)
+        return (raw[k][0] + (raw[k + 1][0] - raw[k][0]) * t, raw[k][1] + (raw[k + 1][1] - raw[k][1]) * t)
+    n1, n2 = 48, 12
+    off = [((i + 0.5) / n1 - 0.5) * w1 + ((j + 0.5) / n2 - 0.5) * w2 for i in range(n1) for j in range(n2)]
+    def mean(u):
+        ps = [at(u + o) for o in off]
+        return (sum(p[0] for p in ps) / len(ps), sum(p[1] for p in ps) / len(ps))
+    n = max(2, int(round((b - a) / step)))
+    return [mean(a + (b - a) * i / n) for i in range(n + 1)]
+
+
 def lively(seed, bus_names, respawn=(15, 45)):
     """Road users that feel like people, not a timetable (Kirill, 2026-12-21/22: "a lot more populated and more
     realistic", "more active ... almost like a free will"). Returns an npc_extra hook for build(): what each one is
@@ -64,6 +87,8 @@ def build(cfg):
     # coming out of the side street looks for traffic, just outside the 2 m in which the simulation counts it as
     # traffic of that street; 4.5 m (0.414 r <= 2) puts it inside, so side-street cars give way to it.
     R_RIGHT, R_LEFT = cfg.get("right_turn_radius", 5.5), cfg.get("left_turn_radius", 7.0)
+
+    EASED = cfg.get("eased_turns", False)      # corners and roundabouts as a driver steers them, see eased()
 
     def lane_id(street, d): return street + "_" + LETTER[d]
     def street_dirs(st): return (E, Wd) if STREETS[st]["horizontal"] else (N, S)
@@ -396,6 +421,12 @@ def build(cfg):
         pts = [add(add(c, neg(d_in), RING_OUT + 6), right(d_in), O)]
         pts += [(c[0] + RING_R * math.cos(a1 + (a2 - a1) * i / n), c[1] + RING_R * math.sin(a1 + (a2 - a1) * i / n)) for i in range(n + 1)]
         pts.append(add(add(c, d_out, RING_OUT + 6), right(d_out), O))
+        if EASED:
+            # Into the ring and out of it in one flowing movement, not a corner at the give-way line and another on
+            # the way out. Straight for long enough at both ends that the averaging has settled.
+            raw = [add(pts[0], neg(d_in), 8)] + pts + [add(pts[-1], d_out, 8)]
+            total = sum(math.dist(p, q) for p, q in zip(raw, raw[1:]))
+            return eased(raw, 10.0, 3.0, 7.0, total - 7.0)
         return pts
 
     def route_points(street_dirs_seq):
@@ -423,6 +454,10 @@ def build(cfg):
             if d in (E, Wd): corner = (b[0][0], a[0][1])
             else: corner = (a[0][0], b[0][1])
             cross = d[0] * nd[1] - d[1] * nd[0]
+            if EASED:
+                w1 = 16.5 if cross > 0 else 10.4; reach = (w1 + 3.0) / 2
+                pts += eased([add(corner, d, -30), corner, add(corner, nd, 30)], w1, 3.0, 30 - reach, 30 + reach)
+                turns.append((j, d, nd, "left" if cross > 0 else "right")); continue
             r = R_LEFT if cross > 0 else R_RIGHT
             t1 = add(corner, d, -r); t2 = add(corner, nd, r)
             cen = add(t1, nd, r)
@@ -536,6 +571,37 @@ def build(cfg):
             alts = sorted(l for l, p0 in start_of.items()
                           if l != n["lane"] and l in primary and l != "r_lead" and math.dist(p0, start_of[n["lane"]]) < 0.5)
             if alts: n["alt"] = alts
+    # On the road from the first second (2026-12-23, "create more traffic"): the timetable alone fills a big town over
+    # four minutes. Each gets a place along its own way, 30 m clear of every junction (45 m of a roundabout) and 25 m of
+    # a zebra, at least 16 m from anyone else and 70 m from the learner's start. Half of them where the town is busiest.
+    if cfg.get("npc_started"):
+        import random
+        srng = random.Random(cfg["npc_started"])
+        by_id = {l["id"]: l["points"] for l in lanes if "points" in l}
+        ego_at = (ss["ext"][0] + 5, ss["at"]) if ss["horizontal"] else (ss["at"], ss["ext"][0] + 5)
+        zeb = [((c_["a"][0] + c_["b"][0]) / 2, (c_["a"][1] + c_["b"][1]) / 2) for c_ in crossings]
+        taken = {}
+        def near(p, r, grid=20.0):
+            gx, gy = int(p[0] // grid), int(p[1] // grid)
+            return any(math.dist(p, q) < r for i in (-1, 0, 1) for j in (-1, 0, 1) for q in taken.get((gx + i, gy + j), ()))
+        for n in npcs:
+            if not n.get("respawn_s") or n.get("stops"): continue
+            pts = by_id[n["lane"]]; cum = [0.0]
+            for p, q in zip(pts, pts[1:]): cum.append(cum[-1] + math.dist(p, q))
+            tries = []
+            for _ in range(60):
+                s = srng.uniform(10, cum[-1] - 40); k = max(i for i in range(len(pts) - 1) if cum[i] <= s)
+                t = (s - cum[k]) / max(cum[k + 1] - cum[k], 1e-9)
+                p = (pts[k][0] + (pts[k + 1][0] - pts[k][0]) * t, pts[k][1] + (pts[k + 1][1] - pts[k][1]) * t)
+                if math.dist(p, ego_at) < 70 or near(p, 16): continue
+                if any(math.dist(p, z_) < 25 for z_ in zeb): continue
+                if any(math.dist(p, j[0]) < (45 if j[3] == "roundabout" else 30) for j in JUNCTIONS.values()): continue
+                tries.append((math.hypot(*p), s, p))
+                if len(tries) == 3: break
+            if not tries: continue
+            _, s, p = min(tries) if srng.random() < 0.5 else tries[0]
+            n["start_s"] = round(s, 1); taken.setdefault((int(p[0] // 20), int(p[1] // 20)), []).append(p)
+
     ego = cfg["ego"] if "ego" in cfg else None
     if ego is None:
         a = ss["ext"][0] + 5

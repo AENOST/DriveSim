@@ -31,4 +31,5 @@ The rules are in `docs/design/adr/0015-third-party-3d-models.md`. In short: **CC
 
 The three vehicles from Mint are changed from the originals: real sizes (the lorry and the bus were lengthened), lighter
 versions for a distance, repainted texture (number plate, lamps, doors, windows, a destination sign, no maker's mark, no
-bus doors on the left), lamps that can be lit, and other colours.
+bus doors on the left), lamps that can be lit, other colours, see-through windows with a simple interior (made here), and wheels cut loose with new
+tyres and dark wheel arches (made here), so that they can roll and steer.

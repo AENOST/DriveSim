@@ -116,6 +116,25 @@ namespace DriveSim.Sim
             return best;
         }
 
+        /// <summary>The same, but only looking between from and to along the lane: a car asking who is ahead of it needs the
+        /// next stretch, not its whole way through town. A point that is closest somewhere else gets the nearest place in here.</summary>
+        public double ProjectS(Vec2 p, double from, double to)
+        {
+            if (IsRing) return ProjectS(p);
+            double best = 0, bestD = double.MaxValue;
+            for (int i = SegmentAt(Math.Max(0, from)); i < Points.Length; i++)
+            {
+                Vec2 a = Points[i - 1], ab = Points[i] - a;
+                double len2 = ab.X * ab.X + ab.Y * ab.Y;
+                double k = len2 <= 0 ? 0 : ((p.X - a.X) * ab.X + (p.Y - a.Y) * ab.Y) / len2;
+                k = k < 0 ? 0 : (k > 1 ? 1 : k);
+                double dx = a.X + ab.X * k - p.X, dy = a.Y + ab.Y * k - p.Y, d = dx * dx + dy * dy;
+                if (d < bestD) { bestD = d; best = cum[i - 1] + k * Math.Sqrt(len2); }
+                if (cum[i] >= to) break;
+            }
+            return best;
+        }
+
         /// <summary>Position after s metres. Rings wrap around; s = 0 is angle 0 (east of the centre).</summary>
         public Vec2 PointAt(double s)
         {
