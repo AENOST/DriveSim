@@ -840,6 +840,15 @@ namespace DriveSim.Game
                 string.Format(sv ? "Rutt −{0} · Regler −{1}" : "Route −{0} · Rules −{1}", lesson.RouteLost, lesson.RulesLost), GameUI.Muted_);
         }
 
+        /// <summary>Why the instructor is braking: for whom, or for which limit.</summary>
+        string BrakingWhy(bool sv)
+        {
+            if (sim.Braking == BrakeReason.Pedestrian) return sv ? "Läraren bromsar: gående" : "Instructor braking: pedestrian";
+            if (sim.Braking != BrakeReason.Speed) return sv ? "Läraren bromsar" : "Instructor braking";
+            string limit = sim.InstructorLimitKmh.ToString("0", System.Globalization.CultureInfo.InvariantCulture);
+            return sv ? "Läraren bromsar: här gäller " + limit : "Instructor braking: the limit is " + limit;
+        }
+
         void OnGUI()
         {
             if (error != null) { GUI.Label(new Rect(10, 10, 900, 60), "Track error: " + error, GameUI.Label); return; }
@@ -853,8 +862,8 @@ namespace DriveSim.Game
             if (!Over && !Waiting && (braking || sim.Steering))
             {
                 var bst = GameUI.Remark; bst.normal.background = GameUI.RemarkBackground(LineTone.Bad);
-                float bw = Mathf.Min(Screen.width - 40f, u * (sim.Steering && braking ? 7.5f : 5f));
-                GUI.Label(new Rect((Screen.width - bw) / 2f, Screen.height * 0.2f + u * 1.35f, bw, u * 0.9f), sim.Steering ? (braking ? (sv ? "Läraren styr och bromsar" : "Instructor steering and braking") : (sv ? "Läraren styr" : "Instructor steering")) : (sv ? "Läraren bromsar" : "Instructor braking"), bst);
+                float bw = Mathf.Min(Screen.width - 40f, u * (braking ? 8f : 5f));
+                GUI.Label(new Rect((Screen.width - bw) / 2f, Screen.height * 0.2f + u * 1.35f, bw, u * 0.9f), sim.Steering ? (braking ? (sv ? "Läraren styr och bromsar" : "Instructor steering and braking") : (sv ? "Läraren styr" : "Instructor steering")) : BrakingWhy(sv), bst);
             }
             if (Report != null && lesson == null)
                 GUI.Label(new Rect(10f, 10f + u * 4.0f, u * 4f, u * 0.65f), string.Format("Score {0} ({1})", Report.Score, Report.Passed ? "pass" : "fail"), GameUI.Pill);
