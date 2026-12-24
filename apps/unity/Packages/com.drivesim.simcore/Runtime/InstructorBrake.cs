@@ -29,7 +29,7 @@ using System.Collections.Generic;
 namespace DriveSim.Sim
 {
     /// <summary>Lane: the instructor took the wheel (InstructorSteering.cs), braking or not.</summary>
-    public enum BrakeReason { None, Speed, Pedestrian, Lane }
+    public enum BrakeReason { None, Speed, Pedestrian, Lane, Area }   // Area: the car has left the practice area (PracticeArea.cs)
 
     /// <summary>One time the instructor braked. Faulted: it cost points, as a fault of its own; not when the
     /// same mistake already had (Kirill, 2026-12-23: minus points when the teacher has to intervene, but once).</summary>
@@ -91,11 +91,11 @@ namespace DriveSim.Sim
         VehicleInput WithInstructor(VehicleInput learner)
         {
             var input = InstructorOn ? ForSpeed(learner) : learner;
-            input = ForLane(learner, input);
+            input = InArea(learner, ForLane(learner, input));
             if (InstructorOn) input = ForPeople(input);
             bool moving = Math.Abs(Ego.Speed) > StopSpeed;
             // Standing with no foot on the throttle there is nothing to brake: do not claim it.
-            Braking = pedBrake && (moving || learner.Throttle > 0) ? BrakeReason.Pedestrian : speedBrake ? BrakeReason.Speed : laneBrake && moving ? BrakeReason.Lane : BrakeReason.None;
+            Braking = Left != LeftArea.No || (holdBack && moving) ? BrakeReason.Area : pedBrake && (moving || learner.Throttle > 0) ? BrakeReason.Pedestrian : speedBrake ? BrakeReason.Speed : laneBrake && moving ? BrakeReason.Lane : BrakeReason.None;
             return input;
         }
 
