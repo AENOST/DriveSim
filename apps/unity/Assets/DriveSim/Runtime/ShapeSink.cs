@@ -196,10 +196,11 @@ namespace DriveSim.Game
             return o;
         }
 
-        /// <summary>A shell round the z axis: the outline at each (scale, z) pair, joined smoothly.</summary>
+        /// <summary>A shell round the z axis: the outline at each (scale, z) pair, joined smoothly. The pairs may run from the front to
+        /// the back or the other way: its outside is the outside either way.</summary>
         public void Shell(Material m, Vector2[] outline, params float[] stations)
         {
-            int n = outline.Length, rings = stations.Length / 2;
+            int n = outline.Length, rings = stations.Length / 2; float way = stations[rings * 2 - 1] < stations[1] ? -1f : 1f;
             var p = new Vector3[rings, n]; var q = new Vector3[rings, n];
             for (int i = 0; i < rings; i++)
             {
@@ -209,7 +210,7 @@ namespace DriveSim.Game
                 {
                     Vector2 d = (outline[(k + 1) % n] - outline[(k + n - 1) % n]).normalized, o = outline[k], side = new Vector2(-d.y, d.x);
                     p[i, k] = new Vector3(o.x * stations[i * 2], o.y * stations[i * 2], stations[i * 2 + 1]);
-                    q[i, k] = new Vector3(side.x * dz, side.y * dz, -Vector2.Dot(o, side) * ds).normalized;
+                    q[i, k] = new Vector3(side.x * dz, side.y * dz, -Vector2.Dot(o, side) * ds).normalized * way;
                 }
             }
             for (int i = 0; i + 1 < rings; i++)
