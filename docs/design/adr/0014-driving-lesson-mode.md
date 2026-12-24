@@ -317,4 +317,12 @@ brakes instead. **Points:** taking the wheel is a major fault, `instructor_steer
 person stays critical. One mistake costs once: no `keep_right` or `max_speed` fault on top of the instructor's, or the other way round.
 On in the game, switched off in the settings ("Rätthjälp"). Code: SimCore `InstructorSteering.cs`; the numbers are design choices.
 
+**Nobody leaves the map, 2026-12-24.** Kirill: it should be impossible to go outside the map, and doing so should stop the lesson;
+"it's not supposed to be a free to play GTA simulator". The roads are the practice area. The help with the wheel comes first, as
+above. When the middle of the car is still more than 6 m outside every road, or has been driven more than 25 m beside them, the
+instructor brakes to a stop and the lesson ends, not passed, with no points of its own. Where a road ends at the edge of the map the car is
+stopped about 3 m before the end, with the same result; backing up against such an end is only held. Whatever happens, the drive is
+over at 14 m from the road. No setting switches this off. It looks at the road surface, never at the route: a wrong turn is not leaving.
+Code: SimCore `PracticeArea.cs`; the distances are design choices. Tracks without `carriageways` (not in the course) are not covered.
+
 Not built yet: blinker scoring, a first-person camera (Kirill, 2026-12-09: wanted as a choice later, not now), and a device build.

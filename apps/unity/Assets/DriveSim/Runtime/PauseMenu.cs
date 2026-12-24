@@ -52,7 +52,7 @@ namespace DriveSim.Game
                 { waitingScreen = Screen_.Main; Runner.Restart(); }
                 // Passed and the next lesson is open: offer it. "Ny lektion upplåst" only when this drive opened it.
                 var next = NextOpen();
-                if (next != null && Runner.Lesson != null && Runner.Lesson.Passed)
+                if (next != null && !Runner.Aborted && (Runner.Laps != null || (Runner.Lesson != null && Runner.Lesson.Passed)))
                 {
                     string label = (Runner.JustOpened == next ? (sv ? "Upplåst! Nästa: " : "Unlocked! Next: ") : (sv ? "Nästa: " : "Next: ")) + next.Title(sv);
                     if (GUI.Button(new Rect(x0, y0 + unit * 1.7f, unit * 4.6f, unit * 0.75f), label, GameUI.Selected))
@@ -102,15 +102,18 @@ namespace DriveSim.Game
             var step = Runner.Step;
             if (step != null)
             {
-                GUILayout.Label(string.Format(sv ? "Lektion {0} av {1}: {2}" : "Lesson {0} of {1}: {2}", Runner.StepIndex + 1, Runner.Course.Steps.Count, step.Title(sv)), GameUI.Title);
+                GUILayout.Label(step.Theme ? (sv ? "Tema: " : "Theme: ") + step.Title(sv)
+                    : string.Format(sv ? "Lektion {0} av {1}: {2}" : "Lesson {0} of {1}: {2}", Runner.StepIndex + 1, Runner.Course.Steps.FindAll(x => !x.Theme).Count, step.Title(sv)), GameUI.Title);
                 GUILayout.Label(step.Goal(sv), body);
                 if (step.Weather == DriveSim.Sim.Weather.Rain)
                     GUILayout.Label(sv ? "Regnet syns bara: bilen bromsar som på torr väg här. På riktigt blir bromssträckan längre." : "The rain is only for show: the car brakes as on a dry road here. For real, stopping takes longer.", GameUI.Muted_);
             }
             else GUILayout.Label(sv ? "Körlektion" : "Driving lesson", GameUI.Title);
-            GUILayout.Label(sv
-                ? "Följ instruktörens anvisningar och trafikreglerna. Fel ger minuspoäng; godkänt från 75 poäng. Kör du på någon avbryts lektionen."
-                : "Follow the instructor's directions and the traffic rules. Mistakes cost points; 75 passes. Hitting someone ends the lesson.", body);
+            if (Runner.Laps != null)
+                GUILayout.Label(sv ? "Inga poäng och inget att klara. Du jämför bara dina egna inbromsningar." : "No points and nothing to pass. You only compare your own stops.", body);
+            else GUILayout.Label(sv
+                ? "Följ instruktörens anvisningar och trafikreglerna. Fel ger minuspoäng; godkänt från 75 poäng. Kör du på någon eller av vägen avbryts lektionen."
+                : "Follow the instructor's directions and the traffic rules. Mistakes cost points; 75 passes. Hitting someone or driving off the road ends the lesson.", body);
             if (Runner.PlannedSteps > 0)
                 GUILayout.Label(string.Format(sv ? "Den här rutten har {0} moment." : "This route has {0} steps.", Runner.PlannedSteps), GameUI.Muted_);
             GUILayout.Label(sv ? "Övningslektion, inget riktigt prov." : "A practice lesson, not a real test.", GameUI.Muted_);
@@ -148,20 +151,26 @@ namespace DriveSim.Game
             var course = Runner.Course; var p = Runner.Progress;
             Card(12f, 11f);
             GUILayout.Label(sv ? "Körlektioner" : "Driving lessons", GameUI.Title);
-            int passed = 0; for (int i = 0; i < course.Steps.Count; i++) if (course.Status(i, p) == StepStatus.Passed) passed++;
-            GUILayout.Label(string.Format(sv ? "{0} av {1} godkända. Klara en lektion för att låsa upp nästa." : "{0} of {1} passed. Pass a lesson to unlock the next.", passed, course.Steps.Count), GameUI.Muted_);
+            int passed = 0, inOrder = course.Steps.FindAll(x => !x.Theme).Count; for (int i = 0; i < course.Steps.Count; i++) if (!course.Steps[i].Theme && course.Status(i, p) == StepStatus.Passed) passed++;
+            GUILayout.Label(string.Format(sv ? "{0} av {1} godkända. Klara en lektion för att låsa upp nästa." : "{0} of {1} passed. Pass a lesson to unlock the next.", passed, inOrder), GameUI.Muted_);
             FingerScroll(ref lessonsScroll);
             lessonsScroll = GUILayout.BeginScrollView(lessonsScroll);
             for (int i = 0; i < course.Steps.Count; i++)
             {
                 var s = course.Steps[i]; var st = course.Status(i, p); var r = p.Get(s.Id);
+                if (s.Theme && !course.Steps[i - 1].Theme)
+                {
+                    GUILayout.Space(unit * 0.3f);
+                    GUILayout.Label(sv ? "Teman" : "Themes", GameUI.Title);
+                    GUILayout.Label(sv ? "Ett ämne i taget. Kör dem i vilken ordning du vill." : "One subject at a time. Drive them in any order.", GameUI.Muted_);
+                }
                 GUILayout.BeginHorizontal();
                 GUILayout.BeginVertical();
-                GUILayout.Label((i + 1) + ". " + s.Title(sv) + (st == StepStatus.Passed ? "  ✓" : ""), GameUI.Label);
+                GUILayout.Label((s.Theme ? "" : (i + 1) + ". ") + s.Title(sv) + (st == StepStatus.Passed ? "  ✓" : ""), GameUI.Label);
                 GUILayout.Label(s.Goal(sv), GameUI.Muted_);
                 string state = st == StepStatus.Locked
                     ? string.Format(sv ? "Låst – klara \"{0}\" först." : "Locked - pass \"{0}\" first.", course.Steps[i - 1].Title(sv))
-                    : st == StepStatus.Passed ? (sv ? "Godkänd" : "Passed") : (sv ? "Öppen" : "Open");
+                    : st == StepStatus.Passed ? (sv ? "Godkänd" : "Passed") : s.Compares ? (sv ? "Öppen · inga poäng" : "Open · no points") : (sv ? "Öppen" : "Open");
                 if (r != null && r.Attempts > 0) state += string.Format(sv ? " · bästa {0} poäng · {1} försök" : " · best {0} · {1} tries", r.Best, r.Attempts);
                 GUILayout.Label(state, GameUI.Muted_);
                 GUILayout.EndVertical();
