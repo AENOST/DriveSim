@@ -18,6 +18,7 @@
   let levelById = null;
   let learner = L.emptyLearner();
   let introLevel = null;     // level id shown on the intro screen, or null
+  let driveId = null;        // driving scenario shown on its own screen, or null
   let sess = null;           // { levelId, seed, itemIds, i, answers, startedAt, endedAt, done, view }
 
   /* ---------- persistence (same learner document every other mode reads and writes) ---------- */
@@ -28,13 +29,15 @@
   const tx = o => ctx.t(o);
   const R = k => tx(D.UI.rm[k]);
   const areaName = a => (Bank.areas[a] ? tx(Bank.areas[a]) : a);
-  /* Guided driving scenario per area (ADR-0016), derived from the learner's recorded chapter tests. `drives` is the
+  /* Guided driving scenarios (ADR-0016), derived from the learner's recorded levels. `drives` is the
    * synced driving progress when the 3D game has written one; until then it is null and nothing can read as
    * "completed". The state is never stored here. */
   function driveState(area, levels, drives) {
-    const sc = Core.scenarios.forArea(Bank.driveScenarios, area);
-    return sc ? { id: sc.id, state: Core.scenarios.status(sc, levels, drives) } : { id: null, state: 'none' };
+    const row = Core.scenarios.chapterState(Bank.driveScenarios, area, levels, drives);
+    return row ? { id: row.scenario.id, state: row.state } : { id: null, state: 'none' };
   }
+  const driveById = id => Bank.driveScenarios.find(s => s.id === id);
+  const drivesAfter = levelId => Bank.driveScenarios.filter(s => Core.scenarios.opensAfter(s) === levelId);
   const driveLabel = d => R('drive_' + d.state);
   const topicName = t => (topicLabel[t] ? tx(topicLabel[t]) : t);
   const q = () => byId.get(sess.itemIds[sess.i]);
@@ -88,9 +91,40 @@
     </li>`;
   }
 
+  /* A drive is a stop of its own right after the level that opens it. It is not a level: it has no data-rmstep, it is
+   * not counted in "levels done" and the path never waits for it. data-rmstatus gives it the look of an open or a
+   * locked stop; what it really is stands in data-rmdrive and in the label. It can always be opened, to read what
+   * the drive is about - nothing here can start one (Kirill, 2026-12-24: not until the web app and the game are one). */
+  function driveStop(sc) {
+    const state = Core.scenarios.status(sc, learner.levels, null);
+    const look = state === 'planned' ? 'locked' : state;
+    return `<li class="rm-step rm-drive" data-rmdrive="${state}" data-rmdrive-id="${sc.id}" data-rmkind="drive" data-rmstatus="${look}">
+      <button type="button" class="rm-node" data-rmdriveopen="${sc.id}" title="${tx(sc.title)}" aria-label="${tx(sc.title)}. ${R('drive_' + state)}">
+        <span class="rm-label" aria-hidden="true">🚗</span>
+      </button>
+    </li>`;
+  }
+
+  function driveIntro(id) {
+    learner = load();
+    introLevel = null; sess = null; driveId = id;
+    const sc = driveById(id), state = Core.scenarios.status(sc, learner.levels, null);
+    ctx.app.innerHTML = `<section class="rmintro prmode" data-rmdriveintro="${id}" data-rmdrive="${state}">
+      <button class="ghost" data-rm="map"><span class="arrow" aria-hidden="true">←</span> ${R('toMap')}</button>
+      <h2>🚗 ${tx(sc.title)}</h2>
+      <p>${tx(sc.goal)}</p>
+      <ul class="rules">
+        <li>${R('driveAfter')}: <b>${levelTitle(levelById.get(Core.scenarios.opensAfter(sc)))}</b></li>
+        <li>${R('drive_' + state)}</li>
+      </ul>
+      <p class="note">${R('driveWait')}</p>
+    </section>`;
+    root.scrollTo && root.scrollTo(0, 0);
+  }
+
   function map() {
     learner = load();
-    introLevel = null; sess = null;
+    introLevel = null; sess = null; driveId = null;
     const all = rows();
     const byLevel = new Map(all.map(r => [r.level.id, r]));
     const current = RM.nextUp(roadmap, learner.levels);
@@ -107,7 +141,7 @@
         const completed = ls.filter(r => r.status === 'completed').length;
         return `<li class="rm-chapter" data-rmchapter="${c.area}" data-rmchapter-state="${chapterState(ls)}">
           <h3 class="rm-chapter-head">${areaName(c.area)} <small>${completed}/${ls.length}</small></h3>
-          <ol class="rm-steps">${ls.map(r => step(r, current && current.id)).join('')}</ol>
+          <ol class="rm-steps">${ls.map(r => step(r, current && current.id) + drivesAfter(r.level.id).map(driveStop).join('')).join('')}</ol>
         </li>`;
       }).join('')}
       </ol>
@@ -155,7 +189,7 @@
 
   function intro(levelId) {
     learner = load();
-    introLevel = levelId; sess = null;
+    introLevel = levelId; sess = null; driveId = null;
     const level = levelById.get(levelId);
     const row = rows().find(r => r.level.id === levelId);
     const retry = row.status !== 'locked' && row.best !== null;
@@ -250,6 +284,7 @@
       <h2 class="${pass ? 'pass' : 'fail'}">${pass ? '✅ ' + R('levelPassed') : R('levelMissed')}</h2>
       <p class="bigscore"><b>${ok}</b> ${R('scoreOf')} ${n} · ${pct}%</p>
       <p class="muted">${R('passLevel')} ${RM.PASS_PERCENT}%</p>
+      ${pass ? drivesAfter(sess.levelId).map(sc => `<p class="note" data-rmdriveoffer="${sc.id}">🚗 ${R('driveNext')}: <button type="button" class="ghost" data-rmdriveopen="${sc.id}">${tx(sc.title)}</button></p>`).join('') : ''}
       <section class="review"><h3>${R('review')}</h3>
         ${wrong.length ? wrong.map(it => {
           const mine = sess.answers[it.id];
@@ -276,6 +311,7 @@
     ensureRoadmap();
     if (sess) { sess.done ? result() : question(); return; }
     if (introLevel) { intro(introLevel); return; }
+    if (driveId) { driveIntro(driveId); return; }
     map();
   }
 
@@ -285,6 +321,8 @@
     if (opt) { answer(opt.dataset.opt); return; }
     const lvl = e.target.closest('[data-rmlevel]');
     if (lvl && !lvl.disabled) { intro(lvl.dataset.rmlevel); return; }
+    const dr = e.target.closest('[data-rmdriveopen]');
+    if (dr) { driveIntro(dr.dataset.rmdriveopen); return; }
     const a = e.target.closest('[data-rm]'); if (!a) return;
     switch (a.dataset.rm) {
       case 'menu': ctx.home(); break;
@@ -312,7 +350,7 @@
     document.addEventListener('keydown', onKey);
   }
   /** Open on the map (the roadmap has no single "start" screen — the map IS the entry point). */
-  function open() { ensureRoadmap(); introLevel = null; sess = null; map(); }
+  function open() { ensureRoadmap(); map(); }
   /** Open straight on a level's intro (the start page's and the map's "continue"). A level that is locked,
    * or an id that does not exist, lands on the map instead: the button can be stale after a sync. */
   function openAt(levelId) {
@@ -321,7 +359,7 @@
     if (r && r.status !== 'locked') intro(levelId); else map();
   }
   /** Leave to the home menu. A level in progress is discarded; the learner model keeps every answer already given. */
-  function leave() { introLevel = null; sess = null; }
+  function leave() { introLevel = null; sess = null; driveId = null; }
   /** For sync (app.js reads/writes through practice.js's copy; this keeps our in-memory copy fresh too). */
   function getLearner() { return load(); }
   function setLearner(l) { learner = L.sanitize(l); store(); }

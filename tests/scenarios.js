@@ -24,7 +24,7 @@ const errs = S.validateScenarios(doc, facts, tracks, AREAS);
 ok(errs.length === 0, 'scenarios.json:\n  ' + errs.join('\n  '));
 const ready = doc.scenarios.filter(s => s.status === 'ready');
 ok(ready.length >= 1, 'at least one scenario is ready');
-ok(!doc.scenarios.some(s => s.area === 'fordon' || s.area === 'personliga'), 'fordon and personliga have no driving scenario (ADR-0016 K2)');
+ok(!doc.scenarios.some(s => s.area === 'fordon'), 'fordon has no driving scenario (ADR-0016 K2)');
 
 // the validator really refuses what it should
 const bad = (mut, why) => { const d = clone(doc); mut(d); ok(S.validateScenarios(d, facts, tracks, AREAS).length > 0, 'rejects: ' + why); };
@@ -38,7 +38,8 @@ bad(d => { R(d).status = 'live'; }, 'an unknown status');
 bad(d => { R(d).area = 'fordonen'; }, 'an unknown area');
 bad(d => { R(d).id = 'sc.miljo.korsningar'; }, 'an id that does not name its area');
 bad(d => { d.scenarios.push(clone(R(d))); }, 'a duplicate');
-bad(d => { const x = clone(R(d)); x.id = 'sc.trafikregler.annan'; d.scenarios.push(x); }, 'two scenarios for one area');
+bad(d => { R(d).after = 'rm.miljo.l01'; }, 'a scenario placed in another area\'s chapter');
+bad(d => { R(d).after = 'l07'; }, 'a place that is not a roadmap level id');
 bad(d => { R(d).min_decisions = 0; }, 'min_decisions below 1');
 bad(d => { R(d).max_decisions = 1; R(d).min_decisions = 3; }, 'max below min');
 bad(d => { delete R(d).goal.en; }, 'a goal without English');
@@ -53,6 +54,24 @@ const noNet = clone(tracks.get(R(doc).track)); delete noNet.map.network;
 const tracks3 = new Map(tracks); tracks3.set(R(doc).track, noNet);
 ok(S.validateScenarios(doc, facts, tracks3, AREAS).some(x => x.includes('no road network')), 'rejects: a ready scenario on a track with no road network');
 
+// ---- the place on the roadmap: a real level, and by then the learner has been asked about every fact the drive uses
+// (where the bank has a question on it), so a drive never comes before its theory. Level contents move when the bank
+// grows: if this fails, move 'after'.
+{
+  const B = require('../packages/question-bank/src/index.js');
+  const list = B.load();
+  ok(Array.isArray(list) && list.length > 300, 'the bank loads');
+  const route = roadmap.flatten(roadmap.build(list));
+  const levelOf = new Map();
+  route.forEach((l, i) => { if (l.kind === 'level') l.itemIds.forEach(id => levelOf.set(id, i)); });
+  doc.scenarios.forEach(s => {
+    const at = route.findIndex(l => l.id === sc.opensAfter(s));
+    ok(at >= 0, `${s.id}: ${sc.opensAfter(s)} is a level on the roadmap`);
+    const late = list.filter(q => q.fact_ids.some(f => s.facts.includes(f)) && levelOf.get(q.id) > at).map(q => q.id);
+    ok(late.length === 0, `${s.id}: comes before the theory it uses (${late.join(', ')})`);
+  });
+}
+
 // ---- the unlock rules, against the fixture the C# side also runs
 const fx = JSON.parse(fs.readFileSync(path.join(__dirname, '../packages/sim-contracts/fixtures/scenario-status.json'), 'utf8'));
 const byId = new Map(fx.scenarios.map(s => [s.id, s]));
@@ -64,7 +83,7 @@ ok(fx.cases.length >= 15, 'the fixture covers the cases ADR-0016 names');
 ok(new Set(fx.cases.map(c => c.expect)).size === 4, 'the fixture reaches all four states');
 
 // the unlock key is the roadmap's own chapter-test id, for every area
-AREAS.forEach(a => ok(sc.unlocked(a, { [roadmap.examId(a)]: { best: 80, passed: true, attempts: 1 } }), `unlocked by ${roadmap.examId(a)}`));
+AREAS.forEach(a => ok(sc.unlocked({ area: a }, { [roadmap.examId(a)]: { best: 80, passed: true, attempts: 1 } }), `unlocked by ${roadmap.examId(a)}`));
 
 // canStart: only an unlocked, ready scenario
 const korsningar = doc.scenarios.find(s => s.id === 'sc.trafikregler.korsningar');
@@ -74,8 +93,11 @@ ok(sc.canStart(korsningar, passedTR), 'canStart: allows an unlocked one');
 ok(!sc.canStart(doc.scenarios.find(s => s.status === 'planned'), { 'rm.miljo.exam': { passed: true }, 'rm.trafiksakerhet.exam': { passed: true } }), 'canStart: never a planned one');
 
 // forArea
-ok(sc.forArea(doc.scenarios, 'trafikregler') === korsningar, 'forArea finds the area scenario');
-ok(sc.forArea(doc.scenarios, 'fordon') === null, 'forArea: fordon has none');
+ok(sc.forArea(doc.scenarios, 'trafikregler').includes(korsningar), 'forArea finds the area scenarios');
+ok(sc.forArea(doc.scenarios, 'fordon').length === 0, 'forArea: fordon has none');
+ok(sc.chapterState(doc.scenarios, 'fordon', {}, null) === null, 'chapterState: null where there is no drive');
+ok(sc.chapterState(doc.scenarios, 'personliga', {}, null).state === 'planned', 'chapterState: only planned ones');
+ok(sc.chapterState(doc.scenarios, 'trafikregler', passedTR, null).scenario === korsningar, 'chapterState: something to drive wins over a planned one');
 
 // normalise never invents a result
 ok(JSON.stringify(sc.normalise(null)) === '{"v":1,"results":{}}', 'normalise: null is empty');
