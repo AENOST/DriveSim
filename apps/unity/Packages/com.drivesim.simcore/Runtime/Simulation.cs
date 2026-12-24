@@ -102,7 +102,7 @@ namespace DriveSim.Sim
         uint hash = 0x811c9dc5u; double prevAccel; int lastSteerSign; bool started;
 
         public double Time { get { return Tick * Dt; } }
-        public bool Done { get { return Finished || TimedOut; } }
+        public bool Done { get { return Finished || TimedOut || areaOver; } }
         public string StateHash { get { return hash.ToString("x8"); } }
 
         public Simulation(Track track, uint seed)
@@ -1173,7 +1173,7 @@ namespace DriveSim.Sim
             var before = Ego;
             input = Late(input);                               // an impaired drive: the car gets it late (ImpairedDrive.cs)
             if (HardCrash) { input = new VehicleInput(0, 1, 0); Braking = BrakeReason.None; Steering = false; }   // it is over: the instructor stops the car
-            else if (InstructorOn || SteeringOn) input = WithInstructor(input);   // recorded above as the learner gave it
+            else if (InstructorOn || SteeringOn || PracticeAreaOn) input = WithInstructor(input);   // recorded above as the learner gave it
             if (sliding) SlideEgo(input); else Ego = VehicleModel.Step(Ego, input, Track.Friction, Dt, Params);
             DistanceM += Math.Abs(Ego.Speed) * Dt; if (Math.Abs(Ego.Speed) > 1 / 3.6) MovingS += Dt;
             if (CrashesOn) HitSolids(before); else if (obstacles != null) Solid(before);
@@ -1182,10 +1182,11 @@ namespace DriveSim.Sim
             if (CrashesOn) HitCars(before);
             if (!HardCrash) { EvaluateRules(); CheckContacts(); }
             Metrics(input);
+            EndOutside();
             Mix(Ego.Pos.X); Mix(Ego.Pos.Y); Mix(Ego.Heading); Mix(Ego.Speed); Mix(Ego.SteerAngle);
             if (sliding) { Mix(side); Mix(spin); }
             if (StopAtEndZone && HardCrashOver) Finished = true;   // in a lesson, LessonRun ends it
-            else if (StopAtEndZone && Track.Zones[Track.EndZone].Contains(Ego.Pos)) Finished = true;
+            else if (StopAtEndZone && Track.Zones[Track.EndZone].Contains(Ego.Pos) && Left == LeftArea.No) Finished = true;
             else if (Time >= Track.TimeoutS) TimedOut = true;
         }
 

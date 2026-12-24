@@ -74,7 +74,7 @@ namespace DriveSim.Sim
         {
             if (Tick != 0) throw new InvalidOperationException("EnableCrashes must be called before the first step");
             if (CrashesOn) return;
-            CrashesOn = true; Mix(0.79);
+            CrashesOn = true; Mix(0.81);
         }
 
         // ---- two boxes that meet
@@ -371,12 +371,12 @@ namespace DriveSim.Sim
             else if (l.Still > WreckWaitS && Vec2.Distance(l.At, Ego.Pos) > WreckAwayM)
             {
                 // Too far round to drive on. Towed away once the learner has left, or its street would stay blocked for good.
-                Leave(i);
+                TowAway(i);
             }
             return true;
         }
 
-        void Leave(int i)
+        void TowAway(int i)
         {
             if (spec[i].RespawnS > 0) { loose[i].Mode = LooseMode.None; if (npcIn == null) return; npcIn[i] = false; npcGoneAt[i] = Time; }
             else loose[i].Mode = LooseMode.Gone;
