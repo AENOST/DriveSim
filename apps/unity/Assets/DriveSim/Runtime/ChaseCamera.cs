@@ -27,11 +27,14 @@ namespace DriveSim.Game
         public float FovSlow = 58f, FovFast = 66f;
 
         [Header("Driver's seat")]
-        [Tooltip("The driver's eyes, in the car's frame: rear axle at the origin, +z forward, -x left. Swedish cars are left-hand drive.")]
-        public Vector3 EyeLocal = new Vector3(-0.37f, 1.17f, 1.15f);
         [Tooltip("Degrees the driver looks down from level, at rest: at the road, not the sky.")]
         public float EyeDip = 4f;
-        public float DriverFovSlow = 74f, DriverFovFast = 78f;
+        [Tooltip("Degrees seen from side to side on a 16:9 screen, and on one as wide as 21:9 or more. Much more than this and the picture is drawn out at the sides, and the dashboard looks huge.")]
+        public float SeatWide = 94f, SeatWidest = 106f;
+        [Tooltip("Degrees taller the view gets at 70 km/h.")]
+        public float SeatFast = 3f;
+        [Tooltip("Degrees the driver looks to the right while the right blinker is on, which brings the right door mirror into view. The left one always is.")]
+        public float MirrorGlance = 20f;
         [Tooltip("The dashboard, wheel and bonnet seen from the seat. Made on first use if empty.")]
         public DriverCockpit Cockpit;
 
@@ -44,6 +47,7 @@ namespace DriveSim.Game
 
         public CameraView View { get; private set; }
 
+        float glance, glanceSpeed;
         float yaw, lookYaw, lookPitch, zoom = 1f, lastLook = -99f;
         bool primed;
         int dragFinger = NoDrag; Vector2 dragLast;
@@ -62,8 +66,8 @@ namespace DriveSim.Game
         {
             View = v;
             if (remember) GameSettings.View = v;
-            lookYaw = lookPitch = 0f; primed = false;
-            if (Cockpit == null && Target != null && v == CameraView.Driver)
+            lookYaw = lookPitch = glance = glanceSpeed = 0f; primed = false;
+            if (Cockpit == null && Target != null)   // also behind the car: it holds the people in it
             {
                 Cockpit = Target.GetComponentInChildren<DriverCockpit>();
                 if (Cockpit == null) { Cockpit = Target.gameObject.AddComponent<DriverCockpit>(); Cockpit.Runner = Runner; }
@@ -166,9 +170,19 @@ namespace DriveSim.Game
 
         void FromSeat()
         {
-            transform.position = Target.TransformPoint(EyeLocal);
-            transform.rotation = Target.rotation * Quaternion.Euler(EyeDip - lookPitch, lookYaw, 0f);
-            if (cam != null) cam.fieldOfView = Mathf.Lerp(DriverFovSlow, DriverFovFast, Mathf.Clamp01(Kmh / 70f));
+            bool right = Runner != null && Runner.Controls != null && Runner.Controls.Indicator == DriveSim.Sim.Indicator.Right;
+            glance = Mathf.SmoothDamp(glance, right ? MirrorGlance : 0f, ref glanceSpeed, 0.35f);
+            transform.position = Target.TransformPoint(DriverCockpit.EyeInCar);
+            transform.rotation = Target.rotation * Quaternion.Euler(EyeDip - lookPitch, lookYaw + glance, 0f);
+            if (cam != null) cam.fieldOfView = SeatFov(cam.aspect) + SeatFast * Mathf.Clamp01(Kmh / 70f);
+        }
+
+        /// <summary>Unity's field of view is the picture's height, so the same number shows far more to the sides on a wide screen:
+        /// 74 degrees was 122 across on a 21:9 one, and the cabin was drawn out of shape.</summary>
+        float SeatFov(float aspect)
+        {
+            float wide = Mathf.Lerp(SeatWide, SeatWidest, Mathf.InverseLerp(16f / 9f, 21f / 9f, aspect));
+            return Mathf.Min(66f, 2f * Mathf.Atan(Mathf.Tan(wide * 0.5f * Mathf.Deg2Rad) / Mathf.Max(0.5f, aspect)) * Mathf.Rad2Deg);
         }
 
         void Behind(float dt)
