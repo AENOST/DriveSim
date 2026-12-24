@@ -474,17 +474,24 @@ function validateScenarios(doc, facts, tracks, areas) {
       need(s.sight && (s.facts || []).includes(s.sight.fact), `${w}: the rule sight is judged by must be one of the scenario's facts`);
       need(s.sight && typeof s.sight.note === 'string' && s.sight.note.trim().length >= 10, `${w}: sight needs a note saying the distance is a teaching choice`);
     }
+    const im = s.impaired;
+    if (im !== undefined) {
+      need(im && isNum(im.delay_s) && im.delay_s > 0 && im.delay_s <= 2 && isNum(im.blur) && im.blur >= 0 && im.blur <= 1 && Number.isInteger(im.stops) && im.stops >= 2, `${w}: impaired needs 0 < delay_s <= 2, blur 0-1 and at least 2 stops`);
+      need(im && typeof im.note === 'string' && im.note.trim().length >= 10, `${w}: impaired needs a note saying the delay and blur are a teaching choice`);
+      need(s.min_decisions === undefined && s.pass === undefined && s.points === undefined, `${w}: an impaired drive has no route to pass and no points`);
+    }
     if (s.fast_road !== undefined) need(s.fast_road && isNum(s.fast_road.kmh) && s.fast_road.kmh > 0 && isNum(s.fast_road.min_m) && s.fast_road.min_m > 0, `${w}: fast_road needs kmh and min_m above 0`);
     if (s.status === 'ready') {
       const t = tracks.get(s.track);
       need(!!t, `${w}: ready but its track ${s.track} does not exist`);
-      need(Number.isInteger(s.min_decisions) && Number.isInteger(s.max_decisions) && s.min_decisions >= 1 && s.max_decisions >= s.min_decisions, `${w}: needs 1 <= min_decisions <= max_decisions`);
+      if (!im) need(Number.isInteger(s.min_decisions) && Number.isInteger(s.max_decisions) && s.min_decisions >= 1 && s.max_decisions >= s.min_decisions, `${w}: needs 1 <= min_decisions <= max_decisions`);
       if (t) {
         need(!!(t.map && t.map.network), `${w}: its track has no road network to plan a lesson on`);
         if (s.start !== undefined) need(!!(s.start && isNum(s.start.at_m) && s.start.at_m >= 0 && t.map && t.map.network && t.map.network.roads.some(r => r.id === s.start.road)), `${w}: start must be a road of its track and at_m from 0`);
         const enforced = enforcedFacts(t);
         if (s.sight) enforced.add(s.sight.fact);
-        (s.facts || []).forEach(id => need(enforced.has(id), `${w}: ready, but its track does not enforce ${id}`));
+        // An impaired drive judges nothing: it states its facts on the end screen (ImpairedDrive.Compare).
+        if (!im) (s.facts || []).forEach(id => need(enforced.has(id), `${w}: ready, but its track does not enforce ${id}`));
       }
     } else if (s.track !== undefined) {
       need(tracks.has(s.track), `${w}: its track ${s.track} does not exist`);

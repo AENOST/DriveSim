@@ -44,7 +44,7 @@ with sync_playwright() as p:
     d = drives(pg)
     check('every chapter on Home has a driving-exercise state', len(d) == 5 and all(v is not None for v in d.values()))
     check('fordon has no driving exercise', d['fordon'] == 'none')
-    check('trafiksakerhet, miljo and personliga are planned', all(d[a] == 'planned' for a in ('trafiksakerhet', 'miljo', 'personliga')))
+    check('trafiksakerhet and miljo are planned, personliga locked', d['trafiksakerhet'] == d['miljo'] == 'planned' and d['personliga'] == 'locked')
     check('a new learner has trafikregler locked', d['trafikregler'] == 'locked')
 
     d = seed(pg, {'rm.trafikregler.exam': {'best': 60, 'passed': False, 'attempts': 1}})
@@ -87,7 +87,7 @@ with sync_playwright() as p:
             'sc.personliga.paverkad': 'rm.personliga.l02'}
     s = stops()
     check('the map has every drive right after its level', {i: l for i, l, _ in s} == want)
-    check('a new learner: two locked, the rest planned', sorted(x[2] for x in s) == ['locked'] * 2 + ['planned'] * 5)
+    check('a new learner: three locked, the rest planned', sorted(x[2] for x in s) == ['locked'] * 3 + ['planned'] * 4)
     check('drives are not counted as levels', pg.locator('[data-rmmap] [data-rmstep][data-rmdrive]').count() == 0)
     pg.click('[data-rmdriveopen="sc.trafikregler.dimma"]')
     body = pg.inner_text('[data-rmdriveintro]')

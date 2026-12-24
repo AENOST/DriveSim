@@ -56,6 +56,7 @@ namespace SimCore.Tests
                 try
                 {
                     var t = TrackLoader.Parse(File.ReadAllText(Path.Combine(sa, "tracks", s.TrackFile))); s.Prepare(t);
+                    if (s.Compares) continue;   // no route: ImpairedDriveTests
                     if (t.Network == null) { broken += " " + s.Id + ":no network"; continue; }
                     for (uint sd = 1; sd <= 5; sd++)
                     {

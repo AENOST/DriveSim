@@ -5,6 +5,10 @@
     "sv": {
       "brake-speed": "Jag bromsar. Du kör för fort.",
       "done": "Bra.",
+      "drive-go_on": "Bra. Kör vidare.",
+      "drive-lap_late": "Samma sträcka igen. Nu reagerar bilen för sent på allt du gör.",
+      "drive-lap_sober": "Kör rakt fram. Jag säger till när du ska stanna.",
+      "drive-stop_now": "Stanna nu!",
       "fault-collision": "Krock.",
       "fault-hit_pedestrian": "Du körde på en gående!",
       "fault-instructor_brake": "Jag bromsade! Det var en gående framför bilen.",
@@ -289,6 +293,10 @@
     "en": {
       "brake-speed": "I'm braking. You're going too fast.",
       "done": "Good.",
+      "drive-go_on": "Good. Drive on.",
+      "drive-lap_late": "The same stretch again. Now the car reacts too late to everything you do.",
+      "drive-lap_sober": "Drive straight on. I'll tell you when to stop.",
+      "drive-stop_now": "Stop now!",
       "fault-collision": "Collision.",
       "fault-hit_pedestrian": "You hit a pedestrian!",
       "fault-instructor_brake": "I braked! There was a pedestrian in front of the car.",

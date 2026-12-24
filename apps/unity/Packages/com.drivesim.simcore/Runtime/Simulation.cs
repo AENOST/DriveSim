@@ -1134,6 +1134,7 @@ namespace DriveSim.Sim
             input = input.Clamped();
             Recorder.Record(Tick, input);
             var before = Ego;
+            input = Late(input);                               // an impaired drive: the car gets it late (ImpairedDrive.cs)
             if (InstructorOn) input = WithInstructor(input);   // recorded above as the learner gave it
             Ego = VehicleModel.Step(Ego, input, Track.Friction, Dt, Params);
             DistanceM += Math.Abs(Ego.Speed) * Dt; if (Math.Abs(Ego.Speed) > 1 / 3.6) MovingS += Dt;

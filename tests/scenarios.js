@@ -48,6 +48,10 @@ const F = d => d.scenarios.find(s => s.id === 'sc.trafikregler.dimma');
 bad(d => { delete F(d).sight; }, 'a fog drive that judges nothing about the fog');
 bad(d => { delete F(d).sight.note; }, 'a visibility without a note that it is a teaching choice');
 bad(d => { F(d).sight.visibility_m = 0; }, 'no visibility');
+const A = d => d.scenarios.find(s => s.id === 'sc.personliga.paverkad');
+bad(d => { delete A(d).impaired.note; }, 'an impaired drive without a note that its numbers are a teaching choice');
+bad(d => { A(d).points = 100; }, 'an impaired drive with points');
+bad(d => { A(d).impaired.delay_s = 0; }, 'an impaired drive with no delay');
 bad(d => { F(d).weather = 'snow'; }, 'a weather the game does not have');
 bad(d => { F(d).start.road = 'landsvag_nope'; }, 'a start on a road that is not there');
 bad(d => { d.schema = 'drivesim.scenarios/2'; }, 'a wrong schema');
@@ -102,7 +106,7 @@ ok(!sc.canStart(doc.scenarios.find(s => s.status === 'planned'), { 'rm.miljo.exa
 ok(sc.forArea(doc.scenarios, 'trafikregler').includes(korsningar), 'forArea finds the area scenarios');
 ok(sc.forArea(doc.scenarios, 'fordon').length === 0, 'forArea: fordon has none');
 ok(sc.chapterState(doc.scenarios, 'fordon', {}, null) === null, 'chapterState: null where there is no drive');
-ok(sc.chapterState(doc.scenarios, 'personliga', {}, null).state === 'planned', 'chapterState: only planned ones');
+ok(sc.chapterState(doc.scenarios, 'miljo', {}, null).state === 'planned', 'chapterState: only planned ones');
 ok(sc.chapterState(doc.scenarios, 'trafikregler', passedTR, null).scenario === korsningar, 'chapterState: something to drive wins over a planned one');
 
 // normalise never invents a result
