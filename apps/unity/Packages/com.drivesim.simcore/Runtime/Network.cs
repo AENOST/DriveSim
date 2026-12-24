@@ -159,11 +159,18 @@ namespace DriveSim.Sim
             for (int attempt = 0; attempt < 64; attempt++)
             {
                 var l = Walk(t, rng, opt, seed);
-                if (l == null || (opt.MinFastM > 0 && FastMetres(t, l, opt.FastKmh) < opt.MinFastM) || (opt.MinCrossings > 0 && CrossingsOnWay(t, l) < opt.MinCrossings)) continue;
+                if (l == null || !Fits(t, l, opt)) continue;
                 if (best == null || l.Steps.Count > best.Steps.Count) best = l;
                 if (l.Steps.Count - 1 >= opt.MinJunctions) return l;
             }
             return best;
+        }
+
+        /// <summary>Does the way have what the lesson is about? With what has been driven of it already, on a new route.</summary>
+        public static bool Fits(Track t, Lesson l, PlanOptions opt, Rerouter.Driven driven = default(Rerouter.Driven))
+        {
+            return (opt.MinFastM <= 0 || driven.FastM + FastMetres(t, l, opt.FastKmh) >= opt.MinFastM)
+                && (opt.MinCrossings <= 0 || driven.Crossings + CrossingsOnWay(t, l) >= opt.MinCrossings);
         }
 
         /// <summary>How many metres of the planned way have this limit or a higher one.</summary>
@@ -184,12 +191,7 @@ namespace DriveSim.Sim
 
         static Lesson Walk(Track t, Rng rng, PlanOptions opt, uint seed)
         {
-            var l = new Lesson
-            {
-                Id = "lesson.planned." + seed, Version = 1, Kind = "general", TrackId = t.Id,
-                MissedStepPoints = opt.MissedStepPoints, MinorPoints = opt.MinorPoints, MajorPoints = opt.MajorPoints,
-                CriticalPoints = opt.CriticalPoints, PassMinScore = opt.PassMinScore, FailOnCritical = opt.FailOnCritical
-            };
+            var way = new List<KeyValuePair<Junction, Move>>();
             string road = t.Network.StartRoad;
             for (int i = 0; i < opt.Junctions; i++)
             {
@@ -201,23 +203,38 @@ namespace DriveSim.Sim
                     if (onward.Count > 0) moves = onward;
                 }
                 var pick = moves[(int)(rng.Next() * moves.Count)];
-                var fail = new List<string>(pick.Key.FailZones);
-                foreach (var other in pick.Key.Moves) if (other.From == road && other != pick.Value) fail.Add(other.Zone);
-                var m = pick.Value;
+                way.Add(pick); road = pick.Value.To;
+            }
+            if (t.Network.Roads[road].FinishZone == null) return null;
+            var l = Build(t, null, way, road, opt);
+            l.Id = "lesson.planned." + seed; l.StartRoad = t.Network.StartRoad; l.PlannedJunctions = way.Count;
+            return l;
+        }
+
+        /// <summary>The lesson that drives these moves and ends on road `end`. `old`: the plan it takes over from.</summary>
+        internal static Lesson Build(Track t, Lesson old, List<KeyValuePair<Junction, Move>> way, string end, PlanOptions opt)
+        {
+            var l = new Lesson
+            {
+                Id = old != null ? old.Id : null, Version = 1, Kind = "general", TrackId = t.Id, Options = opt,
+                MissedStepPoints = opt.MissedStepPoints, MinorPoints = opt.MinorPoints, MajorPoints = opt.MajorPoints,
+                CriticalPoints = opt.CriticalPoints, PassMinScore = opt.PassMinScore, FailOnCritical = opt.FailOnCritical
+            };
+            foreach (var pick in way)
+            {
+                var m = pick.Value; var fail = new List<string>(pick.Key.FailZones);
+                foreach (var other in pick.Key.Moves) if (other.From == m.From && other != m) fail.Add(other.Zone);
                 l.Steps.Add(new LessonStep
                 {
-                    Id = "j" + (i + 1) + "." + pick.Key.Id,
+                    Id = "j" + (l.Steps.Count + 1) + "." + pick.Key.Id,
                     Instruction = m.Turn == Turn.Exit ? Instruction.RoundaboutExit : m.Turn == Turn.Left ? Instruction.TurnLeft : m.Turn == Turn.Right ? Instruction.TurnRight : Instruction.Straight,
                     Exit = m.Exit,
                     AnnounceM = pick.Key.Kind == "roundabout" ? opt.AnnounceRoundaboutM : opt.AnnounceTurnM,
                     AnnounceZone = pick.Key.AtZone,
-                    TargetZone = m.Zone, FailZones = fail.ToArray()
+                    TargetZone = m.Zone, FailZones = fail.ToArray(), Junction = pick.Key, Move = m
                 });
-                road = m.To;
             }
-            var end = t.Network.Roads[road];
-            if (end.FinishZone == null) return null;
-            l.Steps.Add(new LessonStep { Id = "finish", Instruction = opt.StopAtFinish ? Instruction.StopHere : Instruction.Finish, AnnounceM = opt.AnnounceFinishM, TargetZone = end.FinishZone });
+            l.Steps.Add(new LessonStep { Id = "finish", Instruction = opt.StopAtFinish ? Instruction.StopHere : Instruction.Finish, AnnounceM = opt.AnnounceFinishM, TargetZone = t.Network.Roads[end].FinishZone });
             return l;
         }
     }
@@ -232,8 +249,8 @@ namespace DriveSim.Sim
         {
             var pts = new List<Vec2>();
             if (t.Network == null || plan == null) return pts;
-            string road = t.Network.StartRoad;
-            Vec2 at = t.EgoPos;
+            string road = plan.StartRoad ?? t.Network.StartRoad;
+            Vec2 at = plan.StartPos ?? t.EgoPos;   // a new route starts where the car was then
             pts.Add(at);
             foreach (var st in plan.Steps)
             {

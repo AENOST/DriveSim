@@ -73,6 +73,15 @@ namespace SimCore.Tests
                 Environment.Exit(failed == 0 ? 0 : 1);
             }
 
+            // Only the new route after a missed turn: dotnet SimCore.Tests.dll --only-reroute
+            if (Array.IndexOf(args, "--only-reroute") >= 0)
+            {
+                int r = Array.IndexOf(args, "--only-reroute"), which = 0; if (r + 1 < args.Length) int.TryParse(args[r + 1], out which);
+                RerouteTests(root, which);   // one part of it: --only-reroute 3 (1 on paper, 2-7 a drive each, 8 the rest)
+                Console.WriteLine(failed == 0 ? "✔ new route OK – " + n + " assertions" : "✖ new route: " + failed + " of " + n + " assertions failed");
+                Environment.Exit(failed == 0 ? 0 : 1);
+            }
+
             // Only the practice drives of the roadmap: dotnet SimCore.Tests.dll --only-drives
             if (Array.IndexOf(args, "--only-drives") >= 0)
             {
@@ -402,7 +411,7 @@ namespace SimCore.Tests
                 Bots.Careful(three, 1, onTick: s => { if (run == null) run = new LessonRun(plan, s); run.Observe(); }, path: Bots.ExitPath(three, 1, "exit_south"), ringKmh: 20);
                 var m = run.Events.Find(e => e.Kind == LessonEventKind.StepMissed);
                 Ok(m.StepId == plan.Steps[0].Id && !m.TimedOut, "planned lesson: asked for exit 2, taking exit 1 is a wrong turn");
-                Ok(run.RouteLost >= plan.MissedStepPoints && run.RulesLost == 0 && !run.Passed, "planned lesson: it costs route points only, and the lesson");
+                Ok(m.NoWayBack && m.Points == 0 && run.RulesLost == 0 && !run.Passed, "planned lesson: it costs no points, but with no way back there the lesson is not passed");
             }
             {
                 // Drives past the finish zone of the track on the way to exit 2... no: the end zone must not stop a lesson.
@@ -1201,7 +1210,7 @@ namespace SimCore.Tests
             HudSizeTests();
             InstructorBrakeTests(root);
             InstructorSteeringTests(root);
-            if (!noTowns) { CourseTests(root); LivelyLessons(root); PeopleRoundTheBlocks(root, "helastan", 1500); PeopleRoundTheBlocks(root, "storgatan", 200); }
+            if (!noTowns) { RerouteTests(root); CourseTests(root); LivelyLessons(root); PeopleRoundTheBlocks(root, "helastan", 1500); PeopleRoundTheBlocks(root, "storgatan", 200); }
             ScenarioTests(root); if (!noTowns) { ImpairedDriveTests(root); DarkDrive(root); FogDrive(root); }
             if (!noTowns) { HelaStan(root); Turning(root); }
 

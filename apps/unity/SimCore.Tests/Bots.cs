@@ -241,6 +241,8 @@ namespace SimCore.Tests
                 {
                     // Go only if the light will be green from arrival until the car is through; otherwise stop at the line.
                     if (passed.Contains(r.Id)) continue;
+                    // The light of another way into this junction, on a route that comes through it twice: not mine now.
+                    if (!Facing(sim, r)) continue;
                     var z = sim.Track.Zones[r.Zone];
                     Vec2 front = sim.Ego.Pos + new Vec2(Math.Cos(sim.Ego.Heading), Math.Sin(sim.Ego.Heading)) * 3.6;
                     if (z.Contains(front)) { passed.Add(r.Id); continue; }
@@ -258,6 +260,11 @@ namespace SimCore.Tests
                 sim.Step(new VehicleInput(c.Throttle, c.Brake, steer));
                 if (onTick != null) onTick(sim);
             }
+        }
+
+        static bool Facing(Simulation sim, RuleSpec r)
+        {
+            return double.IsNaN(r.HeadingDeg) || Math.Abs(Math.IEEERemainder(sim.Ego.Heading * 180 / Math.PI - r.HeadingDeg, 360)) <= r.HeadingTolDeg;
         }
 
         /// <summary>Does the path run through the rule's zone - and, for a rule with a heading, while pointing that
@@ -346,10 +353,10 @@ namespace SimCore.Tests
         public static RoutePath NetworkPath(Track t, Lesson plan)
         {
             var p = new RoutePath();
-            string road = t.Network.StartRoad;
+            string road = plan.StartRoad ?? t.Network.StartRoad;
             Func<string, Lane> laneOf = r => t.Lanes[t.Network.Roads[r].Lane];
             Func<Lane, double> kmh = l => (l.SpeedLimitKmh > 0 ? l.SpeedLimitKmh : 40) - 4;
-            Vec2 at = t.EgoPos; p.To(at, kmh(laneOf(road)));
+            Vec2 at = plan.StartPos ?? t.EgoPos; p.To(at, kmh(laneOf(road)));
             foreach (var st in plan.Steps)
             {
                 if (st.Id == "finish") break;

@@ -23,6 +23,7 @@ namespace DriveSim.Sim
                                          // to it. Null = measure to the target zone, which is right for "finish".
         public string TargetZone;        // the step is done when the ego enters this zone
         public string[] FailZones = new string[0];   // entering one of these while the step is open = wrong way
+        public Junction Junction; public Move Move;  // a planned step's place in the network; null for finish and in authored lessons
     }
 
     public sealed class Lesson
@@ -34,6 +35,13 @@ namespace DriveSim.Sim
         public int MissedStepPoints = 10, MinorPoints = 5, MajorPoints = 10, CriticalPoints = 25;
         public int PassMinScore = 75;
         public bool FailOnCritical = true;
+
+        // Planned lessons only: what a new route after a missed turn needs (Reroute.cs). An authored lesson has no Options
+        // and no new route: a wrong turn there is a missed step, as its file says.
+        public PlanOptions Options;
+        public string StartRoad; public Vec2? StartPos;   // a new route starts on this road, here; null = the track's own start
+        public int PlannedJunctions;                      // in the plan the lesson began with
+        public bool Short;                                // too little of the lesson can be driven from here to pass it
     }
 
     public sealed class LessonFormatException : Exception
@@ -153,6 +161,8 @@ namespace DriveSim.Sim
         public bool OffRoad;             // LaneWarning: off the road, not over the middle
         public bool TimedOut;            // StepMissed because the run ran out of time
         public bool NotStopped;          // StepMissed because the car drove out of a stop_here zone without stopping
+        public bool NewRoute;            // StepMissed, planned lesson: another way was taken, and there is a new route. Costs nothing
+        public bool NoWayBack;           // StepMissed, planned lesson: another way was taken, and the lesson cannot be made whole from there
         public bool HitPedestrian;       // Finished early: the learner hit a pedestrian
         public bool Passed; public int Score;   // Finished
     }
@@ -161,7 +171,9 @@ namespace DriveSim.Sim
     /// after every Simulation.Step; it only ever reads the simulation, never steers it.</summary>
     public sealed class LessonRun
     {
-        public readonly Lesson Lesson; public readonly Simulation Sim;
+        /// <summary>The plan being followed. A new object after a missed turn: whoever draws the route looks at this.</summary>
+        public Lesson Lesson { get; private set; }
+        public readonly Simulation Sim;
         public readonly List<LessonEvent> Events = new List<LessonEvent>();
         public int RouteLost, RulesLost; public bool CriticalFault;
         public int CurrentStep { get { return cur; } }
@@ -170,18 +182,25 @@ namespace DriveSim.Sim
         public bool Passed { get { return passed; } }
 
         int cur, faultsSeen, brakesSeen, warningsSeen; double speedSaid = -1e9; bool announced, started, finished, passed, inStopZone, hitPedestrian;
-        readonly bool[] missed;
+        bool anyMissed;   // a step that counts against passing: a wrong turn with a new route does not
+        /// <summary>Directions in the whole drive: those behind, on earlier routes too, and those still ahead.</summary>
+        public int Directions { get { return before + Lesson.Steps.Count; } }
+        /// <summary>Times another way was taken than the one asked for.</summary>
+        public int WrongTurns;
+        int before; RoadFinder roads; Rerouter.Driven driven; string road, elsewhere, leaving; double elsewhereS;
+        const double SureS = 1.0;   // this long on a road that is not on the route before it is taken for one
         readonly List<Sign> limitSigns = new List<Sign>(); readonly bool[] inLimit; double lastLimit;
 
         public LessonRun(Lesson lesson, Simulation sim)
         {
             if (lesson.TrackId != sim.Track.Id) throw new ArgumentException("lesson " + lesson.Id + " runs on " + lesson.TrackId + ", not " + sim.Track.Id);
-            Lesson = lesson; Sim = sim; missed = new bool[lesson.Steps.Count];
+            Lesson = lesson; Sim = sim;
             foreach (var sg in sim.Track.Signs) if (sg.Type == "c31") limitSigns.Add(sg);
             inLimit = new bool[limitSigns.Count];
             // In a lesson the instructor decides when the drive is over, not the track's end zone: a planned route
             // may well pass through that zone on the way somewhere else. The time limit still applies.
             sim.StopAtEndZone = false;
+            if (lesson.Options != null) { roads = new RoadFinder(sim.Track); road = lesson.StartRoad; }
         }
 
         /// <summary>Points a mistake this severe costs in this lesson.</summary>
@@ -231,7 +250,6 @@ namespace DriveSim.Sim
             // stop at that moment too; carrying on to collect "Bra." afterwards would teach the wrong thing.
             if (hitPedestrian)
             {
-                for (int i = cur; i < Lesson.Steps.Count; i++) missed[i] = true;
                 cur = Lesson.Steps.Count;
                 finished = true; passed = false;
                 Emit(new LessonEvent { Kind = LessonEventKind.Finished, Passed = false, Score = Score, HitPedestrian = true });
@@ -286,11 +304,24 @@ namespace DriveSim.Sim
                 if (done)
                 {
                     Emit(new LessonEvent { Kind = LessonEventKind.StepDone, StepId = step.Id });
+                    if (step.Move != null) road = step.Move.To;
                     cur++; announced = false; inStopZone = false; continue;
                 }
-                bool wrong = false;
-                foreach (var z in step.FailZones) if (Sim.Track.Zones[z].Contains(Sim.Ego.Pos)) { wrong = true; break; }
-                if (wrong) { Miss(cur, false); cur++; announced = false; continue; }
+                string wrong = null;
+                foreach (var z in step.FailZones) if (Sim.Track.Zones[z].Contains(Sim.Ego.Pos)) { wrong = z; break; }
+                if (roads != null)
+                {
+                    if (wrong != leaving) leaving = null;
+                    string now = wrong == null || wrong == leaving ? Elsewhere(step) : RoadBehind(step, wrong);
+                    if (now == null) break;
+                    if (step.Move != null && now == step.Move.To)   // the right road, but round the zone that proves it
+                    {
+                        Emit(new LessonEvent { Kind = LessonEventKind.StepDone, StepId = step.Id });
+                        road = now; cur++; announced = false; continue;
+                    }
+                    leaving = wrong; NewRoute(step, now); break;
+                }
+                if (wrong != null) { Miss(cur, false); cur++; announced = false; continue; }
                 break;
             }
 
@@ -299,15 +330,52 @@ namespace DriveSim.Sim
                 for (int i = cur; i < Lesson.Steps.Count; i++) Miss(i, Sim.TimedOut);
                 cur = Lesson.Steps.Count;
                 finished = true;
-                bool allDone = true; foreach (bool m in missed) if (m) { allDone = false; break; }
-                passed = allDone && !Sim.TimedOut && Score >= Lesson.PassMinScore && !(CriticalFault && Lesson.FailOnCritical);
+                passed = !anyMissed && !Lesson.Short && !Sim.TimedOut && Score >= Lesson.PassMinScore && !(CriticalFault && Lesson.FailOnCritical);
                 Emit(new LessonEvent { Kind = LessonEventKind.Finished, Passed = passed, Score = Score });
             }
         }
 
+        /// <summary>The road a wrong zone belongs to. A junction's own fail zone (all the way round) leads nowhere: still
+        /// on the same road, with the same junction ahead.</summary>
+        string RoadBehind(LessonStep step, string zone)
+        {
+            if (step.Junction != null) foreach (var m in step.Junction.Moves) if (m.From == step.Move.From && m.Zone == zone) return m.To;
+            return road;
+        }
+
+        /// <summary>The road the car has been on for SureS, when that is not the one it should be on: a U-turn, or a turn
+        /// that went round every zone. Null while all is well.</summary>
+        string Elsewhere(LessonStep step)
+        {
+            if (Sim.Tick % 10 != 0) return null;   // five times a second
+            string at = Math.Abs(Sim.Ego.Speed) > 1 ? roads.At(Sim.Ego.Pos, Sim.Ego.Heading, road) : null;
+            if (at == null || at == road) { elsewhere = null; return null; }
+            if (at != elsewhere) { elsewhere = at; elsewhereS = Sim.Time; return null; }
+            return Sim.Time - elsewhereS >= SureS ? at : null;
+        }
+
+        /// <summary>Another way than the one asked for. Driven safely that is no mistake in traffic, so it costs no points:
+        /// the instructor finds a new route from here.</summary>
+        void NewRoute(LessonStep step, string now)
+        {
+            WrongTurns++;
+            // What the lesson is about and is already behind: up to the junction where the ways parted.
+            var behind = new Lesson { StartRoad = Lesson.StartRoad, StartPos = Lesson.StartPos };
+            for (int i = 0; i <= cur; i++) if (Lesson.Steps[i].Move != null) { behind.Steps.Add(Lesson.Steps[i]); if (i < cur) driven.Followed++; }
+            if (Lesson.Options.MinFastM > 0) driven.FastM += RoutePlanner.FastMetres(Sim.Track, behind, Lesson.Options.FastKmh);
+            if (Lesson.Options.MinCrossings > 0) driven.Crossings += RoutePlanner.CrossingsOnWay(Sim.Track, behind);
+
+            var plan = Rerouter.From(Sim.Track, roads, Lesson, cur, now, Sim.Ego.Pos, driven, Sim.Track.TimeoutS - Sim.Time);
+            bool lost = plan == null || plan.Short;
+            Emit(new LessonEvent { Kind = LessonEventKind.StepMissed, StepId = step.Id, NewRoute = !lost, NoWayBack = lost });
+            before += cur + 1; cur = 0; announced = false; inStopZone = false; road = now; elsewhere = null;
+            // No road from here that a lesson can end on: it ends now, not passed.
+            Lesson = plan ?? new Lesson { Id = Lesson.Id, TrackId = Lesson.TrackId, Options = Lesson.Options, StartRoad = now, StartPos = Sim.Ego.Pos, PassMinScore = Lesson.PassMinScore, Short = true };
+        }
+
         void Miss(int i, bool timedOut, bool notStopped = false)
         {
-            missed[i] = true;
+            anyMissed = true;
             RouteLost += Lesson.MissedStepPoints;
             Emit(new LessonEvent { Kind = LessonEventKind.StepMissed, StepId = Lesson.Steps[i].Id, Points = Lesson.MissedStepPoints, TimedOut = timedOut, NotStopped = notStopped });
         }
@@ -355,6 +423,8 @@ namespace DriveSim.Sim
                 case LessonEventKind.Instruction: return Direction(e, sv);
                 case LessonEventKind.StepDone: return sv ? "Bra." : "Good.";
                 case LessonEventKind.StepMissed:
+                    if (e.NewRoute) return sv ? "Ingen fara, jag hittar en ny väg. Kör vidare." : "No problem, I'll find a new way. Keep driving.";
+                    if (e.NoWayBack) return sv ? "Härifrån kommer vi inte tillbaka. Vi får ta lektionen igen." : "We can't get back from here. We'll have to take the lesson again.";
                     if (e.TimedOut) return sv ? "Tiden tog slut innan vi kom fram." : "We ran out of time before we got there.";
                     if (e.NotStopped) return sv ? "Du stannade inte där jag sa." : "You didn't stop where I said.";
                     return sv ? "Det där var fel väg." : "That was the wrong way.";
@@ -386,7 +456,7 @@ namespace DriveSim.Sim
                 case LessonEventKind.Instruction:
                     return "ins-" + Names[(int)e.Instruction] + (e.Instruction == Instruction.RoundaboutExit ? "-" + e.Exit : "") + "-d" + e.DistanceM;
                 case LessonEventKind.StepDone: return "done";
-                case LessonEventKind.StepMissed: return e.TimedOut ? "missed-timeout" : e.NotStopped ? "missed-no_stop" : "missed-wrong_way";
+                case LessonEventKind.StepMissed: return e.NewRoute ? "route-new" : e.NoWayBack ? "route-no_way_back" : e.TimedOut ? "missed-timeout" : e.NotStopped ? "missed-no_stop" : "missed-wrong_way";
                 case LessonEventKind.RuleFault:
                     string t = Array.IndexOf(FaultTypes, e.RuleType) >= 0 ? e.RuleType : "other";
                     if (t == Simulation.InstructorSpeedFault) return "brake-speed";
@@ -421,7 +491,8 @@ namespace DriveSim.Sim
             switch (e.Kind)
             {
                 case LessonEventKind.StepDone: return LineTone.Good;
-                case LessonEventKind.StepMissed: case LessonEventKind.RuleFault: case LessonEventKind.InstructorBrake: return LineTone.Bad;
+                case LessonEventKind.StepMissed: return e.NewRoute || e.NoWayBack ? LineTone.Info : LineTone.Bad;
+                case LessonEventKind.RuleFault: case LessonEventKind.InstructorBrake: return LineTone.Bad;
                 case LessonEventKind.Finished: return e.Passed ? LineTone.Good : LineTone.Bad;
                 default: return LineTone.Info;
             }
@@ -446,6 +517,7 @@ namespace DriveSim.Sim
             all.Add(new LessonEvent { Kind = LessonEventKind.StepMissed });
             all.Add(new LessonEvent { Kind = LessonEventKind.StepMissed, TimedOut = true });
             all.Add(new LessonEvent { Kind = LessonEventKind.StepMissed, NotStopped = true });
+            all.Add(new LessonEvent { Kind = LessonEventKind.StepMissed, NewRoute = true }); all.Add(new LessonEvent { Kind = LessonEventKind.StepMissed, NoWayBack = true });
             all.Add(new LessonEvent { Kind = LessonEventKind.Finished, Passed = true });
             all.Add(new LessonEvent { Kind = LessonEventKind.Finished, Passed = false });
             all.Add(new LessonEvent { Kind = LessonEventKind.Finished, Passed = false, HitPedestrian = true });
