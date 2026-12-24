@@ -63,6 +63,20 @@
       "review": "pending"
     },
     {
+      "id": "rf.trafikregler.hastighetsgranser.anpassa",
+      "statement": {
+        "sv": "Hastigheten ska anpassas till vad trafiksäkerheten kräver, även om skylten tillåter mer.",
+        "en": "Speed must be adapted to what road safety requires, even if the sign allows more."
+      },
+      "source": {
+        "type": "TrF",
+        "ref": "3 kap. 14 §",
+        "url": "https://lagen.nu/1998:1276"
+      },
+      "confidence": "high",
+      "review": "pending"
+    },
+    {
       "id": "rf.trafikregler.hastighetsgranser.tattbebyggt",
       "statement": {
         "sv": "Inom tättbebyggt område är högsta tillåtna hastighet 50 km/h om inte annat är föreskrivet.",

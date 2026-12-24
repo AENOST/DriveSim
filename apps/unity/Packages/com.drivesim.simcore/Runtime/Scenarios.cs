@@ -24,6 +24,26 @@ namespace DriveSim.Sim
         public string Id, Area, After, TrackFile, TitleSv, TitleEn, GoalSv, GoalEn;
         public bool Ready;
         public int MinDecisions, MaxDecisions;
+        /// <summary>What it looks like: "clear", "rain" or "fog", as in course.json. Day unless Evening.</summary>
+        public string Weather = "clear"; public bool Evening;
+        /// <summary>Where the drive starts, when not where the track says (Track.StartOn).</summary>
+        public string StartRoad; public double StartAtM;
+        /// <summary>The way must have this many metres at this limit or higher (0 = does not matter).</summary>
+        public double FastKmh, MinFastM;
+        /// <summary>How far the driver sees, in metres, and the rule it is judged by (Sight.cs); 0 = not judged.</summary>
+        public double SightM; public string SightFactId;
+
+        /// <summary>Puts the drive's own conditions on a freshly loaded track, before the Simulation is made.</summary>
+        public void Prepare(Track t)
+        {
+            if (StartRoad != null) t.StartOn(StartRoad, StartAtM);
+            t.SightM = SightM; t.SightFactId = SightFactId;
+        }
+
+        public PlanOptions Plan()
+        {
+            return new PlanOptions { MinJunctions = MinDecisions, Junctions = MaxDecisions, AvoidEarlyDeadEnds = true, FastKmh = FastKmh, MinFastM = MinFastM };
+        }
         public readonly List<string> Facts = new List<string>();
     }
 
@@ -65,6 +85,27 @@ namespace DriveSim.Sim
                     s.MinDecisions = (int)Json.Num(Json.Get(d, "min_decisions", "scenario " + s.Id), "min_decisions");
                     s.MaxDecisions = (int)Json.Num(Json.Get(d, "max_decisions", "scenario " + s.Id), "max_decisions");
                     if (s.MinDecisions < 1 || s.MaxDecisions < s.MinDecisions) throw new CourseFormatException("scenario " + s.Id + ": need 1 <= min_decisions <= max_decisions");
+                }
+                string time = d.TryGetValue("time", out v) ? Json.Str(v, "time") : "day";
+                if (d.TryGetValue("weather", out v)) s.Weather = Json.Str(v, "weather");
+                if (s.Weather != "clear" && s.Weather != "rain" && s.Weather != "fog") throw new CourseFormatException("scenario " + s.Id + ": weather must be clear, rain or fog");
+                if (time != "day" && time != "evening") throw new CourseFormatException("scenario " + s.Id + ": time must be day or evening");
+                s.Evening = time == "evening";
+                if (d.TryGetValue("start", out v))
+                {
+                    var st = Json.Obj(v, "start");
+                    s.StartRoad = Json.Str(Json.Get(st, "road", "start"), "road"); s.StartAtM = Json.Num(Json.Get(st, "at_m", "start"), "at_m");
+                }
+                if (d.TryGetValue("fast_road", out v))
+                {
+                    var fr = Json.Obj(v, "fast_road");
+                    s.FastKmh = Json.Num(Json.Get(fr, "kmh", "fast_road"), "kmh"); s.MinFastM = Json.Num(Json.Get(fr, "min_m", "fast_road"), "min_m");
+                }
+                if (d.TryGetValue("sight", out v))
+                {
+                    var si = Json.Obj(v, "sight");
+                    s.SightM = Json.Num(Json.Get(si, "visibility_m", "sight"), "visibility_m"); s.SightFactId = Json.Str(Json.Get(si, "fact", "sight"), "fact");
+                    if (s.SightM <= 0) throw new CourseFormatException("scenario " + s.Id + ": visibility_m must be above 0");
                 }
                 if (list.All.Exists(x => x.Id == s.Id)) throw new CourseFormatException("duplicate scenario id " + s.Id);
                 list.All.Add(s);

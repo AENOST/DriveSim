@@ -179,8 +179,15 @@ and not only after a whole chapter. This changes the following. Everything else 
 - **K1, how a drive starts:** Kirill chose to wait until the web app and the game are one app. The map shows the drives and
   says that they can't be started yet.
 
-New scenarios, all `planned`: slippery road, darkness, fog and alcohol. Fog needs a rule that compares the
-stopping distance at the car's speed with how far the driver can see. Slippery road needs grip that changes with the road: rain is only a look today.
+- **§3, what a drive can judge:** a scenario can carry conditions of its own besides its track's rules. `sight` (SimCore `Sight.cs`)
+  faults a speed at which the car could not stop within `visibility_m`. It replaces §3a's `adapt_speed` where the reason to
+  slow down is what the driver sees: there is no invented km/h, only the distance, which is a teaching choice with a note. The stopping
+  distances are Trafikverket's published figures. It is never shown as a limit. The other cars keep to the same speed.
+- A scenario also states its `weather` and `time`, where on the track it starts (`start`), and that the way must include
+  a stretch of fast road (`fast_road`).
+
+New scenarios: **fog is `ready`** (judged and tested in SimCore; nothing in Unity loads scenarios yet). Slippery road, darkness and
+alcohol are `planned`. Slippery road needs grip that changes with the road: rain is only a look today.
 
 ## 7. Order of work, once K1–K3 are answered
 

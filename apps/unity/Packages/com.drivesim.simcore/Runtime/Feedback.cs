@@ -93,6 +93,9 @@ namespace DriveSim.Sim
             { "max_speed", (f, r, sv) => r == null ? null : sv
                 ? "Du körde i " + N0(f.SpeedKmh) + " km/h där högsta tillåtna hastighet är " + r.Kmh + " km/h."
                 : "You were doing " + N0(f.SpeedKmh) + " km/h where the limit is " + r.Kmh + " km/h." },
+            { Simulation.SightFault, (f, r, sv) => double.IsNaN(f.Measured) ? null : sv
+                ? "Du körde i " + N0(f.SpeedKmh) + " km/h. Då behöver du ungefär " + N0(f.Measured) + " meter för att stanna, och det är längre än du ser."
+                : "You were doing " + N0(f.SpeedKmh) + " km/h. At that speed you need about " + N0(f.Measured) + " metres to stop, which is further than you can see." },
             { "must_stop_at_signal", (f, r, sv) =>
                 {
                     if (double.IsNaN(f.Measured)) return null;
