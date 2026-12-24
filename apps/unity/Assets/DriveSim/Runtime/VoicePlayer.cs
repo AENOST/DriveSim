@@ -66,8 +66,11 @@ namespace DriveSim.Game
             if (source.isPlaying && p >= playingPriority) source.Stop();
         }
 
+        void OnDestroy() { DriverCockpit.TeacherTalks = false; }
+
         void Update()
         {
+            DriverCockpit.TeacherTalks = source.isPlaying;   // the one in the passenger seat moves with it
             if (source.isPlaying || queue.Count == 0) return;
             string key = queue[0].Key; playingPriority = queue[0].Value; queue.RemoveAt(0);
             string lang = Runner != null ? Runner.Language : "sv";

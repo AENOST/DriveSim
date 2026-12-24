@@ -230,11 +230,11 @@ namespace DriveSim.Game
 
             // Pedals: as see-through as the learner chose; blue while pressed.
             float ink = GameUI.InkAlpha;
-            Plate(brakeR, GameUI.Pedal(brake), brake);
+            Plate(brakeR, GameUI.Pedal(brake, true), brake);
             GUI.color = GameUI.Alpha(keep, ink);
             labelStyle.normal.textColor = brake ? GameUI.ActionInk : GameUI.Ink;   // stays readable on blue
             GUI.Label(new Rect(brakeR.x, brakeR.y, brakeR.width, brakeR.height - unit * 0.08f), pedal.Emergency ? (sv ? "NÖDBROMS" : "EMERGENCY") : (sv ? "BROMS" : "BRAKE"), labelStyle);
-            Plate(gasR, GameUI.Pedal(gas), gas);
+            Plate(gasR, GameUI.Pedal(gas, false), gas);
             GUI.color = GameUI.Alpha(keep, ink);
             labelStyle.normal.textColor = gas ? GameUI.ActionInk : GameUI.Ink;
             GUI.Label(new Rect(gasR.x, gasR.y, gasR.width, gasR.height - unit * 0.08f), "GAS", labelStyle);
