@@ -70,6 +70,13 @@ dotnet apps/unity/SimCore.Tests/bin/Debug/net8.0/SimCore.Tests.dll
   4. Storgatan
   5. Hela stan
 - **How a lesson opens.** Passing a lesson opens the next. The first is always open.
+- **The themes, after the course** (2026-12-24, `"theme": true`): junctions and signs, people on foot, the country road, fog, dark,
+  slippery road, alcohol. One subject each, open from the start, in any order.
+  - Fog, dark and alcohol are the roadmap's own drives (`"scenario"`: an id in `scenarios.json`). The others state their conditions in
+    the course file, in the same words (`Scenario.ReadConditions`).
+  - Slippery road and alcohol drive one stretch twice and compare the learner's own stopping distances (`TwoLaps`): no points,
+    nothing recorded. How slippery, how late and how blurred (`BlurredSight`) are teaching choices, and the end screen says so.
+    The slippery road has less grip but looks like any other: there is no ice to see. The teacher's steering stays on, also with late reactions.
 - **A new lesson is one entry in the course file:** a track, then either an authored `lesson` file or
   `min_decisions`/`max_decisions` for a planned route, plus a title and a goal.
 - **The teacher's introduction** (`intro` in the course file, 2026-12-24): what today's lesson is about, a line at a time, before the car

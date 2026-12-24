@@ -1,6 +1,6 @@
 {
   "schema": "drivesim.course/1",
-  "note": "The driving course: lessons in order, each opened by passing the one before. Add a lesson by adding an entry. 'lesson' names an authored file in ../lessons; without it the instructor plans a route with min_decisions..max_decisions junctions. 'weather' (clear, rain, fog) and 'time' (day, evening) are how it looks; left out means a clear day. 'intro' is what the teacher says before the learner drives off, one line at a time; after changing one, run SimCore.Tests with --write-voice. See SimCore Course.cs.",
+  "note": "The driving course: lessons in order, each opened by passing the one before. Add a lesson by adding an entry. 'lesson' names an authored file in ../lessons; without it the instructor plans a route with min_decisions..max_decisions junctions. 'weather' (clear, rain, fog) and 'time' (day, evening) are how it looks; left out means a clear day. 'intro' is what the teacher says before the learner drives off, one line at a time; after changing one, run SimCore.Tests with --write-voice. A lesson with 'theme' is open from the start; 'scenario' takes its track and conditions from ../scenarios/scenarios.json, and otherwise 'start', 'fast_road', 'min_crossings' and 'slippery' say them here (Scenario.ReadConditions). See SimCore Course.cs.",
   "lessons": [
     {
       "id": "c1.rondell",
@@ -98,6 +98,142 @@
           "Today we're driving through the whole town, and you'll use everything you have practised.",
           "On the country road the limit is 70, but in town it is lower. Follow the signs.",
           "It's evening, and people on foot are harder to see. Be ready to stop at the crossings."
+        ]
+      }
+    },
+    {
+      "id": "t1.korsningar", "theme": true,
+      "track": "track.town.block.001.json",
+      "min_decisions": 3, "max_decisions": 5,
+      "title": { "sv": "Korsningar och skyltar", "en": "Junctions and signs" },
+      "goal": { "sv": "Vem kör först? Högerregeln, väjningsplikt, stopplikt och trafikljus på samma tur.", "en": "Who goes first? The right-hand rule, give way, stop and traffic lights in one drive." },
+      "intro": {
+        "sv": [
+          "Idag handlar det om korsningar, och vem som får köra först.",
+          "Finns det inga skyltar gäller högerregeln: du väjer för den som kommer från höger.",
+          "Vid stopplikt ska hjulen stå helt still vid linjen, även om vägen ser tom ut."
+        ],
+        "en": [
+          "Today is about junctions, and who gets to go first.",
+          "With no signs, the right-hand rule applies: give way to traffic from your right.",
+          "At a stop sign the wheels must stand still at the line, even if the road looks empty."
+        ]
+      }
+    },
+    {
+      "id": "t2.gaende", "theme": true,
+      "track": "track.town.storgatan.001.json",
+      "min_crossings": 4, "min_decisions": 4, "max_decisions": 7,
+      "title": { "sv": "Gående i stan", "en": "People on foot" },
+      "goal": { "sv": "Många övergångsställen. Upptäck gående tidigt och släpp fram dem mjukt.", "en": "Many crossings. Spot people early and let them cross smoothly." },
+      "intro": {
+        "sv": [
+          "Idag tränar vi på gående. Vi kör över många övergångsställen.",
+          "Släpp fram den som är ute på övergångsstället eller just ska gå ut.",
+          "Släpp gasen tidigt när du ser skylten, så slipper du bromsa hårt."
+        ],
+        "en": [
+          "Today we practise people on foot. We'll drive over many crossings.",
+          "Give way to anyone on the crossing or just about to step onto it.",
+          "Ease off early when you see the sign, and you won't have to brake hard."
+        ]
+      }
+    },
+    {
+      "id": "t3.landsvag", "theme": true,
+      "track": "track.town.helastan.001.json",
+      "start": { "road": "landsvag_v_n1", "at_m": 250 },
+      "fast_road": { "kmh": 70, "min_m": 1500, "then_slower_m": 250 }, "min_decisions": 3, "max_decisions": 6,
+      "title": { "sv": "Landsvägen", "en": "The country road" },
+      "goal": { "sv": "Kör i 70, och var nere i rätt fart när gränsen sänks.", "en": "Drive at 70, and be down to the right speed when the limit drops." },
+      "intro": {
+        "sv": [
+          "Idag kör vi på landsvägen. Där gäller 70, och allt händer fortare.",
+          "Titta långt fram och håll dig i ditt eget körfält.",
+          "Var nere i den nya farten redan vid skylten, inte en bit efter den."
+        ],
+        "en": [
+          "Today we're on the country road. The limit is 70, and everything happens faster.",
+          "Look far ahead and stay in your own lane.",
+          "Be down to the new speed at the sign itself, not some way after it."
+        ]
+      }
+    },
+    {
+      "id": "t4.dimma", "theme": true,
+      "scenario": "sc.trafikregler.dimma",
+      "title": { "sv": "Köra i dimma", "en": "Driving in fog" },
+      "goal": { "sv": "Skylten säger 70, men du ser bara en kort bit. Anpassa farten efter vädret.", "en": "The sign says 70, but you only see a short way. Adapt your speed to the weather." },
+      "intro": {
+        "sv": [
+          "Idag kör vi i dimma, och då måste du anpassa dig efter vädret.",
+          "Skylten säger 70. Det är det högsta tillåtna, inte farten du måste hålla.",
+          "Kör så att du hinner stanna på den sträcka du ser."
+        ],
+        "en": [
+          "Today we're driving in fog, and you have to adapt to the weather.",
+          "The sign says 70. That is the most you may do, not a speed you have to keep.",
+          "Drive so that you can stop within the distance you can see."
+        ]
+      }
+    },
+    {
+      "id": "t5.morker", "theme": true,
+      "scenario": "sc.trafiksakerhet.morker",
+      "title": { "sv": "Köra i mörker", "en": "Driving in the dark" },
+      "goal": { "sv": "Gående utan reflex syns sent. Kom fram till varje övergångsställe beredd att stanna.", "en": "People without reflectors are seen late. Come up to every crossing ready to stop." },
+      "intro": {
+        "sv": [
+          "Idag är det kväll, och vi kör i mörker genom stan.",
+          "En gående utan reflex syns först på ungefär 20 meter i halvljus.",
+          "Sakta därför in före varje övergångsställe, även när det ser tomt ut."
+        ],
+        "en": [
+          "Today it's evening, and we're driving through town in the dark.",
+          "Without a reflector, someone is seen only from about 20 metres in dipped headlights.",
+          "So slow down before every crossing, even when it looks empty."
+        ]
+      }
+    },
+    {
+      "id": "t6.halka", "theme": true,
+      "track": "track.town.helastan.001.json",
+      "start": { "road": "landsvag_n_e1", "at_m": 200 },
+      "slippery": {
+        "friction": 0.25, "stops": 3,
+        "note": "Teaching choice: slippery enough to feel, against 0.8 on the dry road. It stands for no particular ice or tyre, and the end screen says so."
+      },
+      "facts": ["rf.trafiksakerhet.anpassa-hastighet.halka", "rf.trafiksakerhet.halka.kor-mjukt"],
+      "title": { "sv": "Halt väglag", "en": "Slippery road" },
+      "goal": { "sv": "Kör samma sträcka två gånger, först torr och sedan hal, och jämför hur långt bilen rullar innan den står still.", "en": "Drive the same stretch twice, first dry and then slippery, and compare how far the car goes before it stands still." },
+      "intro": {
+        "sv": [
+          "Idag ska du få känna på halka. Den syns ofta inte på vägen.",
+          "Vi kör samma sträcka två gånger: först torr, sedan hal.",
+          "Kör i ungefär 60. När jag säger stanna bromsar du tills bilen står still."
+        ],
+        "en": [
+          "Today you'll feel what a slippery road is like. Often you can't see it.",
+          "We drive the same stretch twice: first dry, then slippery.",
+          "Drive at about 60. When I say stop, brake until the car stands still."
+        ]
+      }
+    },
+    {
+      "id": "t7.alkohol", "theme": true,
+      "scenario": "sc.personliga.paverkad",
+      "title": { "sv": "Alkohol och körning", "en": "Alcohol and driving" },
+      "goal": { "sv": "Kör samma sträcka två gånger, sedan med sena reaktioner och suddig syn. Bara för att visa skillnaden.", "en": "Drive the same stretch twice, the second time with late reactions and blurred sight. Only to show the difference." },
+      "intro": {
+        "sv": [
+          "Idag visar jag varför man aldrig kör påverkad.",
+          "Vi kör samma sträcka två gånger. Andra gången reagerar bilen sent och sikten är suddig.",
+          "Kör i ungefär 60. När jag säger stanna bromsar du tills bilen står still."
+        ],
+        "en": [
+          "Today I'll show you why you never drive under the influence.",
+          "Same stretch, twice. The second time the car reacts late and your sight is blurred.",
+          "Drive at about 60. When I say stop, brake until the car stands still."
         ]
       }
     }

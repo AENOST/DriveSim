@@ -8,6 +8,11 @@
 // lesson is locked, open or passed is worked out from that record every time (Status), never stored, the same
 // rule as the web app's roadmap: a stored "unlocked" flag could disagree with what was actually passed. Records
 // merge by max-best / OR-passed / max-attempts, so playing on two devices can never lose a pass.
+//
+// After the course come the themes (Kirill, 2026-12-24: "today we're going in the fog. You have to adapt to the
+// weather"): one subject each, "theme": true, open from the start and in any order. A theme takes its track and its
+// conditions from a roadmap drive ("scenario": an id in scenarios.json) or states them itself, in the same words. One that
+// compares two laps (alcohol, slippery road) has no points and is never recorded.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -30,7 +35,13 @@ namespace DriveSim.Sim
         public string[] Intro(bool sv) { return sv ? IntroSv : IntroEn; }
         /// <summary>The voice clip for a line of the intro, e.g. intro-c1-rondell-1. No dots, for the reason in LessonText.Key.</summary>
         public string IntroKey(int line) { return "intro-" + Id.Replace('.', '-') + "-" + (line + 1); }
-        public bool Planned { get { return LessonFile == null; } }
+        /// <summary>Open from the start, outside the order of the course.</summary>
+        public bool Theme;
+        /// <summary>What the lesson asks for beyond its track: where it starts, how far one sees, and so on. Never null.</summary>
+        public Scenario Drive = new Scenario();
+        /// <summary>Planned: the instructor plans a route. Compares: the same stretch twice, no route and no points.</summary>
+        public bool Planned { get { return LessonFile == null && !Compares; } }
+        public bool Compares { get { return Drive.Compares; } }
         public string Title(bool sv) { return sv ? TitleSv : TitleEn; }
         public string Goal(bool sv) { return sv ? GoalSv : GoalEn; }
     }
@@ -71,7 +82,8 @@ namespace DriveSim.Sim
     {
         public readonly List<CourseStep> Steps = new List<CourseStep>();
 
-        public static Course Parse(string json)
+        /// <summary>drives: scenarios.json, for the lessons that name a roadmap drive.</summary>
+        public static Course Parse(string json, ScenarioList drives = null)
         {
             var c = new Course();
             Dictionary<string, object> root;
@@ -87,22 +99,28 @@ namespace DriveSim.Sim
                 var s = new CourseStep
                 {
                     Id = Json.Str(Json.Get(d, "id", "lesson"), "id"),
-                    TrackFile = Json.Str(Json.Get(d, "track", "lesson"), "track"),
                     LessonFile = d.TryGetValue("lesson", out v) && v != null ? Json.Str(v, "lesson") : null,
                     TitleSv = Json.Str(Json.Get(title, "sv", "title"), "sv"), TitleEn = Json.Str(Json.Get(title, "en", "title"), "en"),
                     GoalSv = Json.Str(Json.Get(goal, "sv", "goal"), "sv"), GoalEn = Json.Str(Json.Get(goal, "en", "goal"), "en"),
                 };
-                if (s.Planned)
+                string where = "lesson " + s.Id;
+                s.Theme = d.TryGetValue("theme", out v) && Json.Bool(v, "theme");
+                if (d.TryGetValue("scenario", out v))
                 {
-                    s.MinDecisions = (int)Json.Num(Json.Get(d, "min_decisions", "lesson " + s.Id), "min_decisions");
-                    s.MaxDecisions = (int)Json.Num(Json.Get(d, "max_decisions", "lesson " + s.Id), "max_decisions");
-                    if (s.MinDecisions < 1 || s.MaxDecisions < s.MinDecisions) throw new CourseFormatException("lesson " + s.Id + ": need 1 <= min_decisions <= max_decisions");
+                    string sid = Json.Str(v, "scenario");
+                    s.Drive = drives != null ? drives.Find(sid) : null;
+                    if (s.Drive == null || !s.Drive.Ready) throw new CourseFormatException(where + ": no ready scenario " + sid);
+                    foreach (var own in new[] { "track", "lesson", "weather", "time", "min_decisions", "max_decisions", "start" })
+                        if (d.ContainsKey(own)) throw new CourseFormatException(where + ": " + own + " comes from the scenario");
+                    s.TrackFile = s.Drive.TrackFile;
                 }
-                string weather = d.TryGetValue("weather", out v) && v != null ? Json.Str(v, "weather") : "clear", time = d.TryGetValue("time", out v) && v != null ? Json.Str(v, "time") : "day";
-                if (weather == "rain") s.Weather = Weather.Rain; else if (weather == "fog") s.Weather = Weather.Fog;
-                else if (weather != "clear") throw new CourseFormatException("lesson " + s.Id + ": weather must be clear, rain or fog");
-                if (time != "day" && time != "evening") throw new CourseFormatException("lesson " + s.Id + ": time must be day or evening");
-                s.Evening = time == "evening";
+                else
+                {
+                    s.TrackFile = Json.Str(Json.Get(d, "track", "lesson"), "track");
+                    if (s.LessonFile != null) s.Drive.ReadLook(d, where); else s.Drive.ReadConditions(d, where);
+                }
+                s.MinDecisions = s.Drive.MinDecisions; s.MaxDecisions = s.Drive.MaxDecisions; s.Evening = s.Drive.Evening;
+                s.Weather = s.Drive.Weather == "rain" ? Weather.Rain : s.Drive.Weather == "fog" ? Weather.Fog : Weather.Clear;
                 if (d.TryGetValue("intro", out v) && v != null)
                 {
                     var intro = Json.Obj(v, "intro");
@@ -138,11 +156,11 @@ namespace DriveSim.Sim
 
         public CourseStep Find(string id) { return Steps.Find(s => s.Id == id); }
 
-        /// <summary>Locked until the lesson before it is passed; the first is always open. From the record only.</summary>
+        /// <summary>Locked until the lesson before it is passed; the first, and every theme, is always open. From the record only.</summary>
         public StepStatus Status(int i, CourseProgress p)
         {
             if (p.Passed(Steps[i].Id)) return StepStatus.Passed;
-            return i == 0 || p.Passed(Steps[i - 1].Id) ? StepStatus.Open : StepStatus.Locked;
+            return i == 0 || Steps[i].Theme || p.Passed(Steps[i - 1].Id) ? StepStatus.Open : StepStatus.Locked;
         }
 
         /// <summary>Where to carry on: the first open lesson not yet passed, else the last one.</summary>

@@ -138,6 +138,8 @@ namespace DriveSim.Sim
         /// <summary>At least this many metres of the way where the limit is FastKmh or more (0 = does not matter). For a
         /// drive that is about such a road.</summary>
         public double FastKmh = 0, MinFastM = 0;
+        /// <summary>And at least this many where it is lower, for a drive about coming off such a road.</summary>
+        public double MinSlowM = 0;
         /// <summary>At least this many zebra crossings on the way (0 = does not matter).</summary>
         public int MinCrossings = 0;
     }
@@ -156,10 +158,11 @@ namespace DriveSim.Sim
             Lesson best = null;
             // A dead-end branch early on makes a one-instruction lesson. Walk again with the same RNG stream until a
             // walk is long enough; the result is still a pure function of track and seed.
-            for (int attempt = 0; attempt < 64; attempt++)
+            // A drive that asks much of its way may need more tries than that before one fits at all.
+            for (int attempt = 0; attempt < 64 || (best == null && attempt < 2000); attempt++)
             {
                 var l = Walk(t, rng, opt, seed);
-                if (l == null || (opt.MinFastM > 0 && FastMetres(t, l, opt.FastKmh) < opt.MinFastM) || (opt.MinCrossings > 0 && CrossingsOnWay(t, l) < opt.MinCrossings)) continue;
+                if (l == null || (opt.MinFastM > 0 && FastMetres(t, l, opt.FastKmh) < opt.MinFastM) || (opt.MinSlowM > 0 && SlowMetres(t, l, opt.FastKmh) < opt.MinSlowM) || (opt.MinCrossings > 0 && CrossingsOnWay(t, l) < opt.MinCrossings)) continue;
                 if (best == null || l.Steps.Count > best.Steps.Count) best = l;
                 if (l.Steps.Count - 1 >= opt.MinJunctions) return l;
             }
@@ -167,10 +170,14 @@ namespace DriveSim.Sim
         }
 
         /// <summary>How many metres of the planned way have this limit or a higher one.</summary>
-        public static double FastMetres(Track t, Lesson plan, double kmh)
+        public static double FastMetres(Track t, Lesson plan, double kmh) { return Metres(t, plan, k => k >= kmh); }
+        /// <summary>How many have a lower one.</summary>
+        public static double SlowMetres(Track t, Lesson plan, double kmh) { return Metres(t, plan, k => k < kmh); }
+
+        static double Metres(Track t, Lesson plan, Func<double, bool> limit)
         {
             var way = RouteOutline.Of(t, plan); double m = 0, k, tol;
-            for (int i = 1; i < way.Count; i++) if (t.SpeedLimitAt(way[i], out k, out tol) && k >= kmh) m += Vec2.Distance(way[i - 1], way[i]);
+            for (int i = 1; i < way.Count; i++) if (t.SpeedLimitAt(way[i], out k, out tol) && limit(k)) m += Vec2.Distance(way[i - 1], way[i]);
             return m;
         }
 
