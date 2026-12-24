@@ -8,7 +8,8 @@
 //
 // Where each reading comes from. The speed, the limit, the blinkers, the headlamps and D or R are the simulation's own.
 // Revs, gear number, temperature and fuel are worked out by Engine.cs, which is calculated from the speed and the
-// accelerator: the simulation has no engine. The red and yellow warning lamps light for a moment when the car is
+// accelerator: the simulation has no engine. Until the learner has pressed the start button everything is dark, and the
+// gear reads P until D is chosen (TrackRunner.StartCar.cs). The red and yellow warning lamps light for a moment when the car is
 // started, as in a real car, so that you can see that they work, and then go out. They stay out: nothing in the
 // simulation can break, and a lamp that lights without a reason would teach the wrong thing.
 using System.Collections.Generic;
@@ -36,15 +37,16 @@ namespace DriveSim.Game
         static Engine engine { get { return CarEngine.Engine; } }   // the same one that is heard (CarSound)
         Transform speedNeedle, revNeedle, tempNeedle, fuelNeedle, limitMark, figures;
         Renderer blinkL, blinkR; readonly List<Renderer> figureInks = new List<Renderer>(); Renderer speedInk, revInk; Mesh sweep; int[] sweepAll; int sweepShown = -1;
-        MeshFilter[] digits; MeshFilter gearNo; GameObject gearD, gearR, headlamp;
+        MeshFilter[] digits; MeshFilter gearNo; GameObject gearP, gearD, gearR, headlamp;
         readonly List<GameObject> checkLamps = new List<GameObject>(), engineLamps = new List<GameObject>();
         static Mesh[] digitMesh;
         int shownKmh = -1; float shownRpm, rpmSpeed;
 
         void Gauges(Indicator ind, bool reverse)
         {
-            var sim = Runner.Sim; var ego = sim.Ego; double t = sim.Time;
-            if (CarEngine.Follow(Runner)) shownRpm = (float)engine.Rpm;   // nobody was looking for a while
+            var sim = Runner.Sim; var ego = sim.Ego; double t = Runner.EngineSeconds;
+            bool lit = t >= 0, drive = Runner.CarStep == CarStartStep.Drive;   // lit: the start button has been pressed
+            if (CarEngine.Follow(Runner)) { shownRpm = (float)engine.Rpm; rpmSpeed = 0f; }   // off, or nobody was looking for a while
 
             // The same eased speed as the on-screen dial, so the two never disagree.
             float kmh = Speedometer.HasShown ? Speedometer.ShownKmh : Mathf.Abs((float)ego.Speed) * 3.6f;
@@ -52,11 +54,11 @@ namespace DriveSim.Game
             shownRpm = Mathf.SmoothDamp(shownRpm, (float)engine.Rpm, ref rpmSpeed, 0.05f);   // the simulation steps less often than the picture
             Turn(speedNeedle, DialDeg(kmh / MaxKmh)); Turn(revNeedle, DialDeg(shownRpm / MaxRpm));
             // Cold is at the left end, normal in the middle, too hot at the right end.
-            Turn(tempNeedle, SmallDeg(Mathf.InverseLerp(50f, 130f, (float)engine.TempC))); Turn(fuelNeedle, SmallDeg((float)(engine.FuelL / Engine.TankL)));
+            Turn(tempNeedle, SmallDeg(lit ? Mathf.InverseLerp(50f, 130f, (float)engine.TempC) : 0f)); Turn(fuelNeedle, SmallDeg(lit ? (float)(engine.FuelL / Engine.TankL) : 0f));
 
             double limit, over; bool hasLimit = sim.Track.SpeedLimitAt(ego.Pos, out limit, out over);
-            On(limitMark, hasLimit && limit <= MaxKmh); if (hasLimit) Turn(limitMark, DialDeg((float)limit / MaxKmh));
-            ShowLimit(hasLimit ? (int)limit : 0);
+            On(limitMark, lit && hasLimit && limit <= MaxKmh); if (hasLimit) Turn(limitMark, DialDeg((float)limit / MaxKmh));
+            ShowLimit(lit && hasLimit ? (int)limit : 0); On(figures, lit);
             // Yellow above the limit, red where the simulation starts counting it as a fault: as the on-screen dial.
             Color state = !hasLimit || whole <= limit + 0.5 ? GameUI.Ink : whole <= limit + over ? GameUI.Yellow : GameUI.Bad;
             Ink(figureInks, Mat(state, true)); Ink(speedInk, Mat(state == GameUI.Ink ? GameUI.Accent : state, true));
@@ -64,12 +66,12 @@ namespace DriveSim.Game
             if (whole != shownKmh) { shownKmh = whole; Figure(digits, whole); figures.localPosition = new Vector3((whole >= 100 ? 0f : whole >= 10 ? -0.5f : -1f) * FigureStep, 0f, 0f); }
 
             bool flash = Mathf.Repeat(Time.time * 1.5f, 1f) < 0.5f;   // in step with the on-screen blinkers
-            On(blinkL, ind == Indicator.Left && flash); On(blinkR, ind == Indicator.Right && flash);
-            On(headlamp, Runner.Controls != null ? Runner.Controls.LightsOn : LookDirector.IsEvening);                     // when the car's headlamps are lit
-            On(gearD, !reverse); On(gearR, reverse); On(gearNo, !reverse); gearNo.sharedMesh = digitMesh[engine.Gear];
-            bool check = t < LampCheckS;
+            On(blinkL, lit && ind == Indicator.Left && flash); On(blinkR, lit && ind == Indicator.Right && flash);
+            On(headlamp, lit && (Runner.Controls != null ? Runner.Controls.LightsOn : LookDirector.IsEvening));                // when the car's headlamps are lit
+            On(gearP, lit && !drive); On(gearD, drive && !reverse); On(gearR, drive && reverse); On(gearNo, drive && !reverse); gearNo.sharedMesh = digitMesh[engine.Gear];
+            bool check = lit && t < LampCheckS;
             foreach (var l in checkLamps) On(l, check);
-            foreach (var l in engineLamps) On(l, !engine.Running);    // oil pressure and charging come with the engine
+            foreach (var l in engineLamps) On(l, lit && !engine.Running);    // oil pressure and charging come with the engine
         }
 
         GameObject limitSign; MeshFilter[] limitDigits; int shownLimit = -1;
@@ -168,6 +170,7 @@ namespace DriveSim.Game
             for (int i = 0; i < 3; i++) { digits[i] = Glyph(figures, ink, new Vector3((i - 1) * FigureStep, FigureY, 0f), 1f); figureInks.Add(digits[i].GetComponent<Renderer>()); }
             Material green = Mat(LampGreen, true), orange = Mat(BrakeArc, true), yellow = Mat(WarnYellow, true);
             // The gear stands in the rev counter where the speed stands in the speedometer.
+            gearP = Icon(revs, ink, new Vector3(0f, FigureY, 0f), FigureW, FigureH, FigureLine, new float[] { 0, 0, 0, 1, .7f, 1, .96f, .88f, .96f, .60f, .7f, .47f, 0, .47f });
             gearD = Icon(revs, ink, new Vector3(-0.0086f, FigureY, 0f), FigureW, FigureH, FigureLine, new float[] { 0, 0, 0, 1, .55f, 1, .86f, .86f, 1, .62f, 1, .38f, .86f, .14f, .55f, 0, 0, 0 });
             gearR = Icon(revs, orange, new Vector3(0f, FigureY, 0f), FigureW, FigureH, FigureLine, new float[] { 0, 0, 0, 1, .7f, 1, .96f, .88f, .96f, .60f, .7f, .47f, 0, .47f }, new float[] { .5f, .47f, 1, 0 });
             gearNo = Glyph(revs, ink, new Vector3(0.0086f, FigureY, 0f), 1f);

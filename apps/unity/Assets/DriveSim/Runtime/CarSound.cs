@@ -1,7 +1,7 @@
 // The learner's own car, heard (Kirill, 2026-12-24: "Can you also add car sound?", "and also like blinkers, turning on some
 // buttons and stuff like that"). The engine follows the same revs as the rev counter (CarEngine) and the accelerator; road,
 // wind, rain and brakes follow the speed; the blinker ticks with its lamps; the stalk, the light switch and the gear
-// lever click. Lower while the teacher speaks. How loud and at what pitch is decided in SimCore (CarSoundMix), tested there.
+// lever click, and the starter turns when the learner presses the start button. Lower while the teacher speaks. How loud and at what pitch is decided in SimCore (CarSoundMix), tested there.
 //
 // The clips are CC0 recordings of real cars, or made by us (ASSETS.md says which). Pausing silences all of
 // it through AudioListener.pause, as it does the teacher. Traffic makes no sound yet.
@@ -58,7 +58,7 @@ namespace DriveSim.Game
         EngineRow inside, outside;
         AudioSource roadIn, roadOut, wet, wind, rain, brake, squeal, starter, effects, menu;
         AudioClip clipTick, clipTock, clipStalk, clipSwitch, clipGear, clipMenu, clipThud, clipCrashIn, clipCrashOut;
-        bool ready, synced, lights, reverse, cranked;
+        bool ready, synced, lights, reverse, parked, cranked;
 
         void Awake()
         {
@@ -128,14 +128,16 @@ namespace DriveSim.Game
 
             float fx = (float)mix.Effects * volume;
             if (!driving) { cranked = false; synced = false; if (starter.isPlaying) starter.volume = fx * StartLevel; relay.Step(controls != null ? controls.Indicator : Indicator.Off, Time.time); return; }
-            // The key: once, as the engine begins to turn.
-            if (!CarEngine.Engine.Running && !cranked) { cranked = true; if (starter.clip != null) starter.Play(); }
+            // The start button: once, as the starter motor begins to turn.
+            if (Runner.EngineSeconds < 0f) cranked = false;
+            else if (!CarEngine.Engine.Running && !cranked) { cranked = true; if (starter.clip != null) starter.Play(); }
             starter.volume = fx * StartLevel;
             if (controls == null) return;
             // The first moment of a drive only notes how the switches stand.
-            if (!synced) { synced = true; lights = controls.LightsOn; reverse = controls.Reverse; }
+            if (!synced) { synced = true; lights = controls.LightsOn; reverse = controls.Reverse; parked = Runner.CarStep != CarStartStep.Drive; }
             if (controls.LightsOn != lights) { lights = controls.LightsOn; Hit(clipSwitch, fx * SwitchLevel); }
-            if (controls.Reverse != reverse) { reverse = controls.Reverse; Hit(clipGear, fx * GearLevel); }
+            bool inPark = Runner.CarStep != CarStartStep.Drive;
+            if (controls.Reverse != reverse || inPark != parked) { reverse = controls.Reverse; parked = inPark; Hit(clipGear, fx * GearLevel); }
             relay.Step(controls.Indicator, Time.time);
             if (relay.Stalk) Hit(clipStalk, fx * StalkLevel);
             if (relay.Tick) Hit(clipTick, fx * TickLevel); else if (relay.Tock) Hit(clipTock, fx * TickLevel * 0.8f);
