@@ -29,6 +29,8 @@ The rules are in `docs/design/adr/0015-third-party-3d-models.md`. In short: **CC
 | `Mint/Resources/DriveSim/CC0/Vehicles/lorry-a/` | Refrigerated Truck (downloaded 2026-12-23) | Mint (made with its text-to-3D tool) | CC0-1.0 | https://mint.gg/free-3d-models/refrigerated-truck |
 | `Mint/Resources/DriveSim/CC0/Vehicles/bus-a/` | City Transit Bus (downloaded 2026-12-23) | Mint (made with its text-to-3D tool) | CC0-1.0 | https://mint.gg/free-3d-models/city-transit-bus |
 | `Mint/Resources/DriveSim/CC0/People/child-a/` | Realistic boy (downloaded 2026-12-23) | Mint (made with its text-to-3D tool) | CC0-1.0 | https://mint.gg/free-3d-models/realistic-boy |
+| `Mint/Resources/DriveSim/CC0/People/instructor/` | Realistic middle aged woman (body, hands removed) with the head of Young woman, https://mint.gg/free-3d-models/young-woman-head (both downloaded 2026-12-24); joined, moved to one skeleton and one texture | Mint (made with its text-to-3D tool) | CC0-1.0 | https://mint.gg/free-3d-models/realistic-middle-aged-woman |
+| `Mint/Resources/DriveSim/CC0/People/learner/` | Man in raincoat (body, hands removed) with the head of Young man, https://mint.gg/free-3d-models/young-man-head (both downloaded 2026-12-24); joined, moved to one skeleton and one texture, skin made less pale | Mint (made with its text-to-3D tool) | CC0-1.0 | https://mint.gg/free-3d-models/man-in-raincoat |
 | `Mint/Resources/DriveSim/CC0/People/man-a/` | Man in casual clothes (downloaded 2026-12-23) | Mint (made with its text-to-3D tool) | CC0-1.0 | https://mint.gg/free-3d-models/man-in-casual-clothes |
 | `Mint/Resources/DriveSim/CC0/People/man-b/` | Realistic bearded man (downloaded 2026-12-23) | Mint (made with its text-to-3D tool) | CC0-1.0 | https://mint.gg/free-3d-models/realistic-bearded-man |
 | `Mint/Resources/DriveSim/CC0/People/man-c/` | Realistic old man (downloaded 2026-12-23) | Mint (made with its text-to-3D tool) | CC0-1.0 | https://mint.gg/free-3d-models/realistic-old-man |
@@ -52,3 +54,6 @@ tyres and dark wheel arches (made here), so that they can roll and steer.
 The people from Mint are changed from the originals: real heights, about 5,200 triangles close by with two lighter
 versions for a distance, a skeleton (the originals are still figures), and for ten of them a second set of clothes
 colours. They are drawings of nobody in particular: made by a tool from words, not scanned from real people.
+
+The instructor and the learner in the car are seen from an arm's length, so each is a body and a more detailed head from two
+CC0 models joined together: 33,118 and 37,437 triangles, one texture, no lighter versions, hands from our own code.

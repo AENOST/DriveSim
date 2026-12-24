@@ -56,7 +56,7 @@ namespace DriveSim.Sim
         {
             sinceStart += dt; sinceShift += dt;
             // A foot on and off a button is not a foot on a pedal: the gearbox sees it evened out.
-            load += (throttle - load) * (1 - Math.Exp(-dt / (throttle > load ? 0.35 : 1.2)));
+            load += (throttle - load) * (1 - Math.Exp(-dt / (throttle > load ? 0.28 : 1.2)));
             if (reverse || Math.Abs(speed) < 0.3) Gear = 1;
             else if (sinceShift > 0.9)
             {
@@ -80,13 +80,13 @@ namespace DriveSim.Sim
         {
             double wheels = reverse ? Math.Abs(speed) / WheelRollM * 60 * ReverseRatio : RpmIn(Gear, speed);
             // The converter: standing still, the accelerator revs the engine a little against it; at speed it hardly slips.
-            double slip = load * 1100 * Clamp01(1 - wheels / 2600);
-            return Math.Min(MaxRpm, Math.Max(wheels + slip, Idle + load * 1000));
+            double slip = load * 1300 * Clamp01(1 - wheels / 3000);
+            return Math.Min(MaxRpm, Math.Max(wheels + slip, Idle + load * 1300));
         }
 
         static double RpmIn(int gear, double speed) { return Math.Abs(speed) / WheelRollM * 60 * Ratio[gear - 1]; }
-        static double UpAt(double load) { return 2200 + 1600 * load; }
-        static double DownAt(double load) { return 1000 + 650 * load; }
+        static double UpAt(double load) { return 2200 + 2300 * load; }
+        static double DownAt(double load) { return 1000 + 1000 * load; }
         static double Clamp01(double v) { return double.IsNaN(v) || v < 0 ? 0 : v > 1 ? 1 : v; }
     }
 }
