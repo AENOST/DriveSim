@@ -38,10 +38,17 @@ namespace DriveSim.Game
         static readonly Engine engine = new Engine();
         Transform speedNeedle, revNeedle, tempNeedle, fuelNeedle, limitMark, figures;
         Renderer blinkL, blinkR; readonly List<Renderer> figureInks = new List<Renderer>(); Renderer speedInk, revInk; Mesh sweep; int[] sweepAll; int sweepShown = -1;
-        MeshFilter[] digits; MeshFilter gearNo; GameObject gearP, gearD, gearR, headlamp;
+        MeshFilter[] digits; MeshFilter gearNo; GameObject gearP, gearD, gearR, headlamp, asleep;
         readonly List<GameObject> checkLamps = new List<GameObject>(), engineLamps = new List<GameObject>();
         static Mesh[] digitMesh;
         int shownKmh = -1; double lastTime = -1; float shownRpm, rpmSpeed;
+
+        /// <summary>The engine is off, or the next lesson is being made: black dials and a black screen, whatever they showed last.</summary>
+        void Sleep()
+        {
+            On(asleep, true); On(limitSign, false); On(blinkL, false); On(blinkR, false); On(headlamp, false);
+            if (mapMaterial != null) { Vector4 v = mapMaterial.GetVector("_Scale"); v.w = 0f; mapMaterial.SetVector("_Scale", v); }
+        }
 
         void Gauges(Indicator ind, bool reverse)
         {
@@ -56,6 +63,8 @@ namespace DriveSim.Game
                 else engine.Step(ego.Speed, gas, reverse, t - lastTime);
                 lastTime = t;
             }
+
+            if (lit) On(asleep, false); else Sleep();
 
             // The same eased speed as the on-screen dial, so the two never disagree.
             float kmh = Speedometer.HasShown ? Speedometer.ShownKmh : Mathf.Abs((float)ego.Speed) * 3.6f;
@@ -192,6 +201,13 @@ namespace DriveSim.Game
             s.Pen(dim, new[] { new float[] { 0, 0, 0, 1, .6f, 1, .6f, 0, 0, 0 }, new float[] { 0, .55f, .6f, .55f }, new float[] { .6f, .45f, .8f, .45f, .8f, .1f, 1, .1f, 1, .75f, .8f, .95f } }, fuel + new Vector3(-0.0035f, -0.0125f, 0f), 0.007f, 0.0075f, 0.0009f);   // a petrol pump
             s.Place(Vector3.zero);
             tempNeedle = Needle(Child("temperature", mid, heat + new Vector3(0f, 0f, -0.0012f), Quaternion.identity), SmallR * 1.02f, 0.0016f, 0.0030f); fuelNeedle = Needle(Child("fuel", mid, fuel + new Vector3(0f, 0f, -0.0012f), Quaternion.identity), SmallR * 1.02f, 0.0016f, 0.0030f);
+
+            // Black glass over the dials while the engine is off, as when a car's display is dark.
+            asleep = Child("asleep", root, at + tip * new Vector3(0f, 0f, -0.0095f), tip).gameObject;
+            var dark = new ShapeSink();
+            for (int side = -1; side <= 1; side += 2) { dark.Place(new Vector3(side * DialX, 0f, 0f)); dark.Turned(gloss, new[] { DialR * 1.01f, 0f, 0f, 0f }, 96); }
+            dark.Place(Vector3.zero); dark.Round(gloss, new Vector3(0f, -0.022f, 0f), new Vector3(0.044f, 0.078f, 0.001f), 0.0004f);
+            dark.Flush(asleep.transform);
 
             // Above the sign the blinkers and the dipped headlamps. The lamps a car tests when it starts are in the dials, where
             // nothing is to be seen once they are out.
