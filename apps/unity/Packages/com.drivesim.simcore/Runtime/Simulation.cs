@@ -1462,7 +1462,7 @@ namespace DriveSim.Sim
                         }
                     if (headway < 2 * spec.MinS) Exp(spec.Type).Seconds += Dt;   // close enough behind someone that the gap mattered
                     if (headway < spec.MinS) st.Over += Dt; else st.Over = 0;
-                    if (st.Over >= 1.0 && Time - st.LastFault >= 5.0) { st.LastFault = Time; AddFault(spec.Id, spec.FactId, spec.Severity, headway); }
+                    if (st.Over >= 1.0 && Time - st.LastFault >= 5.0) { st.LastFault = Time; if (!JustBrakedForCar) AddFault(spec.Id, spec.FactId, spec.Severity, headway); }
                 }
             }
             if (underLimit) Exp("max_speed").Seconds += Dt;

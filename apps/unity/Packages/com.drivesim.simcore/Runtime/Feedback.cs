@@ -133,6 +133,9 @@ namespace DriveSim.Sim
             { Simulation.InstructorSpeedFault, (f, r, sv) => double.IsNaN(f.Measured) ? null : sv
                 ? "Du körde i " + N0(f.SpeedKmh) + " km/h där gränsen är " + N0(f.Measured) + " km/h, så läraren bromsade åt dig."
                 : "You were doing " + N0(f.SpeedKmh) + " km/h where the limit is " + N0(f.Measured) + " km/h, so the instructor braked for you." },
+            { Simulation.InstructorCarFault, (f, r, sv) => sv
+                ? "Du höll " + N0(f.SpeedKmh) + " km/h mot ett annat fordon och bromsade inte i tid, så läraren bromsade åt dig."
+                : "You were doing " + N0(f.SpeedKmh) + " km/h towards another vehicle and did not brake in time, so the instructor braked for you." },
             { Simulation.InstructorSteerFault, (f, r, sv) => f.Measured > 0
                 ? (sv ? "Bilen var på väg av vägen (i " + N0(f.SpeedKmh) + " km/h) och du styrde inte tillbaka i tid, så läraren tog ratten."
                       : "The car was leaving the road (at " + N0(f.SpeedKmh) + " km/h) and you did not steer back in time, so the instructor took the wheel.")

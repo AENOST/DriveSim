@@ -349,7 +349,7 @@ namespace DriveSim.Sim
         static readonly string[] Names = { "follow_road", "turn_left", "turn_right", "roundabout_exit", "finish", "straight", "stop_here" };
         static readonly string[] OrdSv = { "första", "andra", "tredje", "fjärde", "femte", "sjätte" };
         static readonly string[] OrdEn = { "first", "second", "third", "fourth", "fifth", "sixth" };
-        static readonly string[] FaultTypes = { "max_speed", "must_yield", "min_following_time", "must_stop", "collision", "must_yield_pedestrian", "hit_pedestrian", "must_stop_at_signal", "keep_right", "instructor_brake", Simulation.InstructorSpeedFault, Simulation.InstructorSteerFault, Simulation.SightFault, Simulation.DarkCrossingFault };
+        static readonly string[] FaultTypes = { "max_speed", "must_yield", "min_following_time", "must_stop", "collision", "must_yield_pedestrian", "hit_pedestrian", "must_stop_at_signal", "keep_right", "instructor_brake", Simulation.InstructorSpeedFault, Simulation.InstructorCarFault, Simulation.InstructorSteerFault, Simulation.SightFault, Simulation.DarkCrossingFault };
 
         public static string InstructionName(Instruction i) { return Names[(int)i]; }
 
@@ -379,6 +379,7 @@ namespace DriveSim.Sim
                 case LessonEventKind.RuleFault: return Fault(e, sv);
                 case LessonEventKind.InstructorBrake:
                     if (e.Brake == BrakeReason.Pedestrian) return FaultLine(Simulation.InstructorBrakeFault, 0, sv);
+                    if (e.Brake == BrakeReason.Vehicle) return FaultLine(Simulation.InstructorCarFault, 0, sv);
                     return FaultLine(e.Brake == BrakeReason.Lane ? Simulation.InstructorSteerFault : Simulation.InstructorSpeedFault, 0, sv);
                 case LessonEventKind.LaneWarning:
                     if (e.OffRoad) return sv ? "Du är på väg av vägen. Styr tillbaka." : "You're leaving the road. Steer back.";
@@ -413,7 +414,7 @@ namespace DriveSim.Sim
                     string t = Array.IndexOf(FaultTypes, e.RuleType) >= 0 ? e.RuleType : "other";
                     if (t == Simulation.InstructorSpeedFault) return "brake-speed";
                     return "fault-" + t + (t == "max_speed" ? "-" + ((int)Math.Round(e.Kmh)).ToString(System.Globalization.CultureInfo.InvariantCulture) : "");
-                case LessonEventKind.InstructorBrake: return e.Brake == BrakeReason.Pedestrian ? "fault-instructor_brake" : e.Brake == BrakeReason.Lane ? "fault-instructor_steer" : "brake-speed";
+                case LessonEventKind.InstructorBrake: return e.Brake == BrakeReason.Pedestrian ? "fault-instructor_brake" : e.Brake == BrakeReason.Vehicle ? "fault-instructor_brake_car" : e.Brake == BrakeReason.Lane ? "fault-instructor_steer" : "brake-speed";
                 case LessonEventKind.LaneWarning: return e.OffRoad ? "lane-off_road" : "lane-keep";
                 case LessonEventKind.Finished: return e.HitPedestrian ? "finish-hit_pedestrian" : e.Crashed ? "finish-crash" : e.Left == LeftArea.OffRoad ? "finish-off_road" : e.Left == LeftArea.RoadEnd ? "finish-road_end" : e.Passed ? "finish-pass" : "finish-fail";
                 case LessonEventKind.SpeedLimit: return "limit-" + ((int)Math.Round(e.Kmh)).ToString(System.Globalization.CultureInfo.InvariantCulture);
@@ -556,6 +557,7 @@ namespace DriveSim.Sim
                 case "must_yield_pedestrian": return sv ? "Du måste släppa fram gående vid övergångsstället." : "Give way to people on the crossing or about to step onto it.";
                 case "instructor_brake": return sv ? "Jag bromsade! Det var en gående framför bilen." : "I braked! There was a pedestrian in front of the car.";
                 case Simulation.InstructorSpeedFault: return sv ? "Jag bromsar. Du kör för fort." : "I'm braking. You're going too fast.";
+                case Simulation.InstructorCarFault: return sv ? "Jag bromsade! Du var på väg in i ett annat fordon." : "I braked! You were about to hit another vehicle.";
                 case Simulation.InstructorSteerFault: return sv ? "Jag tar ratten och styr tillbaka bilen." : "I'm taking the wheel to steer us back.";
                 case "keep_right": return sv ? "Håll till höger. Du körde på fel sida av vägen." : "Keep right. You were on the wrong side of the road.";
             }
