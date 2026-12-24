@@ -63,6 +63,14 @@ namespace SimCore.Tests
                 Environment.Exit(failed == 0 ? 0 : 1);
             }
 
+            // Only the dashboard's engine: dotnet SimCore.Tests.dll --only-engine
+            if (Array.IndexOf(args, "--only-engine") >= 0)
+            {
+                EngineTests();
+                Console.WriteLine(failed == 0 ? "✔ engine OK – " + n + " assertions" : "✖ engine: " + failed + " of " + n + " assertions failed");
+                Environment.Exit(failed == 0 ? 0 : 1);
+            }
+
             // Only the instructor's steering: dotnet SimCore.Tests.dll --only-steering
             int only = Array.IndexOf(args, "--only-steering"), part = 0;
             if (only >= 0)
@@ -1213,6 +1221,7 @@ namespace SimCore.Tests
             SummaryTests(root);
             HudSizeTests();
             InstructorBrakeTests(root);
+            EngineTests();
             InstructorSteeringTests(root);
             PracticeAreaTests(root);
             if (!noTowns) { CourseTests(root); LivelyLessons(root); PeopleRoundTheBlocks(root, "helastan", 1500); PeopleRoundTheBlocks(root, "storgatan", 200); }

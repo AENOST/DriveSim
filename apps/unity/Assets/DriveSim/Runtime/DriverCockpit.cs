@@ -1,8 +1,8 @@
 // What you see from the driver's seat (Kirill, 2026-12-13): dashboard, a steering wheel that turns with the
 // steering, a dial whose needle shows the speed, A-pillars, roof lining, door tops, mirror, and the bonnet in the
 // car's own paint. Built in code (ShapeSink), no assets, like the rest of the car. Much more detailed since 2026-12-22
-// (Kirill): shaped dashboard with stitching, vents, centre screen, console, doors, seats, and a cluster whose every
-// light and needle shows something real - speed, how hard the car accelerates or brakes, blinkers, and D or R.
+// (Kirill): shaped dashboard with stitching, vents, centre screen, console, doors and seats. The dials and warning lamps
+// are in DriverCockpit.Gauges.cs, the map on the centre screen in DriverCockpit.Screen.cs.
 //
 // While it shows, the car's outside body still casts its shadow but is not drawn: from inside, its panels would
 // only get in the way. Visual only - the wheel and needle read the simulation, nothing here feeds it.
@@ -16,16 +16,13 @@ using UnityEngine.Rendering;
 
 namespace DriveSim.Game
 {
-    public sealed class DriverCockpit : MonoBehaviour
+    public sealed partial class DriverCockpit : MonoBehaviour
     {
         public TrackRunner Runner;
         [Tooltip("Steering wheel turns per road-wheel turn. Around 15 in a small car.")]
         public float SteeringRatio = 15f;
         [Tooltip("The dial's scale, as the on-screen speedometer's.")]
         public float MaxKmh = 140f;   // the same scale as the on-screen speedometer
-
-        [Tooltip("Full scale of the right-hand dial, in m/s2: accelerating to the right, braking to the left.")]
-        public float MaxAccel = 6f;
 
         // ---- LOOK: the Visual lane (Gemini) may change anything between here and END LOOK. Rules: docs/agents/figures.md
         static readonly Color SoftTop = new Color(0.17f, 0.175f, 0.185f), Panel = new Color(0.22f, 0.225f, 0.235f), Dark = new Color(0.06f, 0.063f, 0.07f);
@@ -37,10 +34,7 @@ namespace DriveSim.Game
         static readonly Color LampGreen = new Color(0.15f, 0.90f, 0.35f), LampOff = new Color(0.07f, 0.12f, 0.09f), BrakeArc = new Color(0.95f, 0.55f, 0.15f);
         // ---- END LOOK
 
-        Transform root, wheelSpin, needlePivot, powerPivot, stalk;
-        Renderer blinkL, blinkR; MeshFilter[] digits; GameObject gearD, gearR;
-        static Mesh[] digitMesh;
-        float accel, lastSpeed; int shownKmh = -1; double lastTime = -1;
+        Transform root, wheelSpin, stalk;
         Color paint = VisualLook.LearnerPaint;
         readonly Dictionary<Renderer, ShadowCastingMode> hidden = new Dictionary<Renderer, ShadowCastingMode>();
         bool shown;
@@ -50,7 +44,7 @@ namespace DriveSim.Game
             if (on && root == null) Build();
             if (root != null) root.gameObject.SetActive(on);
             if (on == shown) return;
-            shown = on;
+            shown = on; ShowsSpeed = on; ShowsMap = on && map != null; screenOn = 0f;
             if (on)
             {
                 hidden.Clear();
@@ -74,47 +68,20 @@ namespace DriveSim.Game
             var ego = Runner.Sim.Ego;
             // Sim: positive steer is to the left. Seen from the seat, a left turn of the wheel is counter-clockwise.
             if (wheelSpin != null) wheelSpin.localRotation = Quaternion.Euler(0f, 0f, (float)(ego.SteerAngle * Mathf.Rad2Deg) * SteeringRatio);
-            // The same eased speed as the on-screen dial when that is running, so the two never disagree.
-            float kmh = Speedometer.HasShown ? Speedometer.ShownKmh : Mathf.Abs((float)ego.Speed) * 3.6f;
-            if (needlePivot != null) needlePivot.localRotation = Quaternion.Euler(0f, 0f, DialDeg(kmh / MaxKmh));
-
-            // How hard it speeds up or slows down, measured from the speed itself.
-            double t = Runner.Sim.Time; float speed = Mathf.Abs((float)ego.Speed);
-            if (t < lastTime || lastTime < 0) { lastTime = t; lastSpeed = speed; accel = 0f; }
-            else if (t - lastTime > 1e-4)
-            {
-                float dt = (float)(t - lastTime);
-                accel = Mathf.Lerp(accel, (speed - lastSpeed) / dt, 1f - Mathf.Exp(-dt / 0.15f));
-                lastTime = t; lastSpeed = speed;
-            }
-            if (powerPivot != null) powerPivot.localRotation = Quaternion.Euler(0f, 0f, DialDeg(0.5f + 0.5f * Mathf.Clamp(accel / MaxAccel, -1f, 1f)));
-
-            int whole = Speedometer.HasShown ? Speedometer.ShownFigure : Mathf.RoundToInt(kmh);
-            if (whole != shownKmh && digits != null)
-            {
-                shownKmh = whole;
-                digits[0].sharedMesh = whole >= 100 ? digitMesh[whole / 100 % 10] : null;
-                digits[1].sharedMesh = whole >= 10 ? digitMesh[whole / 10 % 10] : null;
-                digits[2].sharedMesh = digitMesh[whole % 10];
-            }
             Indicator ind = Runner.Controls != null ? Runner.Controls.Indicator : Indicator.Off;
-            bool flash = Mathf.Repeat(Time.time * 1.5f, 1f) < 0.5f;   // in step with the on-screen blinkers
-            if (blinkL != null) blinkL.sharedMaterial = Mat(ind == Indicator.Left && flash ? LampGreen : LampOff, true);
-            if (blinkR != null) blinkR.sharedMaterial = Mat(ind == Indicator.Right && flash ? LampGreen : LampOff, true);
             if (stalk != null) stalk.localRotation = Quaternion.Euler(0f, 0f, ind == Indicator.Left ? 9f : ind == Indicator.Right ? -9f : 0f);
             bool reverse = Runner.Controls != null && Runner.Controls.Reverse;
-            if (gearD != null && gearD.activeSelf == reverse) { gearD.SetActive(!reverse); gearR.SetActive(reverse); }
+            Gauges(ind, reverse); ScreenMap(reverse);
             if (reversing != null && reversing.Glass.activeSelf != reverse) reversing.Glass.SetActive(reverse);
         }
 
         void OnDestroy()
         {
+            if (shown) ShowsSpeed = ShowsMap = false;
+            if (mapMaterial != null) Destroy(mapMaterial);
             if (mirrors != null) { foreach (var m in mirrors) m.Release(); reversing.Release(); }
             if (root != null) foreach (var mf in root.GetComponentsInChildren<MeshFilter>(true)) if (mf.sharedMesh != null && (digitMesh == null || System.Array.IndexOf(digitMesh, mf.sharedMesh) < 0)) Destroy(mf.sharedMesh);
         }
-
-        /// <summary>A dial's needle angle for 0..1 of its scale: from lower left, over the top, to lower right.</summary>
-        static float DialDeg(float k) { return Mathf.Lerp(125f, -125f, Mathf.Clamp01(k)); }
 
         // ---- building it. +z forward, so what faces the driver faces -z.
 
@@ -129,6 +96,7 @@ namespace DriveSim.Game
             s.Flush(root);
             Steering();
             Mirrors();
+            MapScreen();
         }
 
         void Dashboard(ShapeSink s)
@@ -206,8 +174,8 @@ namespace DriveSim.Game
         void Centre(ShapeSink s)
         {
             Material panel = Mat(Panel, false, 0.18f, Grain.Leather), dark = Mat(Dark, false, 0.12f), gloss = Mat(GlossBlack, false, 0.8f), satin = Mat(Satin, false, 0.55f, Grain.Brushed), leather = Mat(Leather, false, 0.22f, Grain.Leather);
-            // The screen stands on the dash, turned a little to the driver. Four plain menu tiles: nothing on it pretends
-            // to be a reading.
+            // The screen stands on the dash, turned a little to the driver. Four plain menu tiles, seen when the
+            // map is off: nothing on them pretends to be a reading.
             s.Place(DashScreen, ScreenTurn);
             s.Round(gloss, Vector3.zero, new Vector3(0.27f, 0.155f, 0.018f), 0.008f);
             s.Round(satin, new Vector3(0f, 0f, 0.003f), new Vector3(0.276f, 0.161f, 0.014f), 0.006f);
@@ -415,99 +383,6 @@ namespace DriveSim.Game
             // On a phone one mirror a frame, in turn; on a computer all of them.
             int n = Application.isMobilePlatform ? 1 : mirrors.Length;
             for (int i = 0; i < n; i++) { mirrors[turn].Draw(); turn = (turn + 1) % mirrors.Length; }
-        }
-
-        void Cluster(ShapeSink s)
-        {
-            Material top = Mat(SoftTop, false, 0.06f, Grain.Leather), gloss = Mat(GlossBlack, false, 0.3f), satin = Mat(Satin, false, 0.55f, Grain.Brushed), print = Mat(Print, true), dim = Mat(PrintDim, true);
-            Vector3 at = new Vector3(-0.37f, 0.938f, 1.80f); Quaternion tip = Quaternion.Euler(14f, 0f, 0f);   // tipped back towards the driver's eyes
-            // The hood: an arch over the dials.
-            var arch = new List<Vector3>();
-            for (int i = 0; i <= 14; i++) { float a = Mathf.PI * i / 14f; arch.Add(new Vector3(-0.37f + Mathf.Cos(a) * 0.175f, 0.905f + Mathf.Pow(Mathf.Max(0f, Mathf.Sin(a)), 0.5f) * 0.128f, 0f)); }
-            for (int i = 0; i < 14; i++)
-            {
-                Vector3 a = arch[i], b = arch[i + 1]; float yaw = Mathf.Atan2(b.y - a.y, b.x - a.x) * Mathf.Rad2Deg;
-                s.Place((a + b) * 0.5f + new Vector3(0f, 0f, 1.845f), Quaternion.Euler(0f, 0f, yaw));
-                s.Round(top, Vector3.zero, new Vector3(Vector3.Distance(a, b) + 0.012f, 0.014f, 0.16f), 0.005f);
-            }
-            s.Place(at, tip);
-            s.Round(gloss, new Vector3(0f, 0f, 0.012f), new Vector3(0.335f, 0.135f, 0.012f), 0.005f);
-            const float R = 0.054f, X = 0.098f;
-            var digitShapes = TrackView.Digits;
-            for (int d = -1; d <= 1; d += 2)
-            {
-                s.Place(at + tip * new Vector3(d * X, 0f, 0f), tip);
-                s.Turned(satin, new[] { R * 1.09f, 0.004f, R * 1.09f, -0.005f, R * 1.03f, -0.006f, R, -0.001f }, 32);
-                s.Turned(Mat(Dark, false, 0.12f), new[] { R, 0.002f, 0f, 0.002f }, 32);
-                int marks = d < 0 ? Mathf.RoundToInt(MaxKmh / 10f) : 12;
-                for (int k = 0; k <= marks; k++)
-                {
-                    float deg = DialDeg(k / (float)marks), rad = deg * Mathf.Deg2Rad; bool big = d < 0 ? k % 2 == 0 : k % 6 == 0;
-                    Vector3 dir = new Vector3(-Mathf.Sin(rad), Mathf.Cos(rad), 0f);
-                    Vector3 p0 = dir * (R * (big ? 0.80f : 0.87f)), p1 = dir * (R * 0.96f);
-                    Line(s, d < 0 || k == 6 ? print : k < 6 ? Mat(BrakeArc, true) : Mat(LampGreen, true), p0, p1, big ? 0.0022f : 0.0012f);
-                    if (d < 0 && k % 2 == 0) Number(s, print, digitShapes, k * 10, dir * (R * 0.62f), 0.0062f);
-                }
-            }
-            s.Place(Vector3.zero);
-            Transform speed = Child("speed", root, at + tip * new Vector3(-X, 0f, -0.004f), tip), power = Child("power", root, at + tip * new Vector3(X, 0f, -0.004f), tip);
-            needlePivot = Needle(speed, R); powerPivot = Needle(power, R);
-            // Between the dials: the speed in figures, the gear, and the blinkers above.
-            if (digitMesh == null || digitMesh[0] == null)
-            {
-                digitMesh = new Mesh[10];
-                for (int i = 0; i < 10; i++)
-                {
-                    var one = new ShapeSink(); var tmp = Child("digit", root, Vector3.zero, Quaternion.identity);
-                    one.Strokes(print, digitShapes[i], Vector3.zero, 0.0125f, 0.024f, 0.0028f); one.Flush(tmp);
-                    digitMesh[i] = tmp.GetComponentInChildren<MeshFilter>().sharedMesh; Destroy(tmp.gameObject);
-                }
-            }
-            Transform mid = Child("figures", root, at + tip * new Vector3(0f, 0f, 0.0045f), tip);
-            digits = new MeshFilter[3];
-            for (int i = 0; i < 3; i++)
-            {
-                var g = Child("figure", mid, new Vector3(-0.0265f + i * 0.0185f, -0.006f, 0f), Quaternion.identity).gameObject;
-                digits[i] = g.AddComponent<MeshFilter>(); var r = g.AddComponent<MeshRenderer>();
-                r.sharedMaterial = print; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
-            }
-            gearD = Letter(mid, new[] { new float[] { 0, 0, 0, 1, .6f, 1, 1, .7f, 1, .3f, .6f, 0, 0, 0 } }, LampGreen);
-            gearR = Letter(mid, new[] { new float[] { 0, 0, 0, 1, 1, 1, 1, .5f, 0, .5f }, new float[] { .4f, .5f, 1, 0 } }, BrakeArc); gearR.SetActive(false);
-            blinkL = Arrow(mid, -1f); blinkR = Arrow(mid, 1f);
-            Line2(s, dim, at, tip);
-        }
-
-        /// <summary>A thin rule under the figures, so they read as a display.</summary>
-        static void Line2(ShapeSink s, Material m, Vector3 at, Quaternion tip) { s.Place(at + tip * new Vector3(0f, -0.014f, 0.0045f), tip); s.Box(m, Vector3.zero, new Vector3(0.055f, 0.0008f, 0.0008f)); s.Place(Vector3.zero); }
-
-        static void Line(ShapeSink s, Material m, Vector3 a, Vector3 b, float w) { s.Strokes(m, new[] { new[] { a.x, a.y, b.x, b.y } }, Vector3.zero, 1f, 1f, w); }
-
-        static void Number(ShapeSink s, Material m, float[][][] shapes, int n, Vector3 mid, float h)
-        {
-            string t = n.ToString(System.Globalization.CultureInfo.InvariantCulture); float w = h * 0.52f, gap = h * 0.30f, x = -(t.Length * w + (t.Length - 1) * gap) * 0.5f;
-            foreach (char c in t) { s.Strokes(m, shapes[c - '0'], mid + new Vector3(x, -h * 0.5f, 0f), w, h, h * 0.13f); x += w + gap; }
-        }
-
-        Transform Needle(Transform dial, float r)
-        {
-            var hub = new ShapeSink(); hub.Turned(Mat(Leather, false, 0.25f, Grain.Leather), new[] { 0.009f, 0f, 0.008f, -0.006f, 0f, -0.007f }); hub.Flush(dial);
-            var t = Child("needle", dial, new Vector3(0f, 0f, -0.002f), Quaternion.identity);
-            var s = new ShapeSink(); s.Box(Mat(NeedleCol, true), new Vector3(0f, r * 0.40f, 0f), new Vector3(0.0028f, r * 0.96f, 0.0012f)); s.Flush(t);
-            return t;
-        }
-
-        static GameObject Letter(Transform parent, float[][] shape, Color c)
-        {
-            var t = Child("gear", parent, Vector3.zero, Quaternion.identity);
-            var s = new ShapeSink(); s.Strokes(Mat(c, true), shape, new Vector3(-0.0055f, -0.040f, 0f), 0.011f, 0.016f, 0.0024f); s.Flush(t);
-            return t.gameObject;
-        }
-
-        static Renderer Arrow(Transform parent, float side)
-        {
-            var t = Child("blinker lamp", parent, new Vector3(side * 0.018f, 0.043f, 0f), Quaternion.identity);
-            var s = new ShapeSink(); s.Strokes(Mat(LampOff, true), new[] { new float[] { side * -1f, 0f, side * 0.6f, 0f }, new float[] { 0f, 0.8f, side, 0f, 0f, -0.8f } }, Vector3.zero, 0.009f, 0.009f, 0.0032f); s.Flush(t);
-            return t.GetComponentInChildren<Renderer>();
         }
 
         void Steering()
