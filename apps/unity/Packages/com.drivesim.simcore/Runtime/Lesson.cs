@@ -139,7 +139,7 @@ namespace DriveSim.Sim
     public enum LineChannel { Direction, Remark }
     public enum LineTone { Info, Good, Bad }
 
-    public enum LessonEventKind { Start, Instruction, StepDone, StepMissed, RuleFault, Finished, SpeedLimit, InstructorBrake }   // append only
+    public enum LessonEventKind { Start, Instruction, StepDone, StepMissed, RuleFault, Finished, SpeedLimit, InstructorBrake, LaneWarning }   // append only
 
     public struct LessonEvent
     {
@@ -150,6 +150,7 @@ namespace DriveSim.Sim
         public string RuleId, RuleType, FactId; public Severity Severity; public double Kmh;   // RuleFault; SpeedLimit uses Kmh and FactId
         public int Points;               // points lost by this event (0 when none)
         public BrakeReason Brake;        // InstructorBrake: why (a pedestrian saved at speed is a RuleFault instead)
+        public bool OffRoad;             // LaneWarning: off the road, not over the middle
         public bool TimedOut;            // StepMissed because the run ran out of time
         public bool NotStopped;          // StepMissed because the car drove out of a stop_here zone without stopping
         public bool HitPedestrian;       // Finished early: the learner hit a pedestrian
@@ -168,7 +169,7 @@ namespace DriveSim.Sim
         public int Score { get { return Math.Max(0, 100 - RouteLost - RulesLost); } }
         public bool Passed { get { return passed; } }
 
-        int cur, faultsSeen, brakesSeen; double speedSaid = -1e9; bool announced, started, finished, passed, inStopZone, hitPedestrian;
+        int cur, faultsSeen, brakesSeen, warningsSeen; double speedSaid = -1e9; bool announced, started, finished, passed, inStopZone, hitPedestrian;
         readonly bool[] missed;
         readonly List<Sign> limitSigns = new List<Sign>(); readonly bool[] inLimit; double lastLimit;
 
@@ -182,6 +183,9 @@ namespace DriveSim.Sim
             // may well pass through that zone on the way somewhere else. The time limit still applies.
             sim.StopAtEndZone = false;
         }
+
+        /// <summary>Points a mistake this severe costs in this lesson.</summary>
+        public int Cost(Severity s) { return s == Severity.Critical ? Lesson.CriticalPoints : s == Severity.Major ? Lesson.MajorPoints : Lesson.MinorPoints; }
 
         void Emit(LessonEvent e) { e.T = Sim.Time; Events.Add(e); }
 
@@ -197,7 +201,7 @@ namespace DriveSim.Sim
                 var f = Sim.Faults[faultsSeen];
                 RuleSpec spec = null;
                 foreach (var r in Sim.Track.Rules) if (r.Id == f.RuleId) { spec = r; break; }
-                int pts = f.Severity == Severity.Critical ? Lesson.CriticalPoints : f.Severity == Severity.Major ? Lesson.MajorPoints : Lesson.MinorPoints;
+                int pts = Cost(f.Severity);
                 RulesLost += pts;
                 if (f.Severity == Severity.Critical) CriticalFault = true;
                 if (f.RuleId == Simulation.HitPedestrian) hitPedestrian = true;
@@ -209,11 +213,15 @@ namespace DriveSim.Sim
                 });
             }
 
+            // Out of the lane: told first, and that costs nothing.
+            for (; warningsSeen < Sim.LaneWarnings.Count; warningsSeen++)
+                Emit(new LessonEvent { Kind = LessonEventKind.LaneWarning, OffRoad = Sim.LaneWarnings[warningsSeen].OffRoad, StepId = cur < Lesson.Steps.Count ? Lesson.Steps[cur].Id : null });
+
             // The instructor braked. For a person about to be hit there is a fault, and that has already said so.
             for (; brakesSeen < Sim.Interventions.Count; brakesSeen++)
             {
                 var iv = Sim.Interventions[brakesSeen];
-                if (iv.Faulted) continue;
+                if (iv.Faulted) { if (iv.Reason == BrakeReason.Speed) speedSaid = iv.T; continue; }
                 // With the throttle held it brakes again and again: say why once in a while, not every time.
                 if (iv.Reason == BrakeReason.Speed) { if (iv.T - speedSaid < 10) continue; speedSaid = iv.T; }
                 Emit(new LessonEvent { Kind = LessonEventKind.InstructorBrake, Brake = iv.Reason, StepId = cur < Lesson.Steps.Count ? Lesson.Steps[cur].Id : null });
@@ -323,15 +331,16 @@ namespace DriveSim.Sim
         static readonly string[] Names = { "follow_road", "turn_left", "turn_right", "roundabout_exit", "finish", "straight", "stop_here" };
         static readonly string[] OrdSv = { "första", "andra", "tredje", "fjärde", "femte", "sjätte" };
         static readonly string[] OrdEn = { "first", "second", "third", "fourth", "fifth", "sixth" };
-        static readonly string[] FaultTypes = { "max_speed", "must_yield", "min_following_time", "must_stop", "collision", "must_yield_pedestrian", "hit_pedestrian", "must_stop_at_signal", "keep_right", "instructor_brake" };
+        static readonly string[] FaultTypes = { "max_speed", "must_yield", "min_following_time", "must_stop", "collision", "must_yield_pedestrian", "hit_pedestrian", "must_stop_at_signal", "keep_right", "instructor_brake", Simulation.InstructorSpeedFault, Simulation.InstructorSteerFault, Simulation.SightFault, Simulation.DarkCrossingFault };
 
         public static string InstructionName(Instruction i) { return Names[(int)i]; }
 
-        /// <summary>The on-screen line. Same as the spoken one, plus the score on the verdict.</summary>
+        /// <summary>The on-screen line. Same as the spoken one, plus the points a mistake cost and the score on the verdict.</summary>
         public static string Say(LessonEvent e, string lang)
         {
             string s = Spoken(e, lang);
             if (e.Kind == LessonEventKind.Finished) s += (lang != "en" ? " " + e.Score + " poäng." : " " + e.Score + " points.");
+            if (e.Kind == LessonEventKind.RuleFault && e.Points > 0) s += (lang != "en" ? " −" + e.Points + " poäng." : " −" + e.Points + " points.");
             return s;
         }
 
@@ -352,7 +361,10 @@ namespace DriveSim.Sim
                 case LessonEventKind.RuleFault: return Fault(e, sv);
                 case LessonEventKind.InstructorBrake:
                     if (e.Brake == BrakeReason.Pedestrian) return FaultLine(Simulation.InstructorBrakeFault, 0, sv);
-                    return sv ? "Jag bromsar. Du kör för fort." : "I'm braking. You're going too fast.";
+                    return FaultLine(e.Brake == BrakeReason.Lane ? Simulation.InstructorSteerFault : Simulation.InstructorSpeedFault, 0, sv);
+                case LessonEventKind.LaneWarning:
+                    if (e.OffRoad) return sv ? "Du är på väg av vägen. Styr tillbaka." : "You're leaving the road. Steer back.";
+                    return sv ? "Håll dig i ditt körfält." : "Stay in your lane.";
                 case LessonEventKind.SpeedLimit:
                     string lim = e.Kmh.ToString("0", System.Globalization.CultureInfo.InvariantCulture);
                     return sv ? "Här gäller " + lim + " km/h." : "The speed limit here is " + lim + " km/h.";
@@ -377,8 +389,10 @@ namespace DriveSim.Sim
                 case LessonEventKind.StepMissed: return e.TimedOut ? "missed-timeout" : e.NotStopped ? "missed-no_stop" : "missed-wrong_way";
                 case LessonEventKind.RuleFault:
                     string t = Array.IndexOf(FaultTypes, e.RuleType) >= 0 ? e.RuleType : "other";
+                    if (t == Simulation.InstructorSpeedFault) return "brake-speed";
                     return "fault-" + t + (t == "max_speed" ? "-" + ((int)Math.Round(e.Kmh)).ToString(System.Globalization.CultureInfo.InvariantCulture) : "");
-                case LessonEventKind.InstructorBrake: return e.Brake == BrakeReason.Pedestrian ? "fault-instructor_brake" : "brake-speed";
+                case LessonEventKind.InstructorBrake: return e.Brake == BrakeReason.Pedestrian ? "fault-instructor_brake" : e.Brake == BrakeReason.Lane ? "fault-instructor_steer" : "brake-speed";
+                case LessonEventKind.LaneWarning: return e.OffRoad ? "lane-off_road" : "lane-keep";
                 case LessonEventKind.Finished: return e.HitPedestrian ? "finish-hit_pedestrian" : e.Passed ? "finish-pass" : "finish-fail";
                 case LessonEventKind.SpeedLimit: return "limit-" + ((int)Math.Round(e.Kmh)).ToString(System.Globalization.CultureInfo.InvariantCulture);
             }
@@ -418,7 +432,7 @@ namespace DriveSim.Sim
             switch (e.Kind)
             {
                 case LessonEventKind.Instruction: case LessonEventKind.Finished: return 2;
-                case LessonEventKind.RuleFault: case LessonEventKind.StepMissed: case LessonEventKind.SpeedLimit: case LessonEventKind.InstructorBrake: return 1;
+                case LessonEventKind.RuleFault: case LessonEventKind.StepMissed: case LessonEventKind.SpeedLimit: case LessonEventKind.InstructorBrake: case LessonEventKind.LaneWarning: return 1;
                 default: return 0;   // Start, StepDone
             }
         }
@@ -451,9 +465,11 @@ namespace DriveSim.Sim
             }
             all.Add(new LessonEvent { Kind = LessonEventKind.RuleFault, RuleType = "other" });
             all.Add(new LessonEvent { Kind = LessonEventKind.InstructorBrake, Brake = BrakeReason.Speed });
+            all.Add(new LessonEvent { Kind = LessonEventKind.LaneWarning }); all.Add(new LessonEvent { Kind = LessonEventKind.LaneWarning, OffRoad = true });
             foreach (int k in SpokenLimitsKmh) all.Add(new LessonEvent { Kind = LessonEventKind.SpeedLimit, Kmh = k });
             var map = new SortedDictionary<string, string>(StringComparer.Ordinal);
             foreach (var e in all) map[Key(e)] = Spoken(e, lang);
+            foreach (var k in ImpairedDrive.Keys) map[k] = ImpairedDrive.Line(k, lang != "en");
             return map;
         }
 
@@ -505,6 +521,8 @@ namespace DriveSim.Sim
             switch (ruleType)
             {
                 case "max_speed": return sv ? "För fort. Här gäller " + kmh + " km/h." : "Too fast. The limit here is " + kmh + " km/h.";
+                case Simulation.SightFault: return sv ? "Sänk farten. Du hinner inte stanna inom det du ser." : "Slow down. You can't stop within what you can see.";
+                case Simulation.DarkCrossingFault: return sv ? "Sakta in före övergångsstället. I mörker syns gående sent." : "Slow down before the crossing. In the dark you see people late.";
                 case "must_yield": return sv ? "Du hade väjningsplikt där." : "You had to give way there.";
                 case "min_following_time": return sv ? "Håll längre avstånd till bilen framför." : "Keep a longer distance to the car in front.";
                 case "must_stop": return sv ? "Du har stopplikt här. Stanna helt vid linjen." : "There is a stop sign here. Come to a full stop at the line.";
@@ -513,6 +531,8 @@ namespace DriveSim.Sim
                 case "hit_pedestrian": return sv ? "Du körde på en gående!" : "You hit a pedestrian!";
                 case "must_yield_pedestrian": return sv ? "Du måste släppa fram gående vid övergångsstället." : "Give way to people on the crossing or about to step onto it.";
                 case "instructor_brake": return sv ? "Jag bromsade! Det var en gående framför bilen." : "I braked! There was a pedestrian in front of the car.";
+                case Simulation.InstructorSpeedFault: return sv ? "Jag bromsar. Du kör för fort." : "I'm braking. You're going too fast.";
+                case Simulation.InstructorSteerFault: return sv ? "Jag tar ratten och styr tillbaka bilen." : "I'm taking the wheel to steer us back.";
                 case "keep_right": return sv ? "Håll till höger. Du körde på fel sida av vägen." : "Keep right. You were on the wrong side of the road.";
             }
             return sv ? "Där bröt du mot en trafikregel." : "That broke a traffic rule.";

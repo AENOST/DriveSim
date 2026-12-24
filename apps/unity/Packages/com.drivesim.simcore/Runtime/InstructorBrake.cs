@@ -25,15 +25,20 @@ using System.Collections.Generic;
 
 namespace DriveSim.Sim
 {
-    public enum BrakeReason { None, Speed, Pedestrian }
+    /// <summary>Lane: the instructor took the wheel (InstructorSteering.cs), braking or not.</summary>
+    public enum BrakeReason { None, Speed, Pedestrian, Lane }
 
-    /// <summary>One time the instructor braked. Faulted: also recorded as a fault (a person was about to be hit).</summary>
+    /// <summary>One time the instructor braked. Faulted: it cost points, as a fault of its own; not when the
+    /// same mistake already had (Kirill, 2026-12-23: minus points when the teacher has to intervene, but once).</summary>
     public struct Intervention { public double T, SpeedKmh, LimitKmh; public BrakeReason Reason; public bool Faulted; }
 
     public sealed partial class Simulation
     {
         /// <summary>Fault id for the instructor having to stop the car for a person.</summary>
         public const string InstructorBrakeFault = "instructor_brake";
+        /// <summary>Fault id for the instructor having to brake for speed, when the speeding fault has not already charged for it.</summary>
+        public const string InstructorSpeedFault = "instructor_brake_speed";
+        const double SpeedChargeS = 10;   // with the throttle held it brakes again and again: one charge this often
         /// <summary>How far over the limit the instructor lets it go, and for how long.</summary>
         public const double SpeedMarginKmh = 10, SpeedMarginShare = 0.2, SpeedGraceS = 1.0;
         /// <summary>Stricter where the limit is this or lower: there are children about.</summary>
@@ -56,7 +61,10 @@ namespace DriveSim.Sim
         public readonly List<Intervention> Interventions = new List<Intervention>();
 
         double limitKmh = double.NaN, overS, clearS, lastPedBrake = -1e9; int limitTick = -1;
+        double underAt, speedFaultAt = -1e9, speedChargeAt = -1e9, lastPedCharge = -1e9;
         bool speedBrake, pedBrake; VehicleInput plan;
+        /// <summary>The instructor's brake has already cost points since the car was last within the limit.</summary>
+        bool SpeedCharged { get { return speedChargeAt >= underAt; } }
         readonly List<int> close = new List<int>(); readonly List<double> closeD = new List<double>();
 
         /// <summary>Give the instructor their brake. Call once, before the first Step. Mixed into StateHash, so a
@@ -74,11 +82,12 @@ namespace DriveSim.Sim
         /// <summary>What the car's pedals get: the learner's input, or the instructor's brake on top of it.</summary>
         VehicleInput WithInstructor(VehicleInput learner)
         {
-            var input = ForSpeed(learner);
-            input = ForPeople(input);
+            var input = InstructorOn ? ForSpeed(learner) : learner;
+            input = ForLane(learner, input);
+            if (InstructorOn) input = ForPeople(input);
             bool moving = Math.Abs(Ego.Speed) > StopSpeed;
             // Standing with no foot on the throttle there is nothing to brake: do not claim it.
-            Braking = pedBrake && (moving || learner.Throttle > 0) ? BrakeReason.Pedestrian : speedBrake ? BrakeReason.Speed : BrakeReason.None;
+            Braking = pedBrake && (moving || learner.Throttle > 0) ? BrakeReason.Pedestrian : speedBrake ? BrakeReason.Speed : laneBrake && moving ? BrakeReason.Lane : BrakeReason.None;
             return input;
         }
 
@@ -91,13 +100,15 @@ namespace DriveSim.Sim
                 if (Track.SpeedLimitAt(Ego.Pos, out k, out tol)) limitKmh = k;
             }
             double kmh = Math.Abs(Ego.Speed) * 3.6;
-            if (double.IsNaN(limitKmh) || kmh <= limitKmh) { overS = 0; speedBrake = false; return learner; }
+            if (double.IsNaN(limitKmh) || kmh <= limitKmh) { overS = 0; speedBrake = false; underAt = Time; return learner; }
             bool slowing = learner.Throttle <= 0 && learner.Brake >= 0.25;
             overS = kmh > SpeedCeiling(limitKmh) && !slowing ? overS + Dt : 0;
             if (!speedBrake && overS >= (limitKmh <= SlowZoneKmh ? SlowZoneGraceS : SpeedGraceS))
             {
                 speedBrake = true;
-                Interventions.Add(new Intervention { T = Time, Reason = BrakeReason.Speed, SpeedKmh = kmh, LimitKmh = limitKmh });
+                bool charge = speedFaultAt < underAt && Time - speedChargeAt >= SpeedChargeS;
+                Interventions.Add(new Intervention { T = Time, Reason = BrakeReason.Speed, SpeedKmh = kmh, LimitKmh = limitKmh, Faulted = charge });
+                if (charge) { speedChargeAt = Time; AddFault(InstructorSpeedFault, null, Severity.Major, limitKmh); }
             }
             if (!speedBrake) return learner;
             double b = Math.Min(1, SpeedBrakeDecel / (Track.Friction * Params.Gravity));
@@ -122,9 +133,9 @@ namespace DriveSim.Sim
                     if (Time - lastPedBrake >= PedEpisodeS)
                     {
                         double kmh = Math.Abs(Ego.Speed) * 3.6;
-                        bool fault = kmh >= PedFaultKmh;
+                        bool fault = kmh >= PedFaultKmh && !Steering;   // with the instructor at the wheel, that has cost its points
                         Interventions.Add(new Intervention { T = Time, Reason = BrakeReason.Pedestrian, SpeedKmh = kmh, LimitKmh = double.NaN, Faulted = fault });
-                        if (fault) AddFault(InstructorBrakeFault, null, Severity.Critical);
+                        if (fault) { lastPedCharge = Time; AddFault(InstructorBrakeFault, null, Severity.Critical); }
                     }
                 }
             }

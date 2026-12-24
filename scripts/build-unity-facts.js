@@ -17,8 +17,9 @@ const ROOT = path.join(__dirname, '..');
 const TRACKS = path.join(ROOT, 'packages/sim-contracts/tracks');
 const OUT = path.join(ROOT, 'apps/unity/Assets/StreamingAssets/facts/rule-facts.json');
 
-// Faults that no track rule names, and the fact behind them: TrF 2 kap. 1 § (care and caution to avoid accidents).
-const FALLBACKS = { collision: 'rf.trafikregler.foretrade.omsorg', hit_pedestrian: 'rf.trafikregler.foretrade.omsorg', instructor_brake: 'rf.trafikregler.foretrade.omsorg' };
+// Faults that no track rule names, and the fact behind them: TrF 2 kap. 1 § (care and caution to avoid accidents);
+// where the instructor stepped in for the lane or the speed, the fact the tracks' own keep_right and max_speed rules cite.
+const FALLBACKS = { collision: 'rf.trafikregler.foretrade.omsorg', hit_pedestrian: 'rf.trafikregler.foretrade.omsorg', instructor_brake: 'rf.trafikregler.foretrade.omsorg', instructor_steer: 'rf.trafikregler.korfalt.hoger', instructor_brake_speed: 'rf.trafikregler.vagmarken.c31-hastighetsbegransning' };
 
 function build() {
   const { facts } = catalog.load();
@@ -28,6 +29,12 @@ function build() {
     const t = JSON.parse(fs.readFileSync(path.join(TRACKS, file), 'utf8'));
     for (const r of t.rules || []) if (r.fact) want.add(r.fact);
     for (const s of (t.map && t.map.signs) || []) if (s.fact) want.add(s.fact);
+  }
+  // Rules that belong to a drive and not to a track (Sight.cs).
+  for (const s of JSON.parse(fs.readFileSync(path.join(ROOT, 'packages/sim-contracts/scenarios/scenarios.json'), 'utf8')).scenarios) {
+    if (s.sight) want.add(s.sight.fact);
+    if (s.dark_crossings) want.add(s.dark_crossings.fact);
+    if (s.impaired) s.facts.forEach(id => want.add(id));
   }
   const missing = [...want].filter(id => !byId.has(id));
   if (missing.length) throw new Error('tracks cite facts that are not in the catalog: ' + missing.join(', '));
