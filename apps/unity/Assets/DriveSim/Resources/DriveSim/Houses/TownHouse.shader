@@ -12,6 +12,7 @@ Shader "DriveSim/TownHouse"
         _Glossiness ("Smoothness", Range(0, 1)) = 0.1
         _Grain ("Grain strength", Float) = 0
         _Lit ("Windows: light behind the glass in the evening", Float) = 0
+        _Panes ("The picture is window.jpg: the frames in its lower half are not lit", Float) = 0
     }
     SubShader
     {
@@ -22,8 +23,16 @@ Shader "DriveSim/TownHouse"
         #pragma target 3.0
         #include "../Look/DriveSimLook.cginc"
         sampler2D _MainTex, _BumpMap, _RoughMap;
-        half _BumpScale, _Glossiness, _Grain, _Lit;
+        half _BumpScale, _Glossiness, _Grain, _Lit, _Panes;
         struct Input { float2 uv_MainTex; fixed4 color : COLOR; float3 worldPos; float3 worldNormal; INTERNAL_DATA };
+        // 1 on the panes of window.jpg, 0 on the painted frame and its bars. The upper half of the sheet is glass without a frame
+        // (the detailed house builds that); in the lower half every cell has the same frame (scripts/unity/house_textures.py).
+        half DSPane (float2 uv)
+        {
+            float2 p = frac(uv * 4.0), w = max(fwidth(uv * 4.0), 0.004);
+            float2 inside = saturate((0.338 - abs(p - 0.5)) / w + 0.5), bar = saturate((abs(p - float2(0.502, 0.635)) - float2(0.026, 0.022)) / w + 0.5);
+            return lerp(inside.x * inside.y * bar.x * bar.y, 1.0, step(0.502, uv.y));
+        }
         void surf (Input IN, inout SurfaceOutputStandard o)
         {
             // In windows the blue of the vertices is not a colour: it says whether somebody is at home.
@@ -44,7 +53,9 @@ Shader "DriveSim/TownHouse"
             if (_DSWeather.z > 0)
             {
                 float3 light = DSEvening(IN.worldPos, WorldNormalVector(IN, o.Normal)) * o.Occlusion;
-                o.Emission = o.Albedo * light + pic * float3(1.18, 0.90, 0.55) * step(0.5, _Lit) * step(0.5, IN.color.b) * _DSWeather.z;
+                // A room with the lamp on: the wall behind is lit too, so the dark of the daytime picture is lifted.
+                float3 room = lerp(pic, (pic * 0.62 + 0.30) * DSPane(IN.uv_MainTex), _Panes);
+                o.Emission = o.Albedo * light + room * float3(1.18, 0.90, 0.55) * step(0.5, _Lit) * step(0.5, IN.color.b) * _DSWeather.z;
             }
         }
         ENDCG

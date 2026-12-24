@@ -289,7 +289,7 @@ namespace DriveSim.Game
                 lens.SetActive(true);
             }
             brakeOn.SetActive(false);
-            EveningLamps(layout);
+            EveningLamps(layout, modelPath);
             GameObject reverse = Lens("reverse", "reverse", layout.reverse, 0.065f, Head);
             if (Controls != null) reverseLamp = reverse;   // other road users never reverse: theirs stays off
         }
@@ -298,12 +298,21 @@ namespace DriveSim.Game
         GameObject eveningHead, eveningTail;
 
         /// <summary>Headlamps and tail lamps an imported car has lit in the evening. The models have no headlamp of their own to
-        /// light, so that is a lens beside the blinker; the tail lamp is the brake lamp, dimmer.</summary>
-        void EveningLamps(SignalLayout layout)
+        /// light, so that is a round glass laid on the headlamp's place (HeadLamps.json), or a lens beside the blinker for a model
+        /// that is not listed there; the tail lamp is the brake lamp, dimmer.</summary>
+        void EveningLamps(SignalLayout layout, string modelPath)
         {
             eveningHead = new GameObject("head lamps"); eveningHead.transform.SetParent(transform, false); eveningHead.SetActive(false);
             eveningTail = new GameObject("tail lamps"); eveningTail.transform.SetParent(transform, false); eveningTail.SetActive(false);
-            foreach (var front in new[] { layout.frontLeft, layout.frontRight })
+            Mesh glass = HeadLampMesh(modelPath);
+            if (glass != null)
+            {
+                var lamps = new GameObject("head"); lamps.transform.SetParent(eveningHead.transform, false);
+                lamps.transform.localPosition = Vector3.forward * CentreZ; lamps.transform.localScale = new Vector3(importedWidth, importedWidth, Length);
+                lamps.AddComponent<MeshFilter>().sharedMesh = glass;
+                var r = lamps.AddComponent<MeshRenderer>(); r.sharedMaterial = Flat(Head); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            else foreach (var front in new[] { layout.frontLeft, layout.frontRight })
             {
                 GameObject lens = Lens("head", "head", front, 0.13f, Head); if (lens == null) continue;
                 lens.transform.localPosition -= new Vector3(Mathf.Sign(lens.transform.localPosition.x) * 0.13f, 0f, -0.012f);
@@ -316,6 +325,48 @@ namespace DriveSim.Game
                 tail.transform.localScale = lit.localScale;
                 var tr = tail.GetComponent<Renderer>(); tr.sharedMaterial = Flat(TailEvening); tr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
+        }
+
+        [System.Serializable] sealed class HeadLampFile { public HeadLampShape[] lamps = null; }
+
+        /// <summary>The left headlamp of one model: its middle and the points round its edge, x, y, z each, as shares of the car's
+        /// width, width and length like the signal sockets. Measured on the model's own surface, a little in front of it.</summary>
+        [System.Serializable] sealed class HeadLampShape { public string model = ""; public float[] left = null; }
+
+        static Dictionary<string, Mesh> headLamps;
+
+        /// <summary>Both headlamps of a model as one mesh, or null when HeadLamps.json does not list it.</summary>
+        static Mesh HeadLampMesh(string modelPath)
+        {
+            if (headLamps == null)
+            {
+                headLamps = new Dictionary<string, Mesh>();
+                var json = Resources.Load<TextAsset>("DriveSim/Look/HeadLamps");
+                var file = json == null ? null : JsonUtility.FromJson<HeadLampFile>(json.text);
+                if (file != null && file.lamps != null) foreach (var lamp in file.lamps) headLamps[lamp.model] = Glasses(lamp);
+            }
+            Mesh m; return headLamps.TryGetValue(modelPath.Substring(modelPath.LastIndexOf('/') + 1), out m) ? m : null;
+        }
+
+        static Mesh Glasses(HeadLampShape lamp)
+        {
+            int n = lamp.left.Length / 3, rim = n - 1;
+            var v = new Vector3[n * 2]; var normals = new Vector3[n * 2]; var colours = new Color[n * 2]; var tris = new int[rim * 6];
+            for (int i = 0; i < n; i++)
+            {
+                v[i] = new Vector3(lamp.left[i * 3], lamp.left[i * 3 + 1], lamp.left[i * 3 + 2]); v[n + i] = Vector3.Scale(v[i], new Vector3(-1f, 1f, 1f));
+                normals[i] = normals[n + i] = Vector3.forward; colours[i] = colours[n + i] = Color.white;
+            }
+            // The points run from the car's left side over the top; seen from in front that is clockwise on the mirrored lamp only.
+            for (int i = 0; i < rim; i++)
+            {
+                int a = 1 + i, b = 1 + (i + 1) % rim, t = i * 6;
+                tris[t] = 0; tris[t + 1] = b; tris[t + 2] = a;
+                tris[t + 3] = n; tris[t + 4] = n + a; tris[t + 5] = n + b;
+            }
+            var m = new Mesh { name = "head lamps " + lamp.model, hideFlags = HideFlags.DontSave, vertices = v, normals = normals, colors = colours, triangles = tris };
+            m.RecalculateBounds();
+            return m;
         }
 
         void ShowEveningLamps(bool braking)
