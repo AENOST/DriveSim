@@ -96,7 +96,7 @@ namespace DriveSim.Game
             { summary = Summary.Of(sim, Runner.Lesson, sv); summaryFor = sim; summaryLang = Runner.Language; scroll = Vector2.zero; }
 
             float w = Mathf.Min(Screen.width - 40f, u * 12f), pad = u * 0.35f, inner = w - 2 * pad - u * 0.4f;
-            float top = 10f + u * 2.6f, bottom = Screen.height - u * 1.9f - 20f;   // under the end buttons (PauseMenu: three rows)
+            float top = GameUI.Safe.y + GameUI.Edge + u * 2.6f, bottom = GameUI.Safe.yMax - u * 1.9f - GameUI.Edge * 2f;   // under the end buttons (PauseMenu: three rows)
             Rect panel = new Rect((Screen.width - w) / 2f, top, w, Mathf.Max(u * 3f, bottom - top));
             GUI.Box(panel, GUIContent.none, GameUI.CardStyle);
             Rect view = new Rect(panel.x + pad, panel.y + pad, panel.width - 2 * pad, panel.height - 2 * pad);

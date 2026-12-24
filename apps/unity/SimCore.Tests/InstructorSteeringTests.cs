@@ -78,6 +78,7 @@ namespace SimCore.Tests
                             for (int k = 0; k < 50 * 9; k++)
                             {
                                 if (s.Steering && tookAt < 0) tookAt = s.Time;
+                                if (back >= 0 && !s.Steering && at.Key.ProjectS(s.Ego.Pos) > at.Value + 105) break;   // the end of the open road
                                 double dev, turn, h = s.Ego.Heading;
                                 s.Step(new VehicleInput(s.Ego.Speed * 3.6 < limit ? 0.3 : 0, 0, tookAt < 0 ? steer : s.Steering ? 0 : Hold(at.Key, s.Ego)));
                                 InLane(at.Key, s.Ego, out dev, out turn); most = Math.Max(most, Math.Abs(dev));
@@ -235,13 +236,13 @@ namespace SimCore.Tests
             if (part == 0 || part == 6)
             {
                 var t = LoadTrack(root, "track.mini.rondell.001"); t.Npcs.Clear(); t.Pedestrians.Clear(); string res = ""; int ok = 0, all = 0;
-                foreach (var name in new[] { "vagen_e", "tvargatan_n" }) foreach (double kmh in new[] { 20, 30, 40 })
+                foreach (var name in new[] { "vagen_e", "tvargatan_n" }) foreach (double kmh in new[] { 15.0, 20, 30, 40, 50 })
                 {
                     var l = t.Lanes[name]; double c = l.ProjectS(new Vec2(0, 0)); var s = Drive(t, 1, true); s.Ego = Placed(l, c - 45, kmh); double inner = 99, still = 0; bool had = false; all++;
-                    for (int k = 0; k < 50 * 14 && still < 1; k++) { s.Step(new VehicleInput(s.Ego.Speed * 3.6 < kmh ? 0.4 : 0, 0, 0)); had |= s.Steering; inner = Math.Min(inner, s.Ego.Pos.Length); if (s.Ego.Speed < 0.1 && k > 50) still += Simulation.Dt; if (had && !s.Steering) break; }
-                    bool road = t.Carriageways.Exists(x => x.Near(s.Ego.Pos, 0)); if (had && road) ok++; res += " " + kmh + ":" + (had ? "" : "not ") + "taken, " + inner.ToString("0.0") + " m from the middle" + (road ? "" : ", left off the road");
+                    for (int k = 0; k < 50 * 14 && still < 1; k++) { s.Step(new VehicleInput(s.Ego.Speed * 3.6 < kmh ? 0.4 : 0, 0, 0)); had |= s.Steering; foreach (double u in new[] { -0.9, 3.6 }) foreach (double w in new[] { -0.9, 0, 0.9 }) { double ch = Math.Cos(s.Ego.Heading), sh = Math.Sin(s.Ego.Heading); inner = Math.Min(inner, new Vec2(s.Ego.Pos.X + ch * u - sh * w, s.Ego.Pos.Y + sh * u + ch * w).Length); } if (s.Ego.Speed < 0.1 && k > 50) still += Simulation.Dt; if (had && !s.Steering) break; }
+                    bool road = t.Carriageways.Exists(x => x.Near(s.Ego.Pos, 0)); if (had && road && inner >= 8.5 && s.LaneWarnings.Count > 0) ok++; res += " " + kmh + ":" + (had ? "" : "not ") + "taken, " + inner.ToString("0.0") + " m from the middle" + (road ? "" : ", left off the road");
                 }
-                Ok(ok == all, "instructor steering: straight at the roundabout's island: back on the road in " + ok + " of " + all + " (" + res.Trim() + ")");
+                Ok(ok == all, "instructor steering: straight at the roundabout's island: told, kept off it (8.5 m) and brought round in " + ok + " of " + all + " (" + res.Trim() + ")");
             }
 
             // ---- the big town, and learners who steer badly: late, wide and wandering, but inside the lane outside junctions
@@ -258,7 +259,9 @@ namespace SimCore.Tests
                     while (s.Tick < 50 * 150 && f.Progress < np.Points.Count - 6)
                     {
                         steer += (f.Steer(s) - steer) * 0.09;   // about a fifth of a second behind
-                        var c = Bots.Speed(s.Ego.Speed, np.Kmh[Math.Min(np.Kmh.Count - 1, f.Progress + 3)] / 3.6);
+                        double go = 99, ahead = 0;   // slowing in good time, 2 m/s²
+                        for (int q = f.Progress; q < np.Points.Count && ahead < 90; q++) { if (q > f.Progress) ahead += Vec2.Distance(np.Points[q - 1], np.Points[q]); go = Math.Min(go, Math.Sqrt(Math.Pow(np.Kmh[q] / 3.6, 2) + 4 * ahead)); }
+                        var c = Bots.Speed(s.Ego.Speed, go);
                         s.Step(new VehicleInput(c.Throttle, c.Brake, steer + (j.Key == hs ? 0 : 0.05 * Math.Sin(s.Time * 1.3))));
                     }
                     lock (gate)

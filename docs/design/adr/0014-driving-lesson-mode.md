@@ -306,7 +306,7 @@ wheel and brings you back; and you lose points when the teacher has to step in. 
 ("Håll dig i ditt körfält."), free of charge. Not corrected in about 1.5 s - at once for a wrenched wheel or something in the way - the
 instructor steers back to the learner's own lane, slows down if needed, and hands the wheel back over 0.6 s. Junctions,
 the left indicator with nothing coming, passing a standing vehicle, pulling over with the right indicator, walking pace and reverse are left alone.
-Before steering, the way back is tried in the same vehicle model against cars, people and solid things; when none is clear the instructor
+Heading straight for a roundabout's island is caught before the island, at the last moment braking and steering can still avoid it. Before steering, the way back is tried in the same vehicle model against cars, people and solid things; when none is clear the instructor
 brakes instead. **Points:** taking the wheel is a major fault, `instructor_steer`, and braking for speed is one too, `instructor_brake_speed`; saving a
 person stays critical. One mistake costs once: no `keep_right` or `max_speed` fault on top of the instructor's, or the other way round.
 On in the game, switched off in the settings ("Rätthjälp"). Code: SimCore `InstructorSteering.cs`; the numbers are design choices.

@@ -35,6 +35,7 @@ namespace DriveSim.Sim
         public const double MinKmh = 7, WarnAfterS = 0.25, TakeAfterS = 1.5, HandBackS = 0.6, ExcuseS = 10;
         const double OverM = 0.2;                   // the body this far over a line counts as out
         const double FarM = 1.0;                    // the middle of the car this far over: do not wait
+        const double LateS = 0.4;                   // the roundabout's island: this long to say it and get hold of the wheel
         const double SharpMps = 1.6;                // sideways this fast is no drifting
         const double RoundM = 40, SoonS = 2.0, AheadS = 3.0, AheadDt = 0.1, BodyGapM = 2.6, CloseGapM = 2.3;
 
@@ -48,6 +49,7 @@ namespace DriveSim.Sim
 
         Way home, back; Carriageway lastOn;
         double outS, inS, excusedS, warnedAt = -1e9, saidAt = -1e9, keepFaultAt = -1e9, blockedAt = -1e9, settledS, handS, steerOut, nearS;
+        int islandTick = -1000; double islandAt = -1, islandSeen = -1e9;
         bool outNow, offRoad, sharp, letGo, charged, laneBrake; int choice, choiceTick = -1000, soonTick = -1000; bool soon;
         readonly List<int> carsNear = new List<int>(), peopleNear = new List<int>();
 
@@ -111,6 +113,14 @@ namespace DriveSim.Sim
             if (!Steering)
             {
                 double kmh = Ego.Speed * 3.6;
+                if (!outNow && kmh >= MinKmh && AtIsland(input))
+                {
+                    // Said, and taken a moment later: the last chance to come round it is being used up.
+                    if (islandAt < 0) { islandAt = Time; if (Time - saidAt > 5) { saidAt = Time; LaneWarnings.Add(new LaneWarning { T = Time, OffRoad = true }); } }
+                    inS = 0; if (Time - islandAt < 0.2) return input;
+                    islandAt = -1; Take(true); return Drive(learner, input, mid, on, count, junction);
+                }
+                if (Time - islandSeen > 0.3) islandAt = -1;
                 if (!outNow || kmh < MinKmh) { inS += Dt; if (inS > 0.5) outS = 0; if (inS > 1 && !outNow) charged = false; return input; }
                 inS = 0;
                 back = PickWay(mid, on, count, junction);
@@ -168,6 +178,49 @@ namespace DriveSim.Sim
             var mine = new Way { Road = on, Dir = along >= 0 ? 1 : -1 };
             if (Blocked(mine, mid)) blockedAt = Time;   // and a moment past it, to get back in
             if ((learner.Signal == Indicator.Left || Time - blockedAt < 2) && excusedS < ExcuseS && !Soon(learner)) { excusedS += Dt; outNow = false; }
+        }
+
+        /// <summary>Is the car about to drive onto a roundabout's island, with no more time to wait? As with people: going on like
+        /// this ends on it, and so would the instructor steering and braking firmly from a moment later. Drivers who brake or
+        /// turn in time never get here. Sets the way to go back to.</summary>
+        bool AtIsland(VehicleInput input)
+        {
+            Carriageway ring = null;
+            foreach (var cw in Track.Carriageways)
+                if (cw.Line.IsRing && Vec2.Distance(Ego.Pos, cw.Line.Center) < cw.Line.Radius + 8 + 2.5 * Ego.Speed) ring = cw;
+            if (ring == null || OnIsland(Ego)) return false;
+            if (Tick - islandTick < 3 && islandAt >= 0) return Time - islandSeen < 0.1;
+            islandTick = Tick;
+            var was = back; back = new Way { Road = ring, Dir = 1 };
+            if (!Reaches(-1, input) || !Reaches(3, input) || !Reaches(4, input)) { back = was; return false; }
+            islandSeen = Time; return true;
+        }
+
+        /// <summary>Does this end on the island: the learner as now (-1), or an Option after LateS more of that?</summary>
+        bool Reaches(int k, VehicleInput input)
+        {
+            var car = Ego;
+            for (double t = AheadDt; t <= AheadS; t += AheadDt)
+            {
+                car = VehicleModel.Step(car, k < 0 || t <= LateS + 1e-9 ? input : Option(k, car, input), Track.Friction, AheadDt, Params);
+                if (OnIsland(car, k < 0 ? 0 : 0.25)) return true;
+                if (car.Speed <= StopSpeed) return false;
+            }
+            return false;
+        }
+
+        /// <summary>Any corner of the body, or the middle of its nose, over the edge of a roundabout's island?</summary>
+        bool OnIsland(VehicleState car, double margin = 0)
+        {
+            Vec2 h = new Vec2(Math.Cos(car.Heading), Math.Sin(car.Heading)), n = new Vec2(-h.Y, h.X) * CarHalfWidth, f = car.Pos + h * CarFrontM, b = car.Pos - h * CarRearM;
+            foreach (var cw in Track.Carriageways)
+            {
+                if (!cw.Line.IsRing) continue;
+                double r = cw.Line.Radius - cw.Width / 2 + margin; Vec2 c = cw.Line.Center;
+                if (Vec2.Distance(car.Pos, c) > r + 6) continue;
+                if (Vec2.Distance(f, c) < r || Vec2.Distance(f + n, c) < r || Vec2.Distance(f - n, c) < r || Vec2.Distance(b + n, c) < r || Vec2.Distance(b - n, c) < r) return true;
+            }
+            return false;
         }
 
         /// <summary>Is there a vehicle standing (or nearly) in this lane, just ahead or beside the car?</summary>
@@ -259,7 +312,7 @@ namespace DriveSim.Sim
         void Release() { Steering = false; outS = 0; inS = 0; handS = 0; warnedAt = saidAt = -1e9; }
 
         // ---- ways back, best first: how far ahead it aims, and how hard it brakes. The last two do not steer back at all.
-        static readonly double[] AimAt = { 1.0, 0.65, 1.7, 1.0, 0.65, 1.0, 0.65 }, BrakeAt = { 0, 0, 0, 0.4, 0.4, 1, 1 };
+        static readonly double[] AimAt = { 1.0, 0.65, 1.7, 1.0, 0.65, 1.0, 0.65 }, BrakeAt = { 0, 0, 0, 0.5, 0.5, 1, 1 };
 
         VehicleInput Option(int k, VehicleState car, VehicleInput input)
         {
@@ -333,11 +386,11 @@ namespace DriveSim.Sim
             var car = Ego;
             // Already nearer than the margin: only coming nearer still counts.
             var least = new double[carsNear.Count]; for (int i = 0; i < least.Length; i++) least[i] = Math.Min(gap, CarGap(Ego, carsNear[i], 0) - 0.05);
-            bool touching = Overlaps(Ego, 0.15);
+            bool touching = Overlaps(Ego, 0.15), island = OnIsland(Ego);
             for (double t = AheadDt; t <= until + 1e-9; t += AheadDt)
             {
                 car = VehicleModel.Step(car, k < 0 ? input : Option(k, car, input), Track.Friction, AheadDt, Params);
-                if (Overlaps(car, touching ? 0 : 0.15)) return t;
+                if (Overlaps(car, touching ? 0 : 0.15) || (!island && k >= 0 && OnIsland(car, 0.1))) return t;
                 for (int i = 0; i < least.Length; i++) if (CarGap(car, carsNear[i], t) < least[i]) return t;
                 if (people) foreach (int i in peopleNear)
                 {
