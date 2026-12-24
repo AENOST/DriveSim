@@ -186,8 +186,13 @@ and not only after a whole chapter. This changes the following. Everything else 
 - A scenario also states its `weather` and `time`, where on the track it starts (`start`), and that the way must include
   a stretch of fast road (`fast_road`).
 
-New scenarios: **fog is `ready`** (judged and tested in SimCore; nothing in Unity loads scenarios yet). Slippery road, darkness and
-alcohol are `planned`. Slippery road needs grip that changes with the road: rain is only a look today.
+- **The alcohol drive** (`impaired`, SimCore `ImpairedDrive.cs`): the same stretch twice, the second time with everything the learner does
+  reaching the car late. The instructor calls for a stop without warning, and the end screen compares the learner's own stopping distances
+  and quotes the law. It has no points, no pass and no record, so it can never read as `completed`. The end screen says that the delay and
+  the blur are our choice and stand for no particular alcohol level.
+
+New scenarios: **fog and alcohol are `ready`** (judged and tested in SimCore; nothing in Unity loads scenarios yet). Slippery road and darkness
+are `planned`. Slippery road needs grip that changes with the road: rain is only a look today.
 
 ## 7. Order of work, once K1–K3 are answered
 

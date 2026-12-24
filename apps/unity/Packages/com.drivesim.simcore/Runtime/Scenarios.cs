@@ -33,6 +33,11 @@ namespace DriveSim.Sim
         /// <summary>How far the driver sees, in metres, and the rule it is judged by (Sight.cs); 0 = not judged.</summary>
         public double SightM; public string SightFactId;
 
+        /// <summary>A drive that compares two laps, the second with this delay and blur (ImpairedDrive.cs). No route, no points,
+        /// nothing recorded; null-like 0 on every other drive.</summary>
+        public double DelayS, Blur; public int Stops;
+        public bool Compares { get { return DelayS > 0; } }
+
         /// <summary>Puts the drive's own conditions on a freshly loaded track, before the Simulation is made.</summary>
         public void Prepare(Track t)
         {
@@ -82,9 +87,17 @@ namespace DriveSim.Sim
                 if (s.Ready)
                 {
                     s.TrackFile = Json.Str(Json.Get(d, "track", "scenario " + s.Id), "track");
+                    if (d.TryGetValue("impaired", out v))
+                    {
+                        var im = Json.Obj(v, "impaired");
+                        s.DelayS = Json.Num(Json.Get(im, "delay_s", "impaired"), "delay_s"); s.Blur = Json.Num(Json.Get(im, "blur", "impaired"), "blur"); s.Stops = (int)Json.Num(Json.Get(im, "stops", "impaired"), "stops");
+                        if (s.DelayS <= 0 || s.DelayS > 2 || s.Blur < 0 || s.Blur > 1 || s.Stops < ImpairedDrive.MinStops) throw new CourseFormatException("scenario " + s.Id + ": impaired needs 0 < delay_s <= 2, blur 0-1 and at least " + ImpairedDrive.MinStops + " stops");
+                    }
+                    else {
                     s.MinDecisions = (int)Json.Num(Json.Get(d, "min_decisions", "scenario " + s.Id), "min_decisions");
                     s.MaxDecisions = (int)Json.Num(Json.Get(d, "max_decisions", "scenario " + s.Id), "max_decisions");
                     if (s.MinDecisions < 1 || s.MaxDecisions < s.MinDecisions) throw new CourseFormatException("scenario " + s.Id + ": need 1 <= min_decisions <= max_decisions");
+                    }
                 }
                 string time = d.TryGetValue("time", out v) ? Json.Str(v, "time") : "day";
                 if (d.TryGetValue("weather", out v)) s.Weather = Json.Str(v, "weather");

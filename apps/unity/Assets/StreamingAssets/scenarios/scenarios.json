@@ -103,7 +103,17 @@
       "id": "sc.personliga.paverkad",
       "area": "personliga",
       "after": "rm.personliga.l02",
-      "status": "planned",
+      "status": "ready",
+      "track": "track.town.helastan.001.json",
+      "start": { "road": "landsvag_n_e1", "at_m": 200 },
+      "weather": "clear",
+      "time": "day",
+      "impaired": {
+        "delay_s": 0.6,
+        "blur": 0.6,
+        "stops": 3,
+        "note": "Teaching choice: the delay and the blur show the danger and do not stand for any blood alcohol level. The drive says so. No points, no pass, nothing recorded."
+      },
       "title": { "sv": "Alkohol och körning", "en": "Alcohol and driving" },
       "goal": {
         "sv": "Kör samma sträcka två gånger: först nykter, sedan med långsammare reaktioner och suddig syn. Inga poäng, bara skillnaden. Rattfylleri gäller från 0,2 promille.",
