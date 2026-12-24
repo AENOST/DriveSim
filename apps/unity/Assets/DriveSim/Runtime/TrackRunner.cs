@@ -48,6 +48,15 @@ namespace DriveSim.Game
         /// <summary>Raised when the lesson starts over, so the voice can drop what it had queued.</summary>
         public event Action Restarted;
 
+        /// <summary>The voice, when there is one: is it speaking, and does it have this clip (and is it switched on)?</summary>
+        public Func<bool> VoiceSpeaking; public Func<string, bool> VoiceHas;
+
+        // The teacher's introduction (Kirill, 2026-12-24): what today's lesson is about, before the car can move. The town
+        // stands still meanwhile, so the traffic the lesson was made for is still there when the learner drives off.
+        LessonIntro intro; string introduced;
+        /// <summary>The teacher is saying what the lesson is about. Ends by itself, or with the accelerator, Enter or the button.</summary>
+        public bool Introducing { get { return intro != null; } }
+
         Simulation sim;
         Track track;
         LessonRun lesson;
@@ -144,6 +153,7 @@ namespace DriveSim.Game
             foreach (var lamps in signalLamps) for (int h = 0; h < lamps.Length; h += 3) if (lamps[h] != null) Destroy(lamps[h].transform.parent.gameObject); signalLamps.Clear(); direction = remarkText = null;
             sim = null; lesson = null; Report = null; error = null; Waiting = false; JustOpened = null;
             eventsSeen = 0; accumulator = 0; clock = 0; Aborted = false;
+            intro = null;
             if (Restarted != null) Restarted();
             Begin();
         }
@@ -152,7 +162,7 @@ namespace DriveSim.Game
         {
             if (Over) return;
             SetPaused(false);
-            Aborted = true;
+            Aborted = true; intro = null;
             if (Restarted != null) Restarted();   // stop any line still waiting to be spoken
             direction = remarkText = null;
             Debug.Log("Lesson aborted by the learner - not graded, no report.");
@@ -269,6 +279,29 @@ namespace DriveSim.Game
             if (!Waiting) return;
             Waiting = false;
             if (Controls != null) Controls.Suspended = false;
+            if (WantsIntro()) { introduced = Step.Id; intro = new LessonIntro(Step.Intro(Language != "en")); SayIntro(); }
+            else SetOff();
+        }
+
+        /// <summary>Not when driving the same lesson again: the learner has just heard it. And not when there is no way to give it.</summary>
+        bool WantsIntro()
+        {
+            return lesson != null && Step != null && Step.Intro(true).Length > 0 && introduced != Step.Id
+                && (ShowInstructorText || (VoiceHas != null && VoiceHas(Step.IntroKey(0))));
+        }
+
+        void SayIntro()
+        {
+            string text = Step.Intro(Language != "en")[intro.Line];
+            Debug.Log("[Instructor] " + text);
+            if (InstructorSaid != null) InstructorSaid(new LessonEvent { Kind = LessonEventKind.Intro, StepId = Step.IntroKey(intro.Line) }, text);
+        }
+
+        public void SkipIntro() { if (intro != null) { intro = null; SetOff(); } }
+
+        /// <summary>The clock starts: at once, or after the teacher's introduction.</summary>
+        void SetOff()
+        {
             if (lesson != null) lesson.Observe();
             Speak();
         }
@@ -413,6 +446,13 @@ namespace DriveSim.Game
             if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P)) SetPaused(!Paused);
             if (Paused || Over) return;
             clock += Time.deltaTime;
+            if (intro != null)
+            {
+                bool gas = ReadControls().Throttle > 0.1 || Input.GetKeyDown(KeyCode.Return);
+                if (intro.Step(Time.deltaTime, VoiceSpeaking != null && VoiceSpeaking(), gas)) SayIntro();
+                if (intro.Done) SkipIntro();
+                return;
+            }
             // Fixed-step catch-up: the simulation must never see a variable dt, or replays stop matching.
             accumulator += Time.deltaTime;
             int guard = 0;
@@ -655,6 +695,15 @@ namespace DriveSim.Game
             GUI.Label(new Rect(sr.x + u * 0.3f, sr.y + u * 0.08f, sr.width - u * 0.6f, u * 0.65f), (sv ? "Poäng " : "Score ") + lesson.Score, GameUI.Title);
             GUI.Label(new Rect(sr.x + u * 0.3f, sr.y + u * 0.7f, sr.width - u * 0.6f, u * 0.55f),
                 string.Format(sv ? "Rutt −{0} · Regler −{1}" : "Route −{0} · Rules −{1}", lesson.RouteLost, lesson.RulesLost), GameUI.Muted_);
+
+            if (intro != null)
+            {
+                if (ShowInstructorText) CardLabel(bottom, Step.Intro(sv)[intro.Line]);
+                // Above the card, clear of the half as high again it may grow to.
+                float iw = Mathf.Min(bottom.width, u * 4.2f);
+                if (GUI.Button(new Rect(bottom.xMax - iw, bottom.yMax - bottom.height * 1.5f - u * 1.1f, iw, u * 0.95f), sv ? "Hoppa över och kör" : "Skip and drive", GameUI.Button)) SkipIntro();
+                return;
+            }
 
             if (!ShowInstructorText) return;
             Color keep = GUI.color;

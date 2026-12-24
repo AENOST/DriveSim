@@ -22,6 +22,26 @@ namespace SimCore.Tests
             foreach (var bad in new[] { ",\"weather\":\"snow\"", ",\"time\":\"night\"" }) try { Course.Parse(one(bad)); } catch (CourseFormatException) { refused++; }
             Ok(plain.Weather == Weather.Clear && !plain.Evening && wet.Weather == Weather.Rain && wet.Evening && refused == 2, "course: a lesson brings its own weather and time of day");
 
+            // The teacher's introduction: every lesson has one, and it speaks of the weather the lesson really has.
+            string off = "";
+            foreach (var st in course.Steps)
+            {
+                string all = string.Join(" ", st.IntroSv).ToLowerInvariant();
+                foreach (var lang in new[] { st.IntroSv, st.IntroEn }) foreach (var line in lang) if (line.Length > 90) off += " too long for a phone: " + line;
+                if (st.IntroSv.Length < 2 || all.Contains("dimma") != (st.Weather == Weather.Fog) || all.Contains("regnar") != (st.Weather == Weather.Rain) || all.Contains("kväll") != st.Evening) off += " " + st.Id;
+            }
+            Ok(off == "", "intro: every lesson has one that matches its weather and time of day" + off);
+            Ok(plain.IntroSv.Length == 0 && course.IntroPhrases("sv")["intro-c1-rondell-1"] == course.Steps[0].IntroSv[0], "intro: may be left out, and each line has a clip name");
+            bool uneven = false;
+            try { Course.Parse(one(",\"intro\":{\"sv\":[\"a\",\"b\"],\"en\":[\"a\"]}")); } catch (CourseFormatException) { uneven = true; }
+            Ok(uneven, "intro: a line missing in one language is refused");
+            var talk = new LessonIntro(new[] { "ett", "två" }); int news = 0; double took = 0;
+            while (!talk.Done && took < 60) { if (talk.Step(0.02, took < 5, false)) news++; took += 0.02; }
+            Ok(news == 1 && took > 7.9 && took < 8.2, "intro: a line waits for its clip and for the reader, then the drive starts by itself (" + took.ToString("0.0") + " s)");
+            var eager = new LessonIntro(new[] { "ett", "två" });
+            eager.Step(0.02, true, true); bool held = eager.Done; eager.Step(0.02, true, false); eager.Step(0.02, true, true);
+            Ok(!held && eager.Done, "intro: pressing the accelerator ends it, a pedal held since before does not");
+
             // Every lesson is real: its track loads, an authored lesson fits its track, a planned one plans within its range.
             string broken = "";
             foreach (var st in course.Steps)

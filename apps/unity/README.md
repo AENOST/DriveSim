@@ -72,6 +72,9 @@ dotnet apps/unity/SimCore.Tests/bin/Debug/net8.0/SimCore.Tests.dll
 - **How a lesson opens.** Passing a lesson opens the next. The first is always open.
 - **A new lesson is one entry in the course file:** a track, then either an authored `lesson` file or
   `min_decisions`/`max_decisions` for a planned route, plus a title and a goal.
+- **The teacher's introduction** (`intro` in the course file, 2026-12-24): what today's lesson is about, a line at a time, before the car
+  can move. The accelerator, Enter or the button ends it. Driving the same lesson again skips it. The town stands still meanwhile.
+  Each line has a voice clip name (`intro-c1-rondell-1`); the clips are not made yet, so for now it is text only.
 - **The record** (`GameSettings.Course`, on the device) holds best score, passed and attempts per lesson, and
   nothing else. Whether a lesson is locked, open or passed is worked out from it every time (`Course.Status`),
   the same rule as the web app's roadmap.
