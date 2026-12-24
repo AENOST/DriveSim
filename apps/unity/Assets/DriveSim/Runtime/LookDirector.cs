@@ -90,7 +90,7 @@ namespace DriveSim.Game
             QualitySettings.shadowDistance = full ? 170f : 90f;
             QualitySettings.shadowCascades = full ? 4 : 2;
             QualitySettings.shadowResolution = full ? ShadowResolution.VeryHigh : ShadowResolution.Medium;
-            QualitySettings.antiAliasing = full ? 4 : 2;
+            QualitySettings.antiAliasing = full ? (Application.isMobilePlatform ? 4 : 8) : 2;   // 8 for the figures and needles of the dials
             QualitySettings.realtimeReflectionProbes = true;   // drawn when Probe() says so
 
             Shader.SetGlobalVector("_DSWeather", new Vector4(now.Wet, now.Rain, evening ? 1f : 0f, full ? 1f : 0f));
