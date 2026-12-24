@@ -386,6 +386,10 @@ Kirill's list, and where each thing is. Built-in pipeline, gamma colours, no new
 - **Weather and evening did not exist**, and since 2026-12-24 they belong to the lesson, not to the learner: `"weather"` (clear, rain, fog)
   and `"time"` (day, evening) in `course.json`, in place before the lesson starts. Left out means a clear day. Graphics (simple, medium, full)
   is still a setting. Numbers for each: `LookPresets.cs`.
+- **Car lights (2026-12-24).** Every car has running lights at the front in clear daylight, which do not glow, and dipped beam and tail lights in the
+  evening, in rain and in fog, as Transportstyrelsen says ("Fordonsbelysning"). The learner has a lamp button by the blinkers (L on a keyboard):
+  a lesson starts with the lights as an automatic switch would set them, and the button turns yellow when they are off and should not be.
+  Wrong lights cost no points. Only the learner's own headlights light up the road.
 - **For show only.** The simulation does not know it rains: grip and stopping distance are those of a dry road. The start
   menu of a lesson in rain says so.
 - **Phones start on medium:** bloom, ACES, materials, puddles that reflect the colour of the haze, Unity's own fog, six street lamps instead of
