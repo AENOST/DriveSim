@@ -38,8 +38,10 @@ thickness, and the four state colours (`--rm-done`, `--rm-open`, `--rm-current`,
 | `data-rmgo="<id>"` | `<button>` | "Fortsätt": straight into that level (app.js routes it) |
 | `data-rm="…"` | buttons | `menu`, `map`, `start`, `retry`, `next`, `continue` |
 | `data-mode="roadmap"` | buttons | opens the map (the mode card, "Visa kartan") |
-| `data-rmdrive` | Home strip chapter, `<span>` | the area's guided driving exercise (ADR-0016): `none` (the area has none), `planned` (coming), `locked` (chapter test not passed), `available` (unlocked), `completed` (driven to a pass; needs driving data from the 3D game, so it does not appear yet) |
-| `data-rmdrive-id` | same `<span>` | the scenario id, e.g. `sc.trafikregler.korsningar`; absent when the state is `none` |
+| `data-rmdrive` | Home strip chapter `<span>`; map stop `<li>`; drive screen `<section>` | a guided driving exercise (ADR-0016). On Home one icon stands for the chapter's drives: `none` (the area has none), `planned` (coming), `locked` (the level it comes after is not passed), `available` (unlocked), `completed` (driven to a pass; needs driving data from the 3D game, so it does not appear yet) |
+| `data-rmdriveopen="<id>"` | `<button>` | opens the drive's own screen (`data-rmdriveintro`), to read about it |
+| `data-rmdriveoffer="<id>"` | result screen `<p>` | shown after passing a level that has a drive right after it |
+| `data-rmdrive-id` | same `<span>` / `<li>` | the scenario id, e.g. `sc.trafikregler.korsningar`; absent when the state is `none` |
 
 Needing one changed is legitimate: open an issue labelled `core` and wait, as `COLLABORATION.md` says.
 
@@ -71,7 +73,11 @@ These come from `CLAUDE.md` §4. The tests check most of them.
   current level is still distinct by its thicker ring and pulse.
 - Trafikregler is 19 stops long, so it wraps into two or more rows on narrow screens.
 
-## The driving exercise per chapter (added 2026-12-18, ADR-0016)
+## The driving exercises (added 2026-12-18, on the map since 2026-12-24, ADR-0016)
+
+On the map a drive is a `<li class="rm-step rm-drive" data-rmkind="drive">` right after the level that opens it. It has
+no `data-rmstep`, because it is not a level and is not counted. `data-rmstatus` is there only to borrow the open or locked look of
+a level: a planned drive looks locked. **The styling is open**: a look of its own for `data-rmkind="drive"` is the Visual lane's.
 
 Each chapter on the Home strip carries `data-rmdrive` with a real state, derived from the learner's recorded
 chapter test (`packages/core/src/scenarios.js`). The steering-wheel icon can now be styled per state. Two rules:

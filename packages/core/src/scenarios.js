@@ -1,14 +1,15 @@
 'use strict';
-/* Guided driving scenarios (ADR-0016): passing an area's chapter test opens that area's scenario.
+/* Guided driving scenarios (ADR-0016): passing a roadmap level opens the scenario placed after it. The level is
+ * the scenario's `after`, or its area's chapter test when it names none.
  *
  * Everything here is derived, never stored: the state is worked out from two records every time, the same way the
  * roadmap derives its level states. The learner document's `levels` (theory, written by the web app) says which
- * chapter tests were passed; the sim-progress document (driving, written by the 3D game, shaped like SimCore's
+ * levels were passed; the sim-progress document (driving, written by the 3D game, shaped like SimCore's
  * CourseProgress: {v:1, results:{id:{best, passed, attempts}}}) says which scenarios were driven to a pass.
  *
  * Rules, in order:
  *   planned   - the scenario is not ready (status !== 'ready'). It can never be started, whatever the records say.
- *   locked    - the chapter test for its area has no recorded pass. A recorded drive does not unlock it.
+ *   locked    - the level it comes after has no recorded pass. A recorded drive does not unlock it.
  *   completed - unlocked, and a graded drive of it was recorded as passed.
  *   available - unlocked, not yet passed.
  * `passed` merges with OR on both records, so a later failed retry can never lock anything again.
@@ -19,10 +20,13 @@ const { examId } = require('./roadmap.js');
 
 const STATES = ['planned', 'locked', 'available', 'completed'];
 
-/** True only for a strict boolean `passed: true` on the area's chapter test. Anything else (missing, "true", 1) is not a pass. */
-function unlocked(area, levels) {
+/** The roadmap level that opens a scenario. */
+const opensAfter = scenario => scenario.after || examId(scenario.area);
+
+/** True only for a strict boolean `passed: true` on that level. Anything else (missing, "true", 1) is not a pass. */
+function unlocked(scenario, levels) {
   if (!levels || typeof levels !== 'object' || Array.isArray(levels)) return false;
-  const rec = levels[examId(area)];
+  const rec = levels[opensAfter(scenario)];
   return !!rec && typeof rec === 'object' && rec.passed === true;
 }
 
@@ -40,13 +44,13 @@ function normalise(doc) {
   return out;
 }
 
-/** @param scenario  {id, area, status} from scenarios.json
+/** @param scenario  {id, area, after?, status} from scenarios.json
  *  @param levels    learner.levels (theory)
  *  @param progress  sim-progress document (driving), or null
  *  @returns 'planned' | 'locked' | 'available' | 'completed' */
 function status(scenario, levels, progress) {
   if (!scenario || scenario.status !== 'ready') return 'planned';
-  if (!unlocked(scenario.area, levels)) return 'locked';
+  if (!unlocked(scenario, levels)) return 'locked';
   const r = normalise(progress).results[scenario.id];
   return r && r.passed ? 'completed' : 'available';
 }
@@ -57,9 +61,17 @@ function canStart(scenario, levels) {
   return s === 'available';
 }
 
-/** The scenario for an area, or null when the area has no driving exercise. */
+/** The scenarios of an area, in roadmap order. Empty when the area has no driving exercise. */
 function forArea(list, area) {
-  return (list || []).find(s => s && s.area === area) || null;
+  return (list || []).filter(s => s && s.area === area);
 }
 
-module.exports = { STATES, unlocked, normalise, status, canStart, forArea };
+/** The one state that stands for a whole chapter, for a view with room for a single icon: something to drive now,
+ * else something still locked, else all driven, else only planned ones. null when the area has none.
+ * @returns {{scenario, state}|null} */
+function chapterState(list, area, levels, progress) {
+  const rows = forArea(list, area).map(scenario => ({ scenario, state: status(scenario, levels, progress) }));
+  return ['available', 'locked', 'completed', 'planned'].map(s => rows.find(r => r.state === s)).find(Boolean) || null;
+}
+
+module.exports = { STATES, opensAfter, unlocked, normalise, status, canStart, forArea, chapterState };

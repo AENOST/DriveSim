@@ -63,6 +63,24 @@ namespace SimCore.Tests
                 Environment.Exit(failed == 0 ? 0 : 1);
             }
 
+            // Only the instructor's steering: dotnet SimCore.Tests.dll --only-steering
+            int only = Array.IndexOf(args, "--only-steering"), part = 0;
+            if (only >= 0)
+            {
+                if (only + 1 < args.Length) int.TryParse(args[only + 1], out part);   // one part of it: --only-steering 3
+                InstructorSteeringTests(root, part);
+                Console.WriteLine(failed == 0 ? "✔ instructor steering OK – " + n + " assertions" : "✖ instructor steering: " + failed + " of " + n + " assertions failed");
+                Environment.Exit(failed == 0 ? 0 : 1);
+            }
+
+            // Only the practice drives of the roadmap: dotnet SimCore.Tests.dll --only-drives
+            if (Array.IndexOf(args, "--only-drives") >= 0)
+            {
+                ScenarioTests(root); if (Array.IndexOf(args, "--only-dark") < 0) ImpairedDriveTests(root); DarkDrive(root); if (Array.IndexOf(args, "--only-dark") < 0 && Array.IndexOf(args, "--no-fog") < 0) FogDrive(root);
+                Console.WriteLine(failed == 0 ? "✔ drives OK – " + n + " assertions" : "✖ drives: " + failed + " of " + n + " assertions failed");
+                Environment.Exit(failed == 0 ? 0 : 1);
+            }
+
             // Everything but the towns and the lively lessons, to run beside the three --only- parts at the same time.
             bool noTowns = Array.IndexOf(args, "--no-towns") >= 0;
 
@@ -316,7 +334,7 @@ namespace SimCore.Tests
             Ok(rude.RulesLost > 0 && rude.RouteLost == 0, "lesson: the rule tally pays for it, the route tally does not - the route was right");
             Ok(rash.CriticalFault && !rash.Passed, "lesson: a critical fault fails the lesson whatever the score");
             var speedCall = faults.Find(e => e.RuleType == "max_speed");
-            Ok(LessonText.Say(speedCall, "sv") == "För fort. Här gäller 50 km/h.", "lesson: the speeding call-out names the limit");
+            Ok(LessonText.Spoken(speedCall, "sv") == "För fort. Här gäller 50 km/h." && LessonText.Say(speedCall, "sv") == "För fort. Här gäller 50 km/h. −" + speedCall.Points + " poäng.", "lesson: the speeding call-out names the limit, and on screen what it cost");
 
             // Miss the exit: go round the ring past it. The route tally pays; the next step is still judged.
             var ring = track.Lanes["ring"];
@@ -1182,8 +1200,9 @@ namespace SimCore.Tests
             SummaryTests(root);
             HudSizeTests();
             InstructorBrakeTests(root);
+            InstructorSteeringTests(root);
             if (!noTowns) { CourseTests(root); LivelyLessons(root); PeopleRoundTheBlocks(root, "helastan", 1500); PeopleRoundTheBlocks(root, "storgatan", 200); }
-            ScenarioTests(root);
+            ScenarioTests(root); if (!noTowns) { ImpairedDriveTests(root); DarkDrive(root); FogDrive(root); }
             if (!noTowns) { HelaStan(root); Turning(root); }
 
             Console.WriteLine(failed == 0

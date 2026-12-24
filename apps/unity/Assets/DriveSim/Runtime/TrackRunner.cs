@@ -226,6 +226,7 @@ namespace DriveSim.Game
             if (Seed == 0) Debug.Log("Traffic seed " + simSeed + " (set TrackRunner.Seed to this to repeat the run)");
             sim = new Simulation(track, simSeed);
             if (InstructorBrake) sim.EnableInstructorBrake();
+            sim.EnableInstructorSteering();   // the learner's setting goes in with the controls (ReadInput)
             // The trees, lamp posts and houses the town is dressed with are solid (Kirill, 2026-12-14).
             var town = UnityEngine.Object.FindAnyObjectByType<TownDressing>();
             if (town != null && town.BuiltFor == track.Id && town.Solids.Count > 0) sim.SetObstacles(town.Solids);
@@ -477,6 +478,13 @@ namespace DriveSim.Game
 
         VehicleInput ReadInput()
         {
+            var i = ReadControls();
+            i.NoSteeringHelp = !GameSettings.InstructorSteers;
+            return i;
+        }
+
+        VehicleInput ReadControls()
+        {
             if (Controls != null) return Controls.Current;
             float steer = Input.GetAxisRaw("Horizontal") * -1f;        // sim: positive steer = left
             float v = Input.GetAxisRaw("Vertical");
@@ -620,13 +628,14 @@ namespace DriveSim.Game
             float u = GameUI.Unit;
             bool sv = Language != "en";
             // Speed: the Speedometer component draws it, at the bottom beside the instructor's words.
-            // While the instructor's foot is on the brake, say so - also with the instructor's words switched off, or
+            // While the instructor's foot is on the brake or their hand on the wheel, say so - also with the instructor's words switched off, or
             // the car seems to brake by itself.
-            if (!Over && sim.Braking != BrakeReason.None)
+            bool braking = sim.Braking != BrakeReason.None;
+            if (!Over && !Waiting && (braking || sim.Steering))
             {
                 var bst = GameUI.Remark; bst.normal.background = GameUI.RemarkBackground(LineTone.Bad);
-                float bw = Mathf.Min(Screen.width - 40f, u * 5f);
-                GUI.Label(new Rect((Screen.width - bw) / 2f, Screen.height * 0.2f + u * 1.35f, bw, u * 0.9f), sv ? "Läraren bromsar" : "Instructor braking", bst);
+                float bw = Mathf.Min(Screen.width - 40f, u * (sim.Steering && braking ? 7.5f : 5f));
+                GUI.Label(new Rect((Screen.width - bw) / 2f, Screen.height * 0.2f + u * 1.35f, bw, u * 0.9f), sim.Steering ? (braking ? (sv ? "Läraren styr och bromsar" : "Instructor steering and braking") : (sv ? "Läraren styr" : "Instructor steering")) : (sv ? "Läraren bromsar" : "Instructor braking"), bst);
             }
             if (Report != null && lesson == null)
                 GUI.Label(new Rect(10f, 10f + u * 4.0f, u * 4f, u * 0.65f), string.Format("Score {0} ({1})", Report.Score, Report.Passed ? "pass" : "fail"), GameUI.Pill);

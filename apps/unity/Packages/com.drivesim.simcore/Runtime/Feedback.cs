@@ -93,6 +93,12 @@ namespace DriveSim.Sim
             { "max_speed", (f, r, sv) => r == null ? null : sv
                 ? "Du körde i " + N0(f.SpeedKmh) + " km/h där högsta tillåtna hastighet är " + r.Kmh + " km/h."
                 : "You were doing " + N0(f.SpeedKmh) + " km/h where the limit is " + r.Kmh + " km/h." },
+            { Simulation.SightFault, (f, r, sv) => double.IsNaN(f.Measured) ? null : sv
+                ? "Du körde i " + N0(f.SpeedKmh) + " km/h. Då behöver du ungefär " + N0(f.Measured) + " meter för att stanna, och det är längre än du ser."
+                : "You were doing " + N0(f.SpeedKmh) + " km/h. At that speed you need about " + N0(f.Measured) + " metres to stop, which is further than you can see." },
+            { Simulation.DarkCrossingFault, (f, r, sv) => double.IsNaN(f.Measured) ? null : sv
+                ? "Du körde mot övergångsstället i " + N0(f.SpeedKmh) + " km/h. Då behöver du ungefär " + N0(f.Measured) + " meter för att stanna, och en gående utan reflex syns först på kortare håll än så."
+                : "You were heading for the crossing at " + N0(f.SpeedKmh) + " km/h. At that speed you need about " + N0(f.Measured) + " metres to stop, and someone without a reflector is seen only closer than that." },
             { "must_stop_at_signal", (f, r, sv) =>
                 {
                     if (double.IsNaN(f.Measured)) return null;
@@ -124,6 +130,14 @@ namespace DriveSim.Sim
             { Simulation.InstructorBrakeFault, (f, r, sv) => sv
                 ? "Du höll " + N0(f.SpeedKmh) + " km/h mot en gående och bromsade inte i tid, så läraren bromsade åt dig."
                 : "You were doing " + N0(f.SpeedKmh) + " km/h towards a pedestrian and did not brake in time, so the instructor braked for you." },
+            { Simulation.InstructorSpeedFault, (f, r, sv) => double.IsNaN(f.Measured) ? null : sv
+                ? "Du körde i " + N0(f.SpeedKmh) + " km/h där gränsen är " + N0(f.Measured) + " km/h, så läraren bromsade åt dig."
+                : "You were doing " + N0(f.SpeedKmh) + " km/h where the limit is " + N0(f.Measured) + " km/h, so the instructor braked for you." },
+            { Simulation.InstructorSteerFault, (f, r, sv) => f.Measured > 0
+                ? (sv ? "Bilen var på väg av vägen (i " + N0(f.SpeedKmh) + " km/h) och du styrde inte tillbaka i tid, så läraren tog ratten."
+                      : "The car was leaving the road (at " + N0(f.SpeedKmh) + " km/h) and you did not steer back in time, so the instructor took the wheel.")
+                : (sv ? "Bilen var över på fel sida av vägen (i " + N0(f.SpeedKmh) + " km/h) och du styrde inte tillbaka i tid, så läraren tog ratten."
+                      : "The car was over on the wrong side of the road (at " + N0(f.SpeedKmh) + " km/h) and you did not steer back in time, so the instructor took the wheel.") },
             { "collision", (f, r, sv) => sv ? "Du krockade, i " + N0(f.SpeedKmh) + " km/h." : "You crashed, at " + N0(f.SpeedKmh) + " km/h." },
             { Simulation.HitPedestrian, (f, r, sv) => sv ? "Du körde på en gående, i " + N0(f.SpeedKmh) + " km/h." : "You hit a pedestrian, at " + N0(f.SpeedKmh) + " km/h." },
         };

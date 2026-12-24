@@ -14,7 +14,7 @@ namespace DriveSim.Game
                      KVolume = "drivesim.volume", KScheme = "drivesim.controls.scheme", KView = "drivesim.camera.view", KMap = "drivesim.minimap",
                      KGraphics = "drivesim.look.graphics",
                      KSee = "drivesim.buttons.seethrough", KButtons = "drivesim.buttons.size",
-                     KCourse = "drivesim.course.v1", KLesson = "drivesim.course.current";
+                     KCourse = "drivesim.course.v1", KLesson = "drivesim.course.current", KSteer = "drivesim.instructor.steers";
 
         /// <summary>Raised after any setting changes, so the runner and the voice can follow at once.</summary>
         public static event Action Changed;
@@ -59,6 +59,10 @@ namespace DriveSim.Game
 
         /// <summary>The minimap with the planned route (2026-12-14): on unless the learner turned it off.</summary>
         public static bool Minimap { get { return PlayerPrefs.GetInt(KMap, 1) != 0; } set { PlayerPrefs.SetInt(KMap, value ? 1 : 0); Save(); } }
+
+        /// <summary>The instructor takes the wheel when the car leaves its lane (Kirill, 2026-12-23): on unless switched off.
+        /// Works at once, also in the middle of a drive.</summary>
+        public static bool InstructorSteers { get { return PlayerPrefs.GetInt(KSteer, 1) != 0; } set { PlayerPrefs.SetInt(KSteer, value ? 1 : 0); Save(); } }
 
         // Weather and time of day are not settings: they belong to the lesson (course.json, LookDirector.Lesson).
 

@@ -57,6 +57,10 @@ namespace DriveSim.Sim
                 Strength = (e, sv) => null,
                 Practise = (e, sv) => sv ? "Läraren bromsade för en gående " + Times(e.Faults, true) + ". Titta efter människor vid vägen och börja bromsa så fort någon är på väg ut."
                                          : "The instructor braked for a pedestrian " + Times(e.Faults, false) + ". Watch for people by the road and start braking as soon as someone is heading out." },
+            new Topic { RuleType = Simulation.InstructorSteerFault, Weight = 85,
+                Strength = (e, sv) => null,
+                Practise = (e, sv) => sv ? "Läraren tog ratten " + Times(e.Faults, true) + ". Titta långt fram i ditt eget körfält och rätta med små rörelser, så håller bilen sig där."
+                                         : "The instructor took the wheel " + Times(e.Faults, false) + ". Look far ahead along your own lane and correct with small movements, and the car stays there." },
             new Topic { RuleType = "collision", Weight = 90,
                 Strength = (e, sv) => null,
                 Practise = (e, sv) => sv ? "Krockar: " + Times(e.Faults, true) + ". Håll farten nere där det är trångt och lämna utrymme så att du hinner stanna."
@@ -86,6 +90,16 @@ namespace DriveSim.Sim
                                                                    : "Speed: " + Min(e.Seconds, false) + " on signed roads without going over the limit."),
                 Practise = (e, sv) => sv ? "Hastighet: för fort " + Times(e.Faults, true) + ". Titta efter hastighetsskyltarna och släpp gasen i god tid."
                                          : "Speed: too fast " + Times(e.Faults, false) + ". Look out for the limit signs and ease off in good time." },
+            new Topic { RuleType = Simulation.SightFault, Weight = 75,
+                Strength = (e, sv) => e.Seconds < 30 ? null : (sv ? "Sikt: du höll en fart där du hann stanna inom det du såg, fast skylten tillät mer (" + Min(e.Seconds, true) + ")."
+                                                                   : "Visibility: you kept a speed at which you could stop within what you saw, although the sign allowed more (" + Min(e.Seconds, false) + ")."),
+                Practise = (e, sv) => sv ? "Sikt: för fort för det du såg " + Times(e.Faults, true) + ". Skylten är det högsta tillåtna, inte ett mål: ju kortare du ser, desto långsammare."
+                                         : "Visibility: too fast for what you could see " + Times(e.Faults, false) + ". The sign is the most you may do, not a target: the less you see, the slower you go." },
+            new Topic { RuleType = Simulation.DarkCrossingFault, Weight = 74,
+                Strength = (e, sv) => e.Tested < 2 ? null : (sv ? "Mörker: du kom fram till alla " + e.Tested + " övergångsställen i en fart där du hann stanna."
+                                                                 : "Darkness: you came up to all " + e.Tested + " crossings at a speed at which you could stop."),
+                Practise = (e, sv) => sv ? "Mörker: för fort mot övergångsstället " + Times(e.Faults, true) + ". Släpp gasen redan när du ser skylten, inte när du ser någon."
+                                         : "Darkness: too fast towards the crossing " + Times(e.Faults, false) + ". Ease off when you see the sign, not when you see someone." },
             new Topic { RuleType = "min_following_time", Weight = 40,
                 Strength = (e, sv) => e.Seconds < 30 ? null : (sv ? "Avstånd: du höll avståndet till bilen framför (" + Min(e.Seconds, true) + " bakom andra bilar)."
                                                                    : "Following distance: you kept your distance to the car in front (" + Min(e.Seconds, false) + " behind other cars)."),
@@ -108,8 +122,8 @@ namespace DriveSim.Sim
             foreach (var f in sim.Faults) { RuleSpec _; string type = Feedback.RuleTypeOf(f, t, out _); int n; faults.TryGetValue(type, out n); faults[type] = n + 1; }
 
             // What the instructor's brake saved is not the learner's strength.
-            int savedPeople = 0, savedSpeed = 0;
-            foreach (var iv in sim.Interventions) if (iv.Reason == BrakeReason.Pedestrian) savedPeople++; else savedSpeed++;
+            int savedPeople = 0, savedSpeed = 0, savedLane = 0;
+            foreach (var iv in sim.Interventions) if (iv.Reason == BrakeReason.Pedestrian) savedPeople++; else if (iv.Reason == BrakeReason.Speed) savedSpeed++; else savedLane++;
 
             var practise = new List<KeyValuePair<int, string>>();
             foreach (var topic in Topics)
@@ -118,9 +132,9 @@ namespace DriveSim.Sim
                 faults.TryGetValue(topic.RuleType, out e.Faults);
                 Simulation.Exposure x; if (sim.Tested.TryGetValue(topic.RuleType, out x)) { e.Tested = x.Tested; e.Seconds = x.Seconds; }
                 // A rule this track does not have is never a strength (a crash and hitting someone have no rule).
-                bool onTrack = e.Rule != null || topic.RuleType == "collision" || topic.RuleType == Simulation.HitPedestrian;
+                bool onTrack = e.Rule != null || (topic.RuleType == Simulation.SightFault && t.SightM > 0) || (topic.RuleType == Simulation.DarkCrossingFault && t.DarkSeenM > 0) || topic.RuleType == "collision" || topic.RuleType == Simulation.HitPedestrian;
                 if (e.Faults > 0) practise.Add(new KeyValuePair<int, string>(topic.Weight * 1000 + e.Faults, topic.Practise(e, sv)));
-                else if (onTrack && !(savedPeople > 0 && topic.RuleType == "must_yield_pedestrian") && !(savedSpeed > 0 && topic.RuleType == "max_speed")) { var line = topic.Strength(e, sv); if (line != null) s.Strengths.Add(line); }
+                else if (onTrack && !(savedPeople > 0 && topic.RuleType == "must_yield_pedestrian") && !(savedSpeed > 0 && topic.RuleType == "max_speed") && !(savedLane > 0 && topic.RuleType == "keep_right")) { var line = topic.Strength(e, sv); if (line != null) s.Strengths.Add(line); }
             }
 
             if (savedSpeed > 0)
