@@ -325,7 +325,10 @@ namespace DriveSim.Game
             var go = Child(m.name, root);
             go.AddComponent<MeshFilter>().sharedMesh = m;
             var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = HouseMat((Surf)s);
-            if (s == (int)Surf.Window || s == (int)Surf.Shop || s == (int)Surf.Glow) mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            // The detailed walls have real holes: without the glass in the shadow the sun shines through the house, in at one
+            // window and out at another. The plain houses' windows are pictures on a whole wall, so theirs would add nothing.
+            bool glass = s == (int)Surf.Window || s == (int)Surf.Shop;
+            if (s == (int)Surf.Glow || glass && root.name == "houses far") mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
         // ---- LOOK: the Visual lane may change the gloss and bump numbers. Rules: docs/agents/figures.md
@@ -348,7 +351,7 @@ namespace DriveSim.Game
             if (!own) { Debug.LogWarning("TownDressing: the TownHouse shader is missing or unsupported here; houses are drawn without their colours."); sh = Shader.Find("Standard"); }
             m = new Material(sh) { name = "House " + s, hideFlags = HideFlags.DontSave, mainTexture = HouseTexture(s, "") };
             VisualLook.Matte(m, Gloss[(int)s]);
-            if (own && !CutOut(s)) { m.SetTexture("_BumpMap", HouseTexture(s, "_n")); m.SetFloat("_BumpScale", Bumpy[(int)s]); m.SetFloat("_Grain", Grainy[(int)s]); m.SetFloat("_Lit", s == Surf.Window || s == Surf.Shop ? 1f : 0f); var rough = HouseTexture(s, "_r"); if (rough != null) m.SetTexture("_RoughMap", rough); }
+            if (own && !CutOut(s)) { m.SetTexture("_BumpMap", HouseTexture(s, "_n")); m.SetFloat("_BumpScale", Bumpy[(int)s]); m.SetFloat("_Grain", Grainy[(int)s]); m.SetFloat("_Lit", s == Surf.Window || s == Surf.Shop ? 1f : 0f); m.SetFloat("_Panes", s == Surf.Window ? 1f : 0f); var rough = HouseTexture(s, "_r"); if (rough != null) m.SetTexture("_RoughMap", rough); }
             return houseMats[(int)s] = m;
         }
 
