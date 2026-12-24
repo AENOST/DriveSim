@@ -1,6 +1,6 @@
 {
   "schema": "drivesim.scenarios/1",
-  "note": "One guided driving scenario per theory area, opened by passing that area's chapter test (ADR-0016). 'ready' only when SimCore enforces every cited fact on the track; 'planned' is shown as coming and can never be started. Areas with no entry (fordon, personliga) have no driving exercise. Unity keeps a byte-identical copy in Assets/StreamingAssets/scenarios.",
+  "note": "Guided driving scenarios (ADR-0016), shown as stops on the roadmap in this order. Each opens when the roadmap level named in 'after' is passed; without 'after' it is the area's chapter test. By then every fact it cites has been asked, where the bank has a question on it (tests/scenarios.js). 'ready' only when SimCore enforces every cited fact on the track; 'planned' is shown as coming and can never be started. An area with no entry (fordon) has no driving exercise. Unity keeps a byte-identical copy in Assets/StreamingAssets/scenarios.",
   "scenarios": [
     {
       "id": "sc.trafikregler.korsningar",
@@ -28,6 +28,7 @@
     {
       "id": "sc.trafiksakerhet.anpassa-farten",
       "area": "trafiksakerhet",
+      "after": "rm.trafiksakerhet.l04",
       "status": "planned",
       "title": { "sv": "Anpassa farten", "en": "Adapt your speed" },
       "goal": {
@@ -39,6 +40,99 @@
         "rf.trafiksakerhet.anpassa-hastighet.overgangsstalle",
         "rf.trafiksakerhet.anpassa-hastighet.stannad-buss",
         "rf.trafiksakerhet.avstand.anpassa"
+      ]
+    },
+    {
+      "id": "sc.trafiksakerhet.halka",
+      "area": "trafiksakerhet",
+      "after": "rm.trafiksakerhet.l05",
+      "status": "planned",
+      "title": { "sv": "Halt väglag", "en": "Slippery road" },
+      "goal": {
+        "sv": "Känn hur mycket längre bilen behöver för att stanna när det är halt, och kör mjukt.",
+        "en": "Feel how much further the car needs to stop when the road is slippery, and drive smoothly."
+      },
+      "facts": [
+        "rf.trafiksakerhet.halka.kor-mjukt",
+        "rf.trafiksakerhet.anpassa-hastighet.halka"
+      ]
+    },
+    {
+      "id": "sc.trafiksakerhet.morker",
+      "area": "trafiksakerhet",
+      "after": "rm.trafiksakerhet.l07",
+      "status": "ready",
+      "track": "track.town.storgatan.001.json",
+      "min_decisions": 4,
+      "max_decisions": 7,
+      "weather": "clear",
+      "time": "evening",
+      "dark_crossings": {
+        "seen_m": 20,
+        "min": 3,
+        "fact": "rf.trafiksakerhet.morker.overgangsstalle",
+        "source": "rf.trafiksakerhet.morker.reflex",
+        "note": "20 m is the catalog's figure for someone without a reflector in dipped headlights. Judging every crossing by it, also one under a street lamp, is a teaching choice. Never shown as a limit."
+      },
+      "title": { "sv": "Köra i mörker", "en": "Driving in the dark" },
+      "goal": {
+        "sv": "Kör genom stan på kvällen. Utan reflex syns en gående först på cirka 20 meter, så kom fram till varje övergångsställe i en fart där du hinner stanna.",
+        "en": "Drive through town in the evening. Without a reflector someone is seen only from about 20 metres, so come up to every crossing at a speed at which you can stop."
+      },
+      "facts": [
+        "rf.trafiksakerhet.morker.overgangsstalle",
+        "rf.trafiksakerhet.morker.reflex"
+      ]
+    },
+    {
+      "id": "sc.trafikregler.dimma",
+      "area": "trafikregler",
+      "after": "rm.trafikregler.l07",
+      "status": "ready",
+      "track": "track.town.helastan.001.json",
+      "start": { "road": "landsvag_n_e1", "at_m": 560 },
+      "min_decisions": 2,
+      "max_decisions": 4,
+      "fast_road": { "kmh": 70, "min_m": 1200 },
+      "weather": "fog",
+      "time": "day",
+      "sight": {
+        "visibility_m": 40,
+        "fact": "rf.trafikregler.hastighetsgranser.anpassa",
+        "note": "Teaching choice: 40 m is a fog thick enough that 70 km/h cannot be stopped in time (56 m, Trafikverket) and 50 km/h can (35 m). Not a legal limit, and never shown as one."
+      },
+      "title": { "sv": "Köra i dimma", "en": "Driving in fog" },
+      "goal": {
+        "sv": "Skylten säger 70, men du ser bara en kort bit. Håll en fart där du hinner stanna inom det du ser.",
+        "en": "The sign says 70, but you can only see a short way ahead. Keep a speed at which you can stop within what you can see."
+      },
+      "facts": [
+        "rf.trafikregler.hastighetsgranser.anpassa"
+      ]
+    },
+    {
+      "id": "sc.personliga.paverkad",
+      "area": "personliga",
+      "after": "rm.personliga.l02",
+      "status": "ready",
+      "track": "track.town.helastan.001.json",
+      "start": { "road": "landsvag_n_e1", "at_m": 200 },
+      "weather": "clear",
+      "time": "day",
+      "impaired": {
+        "delay_s": 0.6,
+        "blur": 0.6,
+        "stops": 3,
+        "note": "Teaching choice: the delay and the blur show the danger and do not stand for any blood alcohol level. The drive says so. No points, no pass, nothing recorded."
+      },
+      "title": { "sv": "Alkohol och körning", "en": "Alcohol and driving" },
+      "goal": {
+        "sv": "Kör samma sträcka två gånger: först nykter, sedan med långsammare reaktioner och suddig syn. Inga poäng, bara skillnaden. Rattfylleri gäller från 0,2 promille.",
+        "en": "Drive the same stretch twice: first sober, then with slower reactions and blurred sight. No points, only the difference. Drink-driving applies from 0.2 per mille."
+      },
+      "facts": [
+        "rf.personliga.alkohol-droger.rattfylleri-0-2",
+        "rf.personliga.trotthet.ej-fora"
       ]
     },
     {

@@ -407,9 +407,12 @@ namespace DriveSim.Sim
                         {
                             double kmh, tol;
                             signed[k] = Track.SpeedLimitAt(lane.PointAt(k * LimitStepM), out kmh, out tol) ? kmh : double.PositiveInfinity;
+                            if (Track.DarkSeenM > 0)   // the others come up to a zebra ready to stop too
+                                foreach (var c in Track.Crossings) if (Vec2.Distance(lane.PointAt(k * LimitStepM), (c.A + c.B) * 0.5) < Track.DarkSeenM + c.Width / 2 + 4) { signed[k] = Math.Min(signed[k], Sight.SafeKmh(Track.DarkSeenM)); break; }
                         }
                     }
                     for (int k = 0; k < cnt; k++) npcLimit[i][k] = Math.Min(n.SpeedKmh, signed[k] - n.MarginKmh) / 3.6;
+                    if (Track.SightM > 0) for (int k = 0; k < cnt; k++) npcLimit[i][k] = Math.Min(npcLimit[i][k], (Sight.SafeKmh(Track.SightM) - n.MarginKmh) / 3.6);   // the others drive by what they see too
                     npcTop[i] = 0; foreach (var v in npcLimit[i]) npcTop[i] = Math.Max(npcTop[i], v);   // the fastest it will ever drive
                 }
                 npcLaneIx[i] = IxOf(laneIx, n.Lane); yieldId[i] = new int[n.Yields.Count];
@@ -1133,6 +1136,7 @@ namespace DriveSim.Sim
             input = input.Clamped();
             Recorder.Record(Tick, input);
             var before = Ego;
+            input = Late(input);                               // an impaired drive: the car gets it late (ImpairedDrive.cs)
             if (InstructorOn) input = WithInstructor(input);   // recorded above as the learner gave it
             Ego = VehicleModel.Step(Ego, input, Track.Friction, Dt, Params);
             DistanceM += Math.Abs(Ego.Speed) * Dt; if (Math.Abs(Ego.Speed) > 1 / 3.6) MovingS += Dt;
@@ -1422,6 +1426,7 @@ namespace DriveSim.Sim
                 }
             }
             if (underLimit) Exp("max_speed").Seconds += Dt;
+            JudgeSight();
         }
 
         // The ego enters the yield zone: is a road user on `to_lane` closer to the conflict point than min_gap_s?
