@@ -2,7 +2,8 @@
   "note": "Scenario states (ADR-0016). packages/core/src/scenarios.js and SimCore Scenarios.cs must both give 'expect' for every case. levels = the learner document's levels; progress = the sim-progress document.",
   "scenarios": [
     { "id": "sc.trafikregler.korsningar", "area": "trafikregler", "status": "ready" },
-    { "id": "sc.miljo.sparsam-korning", "area": "miljo", "status": "planned" }
+    { "id": "sc.miljo.sparsam-korning", "area": "miljo", "status": "planned" },
+    { "id": "sc.trafikregler.mitt-i", "area": "trafikregler", "after": "rm.trafikregler.l07", "status": "ready" }
   ],
   "cases": [
     { "name": "a new learner", "scenario": "sc.trafikregler.korsningar", "levels": {}, "progress": null, "expect": "locked" },
@@ -39,6 +40,10 @@
       "progress": { "v": 1, "results": { "sc.trafikregler.korsningar": { "best": 100, "passed": "yes", "attempts": 1 } } }, "expect": "available" },
     { "name": "a planned scenario stays planned whatever the records say", "scenario": "sc.miljo.sparsam-korning",
       "levels": { "rm.miljo.exam": { "best": 100, "passed": true, "attempts": 1 } },
-      "progress": { "v": 1, "results": { "sc.miljo.sparsam-korning": { "best": 100, "passed": true, "attempts": 1 } } }, "expect": "planned" }
+      "progress": { "v": 1, "results": { "sc.miljo.sparsam-korning": { "best": 100, "passed": true, "attempts": 1 } } }, "expect": "planned" },
+    { "name": "a scenario inside a chapter opens after its own level", "scenario": "sc.trafikregler.mitt-i",
+      "levels": { "rm.trafikregler.l07": { "best": 88, "passed": true, "attempts": 1 } }, "progress": null, "expect": "available" },
+    { "name": "the level before it is not enough", "scenario": "sc.trafikregler.mitt-i",
+      "levels": { "rm.trafikregler.l06": { "best": 100, "passed": true, "attempts": 1 } }, "progress": null, "expect": "locked" }
   ]
 }

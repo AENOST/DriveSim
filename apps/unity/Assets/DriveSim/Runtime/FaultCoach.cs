@@ -51,7 +51,14 @@ namespace DriveSim.Game
                 if (explainedFor != sim) { acknowledged = 0; cardShowing = false; }
                 explained.Clear(); explainedFor = sim; explainedLang = Runner.Language;
             }
-            for (int k = explained.Count; k < sim.Faults.Count; k++) explained.Add(Feedback.Explain(sim.Faults[k], sim.Track, book, sv));
+            for (int k = explained.Count; k < sim.Faults.Count; k++)
+            {
+                var x = Feedback.Explain(sim.Faults[k], sim.Track, book, sv);
+                // What it cost, beside what it was (Kirill, 2026-12-23).
+                int cost = Runner.Lesson != null ? Runner.Lesson.Cost(x.Severity) : 0;
+                if (cost > 0) x.Headline += (sv ? "  −" + cost + " poäng" : "  −" + cost + " points");
+                explained.Add(x);
+            }
 
             // The roadside card: the latest mistake not yet explained, once the car has stood still for a moment.
             float kmh = Mathf.Abs((float)sim.Ego.Speed) * 3.6f;

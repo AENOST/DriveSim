@@ -422,7 +422,7 @@ const loadDetails = () => (fs.existsSync(DETAILS_DIR) ? fs.readdirSync(DETAILS_D
 const TRACK_DIR = path.join(__dirname, '..', 'tracks');
 const loadTracks = () => fs.readdirSync(TRACK_DIR).filter(f => f.endsWith('.json')).sort().map(f => ({ file: f, track: JSON.parse(fs.readFileSync(path.join(TRACK_DIR, f), 'utf8')) }));
 
-/* ---- guided driving scenarios (ADR-0016): one per theory area, opened by that area's chapter test. */
+/* ---- guided driving scenarios (ADR-0016): stops on the roadmap, opened by a passed level. */
 const SCENARIO_FILE = path.join(__dirname, '..', 'scenarios', 'scenarios.json');
 const loadScenarios = () => JSON.parse(fs.readFileSync(SCENARIO_FILE, 'utf8'));
 const SCENARIO_STATUSES = ['ready', 'planned'];
@@ -446,14 +446,14 @@ function validateScenarios(doc, facts, tracks, areas) {
   if (!doc || typeof doc !== 'object') return ['scenarios must be an object'];
   need(doc.schema === 'drivesim.scenarios/1', 'schema must be drivesim.scenarios/1');
   if (!Array.isArray(doc.scenarios)) return e.concat('scenarios must be an array');
-  const ids = new Set(), seenAreas = new Set();
+  const ids = new Set();
   doc.scenarios.forEach((s, i) => {
     const w = `scenario ${s && s.id ? s.id : '#' + i}`;
     if (!s || typeof s !== 'object') { e.push(w + ': must be an object'); return; }
     need(areas.includes(s.area), `${w}: unknown area ${s.area}`);
     need(new RegExp('^sc\\.' + s.area + '\\.[a-z0-9-]+$').test(s.id || ''), `${w}: id must be sc.<area>.<name>`);
     need(!ids.has(s.id), `${w}: duplicate id`); ids.add(s.id);
-    need(!seenAreas.has(s.area), `${w}: a second scenario for ${s.area} (one per area)`); seenAreas.add(s.area);
+    need(s.after === undefined || new RegExp('^rm\\.' + s.area + '\\.(l\\d{2}|exam)$').test(s.after), `${w}: after must be a roadmap level of its own area`);
     need(SCENARIO_STATUSES.includes(s.status), `${w}: status must be ready or planned`);
     ['title', 'goal'].forEach(k => need(s[k] && typeof s[k].sv === 'string' && s[k].sv.trim() && typeof s[k].en === 'string' && s[k].en.trim(), `${w}: ${k} needs sv and en`));
     need(Array.isArray(s.facts) && s.facts.length >= 1, `${w}: needs at least one fact`);
@@ -466,14 +466,40 @@ function validateScenarios(doc, facts, tracks, areas) {
     });
     // Teaching thresholds (K3) carry a note saying they are a teaching choice, never a legal limit.
     (s.thresholds || []).forEach((t, k) => need(t && typeof t.note === 'string' && t.note.trim().length >= 10, `${w}: threshold ${k} needs a note saying it is a teaching choice`));
+    // How the drive looks and what it judges besides the track's rules (SimCore Scenarios.cs, Sight.cs).
+    need(s.weather === undefined || ['clear', 'rain', 'fog'].includes(s.weather), `${w}: weather must be clear, rain or fog`);
+    need(s.time === undefined || ['day', 'evening'].includes(s.time), `${w}: time must be day or evening`);
+    if (s.sight !== undefined) {
+      need(s.sight && isNum(s.sight.visibility_m) && s.sight.visibility_m > 0, `${w}: sight needs visibility_m above 0`);
+      need(s.sight && (s.facts || []).includes(s.sight.fact), `${w}: the rule sight is judged by must be one of the scenario's facts`);
+      need(s.sight && typeof s.sight.note === 'string' && s.sight.note.trim().length >= 10, `${w}: sight needs a note saying the distance is a teaching choice`);
+    }
+    const dc = s.dark_crossings;
+    if (dc !== undefined) {
+      need(dc && isNum(dc.seen_m) && dc.seen_m > 0 && Number.isInteger(dc.min) && dc.min >= 1, `${w}: dark_crossings needs seen_m above 0 and min of at least 1`);
+      need(dc && (s.facts || []).includes(dc.fact) && (s.facts || []).includes(dc.source), `${w}: dark_crossings needs its rule and the source of its distance among the scenario's facts`);
+      need(dc && typeof dc.note === 'string' && dc.note.trim().length >= 10, `${w}: dark_crossings needs a note`);
+      need(s.time === 'evening', `${w}: dark_crossings only make sense in the evening`);
+    }
+    const im = s.impaired;
+    if (im !== undefined) {
+      need(im && isNum(im.delay_s) && im.delay_s > 0 && im.delay_s <= 2 && isNum(im.blur) && im.blur >= 0 && im.blur <= 1 && Number.isInteger(im.stops) && im.stops >= 2, `${w}: impaired needs 0 < delay_s <= 2, blur 0-1 and at least 2 stops`);
+      need(im && typeof im.note === 'string' && im.note.trim().length >= 10, `${w}: impaired needs a note saying the delay and blur are a teaching choice`);
+      need(s.min_decisions === undefined && s.pass === undefined && s.points === undefined, `${w}: an impaired drive has no route to pass and no points`);
+    }
+    if (s.fast_road !== undefined) need(s.fast_road && isNum(s.fast_road.kmh) && s.fast_road.kmh > 0 && isNum(s.fast_road.min_m) && s.fast_road.min_m > 0, `${w}: fast_road needs kmh and min_m above 0`);
     if (s.status === 'ready') {
       const t = tracks.get(s.track);
       need(!!t, `${w}: ready but its track ${s.track} does not exist`);
-      need(Number.isInteger(s.min_decisions) && Number.isInteger(s.max_decisions) && s.min_decisions >= 1 && s.max_decisions >= s.min_decisions, `${w}: needs 1 <= min_decisions <= max_decisions`);
+      if (!im) need(Number.isInteger(s.min_decisions) && Number.isInteger(s.max_decisions) && s.min_decisions >= 1 && s.max_decisions >= s.min_decisions, `${w}: needs 1 <= min_decisions <= max_decisions`);
       if (t) {
         need(!!(t.map && t.map.network), `${w}: its track has no road network to plan a lesson on`);
+        if (s.start !== undefined) need(!!(s.start && isNum(s.start.at_m) && s.start.at_m >= 0 && t.map && t.map.network && t.map.network.roads.some(r => r.id === s.start.road)), `${w}: start must be a road of its track and at_m from 0`);
         const enforced = enforcedFacts(t);
-        (s.facts || []).forEach(id => need(enforced.has(id), `${w}: ready, but its track does not enforce ${id}`));
+        if (s.sight) enforced.add(s.sight.fact);
+        if (dc) { enforced.add(dc.fact); enforced.add(dc.source); }
+        // An impaired drive judges nothing: it states its facts on the end screen (ImpairedDrive.Compare).
+        if (!im) (s.facts || []).forEach(id => need(enforced.has(id), `${w}: ready, but its track does not enforce ${id}`));
       }
     } else if (s.track !== undefined) {
       need(tracks.has(s.track), `${w}: its track ${s.track} does not exist`);

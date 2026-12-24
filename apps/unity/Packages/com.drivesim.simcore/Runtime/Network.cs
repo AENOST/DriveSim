@@ -135,6 +135,11 @@ namespace DriveSim.Sim
         /// (when there are any), so a walk does not end at the edge of the map after one turn. Off by default: older
         /// tracks keep their lessons for a given seed.</summary>
         public bool AvoidEarlyDeadEnds = false;
+        /// <summary>At least this many metres of the way where the limit is FastKmh or more (0 = does not matter). For a
+        /// drive that is about such a road.</summary>
+        public double FastKmh = 0, MinFastM = 0;
+        /// <summary>At least this many zebra crossings on the way (0 = does not matter).</summary>
+        public int MinCrossings = 0;
     }
 
     public static class RoutePlanner
@@ -154,11 +159,27 @@ namespace DriveSim.Sim
             for (int attempt = 0; attempt < 64; attempt++)
             {
                 var l = Walk(t, rng, opt, seed);
-                if (l == null) continue;
+                if (l == null || (opt.MinFastM > 0 && FastMetres(t, l, opt.FastKmh) < opt.MinFastM) || (opt.MinCrossings > 0 && CrossingsOnWay(t, l) < opt.MinCrossings)) continue;
                 if (best == null || l.Steps.Count > best.Steps.Count) best = l;
                 if (l.Steps.Count - 1 >= opt.MinJunctions) return l;
             }
             return best;
+        }
+
+        /// <summary>How many metres of the planned way have this limit or a higher one.</summary>
+        public static double FastMetres(Track t, Lesson plan, double kmh)
+        {
+            var way = RouteOutline.Of(t, plan); double m = 0, k, tol;
+            for (int i = 1; i < way.Count; i++) if (t.SpeedLimitAt(way[i], out k, out tol) && k >= kmh) m += Vec2.Distance(way[i - 1], way[i]);
+            return m;
+        }
+
+        /// <summary>How many zebra crossings the planned way goes over.</summary>
+        public static int CrossingsOnWay(Track t, Lesson plan)
+        {
+            var way = RouteOutline.Of(t, plan, 2); int n = 0;
+            foreach (var c in t.Crossings) { Vec2 m = (c.A + c.B) * 0.5; if (way.Exists(p => Vec2.Distance(p, m) < (c.B - c.A).Length / 2)) n++; }
+            return n;
         }
 
         static Lesson Walk(Track t, Rng rng, PlanOptions opt, uint seed)
