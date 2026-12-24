@@ -33,6 +33,7 @@ namespace DriveSim.Game
             if (body == null) body = new GUIStyle(GameUI.Label) { wordWrap = true };
             body.fontSize = GameUI.Label.fontSize;
 
+            if (Runner.Loading) { LoadingScreen(sv); return; }
             if (Runner.Waiting)
             {
                 Dim();
@@ -67,7 +68,7 @@ namespace DriveSim.Game
 
             Dim();
             ShowButtons();
-            Card(11.5f, 15.5f);
+            Card(11.5f, 13.5f);
             GUILayout.Label(sv ? "Paus" : "Paused", GameUI.Title);
             SettingsRows(sv);
             GUILayout.FlexibleSpace();
@@ -82,6 +83,19 @@ namespace DriveSim.Game
 
         // ---- screens
 
+        /// <summary>Covers the half-built town. The bar shows building steps done, so it moves only when something was built.</summary>
+        void LoadingScreen(bool sv)
+        {
+            GUI.depth = -100;   // over the controls
+            Color keep = GUI.color; float w = Mathf.Min(Screen.width - 40f, unit * 8f), h = Mathf.Max(6f, unit * 0.16f), x = (Screen.width - w) / 2f, y = Screen.height * 0.55f;
+            GUI.color = GameUI.Bg; GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
+            GUI.color = GameUI.Line; GUI.DrawTexture(new Rect(x, y, w, h), Texture2D.whiteTexture);
+            GUI.color = GameUI.Accent; GUI.DrawTexture(new Rect(x, y, w * Mathf.Clamp01(Runner.LoadProgress), h), Texture2D.whiteTexture);
+            GUI.color = keep;
+            GUI.Label(new Rect(x, y - unit * 1.5f, w, unit * 0.7f), Runner.Step != null ? Runner.Step.Title(sv) : "DriveSim", GameUI.Title);
+            GUI.Label(new Rect(x, y - unit * 0.75f, w, unit * 0.5f), sv ? "Bygger vägar, hus och trafik ..." : "Building roads, houses and traffic ...", GameUI.Muted_);
+        }
+
         void StartMenu(bool sv)
         {
             Card(10f, 7.4f);
@@ -90,6 +104,8 @@ namespace DriveSim.Game
             {
                 GUILayout.Label(string.Format(sv ? "Lektion {0} av {1}: {2}" : "Lesson {0} of {1}: {2}", Runner.StepIndex + 1, Runner.Course.Steps.Count, step.Title(sv)), GameUI.Title);
                 GUILayout.Label(step.Goal(sv), body);
+                if (step.Weather == DriveSim.Sim.Weather.Rain)
+                    GUILayout.Label(sv ? "Regnet syns bara: bilen bromsar som på torr väg här. På riktigt blir bromssträckan längre." : "The rain is only for show: the car brakes as on a dry road here. For real, stopping takes longer.", GameUI.Muted_);
             }
             else GUILayout.Label(sv ? "Körlektion" : "Driving lesson", GameUI.Title);
             GUILayout.Label(sv
@@ -171,7 +187,7 @@ namespace DriveSim.Game
         void SettingsScreen(bool sv)
         {
             ShowButtons();
-            Card(11.5f, 14.5f);
+            Card(11.5f, 12.5f);
             GUILayout.Label(sv ? "Inställningar" : "Settings", GameUI.Title);
             SettingsRows(sv);
             GUILayout.FlexibleSpace();
@@ -237,19 +253,6 @@ namespace DriveSim.Game
                 if (Choice(sv ? "Av" : "Off", !h)) GameSettings.InstructorSteers = false;
             });
             GUILayout.Label(sv ? "På: läraren tar ratten om bilen lämnar körfältet och du inte styr tillbaka. Det kostar poäng." : "On: the instructor takes the wheel if the car leaves its lane and you don't steer back. It costs points.", GameUI.Muted_);
-            Row(sv ? "Väder" : "Weather", () =>
-            {
-                var w = GameSettings.Weather;
-                if (Choice(sv ? "Klart" : "Clear", w == Weather.Clear)) GameSettings.Weather = Weather.Clear;
-                if (Choice(sv ? "Regn" : "Rain", w == Weather.Rain)) GameSettings.Weather = Weather.Rain;
-                if (Choice(sv ? "Dimma" : "Fog", w == Weather.Fog)) GameSettings.Weather = Weather.Fog;
-            });
-            Row(sv ? "Tid" : "Time", () =>
-            {
-                bool e = GameSettings.Evening;
-                if (Choice(sv ? "Dag" : "Day", !e)) GameSettings.Evening = false;
-                if (Choice(sv ? "Kväll" : "Evening", e)) GameSettings.Evening = true;
-            });
             Row(sv ? "Grafik" : "Graphics", () =>
             {
                 var g = GameSettings.Graphics;
@@ -257,8 +260,6 @@ namespace DriveSim.Game
                 if (Choice(sv ? "Mellan" : "Medium", g == GraphicsLevel.Medium)) GameSettings.Graphics = GraphicsLevel.Medium;
                 if (Choice(sv ? "Full" : "Full", g == GraphicsLevel.Full)) GameSettings.Graphics = GraphicsLevel.Full;
             });
-            if (GameSettings.Weather == Weather.Rain)
-                GUILayout.Label(sv ? "Regnet syns bara: bilen bromsar som på torr väg här. På riktigt blir bromssträckan längre." : "The rain is only for show: the car brakes as on a dry road here. For real, stopping takes longer.", GameUI.Muted_);
             // Both off means the learner gets no directions at all. Allowed - it is their choice - but said.
             if (!GameSettings.Voice && !GameSettings.Text)
                 GUILayout.Label(sv ? "Med både röst och text av får du inga instruktioner." : "With voice and text both off you get no directions.", GameUI.Muted_);

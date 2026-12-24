@@ -180,13 +180,23 @@ namespace DriveSim.Sim
         // nothing further off can touch the car or be seen. Which loops are near is looked up twice a second.
         const double LoopNearM = 260.0;
         const int LoopEvery = 25;
-        int[] crossers, loopers; readonly List<int> nearby = new List<int>();
+        int[] crossers, loopers; bool[] crosses; readonly List<int> nearby = new List<int>();
         void FindCrossers()
         {
             var c = new List<int>(); var l = new List<int>();
             for (int i = 0; i < Track.Pedestrians.Count; i++) (Track.Pedestrians[i].Loop == null ? c : l).Add(i);
             crossers = c.ToArray(); loopers = l.ToArray();
             foreach (int i in loopers) Pedestrians[i] = PedestrianAt(i, 0);
+            crosses = new bool[Track.Pedestrians.Count];
+            foreach (int i in crossers) crosses[i] = GoesOverRoad(Track.Pedestrians[i]);
+        }
+        /// <summary>Does their walk take them over a road, rather than along the pavement? Yes where no roads are described.</summary>
+        bool GoesOverRoad(PedestrianSpec p)
+        {
+            if (Track.Carriageways.Count == 0) return true;
+            for (double u = 0; u <= 1.001; u += 0.05)
+                foreach (var c in Track.Carriageways) { double left; Vec2 tan; if (c.Offset(p.A + (p.B - p.A) * u, out left, out tan)) return true; }
+            return false;
         }
         /// <summary>The people round the blocks near the learner now, as indices in Pedestrians. The others stand where they
         /// were last seen, further than LoopNearM away: a view should skip them.</summary>
@@ -322,7 +332,7 @@ namespace DriveSim.Sim
             return false;
         }
 
-        double[][] npcLimit; double[] npcTop; double maxTop; const double LimitStepM = 4.0;
+        double[][] npcLimit; double[] npcTop; double maxTop; const double LimitStepM = 4.0; const int LimitRun = 32;
 
         // Other road users by 40 m grid cell, rebuilt each step: every car used to look at every other car several
         // times a step, which in the bigger town (349 cars) cost 150 ms of CPU per simulated second. Candidates are
@@ -403,10 +413,23 @@ namespace DriveSim.Sim
                         // Looked up once per way and shared by everyone who drives it: a car coming back on another way
                         // used to cost one long step for this.
                         laneLimit[lane] = signed = new double[cnt];
+                        List<RuleSpec> rules = null;
                         for (int k = 0; k < cnt; k++)
                         {
                             double kmh, tol;
-                            signed[k] = Track.SpeedLimitAt(lane.PointAt(k * LimitStepM), out kmh, out tol) ? kmh : double.PositiveInfinity;
+                            if (k % LimitRun == 0)
+                            {
+                                // Only the rules round this stretch: asking all of them for every point was most of the time
+                                // it took to start the big town (1.7 s in one frame on Kirill's PC, 2026-12-24).
+                                Vec2 lo = lane.PointAt(k * LimitStepM), hi = lo;
+                                for (int q = k + 1; q < Math.Min(cnt, k + LimitRun); q++)
+                                {
+                                    Vec2 at = lane.PointAt(q * LimitStepM);
+                                    lo = new Vec2(Math.Min(lo.X, at.X), Math.Min(lo.Y, at.Y)); hi = new Vec2(Math.Max(hi.X, at.X), Math.Max(hi.Y, at.Y));
+                                }
+                                rules = Track.SpeedRulesIn(lo, hi);
+                            }
+                            signed[k] = Track.SpeedLimitAt(lane.PointAt(k * LimitStepM), rules, out kmh, out tol) ? kmh : double.PositiveInfinity;
                             if (Track.DarkSeenM > 0)   // the others come up to a zebra ready to stop too
                                 foreach (var c in Track.Crossings) if (Vec2.Distance(lane.PointAt(k * LimitStepM), (c.A + c.B) * 0.5) < Track.DarkSeenM + c.Width / 2 + 4) { signed[k] = Math.Min(signed[k], Sight.SafeKmh(Track.DarkSeenM)); break; }
                         }

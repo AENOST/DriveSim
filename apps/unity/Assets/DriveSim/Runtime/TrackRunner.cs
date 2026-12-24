@@ -48,6 +48,15 @@ namespace DriveSim.Game
         /// <summary>Raised when the lesson starts over, so the voice can drop what it had queued.</summary>
         public event Action Restarted;
 
+        /// <summary>The voice, when there is one: is it speaking, and does it have this clip (and is it switched on)?</summary>
+        public Func<bool> VoiceSpeaking; public Func<string, bool> VoiceHas;
+
+        // The teacher's introduction (Kirill, 2026-12-24): what today's lesson is about, before the car can move. The town
+        // stands still meanwhile, so the traffic the lesson was made for is still there when the learner drives off.
+        LessonIntro intro; string introduced;
+        /// <summary>The teacher is saying what the lesson is about. Ends by itself, or with the accelerator, Enter or the button.</summary>
+        public bool Introducing { get { return intro != null; } }
+
         Simulation sim;
         Track track;
         LessonRun lesson;
@@ -79,7 +88,12 @@ namespace DriveSim.Game
         public Vector3 EgoDrawPos { get; private set; }
         public float EgoYawRate { get; private set; }
 
-        public Simulation Sim { get { return sim; } }
+        /// <summary>Null while loading: nothing on screen should draw a drive that is not ready.</summary>
+        public Simulation Sim { get { return Loading ? null : sim; } }
+        /// <summary>The road, the town and the traffic are being built, a little each frame (PauseMenu shows how far).</summary>
+        public bool Loading { get; private set; }
+        /// <summary>0 to 1: the share of the building steps that is done. Not a share of the time.</summary>
+        public float LoadProgress { get; private set; }
         public bool Paused { get; private set; }
         /// <summary>Set up and drawn, but not started: the start menu is up (before every run, Kirill 2026-12-10).</summary>
         public bool Waiting { get; private set; }
@@ -88,7 +102,7 @@ namespace DriveSim.Game
         /// <summary>Stopped from the menu. An aborted lesson is neither passed nor failed and produces no report.</summary>
         public bool Aborted { get; private set; }
         /// <summary>The lesson (or free drive) has ended by itself or been aborted.</summary>
-        public bool Over { get { return !Waiting && (Aborted || sim == null || sim.Done || (lesson != null && lesson.Done)); } }
+        public bool Over { get { return !Waiting && !Loading && (Aborted || sim == null || sim.Done || (lesson != null && lesson.Done)); } }
         float clock;   // lesson time on screen: stands still while paused, so a line does not fade behind the menu
         public RunReport Report { get; private set; }
 
@@ -129,7 +143,7 @@ namespace DriveSim.Game
 
         public void SetPaused(bool on)
         {
-            if (Over || Waiting) on = false;
+            if (Over || Waiting || Loading) on = false;
             Paused = on;
             if (Controls != null) Controls.Suspended = on;
             AudioListener.pause = on;
@@ -138,12 +152,14 @@ namespace DriveSim.Game
         /// <summary>Same track, a new planned route (when RouteSeed is 0), nothing carried over.</summary>
         public void Restart()
         {
+            if (Loading) return;
             SetPaused(false);
             foreach (var v in npcViews) if (v != null) Destroy(v.gameObject);
             npcViews.Clear(); npcBodies.Clear(); if (people != null) people.Clear(); people = null; havePrev = false;
             foreach (var lamps in signalLamps) for (int h = 0; h < lamps.Length; h += 3) if (lamps[h] != null) Destroy(lamps[h].transform.parent.gameObject); signalLamps.Clear(); direction = remarkText = null;
             sim = null; lesson = null; Report = null; error = null; Waiting = false; JustOpened = null;
             eventsSeen = 0; accumulator = 0; clock = 0; Aborted = false;
+            intro = null;
             if (Restarted != null) Restarted();
             Begin();
         }
@@ -152,7 +168,7 @@ namespace DriveSim.Game
         {
             if (Over) return;
             SetPaused(false);
-            Aborted = true;
+            Aborted = true; intro = null;
             if (Restarted != null) Restarted();   // stop any line still waiting to be spoken
             direction = remarkText = null;
             Debug.Log("Lesson aborted by the learner - not graded, no report.");
@@ -175,7 +191,7 @@ namespace DriveSim.Game
         /// and the lesson starts over. A locked lesson is refused.</summary>
         public void Load(CourseStep s)
         {
-            if (Course == null || s == null) return;
+            if (Course == null || s == null || Loading) return;
             int i = Course.Steps.IndexOf(s);
             if (i < 0 || Course.Status(i, Progress) == StepStatus.Locked) return;
             ApplyStep(s);
@@ -186,15 +202,15 @@ namespace DriveSim.Game
         {
             Step = s; JustOpened = null;
             GameSettings.CurrentLesson = s.Id;
+            LookDirector.Lesson(s.Weather, s.Evening);   // before the road and the town, never while driving
             TrackFile = s.TrackFile;
             if (s.Planned) { PlanRoute = true; MinDecisions = s.MinDecisions; MaxDecisions = s.MaxDecisions; RouteSeed = 0; }
             else { PlanRoute = false; LessonFile = s.LessonFile; }
-            // The road and the town are drawn from the same track file; rebuild them only when it changes. The town
-            // first: the simulation takes its solid footprints when the drive begins.
+            // The road and the town are drawn from the same track file. Begin builds them again when it has changed.
             var view = UnityEngine.Object.FindAnyObjectByType<TrackView>();
-            if (view != null && view.TrackFile != s.TrackFile) { view.TrackFile = s.TrackFile; view.Rebuild(); }
+            if (view != null && view.TrackFile != s.TrackFile) { view.TrackFile = s.TrackFile; viewStale = true; }
             var town = UnityEngine.Object.FindAnyObjectByType<TownDressing>();
-            if (town != null && town.TrackFile != s.TrackFile) { town.TrackFile = s.TrackFile; town.Rebuild(); }
+            if (town != null && town.TrackFile != s.TrackFile) { town.TrackFile = s.TrackFile; townStale = true; }
         }
 
         /// <summary>Records a finished, graded course drive (never an aborted one) and notes a lesson it opened.</summary>
@@ -208,31 +224,105 @@ namespace DriveSim.Game
             JustOpened = nextWasLocked && Course.Status(i + 1, Progress) != StepStatus.Locked ? Course.Steps[i + 1] : null;
         }
 
-        void Begin()
+        bool viewStale, townStale;
+        const double LoadSliceS = 0.025;   // of work a frame while loading: the loading screen still moves
+
+        void Begin() { if (!Loading) StartCoroutine(Load()); }
+
+        /// <summary>Runs LoadSteps a slice at a time, so the game never stands still (Kirill, 2026-12-24: the big town froze it
+        /// for up to 12 seconds).</summary>
+        System.Collections.IEnumerator Load()
         {
-            string path = Path.Combine(Application.streamingAssetsPath, "tracks", TrackFile);
-            try
+            Loading = true; LoadProgress = 0f;
+            if (Controls != null) Controls.Suspended = true;
+            yield return null;   // the loading screen first
+            double began = Time.realtimeSinceStartupAsDouble, worst = 0; int frames = 0; bool more = true;
+            for (var steps = LoadSteps(); more;)
             {
-                // Android serves StreamingAssets through UnityWebRequest, not File IO - handle that before shipping.
-                track = TrackLoader.Parse(File.ReadAllText(path));
+                double at = Time.realtimeSinceStartupAsDouble;
+                do
+                {
+                    // An error must not leave the learner on the loading screen for ever.
+                    try { more = steps.MoveNext(); }
+                    catch (Exception e) { Debug.LogException(e, this); error = e.Message; more = false; }
+                    if (!more || steps.Current < 0f) break;
+                    LoadProgress = Mathf.Max(LoadProgress, steps.Current);
+                } while (Time.realtimeSinceStartupAsDouble - at < LoadSliceS);
+                worst = System.Math.Max(worst, Time.realtimeSinceStartupAsDouble - at); frames++;
+                if (more) yield return null;
             }
-            catch (TrackFormatException ex) { error = ex.Message; Debug.LogError(error); return; }
-            catch (IOException ex) { error = "Could not read " + path + ": " + ex.Message; Debug.LogError(error); return; }
+            Loading = false;
+            Debug.Log(string.Format("Loaded {0} in {1:0.0} s over {2} frames; the longest piece took {3:0} ms ({4})", TrackFile, Time.realtimeSinceStartupAsDouble - began, frames, worst * 1000, stages));
+        }
+
+        string stages; double stageAt;
+        void Stage(string name) { double now = Time.realtimeSinceStartupAsDouble; if (name == null) stages = ""; else stages += (stages.Length > 0 ? ", " : "") + name + " " + (now - stageAt).ToString("0.0") + " s"; stageAt = now; }
+
+        /// <summary>Everything between choosing a lesson and the start menu. Gives how far it has come, 0 to 1; a negative
+        /// step means: carry on next frame.</summary>
+        IEnumerator<float> LoadSteps()
+        {
+            Stage(null);
+            for (var read = TrackFiles.Read(TrackFile); read.MoveNext();) yield return read.Current;
+            try { track = TrackFiles.Get(TrackFile); }
+            catch (TrackFormatException ex) { error = ex.Message; Debug.LogError(error); }
+            catch (IOException ex) { error = "Could not read " + TrackFile + ": " + ex.Message; Debug.LogError(error); }
+            if (error != null) yield break;
+            Stage("track"); yield return 0.05f;
+
+            // The town before the simulation, which takes its solid footprints.
+            var view = UnityEngine.Object.FindAnyObjectByType<TrackView>();
+            if (view != null && (viewStale || view.BuiltFor == null))
+            {
+                viewStale = false; Track t = TrackOf(view.TrackFile);
+                if (t != null) for (var part = view.Build(t); part.MoveNext();) yield return 0.05f + 0.05f * part.Current;
+            }
+            Stage("road");
+            var town = UnityEngine.Object.FindAnyObjectByType<TownDressing>();
+            if (town != null && (townStale || town.BuiltFor == null))
+            {
+                townStale = false; Track t = TrackOf(town.TrackFile);
+                if (t != null)
+                {
+                    for (var part = town.Build(t); part.MoveNext();) yield return 0.1f + 0.6f * part.Current;
+                    town.AwaitSettle();
+                }
+            }
+            Stage("town");
 
             if (Controls != null) Controls.Language = Language;
             // A different town every drive (Kirill, 2026-12-22): a fresh seed per run unless one is set.
             uint simSeed = Seed != 0 ? Seed : (uint)UnityEngine.Random.Range(1, int.MaxValue);
             if (Seed == 0) Debug.Log("Traffic seed " + simSeed + " (set TrackRunner.Seed to this to repeat the run)");
-            sim = new Simulation(track, simSeed);
-            if (InstructorBrake) sim.EnableInstructorBrake();
-            sim.EnableInstructorSteering();   // the learner's setting goes in with the controls (ReadInput)
             // The trees, lamp posts and houses the town is dressed with are solid (Kirill, 2026-12-14).
-            var town = UnityEngine.Object.FindAnyObjectByType<TownDressing>();
-            if (town != null && town.BuiltFor == track.Id && town.Solids.Count > 0) sim.SetObstacles(town.Solids);
-            else Debug.Log("No dressed town for " + track.Id + ": nothing beside the road is solid on this drive.");
+            var solids = town != null && town.BuiltFor == track.Id && town.Solids.Count > 0 ? town.Solids : null;
+            Track on = track; bool brakes = InstructorBrake;
+            Func<Simulation> make = () =>
+            {
+                var made = new Simulation(on, simSeed);
+                if (brakes) made.EnableInstructorBrake();
+                made.EnableInstructorSteering();   // the learner's setting goes in with the controls (ReadInput)
+                if (solids != null) made.SetObstacles(solids);
+                return made;
+            };
+#if !UNITY_WEBGL || UNITY_EDITOR   // plain C#, so it can be made on another thread; a web page has only one
+            var making = System.Threading.Tasks.Task.Run(make);
+            while (!making.IsCompleted) yield return -1f;
+            sim = making.GetAwaiter().GetResult();   // an error comes out here, and Load shows it
+#else
+            sim = make();
+#endif
+            Stage("simulation"); yield return 0.72f;
+            if (solids == null) Debug.Log("No dressed town for " + track.Id + ": nothing beside the road is solid on this drive.");
             if (NpcPrefab != null)
+            {
+                // Copies of the prefab without its body: hundreds of cars, of which a few dozen are ever near (CarBody.Update).
+                var bare = Instantiate(NpcPrefab, transform); bare.name = "npc template"; bare.SetActive(false);
+                var shell = bare.GetComponentInChildren<CarBody>(true); if (shell != null) shell.Strip();
+                yield return -1f;   // Destroy takes effect at the end of the frame
                 foreach (var n in track.Npcs)
                 {
+                    yield return 0.72f + 0.05f * npcViews.Count / track.Npcs.Count;
                     // Vans, lorries and buses have bodies of their own. (Older tracks carry no kind: anything long is a bus.)
                     string large = n.Kind == "van" || n.Kind == "lorry" ? n.Kind : n.Kind == "bus" || n.LengthM > 6 ? "bus" : null;
                     if (large != null)
@@ -241,25 +331,41 @@ namespace DriveSim.Game
                         npcViews.Add(big.transform.parent); npcBodies.Add(big);
                         continue;
                     }
-                    var go = Instantiate(NpcPrefab, transform);
+                    var go = Instantiate(bare, transform);
                     // Other road users get a colour and body shape of their own, picked from the NPC id so they are the same every run.
-                    var body = go.GetComponentInChildren<CarBody>();
-                    if (body != null) { body.Paint = CarBody.TrafficColour(n.Id); body.Shape = CarBody.TrafficShape(n.Id); body.Rebuild(); }
+                    var body = go.GetComponentInChildren<CarBody>(true);
+                    if (body != null) { body.Paint = CarBody.TrafficColour(n.Id); body.Shape = CarBody.TrafficShape(n.Id); }
                     go.name = "npc:" + n.Id;
                     npcViews.Add(go.transform); npcBodies.Add(body);
                 }
+                Destroy(bare);
+            }
             people = new PeopleView(track, transform, town != null && town.BuiltFor == track.Id ? town.Solids : null);
             npcPrev = new Vec2[track.Npcs.Count]; npcPrevOn = new bool[track.Npcs.Count]; npcPrevS = new double[track.Npcs.Count]; npcPrevV = new double[track.Npcs.Count]; npcBrake = new float[track.Npcs.Count];
             npcLanes = new Lane[track.Npcs.Count]; npcPull = new float[track.Npcs.Count]; npcMid = new float[track.Npcs.Count]; npcPose = new RollingPose[track.Npcs.Count];
             for (int i = 0; i < track.Npcs.Count; i++) { Lane ln; npcLanes[i] = track.Lanes.TryGetValue(track.Npcs[i].Lane, out ln) ? ln : null; }
             havePrev = false;
-            foreach (var sg in track.Signals) signalLamps.Add(MakeSignal(sg));
+            foreach (var sg in track.Signals) { signalLamps.Add(MakeSignal(sg)); yield return 0.77f; }
             StartLesson();
             Draw();
+            Stage("traffic"); yield return 0.78f;
+            if (town != null) for (var part = town.Settle(EgoDrawPos); part.MoveNext();) yield return 0.78f + 0.21f * part.Current;
+            Stage("houses in view");
+            // The cars in view get their bodies in their own Update, a few a frame.
+            yield return -1f; yield return -1f;
+            for (int k = 0; k < 120 && CarBody.StillBuilding; k++) yield return -1f;
+            Stage("cars in view"); yield return 1f;
             // Wait at the start menu. Nothing moves and the instructor stays quiet until StartDriving().
             Waiting = true;
             keyReverse = false;
             if (Controls != null) { Controls.Suspended = true; Controls.ResetGear(); Controls.InstructorBraking = false; }   // every lesson starts in drive
+        }
+
+        /// <summary>A road or town may have a track file of its own in a scene without a course.</summary>
+        static Track TrackOf(string file)
+        {
+            try { return TrackFiles.Get(file); }
+            catch (Exception e) when (e is TrackFormatException || e is IOException) { Debug.LogError("Could not read " + file + ": " + e.Message); return null; }
         }
 
         /// <summary>"Starta körlektionen": the instructor's first words, and the clock starts.</summary>
@@ -268,6 +374,29 @@ namespace DriveSim.Game
             if (!Waiting) return;
             Waiting = false;
             if (Controls != null) Controls.Suspended = false;
+            if (WantsIntro()) { introduced = Step.Id; intro = new LessonIntro(Step.Intro(Language != "en")); SayIntro(); }
+            else SetOff();
+        }
+
+        /// <summary>Not when driving the same lesson again: the learner has just heard it. And not when there is no way to give it.</summary>
+        bool WantsIntro()
+        {
+            return lesson != null && Step != null && Step.Intro(true).Length > 0 && introduced != Step.Id
+                && (ShowInstructorText || (VoiceHas != null && VoiceHas(Step.IntroKey(0))));
+        }
+
+        void SayIntro()
+        {
+            string text = Step.Intro(Language != "en")[intro.Line];
+            Debug.Log("[Instructor] " + text);
+            if (InstructorSaid != null) InstructorSaid(new LessonEvent { Kind = LessonEventKind.Intro, StepId = Step.IntroKey(intro.Line) }, text);
+        }
+
+        public void SkipIntro() { if (intro != null) { intro = null; SetOff(); } }
+
+        /// <summary>The clock starts: at once, or after the teacher's introduction.</summary>
+        void SetOff()
+        {
             if (lesson != null) lesson.Observe();
             Speak();
         }
@@ -408,10 +537,18 @@ namespace DriveSim.Game
 
         void Update()
         {
+            if (Loading) return;
             if (Waiting) { if (Input.GetKeyDown(KeyCode.Return)) StartDriving(); return; }
             if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P)) SetPaused(!Paused);
             if (Paused || Over) return;
             clock += Time.deltaTime;
+            if (intro != null)
+            {
+                bool gas = ReadControls().Throttle > 0.1 || Input.GetKeyDown(KeyCode.Return);
+                if (intro.Step(Time.deltaTime, VoiceSpeaking != null && VoiceSpeaking(), gas)) SayIntro();
+                if (intro.Done) SkipIntro();
+                return;
+            }
             // Fixed-step catch-up: the simulation must never see a variable dt, or replays stop matching.
             accumulator += Time.deltaTime;
             int guard = 0;
@@ -620,10 +757,19 @@ namespace DriveSim.Game
             st.fontSize = keep;
         }
 
+        /// <summary>Why the instructor is braking: for whom, or for which limit.</summary>
+        string BrakingWhy(bool sv)
+        {
+            if (sim.Braking == BrakeReason.Pedestrian) return sv ? "Läraren bromsar: gående" : "Instructor braking: pedestrian";
+            if (sim.Braking != BrakeReason.Speed) return sv ? "Läraren bromsar" : "Instructor braking";
+            string limit = sim.InstructorLimitKmh.ToString("0", System.Globalization.CultureInfo.InvariantCulture);
+            return sv ? "Läraren bromsar: här gäller " + limit : "Instructor braking: the limit is " + limit;
+        }
+
         void OnGUI()
         {
             if (error != null) { GUI.Label(new Rect(10, 10, 900, 60), "Track error: " + error, GameUI.Label); return; }
-            if (sim == null) return;
+            if (sim == null || Loading) return;
             float u = GameUI.Unit;
             bool sv = Language != "en";
             // Speed: the Speedometer component draws it, at the bottom beside the instructor's words.
@@ -633,8 +779,8 @@ namespace DriveSim.Game
             if (!Over && !Waiting && (braking || sim.Steering))
             {
                 var bst = GameUI.Remark; bst.normal.background = GameUI.RemarkBackground(LineTone.Bad);
-                float bw = Mathf.Min(Screen.width - 40f, u * (sim.Steering && braking ? 7.5f : 5f));
-                GUI.Label(new Rect((Screen.width - bw) / 2f, Screen.height * 0.2f + u * 1.35f, bw, u * 0.9f), sim.Steering ? (braking ? (sv ? "Läraren styr och bromsar" : "Instructor steering and braking") : (sv ? "Läraren styr" : "Instructor steering")) : (sv ? "Läraren bromsar" : "Instructor braking"), bst);
+                float bw = Mathf.Min(Screen.width - 40f, u * (braking ? 8f : 5f));
+                GUI.Label(new Rect((Screen.width - bw) / 2f, Screen.height * 0.2f + u * 1.35f, bw, u * 0.9f), sim.Steering ? (braking ? (sv ? "Läraren styr och bromsar" : "Instructor steering and braking") : (sv ? "Läraren styr" : "Instructor steering")) : BrakingWhy(sv), bst);
             }
             if (Report != null && lesson == null)
                 GUI.Label(new Rect(10f, 10f + u * 4.0f, u * 4f, u * 0.65f), string.Format("Score {0} ({1})", Report.Score, Report.Passed ? "pass" : "fail"), GameUI.Pill);
@@ -654,6 +800,15 @@ namespace DriveSim.Game
             GUI.Label(new Rect(sr.x + u * 0.3f, sr.y + u * 0.08f, sr.width - u * 0.6f, u * 0.65f), (sv ? "Poäng " : "Score ") + lesson.Score, GameUI.Title);
             GUI.Label(new Rect(sr.x + u * 0.3f, sr.y + u * 0.7f, sr.width - u * 0.6f, u * 0.55f),
                 string.Format(sv ? "Rutt −{0} · Regler −{1}" : "Route −{0} · Rules −{1}", lesson.RouteLost, lesson.RulesLost), GameUI.Muted_);
+
+            if (intro != null)
+            {
+                if (ShowInstructorText) CardLabel(bottom, Step.Intro(sv)[intro.Line]);
+                // Above the card, clear of the half as high again it may grow to.
+                float iw = Mathf.Min(bottom.width, u * 4.2f);
+                if (GUI.Button(new Rect(bottom.xMax - iw, bottom.yMax - bottom.height * 1.5f - u * 1.1f, iw, u * 0.95f), sv ? "Hoppa över och kör" : "Skip and drive", GameUI.Button)) SkipIntro();
+                return;
+            }
 
             if (!ShowInstructorText) return;
             Color keep = GUI.color;

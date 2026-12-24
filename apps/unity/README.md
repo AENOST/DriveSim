@@ -72,6 +72,9 @@ dotnet apps/unity/SimCore.Tests/bin/Debug/net8.0/SimCore.Tests.dll
 - **How a lesson opens.** Passing a lesson opens the next. The first is always open.
 - **A new lesson is one entry in the course file:** a track, then either an authored `lesson` file or
   `min_decisions`/`max_decisions` for a planned route, plus a title and a goal.
+- **The teacher's introduction** (`intro` in the course file, 2026-12-24): what today's lesson is about, a line at a time, before the car
+  can move. The accelerator, Enter or the button ends it. Driving the same lesson again skips it. The town stands still meanwhile.
+  Each line has a voice clip name (`intro-c1-rondell-1`); the clips are not made yet, so for now it is text only.
 - **The record** (`GameSettings.Course`, on the device) holds best score, passed and attempts per lesson, and
   nothing else. Whether a lesson is locked, open or passed is worked out from it every time (`Course.Status`),
   the same rule as the web app's roadmap.
@@ -82,6 +85,10 @@ dotnet apps/unity/SimCore.Tests/bin/Debug/net8.0/SimCore.Tests.dll
 - **After a pass**, *Nästa: <lesson>* appears, and says "Upplåst!" when this drive opened it.
 - **Switching lessons** rebuilds the road and the town for the new track (`TrackView` and `TownDressing`
   `Rebuild()`).
+- **Loading** (`TrackRunner.LoadSteps`, 2026-12-24): the road, the town and the traffic are built about 25 ms a frame behind a
+  loading screen (`PauseMenu`), not in one go. The track file is read once, on another thread (`TrackFiles`), and other road users
+  get a body only when they are first near. The Console says how long each part took. In the editor's Scene view the town is
+  still built in one go.
 - **Not added as lessons:** night, rain, snow and ice (rain and evening can be seen since 2026-12-23, but only seen). They need the simulation to change grip and visibility first. They
   are not shown as locked placeholders either, since a locked button for something that doesn't exist would be
   a promise the game can't keep.
@@ -376,16 +383,20 @@ Kirill's list, and where each thing is. Built-in pipeline, gamma colours, no new
 | Bloom | from anything brighter than white: street lamps, shop windows and signs, traffic lights, brake lamps, blinkers | `Post.shader` passes 4-6 |
 | ACES | Stephen Hill's fit | `Post.shader` pass 7 |
 
-- **Weather and evening did not exist**, so the settings have three new rows: weather (clear, rain, fog), time (day, evening)
-  and graphics (simple, medium, full). Numbers for each: `LookPresets.cs`.
-- **For show only.** The simulation does not know it rains: grip and stopping distance are those of a dry road. The settings
-  say so when rain is chosen.
+- **Weather and evening did not exist**, and since 2026-12-24 they belong to the lesson, not to the learner: `"weather"` (clear, rain, fog)
+  and `"time"` (day, evening) in `course.json`, in place before the lesson starts. Left out means a clear day. Graphics (simple, medium, full)
+  is still a setting. Numbers for each: `LookPresets.cs`.
+- **For show only.** The simulation does not know it rains: grip and stopping distance are those of a dry road. The start
+  menu of a lesson in rain says so.
 - **Phones start on medium:** bloom, ACES, materials, puddles that reflect the colour of the haze, Unity's own fog, six street lamps instead of
   sixteen. No ambient occlusion pass, no road mirror, no volumetric fog. Simple turns the last step off altogether.
   No phone has ever been measured.
 - **Run in Unity on 2026-12-23** at 1cdb7b5 (RTX 5070 Ti, 1920x1080, driver view, Hela stan, average of two runs): clear day 272 FPS,
   fog 247, rain by day 223, rain in the evening 220; medium in rain 281-285. An earlier run with rain ended in a driver reset once;
   the PC had logged the same one before that build existed, and it did not come back in the 12 runs that followed.
+- Run at ad1b27b: no errors, but other road users had no headlamps in the evening, painted window frames glowed on far houses, and the sun
+  shone through houses. Fixed since: `Look/HeadLamps.json` (where each model's headlamps are), `_Panes` in `TownHouse.shader`, and glass that
+  casts a shadow. Not run in Unity yet.
 - A last run at e26c409 showed signs clear in near fog, fog in all three mirrors and darker puddles on medium, but 6-15 % fewer FPS
   (clear day 232, one run each), probably because signs and lamps had begun to cast shadows. They no longer do; that change is not measured yet.
 - Unity says that surface shaders, which this look and the houses are built on, end with version 6.7.
