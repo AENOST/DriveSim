@@ -49,8 +49,11 @@ namespace DriveSim.Game
         // Segments by grid cell: a big town has tens of thousands of road segments, and RoadEdge used to walk them
         // all for every pavement piece and house - billions of steps, minutes of a frozen editor.
         readonly Dictionary<long, List<int>> segGrid = new Dictionary<long, List<int>>();
+        readonly Dictionary<long, int[]> segRound = new Dictionary<long, int[]>();   // SegmentsRound, kept once the roads are in
         const float Cell = 16f;
-        static long CellKey(int x, int y) { return ((long)x << 32) ^ (uint)y; }
+        // Times an odd number: every cell keeps a key of its own, but the keys spread out. Without it cells along a diagonal
+        // hash alike, and looking up a cell was most of the time it took to lay the town out (2026-12-24).
+        static long CellKey(int x, int y) { return unchecked((((long)x << 32) ^ (uint)y) * -7046029254386353131L); }
         float townRadius = 400f;   // how far the built-up town reaches from its middle (set in Rebuild)
         readonly List<bool> roadRural = new List<bool>();
 
@@ -83,25 +86,35 @@ namespace DriveSim.Game
         public string BuiltFor { get; private set; }
         System.Random rng;
 
-        void OnEnable() { townsAlive++; Rebuild(); }
+        // In Play the runner builds it, a little each frame (TrackRunner.LoadSteps).
+        void OnEnable() { townsAlive++; if (!Application.isPlaying || FindAnyObjectByType<TrackRunner>() == null) Rebuild(); }
 
         [ContextMenu("Rebuild")]
         public void Rebuild()
         {
             Clear();
             Track track;
-            string path = Path.Combine(Application.streamingAssetsPath, "tracks", TrackFile);
-            try { track = TrackLoader.Parse(File.ReadAllText(path)); }
+            try { track = TrackFiles.Get(TrackFile); }
             catch (TrackFormatException ex) { Debug.LogError("TownDressing: " + ex.Message, this); return; }
-            catch (IOException ex) { Debug.LogError("TownDressing: could not read " + path + ": " + ex.Message, this); return; }
+            catch (IOException ex) { Debug.LogError("TownDressing: could not read " + TrackFile + ": " + ex.Message, this); return; }
+            for (var steps = Build(track); steps.MoveNext();) { }
+        }
 
+        /// <summary>The same work in small steps, for the loading screen. Gives how far it has come, 0 to 1. The town is the
+        /// same town whether it is built in one go or over many frames.</summary>
+        public IEnumerator<float> Build(Track track)
+        {
+            Clear();
             rng = new System.Random(Hash(track.Id));
             modelTrees = modelBits = 0;
             // The streets: a two-way track's carriageways at their own widths, or an older track's lanes at LaneWidth.
             var roads = new List<KeyValuePair<Lane, float>>();
             if (track.Carriageways.Count > 0) foreach (var cw in track.Carriageways) { roads.Add(new KeyValuePair<Lane, float>(cw.Line, (float)cw.Width * 0.5f)); roadRural.Add(cw.Rural); }
             else foreach (var kv in track.Lanes) { roads.Add(new KeyValuePair<Lane, float>(kv.Value, LaneWidth * 0.5f)); roadRural.Add(false); }
+            yield return 0f;
             foreach (var r in roads) CollectRoad(r.Key, r.Value);
+            segRound.Clear();
+            yield return 0f;
             // The middle of town: the average of the junctions, or of the streets if there is no network.
             townCentre = Vector2.zero; int nc = 0;
             if (track.Network != null) foreach (var j in track.Network.Junctions) { if (track.Zones.ContainsKey(j.AtZone)) { townCentre += P(track.Zones[j.AtZone].Mid); nc++; } }
@@ -113,16 +126,17 @@ namespace DriveSim.Game
                 if (!roadRural[q]) for (double s = 0; s <= roads[q].Key.Length; s += 20) far = Mathf.Max(far, (P(roads[q].Key.PointAt(s)) - townCentre).magnitude);
             townRadius = Mathf.Max(200f, far * 0.75f);
 
-            PavementLevels(roads);
-            for (int q = 0; q < roads.Count; q++) if (!roadRural[q]) Pavements(roads[q].Key, roads[q].Value, paveLevel[q]);
+            PavementLevels(roads); yield return 0f;
+            for (int q = 0; q < roads.Count; q++) if (!roadRural[q]) { Pavements(roads[q].Key, roads[q].Value, paveLevel[q]); yield return 0.3f * q / roads.Count; }
             Details(track);   // first, so trees and houses keep clear of what the details author placed
             foreach (var r in roads) if (r.Key.IsRing) IslandTrees(r.Key, r.Value);
-            for (int q = 0; q < roads.Count; q++) { if (roadRural[q]) Countryside(roads[q].Key, roads[q].Value); else StreetFurniture(roads[q].Key, roads[q].Value); }
-            Houses(roads, track);
-            StreetLife(roads, track);
-            GravelBoxes(roads);
-            Flush();
-            FlushSquares();
+            for (int q = 0; q < roads.Count; q++) { if (roadRural[q]) Countryside(roads[q].Key, roads[q].Value); else StreetFurniture(roads[q].Key, roads[q].Value); yield return 0.3f + 0.05f * q / roads.Count; }
+            foreach (float f in Houses(roads, track)) yield return 0.35f + 0.35f * f;
+            foreach (float f in StreetLife(roads, track)) yield return 0.7f + 0.02f * f;
+            yield return 0.72f;
+            GravelBoxes(roads); yield return 0.73f;
+            foreach (float f in Flush()) yield return 0.73f + 0.07f * f;
+            foreach (float f in FlushSquares()) yield return 0.8f + 0.2f * f;
             Debug.Log("TownDressing: " + modelTrees + " model trees, " + lots.Count + " houses, " + modelBits + " garden plants in " + squares.Count + " squares", this);
             BuiltFor = track.Id;
         }
@@ -133,7 +147,7 @@ namespace DriveSim.Game
             var doomed = new List<GameObject>();
             foreach (Transform c in transform) doomed.Add(c.gameObject);
             foreach (GameObject g in doomed) { DropMeshes(g); Remove(g); }
-            batches.Clear(); segA.Clear(); segB.Clear(); segHw.Clear(); placed.Clear(); Solids.Clear(); LampHeads.Clear(); BuiltFor = null; segGrid.Clear(); roadRural.Clear(); lots.Clear(); lotGrid.Clear();
+            settling = false; batches.Clear(); segA.Clear(); segB.Clear(); segHw.Clear(); placed.Clear(); Solids.Clear(); LampHeads.Clear(); BuiltFor = null; segGrid.Clear(); segRound.Clear(); roadRural.Clear(); lots.Clear(); lotGrid.Clear();
         }
 
         // ---- where the roads are
@@ -161,20 +175,31 @@ namespace DriveSim.Game
         /// cell around p, so anything further than about 16 m reads as 16 - every caller asks "closer than a few m?".</summary>
         float RoadEdge(Vector2 p)
         {
-            float best = Cell;
-            int cx = Mathf.FloorToInt(p.x / Cell), cy = Mathf.FloorToInt(p.y / Cell);
-            for (int gx = cx - 1; gx <= cx + 1; gx++) for (int gy = cy - 1; gy <= cy + 1; gy++)
+            // Plain numbers instead of vectors: this is asked hundreds of thousands of times while a big town is built.
+            float best = Cell, px = p.x, py = p.y;
+            int cx = Mathf.FloorToInt(px / Cell), cy = Mathf.FloorToInt(py / Cell);
+            foreach (int k in SegmentsRound(cx, cy))
             {
-                List<int> l; if (!segGrid.TryGetValue(CellKey(gx, gy), out l)) continue;
-                foreach (int k in l)
-                {
-                    Vector2 a = segA[k], ab = segB[k] - a;
-                    float t = ab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude) : 0f;
-                    float d = (a + ab * t - p).magnitude - segHw[k];
-                    if (d < best) best = d;
-                }
+                Vector2 a = segA[k], b = segB[k];
+                float ax = a.x, ay = a.y, abx = b.x - ax, aby = b.y - ay, len2 = abx * abx + aby * aby, t = 0f;
+                if (len2 > 1e-6f) { t = ((px - ax) * abx + (py - ay) * aby) / len2; if (t < 0f) t = 0f; else if (t > 1f) t = 1f; }
+                float dx = ax + abx * t - px, dy = ay + aby * t - py, reach = best + segHw[k], d2 = dx * dx + dy * dy;
+                if (reach <= 0f || d2 > reach * reach * 1.0001f) continue;   // no nearer: the root is not needed
+                float d = (float)System.Math.Sqrt(d2) - segHw[k];
+                if (d < best) best = d;
             }
             return best;
+        }
+
+        /// <summary>The road pieces in this cell and the eight round it, each once. Put together the first time a cell is asked.</summary>
+        int[] SegmentsRound(int cx, int cy)
+        {
+            int[] found; long key = CellKey(cx, cy);
+            if (segRound.TryGetValue(key, out found)) return found;
+            var all = new HashSet<int>(); List<int> l;
+            for (int gx = cx - 1; gx <= cx + 1; gx++) for (int gy = cy - 1; gy <= cy + 1; gy++) if (segGrid.TryGetValue(CellKey(gx, gy), out l)) all.UnionWith(l);
+            found = new int[all.Count]; all.CopyTo(found);
+            return segRound[key] = found;
         }
 
         bool Free(Vector2 p, float r)
@@ -744,10 +769,12 @@ namespace DriveSim.Game
         // GPU drew every house in a 3 km town every frame. Tiles off screen are skipped by Unity's frustum culling.
         const float Tile = 250f;
 
-        void Flush()
+        IEnumerable<float> Flush()
         {
+            int done = 0;
             foreach (var kv in batches)
             {
+                yield return (float)done++ / batches.Count;
                 var src = kv.Value;
                 var tiles = new Dictionary<long, Batch>();
                 for (int t = 0; t + 2 < src.V.Count; t += 3)   // every triangle has its own three vertices (Batch.Tri)
@@ -759,7 +786,7 @@ namespace DriveSim.Game
                 }
                 foreach (var tile in tiles)
                 {
-                    Draw(kv.Key, tile.Value, transform);
+                    Draw(kv.Key, tile.Value, transform); yield return (float)done / batches.Count;
                 }
             }
         }
