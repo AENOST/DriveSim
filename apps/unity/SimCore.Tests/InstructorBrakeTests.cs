@@ -127,6 +127,93 @@ namespace SimCore.Tests
                 Ok(without >= 3 && with == 0 && saves >= without && bothered == 0 && near > 100, "instructor brake: 120 drives off the road hit " + without + " people on the pavement without the instructor, " + with + " with (braked in " + saves + "); braked in " + bothered + " of 120 drives past them on the road");
             }
 
+            // Steered by keys, full lock in short taps: whole lessons driven politely, everybody out (Kirill, 2026-12-24: the
+            // teacher stopped a car doing 40 with nobody on the crossing). Braking for somebody who is not crossing is only
+            // right if the car would have touched them - checked by driving the same lesson without the instructor.
+            {
+                var t = LoadTrack(root, sg); t.Npcs.Clear(); int stops = 0, needless = 0; string which = "";
+                for (uint r = 1; r <= 15; r++)
+                {
+                    var plan = RoutePlanner.Plan(t, r, new PlanOptions { MinJunctions = 3, Junctions = 5 });
+                    Simulation on = null; double alone = 99, at = -1;
+                    for (int kind = 0; kind < 2; kind++)
+                    {
+                        if (kind == 1 && at < 0) break;
+                        var s = new Simulation(t, r) { StopAtEndZone = false }; if (kind == 0) { s.EnableInstructorBrake(); on = s; }
+                        var run = new LessonRun(plan, s);
+                        Bots.Polite(s, Bots.NetworkPath(t, plan), x =>
+                        {
+                            run.Observe();
+                            if (kind == 1 && Math.Abs(x.Time - at) < 3) foreach (var p in x.Pedestrians) if (Vec2.Distance(p.Pos, x.Ego.Pos) < 8) alone = Math.Min(alone, x.DistanceToCar(p.Pos));
+                        }, 30000, null, 0, x => run.Done || (kind == 1 && x.Time > at + 3), true);
+                        if (kind == 0) { var iv = s.Interventions.FindAll(x => x.Reason == BrakeReason.Pedestrian); stops += iv.Count; if (iv.Count > 0) at = iv[0].T; if (iv.Count > 1) needless += iv.Count - 1; }
+                    }
+                    if (at >= 0 && alone > 1.4) { needless++; which += " route " + r + ": " + alone.ToString("0.0") + " m"; }
+                }
+                Ok(needless == 0 && stops <= 4, "instructor brake: 15 lessons steered by short taps on the keys: braked " + stops + " times for people, " + needless + " of them for nothing" + which);
+            }
+
+            // Wild taps, throttle down, along streets with people on both pavements: still nobody is hit.
+            {
+                var t = LoadTrack(root, sg); t.Npcs.Clear(); int without = 0, with = 0; var rng = new Rng(8);
+                var streets = new List<Lane>(); foreach (var l in t.Lanes.Values) if (!l.IsRing && l.Length > 120) streets.Add(l);
+                for (int d = 0; d < 200; d++)
+                {
+                    var l = streets[(int)(rng.Next() * streets.Count)]; double from = 5 + rng.Next() * (l.Length - 60); uint taps = (uint)(rng.Next() * 1e6);
+                    Vec2 a = l.PointAt(from), b = l.PointAt(from + 2);
+                    for (int kind = 0; kind < 2; kind++)
+                    {
+                        var s = new Simulation(t, (uint)(3000 + d)) { StopAtEndZone = false }; if (kind == 1) s.EnableInstructorBrake();
+                        s.Ego = new VehicleState { Pos = a, Heading = Math.Atan2(b.Y - a.Y, b.X - a.X), Speed = 9 };
+                        var tr = new Rng(taps); double key = 0;
+                        for (int k = 0; k < 50 * 10; k++) { if (k % 8 == 0) { double u = tr.Next(); key = u < 0.25 ? 1 : u < 0.5 ? -1 : 0; } s.Step(new VehicleInput(1, 0, key)); }
+                        if (s.Faults.Exists(f => f.RuleId == Simulation.HitPedestrian)) { if (kind == 0) without++; else with++; }
+                    }
+                }
+                Ok(without >= 5 && with == 0, "instructor brake: 200 drives with wild taps on the keys hit " + without + " people without the instructor, " + with + " with");
+            }
+
+            // Every road of every lesson: the limit the instructor goes by is the one its lane is signed for.
+            {
+                string bad = ""; int points = 0;
+                foreach (string id in new[] { "track.mini.rondell.001", "track.mini.rondelltre.001", "track.mini.kvarteret.001", sg, "track.town.helastan.001" })
+                {
+                    var t = LoadTrack(root, id);
+                    foreach (var road in t.Network.Roads.Values)
+                    {
+                        var l = t.Lanes[road.Lane];
+                        for (double at = 12; at < l.Length - 12; at += 2)
+                        {
+                            double k, tol; Vec2 p = l.PointAt(at); points++;
+                            if (!t.SpeedLimitAt(p, out k, out tol) || k == l.SpeedLimitKmh) continue;
+                            // Another limit is right only where a street of that limit crosses.
+                            bool crossing = false;
+                            foreach (var o in t.Lanes.Values) if (o != l && !o.IsRing && o.SpeedLimitKmh == k && Vec2.Distance(o.PointAt(o.ProjectS(p)), p) < 12) { crossing = true; break; }
+                            if (!crossing && bad.Length < 300) bad += " " + id + " " + road.Lane + " at " + at.ToString("0") + ": " + k + " for " + l.SpeedLimitKmh;
+                        }
+                    }
+                    foreach (var sign in t.Signs)
+                    {
+                        if (sign.Type != "c31") continue;
+                        var rule = t.Rules.Find(r => r.Id == sign.RuleId);
+                        if (rule == null || rule.Kmh != sign.Kmh) bad += " sign " + sign.Id;
+                    }
+                }
+                Ok(bad == "" && points > 5000, "speed limits: signs, streets and the instructor agree at " + points + " places in the five lessons" + bad);
+            }
+
+            // From a 40 street onto a 30 one still doing 40, then easing off to 30: the instructor leaves that alone.
+            // Staying at 40 it does not.
+            foreach (bool eases in new[] { true, false })
+            {
+                var t = LoadTrack(root, sg); t.Npcs.Clear(); t.Pedestrians.Clear();
+                var s = new Simulation(t, 1) { StopAtEndZone = false }; s.EnableInstructorBrake();
+                s.Ego = new VehicleState { Pos = new Vec2(62.25, 1), Heading = Math.PI / 2, Speed = 40 / 3.6 };
+                while (s.Time < 9) s.Step(new VehicleInput(s.Ego.Speed * 3.6 < (eases && s.Time > 1.2 ? 29 : 40) ? 0.6 : 0, eases && s.Time > 1.2 && s.Ego.Speed * 3.6 > 31 ? 0.2 : 0, 0));
+                int n30 = s.Interventions.FindAll(x => x.Reason == BrakeReason.Speed).Count;
+                Ok(eases ? n30 == 0 : n30 >= 1 && s.Interventions[0].T > 1.5, "instructor brake: 40 past the 30 sign, " + (eases ? "then slowing down gently: left alone" : "and staying there: braked after " + (n30 > 0 ? s.Interventions[0].T.ToString("0.0") : "-") + " s"));
+            }
+
             // ---- speed: the throttle held down on a long street
             {
                 var t = LoadTrack(root, sg); t.Npcs.Clear(); t.Pedestrians.Clear();
