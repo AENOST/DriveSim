@@ -101,6 +101,29 @@ namespace SimCore.Tests
                 for (int i = 0; i < 150; i++) { s.Step(new VehicleInput(0.2, 0, 0)); run.Observe(); }
                 Ok(run.WrongTurns == 1 && run.Lesson != plan && run.Lesson.StartRoad != here, "new route: after a U-turn too (on " + run.Lesson.StartRoad + " instead of " + here + ")");
 
+                // Down a road that ends, past the place to stop: not cut off while driving; a U-turn gives a route; standing still ends it.
+                foreach (bool turn in new[] { true, false })
+                {
+                    s = new Simulation(sg, 1); run = new LessonRun(plan, s); run.Observe();
+                    Lane east = sg.Lanes[sg.Network.Roads["storgatan_e5"].Lane], west = sg.Lanes[sg.Network.Roads["storgatan_w0"].Lane];
+                    double past = east.ProjectS(sg.Zones[sg.Network.Roads["storgatan_e5"].FinishZone].Mid) - 10; p = east.PointAt(past); d = east.PointAt(past + 1) - p;
+                    s.Ego = new VehicleState { Pos = p, Heading = Math.Atan2(d.Y, d.X), Speed = 4 };
+                    for (int i = 0; i < 100; i++) { s.Step(new VehicleInput(0.1, 0, 0)); run.Observe(); }
+                    bool open = !run.Done && run.Events.Exists(e => e.NoWayBack) && run.Lesson.Steps.Count == 0;
+                    if (turn)
+                    {
+                        at = west.ProjectS(p); Vec2 q = west.PointAt(at), g = west.PointAt(at + 1) - q; s.Ego = new VehicleState { Pos = q, Heading = Math.Atan2(g.Y, g.X), Speed = 5 };
+                        for (int i = 0; i < 100; i++) { s.Step(new VehicleInput(0.2, 0, 0)); run.Observe(); }
+                        Ok(open && !run.Done && !run.Lesson.Short && run.Lesson.Steps.Count > plan.PlannedJunctions && run.WrongTurns == 1 && run.RouteLost == 0, "new route: past the last place to stop on a dead end, a U-turn gives a route again (" + open + ", " + run.Lesson.Steps.Count + " steps)");
+                    }
+                    else
+                    {
+                        for (int i = 0; i < 300 && !run.Done; i++) { s.Step(new VehicleInput(0, 0.5, 0)); run.Observe(); }
+                        var end = run.Events[run.Events.Count - 1];
+                        Ok(open && run.Done && !run.Passed && run.RouteLost == 0 && !LessonText.Say(end, "sv").Contains("poäng"), "new route: and standing still there ends the lesson, not passed, without a score beside it (" + LessonText.Say(end, "sv") + ")");
+                    }
+                }
+
                 s = new Simulation(sg, 1); run = new LessonRun(plan, s); run.Observe();
                 var to = plan.Steps[0].Move; Lane l = sg.Lanes[sg.Network.Roads[to.To].Lane]; at = l.ProjectS(sg.Zones[to.Zone].Mid) + 25; p = l.PointAt(at); d = l.PointAt(at + 1) - p;
                 s.Ego = new VehicleState { Pos = p, Heading = Math.Atan2(d.Y, d.X), Speed = 5 };
