@@ -12,7 +12,7 @@ namespace DriveSim.Game
     {
         const string KLang = "drivesim.lang", KVoice = "drivesim.voice", KText = "drivesim.text",
                      KVolume = "drivesim.volume", KScheme = "drivesim.controls.scheme", KView = "drivesim.camera.view", KMap = "drivesim.minimap",
-                     KWeather = "drivesim.look.weather", KEvening = "drivesim.look.evening", KGraphics = "drivesim.look.graphics",
+                     KGraphics = "drivesim.look.graphics",
                      KSee = "drivesim.buttons.seethrough", KButtons = "drivesim.buttons.size",
                      KCourse = "drivesim.course.v1", KLesson = "drivesim.course.current", KSteer = "drivesim.instructor.steers";
 
@@ -64,13 +64,7 @@ namespace DriveSim.Game
         /// Works at once, also in the middle of a drive.</summary>
         public static bool InstructorSteers { get { return PlayerPrefs.GetInt(KSteer, 1) != 0; } set { PlayerPrefs.SetInt(KSteer, value ? 1 : 0); Save(); } }
 
-        // How the town looks (2026-12-23). Looks only: the simulation's grip and other drivers do not know about the weather.
-        public static Weather Weather
-        {
-            get { int v = PlayerPrefs.GetInt(KWeather, 0); return Enum.IsDefined(typeof(Weather), v) ? (Weather)v : Weather.Clear; }
-            set { PlayerPrefs.SetInt(KWeather, (int)value); Save(); }
-        }
-        public static bool Evening { get { return PlayerPrefs.GetInt(KEvening, 0) != 0; } set { PlayerPrefs.SetInt(KEvening, value ? 1 : 0); Save(); } }
+        // Weather and time of day are not settings: they belong to the lesson (course.json, LookDirector.Lesson).
 
         /// <summary>How much the graphics card is asked to do. Not chosen yet = medium on a phone, full on a computer.</summary>
         public static GraphicsLevel Graphics
@@ -101,7 +95,6 @@ namespace DriveSim.Game
     }
 
     /// <summary>Saved as numbers: append only.</summary>
-    public enum Weather { Clear = 0, Rain = 1, Fog = 2 }
     public enum ButtonSize { Small = 0, Normal = 1, Large = 2 }
     public enum GraphicsLevel { Simple = 0, Medium = 1, Full = 2 }
 

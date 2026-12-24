@@ -1,6 +1,6 @@
 {
   "schema": "drivesim.course/1",
-  "note": "The driving course: lessons in order, each opened by passing the one before. Add a lesson by adding an entry. 'lesson' names an authored file in ../lessons; without it the instructor plans a route with min_decisions..max_decisions junctions. See SimCore Course.cs.",
+  "note": "The driving course: lessons in order, each opened by passing the one before. Add a lesson by adding an entry. 'lesson' names an authored file in ../lessons; without it the instructor plans a route with min_decisions..max_decisions junctions. 'weather' (clear, rain, fog) and 'time' (day, evening) are how it looks; left out means a clear day. See SimCore Course.cs.",
   "lessons": [
     {
       "id": "c1.rondell",
@@ -19,23 +19,23 @@
     {
       "id": "c3.kvarteret",
       "track": "track.mini.kvarteret.001.json",
-      "min_decisions": 2, "max_decisions": 4,
+      "weather": "fog", "min_decisions": 2, "max_decisions": 4,
       "title": { "sv": "Kvarteret", "en": "The block" },
-      "goal": { "sv": "Svängar och väjningsplikt runt ett kvarter, med mötande trafik.", "en": "Turns and give way around one block, with oncoming traffic." }
+      "goal": { "sv": "Svängar och väjningsplikt runt ett kvarter, med mötande trafik. I dimma.", "en": "Turns and give way around one block, with oncoming traffic. In fog." }
     },
     {
       "id": "c4.storgatan",
       "track": "track.town.storgatan.001.json",
-      "min_decisions": 3, "max_decisions": 5,
+      "weather": "rain", "min_decisions": 3, "max_decisions": 5,
       "title": { "sv": "Storgatan", "en": "Storgatan" },
-      "goal": { "sv": "Stadstrafik: trafikljus, övergångsställen, bussar och hastighetsgränser.", "en": "Town traffic: lights, crossings, buses and speed limits." }
+      "goal": { "sv": "Stadstrafik: trafikljus, övergångsställen, bussar och hastighetsgränser. I regn.", "en": "Town traffic: lights, crossings, buses and speed limits. In rain." }
     },
     {
       "id": "c5.hela-stan",
       "track": "track.town.helastan.001.json",
-      "min_decisions": 5, "max_decisions": 9,
+      "time": "evening", "min_decisions": 5, "max_decisions": 9,
       "title": { "sv": "Hela stan", "en": "The whole town" },
-      "goal": { "sv": "En längre lektion: över landsvägen och in genom stan, med allt du har övat på.", "en": "A longer lesson: across the country road and through town, with everything you have practised." }
+      "goal": { "sv": "En längre lektion: över landsvägen och in genom stan, med allt du har övat på. På kvällen.", "en": "A longer lesson: across the country road and through town, with everything you have practised. In the evening." }
     }
   ]
 }

@@ -192,6 +192,7 @@ namespace DriveSim.Game
         {
             Step = s; JustOpened = null;
             GameSettings.CurrentLesson = s.Id;
+            LookDirector.Lesson(s.Weather, s.Evening);   // before the road and the town, never while driving
             TrackFile = s.TrackFile;
             if (s.Planned) { PlanRoute = true; MinDecisions = s.MinDecisions; MaxDecisions = s.MaxDecisions; RouteSeed = 0; }
             else { PlanRoute = false; LessonFile = s.LessonFile; }
