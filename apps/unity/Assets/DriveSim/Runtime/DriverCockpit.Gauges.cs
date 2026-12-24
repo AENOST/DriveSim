@@ -167,7 +167,7 @@ namespace DriveSim.Game
                     digitMesh[i] = tmp.GetComponentInChildren<MeshFilter>().sharedMesh; Destroy(tmp.gameObject);
                 }
             }
-            Transform mid = Child("figures", root, at + tip * new Vector3(0f, 0f, 0.0045f), tip);
+            Transform mid = Child("figures", root, at + tip * new Vector3(0f, 0f, 0.0030f), tip);
             figures = Child("speed", speed, Vector3.zero, Quaternion.identity);
             digits = new MeshFilter[3];
             for (int i = 0; i < 3; i++) { digits[i] = Glyph(figures, ink, new Vector3((i - 1) * FigureStep, FigureY, 0f), 1f); figureInks.Add(digits[i].GetComponent<Renderer>()); }
