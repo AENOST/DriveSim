@@ -37,7 +37,7 @@ namespace DriveSim.Game
 
         void ScreenMap(bool reverse)
         {
-            screenOn = Mathf.Min(StartUpS, screenOn + Time.deltaTime);
+            screenOn = Mathf.Min(StartUpS, (float)Runner.Sim.Time);   // starts up with the car, not with the view
             if (map == null) return;
             if (maps == null) maps = Runner.GetComponent<Minimap>();
             bool on = maps != null && GameSettings.Minimap && !reverse && maps.Map.Ensure(Runner, maps.ViewM);
@@ -47,7 +47,7 @@ namespace DriveSim.Game
             // Where the car is drawn, not where the last step left it, or the map would move in jerks.
             Vector3 p = Runner.EgoDrawPos; float heading = (90f - transform.eulerAngles.y) * Mathf.Deg2Rad;
             float want = Mathf.Lerp(MapSlowM, MapFastM, Mathf.Clamp01(Mathf.Abs((float)ego.Speed) * 3.6f / 90f));
-            bool fresh = mapWide <= 0f || screenOn <= dt;
+            bool fresh = mapWide <= 0f;
             mapWide = fresh ? want : Mathf.Lerp(mapWide, want, 1f - Mathf.Exp(-dt / 1.5f));
             mapTurn = fresh ? heading : mapTurn + Mathf.DeltaAngle(mapTurn * Mathf.Rad2Deg, heading * Mathf.Rad2Deg) * Mathf.Deg2Rad * (1f - Mathf.Exp(-dt / 0.18f));
 

@@ -53,9 +53,9 @@ namespace DriveSim.Game
             if (crew == null) { crew = Child("crew", transform, new Vector3(0f, 0f, CabinZ), Quaternion.identity); Board(); }
             if (on && root == null) Build();
             if (root != null) root.gameObject.SetActive(on);
-            if (driver != null) driver.gameObject.SetActive(!on);   // from their own eyes: only the arms and legs of the cabin
+            if (driver != null) { driver.gameObject.SetActive(!on); Wear(learnerBelt, !on); }   // from their own eyes: only the arms and legs of the cabin
             if (on == shown) return;
-            shown = on; softWheel.Reset(); ShowsSpeed = on; ShowsMap = on && map != null; screenOn = 0f;
+            shown = on; softWheel.Reset(); ShowsSpeed = on; ShowsMap = on && map != null; mapWide = 0f;
             if (on)
             {
                 hidden.Clear();
