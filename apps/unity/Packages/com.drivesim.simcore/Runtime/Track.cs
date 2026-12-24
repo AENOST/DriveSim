@@ -231,6 +231,11 @@ namespace DriveSim.Sim
         public string Id; public int Version; public string Family;
         public string[] LearningGoals;
         public double Friction;
+        /// <summary>How far the driver sees on this drive, in metres; 0 = not judged (Sight.cs). Set by the scenario, with the
+        /// rule it goes by, before the Simulation is made.</summary>
+        public double SightM; public string SightFactId;
+        /// <summary>In the dark: from how far someone without a reflector is seen, in metres; 0 = not judged (Sight.cs).</summary>
+        public double DarkSeenM; public string DarkFactId;
         public Dictionary<string, Lane> Lanes = new Dictionary<string, Lane>();
         public Dictionary<string, Zone> Zones = new Dictionary<string, Zone>();
         public Dictionary<string, Vec2> ConflictPoints = new Dictionary<string, Vec2>();
@@ -265,6 +270,18 @@ namespace DriveSim.Sim
             return true;
         }
         public RoadNetwork Network;     // optional (ADR-0014): roads and junctions a route can be planned on
+
+        /// <summary>Start the drive somewhere else than the track says: standing on this road, so many metres along its lane.</summary>
+        public void StartOn(string road, double atM)
+        {
+            Road r;
+            if (Network == null || !Network.Roads.TryGetValue(road, out r)) throw new ArgumentException("no road " + road + " on " + Id);
+            var lane = Lanes[r.Lane];
+            if (atM < 0 || atM + 1 > lane.Length) throw new ArgumentException("road " + road + " is " + lane.Length.ToString("0") + " m, cannot start at " + atM);
+            Vec2 a = lane.PointAt(atM), b = lane.PointAt(atM + 1);
+            EgoPos = a; EgoHeadingRad = Math.Atan2(b.Y - a.Y, b.X - a.X); EgoSpeedMps = 0;
+            Network.StartRoad = road;
+        }
     }
 
     public sealed class TrackFormatException : Exception

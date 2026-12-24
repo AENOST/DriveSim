@@ -30,7 +30,7 @@ namespace DriveSim.Sim
             if (Frames.Count > 0)
             {
                 var l = Frames[Frames.Count - 1].Input;
-                if (l.Throttle == i.Throttle && l.Brake == i.Brake && l.Steer == i.Steer && l.Reverse == i.Reverse) return;
+                if (l.Throttle == i.Throttle && l.Brake == i.Brake && l.Steer == i.Steer && l.Reverse == i.Reverse && l.Signal == i.Signal && l.NoSteeringHelp == i.NoSteeringHelp) return;
             }
             Frames.Add(new InputFrame { Tick = tick, Input = i });
         }
@@ -407,9 +407,12 @@ namespace DriveSim.Sim
                         {
                             double kmh, tol;
                             signed[k] = Track.SpeedLimitAt(lane.PointAt(k * LimitStepM), out kmh, out tol) ? kmh : double.PositiveInfinity;
+                            if (Track.DarkSeenM > 0)   // the others come up to a zebra ready to stop too
+                                foreach (var c in Track.Crossings) if (Vec2.Distance(lane.PointAt(k * LimitStepM), (c.A + c.B) * 0.5) < Track.DarkSeenM + c.Width / 2 + 4) { signed[k] = Math.Min(signed[k], Sight.SafeKmh(Track.DarkSeenM)); break; }
                         }
                     }
                     for (int k = 0; k < cnt; k++) npcLimit[i][k] = Math.Min(n.SpeedKmh, signed[k] - n.MarginKmh) / 3.6;
+                    if (Track.SightM > 0) for (int k = 0; k < cnt; k++) npcLimit[i][k] = Math.Min(npcLimit[i][k], (Sight.SafeKmh(Track.SightM) - n.MarginKmh) / 3.6);   // the others drive by what they see too
                     npcTop[i] = 0; foreach (var v in npcLimit[i]) npcTop[i] = Math.Max(npcTop[i], v);   // the fastest it will ever drive
                 }
                 npcLaneIx[i] = IxOf(laneIx, n.Lane); yieldId[i] = new int[n.Yields.Count];
@@ -1133,7 +1136,8 @@ namespace DriveSim.Sim
             input = input.Clamped();
             Recorder.Record(Tick, input);
             var before = Ego;
-            if (InstructorOn) input = WithInstructor(input);   // recorded above as the learner gave it
+            input = Late(input);                               // an impaired drive: the car gets it late (ImpairedDrive.cs)
+            if (InstructorOn || SteeringOn) input = WithInstructor(input);   // recorded above as the learner gave it
             Ego = VehicleModel.Step(Ego, input, Track.Friction, Dt, Params);
             DistanceM += Math.Abs(Ego.Speed) * Dt; if (Math.Abs(Ego.Speed) > 1 / 3.6) MovingS += Dt;
             if (obstacles != null) Solid(before);
@@ -1306,7 +1310,7 @@ namespace DriveSim.Sim
                     else if (Math.Abs(Ego.Speed) * 3.6 > spec.Kmh + spec.ToleranceKmh)
                     {
                         st.Over += Dt;
-                        if (st.Over >= 0.5 && !st.Faulted) { st.Faulted = true; AddFault(spec.Id, spec.FactId, spec.Severity); }
+                        if (st.Over >= 0.5 && !st.Faulted) { st.Faulted = true; if (!SpeedCharged) { AddFault(spec.Id, spec.FactId, spec.Severity); speedFaultAt = Time; } }
                     }
                     else st.Over = 0;
                 }
@@ -1387,7 +1391,7 @@ namespace DriveSim.Sim
                             wrong = side > KeepRightSlackM; right = side < 0;
                         }
                     }
-                    if (wrong) { st.Over += Dt; if (st.Over >= 1.0 && !st.Faulted) { st.Faulted = true; AddFault(spec.Id, spec.FactId, spec.Severity); } }
+                    if (wrong) { st.Over += Dt; if (st.Over >= 1.0 && !st.Faulted) { st.Faulted = true; if (!LaneCharged) { AddFault(spec.Id, spec.FactId, spec.Severity); keepFaultAt = Time; } } }
                     else { st.Over = 0; if (right) st.Faulted = false; }
                 }
                 else if (spec.Type == "must_stop")
@@ -1422,6 +1426,7 @@ namespace DriveSim.Sim
                 }
             }
             if (underLimit) Exp("max_speed").Seconds += Dt;
+            JudgeSight();
         }
 
         // The ego enters the yield zone: is a road user on `to_lane` closer to the conflict point than min_gap_s?
