@@ -27,6 +27,13 @@ namespace DriveSim.Game
         /// <summary>Dipped beam and tail lights on (the lamp button, or L on a keyboard). Off means running lights, as in a real car.
         /// A lesson starts with them as an automatic switch would set them; after that they are the learner's.</summary>
         public bool LightsOn { get; private set; }
+        /// <summary>How far the car is started, and whether the learner is asked to start it (TrackRunner sets both). Until it is in D the
+        /// gear button shows P and chooses D, and there is a start button; what to press next is lit.</summary>
+        [System.NonSerialized] public CarStartStep CarStep; [System.NonSerialized] public bool AskingToStart;
+        /// <summary>The start button, or the gear button while in P, was pressed this frame.</summary>
+        public bool StartPressed { get; private set; }
+        public bool DrivePressed { get; private set; }
+        bool footOnBrake;   // held from the first press until D is in (SimCore CarStart)
         /// <summary>Set while the pause menu is open: fingers are the menu's, and the car gets no input.</summary>
         public bool Suspended;
         /// <summary>Pixels the controls take at each side of the bottom of the screen, inside GameUI.Safe, so the instructor's card
@@ -49,7 +56,7 @@ namespace DriveSim.Game
         /// <summary>The instructor's foot is on their own brake (TrackRunner sets it): the brake lights come on for that too.</summary>
         public bool InstructorBraking { get; set; }
 
-        Rect gasR, brakeR, leftR, rightR, blinkLR, blinkRR, gearR, lightR;
+        Rect gasR, brakeR, leftR, rightR, blinkLR, blinkRR, gearR, lightR, startR;
         Vector2 wheelC;
         float wheelRadius, unit;
         Texture2D wheelTex, lampTex;
@@ -62,7 +69,7 @@ namespace DriveSim.Game
         void Update()
         {
             Layout();
-            gas = brake = left = right = false;
+            gas = brake = left = right = StartPressed = DrivePressed = false;
             bool wheelSeen = false;
 
             if (Visible && !Suspended)
@@ -96,14 +103,17 @@ namespace DriveSim.Game
             double throttle = gas ? 1 : 0, brk = brake ? 1 : 0;
             if (kv > 0f) throttle = kv;
             if (kv < 0f) brk = -kv;
+            if (!AskingToStart) footOnBrake = false;
+            else if (!Suspended && (brk > 0.01 || Input.GetKey(KeyCode.Space))) footOnBrake = true;
+            if (footOnBrake) { brk = 1; brake = true; }
             // The brake button is on/off; the pedal presses in gently and holds a firm, normal brake. Double tap
             // and hold (or Space) for an emergency stop. See SimCore BrakePedal.
-            brk = pedal.Step(Suspended ? 0 : brk, !Suspended && Input.GetKey(KeyCode.Space), Time.deltaTime);
+            brk = pedal.Step(Suspended ? 0 : brk, !Suspended && !AskingToStart && Input.GetKey(KeyCode.Space), Time.deltaTime);
             if (Suspended) { Current = new VehicleInput(0, 0, 0, Reverse); return; }
             if (Input.GetKeyDown(KeyCode.Q)) blinker.Press(Indicator.Left);
             if (Input.GetKeyDown(KeyCode.E)) blinker.Press(Indicator.Right);
             if (Input.GetKeyDown(KeyCode.L)) LightsOn = !LightsOn;
-            if (Input.GetKeyDown(KeyCode.R)) Reverse = !Reverse;   // R: reverse gear on and off
+            if (Input.GetKeyDown(KeyCode.R) && !AskingToStart) Reverse = !Reverse;   // R: reverse gear on and off
 
             // Gas drives the way the gear points; the car itself refuses until it has stopped rolling the other way.
             Current = new VehicleInput(throttle, brk, steer, Reverse) { Signal = blinker.State };
@@ -147,7 +157,8 @@ namespace DriveSim.Game
             if (Hit(blinkLR, p, pad)) blinker.Press(Indicator.Left);
             if (Hit(blinkRR, p, pad)) blinker.Press(Indicator.Right);
             if (Hit(lightR, p, pad)) LightsOn = !LightsOn;
-            if (Hit(gearR, p, pad)) Reverse = !Reverse;
+            if (AskingToStart && Hit(startR, p, pad)) StartPressed = true;
+            if (Hit(gearR, p, pad)) { if (AskingToStart) DrivePressed = true; else Reverse = !Reverse; }
         }
 
         /// <summary>Is this GUI point (y down) on one of the controls, or close enough that a press there is meant for it?</summary>
@@ -156,6 +167,7 @@ namespace DriveSim.Game
             if (!Visible || Suspended) return false;
             float pad = unit * 0.25f;
             if (Hit(gasR, p, pad) || Hit(brakeR, p, pad) || Hit(gearR, p, pad) || Hit(blinkLR, p, pad) || Hit(blinkRR, p, pad) || Hit(lightR, p, pad)) return true;
+            if (AskingToStart && Hit(startR, p, pad)) return true;
             if (Scheme == ControlScheme.Buttons && (Hit(leftR, p, pad) || Hit(rightR, p, pad))) return true;
             if (Scheme == ControlScheme.Wheel && (p - wheelC).magnitude <= wheelRadius + pad) return true;
             return false;
@@ -206,6 +218,8 @@ namespace DriveSim.Game
             lightR = new Rect(blinkRR.xMax + m, blinkRR.y, unit * 0.8f, unit * 0.6f);
             // The gear selector sits above the brake, where a thumb finds it between stops.
             gearR = new Rect(brakeR.x + (brakeR.width - unit * 0.9f) / 2f, brakeR.y - m - unit * 0.6f, unit * 0.9f, unit * 0.6f);
+            // The start button beside it, clear of the map above and the instructor's card below.
+            startR = new Rect(gearR.x - m - unit * 1.1f, gearR.yMax - unit * 1.1f, unit * 1.1f, unit * 1.1f);
         }
 
         void OnGUI()
@@ -228,6 +242,7 @@ namespace DriveSim.Game
             bool sv = Language != "en";
             Color keep = GUI.color;
 
+            if (AskingToStart) DrawStart(sv, keep);
             // Pedals: as see-through as the learner chose; blue while pressed.
             float ink = GameUI.InkAlpha;
             Plate(brakeR, GameUI.Pedal(brake), brake);
@@ -242,7 +257,8 @@ namespace DriveSim.Game
             GUI.color = GameUI.Alpha(keep, GameUI.PlateAlpha(false));
             GUI.Box(gearR, GUIContent.none, GameUI.Plate);
             GUI.color = Reverse ? GameUI.Yellow : GameUI.Alpha(keep, ink);
-            GUI.Label(gearR, Reverse ? "R" : "D", arrowStyle);
+            if (AskingToStart && CarStep == CarStartStep.Park) GUI.Label(gearR, "P▶D", startStyle);   // what a press does
+            else GUI.Label(gearR, CarStep != CarStartStep.Drive ? "P" : Reverse ? "R" : "D", arrowStyle);
             GUI.color = keep;
 
             if (Scheme == ControlScheme.Buttons)
@@ -272,6 +288,28 @@ namespace DriveSim.Game
             GUI.color = LightsOn ? GameUI.Ok : LookDirector.NeedsLights ? GameUI.Yellow : GameUI.Alpha(keep, ink);
             float s = unit * 0.46f; GUI.DrawTexture(new Rect(lightR.center.x - s * 0.5f, lightR.center.y - s * 0.5f, s, s), lampTex);
             GUI.color = keep;
+        }
+
+        /// <summary>The start button, and a light round what to press next: the brake, the start button, the gear.</summary>
+        void DrawStart(bool sv, Color keep)
+        {
+            if (glow == null) { glow = new GUIStyle { border = new RectOffset(14, 14, 14, 14) }; startStyle = new GUIStyle(arrowStyle); }
+            glow.normal.background = GameUI.Rounded(GameUI.Alpha(GameUI.Accent, 0.3f), GameUI.Accent, 14, 4);
+            startStyle.fontSize = Mathf.RoundToInt(unit * 0.22f);
+            bool off = CarStep == CarStartStep.Off, running = CarStep == CarStartStep.Park;
+            if (off && !footOnBrake) Glow(brakeR); else if (off) Glow(startR); else if (running) Glow(gearR);
+            GUI.color = keep; GUI.DrawTexture(startR, GameUI.Disc(CarStep == CarStartStep.Cranking));
+            // Not see-through: it is only there while it is needed.
+            GUI.color = running ? GameUI.Ok : GameUI.Ink; GUI.Label(startR, running ? (sv ? "IGÅNG" : "ON") : "START", startStyle);
+            GUI.color = keep;
+        }
+
+        GUIStyle glow, startStyle;
+        void Glow(Rect r)
+        {
+            float k = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 5f), g = unit * (0.08f + 0.05f * k);
+            GUI.color = GameUI.Alpha(Color.white, 0.55f + 0.45f * k);
+            GUI.Box(new Rect(r.x - g, r.y - g, r.width + 2f * g, r.height + 2f * g), GUIContent.none, glow);
         }
 
         static void Plate(Rect r, Texture2D tex, bool pressed)
