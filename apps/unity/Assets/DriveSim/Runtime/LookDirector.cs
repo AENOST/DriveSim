@@ -19,6 +19,10 @@ namespace DriveSim.Game
     public sealed class LookDirector : MonoBehaviour
     {
         public static bool IsEvening { get; private set; }
+        /// <summary>Dipped beam and tail lights are needed: evening, rain or fog. In clear daylight running lights at the front are enough
+        /// (Transportstyrelsen, "Fordonsbelysning").</summary>
+        public static bool NeedsLights { get { return IsEvening || dull; } }
+        static bool dull;
         static Vector2 mirrorHaze;   // where Unity's own fog starts and ends in a picture without the volumetric fog; 0 = as it is
 
         /// <summary>For a camera without the volumetric fog, just before it draws: Unity's own fog, closer. The caller puts it back.</summary>
@@ -57,7 +61,7 @@ namespace DriveSim.Game
         void OnEnable() { GameSettings.Changed += OnSettings; }
         void OnDisable()
         {
-            GameSettings.Changed -= OnSettings; IsEvening = false; mirrorHaze = Vector2.zero;
+            GameSettings.Changed -= OnSettings; IsEvening = dull = false; mirrorHaze = Vector2.zero;
             foreach (var g in new[] { "_DSWeather", "_DSLampColour", "_DSHeadPos", "_DSMirrorOn" }) Shader.SetGlobalVector(g, Vector4.zero);
             DropMirror();
             if (rain != null) Kill(rain); if (rainMesh != null) Kill(rainMesh); if (rainMat != null) Kill(rainMat);
@@ -69,7 +73,7 @@ namespace DriveSim.Game
 
         public void Apply(Weather weather, bool evening, GraphicsLevel quality, float sightM = 0f)
         {
-            now = LookPreset.Of(ClearDay, weather, evening); if (weather == Weather.Fog && sightM > 0f) now.Sight(sightM); level = quality; IsEvening = evening; bool full = quality == GraphicsLevel.Full;
+            now = LookPreset.Of(ClearDay, weather, evening); if (weather == Weather.Fog && sightM > 0f) now.Sight(sightM); level = quality; IsEvening = evening; dull = weather != Weather.Clear; bool full = quality == GraphicsLevel.Full;
             if (Sun != null)
             {
                 Sun.transform.rotation = Quaternion.Euler(now.SunAngles); Sun.color = now.Sun; Sun.intensity = now.SunPower; Sun.shadowStrength = now.Shadow;
@@ -157,7 +161,7 @@ namespace DriveSim.Game
         {
             if (runner == null) { var all = FindObjectsByType<TrackRunner>(); if (all.Length > 0) runner = all[0]; }
             Transform car = runner != null ? runner.EgoView : null;
-            if (car == null) { Shader.SetGlobalVector("_DSHeadPos", Vector4.zero); return; }
+            if (car == null || (runner.Controls != null && !runner.Controls.LightsOn)) { Shader.SetGlobalVector("_DSHeadPos", Vector4.zero); return; }
             Vector3 p = car.TransformPoint(new Vector3(0f, 0.66f, 3.55f)), d = (car.forward + Vector3.down * 0.035f).normalized;   // the front of the car, slightly down
             Shader.SetGlobalVector("_DSHeadPos", new Vector4(p.x, p.y, p.z, 0.9f)); Shader.SetGlobalVector("_DSHeadDir", d);
         }
