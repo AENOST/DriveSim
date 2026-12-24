@@ -25,9 +25,40 @@ namespace DriveSim.Sim
         public string TitleSv, TitleEn, GoalSv, GoalEn;
         public int MinDecisions, MaxDecisions;
         public Weather Weather; public bool Evening;   // "weather": clear (when left out), rain or fog; "time": day (when left out) or evening
+        /// <summary>What the teacher says before the learner drives off, one line at a time ("intro"). Empty when left out.</summary>
+        public string[] IntroSv = new string[0], IntroEn = new string[0];
+        public string[] Intro(bool sv) { return sv ? IntroSv : IntroEn; }
+        /// <summary>The voice clip for a line of the intro, e.g. intro-c1-rondell-1. No dots, for the reason in LessonText.Key.</summary>
+        public string IntroKey(int line) { return "intro-" + Id.Replace('.', '-') + "-" + (line + 1); }
         public bool Planned { get { return LessonFile == null; } }
         public string Title(bool sv) { return sv ? TitleSv : TitleEn; }
         public string Goal(bool sv) { return sv ? GoalSv : GoalEn; }
+    }
+
+    /// <summary>Steps through the teacher's introduction. A line stays long enough to be read, and until its clip has been
+    /// heard. Pressing the accelerator ends it: the learner is ready to drive.</summary>
+    public sealed class LessonIntro
+    {
+        readonly string[] lines; double shown; bool gasUp;
+        public int Line { get; private set; }
+        public bool Done { get { return Line >= lines.Length; } }
+
+        public LessonIntro(string[] lines) { this.lines = lines; }
+
+        public static double ReadSeconds(string line) { return Math.Max(3.0, 1.2 + line.Length * 0.065); }
+        public void Skip() { Line = lines.Length; }
+
+        /// <summary>True when a new line has come up.</summary>
+        public bool Step(double dt, bool speaking, bool gas)
+        {
+            if (Done) return false;
+            if (!gas) gasUp = true;   // held since before the intro is not an answer to it
+            else if (gasUp) { Skip(); return false; }
+            shown += dt;
+            if (speaking || shown < ReadSeconds(lines[Line])) return false;
+            Line++; shown = 0;
+            return !Done;
+        }
     }
 
     public enum StepStatus { Locked, Open, Passed }
@@ -72,11 +103,37 @@ namespace DriveSim.Sim
                 else if (weather != "clear") throw new CourseFormatException("lesson " + s.Id + ": weather must be clear, rain or fog");
                 if (time != "day" && time != "evening") throw new CourseFormatException("lesson " + s.Id + ": time must be day or evening");
                 s.Evening = time == "evening";
+                if (d.TryGetValue("intro", out v) && v != null)
+                {
+                    var intro = Json.Obj(v, "intro");
+                    s.IntroSv = Lines(intro, "sv", s.Id); s.IntroEn = Lines(intro, "en", s.Id);
+                    if (s.IntroSv.Length != s.IntroEn.Length) throw new CourseFormatException("lesson " + s.Id + ": the intro needs the same number of lines in sv and en");
+                }
                 if (c.Steps.Exists(x => x.Id == s.Id)) throw new CourseFormatException("duplicate lesson id " + s.Id);
                 c.Steps.Add(s);
             }
             if (c.Steps.Count == 0) throw new CourseFormatException("course: no lessons");
             return c;
+        }
+
+        static string[] Lines(Dictionary<string, object> intro, string lang, string id)
+        {
+            var a = Json.Arr(Json.Get(intro, lang, "intro of " + id), "intro." + lang);
+            var lines = new string[a.Count];
+            for (int i = 0; i < lines.Length; i++)
+            {
+                lines[i] = Json.Str(a[i], "intro." + lang);
+                if (lines[i].Trim().Length == 0) throw new CourseFormatException("lesson " + id + ": empty intro line");
+            }
+            return lines;
+        }
+
+        /// <summary>The intro lines of every lesson, clip key -> text: the instructor's lines that are not in LessonText.</summary>
+        public SortedDictionary<string, string> IntroPhrases(string lang)
+        {
+            var map = new SortedDictionary<string, string>(StringComparer.Ordinal);
+            foreach (var s in Steps) { var lines = s.Intro(lang != "en"); for (int i = 0; i < lines.Length; i++) map.Add(s.IntroKey(i), lines[i]); }
+            return map;
         }
 
         public CourseStep Find(string id) { return Steps.Find(s => s.Id == id); }
