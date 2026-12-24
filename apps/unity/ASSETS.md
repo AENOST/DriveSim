@@ -91,7 +91,7 @@ versions for a distance, a skeleton (the originals are still figures), and for t
 colours. They are drawings of nobody in particular: made by a tool from words, not scanned from real people.
 
 The instructor and the learner in the car are seen from an arm's length, so each is a body and a more detailed head from two
-CC0 models joined together: 33,372 and 37,437 triangles, one texture, no lighter versions, hands from our own code.
+CC0 models joined together: 35,474 and 37,437 triangles, one texture, no lighter versions, hands from our own code.
 
 The sounds are changed from the originals: cut out, made to loop, evened in loudness and tone, and the engine recordings held
 at one engine speed each. FSD50K as a collection is CC BY 4.0, but every clip in it keeps the licence its maker gave it on
