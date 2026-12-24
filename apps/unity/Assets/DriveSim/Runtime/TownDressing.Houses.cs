@@ -35,7 +35,7 @@ namespace DriveSim.Game
         const float HousesM = 1300f, HousesPhoneM = 700f;
         static readonly Color Gravel = new Color(0.60f, 0.57f, 0.52f);
 
-        void Houses(List<KeyValuePair<Lane, float>> roads, Track track)
+        IEnumerable<float> Houses(List<KeyValuePair<Lane, float>> roads, Track track)
         {
             junctions.Clear();
             if (track.Network != null) foreach (var j in track.Network.Junctions)
@@ -46,7 +46,7 @@ namespace DriveSim.Game
             for (int q = 0; q < roads.Count; q++)
             {
                 if (roadRural[q] || roads[q].Key.IsRing) continue;
-                for (int side = -1; side <= 1; side += 2) { Row(roads[q].Key, roads[q].Value, side, false); Row(roads[q].Key, roads[q].Value, side, true); }
+                for (int side = -1; side <= 1; side += 2) { Row(roads[q].Key, roads[q].Value, side, false); Row(roads[q].Key, roads[q].Value, side, true); yield return 0.9f * q / roads.Count; }
             }
             for (int i = 0; i < lots.Count; i++)   // an end nobody built against gets windows
             {
@@ -54,6 +54,7 @@ namespace DriveSim.Game
                 Vector2 ax = new Vector2(l.Front.y, -l.Front.x);   // the house's own x axis: up x front
                 for (int s = 0; s < 2; s++) if (LotAt(l.P + ax * ((s == 0 ? -1f : 1f) * (l.W * 0.5f + 0.7f)), i) < 0) l.Free |= 1 << s;
                 lots[i] = l; SquareAt(l.P).Lots.Add(l);
+                if (i % 500 == 499) yield return 0.9f + 0.1f * i / lots.Count;
             }
         }
 
