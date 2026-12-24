@@ -49,8 +49,11 @@ namespace DriveSim.Game
         // Segments by grid cell: a big town has tens of thousands of road segments, and RoadEdge used to walk them
         // all for every pavement piece and house - billions of steps, minutes of a frozen editor.
         readonly Dictionary<long, List<int>> segGrid = new Dictionary<long, List<int>>();
+        readonly Dictionary<long, int[]> segRound = new Dictionary<long, int[]>();   // SegmentsRound, kept once the roads are in
         const float Cell = 16f;
-        static long CellKey(int x, int y) { return ((long)x << 32) ^ (uint)y; }
+        // Times an odd number: every cell keeps a key of its own, but the keys spread out. Without it cells along a diagonal
+        // hash alike, and looking up a cell was most of the time it took to lay the town out (2026-12-24).
+        static long CellKey(int x, int y) { return unchecked((((long)x << 32) ^ (uint)y) * -7046029254386353131L); }
         float townRadius = 400f;   // how far the built-up town reaches from its middle (set in Rebuild)
         readonly List<bool> roadRural = new List<bool>();
 
@@ -110,6 +113,7 @@ namespace DriveSim.Game
             else foreach (var kv in track.Lanes) { roads.Add(new KeyValuePair<Lane, float>(kv.Value, LaneWidth * 0.5f)); roadRural.Add(false); }
             yield return 0f;
             foreach (var r in roads) CollectRoad(r.Key, r.Value);
+            segRound.Clear();
             yield return 0f;
             // The middle of town: the average of the junctions, or of the streets if there is no network.
             townCentre = Vector2.zero; int nc = 0;
@@ -143,7 +147,7 @@ namespace DriveSim.Game
             var doomed = new List<GameObject>();
             foreach (Transform c in transform) doomed.Add(c.gameObject);
             foreach (GameObject g in doomed) { DropMeshes(g); Remove(g); }
-            settling = false; batches.Clear(); segA.Clear(); segB.Clear(); segHw.Clear(); placed.Clear(); Solids.Clear(); LampHeads.Clear(); BuiltFor = null; segGrid.Clear(); roadRural.Clear(); lots.Clear(); lotGrid.Clear();
+            settling = false; batches.Clear(); segA.Clear(); segB.Clear(); segHw.Clear(); placed.Clear(); Solids.Clear(); LampHeads.Clear(); BuiltFor = null; segGrid.Clear(); segRound.Clear(); roadRural.Clear(); lots.Clear(); lotGrid.Clear();
         }
 
         // ---- where the roads are
@@ -171,20 +175,31 @@ namespace DriveSim.Game
         /// cell around p, so anything further than about 16 m reads as 16 - every caller asks "closer than a few m?".</summary>
         float RoadEdge(Vector2 p)
         {
-            float best = Cell;
-            int cx = Mathf.FloorToInt(p.x / Cell), cy = Mathf.FloorToInt(p.y / Cell);
-            for (int gx = cx - 1; gx <= cx + 1; gx++) for (int gy = cy - 1; gy <= cy + 1; gy++)
+            // Plain numbers instead of vectors: this is asked hundreds of thousands of times while a big town is built.
+            float best = Cell, px = p.x, py = p.y;
+            int cx = Mathf.FloorToInt(px / Cell), cy = Mathf.FloorToInt(py / Cell);
+            foreach (int k in SegmentsRound(cx, cy))
             {
-                List<int> l; if (!segGrid.TryGetValue(CellKey(gx, gy), out l)) continue;
-                foreach (int k in l)
-                {
-                    Vector2 a = segA[k], ab = segB[k] - a;
-                    float t = ab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude) : 0f;
-                    float d = (a + ab * t - p).magnitude - segHw[k];
-                    if (d < best) best = d;
-                }
+                Vector2 a = segA[k], b = segB[k];
+                float ax = a.x, ay = a.y, abx = b.x - ax, aby = b.y - ay, len2 = abx * abx + aby * aby, t = 0f;
+                if (len2 > 1e-6f) { t = ((px - ax) * abx + (py - ay) * aby) / len2; if (t < 0f) t = 0f; else if (t > 1f) t = 1f; }
+                float dx = ax + abx * t - px, dy = ay + aby * t - py, reach = best + segHw[k], d2 = dx * dx + dy * dy;
+                if (reach <= 0f || d2 > reach * reach * 1.0001f) continue;   // no nearer: the root is not needed
+                float d = (float)System.Math.Sqrt(d2) - segHw[k];
+                if (d < best) best = d;
             }
             return best;
+        }
+
+        /// <summary>The road pieces in this cell and the eight round it, each once. Put together the first time a cell is asked.</summary>
+        int[] SegmentsRound(int cx, int cy)
+        {
+            int[] found; long key = CellKey(cx, cy);
+            if (segRound.TryGetValue(key, out found)) return found;
+            var all = new HashSet<int>(); List<int> l;
+            for (int gx = cx - 1; gx <= cx + 1; gx++) for (int gy = cy - 1; gy <= cy + 1; gy++) if (segGrid.TryGetValue(CellKey(gx, gy), out l)) all.UnionWith(l);
+            found = new int[all.Count]; all.CopyTo(found);
+            return segRound[key] = found;
         }
 
         bool Free(Vector2 p, float r)

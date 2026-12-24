@@ -167,6 +167,16 @@ namespace DriveSim.Game
         /// lines with 3 m gaps in a built-up area and 9 m gaps outside, TSFS 2010:171) or solid. The country road has
         /// edge lines; a town street has a kerb there instead. Paint stops where another street crosses: no edge line
         /// across a junction mouth, no centre line through the junction.</summary>
+        /// <summary>The box round a road's surface, with a margin in metres.</summary>
+        static void Box(Carriageway c, double margin, out Vec2 lo, out Vec2 hi)
+        {
+            double r = c.Width / 2 + margin; Lane l = c.Line;
+            if (l.IsRing) { r += l.Radius; lo = l.Center - new Vec2(r, r); hi = l.Center + new Vec2(r, r); return; }
+            lo = hi = l.Points[0];
+            foreach (var p in l.Points) { lo = new Vec2(System.Math.Min(lo.X, p.X), System.Math.Min(lo.Y, p.Y)); hi = new Vec2(System.Math.Max(hi.X, p.X), System.Math.Max(hi.Y, p.Y)); }
+            lo = lo - new Vec2(r, r); hi = hi + new Vec2(r, r);
+        }
+
         void DrawCarriageway(Carriageway cw, List<Carriageway> all, List<Crossing> zebras)
         {
             Lane line = cw.Line;
@@ -181,9 +191,17 @@ namespace DriveSim.Game
 
             var verts = new List<Vector3>(); var tris = new List<int>();
             const double step = 0.5;
+            // Only the roads whose surface can meet this one's: the big town has 66, and this is asked every half metre.
+            var beside = new List<Carriageway>(); Vec2 lo, hi; Box(cw, 2, out lo, out hi);
+            foreach (var o in all) { Vec2 a, b; Box(o, 2, out a, out b); if (o != cw && a.X <= hi.X && b.X >= lo.X && a.Y <= hi.Y && b.Y >= lo.Y) beside.Add(o); }
+            var boxes = new Vec2[beside.Count * 2]; for (int i = 0; i < beside.Count; i++) Box(beside[i], 1, out boxes[i * 2], out boxes[i * 2 + 1]);
             System.Func<Vec2, bool> crossed = p =>
             {
-                foreach (var o in all) { double l; Vec2 t; if (o != cw && o.Offset(p, out l, out t)) return true; }
+                for (int i = 0; i < beside.Count; i++)
+                {
+                    Vec2 a = boxes[i * 2], b = boxes[i * 2 + 1]; double l; Vec2 t;
+                    if (p.X >= a.X && p.X <= b.X && p.Y >= a.Y && p.Y <= b.Y && beside[i].Offset(p, out l, out t)) return true;
+                }
                 return false;
             };
             // Edge lines, one strip per unbroken run on each side. Only where there is no pavement: in town the kerb is the edge.

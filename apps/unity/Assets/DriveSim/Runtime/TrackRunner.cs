@@ -264,14 +264,14 @@ namespace DriveSim.Game
             if (view != null && (viewStale || view.BuiltFor == null))
             {
                 viewStale = false; Track t = TrackOf(view.TrackFile);
-                if (t != null) for (var part = view.Build(t); part.MoveNext();) yield return 0.05f + 0.15f * part.Current;
+                if (t != null) for (var part = view.Build(t); part.MoveNext();) yield return 0.05f + 0.05f * part.Current;
             }
             Stage("road");
             var town = UnityEngine.Object.FindAnyObjectByType<TownDressing>();
             if (town != null && (townStale || town.BuiltFor == null))
             {
                 townStale = false; Track t = TrackOf(town.TrackFile);
-                if (t != null) for (var part = town.Build(t); part.MoveNext();) yield return 0.2f + 0.45f * part.Current;
+                if (t != null) for (var part = town.Build(t); part.MoveNext();) yield return 0.1f + 0.5f * part.Current;
             }
             Stage("town");
 
@@ -279,13 +279,26 @@ namespace DriveSim.Game
             // A different town every drive (Kirill, 2026-12-22): a fresh seed per run unless one is set.
             uint simSeed = Seed != 0 ? Seed : (uint)UnityEngine.Random.Range(1, int.MaxValue);
             if (Seed == 0) Debug.Log("Traffic seed " + simSeed + " (set TrackRunner.Seed to this to repeat the run)");
-            sim = new Simulation(track, simSeed);
-            if (InstructorBrake) sim.EnableInstructorBrake();
-            sim.EnableInstructorSteering();   // the learner's setting goes in with the controls (ReadInput)
-            yield return 0.66f;
             // The trees, lamp posts and houses the town is dressed with are solid (Kirill, 2026-12-14).
-            if (town != null && town.BuiltFor == track.Id && town.Solids.Count > 0) sim.SetObstacles(town.Solids);
-            else Debug.Log("No dressed town for " + track.Id + ": nothing beside the road is solid on this drive.");
+            var solids = town != null && town.BuiltFor == track.Id && town.Solids.Count > 0 ? town.Solids : null;
+            Track on = track; bool brakes = InstructorBrake;
+            Func<Simulation> make = () =>
+            {
+                var made = new Simulation(on, simSeed);
+                if (brakes) made.EnableInstructorBrake();
+                made.EnableInstructorSteering();   // the learner's setting goes in with the controls (ReadInput)
+                if (solids != null) made.SetObstacles(solids);
+                return made;
+            };
+#if !UNITY_WEBGL || UNITY_EDITOR   // plain C#, so it can be made on another thread; a web page has only one
+            var making = System.Threading.Tasks.Task.Run(make);
+            while (!making.IsCompleted) yield return -1f;
+            sim = making.GetAwaiter().GetResult();   // an error comes out here, and Load shows it
+#else
+            sim = make();
+#endif
+            Stage("simulation"); yield return 0.66f;
+            if (solids == null) Debug.Log("No dressed town for " + track.Id + ": nothing beside the road is solid on this drive.");
             if (NpcPrefab != null)
             {
                 // Copies of the prefab without its body: hundreds of cars, of which a few dozen are ever near (CarBody.Update).
