@@ -10,7 +10,8 @@ Shader "DriveSim/DashMap"
         _Car ("Car: where on the picture, cos and sin of its heading", Vector) = (0, 0, 1, 0)
         _Scale ("Picture per metre (xy), metres up the screen, started 0..1", Vector) = (0.001, 0.001, 100, 1)
         _Finish ("Finish: where, is there one, is there a way", Vector) = (0, 0, 0, 0)
-        _Aspect ("Width / height", Float) = 1.81
+        _Aspect ("Width / height", Float) = 0.76
+        _Up ("How far up the screen the car stands, 0..1", Float) = 0.40
     }
     SubShader
     {
@@ -22,7 +23,7 @@ Shader "DriveSim/DashMap"
             #pragma fragment frag
             #pragma target 3.0
             #include "UnityCG.cginc"
-            sampler2D _MainTex, _Route; float4 _Car, _Scale, _Finish; float _Aspect;
+            sampler2D _MainTex, _Route; float4 _Car, _Scale, _Finish; float _Aspect, _Up;
             struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; };
             v2f vert (appdata_img v) { v2f o; o.pos = UnityObjectToClipPos(v.vertex); o.uv = v.texcoord.xy; return o; }
 
@@ -31,8 +32,8 @@ Shader "DriveSim/DashMap"
 
             float4 frag (v2f i) : SV_Target
             {
-                const float Up = 0.30, Slant = 0.95;
-                float2 p = float2((i.uv.x - 0.5) * _Aspect, i.uv.y - Up);            // from the car, the screen's height = 1
+                const float Slant = 0.95;
+                float2 p = float2((i.uv.x - 0.5) * _Aspect, i.uv.y - _Up);           // from the car, the screen's height = 1
                 float2 ground = p / (1.0 - Slant * p.y) * _Scale.z;                    // metres right and ahead
                 float2 ahead = _Car.zw, right = float2(_Car.w, -_Car.z), m = right * ground.x + ahead * ground.y;
                 float2 at = _Car.xy + m * _Scale.xy; float away = length(ground), t = _Time.y;

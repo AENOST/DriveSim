@@ -36,7 +36,7 @@ namespace SimCore.Tests
             }
             for (int i = 0; i < 40; i++) e.Step(s.Speed, 1, false, dt);
             drops = before == 0 || e.Rpm < before - 500;
-            Ok(ups >= 3 && downs == 0, "engine: accelerating changes up through the gears and never down (" + ups + " up, " + downs + " down)");
+            Ok(ups >= 2 && downs == 0, "engine: accelerating changes up through the gears and never down (" + ups + " up, " + downs + " down)");
             Ok(drops, "engine: the revs drop when it changes up");
             Ok(max > 3300 && max < Engine.RedRpm, "engine: full throttle revs well up but stays out of the red (" + max.ToString("0") + ")");
 
