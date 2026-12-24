@@ -56,4 +56,4 @@ versions for a distance, a skeleton (the originals are still figures), and for t
 colours. They are drawings of nobody in particular: made by a tool from words, not scanned from real people.
 
 The instructor and the learner in the car are seen from an arm's length, so each is a body and a more detailed head from two
-CC0 models joined together: 33,112 and 37,437 triangles, one texture, no lighter versions, hands from our own code.
+CC0 models joined together: 33,118 and 37,437 triangles, one texture, no lighter versions, hands from our own code.
