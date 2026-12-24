@@ -100,7 +100,7 @@ namespace DriveSim.Sim
         uint hash = 0x811c9dc5u; double prevAccel; int lastSteerSign; bool started;
 
         public double Time { get { return Tick * Dt; } }
-        public bool Done { get { return Finished || TimedOut; } }
+        public bool Done { get { return Finished || TimedOut || areaOver; } }
         public string StateHash { get { return hash.ToString("x8"); } }
 
         public Simulation(Track track, uint seed)
@@ -1160,7 +1160,7 @@ namespace DriveSim.Sim
             Recorder.Record(Tick, input);
             var before = Ego;
             input = Late(input);                               // an impaired drive: the car gets it late (ImpairedDrive.cs)
-            if (InstructorOn || SteeringOn) input = WithInstructor(input);   // recorded above as the learner gave it
+            if (InstructorOn || SteeringOn || PracticeAreaOn) input = WithInstructor(input);   // recorded above as the learner gave it
             Ego = VehicleModel.Step(Ego, input, Track.Friction, Dt, Params);
             DistanceM += Math.Abs(Ego.Speed) * Dt; if (Math.Abs(Ego.Speed) > 1 / 3.6) MovingS += Dt;
             if (obstacles != null) Solid(before);
@@ -1169,8 +1169,9 @@ namespace DriveSim.Sim
             EvaluateRules();
             CheckContacts();
             Metrics(input);
+            EndOutside();
             Mix(Ego.Pos.X); Mix(Ego.Pos.Y); Mix(Ego.Heading); Mix(Ego.Speed); Mix(Ego.SteerAngle);
-            if (StopAtEndZone && Track.Zones[Track.EndZone].Contains(Ego.Pos)) Finished = true;
+            if (StopAtEndZone && Track.Zones[Track.EndZone].Contains(Ego.Pos) && Left == LeftArea.No) Finished = true;
             else if (Time >= Track.TimeoutS) TimedOut = true;
         }
 
