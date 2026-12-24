@@ -237,7 +237,7 @@ namespace DriveSim.Sim
             }
 
             // Out of the practice area: nothing more is judged. The instructor stops the car, and that is the end of the lesson,
-            // not passed. No points for it: the lesson is lost already.
+            // not passed. No points for it, and no score shown: "100 poäng" beside "inte godkänd" would only confuse.
             if (Sim.Left != LeftArea.No)
             {
                 if (!Sim.Done) return;
@@ -354,7 +354,7 @@ namespace DriveSim.Sim
         public static string Say(LessonEvent e, string lang)
         {
             string s = Spoken(e, lang);
-            if (e.Kind == LessonEventKind.Finished) s += (lang != "en" ? " " + e.Score + " poäng." : " " + e.Score + " points.");
+            if (e.Kind == LessonEventKind.Finished && e.Left == LeftArea.No) s += (lang != "en" ? " " + e.Score + " poäng." : " " + e.Score + " points.");
             if (e.Kind == LessonEventKind.RuleFault && e.Points > 0) s += (lang != "en" ? " −" + e.Points + " poäng." : " −" + e.Points + " points.");
             return s;
         }

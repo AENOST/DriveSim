@@ -216,7 +216,7 @@ namespace DriveSim.Game
         /// <summary>Records a finished, graded course drive (never an aborted one) and notes a lesson it opened.</summary>
         void RecordCourse()
         {
-            if (Course == null || Step == null || lesson == null || !lesson.Done || Aborted) return;
+            if (Course == null || Step == null || lesson == null || !lesson.Done || Aborted || sim.Left != LeftArea.No) return;   // cut short by leaving the area: its score says nothing about the lesson
             int i = Course.Steps.IndexOf(Step);
             bool nextWasLocked = i + 1 < Course.Steps.Count && Course.Status(i + 1, Progress) == StepStatus.Locked;
             Progress.Record(Step.Id, lesson.Score, lesson.Passed);

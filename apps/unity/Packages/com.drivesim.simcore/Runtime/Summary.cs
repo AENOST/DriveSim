@@ -187,7 +187,7 @@ namespace DriveSim.Sim
             else s.Title = sim.Left != LeftArea.No ? (sv ? "Körningen avbruten" : "Drive stopped") : sv ? "Körningen klar" : "Drive complete";
 
             string km = (sim.DistanceM / 1000).ToString("0.0", Inv); if (sv) km = km.Replace('.', ',');
-            s.Stats = km + " km · " + Min(sim.MovingS, sv) + (lesson != null ? (sv ? " · " + lesson.Score + " poäng" : " · score " + lesson.Score) : "");
+            s.Stats = km + " km · " + Min(sim.MovingS, sv) + (lesson != null && sim.Left == LeftArea.No ? (sv ? " · " + lesson.Score + " poäng" : " · score " + lesson.Score) : "");
             return s;
         }
     }
