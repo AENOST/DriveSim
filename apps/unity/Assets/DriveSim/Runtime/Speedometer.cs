@@ -1,7 +1,7 @@
 // The speedometer (Kirill, 2026-12-13: "en mer synlig fartmätare"): a round dial with a needle and the speed in
 // big figures, and beside it the limit in force as a speed-limit sign. At the bottom of the screen since 2026-12-22
-// (Kirill: "so you don't have to look up"): from behind, together with the instructor's words in the middle; from the
-// driver's seat, left of the steering wheel, so it does not cover the car's own dials.
+// (Kirill: "so you don't have to look up"), together with the instructor's words in the middle. Not drawn from the
+// driver's seat since 2026-12-23: there the car's own dials show the speed and its screen the limit (DriverCockpit).
 //
 // Every number on it comes from the simulation: the speed is the car's, the limit is Track.SpeedLimitAt - the
 // lowest max_speed rule whose zone the car is in. Where no rule covers the car there is no sign, not a guess.
@@ -81,7 +81,8 @@ namespace DriveSim.Game
 
         void OnGUI()
         {
-            if (Runner == null || Runner.Sim == null || Runner.Over) { Area = Rect.zero; return; }
+            // From the driver's seat you read the car's own dial, which repeats this one (DriverCockpit.Gauges.cs).
+            if (Runner == null || Runner.Sim == null || Runner.Over || DriverCockpit.ShowsSpeed) { Area = Rect.zero; return; }
             Rect r = Dial(Runner);
             float d = r.width;
             Area = new Rect(r.x, r.y, r.width + d * 0.5f, r.height);
