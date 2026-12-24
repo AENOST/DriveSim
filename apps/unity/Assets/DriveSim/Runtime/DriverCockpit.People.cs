@@ -33,7 +33,7 @@ namespace DriveSim.Game
         sealed class Arm { public HandShape.Hand Hand; public Transform Upper, Lower; public Vector3 Shoulder; public int Side; }
         readonly WheelHands holds = new WheelHands();
         Arm leftArm, rightArm; PedestrianFigure instructor, driver;
-        Indicator lastInd; bool lastReverse, peopleReady; float flick = 9f, toLever = 9f;
+        Indicator lastInd; bool lastReverse, lastDrive, peopleReady; float flick = 9f, toLever = 9f;
         float taking, glance, glanceTo, glanceSpeed, nextGlance, rimHold, body;
 
         /// <summary>Whoever sits in the car, seen from inside and outside.</summary>
@@ -122,10 +122,11 @@ namespace DriveSim.Game
         void MoveArms(float wheel, Indicator ind, bool reverse)
         {
             float dt = Time.deltaTime;
-            if (!peopleReady) { lastInd = ind; lastReverse = reverse; peopleReady = true; }
+            bool drive = Runner.CarStep == CarStartStep.Drive;
+            if (!peopleReady) { lastInd = ind; lastReverse = reverse; lastDrive = drive; peopleReady = true; }
             if (ind != lastInd && ind != Indicator.Off) flick = 0f;
-            if (reverse != lastReverse) toLever = 0f;
-            lastInd = ind; lastReverse = reverse; flick += dt; toLever += dt;
+            if (reverse != lastReverse || (drive && !lastDrive)) toLever = 0f;   // R, or D when setting off
+            lastInd = ind; lastReverse = reverse; lastDrive = drive; flick += dt; toLever += dt;
             // To the lever in half a second, a moment there, and back.
             float lever = Ease(toLever / 0.55f) * (1f - Ease((toLever - 0.90f) / 0.60f)), stretch = Ease(flick / 0.22f) * (1f - Ease((flick - 0.32f) / 0.34f));
             holds.Step(wheel, dt, false, lever > 0f);
