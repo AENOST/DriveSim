@@ -2,7 +2,8 @@
 // steering, a dial whose needle shows the speed, A-pillars, roof lining, door tops, mirror, and the bonnet in the
 // car's own paint. Built in code (ShapeSink), no assets, like the rest of the car. Much more detailed since 2026-12-22
 // (Kirill): shaped dashboard with stitching, vents, centre screen, console, doors and seats. The dials and warning lamps
-// are in DriverCockpit.Gauges.cs, the map on the centre screen in DriverCockpit.Screen.cs.
+// are in DriverCockpit.Gauges.cs, the map on the centre screen in DriverCockpit.Screen.cs, the learner's hands and the
+// instructor in DriverCockpit.People.cs.
 //
 // While it shows, the car's outside body still casts its shadow but is not drawn: from inside, its panels would
 // only get in the way. Visual only - the wheel and needle read the simulation, nothing here feeds it.
@@ -67,11 +68,12 @@ namespace DriveSim.Game
             if (!shown || Runner == null || Runner.Sim == null) return;
             var ego = Runner.Sim.Ego;
             // Sim: positive steer is to the left. Seen from the seat, a left turn of the wheel is counter-clockwise.
-            if (wheelSpin != null) wheelSpin.localRotation = Quaternion.Euler(0f, 0f, (float)(ego.SteerAngle * Mathf.Rad2Deg) * SteeringRatio);
+            float wheel = (float)(ego.SteerAngle * Mathf.Rad2Deg) * SteeringRatio;
+            if (wheelSpin != null) wheelSpin.localRotation = Quaternion.Euler(0f, 0f, wheel);
             Indicator ind = Runner.Controls != null ? Runner.Controls.Indicator : Indicator.Off;
             if (stalk != null) stalk.localRotation = Quaternion.Euler(0f, 0f, ind == Indicator.Left ? 9f : ind == Indicator.Right ? -9f : 0f);
             bool reverse = Runner.Controls != null && Runner.Controls.Reverse;
-            Gauges(ind, reverse); ScreenMap(reverse);
+            Gauges(ind, reverse); ScreenMap(reverse); MovePeople(wheel, ind, reverse);
             if (reversing != null && reversing.Glass.activeSelf != reverse) reversing.Glass.SetActive(reverse);
         }
 
@@ -80,7 +82,7 @@ namespace DriveSim.Game
             if (shown) ShowsSpeed = ShowsMap = false;
             if (mapMaterial != null) Destroy(mapMaterial);
             if (mirrors != null) { foreach (var m in mirrors) m.Release(); reversing.Release(); }
-            if (root != null) foreach (var mf in root.GetComponentsInChildren<MeshFilter>(true)) if (mf.sharedMesh != null && (digitMesh == null || System.Array.IndexOf(digitMesh, mf.sharedMesh) < 0)) Destroy(mf.sharedMesh);
+            if (root != null) foreach (var mf in root.GetComponentsInChildren<MeshFilter>(true)) if (mf.sharedMesh != null && !(instructor != null && mf.transform.IsChildOf(instructor.transform)) && (digitMesh == null || System.Array.IndexOf(digitMesh, mf.sharedMesh) < 0)) Destroy(mf.sharedMesh);
         }
 
         // ---- building it. +z forward, so what faces the driver faces -z.
@@ -97,6 +99,7 @@ namespace DriveSim.Game
             Steering();
             Mirrors();
             MapScreen();
+            People();
         }
 
         void Dashboard(ShapeSink s)

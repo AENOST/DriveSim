@@ -149,6 +149,37 @@ namespace DriveSim.Game
         }
         static Vector3 Spoke(int k, int sides) { float w = k * 2f * Mathf.PI / sides; return new Vector3(Mathf.Cos(w), Mathf.Sin(w), 0f); }
 
+        /// <summary>A sleeve or a trouser leg along +z from the origin, r0 wide at the start and r1 at the end, both ends
+        /// domed: by 0 (a cut edge) to 1 (half a ball, for a joint). flat: how high it is for its width. folds: soft rings
+        /// of gathered cloth, this many and this deep.</summary>
+        public void Sleeve(Material m, float length, float r0, float r1, float dome0, float dome1, float flat, int folds, float deep)
+        {
+            const int sides = 24, cap = 5; int rings = folds > 0 ? folds * 6 + 1 : 7, all = rings + 2 * cap;
+            var p = new Vector3[all, sides]; var n = new Vector3[all, sides];
+            System.Func<float, float, Vector3> at = (t, w) =>
+            {
+                float r = Mathf.Lerp(r0, r1, t);
+                if (folds > 0) { float ring = t * folds + 0.16f * Mathf.Sin(w * 2f + t * 9f); r += deep * (Mathf.Sin(ring * 2f * Mathf.PI) + 0.5f * Mathf.Sin(ring * 4.6f * Mathf.PI + w)) * Mathf.Sin(t * Mathf.PI); }
+                return new Vector3(Mathf.Cos(w) * r, Mathf.Sin(w) * r * flat, t * length);
+            };
+            for (int i = 0; i < all; i++)
+                for (int k = 0; k < sides; k++)
+                {
+                    float w = k * 2f * Mathf.PI / sides, t = Mathf.Clamp01((i - cap) / (float)(rings - 1));
+                    Vector3 q = at(t, w), side = Vector3.Cross((at(t, w + 0.05f) - at(t, w - 0.05f)) * 1000f, (at(Mathf.Min(1f, t + 0.01f), w) - at(Mathf.Max(0f, t - 0.01f), w)) * 1000f).normalized;   // Unity calls very short vectors zero
+                    int end = i < cap ? cap - i : Mathf.Max(0, i - cap - rings + 1);
+                    if (end > 0)
+                    {
+                        bool first = i < cap; float a = end * 0.5f * Mathf.PI / cap, dome = first ? dome0 : dome1; Vector3 way = first ? Vector3.back : Vector3.forward, middle = new Vector3(0f, 0f, q.z);
+                        q = middle + (q - middle) * Mathf.Max(0.001f, Mathf.Cos(a)) + way * (Mathf.Max(0.06f, dome) * (first ? r0 : r1) * Mathf.Sin(a));
+                        side = (side * (Mathf.Cos(a) * Mathf.Max(0.06f, dome)) + way * Mathf.Sin(a)).normalized;
+                    }
+                    p[i, k] = q; n[i, k] = side;
+                }
+            for (int i = 0; i + 1 < all; i++)
+                for (int k = 0; k < sides; k++) { int l = (k + 1) % sides; Quad(m, p[i, k], p[i, l], p[i + 1, l], p[i + 1, k], n[i, k], n[i, l], n[i + 1, l], n[i + 1, k]); }
+        }
+
         /// <summary>A rectangle with round corners, clockwise seen from -z. taper makes the right-hand end lower than the left
         /// (or the other way round when negative), as a door mirror is lower at its outer end.</summary>
         public static Vector2[] Outline(float w, float h, float r, float taper = 0f, int perCorner = 9)

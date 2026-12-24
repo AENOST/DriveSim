@@ -14,7 +14,7 @@ using UnityEngine;
 
 namespace DriveSim.Game
 {
-    public sealed class PedestrianFigure : MonoBehaviour
+    public sealed partial class PedestrianFigure : MonoBehaviour
     {
         const string Folder = "DriveSim/CC0/People/";
         /// <summary>One entry per body. Old and child change how they move; share is how common they are.</summary>

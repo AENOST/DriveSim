@@ -410,6 +410,24 @@ drawn there; the Karta button and the M key switch the map on the car's screen o
   shown as its sign. One pane and one shader, no extra camera. In reverse gear the screen shows the camera behind, as before.
 - **Tests**: `--only-engine` (seconds): idle, warming up, gear changes, no hunting between gears, normal revs at 30 to 110 km/h, fuel.
 
+## Your hands and the instructor in the car (2026-12-24)
+
+Seen from the driver's seat. Look to the right (drag) to see the instructor: sitting beside you, she is outside the picture
+when you look straight ahead, as in a real car.
+
+- **Your hands** (`HandShape.cs`): a hand's form worked out as a distance field and turned into one mesh with 17 joints, skin and
+  nails painted in code. No assets. About 24 500 triangles a hand on a computer and 9 400 on a phone, made once.
+- **How they steer** (`WheelHands.cs`): a quarter to three, round with the wheel, and when an arm has come as far as is
+  comfortable that hand takes a new hold while the other keeps the wheel. They never cross. When the wheel is held still for a
+  while they go back to where the dials are free. The left hand stretches to the stalk when the blinker is set, the right one goes
+  to the gear lever when you change between forward and reverse.
+- **The instructor** (`DriverCockpit.People.cs`, `PedestrianFigure.Seated.cs`): one of the CC0 people already in the town, sitting, with a
+  seat belt. A woman, because the voice is. She looks at the road, now and then in the mirror or at you.
+- **When she takes the wheel**, she leans over and holds its upper right. `DriverCockpit.InstructorSteers` starts it, and
+  **nothing sets it yet**: the instructor's steering is PR #153. Once both are in, `Update` needs
+  `InstructorSteers = Runner.Sim.Steering;`. Her arm then covers part of the map screen.
+- All of it only shows; nothing here feeds the simulation.
+
 ## Sizes that follow the screen (2026-12-23)
 
 - **One place decides:** SimCore `HudSize` (tested on ten screens in `SimCore.Tests`). Speedometer, pedals, steering, blinkers, menus and
