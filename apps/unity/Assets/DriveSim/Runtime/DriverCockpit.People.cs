@@ -180,7 +180,7 @@ namespace DriveSim.Game
         // ---- the instructor's movements. A person's parts never start and stop together: the eyes go first, then the hand, then the
         // back follows it. The body gives with the car, and nothing is ever quite still.
         readonly HandShape.Hand[] teacherHands = new HandShape.Hand[2];
-        float takenFor, letGoFor = 9f, lean, leanSpeed, roll, rollSpeed, turnIn, turnSpeed, talk, talkSpeed, lastSpeed, lastHeading, shift, shiftTo, nextShift; bool swayReady;
+        float letGoFor = 9f, lean, leanSpeed, roll, rollSpeed, turnIn, turnSpeed, talk, talkSpeed, lastSpeed, lastHeading, shift, shiftTo, nextShift; bool swayReady;
 
         /// <summary>How the car throws the people in it about: forwards when it brakes, outwards in a bend.</summary>
         void Sway(float dt)
@@ -199,7 +199,7 @@ namespace DriveSim.Game
         void Instruct(float wheel, float dt)
         {
             Sway(dt);
-            if (InstructorSteers) { takenFor += dt; letGoFor = 0f; } else { letGoFor += dt; if (letGoFor > 1.6f) takenFor = 0f; }
+            if (InstructorSteers) letGoFor = 0f; else letGoFor += dt;
             // Taking hold: the hand is there after 0.55 s, the back a little later. Letting go: the fingers first, then the arm, slower.
             float want = InstructorSteers ? 1f : 0f;
             taking = Mathf.MoveTowards(taking, want, letGoFor > 0f && letGoFor < 0.18f ? 0f : dt / (InstructorSteers ? 0.55f : 1.15f));
