@@ -27,6 +27,8 @@ namespace DriveSim.Sim
         public double TempC { get; private set; }
         public double FuelL { get; private set; }
         public bool Running { get { return sinceStart >= CrankS; } }
+        /// <summary>How hard it is working, 0..1: the accelerator as the gearbox sees it. For the sound (CarSoundMix).</summary>
+        public double Load { get { return load; } }
 
         double load, sinceShift, sinceStart;
 

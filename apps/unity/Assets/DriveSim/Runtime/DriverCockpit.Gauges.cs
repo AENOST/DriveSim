@@ -33,23 +33,18 @@ namespace DriveSim.Game
         const float DialR = 0.070f, DialX = 0.098f, SmallR = 0.0165f, LampCheckS = 2.4f, MaxRpm = 7000f;
         static readonly Vector3 ClusterAt = new Vector3(-0.37f, 0.951f, 1.80f); static readonly Quaternion ClusterTip = Quaternion.Euler(14f, 0f, 0f);   // tipped back towards the driver's eyes
 
-        // One engine as long as the game runs: started again for the next lesson it is still warm.
-        static readonly Engine engine = new Engine();
+        static Engine engine { get { return CarEngine.Engine; } }   // the same one that is heard (CarSound)
         Transform speedNeedle, revNeedle, tempNeedle, fuelNeedle, limitMark, figures;
         Renderer blinkL, blinkR; readonly List<Renderer> figureInks = new List<Renderer>(); Renderer speedInk, revInk; Mesh sweep; int[] sweepAll; int sweepShown = -1;
         MeshFilter[] digits; MeshFilter gearNo; GameObject gearD, gearR, headlamp;
         readonly List<GameObject> checkLamps = new List<GameObject>(), engineLamps = new List<GameObject>();
         static Mesh[] digitMesh;
-        int shownKmh = -1; double lastTime = -1; float shownRpm, rpmSpeed;
+        int shownKmh = -1; float shownRpm, rpmSpeed;
 
         void Gauges(Indicator ind, bool reverse)
         {
             var sim = Runner.Sim; var ego = sim.Ego; double t = sim.Time;
-            double gas = Runner.Controls == null || sim.Braking != BrakeReason.None ? 0 : Runner.Controls.Current.Throttle;
-            if (lastTime < 0 || t < lastTime) { lastTime = 0; engine.Start(); }        // a new lesson: the key is turned
-            if (t - lastTime > 1.5) { engine.Settle(ego.Speed, gas, reverse, t - lastTime); shownRpm = (float)engine.Rpm; }   // nobody was looking for a while
-            else engine.Step(ego.Speed, gas, reverse, t - lastTime);
-            lastTime = t;
+            if (CarEngine.Follow(Runner)) shownRpm = (float)engine.Rpm;   // nobody was looking for a while
 
             // The same eased speed as the on-screen dial, so the two never disagree.
             float kmh = Speedometer.HasShown ? Speedometer.ShownKmh : Mathf.Abs((float)ego.Speed) * 3.6f;
