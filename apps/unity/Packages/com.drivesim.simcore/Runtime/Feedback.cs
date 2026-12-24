@@ -29,7 +29,7 @@ namespace DriveSim.Sim
             get
             {
                 if (string.IsNullOrEmpty(SourceRef)) return SourceType ?? "";
-                if (string.IsNullOrEmpty(SourceType) || SourceRef.StartsWith(SourceType)) return SourceRef;
+                if (string.IsNullOrEmpty(SourceType) || SourceType == "Annat" || SourceRef.StartsWith(SourceType)) return SourceRef;
                 return SourceType + " " + SourceRef;   // "TrF 3 kap. 22 §", "Transportstyrelsen B1 Väjningsplikt"
             }
         }

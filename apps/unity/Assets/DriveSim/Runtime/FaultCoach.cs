@@ -95,12 +95,17 @@ namespace DriveSim.Game
             if (summaryFor != sim || summaryLang != Runner.Language || summary == null)
             { summary = Summary.Of(sim, Runner.Lesson, sv); summaryFor = sim; summaryLang = Runner.Language; scroll = Vector2.zero; }
 
-            float w = Mathf.Min(Screen.width - 40f, u * 12f), pad = u * 0.35f, inner = w - 2 * pad - u * 0.4f;
-            float top = GameUI.Safe.y + GameUI.Edge + u * 2.6f, bottom = GameUI.Safe.yMax - u * 1.9f - GameUI.Edge * 2f;   // under the end buttons (PauseMenu: three rows)
-            Rect panel = new Rect((Screen.width - w) / 2f, top, w, Mathf.Max(u * 3f, bottom - top));
+            // Wide enough for two lists side by side, but never over the pedals and the steering, which stay on a phone's screen.
+            float side = Runner.Controls != null ? Runner.Controls.SideReserve : 0f;
+            bool touch = side > 0f;
+            if (touch) side = Mathf.Max(side, GameUI.Edge + u * 4.7f);   // beside the end buttons and the score, so it can start higher
+            float w = Mathf.Min(GameUI.Safe.width - Mathf.Max(40f, 2f * side), u * 17f), pad = u * 0.35f, inner = w - 2 * pad - u * 0.4f;
+            // Under the end buttons (PauseMenu: three rows), or on a phone only under the blinkers; above the instructor's words.
+            float top = GameUI.Safe.y + GameUI.Edge + u * (touch ? 1.2f : 2.6f), bottom = GameUI.Safe.yMax - u * 1.9f - GameUI.Edge * 2f;
+            float total = Summarise(sv, u, inner, false);
+            Rect panel = new Rect(GameUI.Safe.x + (GameUI.Safe.width - w) / 2f, top, w, Mathf.Min(Mathf.Max(u * 3f, bottom - top), total + 2f * pad));
             GUI.Box(panel, GUIContent.none, GameUI.CardStyle);
             Rect view = new Rect(panel.x + pad, panel.y + pad, panel.width - 2 * pad, panel.height - 2 * pad);
-            float total = Summarise(sv, u, inner, false);
             scroll = GUI.BeginScrollView(view, scroll, new Rect(0, 0, inner, total));
             Summarise(sv, u, inner, true);
             GUI.EndScrollView();
@@ -110,29 +115,84 @@ namespace DriveSim.Game
         float Summarise(bool sv, float u, float w, bool draw)
         {
             float y = 0f;
+            if (Runner.Laps != null) return TwoLapsCompared(sv, u, w, draw);
             y = Text(summary.Title, GameUI.Title, y, w, draw);
             y = Text(summary.Stats, GameUI.Muted_, y, w, draw) + u * 0.3f;
 
-            y = Text(sv ? "Bra" : "Went well", GameUI.Title, y, w, draw);
-            if (summary.Strengths.Count == 0)
-                y = Text(sv ? "Den här körningen testade för lite för att säga något säkert om det." : "This drive did not test enough to say anything sure about that.", GameUI.Muted_, y, w, draw);
-            foreach (var line in summary.Strengths) y = Text("✓  " + line, GameUI.CardText, y, w, draw);
-            y += u * 0.3f;
-
-            if (summary.Practise.Count > 0)
+            // Side by side: what went well in green, what to practise in red (Kirill, 2026-12-24).
+            float gap = u * 0.3f, half = (w - gap) / 2f;
+            string noGood = sv ? "Den här körningen testade för lite för att säga något säkert om det." : "This drive did not test enough to say anything sure about that.";
+            string noBad = explained.Count > 0 ? (sv ? "Se felen här under." : "See the mistakes below.") : (sv ? "Inga fel noterades." : "No mistakes were recorded.");
+            float h = Mathf.Max(Column(true, summary.Strengths, noGood, 0f, y, half, 0f, sv, u), Column(false, summary.Practise, noBad, 0f, y, half, 0f, sv, u));
+            if (draw)
             {
-                y = Text(sv ? "Öva på" : "To practise", GameUI.Title, y, w, draw);
-                foreach (var line in summary.Practise) y = Text("•  " + line, GameUI.CardText, y, w, draw);
-                y += u * 0.3f;
+                Column(true, summary.Strengths, noGood, 0f, y, half, h, sv, u);
+                Column(false, summary.Practise, noBad, half + gap, y, half, h, sv, u);
             }
+            y += h + u * 0.35f;
 
             if (explained.Count > 0)
             {
-                y = Text(sv ? "Vad hände – och regeln" : "What happened - and the rule", GameUI.Title, y, w, draw) + u * 0.1f;
-                foreach (var e in explained) y = (draw ? Draw(e, 0f, y, w, sv, u) : y + Height(e, w, sv, u)) + u * 0.45f;
+                y = Text(sv ? "Vad hände – och regeln" : "What happened - and the rule", GameUI.SmallHead, y, w, draw) + u * 0.15f;
+                float pad = u * 0.25f;
+                foreach (var e in explained)
+                {
+                    float box = Height(e, w - 2f * pad, sv, u, true) + 2f * pad;
+                    if (draw)
+                    {
+                        GUI.Box(new Rect(0f, y, w, box), GUIContent.none, Panel(GameUI.Bad));
+                        Draw(e, pad, y + pad, w - 2f * pad, sv, u, true);
+                    }
+                    y += box + u * 0.2f;
+                }
             }
             return y;
         }
+
+        /// <summary>One of the two lists, with its colour and signs. Only measures when high is 0. Returns the height it needs.</summary>
+        static float Column(bool good, List<string> lines, string none, float x, float top, float w, float high, bool sv, float u)
+        {
+            bool draw = high > 0f;
+            float pad = u * 0.3f, sign = u * 0.4f, tx = x + pad + sign + u * 0.18f, tw = w - (tx - x) - pad, y = top + pad;
+            if (draw) GUI.Box(new Rect(x, top, w, high), GUIContent.none, Panel(lines.Count == 0 ? GameUI.Line : good ? GameUI.Ok : GameUI.Bad));
+            y = Line(good ? (sv ? "Det här gick bra" : "Went well") : (sv ? "Öva på det här" : "To practise"), GameUI.SmallHead, good ? GameUI.OkInk : GameUI.BadInk, x + pad, y, w - 2f * pad, draw) + u * 0.15f;
+            if (lines.Count == 0) y = Line(none, GameUI.Small, GameUI.Muted, x + pad, y, w - 2f * pad, draw);
+            for (int k = 0; k < lines.Count; k++)
+            {
+                if (k > 0) y += u * 0.18f;
+                if (draw) GUI.DrawTexture(new Rect(x + pad, y, sign, sign), GameUI.Mark(good));
+                y = Mathf.Max(Line(lines[k], GameUI.Small, GameUI.Ink, tx, y, tw, draw), y + sign);
+            }
+            return y + pad - top;
+        }
+
+        static float Line(string text, GUIStyle style, Color ink, float x, float y, float w, bool draw)
+        {
+            float h = style.CalcHeight(new GUIContent(text), w);
+            if (draw) { Color keep = style.normal.textColor; style.normal.textColor = ink; GUI.Label(new Rect(x, y, w, h), text, style); style.normal.textColor = keep; }
+            return y + h;
+        }
+
+        static GUIStyle panel;
+        static GUIStyle Panel(Color edge)
+        {
+            if (panel == null) panel = new GUIStyle { border = new RectOffset(12, 12, 12, 12) };
+            panel.normal.background = GameUI.Tinted(edge);
+            return panel;
+        }
+
+        /// <summary>The end of a lesson that compares two laps: what was measured and the law. No points and no verdict.</summary>
+        float TwoLapsCompared(bool sv, float u, float w, bool draw)
+        {
+            if (compared == null || comparedFor != Runner.Laps || comparedSv != sv) { compared = Runner.Laps.Compare(book, sv); comparedFor = Runner.Laps; comparedSv = sv; }
+            float y = Text(Runner.Step.Title(sv), GameUI.Title, 0f, w, draw);
+            y = Text(sv ? "Inga poäng i den här lektionen." : "No points in this lesson.", GameUI.Muted_, y, w, draw) + u * 0.3f;
+            if (Runner.Sim != null && Runner.Sim.Left != LeftArea.No)
+                y = Text(Runner.Sim.Left == LeftArea.OffRoad ? (sv ? "Du körde av vägen. Lektionen avbröts." : "You drove off the road. The lesson was stopped.") : (sv ? "Här slutar övningsområdet. Lektionen avbröts." : "The practice area ends here. The lesson was stopped."), GameUI.CardText, y, w, draw) + u * 0.2f;
+            foreach (var line in compared) y = Text(line, GameUI.CardText, y, w, draw) + u * 0.2f;
+            return y;
+        }
+        List<string> compared; TwoLaps comparedFor; bool comparedSv;
 
         static float Text(string text, GUIStyle style, float y, float w, bool draw)
         {
@@ -143,28 +203,30 @@ namespace DriveSim.Game
 
         // ---- one explanation: remark, what happened, the rule, the source
 
-        float Height(Explanation e, float w, bool sv, float u)
+        float Height(Explanation e, float w, bool sv, float u, bool small = false)
         {
-            float h = GameUI.Title.CalcHeight(new GUIContent(e.Headline), w);
-            if (e.WhatHappened != null) h += GameUI.CardText.CalcHeight(new GUIContent(e.WhatHappened), w) + u * 0.1f;
-            if (e.Rule != null) h += GameUI.CardText.CalcHeight(new GUIContent(RuleLine(e, sv)), w) + u * 0.1f + GameUI.Muted_.CalcHeight(new GUIContent(SourceLine(e, sv)), w);
+            GUIStyle head = small ? GameUI.SmallHead : GameUI.Title, body = small ? GameUI.Small : GameUI.CardText;
+            float h = head.CalcHeight(new GUIContent(e.Headline), w);
+            if (e.WhatHappened != null) h += body.CalcHeight(new GUIContent(e.WhatHappened), w) + u * 0.1f;
+            if (e.Rule != null) h += body.CalcHeight(new GUIContent(RuleLine(e, sv)), w) + u * 0.1f + GameUI.Muted_.CalcHeight(new GUIContent(SourceLine(e, sv)), w);
             return h;
         }
 
-        float Draw(Explanation e, float x, float y, float w, bool sv, float u)
+        float Draw(Explanation e, float x, float y, float w, bool sv, float u, bool small = false)
         {
-            float h = GameUI.Title.CalcHeight(new GUIContent(e.Headline), w);
-            GUI.Label(new Rect(x, y, w, h), e.Headline, GameUI.Title); y += h;
+            GUIStyle head = small ? GameUI.SmallHead : GameUI.Title, body = small ? GameUI.Small : GameUI.CardText;
+            float h = head.CalcHeight(new GUIContent(e.Headline), w);
+            GUI.Label(new Rect(x, y, w, h), e.Headline, head); y += h;
             if (e.WhatHappened != null)
             {
-                h = GameUI.CardText.CalcHeight(new GUIContent(e.WhatHappened), w);
-                GUI.Label(new Rect(x, y + u * 0.1f, w, h), e.WhatHappened, GameUI.CardText); y += h + u * 0.1f;
+                h = body.CalcHeight(new GUIContent(e.WhatHappened), w);
+                GUI.Label(new Rect(x, y + u * 0.1f, w, h), e.WhatHappened, body); y += h + u * 0.1f;
             }
             if (e.Rule != null)
             {
                 string rule = RuleLine(e, sv);
-                h = GameUI.CardText.CalcHeight(new GUIContent(rule), w);
-                GUI.Label(new Rect(x, y + u * 0.1f, w, h), rule, GameUI.CardText); y += h + u * 0.1f;
+                h = body.CalcHeight(new GUIContent(rule), w);
+                GUI.Label(new Rect(x, y + u * 0.1f, w, h), rule, body); y += h + u * 0.1f;
                 string src = SourceLine(e, sv);
                 h = GameUI.Muted_.CalcHeight(new GUIContent(src), w);
                 GUI.Label(new Rect(x, y, w, h), src, GameUI.Muted_); y += h;
