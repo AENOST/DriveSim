@@ -39,8 +39,8 @@ namespace DriveSim.Game
         /// <summary>Whoever sits in the car, seen from inside and outside.</summary>
         void Board()
         {
-            instructor = Take(InstructorBody, "instructor", InstructorSize); if (instructor != null) { Buckle(); for (int i = 0; i < 2; i++) { teacherHands[i] = new HandShape.Hand(crew, i == 1); teacherHands[i].Root.localScale = Vector3.one * 0.90f; } }
-            driver = Take(LearnerBody, "learner", LearnerSize);
+            instructor = Take(InstructorBody, "instructor", InstructorSize); if (instructor != null) { teacherBelt = Buckle(instructor, Across, 1); for (int i = 0; i < 2; i++) { teacherHands[i] = new HandShape.Hand(crew, i == 1); teacherHands[i].Root.localScale = Vector3.one * 0.90f; } }
+            driver = Take(LearnerBody, "learner", LearnerSize); if (driver != null) learnerBelt = Buckle(driver, AcrossLearner, -1);
         }
 
         PedestrianFigure Take(string body, string name, float size)
@@ -80,26 +80,41 @@ namespace DriveSim.Game
             s.Flush(root);
         }
 
-        // The belt across the instructor, in the figure's own measures at rest: over the right shoulder, down to the left hip.
+        // The belts, in each figure's own measures at rest: from the shoulder at the door down to the hip at the buckle.
         static readonly Vector3[] Across = { new Vector3(0.140f, 1.376f, -0.062f), new Vector3(0.130f, 1.372f, -0.014f), new Vector3(0.112f, 1.338f, 0.028f), new Vector3(0.090f, 1.305f, 0.056f), new Vector3(0.070f, 1.272f, 0.088f), new Vector3(0.046f, 1.235f, 0.112f),
             new Vector3(0.002f, 1.168f, 0.124f), new Vector3(-0.043f, 1.098f, 0.124f), new Vector3(-0.088f, 1.028f, 0.122f), new Vector3(-0.118f, 0.982f, 0.113f) };
         static readonly Vector3 BeltPillar = new Vector3(0.690f, 1.13f, 0.905f), Buckled = new Vector3(0.248f, 0.635f, 1.245f);
         static readonly Vector3[] OverLap = { new Vector3(0.212f, 0.560f, 1.19f), Buckled, new Vector3(0.290f, 0.692f, 1.298f), new Vector3(0.380f, 0.702f, 1.312f), new Vector3(0.470f, 0.692f, 1.298f), new Vector3(0.520f, 0.655f, 1.255f), new Vector3(0.548f, 0.560f, 1.19f) };
-        Transform worn, slack, tail;
+        static readonly Vector3[] AcrossLearner = { new Vector3(-0.150f, 1.512f, -0.060f), new Vector3(-0.150f, 1.512f, -0.030f), new Vector3(-0.150f, 1.503f, 0.000f), new Vector3(-0.150f, 1.478f, 0.032f), new Vector3(-0.133f, 1.448f, 0.058f), new Vector3(-0.112f, 1.413f, 0.083f), new Vector3(-0.090f, 1.373f, 0.110f), new Vector3(-0.066f, 1.333f, 0.131f), new Vector3(-0.038f, 1.283f, 0.150f), new Vector3(-0.006f, 1.223f, 0.166f), new Vector3(0.028f, 1.153f, 0.169f), new Vector3(0.062f, 1.083f, 0.160f), new Vector3(0.092f, 1.023f, 0.152f), new Vector3(0.115f, 0.978f, 0.142f) };
 
-        void Buckle()
+        /// <summary>One seat belt. side: 1 for the right seat, -1 for the left one, where everything is the other way round.</summary>
+        class SeatBelt { public Vector3[] Across; public int Side; public Transform Worn, Slack, Tail, Lap; }
+        SeatBelt teacherBelt, learnerBelt;
+
+        SeatBelt Buckle(PedestrianFigure who, Vector3[] across, int side)
         {
-            Material web = Mat(Belt, false, 0.12f, Grain.Cloth); var s = new ShapeSink();
-            worn = instructor.Worn("seat belt");
-            for (int i = 0; i + 1 < Across.Length; i++) { Vector3 d = (Across[i + 1] - Across[i]).normalized * 0.004f; Beam(s, web, Across[i] - d, Across[i + 1] + d, 0.044f, 0.004f); }
-            s.Flush(worn);
-            for (int i = 0; i + 1 < OverLap.Length; i++) { Vector3 d = (OverLap[i + 1] - OverLap[i]).normalized * 0.005f; Beam(s, web, OverLap[i] - d, OverLap[i + 1] + d, 0.044f, 0.004f); }
-            s.Round(Mat(Dark, false, 0.2f), new Vector3(0.216f, 0.585f, 1.20f), new Vector3(0.030f, 0.085f, 0.055f), 0.008f);   // the buckle
-            s.Flush(crew);
+            Material web = Mat(Belt, false, 0.12f, Grain.Cloth); var s = new ShapeSink(); var b = new SeatBelt { Across = across, Side = side, Worn = who.Worn("seat belt") };
+            for (int i = 0; i + 1 < across.Length; i++) { Vector3 d = (across[i + 1] - across[i]).normalized * 0.004f; Beam(s, web, across[i] - d, across[i + 1] + d, 0.044f, 0.004f); }
+            s.Flush(b.Worn);
+            b.Lap = Child("seat belt lap", crew, Vector3.zero, Quaternion.identity);
+            for (int i = 0; i + 1 < OverLap.Length; i++) { Vector3 from = Seated(OverLap[i], side), to = Seated(OverLap[i + 1], side), d = (to - from).normalized * 0.005f; Beam(s, web, from - d, to + d, 0.044f, 0.004f); }
+            s.Round(Mat(Dark, false, 0.2f), Seated(new Vector3(0.216f, 0.585f, 1.20f), side), new Vector3(0.030f, 0.085f, 0.055f), 0.008f);   // the buckle
+            s.Flush(b.Lap);
             // From the pillar to the shoulder, and from the belly to the buckle: one metre long, stretched to fit.
-            slack = Child("seat belt slack", crew, Vector3.zero, Quaternion.identity); tail = Child("seat belt tail", crew, Vector3.zero, Quaternion.identity);
-            s.Box(web, new Vector3(0f, 0f, 0.5f), new Vector3(0.044f, 0.003f, 1f)); s.Flush(slack);
-            s.Box(web, new Vector3(0f, 0f, 0.5f), new Vector3(0.044f, 0.003f, 1f)); s.Flush(tail);
+            b.Slack = Child("seat belt slack", crew, Vector3.zero, Quaternion.identity); b.Tail = Child("seat belt tail", crew, Vector3.zero, Quaternion.identity);
+            s.Box(web, new Vector3(0f, 0f, 0.5f), new Vector3(0.044f, 0.003f, 1f)); s.Flush(b.Slack);
+            s.Box(web, new Vector3(0f, 0f, 0.5f), new Vector3(0.044f, 0.003f, 1f)); s.Flush(b.Tail);
+            return b;
+        }
+
+        static void Wear(SeatBelt b, bool on) { b.Slack.gameObject.SetActive(on); b.Tail.gameObject.SetActive(on); b.Lap.gameObject.SetActive(on); }
+
+        static Vector3 Seated(Vector3 p, int side) { return new Vector3(p.x * side, p.y, p.z); }
+
+        void Fit(SeatBelt b)
+        {
+            Stretch(b.Slack, Seated(BeltPillar, b.Side), crew.InverseTransformPoint(b.Worn.TransformPoint(b.Across[0])), new Vector3(0.6f * b.Side, 1f, 0f));
+            Stretch(b.Tail, crew.InverseTransformPoint(b.Worn.TransformPoint(b.Across[b.Across.Length - 1])), Seated(Buckled, b.Side), new Vector3(-0.35f * b.Side, 0.2f, 1f));
         }
 
         static float Ease(float t) { t = Mathf.Clamp01(t); return t * t * t * (t * (6f * t - 15f) + 10f); }
@@ -136,6 +151,7 @@ namespace DriveSim.Game
                 LeftHand = OnRim(180f + go, -1), RightHand = OnRim(go, 1),
                 LeftTurn = Holding(go, -1), RightTurn = Holding(go, 1)
             });
+            Fit(learnerBelt);
         }
 
         static Vector3 OnRim(float deg, int side)
@@ -246,8 +262,7 @@ namespace DriveSim.Game
                 LeftTurn = teacherHands[0].Root.localRotation, RightTurn = teacherHands[1].Root.localRotation
             });
             for (int i = 0; i < 2; i++) teacherHands[i].Follow(crew.InverseTransformPoint(instructor.ElbowNow(i)));
-            Stretch(slack, BeltPillar, crew.InverseTransformPoint(worn.TransformPoint(Across[0])), new Vector3(0.6f, 1f, 0f));
-            Stretch(tail, crew.InverseTransformPoint(worn.TransformPoint(Across[Across.Length - 1])), Buckled, new Vector3(-0.35f, 0.2f, 1f));
+            Fit(teacherBelt);
         }
 
         static void Put(HandShape.Hand h, Vector3 at, Quaternion turn, float closed, float reach) { h.Root.localPosition = at; h.Root.localRotation = turn; h.Close(closed, reach); }

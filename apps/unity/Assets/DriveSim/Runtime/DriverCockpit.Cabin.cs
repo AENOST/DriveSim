@@ -306,22 +306,22 @@ namespace DriveSim.Game
             {
                 float x = e * 0.38f;
                 s.Place(V(x, 0.470f, 1.340f), Quaternion.Euler(-8f, 0f, 0f));
-                s.Round(fabric, Vector3.zero, V(0.35f, 0.13f, 0.50f), 0.05f);
-                for (int b = -1; b <= 1; b += 2) s.Round(side, V(b * 0.198f, 0.014f, 0f), V(0.090f, 0.15f, 0.50f), 0.042f);
+                s.Round(fabric, Vector3.zero, V(0.35f, 0.13f, 0.50f), 0.05f, 4);
+                for (int b = -1; b <= 1; b += 2) s.Round(side, V(b * 0.198f, 0.014f, 0f), V(0.090f, 0.15f, 0.50f), 0.044f, 4);
                 for (int i = 0; i < 4; i++) for (int k = 0; k < 12; k++) s.Box(stitch, V(-0.1353f + k * 0.0246f, 0.0655f, -0.15f + i * 0.10f), V(0.013f, 0.0015f, 0.002f));
                 s.Round(dark, V(0f, -0.10f, 0f), V(0.40f, 0.08f, 0.44f), 0.02f);
                 s.Place(V(x, 0.530f, 1.085f), Quaternion.Euler(-22f, 0f, 0f));   // the back, leaning
-                s.Round(fabric, V(0f, 0.285f, 0f), V(0.33f, 0.60f, 0.12f), 0.05f);
-                for (int b = -1; b <= 1; b += 2) s.Round(side, V(b * 0.190f, 0.265f, 0.020f), V(0.095f, 0.54f, 0.14f), 0.046f);
+                s.Round(fabric, V(0f, 0.285f, 0f), V(0.33f, 0.60f, 0.12f), 0.05f, 4);
+                for (int b = -1; b <= 1; b += 2) s.Round(side, V(b * 0.190f, 0.265f, 0.020f), V(0.095f, 0.54f, 0.14f), 0.047f, 4);
                 for (int i = 0; i < 4; i++) for (int k = 0; k < 11; k++) s.Box(stitch, V(-0.123f + k * 0.0246f, 0.12f + i * 0.11f, 0.0605f), V(0.013f, 0.002f, 0.0015f));
                 for (int b = -1; b <= 1; b += 2) s.Tube(satin, new[] { V(b * 0.055f, 0.56f, 0.005f), V(b * 0.055f, 0.63f, 0.015f) }, 0.006f);
-                s.Place(V(x, 0.530f, 1.085f) + Quaternion.Euler(-22f, 0f, 0f) * V(0f, 0.675f, 0.022f), Quaternion.Euler(-10f, 0f, 0f)); s.Round(side, Vector3.zero, V(0.245f, 0.145f, 0.080f), 0.036f);
+                s.Place(V(x, 0.530f, 1.085f) + Quaternion.Euler(-22f, 0f, 0f) * V(0f, 0.675f, 0.022f), Quaternion.Euler(-10f, 0f, 0f)); s.Cushion(side, Vector3.zero, V(0.262f, 0.165f, 0.105f), 12);
             }
             s.Place(Vector3.zero);
             // Rear bench, its backrest, and the shelf behind it.
             s.Round(fabric, V(0f, 0.455f, 0.33f), V(1.30f, 0.15f, 0.46f), 0.05f);
             s.Place(V(0f, 0.500f, 0.080f), Quaternion.Euler(-22f, 0f, 0f)); s.Round(fabric, V(0f, 0.27f, 0f), V(1.30f, 0.56f, 0.13f), 0.05f);
-            for (int i = -1; i <= 1; i++) s.Round(side, V(i * 0.40f, 0.585f, 0.01f), V(0.23f, 0.11f, 0.075f), 0.032f);
+            for (int i = -1; i <= 1; i++) s.Cushion(side, V(i * 0.40f, 0.585f, 0.01f), V(0.24f, 0.13f, 0.095f));
             s.Place(Vector3.zero);
             s.Round(dark, V(0f, 0.975f, -0.335f), V(1.48f, 0.03f, 0.42f), 0.01f); s.Box(dark, V(0f, 0.62f, -0.16f), V(1.48f, 0.70f, 0.02f));
         }

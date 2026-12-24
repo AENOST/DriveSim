@@ -57,33 +57,58 @@ namespace DriveSim.Game
         static Vector3 Axis(int i) { return i == 0 ? Vector3.right : i == 1 ? Vector3.up : Vector3.forward; }
         static float Along(Vector3 v, int i) { return i == 0 ? v.x : i == 1 ? v.y : v.z; }
 
-        /// <summary>A box with rounded edges and corners of radius r.</summary>
-        public void Round(Material m, Vector3 centre, Vector3 size, float r)
+        /// <summary>A box with rounded edges and corners of radius r. steps: rings of the rounding, more for what is seen close.</summary>
+        public void Round(Material m, Vector3 centre, Vector3 size, float r, int steps = 1)
         {
             Vector3 h = size * 0.5f; r = Mathf.Min(r, Mathf.Min(h.x, Mathf.Min(h.y, h.z)) * 0.999f);
             Vector3 core = h - Vector3.one * r;
-            // Each face is a 4 x 4 grid: the flat middle and one ring of the rounding on every side.
-            var g = new[] { -1f, -0.42f, 0.42f, 1f };
+            // Each face is a grid: the flat middle and the rings of the rounding on every side.
+            int w = 2 * steps + 2; var g = new float[w];
+            for (int i = 0; i <= steps; i++) { g[steps - i] = -Mathf.Tan(i * 0.25f * Mathf.PI / steps); g[steps + 1 + i] = -g[steps - i]; }
             for (int axis = 0; axis < 3; axis++)
                 for (int s = -1; s <= 1; s += 2)
                 {
                     int au = (axis + 1) % 3, av = (axis + 2) % 3;
-                    var p = new Vector3[16]; var n = new Vector3[16];
-                    for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++)
+                    var p = new Vector3[w * w]; var n = new Vector3[w * w];
+                    for (int i = 0; i < w; i++) for (int j = 0; j < w; j++)
                     {
                         // Direction out of the corner sphere; its angle over the edge is 0 on the flat, 45 degrees at the edge.
-                        float a = i == 0 ? -1f : i == 3 ? 1f : 0f, b = j == 0 ? -1f : j == 3 ? 1f : 0f;
-                        Vector3 dir = (Axis(axis) * s + Axis(au) * a + Axis(av) * b).normalized;
-                        Vector3 c = Axis(axis) * (s * Along(core, axis)) + Axis(au) * (Mathf.Sign(g[i]) * Along(core, au)) + Axis(av) * (Mathf.Sign(g[j]) * Along(core, av));
-                        p[i * 4 + j] = centre + c + dir * r; n[i * 4 + j] = dir;
+                        Vector3 dir = (Axis(axis) * s + Axis(au) * g[i] + Axis(av) * g[j]).normalized;
+                        Vector3 c = Axis(axis) * (s * Along(core, axis)) + Axis(au) * ((i > steps ? 1f : -1f) * Along(core, au)) + Axis(av) * ((j > steps ? 1f : -1f) * Along(core, av));
+                        p[i * w + j] = centre + c + dir * r; n[i * w + j] = dir;
                     }
-                    for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++)
+                    for (int i = 0; i < w - 1; i++) for (int j = 0; j < w - 1; j++)
                     {
-                        int k = i * 4 + j;
-                        Quad(m, p[k], p[k + 4], p[k + 5], p[k + 1], n[k], n[k + 4], n[k + 5], n[k + 1]);
+                        int k = i * w + j;
+                        Quad(m, p[k], p[k + w], p[k + w + 1], p[k + 1], n[k], n[k + w], n[k + w + 1], n[k + 1]);
                     }
                 }
         }
+
+        /// <summary>A stuffed cushion: rounder than a box all the way, without a flat middle.</summary>
+        public void Cushion(Material m, Vector3 centre, Vector3 size, int cells = 10)
+        {
+            Vector3 h = size * 0.5f; int w = cells + 1;
+            for (int axis = 0; axis < 3; axis++)
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    int au = (axis + 1) % 3, av = (axis + 2) % 3; var p = new Vector3[w * w]; var n = new Vector3[w * w];
+                    for (int i = 0; i < w; i++) for (int j = 0; j < w; j++)
+                    {
+                        Vector3 d = Axis(axis) * s + Axis(au) * (2f * i / cells - 1f) + Axis(av) * (2f * j / cells - 1f);
+                        d /= Mathf.Pow(Mathf.Pow(Mathf.Abs(d.x), 3.4f) + Mathf.Pow(Mathf.Abs(d.y), 3.4f) + Mathf.Pow(Mathf.Abs(d.z), 3.4f), 1f / 3.4f);
+                        p[i * w + j] = centre + Vector3.Scale(d, h);
+                        n[i * w + j] = new Vector3(Bend(d.x) / h.x, Bend(d.y) / h.y, Bend(d.z) / h.z).normalized;
+                    }
+                    for (int i = 0; i < cells; i++) for (int j = 0; j < cells; j++)
+                    {
+                        int k = i * w + j;
+                        Quad(m, p[k], p[k + w], p[k + w + 1], p[k + 1], n[k], n[k + w], n[k + w + 1], n[k + 1]);
+                    }
+                }
+        }
+
+        static float Bend(float d) { return Mathf.Sign(d) * Mathf.Pow(Mathf.Abs(d), 2.4f); }
 
         /// <summary>A round bar through the points.</summary>
         public void Tube(Material m, IList<Vector3> path, float r, int sides = 8, bool closed = false)
