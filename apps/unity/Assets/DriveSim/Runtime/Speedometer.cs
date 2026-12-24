@@ -12,6 +12,7 @@
 // a critically damped spring (~0.25 s), once per frame in Update - OnGUI runs several times a frame, so easing
 // there made the needle step unevenly. The figures move only when the speed has moved half a km/h past the one
 // shown, so they do not flick between 29 and 30. Both still come from the car's speed and nothing else.
+using DriveSim.Sim;
 using UnityEngine;
 
 namespace DriveSim.Game
@@ -38,24 +39,26 @@ namespace DriveSim.Game
         /// <summary>The dial's square. Between the steering and the pedals, never under them.</summary>
         static Rect Dial(TrackRunner runner)
         {
-            float u = GameUI.Unit, side = SideRoom(runner), room = Screen.width - 2f * side;
-            float d = Mathf.Min(u * 2.8f, Mathf.Min(room * 0.3f, Screen.height * 0.3f));
+            Rect safe = GameUI.Safe;
+            float u = GameUI.Unit, side = SideRoom(runner), room = safe.width - 2f * side;
+            float d = (float)HudSize.Dial(safe.width, safe.height, GameUI.PerMm, room);   // follows the screen
             float x;
-            if (GameSettings.View == CameraView.Driver) x = Mathf.Max(side, Screen.width * 0.5f - Screen.height * 0.32f - d * SignRoom);
-            else x = (Screen.width - (d * SignRoom + u * 0.3f + CardWidth(room, d, u))) * 0.5f;
-            return new Rect(x, Screen.height - d - 10f, d, d);
+            if (GameSettings.View == CameraView.Driver) x = Mathf.Max(safe.x + side, Screen.width * 0.5f - Screen.height * 0.32f - d * SignRoom);
+            else x = safe.center.x - (d * SignRoom + u * 0.3f + CardWidth(room, d, u)) * 0.5f;
+            return new Rect(x, safe.yMax - d - GameUI.Edge, d, d);
         }
 
         /// <summary>Where the instructor's words go: right of the dial, along the bottom, h high.</summary>
         public static Rect BesideIt(TrackRunner runner, float h)
         {
-            float u = GameUI.Unit, side = SideRoom(runner), room = Screen.width - 2f * side;
+            Rect safe = GameUI.Safe;
+            float u = GameUI.Unit, side = SideRoom(runner), room = safe.width - 2f * side;
             Rect dial = Dial(runner);
-            return new Rect(dial.x + dial.width * SignRoom + u * 0.3f, Screen.height - h - 10f, CardWidth(room, dial.width, u), h);
+            return new Rect(dial.x + dial.width * SignRoom + u * 0.3f, safe.yMax - h - GameUI.Edge, CardWidth(room, dial.width, u), h);
         }
 
         const float SignRoom = 1.36f;   // the dial and the limit sign beside it, in dial widths
-        static float SideRoom(TrackRunner runner) { return runner != null && runner.Controls != null ? Mathf.Max(20f, runner.Controls.SideReserve) : 20f; }
+        static float SideRoom(TrackRunner runner) { return Mathf.Max(GameUI.Edge, runner != null && runner.Controls != null ? runner.Controls.SideReserve : 0f); }
         static float CardWidth(float room, float d, float u) { return Mathf.Max(u * 3f, Mathf.Min(room - d * SignRoom - u * 0.3f, u * 13f)); }
 
         Texture2D face, needle, sign; int faceSize = -1, signSize = -1;
@@ -102,7 +105,7 @@ namespace DriveSim.Game
             for (int k = 0; k <= (int)MaxKmh; k += 20)
             {
                 float a = Angle(k) * Mathf.Deg2Rad;
-                Vector2 p = c + new Vector2(Mathf.Sin(a), -Mathf.Cos(a)) * rad * 0.64f;
+                Vector2 p = c + new Vector2(Mathf.Sin(a), -Mathf.Cos(a)) * rad * 0.61f;
                 GUI.Label(new Rect(p.x - rad * 0.25f, p.y - rad * 0.12f, rad * 0.5f, rad * 0.24f), k.ToString(), tick);
             }
             // The limit, marked on the scale.
@@ -116,7 +119,7 @@ namespace DriveSim.Game
             // The needle.
             GUI.color = state == GameUI.Ink ? GameUI.Accent : state;
             GUIUtility.RotateAroundPivot(Angle(Mathf.Min(shownKmh, MaxKmh + 4f)), c);
-            GUI.DrawTexture(new Rect(c.x - rad * 0.045f, c.y - rad * 0.86f, rad * 0.09f, rad * 0.98f), needle);
+            GUI.DrawTexture(new Rect(c.x - rad * 0.045f, c.y - rad * 0.86f, rad * 0.09f, rad * 0.94f), needle);
             GUI.matrix = m;
             GUI.color = GameUI.Card;
             GUI.DrawTexture(new Rect(c.x - rad * 0.12f, c.y - rad * 0.12f, rad * 0.24f, rad * 0.24f), GameUI.Disc(false));

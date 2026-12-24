@@ -409,3 +409,14 @@ drawn there; the Karta button and the M key switch the map on the car's screen o
   ahead up. It turns with the car, a light runs along the planned way, and the view widens with speed. The limit in force is
   shown as its sign. One pane and one shader, no extra camera. In reverse gear the screen shows the camera behind, as before.
 - **Tests**: `--only-engine` (seconds): idle, warming up, gear changes, no hunting between gears, normal revs at 30 to 110 km/h, fuel.
+
+## Sizes that follow the screen (2026-12-23)
+
+- **One place decides:** SimCore `HudSize` (tested on ten screens in `SimCore.Tests`). Speedometer, pedals, steering, blinkers, menus and
+  map each take a share of the screen, with a smallest size in real millimetres so a thumb still hits a pedal on a phone.
+- **Computer (1920x1080):** speedometer 112 -> 227 px. **Phone (2400x1080, 420 dpi):** 292 -> 248 px, pedals 16 % smaller.
+- **Notch, home bar, round corners:** everything keeps inside `GameUI.Safe` with 2 mm of air (`GameUI.Edge`).
+- **Settings, two rows:** how see-through the buttons are (0-80 %, never invisible) and smaller / normal / larger. The real buttons show
+  behind the settings card while you choose. Lists in the menus can be dragged with a finger.
+- **The game stays in landscape on a phone.** Upright, the steering and the pedals would overlap.
+- **Not tried on a real phone.** Sizes there come from the dpi the phone reports. `scripts/unity/HudCheck.cs` takes pictures at other sizes.
