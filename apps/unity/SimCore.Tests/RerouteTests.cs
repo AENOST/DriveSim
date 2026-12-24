@@ -82,6 +82,7 @@ namespace SimCore.Tests
             Ok(wrongs == "" && (part != 0 || drives >= 5), "new route: a careful driver who goes the wrong way once still passes, loses nothing for it, and the instructor never touches the wheel (" + drives + " drives)" + wrongs);
 
             if (part != 0 && part != 8) return;
+            Ok(LessonText.EndsDirection(new LessonEvent { Kind = LessonEventKind.StepMissed, NewRoute = true }) && LessonText.EndsDirection(new LessonEvent { Kind = LessonEventKind.StepMissed, NoWayBack = true }) && !LessonText.EndsDirection(new LessonEvent { Kind = LessonEventKind.StepDone }) && !LessonText.EndsDirection(new LessonEvent { Kind = LessonEventKind.Instruction }), "new route: the direction of the route that was left goes off the screen, and nothing else takes it away");
             // ---- no way back: the small roundabout, the wrong exit
             {
                 var t = LoadTrack(root, "track.mini.rondelltre.001"); var plan = RoutePlanner.Plan(t, 1, new PlanOptions { MinJunctions = 1, Junctions = 1, AvoidEarlyDeadEnds = true });

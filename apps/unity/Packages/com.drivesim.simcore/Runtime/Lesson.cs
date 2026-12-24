@@ -514,6 +514,9 @@ namespace DriveSim.Sim
             }
         }
 
+        /// <summary>The direction on screen belongs to the route that was left: it goes away until the new route has one.</summary>
+        public static bool EndsDirection(LessonEvent e) { return e.Kind == LessonEventKind.StepMissed && (e.NewRoute || e.NoWayBack); }
+
         /// <summary>The colour a remark is shown in: good (green), bad (red) or information (neutral).</summary>
         public static LineTone Tone(LessonEvent e)
         {

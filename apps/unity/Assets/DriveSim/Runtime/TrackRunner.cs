@@ -600,6 +600,7 @@ namespace DriveSim.Game
             for (; eventsSeen < lesson.Events.Count; eventsSeen++)
             {
                 var e = lesson.Events[eventsSeen];
+                if (LessonText.EndsDirection(e)) direction = null;
                 string text = LessonText.Say(e, Language);
                 if (string.IsNullOrEmpty(text)) continue;
                 if (LessonText.Channel(e) == LineChannel.Direction)
