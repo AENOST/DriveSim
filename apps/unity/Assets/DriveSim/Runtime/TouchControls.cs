@@ -24,6 +24,9 @@ namespace DriveSim.Game
         public Indicator Indicator { get { return blinker.State; } }
         /// <summary>Reverse gear selected (the D/R button, or R on a keyboard).</summary>
         public bool Reverse { get; private set; }
+        /// <summary>Dipped beam and tail lights on (the lamp button, or L on a keyboard). Off means running lights, as in a real car.
+        /// A lesson starts with them as an automatic switch would set them; after that they are the learner's.</summary>
+        public bool LightsOn { get; private set; }
         /// <summary>Set while the pause menu is open: fingers are the menu's, and the car gets no input.</summary>
         public bool Suspended;
         /// <summary>Pixels the controls take at each side of the bottom of the screen, inside GameUI.Safe, so the instructor's card
@@ -46,10 +49,10 @@ namespace DriveSim.Game
         /// <summary>The instructor's foot is on their own brake (TrackRunner sets it): the brake lights come on for that too.</summary>
         public bool InstructorBraking { get; set; }
 
-        Rect gasR, brakeR, leftR, rightR, blinkLR, blinkRR, gearR;
+        Rect gasR, brakeR, leftR, rightR, blinkLR, blinkRR, gearR, lightR;
         Vector2 wheelC;
         float wheelRadius, unit;
-        Texture2D wheelTex;
+        Texture2D wheelTex, lampTex;
         GUIStyle labelStyle, arrowStyle;
 
         bool Visible { get { return Application.isMobilePlatform || ShowInEditor; } }
@@ -99,6 +102,7 @@ namespace DriveSim.Game
             if (Suspended) { Current = new VehicleInput(0, 0, 0, Reverse); return; }
             if (Input.GetKeyDown(KeyCode.Q)) blinker.Press(Indicator.Left);
             if (Input.GetKeyDown(KeyCode.E)) blinker.Press(Indicator.Right);
+            if (Input.GetKeyDown(KeyCode.L)) LightsOn = !LightsOn;
             if (Input.GetKeyDown(KeyCode.R)) Reverse = !Reverse;   // R: reverse gear on and off
 
             // Gas drives the way the gear points; the car itself refuses until it has stopped rolling the other way.
@@ -142,6 +146,7 @@ namespace DriveSim.Game
             if (!began) return;
             if (Hit(blinkLR, p, pad)) blinker.Press(Indicator.Left);
             if (Hit(blinkRR, p, pad)) blinker.Press(Indicator.Right);
+            if (Hit(lightR, p, pad)) LightsOn = !LightsOn;
             if (Hit(gearR, p, pad)) Reverse = !Reverse;
         }
 
@@ -150,14 +155,14 @@ namespace DriveSim.Game
         {
             if (!Visible || Suspended) return false;
             float pad = unit * 0.25f;
-            if (Hit(gasR, p, pad) || Hit(brakeR, p, pad) || Hit(gearR, p, pad) || Hit(blinkLR, p, pad) || Hit(blinkRR, p, pad)) return true;
+            if (Hit(gasR, p, pad) || Hit(brakeR, p, pad) || Hit(gearR, p, pad) || Hit(blinkLR, p, pad) || Hit(blinkRR, p, pad) || Hit(lightR, p, pad)) return true;
             if (Scheme == ControlScheme.Buttons && (Hit(leftR, p, pad) || Hit(rightR, p, pad))) return true;
             if (Scheme == ControlScheme.Wheel && (p - wheelC).magnitude <= wheelRadius + pad) return true;
             return false;
         }
 
-        /// <summary>Back to drive, for a new lesson.</summary>
-        public void ResetGear() { Reverse = false; }
+        /// <summary>Back to drive, and the lights as the weather asks, for a new lesson.</summary>
+        public void ResetGear() { Reverse = false; LightsOn = LookDirector.NeedsLights; }
 
         public void SetScheme(ControlScheme s)
         {
@@ -198,6 +203,7 @@ namespace DriveSim.Game
             sideReserve = Mathf.Max(leftEdge, w - brakeR.x) + m;
             blinkLR = new Rect(safe.center.x - m / 2f - unit, safe.y + m, unit, unit * 0.6f);
             blinkRR = new Rect(safe.center.x + m / 2f, safe.y + m, unit, unit * 0.6f);
+            lightR = new Rect(blinkRR.xMax + m, blinkRR.y, unit * 0.8f, unit * 0.6f);
             // The gear selector sits above the brake, where a thumb finds it between stops.
             gearR = new Rect(brakeR.x + (brakeR.width - unit * 0.9f) / 2f, brakeR.y - m - unit * 0.6f, unit * 0.9f, unit * 0.6f);
         }
@@ -213,7 +219,7 @@ namespace DriveSim.Game
             if (!Visible) return;
             if (labelStyle == null)
             {
-                wheelTex = MakeWheel(256);
+                wheelTex = MakeWheel(256); lampTex = MakeLamp(96);
                 labelStyle = new GUIStyle(GameUI.Muted_) { alignment = TextAnchor.LowerCenter, fontStyle = FontStyle.Bold, wordWrap = false };
                 arrowStyle = new GUIStyle(GameUI.Label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
             }
@@ -224,11 +230,11 @@ namespace DriveSim.Game
 
             // Pedals: as see-through as the learner chose; blue while pressed.
             float ink = GameUI.InkAlpha;
-            Plate(brakeR, GameUI.Pedal(brake), brake);
+            Plate(brakeR, GameUI.Pedal(brake, true), brake);
             GUI.color = GameUI.Alpha(keep, ink);
             labelStyle.normal.textColor = brake ? GameUI.ActionInk : GameUI.Ink;   // stays readable on blue
             GUI.Label(new Rect(brakeR.x, brakeR.y, brakeR.width, brakeR.height - unit * 0.08f), pedal.Emergency ? (sv ? "NÖDBROMS" : "EMERGENCY") : (sv ? "BROMS" : "BRAKE"), labelStyle);
-            Plate(gasR, GameUI.Pedal(gas), gas);
+            Plate(gasR, GameUI.Pedal(gas, false), gas);
             GUI.color = GameUI.Alpha(keep, ink);
             labelStyle.normal.textColor = gas ? GameUI.ActionInk : GameUI.Ink;
             GUI.Label(new Rect(gasR.x, gasR.y, gasR.width, gasR.height - unit * 0.08f), "GAS", labelStyle);
@@ -261,6 +267,10 @@ namespace DriveSim.Game
             bool flash = Mathf.Repeat(Time.time * 1.5f, 1f) < 0.5f;
             Blink(blinkLR, "◀", blinker.State == Indicator.Left, flash);
             Blink(blinkRR, "▶", blinker.State == Indicator.Right, flash);
+            // The dipped beam sign: green when on, as on a dashboard; yellow when it is off and should not be.
+            GUI.color = GameUI.Alpha(keep, GameUI.PlateAlpha(false)); GUI.Box(lightR, GUIContent.none, GameUI.Plate);
+            GUI.color = LightsOn ? GameUI.Ok : LookDirector.NeedsLights ? GameUI.Yellow : GameUI.Alpha(keep, ink);
+            float s = unit * 0.46f; GUI.DrawTexture(new Rect(lightR.center.x - s * 0.5f, lightR.center.y - s * 0.5f, s, s), lampTex);
             GUI.color = keep;
         }
 
@@ -308,6 +318,29 @@ namespace DriveSim.Game
                 }
             tex.SetPixels32(px);
             tex.Apply();
+            return tex;
+        }
+
+        // The sign for dipped beam: a lamp glass, and four rays that point down to the left.
+        static Texture2D MakeLamp(int size)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    float u = (x + 0.5f) / size, v = (y + 0.5f) / size, line = 0.036f, d = 1f;   // v up
+                    float dx = (u - 0.54f) / 0.42f, dy = (v - 0.5f) / 0.36f, r = Mathf.Sqrt(dx * dx + dy * dy);
+                    if (u >= 0.54f) d = Mathf.Abs(r - 1f) * 0.38f;
+                    if (Mathf.Abs(v - 0.5f) <= 0.36f) d = Mathf.Min(d, Mathf.Abs(u - 0.54f));
+                    for (int k = 0; k < 4; k++)
+                    {
+                        float at = 0.80f - k * 0.18f + (u - 0.44f) * 0.30f;
+                        if (u > 0.04f && u < 0.44f) d = Mathf.Min(d, Mathf.Abs(v - at) * 0.96f);
+                    }
+                    px[y * size + x] = new Color32(255, 255, 255, (byte)(255f * Mathf.Clamp01((line - d) * size * 0.7f + 0.5f)));
+                }
+            tex.SetPixels32(px); tex.Apply();
             return tex;
         }
 

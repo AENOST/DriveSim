@@ -31,6 +31,7 @@ namespace DriveSim.Game
         static readonly Color Trim = VisualLook.Graphite;
         static readonly Color Satin = VisualLook.Alloy;
         static readonly Color Head = new Color(0.93f, 0.97f, 1.0f);
+        static readonly Color HeadDay = new Color(0.66f, 0.70f, 0.76f);   // running lights by day: a lamp that is on, but darker than white, so it does not glow
         static readonly Color TailDim = new Color(0.56f, 0.035f, 0.055f);
         static readonly Color TailBright = new Color(1.0f, 0.10f, 0.13f);
         static readonly Color ReverseWhite = new Color(1f, 1f, 0.95f), TailEvening = new Color(0.80f, 0.05f, 0.06f);
@@ -213,13 +214,15 @@ namespace DriveSim.Game
         void BuildSignals(float h)
         {
             float fz = CentreZ + h + 0.005f, rz = CentreZ - h - 0.005f, x = Width * 0.5f - 0.32f;
-            for (int s = -1; s <= 1; s += 2) Lamp("head", new Vector3(s * x, 0.76f, fz), new Vector3(0.43f, 0.085f, 0.02f), Head);
+            heads.Clear(); tails.Clear(); dipped = -1;
+            for (int s = -1; s <= 1; s += 2) heads.Add(Lamp("head", new Vector3(s * x, 0.76f, fz), new Vector3(0.43f, 0.085f, 0.02f), HeadDay).GetComponent<Renderer>());
             float tailY = Shape == Style.Saloon ? 0.70f : 0.84f;
             brakeOff = new GameObject("tail (off)"); brakeOff.transform.SetParent(transform, false);
             brakeOn = new GameObject("tail (braking)"); brakeOn.transform.SetParent(transform, false);
             for (int s = -1; s <= 1; s += 2)
             {
-                Lamp("tail", new Vector3(s * x, tailY, rz), new Vector3(0.40f, 0.10f, 0.02f), TailDim).transform.SetParent(brakeOff.transform, true);
+                var dim = Lamp("tail", new Vector3(s * x, tailY, rz), new Vector3(0.40f, 0.10f, 0.02f), TailDim);
+                dim.transform.SetParent(brakeOff.transform, true); tails.Add(dim.GetComponent<Renderer>());
                 Lamp("tail", new Vector3(s * x, tailY, rz), new Vector3(0.40f, 0.10f, 0.02f), TailBright).transform.SetParent(brakeOn.transform, true);
             }
             brakeOn.SetActive(false);
@@ -290,39 +293,42 @@ namespace DriveSim.Game
                 lens.SetActive(true);
             }
             brakeOn.SetActive(false);
-            EveningLamps(layout, modelPath);
+            Lights(layout, modelPath);
             GameObject reverse = Lens("reverse", "reverse", layout.reverse, 0.065f, Head);
             if (Controls != null) reverseLamp = reverse;   // other road users never reverse: theirs stays off
         }
 
         Transform lampParts;
-        GameObject eveningHead, eveningTail;
+        GameObject tailLit;                                                  // an imported car's tail lamps, shown when they are on
+        readonly List<Renderer> heads = new List<Renderer>(), tails = new List<Renderer>();   // tails: only on the car built here
+        int dipped = -1;                                                     // -1 not known, 0 running lights, 1 dipped beam
 
-        /// <summary>Headlamps and tail lamps an imported car has lit in the evening. The models have no headlamp of their own to
+        /// <summary>Headlamps and tail lamps of an imported car. The models have no headlamp of their own to
         /// light, so that is a round glass laid on the headlamp's place (HeadLamps.json), or a lens beside the blinker for a model
         /// that is not listed there; the tail lamp is the brake lamp, dimmer.</summary>
-        void EveningLamps(SignalLayout layout, string modelPath)
+        void Lights(SignalLayout layout, string modelPath)
         {
-            eveningHead = new GameObject("head lamps"); eveningHead.transform.SetParent(transform, false); eveningHead.SetActive(false);
-            eveningTail = new GameObject("tail lamps"); eveningTail.transform.SetParent(transform, false); eveningTail.SetActive(false);
+            var headRoot = new GameObject("head lamps"); headRoot.transform.SetParent(transform, false);
+            tailLit = new GameObject("tail lamps"); tailLit.transform.SetParent(transform, false); tailLit.SetActive(false);
+            heads.Clear(); tails.Clear(); dipped = -1;
             Mesh glass = HeadLampMesh(modelPath);
             if (glass != null)
             {
-                var lamps = new GameObject("head"); lamps.transform.SetParent(eveningHead.transform, false);
+                var lamps = new GameObject("head"); lamps.transform.SetParent(headRoot.transform, false);
                 lamps.transform.localPosition = Vector3.forward * CentreZ; lamps.transform.localScale = new Vector3(importedWidth, importedWidth, Length);
                 lamps.AddComponent<MeshFilter>().sharedMesh = glass;
-                var r = lamps.AddComponent<MeshRenderer>(); r.sharedMaterial = Flat(Head); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                var r = lamps.AddComponent<MeshRenderer>(); r.sharedMaterial = Flat(HeadDay); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; heads.Add(r);
             }
             else foreach (var front in new[] { layout.frontLeft, layout.frontRight })
             {
-                GameObject lens = Lens("head", "head", front, 0.13f, Head); if (lens == null) continue;
+                GameObject lens = Lens("head", "head", front, 0.13f, HeadDay); if (lens == null) continue;
                 lens.transform.localPosition -= new Vector3(Mathf.Sign(lens.transform.localPosition.x) * 0.13f, 0f, -0.012f);
                 lens.transform.localScale = new Vector3(0.13f, 0.055f, 0.01f);
-                lens.transform.SetParent(eveningHead.transform, true); lens.SetActive(true);
+                lens.transform.SetParent(headRoot.transform, true); lens.SetActive(true); heads.Add(lens.GetComponent<Renderer>());
             }
             foreach (Transform lit in brakeOn.transform)
             {
-                GameObject tail = Instantiate(lit.gameObject, lit.position, lit.rotation, eveningTail.transform);
+                GameObject tail = Instantiate(lit.gameObject, lit.position, lit.rotation, tailLit.transform);
                 tail.transform.localScale = lit.localScale;
                 var tr = tail.GetComponent<Renderer>(); tr.sharedMaterial = Flat(TailEvening); tr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
@@ -370,12 +376,18 @@ namespace DriveSim.Game
             return m;
         }
 
-        void ShowEveningLamps(bool braking)
+        /// <summary>Other road users have dipped beam and tail lights on when the weather or the dark asks for them; the learner's car as
+        /// the learner has set them. Otherwise running lights: at the front only.</summary>
+        void ShowLights(bool braking)
         {
-            if (eveningHead == null) return;
-            bool on = LookDirector.IsEvening;
-            if (eveningHead.activeSelf != on) eveningHead.SetActive(on);
-            if (eveningTail.activeSelf != (on && !braking)) eveningTail.SetActive(on && !braking);   // braking: the bright lamp takes its place
+            bool on = Controls != null ? Controls.LightsOn : LookDirector.NeedsLights;
+            if (dipped != (on ? 1 : 0))
+            {
+                dipped = on ? 1 : 0;
+                foreach (var r in heads) if (r != null) r.sharedMaterial = Flat(on ? Head : HeadDay);
+                foreach (var r in tails) if (r != null) r.sharedMaterial = Flat(on ? TailEvening : TailDim);
+            }
+            if (tailLit != null && tailLit.activeSelf != (on && !braking)) tailLit.SetActive(on && !braking);   // braking: the bright lamp takes its place
         }
 
         static bool Socket(SignalSocket socket) { return socket != null && socket.normal.sqrMagnitude >= 0.01f; }
@@ -468,7 +480,7 @@ namespace DriveSim.Game
             }
             Indicator ind = Controls != null ? Controls.Indicator : Signal;
             bool braking = Controls != null ? Controls.Current.Brake > 0.05 || Controls.InstructorBraking : Braking;
-            ShowEveningLamps(braking);
+            ShowLights(braking);
             if (braking != brakeShown)
             {
                 brakeShown = braking;
@@ -738,8 +750,8 @@ namespace DriveSim.Game
             if (kind == "Unlit")
             {
                 // Lamps that are lit shine (LookMat.Lamp); a dim tail lamp, a blinker that is off and a number plate are paint.
-                bool lamp = c == TailBright || c == Amber || c == Head || c == ReverseWhite || c == TailEvening;
-                m = lamp ? LookMat.Lamp(c, c == TailEvening ? 1.25f : 2.4f, 0.5f, false) : LookMat.Paint("CarBody Unlit");
+                bool lamp = c == TailBright || c == Amber || c == Head || c == ReverseWhite || c == TailEvening || c == HeadDay;
+                m = lamp ? LookMat.Lamp(c, c == HeadDay ? 1f : c == TailEvening ? 1.25f : 2.4f, 0.5f, false) : LookMat.Paint("CarBody Unlit");
                 if (m != null) { m.color = c; cache[c] = m; return m; }
             }
             m = new Material(s) { name = "CarBody " + kind, hideFlags = HideFlags.DontSave, color = c };
