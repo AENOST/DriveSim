@@ -18,6 +18,7 @@ namespace SimCore.Tests
             {
                 var d = Json.Obj(o, "scenario");
                 var s = new Scenario { Id = Json.Str(d["id"], "id"), Area = Json.Str(d["area"], "area"), Ready = Json.Str(d["status"], "status") == "ready" };
+                object after; if (d.TryGetValue("after", out after)) s.After = Json.Str(after, "after");
                 byId[s.Id] = s;
             }
             int cases = 0; string wrong = "";
@@ -46,7 +47,7 @@ namespace SimCore.Tests
             string copy = File.ReadAllText(Path.Combine(sa, "scenarios/scenarios.json"));
             Ok(copy == File.ReadAllText(Path.Combine(root, "packages/sim-contracts/scenarios/scenarios.json")), "scenarios: the Unity copy matches sim-contracts");
             var list = ScenarioList.Parse(copy);
-            Ok(list.ForArea("trafikregler") != null && list.ForArea("fordon") == null && list.ForArea("personliga") == null, "scenarios: trafikregler has one, fordon and personliga none");
+            Ok(list.ForArea("trafikregler").Count == 2 && list.ForArea("trafiksakerhet").Count == 3 && list.ForArea("fordon").Count == 0, "scenarios: trafikregler has two, trafiksakerhet three, fordon none");
             string broken = ""; int ready = 0;
             foreach (var s in list.All)
             {
@@ -54,11 +55,12 @@ namespace SimCore.Tests
                 ready++;
                 try
                 {
-                    var t = TrackLoader.Parse(File.ReadAllText(Path.Combine(sa, "tracks", s.TrackFile)));
+                    var t = TrackLoader.Parse(File.ReadAllText(Path.Combine(sa, "tracks", s.TrackFile))); s.Prepare(t);
+                    if (s.Compares) continue;   // no route: ImpairedDriveTests
                     if (t.Network == null) { broken += " " + s.Id + ":no network"; continue; }
                     for (uint sd = 1; sd <= 5; sd++)
                     {
-                        var plan = RoutePlanner.Plan(t, sd, new PlanOptions { MinJunctions = s.MinDecisions, Junctions = s.MaxDecisions, AvoidEarlyDeadEnds = true });
+                        var plan = RoutePlanner.Plan(t, sd, s.Plan());
                         int moves = plan.Steps.FindAll(x => x.Id != "finish").Count;
                         if (moves < 1 || moves > s.MaxDecisions) broken += " " + s.Id + ":seed" + sd + " has " + moves + " decisions";
                     }

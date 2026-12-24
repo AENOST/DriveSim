@@ -9,6 +9,34 @@
   },
   "facts": [
     {
+      "id": "rf.personliga.alkohol-droger.rattfylleri-0-2",
+      "statement": {
+        "sv": "Rattfylleri föreligger vid minst 0,2 promille alkohol i blodet eller 0,10 mg per liter i utandningsluften under eller efter färden.",
+        "en": "Drink-driving applies from 0.2 per mille alcohol in the blood, or 0.10 mg per litre in exhaled air, during or after the journey."
+      },
+      "source": {
+        "type": "Lag",
+        "ref": "4 §",
+        "url": "https://lagen.nu/begrepp/Rattfylleri"
+      },
+      "confidence": "high",
+      "review": "pending"
+    },
+    {
+      "id": "rf.personliga.trotthet.ej-fora",
+      "statement": {
+        "sv": "Fordon får inte föras av den som på grund av sjukdom, uttröttning, alkohol, andra stimulerande eller bedövande ämnen eller av andra skäl inte kan föra fordonet på ett betryggande sätt.",
+        "en": "A vehicle may not be driven by anyone who, because of illness, tiredness, alcohol, stimulants or sedatives or other reasons, cannot drive it safely."
+      },
+      "source": {
+        "type": "TrF",
+        "ref": "3 kap. 1 §",
+        "url": "https://lagen.nu/1998:1276"
+      },
+      "confidence": "high",
+      "review": "pending"
+    },
+    {
       "id": "rf.trafikregler.cirkulationsplats.vajningsplikt",
       "statement": {
         "sv": "Den som kör in i en cirkulationsplats har väjningsplikt mot varje fordon som redan befinner sig i cirkulationen.",
@@ -59,6 +87,20 @@
       "source": {
         "type": "TrF",
         "ref": "3 kap. 19 §",
+        "url": "https://lagen.nu/1998:1276"
+      },
+      "confidence": "high",
+      "review": "pending"
+    },
+    {
+      "id": "rf.trafikregler.hastighetsgranser.anpassa",
+      "statement": {
+        "sv": "Hastigheten ska anpassas till vad trafiksäkerheten kräver, även om skylten tillåter mer.",
+        "en": "Speed must be adapted to what road safety requires, even if the sign allows more."
+      },
+      "source": {
+        "type": "TrF",
+        "ref": "3 kap. 14 §",
         "url": "https://lagen.nu/1998:1276"
       },
       "confidence": "high",
@@ -172,6 +214,20 @@
         "type": "VMF",
         "ref": "2 kap. 8 § – märke C31 Hastighetsbegränsning",
         "url": "https://lagen.nu/2007:90"
+      },
+      "confidence": "high",
+      "review": "pending"
+    },
+    {
+      "id": "rf.trafiksakerhet.morker.overgangsstalle",
+      "statement": {
+        "sv": "Var extra uppmärksam vid övergångsställen och korsningar i mörker, eftersom fotgängare och cyklister kan vara svåra att upptäcka; var beredd att stanna och lämna företräde.",
+        "en": "Be extra attentive at crossings and junctions in the dark, as pedestrians and cyclists can be hard to spot; be ready to stop and give way."
+      },
+      "source": {
+        "type": "Transportstyrelsen",
+        "ref": "Vi syns i trafiken – kör lugnt och använd reflex (2026-11-05)",
+        "url": "https://www.transportstyrelsen.se/sv/om-oss/pressrum/nyhetsarkiv/2026/vi-syns-i-trafiken--kor-lugnt-och-anvand-reflex/"
       },
       "confidence": "high",
       "review": "pending"

@@ -164,6 +164,39 @@ Yes or no to §3's rule that a scenario can judge "adapted speed" or "smooth dri
 chooses, clearly labelled as a teaching choice. If no, those two scenarios stay planned until a sourced number
 exists.
 
+## 6a. Amendment (2026-12-24): drives inside a chapter
+
+Kirill wants to try a subject in the game after the levels that teach it, "for example driving in fog or under the influence",
+and not only after a whole chapter. This changes the following. Everything else stands.
+
+- **§2 and §3, one per area, opened by the chapter test:** an area can have several scenarios. A scenario names the roadmap level it comes
+  after (`"after": "rm.trafikregler.l07"`); without it, the chapter test opens it as before. The state is still derived.
+- **A drive never comes before its theory.** `tests/scenarios.js` checks that every bank question on a fact the scenario
+  cites has been asked by that level. Level contents move when the bank grows, and the test then says so.
+- **K2, alcohol stays out:** reversed at Kirill's request. The drive is planned with no points and nothing to win: the same stretch sober and then with
+  delayed controls and blurred sight. The delay and the blur will be teaching choices, labelled as such, because
+  no source gives a number for them. `fordon` still has no drive.
+- **K1, how a drive starts:** Kirill chose to wait until the web app and the game are one app. The map shows the drives and
+  says that they can't be started yet.
+
+- **§3, what a drive can judge:** a scenario can carry conditions of its own besides its track's rules. `sight` (SimCore `Sight.cs`)
+  faults a speed at which the car could not stop within `visibility_m`. It replaces §3a's `adapt_speed` where the reason to
+  slow down is what the driver sees: there is no invented km/h, only the distance, which is a teaching choice with a note. The stopping
+  distances are Trafikverket's published figures. It is never shown as a limit. The other cars keep to the same speed.
+- A scenario also states its `weather` and `time`, where on the track it starts (`start`), and that the way must include
+  a stretch of fast road (`fast_road`).
+
+- **The alcohol drive** (`impaired`, SimCore `ImpairedDrive.cs`): the same stretch twice, the second time with everything the learner does
+  reaching the car late. The instructor calls for a stop without warning, and the end screen compares the learner's own stopping distances
+  and quotes the law. It has no points, no pass and no record, so it can never read as `completed`. The end screen says that the delay and
+  the blur are our choice and stand for no particular alcohol level.
+
+- **The drive in the dark** (`dark_crossings`, SimCore `Sight.cs`): judged once per zebra crossing, as the car comes within 20 m of it, the distance at
+  which the catalog says someone without a reflector is first seen. The car must be able to stop in what is left. Using
+  it at every crossing, lit or not, is the teaching choice.
+
+New scenarios: **fog, darkness and alcohol are `ready`** (judged and tested in SimCore; nothing in Unity loads scenarios yet). Slippery road is `planned`. Slippery road needs grip that changes with the road: rain is only a look today.
+
 ## 7. Order of work, once K1–K3 are answered
 
 1. `scenarios.json` and its CI test; `scenarios.js` and `Scenarios.cs` against shared fixtures.

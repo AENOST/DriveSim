@@ -73,6 +73,14 @@ namespace SimCore.Tests
                 Environment.Exit(failed == 0 ? 0 : 1);
             }
 
+            // Only the practice drives of the roadmap: dotnet SimCore.Tests.dll --only-drives
+            if (Array.IndexOf(args, "--only-drives") >= 0)
+            {
+                ScenarioTests(root); if (Array.IndexOf(args, "--only-dark") < 0) ImpairedDriveTests(root); DarkDrive(root); if (Array.IndexOf(args, "--only-dark") < 0 && Array.IndexOf(args, "--no-fog") < 0) FogDrive(root);
+                Console.WriteLine(failed == 0 ? "✔ drives OK – " + n + " assertions" : "✖ drives: " + failed + " of " + n + " assertions failed");
+                Environment.Exit(failed == 0 ? 0 : 1);
+            }
+
             // Everything but the towns and the lively lessons, to run beside the three --only- parts at the same time.
             bool noTowns = Array.IndexOf(args, "--no-towns") >= 0;
 
@@ -1194,7 +1202,7 @@ namespace SimCore.Tests
             InstructorBrakeTests(root);
             InstructorSteeringTests(root);
             if (!noTowns) { CourseTests(root); LivelyLessons(root); PeopleRoundTheBlocks(root, "helastan", 1500); PeopleRoundTheBlocks(root, "storgatan", 200); }
-            ScenarioTests(root);
+            ScenarioTests(root); if (!noTowns) { ImpairedDriveTests(root); DarkDrive(root); FogDrive(root); }
             if (!noTowns) { HelaStan(root); Turning(root); }
 
             Console.WriteLine(failed == 0

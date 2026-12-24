@@ -43,8 +43,8 @@ with sync_playwright() as p:
 
     d = drives(pg)
     check('every chapter on Home has a driving-exercise state', len(d) == 5 and all(v is not None for v in d.values()))
-    check('fordon and personliga have no driving exercise', d['fordon'] == 'none' and d['personliga'] == 'none')
-    check('trafiksakerhet and miljo are planned', d['trafiksakerhet'] == 'planned' and d['miljo'] == 'planned')
+    check('fordon has no driving exercise', d['fordon'] == 'none')
+    check('miljo is planned, trafiksakerhet and personliga locked', d['miljo'] == 'planned' and d['trafiksakerhet'] == d['personliga'] == 'locked')
     check('a new learner has trafikregler locked', d['trafikregler'] == 'locked')
 
     d = seed(pg, {'rm.trafikregler.exam': {'best': 60, 'passed': False, 'attempts': 1}})
@@ -72,6 +72,32 @@ with sync_playwright() as p:
     en.reload(); drives(en)
     lab = en.locator('[data-rmhome] [data-rmchapter=trafikregler] [data-rmdrive]').get_attribute('aria-label') or ''
     check('the English label is English, on a phone too', lab.startswith('Driving exercise unlocked'))
+
+    # ---- the map: every drive is a stop right after the level it belongs to, readable but never startable
+    def stops():
+        pg.click('[data-mode=roadmap]')
+        pg.wait_for_selector('[data-rmmap]')
+        return pg.eval_on_selector_all('[data-rmmap] li[data-rmdrive]',
+            'els => els.map(e => { let p = e.previousElementSibling; return [e.dataset.rmdriveId, p.querySelector("[data-rmlevel]").dataset.rmlevel, e.dataset.rmdrive]; })')
+
+    seed(pg, {})
+    want = {'sc.miljo.sparsam-korning': 'rm.miljo.exam', 'sc.trafiksakerhet.anpassa-farten': 'rm.trafiksakerhet.l04',
+            'sc.trafiksakerhet.halka': 'rm.trafiksakerhet.l05', 'sc.trafiksakerhet.morker': 'rm.trafiksakerhet.l07',
+            'sc.trafikregler.dimma': 'rm.trafikregler.l07', 'sc.trafikregler.korsningar': 'rm.trafikregler.exam',
+            'sc.personliga.paverkad': 'rm.personliga.l02'}
+    s = stops()
+    check('the map has every drive right after its level', {i: l for i, l, _ in s} == want)
+    check('a new learner: four locked, the rest planned', sorted(x[2] for x in s) == ['locked'] * 4 + ['planned'] * 3)
+    check('drives are not counted as levels', pg.locator('[data-rmmap] [data-rmstep][data-rmdrive]').count() == 0)
+    pg.click('[data-rmdriveopen="sc.trafikregler.dimma"]')
+    body = pg.inner_text('[data-rmdriveintro]')
+    check('a stop says what the drive is and where it belongs', 'Köra i dimma' in body and 'Trafikregler Nivå 8' in body and 'låses upp' in body)
+    check('and that it cannot be started yet', 'går inte att starta än' in body and pg.locator('[data-rmdriveintro] button').count() == 1)
+    pg.click('[data-rm=map]')
+    check('back to the map', pg.locator('[data-rmmap]').count() == 1)
+
+    seed(pg, {'rm.trafikregler.exam': {'best': 87, 'passed': True, 'attempts': 1}})
+    check('the map shows the unlocked drive', dict((i, st) for i, _, st in stops())['sc.trafikregler.korsningar'] == 'available')
 
     check('no console errors', not errors)
     if errors:
