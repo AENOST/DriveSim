@@ -448,7 +448,7 @@ when you look straight ahead, as in a real car.
   and shifts in the seat. She moves a hand while the voice speaks, if the voice is in the build (`DRIVESIM_VOICE`).
 - **When she takes the wheel** (`Simulation.Steering`): the eyes go first, then the hand, then the back follows. She holds the wheel low on
   her side while your right hand makes room above, and lets go fingers first.
-- **Cost**: the two people are about 71,000 triangles together, without hands. Not measured on a phone.
+- **Cost**: the two people are about 73,000 triangles together, without hands. Not measured on a phone.
 - All of it only shows; nothing here feeds the simulation.
 
 ## A cockpit that fits the car (2026-12-24)
