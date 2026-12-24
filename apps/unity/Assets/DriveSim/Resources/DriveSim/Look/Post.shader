@@ -27,7 +27,9 @@ Shader "Hidden/DriveSim/Post"
         return o;
     }
     float Depth(float2 uv) { return LinearEyeDepth(SAMPLE_DEPTH_TEXTURE_LOD(_CameraDepthTexture, float4(uv, 0, 0))); }
-    float3 ViewPos(float2 uv) { return float3((uv * 2.0 - 1.0) * _Tan.xy, 1.0) * Depth(uv); }
+    // The place and its depth must be of the same pixel. This pass is half as big as the picture, so its own pixels lie between four
+    // of the depth's, and which one was read changed line by line: slanting surfaces close by got stripes. The 0.25 settles it.
+    float3 ViewPos(float2 uv) { uv = (floor(uv / _Tan.zw + 0.25) + 0.5) * _Tan.zw; return float3((uv * 2.0 - 1.0) * _Tan.xy, 1.0) * Depth(uv); }
     float Dither(float2 px) { return frac(52.9829189 * frac(dot(px, float2(0.06711056, 0.00583715)))); }
 
     // ---- 0: how much of the open sky each spot sees. Two sizes at once: tight creases and the space under a car.

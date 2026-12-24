@@ -132,26 +132,34 @@ namespace DriveSim.Game
             return Rounded(Alpha(Card, 0.94f), edge, 12, 3);
         }
 
-        /// <summary>A pedal: a tall rounded plate with horizontal ribs, like a real one. Solid; the drawer sets how see-through.</summary>
-        public static Texture2D Pedal(bool pressed)
+        /// <summary>A pedal: a rounded plate with rubber studs, like the car's own. Solid; the drawer sets how see-through.</summary>
+        public static Texture2D Pedal(bool pressed, bool wide)
         {
-            long key = 0x5ED0L | (pressed ? 1L << 40 : 0);
+            long key = 0x5ED0L | (pressed ? 1L << 40 : 0) | (wide ? 1L << 41 : 0);
             Texture2D t;
             if (textures.TryGetValue(key, out t) && t != null) return t;
-            const int w = 64, h = 128, rad = 14;
+            const int w = 128, h = 256, rad = 26;
             t = New(w, h);
-            Color plate = pressed ? Action : CardHover;
-            Color rib = pressed ? Hex(0x064da8) : Color.Lerp(CardHover, Bg, 0.6f);
-            Color edge = pressed ? Accent : LineStrong;
-            var px = new Color[w * h];
+            // A metal pad with rubber studs, as the car's own (DriverCockpit.Cabin.cs). It is stretched to the button's shape:
+            // rows is how many go up, so that they stay about round on the wide brake and on the tall accelerator.
+            Color plate = pressed ? Action : Color.Lerp(CardHover, LineStrong, 0.55f), low = pressed ? Hex(0x064da8) : Color.Lerp(CardHover, LineStrong, 0.10f);
+            Color stud = pressed ? Hex(0x043a7c) : Bg, edge = pressed ? Accent : Color.Lerp(LineStrong, Muted, 0.45f);
+            var px = new Color[w * h]; int rows = wide ? 3 : 5; const int cols = 3;
             for (int y = 0; y < h; y++)
                 for (int x = 0; x < w; x++)
                 {
                     float a = RoundedAlpha(x, y, w, h, rad);
                     if (a <= 0f) { px[y * w + x] = Color.clear; continue; }
-                    bool border = RoundedAlpha(x, y, w, h, rad, 3) <= 0f;
-                    bool ribbed = !border && y > 14 && y < h - 14 && (y % 14) < 4 && x > 10 && x < w - 10;
-                    Color c = border ? edge : ribbed ? rib : plate;
+                    bool border = RoundedAlpha(x, y, w, h, rad, 6) <= 0f;
+                    Color c = border ? edge : Color.Lerp(low, plate, (y + 0.5f) / h);
+                    // The lower part is left free for the word.
+                    float sx = (x + 0.5f - w * 0.16f) / (w * 0.68f) * cols, sy = (y + 0.5f - h * 0.27f) / (h * 0.65f) * rows;
+                    if (!border && sx > 0f && sx < cols && sy > 0f && sy < rows)
+                    {
+                        float dx = (sx - Mathf.Floor(sx) - 0.5f) * 2f, dy = (sy - Mathf.Floor(sy) - 0.5f) * 2f, d = Mathf.Sqrt(dx * dx + dy * dy);
+                        c = Color.Lerp(c, edge, 0.55f * Mathf.Clamp01((0.78f - Mathf.Sqrt(dx * dx + (dy + 0.12f) * (dy + 0.12f))) * 8f));   // light on the rim below
+                        c = Color.Lerp(c, stud, Mathf.Clamp01((0.66f - d) * 8f));
+                    }
                     c.a *= a;
                     px[y * w + x] = c;
                 }
