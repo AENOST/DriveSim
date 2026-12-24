@@ -86,7 +86,7 @@ namespace DriveSim.Game
             {
                 bool hidden = near && weather == Weather.Fog;   // then the sky is fog too
                 Sky.SetColor("_Top", hidden ? Color.Lerp(now.Haze, now.SkyTop, 0.35f) : now.SkyTop); Sky.SetColor("_Middle", hidden ? now.Haze : now.SkyMiddle); Sky.SetColor("_Horizon", now.Haze);
-                Sky.SetColor("_SunColour", weather == Weather.Rain ? Color.black : weather == Weather.Fog ? now.Sun * 0.35f : now.Sun * (evening ? 0.6f : 1f));
+                Sky.SetColor("_SunColour", weather == Weather.Rain || evening ? Color.black : weather == Weather.Fog ? now.Sun * 0.35f : now.Sun);   // in the evening it has set: only the glow at the horizon is left
                 Sky.SetVector("_SunDir", -(Quaternion.Euler(now.SunAngles) * Vector3.forward)); Sky.SetColor("_Dusk", now.Dusk); Sky.SetFloat("_Cloud", now.Cloud);
             }
 
