@@ -422,7 +422,7 @@ const loadDetails = () => (fs.existsSync(DETAILS_DIR) ? fs.readdirSync(DETAILS_D
 const TRACK_DIR = path.join(__dirname, '..', 'tracks');
 const loadTracks = () => fs.readdirSync(TRACK_DIR).filter(f => f.endsWith('.json')).sort().map(f => ({ file: f, track: JSON.parse(fs.readFileSync(path.join(TRACK_DIR, f), 'utf8')) }));
 
-/* ---- guided driving scenarios (ADR-0016): one per theory area, opened by that area's chapter test. */
+/* ---- guided driving scenarios (ADR-0016): stops on the roadmap, opened by a passed level. */
 const SCENARIO_FILE = path.join(__dirname, '..', 'scenarios', 'scenarios.json');
 const loadScenarios = () => JSON.parse(fs.readFileSync(SCENARIO_FILE, 'utf8'));
 const SCENARIO_STATUSES = ['ready', 'planned'];
@@ -446,14 +446,14 @@ function validateScenarios(doc, facts, tracks, areas) {
   if (!doc || typeof doc !== 'object') return ['scenarios must be an object'];
   need(doc.schema === 'drivesim.scenarios/1', 'schema must be drivesim.scenarios/1');
   if (!Array.isArray(doc.scenarios)) return e.concat('scenarios must be an array');
-  const ids = new Set(), seenAreas = new Set();
+  const ids = new Set();
   doc.scenarios.forEach((s, i) => {
     const w = `scenario ${s && s.id ? s.id : '#' + i}`;
     if (!s || typeof s !== 'object') { e.push(w + ': must be an object'); return; }
     need(areas.includes(s.area), `${w}: unknown area ${s.area}`);
     need(new RegExp('^sc\\.' + s.area + '\\.[a-z0-9-]+$').test(s.id || ''), `${w}: id must be sc.<area>.<name>`);
     need(!ids.has(s.id), `${w}: duplicate id`); ids.add(s.id);
-    need(!seenAreas.has(s.area), `${w}: a second scenario for ${s.area} (one per area)`); seenAreas.add(s.area);
+    need(s.after === undefined || new RegExp('^rm\\.' + s.area + '\\.(l\\d{2}|exam)$').test(s.after), `${w}: after must be a roadmap level of its own area`);
     need(SCENARIO_STATUSES.includes(s.status), `${w}: status must be ready or planned`);
     ['title', 'goal'].forEach(k => need(s[k] && typeof s[k].sv === 'string' && s[k].sv.trim() && typeof s[k].en === 'string' && s[k].en.trim(), `${w}: ${k} needs sv and en`));
     need(Array.isArray(s.facts) && s.facts.length >= 1, `${w}: needs at least one fact`);

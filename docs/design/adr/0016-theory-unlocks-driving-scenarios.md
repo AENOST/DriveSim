@@ -164,6 +164,24 @@ Yes or no to §3's rule that a scenario can judge "adapted speed" or "smooth dri
 chooses, clearly labelled as a teaching choice. If no, those two scenarios stay planned until a sourced number
 exists.
 
+## 6a. Amendment (2026-12-24): drives inside a chapter
+
+Kirill wants to try a subject in the game after the levels that teach it, "for example driving in fog or under the influence",
+and not only after a whole chapter. This changes the following. Everything else stands.
+
+- **§2 and §3, one per area, opened by the chapter test:** an area can have several scenarios. A scenario names the roadmap level it comes
+  after (`"after": "rm.trafikregler.l07"`); without it, the chapter test opens it as before. The state is still derived.
+- **A drive never comes before its theory.** `tests/scenarios.js` checks that every bank question on a fact the scenario
+  cites has been asked by that level. Level contents move when the bank grows, and the test then says so.
+- **K2, alcohol stays out:** reversed at Kirill's request. The drive is planned with no points and nothing to win: the same stretch sober and then with
+  delayed controls and blurred sight. The delay and the blur will be teaching choices, labelled as such, because
+  no source gives a number for them. `fordon` still has no drive.
+- **K1, how a drive starts:** Kirill chose to wait until the web app and the game are one app. The map shows the drives and
+  says that they can't be started yet.
+
+New scenarios, all `planned`: slippery road, darkness, fog and alcohol. Fog needs a rule that compares the
+stopping distance at the car's speed with how far the driver can see. Slippery road needs grip that changes with the road: rain is only a look today.
+
 ## 7. Order of work, once K1–K3 are answered
 
 1. `scenarios.json` and its CI test; `scenarios.js` and `Scenarios.cs` against shared fixtures.

@@ -1,4 +1,5 @@
-// Guided driving scenarios (ADR-0016): passing a theory area's chapter test opens that area's scenario.
+// Guided driving scenarios (ADR-0016): passing a roadmap level opens the scenario placed after it:
+// the level in "after", or the area's chapter test when it names none.
 //
 // The same rules as packages/core/src/scenarios.js, tested against the same fixture
 // (packages/sim-contracts/fixtures/scenario-status.json). Nothing is stored: the state is worked out every time
@@ -6,7 +7,7 @@
 // (driving, a CourseProgress keyed by scenario id).
 //
 //   Planned   - not ready; can never be started, whatever the records say
-//   Locked    - no recorded pass of the area's chapter test (rm.<area>.exam); a recorded drive does not unlock it
+//   Locked    - no recorded pass of the level it comes after; a recorded drive does not unlock it
 //   Completed - unlocked and a graded drive was recorded as passed
 //   Available - unlocked, not passed yet
 //
@@ -20,7 +21,7 @@ namespace DriveSim.Sim
 
     public sealed class Scenario
     {
-        public string Id, Area, TrackFile, TitleSv, TitleEn, GoalSv, GoalEn;
+        public string Id, Area, After, TrackFile, TitleSv, TitleEn, GoalSv, GoalEn;
         public bool Ready;
         public int MinDecisions, MaxDecisions;
         public readonly List<string> Facts = new List<string>();
@@ -32,8 +33,8 @@ namespace DriveSim.Sim
 
         public Scenario Find(string id) { return All.Find(s => s.Id == id); }
 
-        /// <summary>The scenario for a theory area, or null when the area has no driving exercise.</summary>
-        public Scenario ForArea(string area) { return All.Find(s => s.Area == area); }
+        /// <summary>The scenarios of a theory area, in roadmap order. Empty when the area has no driving exercise.</summary>
+        public List<Scenario> ForArea(string area) { return All.FindAll(s => s.Area == area); }
 
         public static ScenarioList Parse(string json)
         {
@@ -56,6 +57,7 @@ namespace DriveSim.Sim
                     TitleSv = Json.Str(Json.Get(title, "sv", "title"), "sv"), TitleEn = Json.Str(Json.Get(title, "en", "title"), "en"),
                     GoalSv = Json.Str(Json.Get(goal, "sv", "goal"), "sv"), GoalEn = Json.Str(Json.Get(goal, "en", "goal"), "en"),
                 };
+                if (d.TryGetValue("after", out v)) s.After = Json.Str(v, "after");
                 foreach (var f in Json.Arr(Json.Get(d, "facts", "scenario " + s.Id), "facts")) s.Facts.Add(Json.Str(f, "fact"));
                 if (s.Ready)
                 {
@@ -75,6 +77,9 @@ namespace DriveSim.Sim
     {
         /// <summary>The roadmap's chapter-test id for an area (packages/core/src/roadmap.js examId).</summary>
         public static string ExamId(string area) { return "rm." + area + ".exam"; }
+
+        /// <summary>The roadmap level that opens a scenario.</summary>
+        public static string OpensAfter(Scenario s) { return s.After ?? ExamId(s.Area); }
 
         /// <summary>The level ids in a learner document's `levels` object that carry a strict boolean `passed: true`.
         /// Anything malformed counts as not passed, so a broken record locks rather than unlocks.</summary>
@@ -100,7 +105,7 @@ namespace DriveSim.Sim
         public static ScenarioStatus Status(Scenario s, ICollection<string> passedLevels, CourseProgress progress)
         {
             if (s == null || !s.Ready) return ScenarioStatus.Planned;
-            if (passedLevels == null || !passedLevels.Contains(ExamId(s.Area))) return ScenarioStatus.Locked;
+            if (passedLevels == null || !passedLevels.Contains(OpensAfter(s))) return ScenarioStatus.Locked;
             return progress != null && progress.Passed(s.Id) ? ScenarioStatus.Completed : ScenarioStatus.Available;
         }
 
