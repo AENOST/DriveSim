@@ -154,6 +154,7 @@ namespace DriveSim.Sim
         public bool TimedOut;            // StepMissed because the run ran out of time
         public bool NotStopped;          // StepMissed because the car drove out of a stop_here zone without stopping
         public bool HitPedestrian;       // Finished early: the learner hit a pedestrian
+        public bool Crashed;             // Finished early: a hard crash (Simulation.HardCrash)
         public bool Passed; public int Score;   // Finished
     }
 
@@ -229,14 +230,9 @@ namespace DriveSim.Sim
 
             // Hitting a person ends the lesson there and then, failed (Kirill, 2026-12-10). A real driving test would
             // stop at that moment too; carrying on to collect "Bra." afterwards would teach the wrong thing.
-            if (hitPedestrian)
-            {
-                for (int i = cur; i < Lesson.Steps.Count; i++) missed[i] = true;
-                cur = Lesson.Steps.Count;
-                finished = true; passed = false;
-                Emit(new LessonEvent { Kind = LessonEventKind.Finished, Passed = false, Score = Score, HitPedestrian = true });
-                return;
-            }
+            if (hitPedestrian) { EndNow(new LessonEvent { HitPedestrian = true }); return; }
+            // So does a hard crash, once the cars have come to rest. Until then the route is not judged either.
+            if (Sim.HardCrash) { if (Sim.HardCrashOver || Sim.Done) EndNow(new LessonEvent { Crashed = true }); return; }
 
             // Speed-limit signs: said as the car passes the sign, which is where the limit starts. An announcement
             // 30 m early landed inside junction B, before the sign, and sounded like the limit applied there
@@ -305,6 +301,16 @@ namespace DriveSim.Sim
             }
         }
 
+        /// <summary>The lesson ends here, not passed, and the steps that were left cost nothing. how says why.</summary>
+        void EndNow(LessonEvent how)
+        {
+            for (int i = cur; i < Lesson.Steps.Count; i++) missed[i] = true;
+            cur = Lesson.Steps.Count;
+            finished = true; passed = false;
+            how.Kind = LessonEventKind.Finished; how.Passed = false; how.Score = Score;
+            Emit(how);
+        }
+
         void Miss(int i, bool timedOut, bool notStopped = false)
         {
             missed[i] = true;
@@ -370,6 +376,7 @@ namespace DriveSim.Sim
                     return sv ? "Här gäller " + lim + " km/h." : "The speed limit here is " + lim + " km/h.";
                 case LessonEventKind.Finished:
                     if (e.HitPedestrian) return sv ? "Du körde på en gående. Lektionen avbryts och är inte godkänd." : "You hit a pedestrian. The lesson stops here and is not passed.";
+                    if (e.Crashed) return sv ? "Du krockade. Lektionen avbryts och är inte godkänd." : "You crashed. The lesson stops here and is not passed.";
                     if (e.Passed) return sv ? "Bra kört. Övningslektionen är godkänd." : "Well driven. Practice lesson passed.";
                     return sv ? "Övningslektionen blev inte godkänd. Vi tar den igen." : "Practice lesson not passed. Let's do it again.";
             }
@@ -394,7 +401,7 @@ namespace DriveSim.Sim
                     return "fault-" + t + (t == "max_speed" ? "-" + ((int)Math.Round(e.Kmh)).ToString(System.Globalization.CultureInfo.InvariantCulture) : "");
                 case LessonEventKind.InstructorBrake: return e.Brake == BrakeReason.Pedestrian ? "fault-instructor_brake" : e.Brake == BrakeReason.Lane ? "fault-instructor_steer" : "brake-speed";
                 case LessonEventKind.LaneWarning: return e.OffRoad ? "lane-off_road" : "lane-keep";
-                case LessonEventKind.Finished: return e.HitPedestrian ? "finish-hit_pedestrian" : e.Passed ? "finish-pass" : "finish-fail";
+                case LessonEventKind.Finished: return e.HitPedestrian ? "finish-hit_pedestrian" : e.Crashed ? "finish-crash" : e.Passed ? "finish-pass" : "finish-fail";
                 case LessonEventKind.SpeedLimit: return "limit-" + ((int)Math.Round(e.Kmh)).ToString(System.Globalization.CultureInfo.InvariantCulture);
             }
             return "";
@@ -450,6 +457,7 @@ namespace DriveSim.Sim
             all.Add(new LessonEvent { Kind = LessonEventKind.Finished, Passed = true });
             all.Add(new LessonEvent { Kind = LessonEventKind.Finished, Passed = false });
             all.Add(new LessonEvent { Kind = LessonEventKind.Finished, Passed = false, HitPedestrian = true });
+            all.Add(new LessonEvent { Kind = LessonEventKind.Finished, Passed = false, Crashed = true });
             var dists = new List<int> { 0 };
             for (int d = 20; d <= MaxAnnounceM; d += 10) dists.Add(d);     // RoundTo10 never yields 10
             foreach (Instruction ins in Enum.GetValues(typeof(Instruction)))
