@@ -134,9 +134,16 @@ namespace SimCore.Tests
         /// <summary>A driver who follows the path at its target speeds, slows ahead of tighter bits, and at every
         /// must_yield zone the path runs through stops short until the road user it must yield to is well clear.
         /// It knows the rules the track lists and nothing else - which is the point.</summary>
-        public static void Polite(Simulation sim, RoutePath path, Action<Simulation> onTick, int maxTicks = 9000, string stopZone = null, int stopFromPoint = 0, Func<Simulation, bool> until = null)
+        /// <summary>The same wish to steer, from somebody on a keyboard or the two buttons: nothing or full lock, in taps.</summary>
+        public static double Keys(double wish, double now)
         {
-            var f = new Follower(path.Points, 6);
+            if (now != 0 && wish * now > 0.05) return now;      // down until the car points right
+            return Math.Abs(wish) > 0.15 ? Math.Sign(wish) : 0;
+        }
+
+        public static void Polite(Simulation sim, RoutePath path, Action<Simulation> onTick, int maxTicks = 9000, string stopZone = null, int stopFromPoint = 0, Func<Simulation, bool> until = null, bool keys = false)
+        {
+            var f = new Follower(path.Points, 6); double key = 0;
             var yields = new List<RuleSpec>(); var cleared = new HashSet<string>();
             var stops = new List<RuleSpec>(); var stopped = new HashSet<string>();
             var crossings = new List<RuleSpec>(); var crossed = new HashSet<string>();
@@ -176,6 +183,7 @@ namespace SimCore.Tests
             {
                 if (sim.Tick % 25 == 0) { forgetFar(cleared, yields); forgetFar(passed, signals); forgetFar(crossed, crossings); forgetFar(stopped, stops); }
                 double steer = f.Steer(sim);
+                if (keys) steer = key = Keys(steer, key);
                 int at = f.Progress;
                 double target = path.Kmh[at] / 3.6, dist = 0;
                 for (int j = at + 1; j < path.Points.Count && dist < 35; j++)

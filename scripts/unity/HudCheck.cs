@@ -30,7 +30,7 @@ namespace DriveSim.Game
             float until = Time.realtimeSinceStartup + 60f;
             while ((run.Sim == null || !run.Waiting) && Time.realtimeSinceStartup < until) yield return null;
             yield return new WaitForSecondsRealtime(3f);
-            run.StartDriving();
+            run.StartDriving(); run.SkipIntro();
             var ego = run.Sim.Ego; ego.Speed = 11; run.Sim.Ego = ego;
             yield return new WaitForSecondsRealtime(1.5f);
             if (a[5] == "menu") { run.SetPaused(true); yield return new WaitForSecondsRealtime(0.5f); }
