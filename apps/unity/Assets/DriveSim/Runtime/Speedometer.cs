@@ -67,7 +67,7 @@ namespace DriveSim.Game
 
         void Update()
         {
-            if (Runner == null || Runner.Sim == null) { HasShown = false; return; }
+            if (Runner == null || Runner.Sim == null) { HasShown = shownReverse = false; shownKmh = needleVel = 0f; shownFigure = 0; return; }   // the next lesson starts from 0
             var sim = Runner.Sim;
             float kmh = Mathf.Abs((float)sim.Ego.Speed) * 3.6f;
             shownKmh = Mathf.SmoothDamp(shownKmh, kmh, ref needleVel, NeedleSmoothS, Mathf.Infinity, Time.unscaledDeltaTime);

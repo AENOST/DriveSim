@@ -218,8 +218,11 @@ namespace DriveSim.Game
             lightR = new Rect(blinkRR.xMax + m, blinkRR.y, unit * 0.8f, unit * 0.6f);
             // The gear selector sits above the brake, where a thumb finds it between stops.
             gearR = new Rect(brakeR.x + (brakeR.width - unit * 0.9f) / 2f, brakeR.y - m - unit * 0.6f, unit * 0.9f, unit * 0.6f);
-            // The start button beside it, clear of the map above and the instructor's card below.
-            startR = new Rect(gearR.x - m - unit * 1.1f, gearR.yMax - unit * 1.1f, unit * 1.1f, unit * 1.1f);
+            // The start button beside it, clear of the map above and the instructor's card below. From the driver's seat there is no
+            // map above but the car's own screen beside it, so there it sits on top, if the screen is high enough.
+            float start = unit * 1.1f, above = gearR.y - m - start;
+            startR = DriverCockpit.ShowsMap && above > safe.y + safe.height * 0.3f
+                ? new Rect(gearR.center.x - start / 2f, above, start, start) : new Rect(gearR.x - m - start, gearR.yMax - start, start, start);
         }
 
         void OnGUI()
