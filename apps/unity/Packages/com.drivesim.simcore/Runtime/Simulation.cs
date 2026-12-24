@@ -180,13 +180,23 @@ namespace DriveSim.Sim
         // nothing further off can touch the car or be seen. Which loops are near is looked up twice a second.
         const double LoopNearM = 260.0;
         const int LoopEvery = 25;
-        int[] crossers, loopers; readonly List<int> nearby = new List<int>();
+        int[] crossers, loopers; bool[] crosses; readonly List<int> nearby = new List<int>();
         void FindCrossers()
         {
             var c = new List<int>(); var l = new List<int>();
             for (int i = 0; i < Track.Pedestrians.Count; i++) (Track.Pedestrians[i].Loop == null ? c : l).Add(i);
             crossers = c.ToArray(); loopers = l.ToArray();
             foreach (int i in loopers) Pedestrians[i] = PedestrianAt(i, 0);
+            crosses = new bool[Track.Pedestrians.Count];
+            foreach (int i in crossers) crosses[i] = GoesOverRoad(Track.Pedestrians[i]);
+        }
+        /// <summary>Does their walk take them over a road, rather than along the pavement? Yes where no roads are described.</summary>
+        bool GoesOverRoad(PedestrianSpec p)
+        {
+            if (Track.Carriageways.Count == 0) return true;
+            for (double u = 0; u <= 1.001; u += 0.05)
+                foreach (var c in Track.Carriageways) { double left; Vec2 tan; if (c.Offset(p.A + (p.B - p.A) * u, out left, out tan)) return true; }
+            return false;
         }
         /// <summary>The people round the blocks near the learner now, as indices in Pedestrians. The others stand where they
         /// were last seen, further than LoopNearM away: a view should skip them.</summary>
