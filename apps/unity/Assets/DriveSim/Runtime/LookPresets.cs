@@ -17,6 +17,13 @@ namespace DriveSim.Game
 
         static Color C(float r, float g, float b) { return new Color(r, g, b); }
 
+        /// <summary>Fog in which things are lost this many metres away: there 5 % of the contrast is left, the usual meaning of
+        /// visibility. The banks drift less than in the usual fog, or the distance would not hold.</summary>
+        public void Sight(float metres)
+        {
+            FogPerMetre = 3f / metres; FogPatchy = Mathf.Min(FogPatchy, 0.25f); NearHazeStart = 0f; NearHazeEnd = metres * 1.1f;
+        }
+
         // ---- LOOK: the Visual lane may change anything below. Rules: docs/agents/figures.md
         public static LookPreset Of(LookPreset clearDay, Weather weather, bool evening)
         {

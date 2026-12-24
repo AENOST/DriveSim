@@ -38,15 +38,16 @@ namespace DriveSim.Game
         readonly float[] mirrorCull = new float[32];
         const float RoadY = 0.03f;
 
-        static Weather lessonWeather; static bool lessonEvening;
+        static Weather lessonWeather; static bool lessonEvening; static float lessonSight;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Forget() { lessonWeather = Weather.Clear; lessonEvening = false; }
+        static void Forget() { lessonWeather = Weather.Clear; lessonEvening = false; lessonSight = 0f; }
 
-        /// <summary>The weather and time of day of the lesson about to load. TrackRunner calls this before the lesson is built.</summary>
-        public static void Lesson(Weather weather, bool evening)
+        /// <summary>The weather and time of day of the lesson about to load. TrackRunner calls this before the lesson is built.
+        /// sightM: in fog, how many metres away things are lost in it; 0 = the usual fog, about 140 m.</summary>
+        public static void Lesson(Weather weather, bool evening, float sightM = 0f)
         {
-            if (weather == lessonWeather && evening == lessonEvening) return;
-            lessonWeather = weather; lessonEvening = evening;
+            if (weather == lessonWeather && evening == lessonEvening && sightM == lessonSight) return;
+            lessonWeather = weather; lessonEvening = evening; lessonSight = sightM;
             foreach (var d in FindObjectsByType<LookDirector>()) d.Apply();   // none yet at the very start: SceneLook applies it then
         }
 
@@ -64,11 +65,11 @@ namespace DriveSim.Game
         }
         static void Kill(Object o) { if (Application.isPlaying) Destroy(o); else DestroyImmediate(o); }
 
-        public void Apply() { Apply(lessonWeather, lessonEvening, GameSettings.Graphics); }
+        public void Apply() { Apply(lessonWeather, lessonEvening, GameSettings.Graphics, lessonSight); }
 
-        public void Apply(Weather weather, bool evening, GraphicsLevel quality)
+        public void Apply(Weather weather, bool evening, GraphicsLevel quality, float sightM = 0f)
         {
-            now = LookPreset.Of(ClearDay, weather, evening); level = quality; IsEvening = evening; bool full = quality == GraphicsLevel.Full;
+            now = LookPreset.Of(ClearDay, weather, evening); if (weather == Weather.Fog && sightM > 0f) now.Sight(sightM); level = quality; IsEvening = evening; bool full = quality == GraphicsLevel.Full;
             if (Sun != null)
             {
                 Sun.transform.rotation = Quaternion.Euler(now.SunAngles); Sun.color = now.Sun; Sun.intensity = now.SunPower; Sun.shadowStrength = now.Shadow;
