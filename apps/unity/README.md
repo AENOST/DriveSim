@@ -299,14 +299,12 @@ From the second check on Kirill's PC (commit fc354b5: 349 FPS, 11.1 M triangles,
 - **Signals** follow TSFS 2014:30: at least two heads per approach, one of them on the left, and the green
   lens 2.3 m up. There are three: the one across on the right is the one you can read from the driver's seat at the line. The pole stands 1.1 m past the stop line. Phase times are unchanged.
 - **Signs**: B1 and D3 at every roundabout entry, B3 on both sides of every zebra crossing.
-- **Speedometer** is at the bottom, beside the instructor's words; in the driver's view, left of the steering wheel.
-- **Cockpit** (`DriverCockpit.cs`, built with `ShapeSink.cs`, no assets): every light and needle in the cluster shows
-  something real. The left dial is speed, the right dial is measured acceleration (green) or braking (orange). The
-  centre screen has four plain menu tiles and shows no readings. The surfaces
+- **Speedometer** is at the bottom, beside the instructor's words. Not in the driver's view since 2026-12-23: see "The car's own dials".
+- **Cockpit** (`DriverCockpit.cs`, built with `ShapeSink.cs`, no assets): rebuilt 2026-12-24, see "A cockpit that fits the car". The surfaces
   (leather, cloth, brushed metal, wood, carpet) are textures made in `CockpitGrain.cs`.
 - **Mirrors** (`CockpitMirror.cs`): the inside and door mirrors show what is behind, each from its own camera. In reverse
   gear the centre screen shows the street behind. A phone redraws one mirror a frame, a computer all three; the cost on
-  a real phone is not measured. The driver's field of view is 74 degrees (was 70), so both door mirrors are in view.
+  a real phone is not measured. Which mirrors are in view: see "A cockpit that fits the car".
 - **Car model**: the learner's car is `LocalVehicles/car-sedan-a` when that git-ignored folder is on the machine, and
   the body built in code otherwise. The downloaded model's licence does not allow it in this public repo.
 - Checked outside Unity: the cockpit, signal and track code was compiled against stand-in Unity classes and rendered
@@ -409,6 +407,63 @@ Kirill's list, and where each thing is. Built-in pipeline, gamma colours, no new
 - Unity says that surface shaders, which this look and the houses are built on, end with version 6.7.
 - **Street lamps are not Unity lights.** Each would draw every house around it once more. The nearest sixteen are added up in
   the shaders. People and cars use Unity's own shader and do not catch that light.
+
+## The car's own dials and map screen (2026-12-23)
+
+From the driver's seat you now read the car instead of figures on top of the picture. The flat speedometer and map are not
+drawn there; the Karta button and the M key switch the map on the car's screen on and off.
+
+- **Dials** (`DriverCockpit.Gauges.cs`): the speedometer is drawn like the on-screen one, and the rev counter is its twin with the gear
+  in the middle and a band of light that follows the needle. Speed with the limit in force marked in red, revs with a red zone from 6000, coolant
+  temperature, fuel, and the gear. The speed in figures turns yellow above the limit and red where the simulation counts a fault.
+- **What is real.** Speed, limit, blinkers, headlamps and D/R come from the simulation. Revs, gear number, temperature and fuel
+  are **calculated** by `SimCore/Engine.cs` from the speed and the accelerator, because the simulated car has no engine. They
+  behave as in a small petrol car with a six-speed automatic and never affect how the car drives. The tank starts at three quarters.
+- **Warning lamps** light when a lesson starts and go out again, as a real car tests them: engine, ABS, brakes and belt after 2.4 s,
+  oil pressure and charging when the engine runs. They light at no other time, since nothing in the simulation can break.
+- **Map screen** (`DriverCockpit.Screen.cs`, `DashMap.shader`): the minimap's own pictures (`TownMap.cs`), seen at a slant with the way
+  ahead up. It turns with the car, a light runs along the planned way, and the view widens with speed. The limit in force is
+  shown as its sign between the dials, not on the map. One pane and one shader, no extra camera. In reverse gear the screen shows the camera behind, as before.
+- **Tests**: `--only-engine` (seconds): idle, warming up, gear changes, no hunting between gears, normal revs at 30 to 110 km/h, fuel.
+
+## Your hands and the instructor in the car (2026-12-24)
+
+Seen from the driver's seat. Look to the right (drag) to see the instructor: sitting beside you, she is outside the picture
+when you look straight ahead, as in a real car.
+
+- **Your hands** (`HandShape.cs`): a hand's form worked out as a distance field and turned into one mesh with 17 joints, skin and
+  nails painted in code. No assets. About 24 500 triangles a hand on a computer and 9 400 on a phone, made once.
+- **From outside** the learner (`People/learner`) and the instructor sit in the car too, so you see both when you move the camera round.
+- **How they steer** (`WheelHands.cs`): a quarter to three, round with the wheel, and when an arm has come as far as is
+  comfortable that hand takes a new hold while the other keeps the wheel. They never cross. When the wheel is held still for a
+  while they go back to where the dials are free. The left hand stretches to the stalk when the blinker is set, the right one goes
+  to the gear lever when you change between forward and reverse.
+- **Soft steering** (`SoftWheel` in `WheelHands.cs`): the simulation turns the road wheels from centre to full lock in about a
+  third of a second. The steering wheel you see gathers speed and slows down softly instead, at most 270 degrees a second. Small
+  turns are true to a real car (15 to 1); big ones are held back, so full lock shows as about 250 degrees where a real wheel
+  would go 470. In a sudden full turn the car answers before the wheel has come all the way round. Hands let go and land at the
+  wheel's own speed. The car's handling is unchanged.
+- **The instructor** (`DriverCockpit.People.cs`, `PedestrianFigure.Seated.cs`): her own body and head (`People/instructor`, see `ASSETS.md`),
+  much finer than the people in the street, with the same hands as yours and a seat belt. A woman, because the voice is.
+- **How she moves**: her body gives a little when you brake, speed up or turn, she looks into the bend, in the mirror and at you, breathes
+  and shifts in the seat. She moves a hand while the voice speaks, if the voice is in the build (`DRIVESIM_VOICE`).
+- **When she takes the wheel** (`Simulation.Steering`): the eyes go first, then the hand, then the back follows. She holds the wheel low on
+  her side while your right hand makes room above, and lets go fingers first.
+- **Cost**: the two people are about 71,000 triangles together, without hands. Not measured on a phone.
+- All of it only shows; nothing here feeds the simulation.
+
+## A cockpit that fits the car (2026-12-24)
+
+- **Shape** (`DriverCockpit.Cabin.cs`): laid out after a newer Volvo S60: upright centre screen between tall vents, wood and metal
+  strips, few buttons, a three-spoke wheel with a small key field (48 x 27 mm) in each side spoke. Built from general knowledge, not from photos or measurements of that cabin, and with our own
+  D badge. Roof, windscreen, side glass and bonnet were measured from the car model, so inside and outside agree. That model has the older S60 body.
+- **Seat**: the eye is `DriverCockpit.EyeInCar`, at the driver's head. The picture is 94 degrees wide at 16:9 and 106 at 21:9
+  (`ChaseCamera.SeatFov`), and gets 3 degrees taller at speed. In the driver's view nothing of the outer body is drawn but the bonnet.
+- **Mirrors**: the left and the inside mirror are always in view. The right one is not, as from a real seat, so the view turns
+  20 degrees to the right while the right blinker is on. You can also drag.
+- **One of each**: while the driver's view is on, `DriverCockpit.ShowsSpeed` and `ShowsMap` are set again every frame, so the flat
+  speedometer and map cannot come back beside the car's own after a change of view or a restart.
+- **Pedals**: metal pads with rubber studs, in the car and on the screen (`GameUI.Pedal`).
 
 ## Sizes that follow the screen (2026-12-23)
 
