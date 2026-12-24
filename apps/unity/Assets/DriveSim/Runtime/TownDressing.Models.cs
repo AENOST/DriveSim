@@ -200,6 +200,10 @@ namespace DriveSim.Game
             squares.Clear();
         }
 
+        /// <summary>Whoever builds the town over several frames calls this straight after Build, and Settle later: until then
+        /// LateUpdate builds nothing. It used to build every house in sight in one frame of 1.2 s in between.</summary>
+        public void AwaitSettle() { settling = true; }
+
         /// <summary>Everything that will be seen from here, in small steps and before the learner sees it: the plain houses as
         /// far as they are drawn, and the detailed ones close by. Gives how far it has come, 0 to 1.</summary>
         public IEnumerator<float> Settle(Vector3 from)

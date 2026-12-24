@@ -271,7 +271,11 @@ namespace DriveSim.Game
             if (town != null && (townStale || town.BuiltFor == null))
             {
                 townStale = false; Track t = TrackOf(town.TrackFile);
-                if (t != null) for (var part = town.Build(t); part.MoveNext();) yield return 0.1f + 0.5f * part.Current;
+                if (t != null)
+                {
+                    for (var part = town.Build(t); part.MoveNext();) yield return 0.1f + 0.6f * part.Current;
+                    town.AwaitSettle();
+                }
             }
             Stage("town");
 
@@ -297,7 +301,7 @@ namespace DriveSim.Game
 #else
             sim = make();
 #endif
-            Stage("simulation"); yield return 0.66f;
+            Stage("simulation"); yield return 0.72f;
             if (solids == null) Debug.Log("No dressed town for " + track.Id + ": nothing beside the road is solid on this drive.");
             if (NpcPrefab != null)
             {
@@ -307,7 +311,7 @@ namespace DriveSim.Game
                 yield return -1f;   // Destroy takes effect at the end of the frame
                 foreach (var n in track.Npcs)
                 {
-                    yield return 0.66f + 0.09f * npcViews.Count / track.Npcs.Count;
+                    yield return 0.72f + 0.05f * npcViews.Count / track.Npcs.Count;
                     // Vans, lorries and buses have bodies of their own. (Older tracks carry no kind: anything long is a bus.)
                     string large = n.Kind == "van" || n.Kind == "lorry" ? n.Kind : n.Kind == "bus" || n.LengthM > 6 ? "bus" : null;
                     if (large != null)
@@ -330,11 +334,11 @@ namespace DriveSim.Game
             npcLanes = new Lane[track.Npcs.Count]; npcPull = new float[track.Npcs.Count]; npcMid = new float[track.Npcs.Count]; npcPose = new RollingPose[track.Npcs.Count];
             for (int i = 0; i < track.Npcs.Count; i++) { Lane ln; npcLanes[i] = track.Lanes.TryGetValue(track.Npcs[i].Lane, out ln) ? ln : null; }
             havePrev = false;
-            foreach (var sg in track.Signals) { signalLamps.Add(MakeSignal(sg)); yield return 0.75f; }
+            foreach (var sg in track.Signals) { signalLamps.Add(MakeSignal(sg)); yield return 0.77f; }
             StartLesson();
             Draw();
-            Stage("traffic"); yield return 0.77f;
-            if (town != null) for (var part = town.Settle(EgoDrawPos); part.MoveNext();) yield return 0.77f + 0.2f * part.Current;
+            Stage("traffic"); yield return 0.78f;
+            if (town != null) for (var part = town.Settle(EgoDrawPos); part.MoveNext();) yield return 0.78f + 0.21f * part.Current;
             Stage("houses in view");
             // The cars in view get their bodies in their own Update, a few a frame.
             yield return -1f; yield return -1f;
