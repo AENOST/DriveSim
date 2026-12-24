@@ -70,7 +70,7 @@ namespace DriveSim.Game
 
             bool flash = Mathf.Repeat(Time.time * 1.5f, 1f) < 0.5f;   // in step with the on-screen blinkers
             On(blinkL, ind == Indicator.Left && flash); On(blinkR, ind == Indicator.Right && flash);
-            On(headlamp, LookDirector.IsEvening);                     // when the car's headlamps are lit
+            On(headlamp, Runner.Controls != null ? Runner.Controls.LightsOn : LookDirector.IsEvening);                     // when the car's headlamps are lit
             On(gearD, !reverse); On(gearR, reverse); On(gearNo, !reverse); gearNo.sharedMesh = digitMesh[engine.Gear];
             bool check = t < LampCheckS;
             foreach (var l in checkLamps) On(l, check);
