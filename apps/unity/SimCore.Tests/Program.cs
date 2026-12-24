@@ -81,6 +81,16 @@ namespace SimCore.Tests
                 Environment.Exit(failed == 0 ? 0 : 1);
             }
 
+            // Only the edge of the practice area: dotnet SimCore.Tests.dll --only-area
+            int area = Array.IndexOf(args, "--only-area"), areaPart = 0;
+            if (area >= 0)
+            {
+                if (area + 1 < args.Length) int.TryParse(args[area + 1], out areaPart);
+                PracticeAreaTests(root, areaPart);
+                Console.WriteLine(failed == 0 ? "✔ practice area OK – " + n + " assertions" : "✖ practice area: " + failed + " of " + n + " assertions failed");
+                Environment.Exit(failed == 0 ? 0 : 1);
+            }
+
             // Only the practice drives of the roadmap: dotnet SimCore.Tests.dll --only-drives
             if (Array.IndexOf(args, "--only-drives") >= 0)
             {
@@ -1213,6 +1223,7 @@ namespace SimCore.Tests
             InstructorBrakeTests(root);
             EngineTests();
             InstructorSteeringTests(root);
+            PracticeAreaTests(root);
             if (!noTowns) { CourseTests(root); LivelyLessons(root); PeopleRoundTheBlocks(root, "helastan", 1500); PeopleRoundTheBlocks(root, "storgatan", 200); }
             ScenarioTests(root); if (!noTowns) { ImpairedDriveTests(root); DarkDrive(root); FogDrive(root); }
             if (!noTowns) { HelaStan(root); Turning(root); }
