@@ -298,10 +298,9 @@ From the second check on Kirill's PC (commit fc354b5: 349 FPS, 11.1 M triangles,
 - **Signals** follow TSFS 2014:30: at least two heads per approach, one of them on the left, and the green
   lens 2.3 m up. There are three: the one across on the right is the one you can read from the driver's seat at the line. The pole stands 1.1 m past the stop line. Phase times are unchanged.
 - **Signs**: B1 and D3 at every roundabout entry, B3 on both sides of every zebra crossing.
-- **Speedometer** is at the bottom, beside the instructor's words; in the driver's view, left of the steering wheel.
-- **Cockpit** (`DriverCockpit.cs`, built with `ShapeSink.cs`, no assets): every light and needle in the cluster shows
-  something real. The left dial is speed, the right dial is measured acceleration (green) or braking (orange). The
-  centre screen has four plain menu tiles and shows no readings. The surfaces
+- **Speedometer** is at the bottom, beside the instructor's words. Not in the driver's view since 2026-12-23: see "The car's own dials".
+- **Cockpit** (`DriverCockpit.cs`, built with `ShapeSink.cs`, no assets): the dials and the
+  centre screen are described in "The car's own dials" below. The surfaces
   (leather, cloth, brushed metal, wood, carpet) are textures made in `CockpitGrain.cs`.
 - **Mirrors** (`CockpitMirror.cs`): the inside and door mirrors show what is behind, each from its own camera. In reverse
   gear the centre screen shows the street behind. A phone redraws one mirror a frame, a computer all three; the cost on
@@ -408,6 +407,23 @@ Kirill's list, and where each thing is. Built-in pipeline, gamma colours, no new
 - Unity says that surface shaders, which this look and the houses are built on, end with version 6.7.
 - **Street lamps are not Unity lights.** Each would draw every house around it once more. The nearest sixteen are added up in
   the shaders. People and cars use Unity's own shader and do not catch that light.
+
+## The car's own dials and map screen (2026-12-23)
+
+From the driver's seat you now read the car instead of figures on top of the picture. The flat speedometer and map are not
+drawn there; the Karta button and the M key switch the map on the car's screen on and off.
+
+- **Dials** (`DriverCockpit.Gauges.cs`): speed with the limit in force marked in red, revs with a red zone from 6000, coolant
+  temperature, fuel, and the gear. The speed in figures turns yellow above the limit and red where the simulation counts a fault.
+- **What is real.** Speed, limit, blinkers, headlamps and D/R come from the simulation. Revs, gear number, temperature and fuel
+  are **calculated** by `SimCore/Engine.cs` from the speed and the accelerator, because the simulated car has no engine. They
+  behave as in a small petrol car with a six-speed automatic and never affect how the car drives. The tank starts at three quarters.
+- **Warning lamps** light when a lesson starts and go out again, as a real car tests them: engine, ABS, brakes and belt after 2.4 s,
+  oil pressure and charging when the engine runs. They light at no other time, since nothing in the simulation can break.
+- **Map screen** (`DriverCockpit.Screen.cs`, `DashMap.shader`): the minimap's own pictures (`TownMap.cs`), seen at a slant with the way
+  ahead up. It turns with the car, a light runs along the planned way, and the view widens with speed. The limit in force is
+  shown as its sign. One pane and one shader, no extra camera. In reverse gear the screen shows the camera behind, as before.
+- **Tests**: `--only-engine` (seconds): idle, warming up, gear changes, no hunting between gears, normal revs at 30 to 110 km/h, fuel.
 
 ## Sizes that follow the screen (2026-12-23)
 

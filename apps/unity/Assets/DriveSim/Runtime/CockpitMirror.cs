@@ -21,7 +21,7 @@ namespace DriveSim.Game
         {
             Glass = new GameObject(name);
             Glass.transform.SetParent(parent, false); Glass.transform.localPosition = pos; Glass.transform.localRotation = rot;
-            glass = Pane(outline, w, h);
+            glass = Pane(outline, w, h, true);
             Glass.AddComponent<MeshFilter>().sharedMesh = glass;
             var r = Glass.AddComponent<MeshRenderer>(); r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
 
@@ -60,15 +60,15 @@ namespace DriveSim.Game
             Object.Destroy(picture); Object.Destroy(material); Object.Destroy(glass);
         }
 
-        /// <summary>A flat pane of that outline. The picture is laid on it the other way round, left for right.</summary>
-        static Mesh Pane(Vector2[] outline, float w, float h)
+        /// <summary>A flat pane of that outline. In a mirror the picture is laid on it the other way round, left for right.</summary>
+        internal static Mesh Pane(Vector2[] outline, float w, float h, bool mirrored)
         {
             int n = outline.Length;
             var v = new Vector3[n + 1]; var nn = new Vector3[n + 1]; var uv = new Vector2[n + 1]; var t = new int[n * 3];
             for (int i = 0; i <= n; i++)
             {
                 Vector2 p = i < n ? outline[i] : Vector2.zero;
-                v[i] = new Vector3(p.x, p.y, 0f); nn[i] = Vector3.back; uv[i] = new Vector2(0.5f - p.x / w, 0.5f + p.y / h);
+                v[i] = new Vector3(p.x, p.y, 0f); nn[i] = Vector3.back; uv[i] = new Vector2(0.5f + (mirrored ? -p.x : p.x) / w, 0.5f + p.y / h);
             }
             for (int i = 0; i < n; i++) { t[i * 3] = n; t[i * 3 + 1] = i; t[i * 3 + 2] = (i + 1) % n; }   // the outline runs clockwise
             var m = new Mesh { name = "mirror glass", hideFlags = HideFlags.DontSave, vertices = v, normals = nn, uv = uv, triangles = t };
