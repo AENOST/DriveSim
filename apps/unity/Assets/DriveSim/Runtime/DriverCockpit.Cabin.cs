@@ -161,7 +161,7 @@ namespace DriveSim.Game
             for (int i = 0; i < 4; i++)
             {
                 float y = 0.082f - i * 0.0505f; s.Box(tile, V(0f, y, -0.0104f), V(0.148f, 0.046f, 0.0006f));
-                s.Strokes(ink, icons[i], V(-0.062f, y - 0.011f, -0.0109f), 0.022f, 0.022f, 0.0022f);
+                s.Pen(ink, icons[i], V(-0.062f, y - 0.011f, -0.0109f), 0.022f, 0.022f, 0.0022f);
             }
             s.Place(Vector3.zero);
             for (int e = -1; e <= 1; e += 2) TallVent(s, on(e * 0.1185f, 0.012f, -0.0010f), ScreenTurn, 0.046f, 0.190f);
@@ -171,13 +171,13 @@ namespace DriveSim.Game
             for (int e = -1; e <= 1; e += 2)
                 for (int i = 0; i < 3; i++) s.Round(dark, V(e * (0.045f + i * 0.036f), 0f, -0.0070f), V(0.0325f, 0.0215f, 0.0045f), 0.0018f);
             float z = -0.0102f; const float I = 0.0110f; System.Func<float, Vector3> icon = x => V(x - I * 0.5f, -I * 0.5f, z);
-            s.Strokes(Mat(WarnRed, true), new[] { new float[] { 0, .05f, .5f, .95f, 1, .05f, 0, .05f }, new float[] { .30f, .24f, .5f, .60f, .70f, .24f, .30f, .24f } }, icon(-0.045f), I, I, 0.0010f);   // hazard lights
+            s.Pen(Mat(WarnRed, true), new[] { new float[] { 0, .05f, .5f, .95f, 1, .05f, 0, .05f }, new float[] { .30f, .24f, .5f, .60f, .70f, .24f, .30f, .24f } }, icon(-0.045f), I, I, 0.0010f);   // hazard lights
             float[][] heat = { new float[] { .2f, .35f, .3f, .55f, .2f, .75f, .3f, .95f }, new float[] { .5f, .35f, .6f, .55f, .5f, .75f, .6f, .95f }, new float[] { .8f, .35f, .9f, .55f, .8f, .75f, .9f, .95f } };
-            s.Strokes(print, heat, icon(-0.081f), I, I, 0.0008f); s.Strokes(print, new[] { new float[] { 0, .25f, .15f, 0, .85f, 0, 1, .25f } }, icon(-0.081f), I, I, 0.0008f);   // windscreen
-            s.Strokes(print, heat, icon(0.081f), I, I, 0.0008f); s.Strokes(print, new[] { new float[] { 0, 0, 1, 0, 1, .22f, 0, .22f, 0, 0 } }, icon(0.081f), I, I, 0.0008f);   // rear window
-            s.Strokes(print, new[] { new float[] { 0, .1f, .5f, .5f, 0, .9f, 0, .1f }, new float[] { .5f, .1f, 1, .5f, .5f, .9f, .5f, .1f } }, icon(0.045f), I, I, 0.0009f);   // next
-            s.Strokes(print, new[] { new float[] { .5f, .5f, .5f, 1 }, Oval(.5f, .45f, .42f, .42f, 125f, 415f) }, icon(-0.117f), I, I, 0.0009f);   // off
-            s.Strokes(print, new[] { Oval(.5f, .5f, .28f, .28f, 0f, 360f), Oval(.5f, .5f, .5f, .5f, 200f, 340f) }, icon(0.117f), I, I, 0.0009f);
+            s.Pen(print, heat, icon(-0.081f), I, I, 0.0008f); s.Pen(print, new[] { new float[] { 0, .25f, .15f, 0, .85f, 0, 1, .25f } }, icon(-0.081f), I, I, 0.0008f);   // windscreen
+            s.Pen(print, heat, icon(0.081f), I, I, 0.0008f); s.Pen(print, new[] { new float[] { 0, 0, 1, 0, 1, .22f, 0, .22f, 0, 0 } }, icon(0.081f), I, I, 0.0008f);   // rear window
+            s.Pen(print, new[] { new float[] { 0, .1f, .5f, .5f, 0, .9f, 0, .1f }, new float[] { .5f, .1f, 1, .5f, .5f, .9f, .5f, .1f } }, icon(0.045f), I, I, 0.0009f);   // next
+            s.Pen(print, new[] { new float[] { .5f, .5f, .5f, 1 }, Oval(.5f, .45f, .42f, .42f, 125f, 415f) }, icon(-0.117f), I, I, 0.0009f);   // off
+            s.Pen(print, new[] { Oval(.5f, .5f, .28f, .28f, 0f, 360f), Oval(.5f, .5f, .5f, .5f, 200f, 340f) }, icon(0.117f), I, I, 0.0009f);
             Knurled(s, on(0f, -0.1380f, -0.0030f), ScreenTurn, 0.0165f, 0.015f, false);
 
             // The console between the seats: a slope up to the dashboard, then level.
@@ -346,7 +346,17 @@ namespace DriveSim.Game
             }
             for (int e = -1; e <= 1; e += 2)   // door mirrors; their glass is made in Mirrors()
             {
-                Beam(s, dark, V(e * 0.790f, 0.945f, 1.800f), DoorMirror(e) + DoorMirrorTurn(e) * V(e * -0.060f, -0.045f, 0.045f), 0.028f, 0.050f);   // its foot, behind the glass
+                // It stands on a black panel in the front corner of the side window, as on the car: a plate from the window's edge up to the pillar.
+                Vector3 inside = V(e * 0.5f, 1.0f, 1.80f); float z0 = 1.700f, z1 = 1.985f;
+                var plate = new Vector3[7][];
+                for (int i = 0; i < 7; i++)
+                {
+                    float z = Mathf.Lerp(z0, z1, i / 6f), low = Sill(z) - 0.012f, high = Mathf.Max(low + 0.012f, Mathf.Min(Sill(z) + 0.012f + (z - z0) * 0.62f, PillarAt(z).y + 0.004f));
+                    plate[i] = new[] { V(e * 0.7665f, low, z), V(e * Mathf.Min(0.7665f, PillarAt(z).x + 0.030f), high, z) };
+                }
+                s.Sheet(dark, plate, inside);
+                Vector3 foot = V(e * 0.758f, 0.957f, 1.850f), neck = DoorMirror(e) + DoorMirrorTurn(e) * V(e * -0.052f, -0.034f, 0.050f);
+                s.Tube(dark, new[] { foot, Vector3.Lerp(foot, neck, 0.5f) + V(0f, -0.004f, 0.004f), neck }, 0.021f, 16);
                 s.Place(DoorMirror(e), DoorMirrorTurn(e));
                 // Housing, rim and glass all follow one outline, so they read as one part. Black, as on the car.
                 Vector2[] shape = DoorOutline(e);
@@ -360,6 +370,13 @@ namespace DriveSim.Game
         }
 
         // ---- mirrors
+        /// <summary>Where the pillar's edge along the side window is, that far forward.</summary>
+        static Vector3 PillarAt(float z)
+        {
+            for (int i = 0; i + 1 < PillarSide.Length; i++) if (z >= PillarSide[i + 1].z) return Vector3.Lerp(PillarSide[i + 1], PillarSide[i], (z - PillarSide[i + 1].z) / (PillarSide[i].z - PillarSide[i + 1].z));
+            return PillarSide[PillarSide.Length - 1];
+        }
+
         static readonly Vector3 InsideMirror = new Vector3(0f, 1.232f, 1.632f); static readonly Quaternion InsideMirrorTurn = Quaternion.Euler(6f, 18f, 0f);
         static Vector3 DoorMirror(int e) { return new Vector3(e * 0.915f, 1.012f, 1.775f); }
         static readonly Vector2[] InsideOutline = ShapeSink.Outline(0.230f, 0.064f, 0.024f);
@@ -416,28 +433,30 @@ namespace DriveSim.Game
             {
                 float a = k * 4f; if (Mathf.Abs(Mathf.DeltaAngle(a, 0f)) < 9f || Mathf.Abs(Mathf.DeltaAngle(a, 180f)) < 9f || Mathf.Abs(Mathf.DeltaAngle(a, 270f)) < 11f) continue;
                 bool grip = Mathf.Abs(Mathf.DeltaAngle(a, 17f)) < 24f || Mathf.Abs(Mathf.DeltaAngle(a, 163f)) < 24f; float r = a * Mathf.Deg2Rad;
-                s.Place(V(Mathf.Cos(r), Mathf.Sin(r), 0f) * (R - (grip ? 0.0190f : 0.0148f)), Quaternion.Euler(0f, 0f, a + 24f)); s.Box(stitch, Vector3.zero, V(0.0016f, 0.0050f, 0.0034f));
+                s.Place(V(Mathf.Cos(r), Mathf.Sin(r), 0f) * (R - (grip ? 0.0190f : 0.0148f)), Quaternion.Euler(0f, 0f, a + 12f)); s.Round(stitch, Vector3.zero, V(0.0013f, 0.0052f, 0.0014f), 0.0006f);
             }
             for (int e = -1; e <= 1; e += 2)
             {
                 float c = e < 0 ? 163f : 17f; s.Place(Vector3.zero); s.Arc(leather, R - 0.001f, 0.0182f, c - 24f, c + 24f, 10, 12);   // thicker where the hands go, ten to two
-                // A side spoke: leather behind, a metal frame that opens towards the hub, and a glossy field of buttons in it.
-                Vector3 at = V(e * 0.1140f, -0.004f, 0.004f); Quaternion turn = Quaternion.Euler(0f, 0f, e * -3f); s.Place(at, turn);
-                s.Round(leather, V(e * 0.006f, 0f, 0.006f), V(0.110f, 0.066f, 0.018f), 0.008f);
-                Vector2[] field = ShapeSink.Outline(0.074f, 0.064f, 0.020f, e * -0.10f);
-                s.Shell(satin, field, 1.06f, 0.004f, 1.06f, -0.0055f, 1.03f, -0.0072f, 0.975f, -0.0072f, 0.955f, -0.0055f); s.Shell(gloss, field, 0.965f, -0.0050f, 0.93f, -0.0066f, 0f, -0.0072f);
-                // Up, down, on, back and OK on a round pad; one long button above it and one below.
-                s.Place(at + turn * V(0f, 0f, -0.0070f), turn);
-                s.Turned(key, new[] { 0.0205f, 0.001f, 0.0205f, -0.0010f, 0.0192f, -0.0020f, 0.0092f, -0.0014f }, 32); s.Turned(satin, new[] { 0.0092f, -0.0010f, 0.0092f, -0.0022f, 0.0082f, -0.0026f }, 24); s.Turned(key, new[] { 0.0082f, -0.0024f, 0f, -0.0029f }, 24);
+                // A side spoke: a slim arm that narrows towards the rim, with a small glossy field of keys sunk into it. The field is
+                // 48 x 27 mm, so that a thumb on the rim reaches all of it.
+                Vector3 at = V(e * 0.1140f, 0.002f, 0.004f); Quaternion turn = Quaternion.Euler(0f, 0f, e * -3f); s.Place(at, turn);
+                Vector2[] arm = ShapeSink.Outline(0.112f, 0.040f, 0.010f, e * -0.10f), field = ShapeSink.Outline(0.048f, 0.027f, 0.0085f, e * -0.06f);
+                s.Shell(leather, arm, 0.97f, 0.014f, 1f, 0.004f, 0.985f, -0.0030f, 0.93f, -0.0052f, 0f, -0.0056f);
+                s.Place(at + turn * V(e * -0.004f, 0f, 0f), turn);
+                s.Shell(satin, field, 1.055f, -0.0040f, 1.045f, -0.0062f, 1.01f, -0.0068f, 0.985f, -0.0060f); s.Shell(gloss, field, 0.995f, -0.0056f, 0.97f, -0.0062f, 0f, -0.0064f);
+                // Up, down, on, back and OK on a round pad, with one upright key on each side of it.
+                Vector3 mid = at + turn * V(e * -0.004f, 0f, -0.0062f); s.Place(mid, turn);
+                s.Turned(key, new[] { 0.0112f, 0.0005f, 0.0112f, -0.0008f, 0.0105f, -0.0015f, 0.0048f, -0.0010f }, 32); s.Turned(satin, new[] { 0.0048f, -0.0008f, 0.0048f, -0.0016f, 0.0043f, -0.0019f }, 24); s.Turned(key, new[] { 0.0043f, -0.0018f, 0f, -0.0021f }, 24);
                 for (int k = 0; k < 4; k++)
                 {
-                    s.Place(at + turn * (Quaternion.Euler(0f, 0f, k * 90f) * V(0f, 0.0146f, -0.0098f)), turn * Quaternion.Euler(0f, 0f, k * 90f));
-                    s.Strokes(print, new[] { new float[] { 0, 0, .5f, 1, 1, 0 } }, V(-0.0028f, -0.0014f, 0f), 0.0056f, 0.0028f, 0.0009f);
+                    s.Place(mid + turn * (Quaternion.Euler(0f, 0f, k * 90f) * V(0f, 0.0078f, -0.0021f)), turn * Quaternion.Euler(0f, 0f, k * 90f));
+                    s.Pen(print, new[] { new float[] { 0, 0, .5f, 1, 1, 0 } }, V(-0.0014f, -0.0007f, 0f), 0.0028f, 0.0014f, 0.0005f);
                 }
-                s.Place(at + turn * V(0f, 0f, -0.0070f), turn);
-                for (int k = -1; k <= 1; k += 2) s.Round(key, V(0f, k * 0.0252f, 0f), V(0.036f, 0.0070f, 0.0034f), 0.0015f);
-                s.Strokes(print, new[] { e < 0 ? new float[] { 0, .5f, 1, .5f } : new float[] { 0, 0, 0, 1 } }, V(-0.0025f, 0.0227f, -0.0026f), 0.005f, 0.005f, 0.0009f);
-                s.Strokes(print, e < 0 ? new[] { Oval(.5f, .4f, .5f, .5f, 0f, 180f), new float[] { .5f, .4f, .75f, .8f } } : new[] { new float[] { 0, .35f, .3f, .35f, .6f, .05f, .6f, .95f, .3f, .65f, 0, .65f, 0, .35f }, Oval(.6f, .5f, .35f, .35f, -50f, 50f) }, V(-0.0030f, -0.0280f, -0.0026f), 0.006f, 0.006f, 0.0008f);   // the speed holder; the voice
+                s.Place(mid, turn);
+                for (int k = -1; k <= 1; k += 2) s.Round(key, V(k * 0.0168f, 0f, 0f), V(0.0072f, 0.0185f, 0.0026f), 0.0011f);
+                s.Pen(print, e < 0 ? new[] { new float[] { 0, .5f, 1, .5f } } : new[] { new float[] { 0, .5f, 1, .5f }, new float[] { .5f, 0, .5f, 1 } }, V(-0.0168f - 0.0014f, -0.0014f, -0.0019f), 0.0028f, 0.0028f, 0.0005f);
+                s.Pen(print, e < 0 ? new[] { Oval(.5f, .4f, .5f, .5f, 0f, 180f), new float[] { .5f, .4f, .75f, .8f } } : new[] { new float[] { 0, .35f, .3f, .35f, .6f, .05f, .6f, .95f, .3f, .65f, 0, .65f, 0, .35f }, Oval(.6f, .5f, .35f, .35f, -50f, 50f) }, V(0.0168f - 0.0018f, -0.0018f, -0.0019f), 0.0036f, 0.0036f, 0.0005f);   // the speed holder; the voice
                 s.Place(Vector3.zero);
             }
             // The lower spoke: two metal arms with a gap between them.
@@ -450,7 +469,7 @@ namespace DriveSim.Game
             s.Shell(dark, Scaled(pad, 0.90f), 1.004f, -0.0218f, 1.002f, -0.0238f, 0.988f, -0.0246f, 0.984f, -0.0230f);
             s.Place(V(0f, -0.004f, -0.0312f));
             s.Turned(satin, new[] { 0.0185f, 0.002f, 0.0185f, -0.0015f, 0.0160f, -0.0022f, 0.0150f, -0.0012f }, 40); s.Turned(gloss, new[] { 0.0155f, -0.0008f, 0f, -0.0012f }, 32);
-            s.Strokes(satin, new[] { new float[] { 0, 0, 0, 1, .55f, 1, .86f, .86f, 1, .62f, 1, .38f, .86f, .14f, .55f, 0, 0, 0 } }, V(-0.0055f, -0.0065f, -0.0024f), 0.011f, 0.013f, 0.0024f);   // D for DriveSim
+            s.Pen(satin, new[] { new float[] { 0, 0, 0, 1, .55f, 1, .86f, .86f, 1, .62f, 1, .38f, .86f, .14f, .55f, 0, 0, 0 } }, V(-0.0055f, -0.0065f, -0.0024f), 0.011f, 0.013f, 0.0024f);   // D for DriveSim
             s.Flush(wheelSpin);
         }
 

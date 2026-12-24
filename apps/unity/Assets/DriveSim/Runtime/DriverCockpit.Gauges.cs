@@ -163,7 +163,7 @@ namespace DriveSim.Game
                 for (int i = 0; i < 10; i++)
                 {
                     var d = new ShapeSink(); var tmp = Child("digit", root, Vector3.zero, Quaternion.identity);
-                    d.Strokes(print, Figures[i], new Vector3(-FigureW * 0.5f, -FigureH * 0.5f, 0f), FigureW, FigureH, FigureLine); d.Flush(tmp);
+                    d.Pen(print, Figures[i], new Vector3(-FigureW * 0.5f, -FigureH * 0.5f, 0f), FigureW, FigureH, FigureLine); d.Flush(tmp);
                     digitMesh[i] = tmp.GetComponentInChildren<MeshFilter>().sharedMesh; Destroy(tmp.gameObject);
                 }
             }
@@ -181,8 +181,8 @@ namespace DriveSim.Game
             // Under the sign the coolant's temperature and the fuel.
             Vector3 heat = new Vector3(0f, -0.004f, 0f), fuel = new Vector3(0f, -0.037f, 0f);
             s.Place(at + tip * new Vector3(0f, 0f, 0.0045f), tip); Small(s, heat, "C", "H", 0.88f, 1f); Small(s, fuel, "E", "F", 0f, 0.12f);
-            s.Strokes(dim, new[] { new float[] { .5f, .35f, .5f, 1 }, new float[] { .5f, .95f, .75f, .95f }, new float[] { .5f, .72f, .75f, .72f }, new float[] { 0, .1f, .25f, .2f, .5f, .1f, .75f, .2f, 1, .1f }, new float[] { .38f, .35f, .62f, .35f } }, heat + new Vector3(-0.004f, -0.0125f, 0f), 0.008f, 0.0085f, 0.0010f);   // a thermometer in water
-            s.Strokes(dim, new[] { new float[] { 0, 0, 0, 1, .6f, 1, .6f, 0, 0, 0 }, new float[] { 0, .55f, .6f, .55f }, new float[] { .6f, .45f, .8f, .45f, .8f, .1f, 1, .1f, 1, .75f, .8f, .95f } }, fuel + new Vector3(-0.0035f, -0.0125f, 0f), 0.007f, 0.0075f, 0.0009f);   // a petrol pump
+            s.Pen(dim, new[] { new float[] { .5f, .35f, .5f, 1 }, new float[] { .5f, .95f, .75f, .95f }, new float[] { .5f, .72f, .75f, .72f }, new float[] { 0, .1f, .25f, .2f, .5f, .1f, .75f, .2f, 1, .1f }, new float[] { .38f, .35f, .62f, .35f } }, heat + new Vector3(-0.004f, -0.0125f, 0f), 0.008f, 0.0085f, 0.0010f);   // a thermometer in water
+            s.Pen(dim, new[] { new float[] { 0, 0, 0, 1, .6f, 1, .6f, 0, 0, 0 }, new float[] { 0, .55f, .6f, .55f }, new float[] { .6f, .45f, .8f, .45f, .8f, .1f, 1, .1f, 1, .75f, .8f, .95f } }, fuel + new Vector3(-0.0035f, -0.0125f, 0f), 0.007f, 0.0075f, 0.0009f);   // a petrol pump
             s.Place(Vector3.zero);
             tempNeedle = Needle(Child("temperature", mid, heat + new Vector3(0f, 0f, -0.0012f), Quaternion.identity), SmallR * 1.02f, 0.0016f, 0.0030f); fuelNeedle = Needle(Child("fuel", mid, fuel + new Vector3(0f, 0f, -0.0012f), Quaternion.identity), SmallR * 1.02f, 0.0016f, 0.0030f);
 
@@ -208,8 +208,8 @@ namespace DriveSim.Game
             Material satin = Mat(Satin, false, 0.55f, Grain.Brushed); const float R = DialR;
             Vector3 at = ClusterAt + ClusterTip * new Vector3(x, 0f, 0f);
             s.Place(at, ClusterTip);
-            s.Turned(satin, new[] { R * 1.08f, 0.004f, R * 1.08f, -0.004f, R * 1.04f, -0.006f, R * 1.015f, -0.001f }, 64);
-            s.Turned(Mat(GameUI.LineStrong, true), new[] { R * 1.02f, 0.0016f, R * 0.985f, 0.0016f }, 64); s.Turned(Mat(Face, true), new[] { R * 0.99f, 0.002f, 0f, 0.002f }, 64);
+            s.Turned(satin, new[] { R * 1.08f, 0.004f, R * 1.08f, -0.004f, R * 1.04f, -0.006f, R * 1.015f, -0.001f }, 120);
+            s.Turned(Mat(GameUI.LineStrong, true), new[] { R * 1.02f, 0.0016f, R * 0.985f, 0.0016f }, 120); s.Turned(Mat(Face, true), new[] { R * 0.99f, 0.002f, 0f, 0.002f }, 120);
             if (x > 0f) s.Place(ClusterAt + ClusterTip * new Vector3(-x, 0f, 0f), ClusterTip);   // the speed's scale is drawn first
             return Child("dial", root, at + ClusterTip * new Vector3(0f, 0f, -0.004f), ClusterTip);
         }
@@ -226,7 +226,7 @@ namespace DriveSim.Game
             var t = Child("needle", dial, new Vector3(0f, 0f, -0.0010f), Quaternion.identity);
             var s = new ShapeSink(); s.Taper(Mat(GameUI.Accent, true), new Vector3(0f, -DialR * 0.08f, 0f), new Vector3(0f, DialR * 0.86f, 0f), DialR * 0.09f, DialR * 0.014f); s.Flush(t);
             ink = t.GetComponentInChildren<Renderer>();
-            s.Turned(Mat(GameUI.Card, true), new[] { DialR * 0.12f, -0.0026f, 0f, -0.0032f }, 32); s.Flush(dial);
+            s.Turned(Mat(GameUI.Card, true), new[] { DialR * 0.12f, -0.0026f, 0f, -0.0032f }, 48); s.Flush(dial);
             return t;
         }
 
@@ -240,7 +240,7 @@ namespace DriveSim.Game
                 if (i < N) { int a = i * 2; new[] { a, a + 1, a + 3, a, a + 3, a + 2 }.CopyTo(sweepAll, i * 6); }
             }
             sweep = new Mesh { name = "rev band", hideFlags = HideFlags.DontSave }; sweep.MarkDynamic(); sweep.vertices = v; sweep.normals = n; sweep.triangles = sweepAll; sweep.RecalculateBounds();
-            var t = Child("band", dial, new Vector3(0f, 0f, 0.0030f), Quaternion.identity); t.gameObject.AddComponent<MeshFilter>().sharedMesh = sweep;
+            var t = Child("band", dial, new Vector3(0f, 0f, 0.0018f), Quaternion.identity); t.gameObject.AddComponent<MeshFilter>().sharedMesh = sweep;
             var r = t.gameObject.AddComponent<MeshRenderer>(); r.sharedMaterial = Mat(GameUI.Accent, true); r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
             sweepShown = -1;
         }
@@ -254,9 +254,12 @@ namespace DriveSim.Game
         /// <summary>A band along part of a circle, between two needle angles.</summary>
         static void Bow(ShapeSink s, Material m, Vector3 mid, float r, float from, float to, float w)
         {
-            int N = Mathf.Max(8, Mathf.CeilToInt(Mathf.Abs(to - from) / 5f)); var p = new float[N * 2 + 2];
-            for (int i = 0; i <= N; i++) { Vector3 q = mid + Out(Mathf.Lerp(from, to, i / (float)N)) * r; p[i * 2] = q.x; p[i * 2 + 1] = q.y; }
-            s.Strokes(m, new[] { p }, Vector3.zero, 1f, 1f, w);
+            int N = Mathf.Max(8, Mathf.CeilToInt(Mathf.Abs(to - from) / 3f));
+            for (int i = 0; i < N; i++)
+            {
+                Vector3 a = mid + Out(Mathf.Lerp(from, to, i / (float)N)) * r, b = mid + Out(Mathf.Lerp(from, to, (i + 1f) / N)) * r, da = (a - mid).normalized * (w * 0.5f), db = (b - mid).normalized * (w * 0.5f);
+                s.Flat(m, a - da, a + da, b + db, b - db);
+            }
         }
 
         /// <summary>A small gauge: a scale over the top with a letter at each end, and a red part.</summary>
@@ -265,7 +268,7 @@ namespace DriveSim.Game
             Material print = Mat(Print, true), red = Mat(WarnRed, true);
             Bow(s, Mat(PrintSoft, true), mid, SmallR, SmallDeg(0f), SmallDeg(1f), 0.0008f);
             Bow(s, red, mid, SmallR, SmallDeg(redFrom), SmallDeg(redTo), 0.0020f);
-            for (int k = 0; k <= 4; k++) { Vector3 d = Out(SmallDeg(k / 4f)), a = mid + d * SmallR * (k % 2 == 0 ? 0.78f : 0.86f), b = mid + d * SmallR; s.Strokes(print, new[] { new[] { a.x, a.y, b.x, b.y } }, Vector3.zero, 1f, 1f, 0.0010f); }
+            for (int k = 0; k <= 4; k++) { Vector3 d = Out(SmallDeg(k / 4f)), a = mid + d * SmallR * (k % 2 == 0 ? 0.78f : 0.86f), b = mid + d * SmallR; s.Pen(print, new[] { new[] { a.x, a.y, b.x, b.y } }, Vector3.zero, 1f, 1f, 0.0010f); }
             Text(s, print, left, mid + new Vector3(-SmallR * 0.80f, -0.0005f, 0f), 0.0056f); Text(s, print, right, mid + new Vector3(SmallR * 0.80f, -0.0005f, 0f), 0.0056f);
         }
 
@@ -282,17 +285,17 @@ namespace DriveSim.Game
 
         static readonly Dictionary<char, float[][]> Letters = new Dictionary<char, float[][]>
         {
-            { 'k', new[] { new float[] { 0, 1, 0, 0 }, new float[] { .9f, .65f, 0, .28f }, new float[] { .35f, .42f, 1, 0 } } }, { 'm', new[] { new float[] { 0, 0, 0, .65f, 1, .65f, 1, 0 }, new float[] { .5f, .65f, .5f, 0 } } },
-            { '/', new[] { new float[] { .1f, -.1f, .9f, 1 } } }, { 'h', new[] { new float[] { 0, 1, 0, 0 }, new float[] { 0, .62f, 1, .62f, 1, 0 } } }, { 'x', new[] { new float[] { 0, 0, 1, .65f }, new float[] { 0, .65f, 1, 0 } } },
-            { 'r', new[] { new float[] { .2f, 0, .2f, .65f, .9f, .65f } } }, { 'i', new[] { new float[] { .5f, 0, .5f, .65f }, new float[] { .5f, .88f, .5f, .95f } } }, { 'n', new[] { new float[] { 0, 0, 0, .65f, 1, .65f, 1, 0 } } },
-            { 'C', new[] { new float[] { 1, 1, 0, 1, 0, 0, 1, 0 } } }, { 'H', new[] { new float[] { 0, 0, 0, 1 }, new float[] { 1, 0, 1, 1 }, new float[] { 0, .5f, 1, .5f } } },
+            { 'k', new[] { new float[] { 0, 1, 0, 0 }, new float[] { .9f, .65f, 0, .28f }, new float[] { .35f, .42f, 1, 0 } } }, { 'm', new[] { new float[] { -.05f, .65f, -.05f, 0 }, Join(Oval(.225f, .45f, .275f, .20f, 180f, 0f), .5f, 0), Join(Oval(.775f, .45f, .275f, .20f, 180f, 0f), 1.05f, 0) } },
+            { '/', new[] { new float[] { .1f, -.1f, .9f, 1 } } }, { 'h', new[] { new float[] { 0, 1, 0, 0 }, Join(Oval(.5f, .40f, .5f, .25f, 180f, 0f), 1, 0) } }, { 'x', new[] { new float[] { 0, 0, 1, .65f }, new float[] { 0, .65f, 1, 0 } } },
+            { 'r', new[] { new float[] { .2f, 0, .2f, .65f }, Oval(.72f, .38f, .52f, .27f, 180f, 75f) } }, { 'i', new[] { new float[] { .5f, 0, .5f, .65f }, new float[] { .5f, .88f, .5f, .95f } } }, { 'n', new[] { new float[] { 0, 0, 0, .65f }, Join(Oval(.5f, .40f, .5f, .25f, 180f, 0f), 1, 0) } },
+            { 'C', new[] { Oval(.55f, .5f, .55f, .5f, 48f, 312f) } }, { 'H', new[] { new float[] { 0, 0, 0, 1 }, new float[] { 1, 0, 1, 1 }, new float[] { 0, .5f, 1, .5f } } },
             { 'E', new[] { new float[] { 1, 1, 0, 1, 0, 0, 1, 0 }, new float[] { 0, .5f, .8f, .5f } } }, { 'F', new[] { new float[] { 1, 1, 0, 1, 0, 0 }, new float[] { 0, .5f, .8f, .5f } } },
         };
 
         static void Text(ShapeSink s, Material m, string t, Vector3 mid, float h)
         {
             float w = h * 0.54f, gap = h * 0.32f, x = -(t.Length * w + (t.Length - 1) * gap) * 0.5f;
-            foreach (char c in t) { s.Strokes(m, c >= '0' && c <= '9' ? Figures[c - '0'] : Letters[c], mid + new Vector3(x, -h * 0.5f, 0f), w, h, h * 0.15f); x += w + gap; }
+            foreach (char c in t) { s.Pen(m, c >= '0' && c <= '9' ? Figures[c - '0'] : Letters[c], mid + new Vector3(x, -h * 0.5f, 0f), w, h, h * 0.15f); x += w + gap; }
         }
 
         static float[] Ring(float x, float y, float r, float from, float to) { return Oval(x, y, r, r, from, to); }
@@ -318,17 +321,14 @@ namespace DriveSim.Game
         static GameObject Icon(Transform parent, Material m, Vector3 mid, float w, float h, float line, params float[][] shape)
         {
             var t = Child("lamp", parent, mid, Quaternion.identity);
-            var s = new ShapeSink(); s.Strokes(m, shape, new Vector3(-w * 0.5f, -h * 0.5f, 0f), w, h, line); s.Flush(t);
+            var s = new ShapeSink(); s.Pen(m, shape, new Vector3(-w * 0.5f, -h * 0.5f, 0f), w, h, line); s.Flush(t);
             return t.gameObject;
         }
 
         static Renderer Arrow(Transform parent, Material m, Vector3 mid, float side)
         {
-            // Filled by drawing its lines close together.
-            var lines = new List<float[]>(); for (int i = -2; i <= 2; i++) lines.Add(new float[] { side * -0.9f, i * 0.11f, side * 0.2f, i * 0.11f });
-            for (int i = 0; i <= 14; i++) { float k = i / 14f; lines.Add(new float[] { side * Mathf.Lerp(0.1f, 0.9f, k), -(1f - k) * 0.85f, side * Mathf.Lerp(0.1f, 0.9f, k), (1f - k) * 0.85f }); }
-            var t = Child("blinker lamp", parent, mid, Quaternion.identity);
-            var s = new ShapeSink(); s.Strokes(m, lines.ToArray(), Vector3.zero, 0.0085f, 0.0075f, 0.0010f); s.Flush(t);
+            var t = Child("blinker lamp", parent, mid, Quaternion.identity); var s = new ShapeSink();
+            s.Taper(m, new Vector3(side * 0.0008f, 0f, 0f), new Vector3(side * 0.0080f, 0f, 0f), 0.0135f, 0f); s.Taper(m, new Vector3(side * -0.0078f, 0f, 0f), new Vector3(side * 0.0010f, 0f, 0f), 0.0044f, 0.0044f); s.Flush(t);
             return t.GetComponentInChildren<Renderer>();
         }
 

@@ -251,6 +251,62 @@ namespace DriveSim.Game
                 }
         }
 
+        /// <summary>As Strokes, but drawn as with a round pen: bends of less than 65 degrees become curves, and corners and ends are
+        /// rounded. For print that is seen close to.</summary>
+        public void Pen(Material m, float[][] strokes, Vector3 corner, float w, float h, float width)
+        {
+            foreach (var s in strokes)
+            {
+                int n = s.Length / 2; var p = new Vector2[n]; for (int i = 0; i < n; i++) p[i] = new Vector2(s[i * 2] * w, s[i * 2 + 1] * h);
+                bool closed = n > 3 && (p[0] - p[n - 1]).magnitude < 1e-5f; var tangent = new Vector2[n]; var bends = new bool[n];
+                for (int i = 0; i < n; i++)
+                {
+                    if (!closed && (i == 0 || i == n - 1)) continue;
+                    Vector2 a = p[i] - p[i == 0 ? n - 2 : i - 1], b = p[i == n - 1 ? 1 : i + 1] - p[i]; float la = a.magnitude, lb = b.magnitude; a /= la; b /= lb;
+                    if (Vector2.Dot(a, b) < 0.42f) continue;
+                    bends[i] = true; tangent[i] = la > 1.8f * lb ? a : lb > 1.8f * la ? b : (a * lb + b * la).normalized;   // a long straight stays straight
+                }
+                var line = new List<Vector2>(); var way = new List<Vector2>();
+                for (int i = 0; i + 1 < n; i++)
+                {
+                    Vector2 d = p[i + 1] - p[i]; float len = d.magnitude; d /= len;
+                    Vector2 t0 = bends[i] ? tangent[i] : d, t1 = bends[i + 1] ? tangent[i + 1] : d;
+                    if (!bends[i] && bends[i + 1]) t0 = d * (2f * Vector2.Dot(d, t1)) - t1; else if (bends[i] && !bends[i + 1]) t1 = d * (2f * Vector2.Dot(d, t0)) - t0;
+                    int parts = Mathf.Clamp(Mathf.CeilToInt(Mathf.Acos(Mathf.Clamp(Vector2.Dot(t0, t1), -1f, 1f)) * Mathf.Rad2Deg / 9f), 1, 8);
+                    if (!bends[i] || i == 0) { line.Add(p[i]); way.Add(t0); }
+                    for (int k = 1; k <= parts; k++)
+                    {
+                        float u = k / (float)parts, v = 1f - u;
+                        line.Add(p[i] * (v * v * (1f + 2f * u)) + p[i + 1] * (u * u * (3f - 2f * u)) + (t0 * (v * v * u) - t1 * (u * u * v)) * len);
+                        way.Add((t0 * v + t1 * u).normalized);
+                    }
+                    if (!bends[i + 1]) { Ribbon(m, corner, line, way, width); line.Clear(); way.Clear(); }
+                }
+                if (line.Count > 1) Ribbon(m, corner, line, way, width);
+                for (int i = 0; i < n; i++) if (!bends[i]) Dot(m, corner + (Vector3)p[i], width * 0.5f);
+            }
+        }
+
+        void Ribbon(Material m, Vector3 corner, List<Vector2> line, List<Vector2> way, float width)
+        {
+            Vector3 n = Vector3.back;
+            for (int i = 0; i + 1 < line.Count; i++)
+            {
+                Vector3 a = corner + (Vector3)line[i], b = corner + (Vector3)line[i + 1], oa = new Vector3(-way[i].y, way[i].x, 0f) * (width * 0.5f), ob = new Vector3(-way[i + 1].y, way[i + 1].x, 0f) * (width * 0.5f);
+                Quad(m, a - oa, b - ob, b + ob, a + oa, n, n, n, n);
+            }
+        }
+
+        void Dot(Material m, Vector3 at, float r)
+        {
+            const int N = 12; Vector3 n = Vector3.back;
+            for (int i = 0; i < N; i++)
+            {
+                float a = Mathf.PI * 2f * i / N, b = Mathf.PI * 2f * (i + 1) / N;
+                Tri(m, at, at + new Vector3(Mathf.Cos(b), Mathf.Sin(b), 0f) * r, at + new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f) * r, n, n, n);
+            }
+        }
+
         /// <summary>A bent sheet through rows of points, equally many in each: panels, pillars and linings. It faces towards.</summary>
         public void Sheet(Material m, Vector3[][] rows, Vector3 towards)
         {
@@ -271,6 +327,9 @@ namespace DriveSim.Game
             Vector3 d = (b - a).normalized, o = new Vector3(-d.y, d.x, 0f) * 0.5f, n = Vector3.back;
             Quad(m, a - o * wa, b - o * wb, b + o * wb, a + o * wa, n, n, n, n);
         }
+
+        /// <summary>Four corners facing -z.</summary>
+        public void Flat(Material m, Vector3 a, Vector3 b, Vector3 c, Vector3 d) { Vector3 n = Vector3.back; Quad(m, a, b, c, d, n, n, n, n); }
 
         /// <summary>One object per material under parent. They cast and take no shadows.</summary>
         public void Flush(Transform parent)

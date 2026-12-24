@@ -18,7 +18,7 @@ namespace DriveSim.Game
     {
         const string Folder = "DriveSim/CC0/People/";
         /// <summary>One entry per body. Old and child change how they move; share is how common they are.</summary>
-        struct Body { public string Name; public bool Old, Child; public int Share, Clothes; }
+        struct Body { public string Name; public bool Old, Child, InCar; public int Share, Clothes; }
         static readonly Body[] Bodies =
         {
             new Body { Name = "man-a", Share = 3, Clothes = 2 }, new Body { Name = "man-b", Share = 3, Clothes = 2 }, new Body { Name = "man-c", Share = 3, Clothes = 1, Old = true },
@@ -26,6 +26,8 @@ namespace DriveSim.Game
             new Body { Name = "man-g", Share = 2, Clothes = 2 }, new Body { Name = "man-h", Share = 2, Clothes = 1 }, new Body { Name = "man-i", Share = 4, Clothes = 2 },
             new Body { Name = "woman-a", Share = 5, Clothes = 2 }, new Body { Name = "woman-b", Share = 5, Clothes = 2 }, new Body { Name = "woman-c", Share = 6, Clothes = 2 },
             new Body { Name = "woman-e", Share = 4, Clothes = 1 }, new Body { Name = "woman-f", Share = 4, Clothes = 1 }, new Body { Name = "child-a", Share = 3, Clothes = 2, Child = true },
+            // The two in the learner's car: seen from half a metre, so in one fine version only, and never on the pavement (share 0).
+            new Body { Name = "instructor", Clothes = 1, InCar = true }, new Body { Name = "learner", Clothes = 1, InCar = true },
         };
 
         // ---- the joints. Children turn with their parents; every one is optional.
@@ -116,7 +118,7 @@ namespace DriveSim.Game
                 if (t.name == "handR") hand = t;
             }
             var skins = model.GetComponentsInChildren<SkinnedMeshRenderer>(true);
-            if (skins.Length < 3 || System.Array.IndexOf(joint, null) >= 0) { Missing(path, "has " + skins.Length + " skinned meshes, or a joint is missing"); Destroy(model); System.Array.Clear(joint, 0, joint.Length); return false; }
+            if (skins.Length < (b.InCar ? 1 : 3) || System.Array.IndexOf(joint, null) >= 0) { Missing(path, "has " + skins.Length + " skinned meshes, or a joint is missing"); Destroy(model); System.Array.Clear(joint, 0, joint.Length); return false; }
 
             Material m;
             if (!Clothes.TryGetValue(texture.name, out m) || m == null)

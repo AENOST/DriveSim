@@ -140,7 +140,7 @@ namespace DriveSim.Game
             if (!unlit && LookMat.Surface != null) s = LookMat.Surface;
             m = new Material(s) { color = c };
             if (!unlit) VisualLook.Matte(m, gloss);
-            if (grain != Grain.None) { m.mainTexture = CockpitGrain.Of(grain); float k = 1f / CockpitGrain.Tile(grain); m.mainTextureScale = new Vector2(k, k); if (!unlit) LookMat.Detail(m, 1f, 0.35f, 60f); }
+            if (grain != Grain.None) { m.mainTexture = CockpitGrain.Of(grain); float k = 1f / CockpitGrain.Tile(grain); m.mainTextureScale = new Vector2(k, k); if (!unlit) LookMat.Detail(m, grain == Grain.Leather || grain == Grain.Cloth ? 0.5f : 1f, 0.12f, 60f); }
             mats[key] = m;
             return m;
         }

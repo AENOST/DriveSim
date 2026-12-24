@@ -417,7 +417,7 @@ when you look straight ahead, as in a real car.
 
 - **Your hands** (`HandShape.cs`): a hand's form worked out as a distance field and turned into one mesh with 17 joints, skin and
   nails painted in code. No assets. About 24 500 triangles a hand on a computer and 9 400 on a phone, made once.
-- **From outside** the learner (CC0 body `man-h`) and the instructor sit in the car too, so you see both when you move the camera round.
+- **From outside** the learner (`People/learner`) and the instructor sit in the car too, so you see both when you move the camera round.
 - **How they steer** (`WheelHands.cs`): a quarter to three, round with the wheel, and when an arm has come as far as is
   comfortable that hand takes a new hold while the other keeps the wheel. They never cross. When the wheel is held still for a
   while they go back to where the dials are free. The left hand stretches to the stalk when the blinker is set, the right one goes
@@ -427,16 +427,19 @@ when you look straight ahead, as in a real car.
   turns are true to a real car (15 to 1); big ones are held back, so full lock shows as about 250 degrees where a real wheel
   would go 470. In a sudden full turn the car answers before the wheel has come all the way round. Hands let go and land at the
   wheel's own speed. The car's handling is unchanged.
-- **The instructor** (`DriverCockpit.People.cs`, `PedestrianFigure.Seated.cs`): one of the CC0 people already in the town, sitting, with a
-  seat belt. A woman, because the voice is. She looks at the road, now and then in the mirror or at you.
-- **When she takes the wheel** (`Simulation.Steering`), she leans over and holds its upper right until she hands it back. Her arm
-  then covers part of the map screen.
+- **The instructor** (`DriverCockpit.People.cs`, `PedestrianFigure.Seated.cs`): her own body and head (`People/instructor`, see `ASSETS.md`),
+  much finer than the people in the street, with the same hands as yours and a seat belt. A woman, because the voice is.
+- **How she moves**: her body gives a little when you brake, speed up or turn, she looks into the bend, in the mirror and at you, breathes
+  and shifts in the seat. She moves a hand while the voice speaks, if the voice is in the build (`DRIVESIM_VOICE`).
+- **When she takes the wheel** (`Simulation.Steering`): the eyes go first, then the hand, then the back follows. She holds the wheel low on
+  her side while your right hand makes room above, and lets go fingers first.
+- **Cost**: the two people are about 71,000 triangles together, without hands. Not measured on a phone.
 - All of it only shows; nothing here feeds the simulation.
 
 ## A cockpit that fits the car (2026-12-24)
 
 - **Shape** (`DriverCockpit.Cabin.cs`): laid out after a newer Volvo S60: upright centre screen between tall vents, wood and metal
-  strips, few buttons, a three-spoke wheel. Built from general knowledge, not from photos or measurements of that cabin, and with our own
+  strips, few buttons, a three-spoke wheel with a small key field (48 x 27 mm) in each side spoke. Built from general knowledge, not from photos or measurements of that cabin, and with our own
   D badge. Roof, windscreen, side glass and bonnet were measured from the car model, so inside and outside agree. That model has the older S60 body.
 - **Seat**: the eye is `DriverCockpit.EyeInCar`, at the driver's head. The picture is 94 degrees wide at 16:9 and 106 at 21:9
   (`ChaseCamera.SeatFov`), and gets 3 degrees taller at speed. In the driver's view nothing of the outer body is drawn but the bonnet.

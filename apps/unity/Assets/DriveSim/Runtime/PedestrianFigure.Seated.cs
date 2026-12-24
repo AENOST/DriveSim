@@ -11,8 +11,9 @@ namespace DriveSim.Game
         {
             public Vector3 Hips;                 // where the hip joints are
             public float Lean, Twist, Tip;       // the back: against the seat, round, over to the left
-            public float LookTurn, LookDown;     // the head, positive to the right and down
+            public float LookTurn, LookDown, LookTilt;   // the head, positive to the right, down, and over to the left
             public Vector3 LeftHand, RightHand;  // the wrists
+            public Vector3 LeftOut, RightOut;    // where the elbows point; nothing said: down, out and back
             public Quaternion LeftTurn, RightTurn;   // the hands: +z along the fingers, +y out of the back of the hand
         }
 
@@ -72,13 +73,16 @@ namespace DriveSim.Game
             Turn(J.ShinL, X(47f)); Turn(J.ShinR, X(52f)); Turn(J.FootL, X(12f)); Turn(J.FootR, X(8f));
             Turn(J.Spine, Quaternion.Euler(-s.Lean * 0.4f, s.Twist * 0.5f, s.Tip * 0.5f));
             Turn(J.Chest, Quaternion.Euler(s.Lean * 0.15f, s.Twist * 0.5f, s.Tip * 0.5f));
-            Turn(J.Head, Quaternion.Euler(s.Lean * 0.85f + s.LookDown, s.LookTurn - s.Twist, -s.Tip * 0.8f));
+            Turn(J.Head, Quaternion.Euler(s.Lean * 0.85f + s.LookDown, s.LookTurn - s.Twist, s.LookTilt - s.Tip * 0.8f));
             Transform cabin = transform.parent; Vector3 up = cabin.up, right = cabin.right;
             bodyRoot.localPosition = bodyRest; Vector3 hip = (joint[(int)J.ThighL].position + joint[(int)J.ThighR].position) * 0.5f;
             transform.position += cabin.TransformPoint(s.Hips) - hip;
-            Reach(J.ArmL, J.ForeL, 0, upperL, lowerL, cabin.TransformPoint(s.LeftHand), -up * 0.8f - right * 0.6f - cabin.forward * 0.4f, cabin.rotation * s.LeftTurn);
-            Reach(J.ArmR, J.ForeR, 1, upperR, lowerR, cabin.TransformPoint(s.RightHand), -up * 0.8f + right * 0.6f - cabin.forward * 0.4f, cabin.rotation * s.RightTurn);
+            Reach(J.ArmL, J.ForeL, 0, upperL, lowerL, cabin.TransformPoint(s.LeftHand), s.LeftOut.sqrMagnitude < 1e-6f ? -up * 0.8f - right * 0.6f - cabin.forward * 0.4f : cabin.rotation * s.LeftOut, cabin.rotation * s.LeftTurn);
+            Reach(J.ArmR, J.ForeR, 1, upperR, lowerR, cabin.TransformPoint(s.RightHand), s.RightOut.sqrMagnitude < 1e-6f ? -up * 0.8f + right * 0.6f - cabin.forward * 0.4f : cabin.rotation * s.RightOut, cabin.rotation * s.RightTurn);
         }
+
+        /// <summary>Where an elbow is now, in the world: 0 the left one, 1 the right one.</summary>
+        public Vector3 ElbowNow(int side) { return joint[(int)(side == 0 ? J.ForeL : J.ForeR)].position; }
 
         /// <summary>Two bones to a place, the elbow towards out.</summary>
         void Reach(J arm, J fore, int side, float a, float b, Vector3 to, Vector3 elbow, Quaternion turn)

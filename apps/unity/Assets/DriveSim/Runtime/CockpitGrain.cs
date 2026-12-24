@@ -1,4 +1,4 @@
-// The cabin's surfaces: leather grain, woven cloth, brushed metal, open-pored wood and carpet, as small textures made
+// The cabin's surfaces: leather grain, close felt, brushed metal, open-pored wood and carpet, as small textures made
 // in code that multiply the material's own colour. ShapeSink lays them on in metres, so the grain is the same size on
 // every part.
 using UnityEngine;
@@ -13,7 +13,7 @@ namespace DriveSim.Game
         static readonly Texture2D[] made = new Texture2D[6];
 
         /// <summary>How many metres one tile covers.</summary>
-        public static float Tile(Grain g) { return g == Grain.Wood ? 0.40f : g == Grain.Brushed ? 0.12f : g == Grain.Leather ? 0.065f : g == Grain.Cloth ? 0.05f : 0.09f; }
+        public static float Tile(Grain g) { return g == Grain.Wood ? 0.40f : g == Grain.Brushed ? 0.12f : g == Grain.Leather ? 0.050f : g == Grain.Cloth ? 0.030f : 0.09f; }
 
         public static Texture2D Of(Grain g)
         {
@@ -25,14 +25,8 @@ namespace DriveSim.Game
                 for (int x = 0; x < Size; x++)
                 {
                     float u = x / (float)Size, v = y / (float)Size, a;
-                    if (g == Grain.Leather) a = Cells(u * 22f, v * 22f, 22) * (0.93f + 0.07f * Noise(u * 5f, v * 5f, 5));
-                    else if (g == Grain.Cloth)
-                    {
-                        // Over and under: every other thread on top.
-                        float tu = u * 24f, tv = v * 24f; bool over = ((int)tu + (int)tv) % 2 == 0;
-                        float across = Mathf.Abs(Mathf.Repeat(over ? tu : tv, 1f) - 0.5f) * 2f;
-                        a = (over ? 1f : 0.93f) - 0.14f * across * across - 0.07f * Hash(x, y);
-                    }
+                    if (g == Grain.Leather) a = Cells(u * 44f, v * 44f, 44) * (0.97f + 0.03f * Noise(u * 5f, v * 5f, 5));   // about 1 mm: from the seat it reads as smooth
+                    else if (g == Grain.Cloth) a = 0.95f + 0.03f * Noise(u * 90f, v * 90f, 90) + 0.02f * Noise(u * 23f, v * 23f, 23);   // close felt, without a pattern to shimmer
                     else if (g == Grain.Brushed) a = 0.86f + 0.10f * Noise(u * 3f, v * 128f, 3, 128) + 0.04f * Hash(x, y);
                     else if (g == Grain.Wood)
                     {
@@ -44,7 +38,7 @@ namespace DriveSim.Game
                     px[y * Size + x] = new Color(a, a, a, 1f);
                 }
             var t = new Texture2D(Size, Size, TextureFormat.RGB24, true) { name = "grain " + g, wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = 4, hideFlags = HideFlags.DontSave };
-            LookMat.AddRelief(t, px, Size, g == Grain.Leather ? 1.6f : g == Grain.Wood ? 0.6f : 0.9f);
+            LookMat.AddRelief(t, px, Size, g == Grain.Leather ? 0.9f : g == Grain.Wood ? 0.6f : 0.7f);
             t.SetPixels(px); t.Apply(true, true);
             return made[k] = t;
         }
@@ -66,7 +60,7 @@ namespace DriveSim.Game
             return Mathf.Lerp(Mathf.Lerp(a, b, fx), Mathf.Lerp(c, d, fx), fy);
         }
 
-        /// <summary>Pebbled leather: light pebbles with dark creases where two of them meet.</summary>
+        /// <summary>Fine leather: small pebbles with shallow creases where two of them meet.</summary>
         static float Cells(float x, float y, int n)
         {
             int i = Mathf.FloorToInt(x), j = Mathf.FloorToInt(y); float first = 9f, second = 9f;
@@ -78,7 +72,7 @@ namespace DriveSim.Game
                     float d = Mathf.Sqrt(px * px + py * py);
                     if (d < first) { second = first; first = d; } else if (d < second) second = d;
                 }
-            return Mathf.Lerp(0.66f, 1f, Mathf.Clamp01((second - first) * 3.2f));
+            return Mathf.Lerp(0.90f, 1f, Mathf.Clamp01((second - first) * 3.2f));
         }
     }
 }

@@ -311,7 +311,7 @@ namespace DriveSim.Game
             }
 
             /// <summary>Where the wrist is, in the parent's space.</summary>
-            public Vector3 WristAt { get { return Root.localPosition + Root.localRotation * Side(Wrist, right); } }
+            public Vector3 WristAt { get { return Root.localPosition + Root.localRotation * (Side(Wrist, right) * Root.localScale.x); } }
 
             /// <summary>1 = closed round the bar, 0 = open and relaxed. reach: how much the fingers stretch, as towards a stalk.</summary>
             public void Close(float closed, float reach = 0f)
