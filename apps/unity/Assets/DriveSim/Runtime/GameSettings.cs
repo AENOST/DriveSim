@@ -13,6 +13,7 @@ namespace DriveSim.Game
         const string KLang = "drivesim.lang", KVoice = "drivesim.voice", KText = "drivesim.text",
                      KVolume = "drivesim.volume", KScheme = "drivesim.controls.scheme", KView = "drivesim.camera.view", KMap = "drivesim.minimap",
                      KWeather = "drivesim.look.weather", KEvening = "drivesim.look.evening", KGraphics = "drivesim.look.graphics",
+                     KSee = "drivesim.buttons.seethrough", KButtons = "drivesim.buttons.size",
                      KCourse = "drivesim.course.v1", KLesson = "drivesim.course.current";
 
         /// <summary>Raised after any setting changes, so the runner and the voice can follow at once.</summary>
@@ -39,6 +40,22 @@ namespace DriveSim.Game
             get { int v = PlayerPrefs.GetInt(KScheme, (int)ControlScheme.Buttons); return Enum.IsDefined(typeof(ControlScheme), v) ? (ControlScheme)v : ControlScheme.Buttons; }
             set { PlayerPrefs.SetInt(KScheme, (int)value); Save(); }
         }
+
+        /// <summary>How see-through the buttons on the road are, 0 (solid) to 0.8, in steps of 10 % (2026-12-23). Never quite
+        /// invisible: a pedal nobody can see is no pedal.</summary>
+        public static float SeeThrough
+        {
+            get { float v = PlayerPrefs.GetFloat(KSee, 0.2f); return float.IsNaN(v) ? 0.2f : Mathf.Clamp(v, 0f, 0.8f); }
+            set { PlayerPrefs.SetFloat(KSee, Mathf.Round(Mathf.Clamp(value, 0f, 0.8f) * 10f) / 10f); Save(); }
+        }
+
+        /// <summary>Smaller or larger than the size the screen gives by itself (SimCore HudSize).</summary>
+        public static ButtonSize Buttons
+        {
+            get { int v = PlayerPrefs.GetInt(KButtons, (int)ButtonSize.Normal); return Enum.IsDefined(typeof(ButtonSize), v) ? (ButtonSize)v : ButtonSize.Normal; }
+            set { PlayerPrefs.SetInt(KButtons, (int)value); Save(); }
+        }
+        public static float ButtonScale { get { return Buttons == ButtonSize.Small ? 0.85f : Buttons == ButtonSize.Large ? 1.2f : 1f; } }
 
         /// <summary>The minimap with the planned route (2026-12-14): on unless the learner turned it off.</summary>
         public static bool Minimap { get { return PlayerPrefs.GetInt(KMap, 1) != 0; } set { PlayerPrefs.SetInt(KMap, value ? 1 : 0); Save(); } }
@@ -81,6 +98,7 @@ namespace DriveSim.Game
 
     /// <summary>Saved as numbers: append only.</summary>
     public enum Weather { Clear = 0, Rain = 1, Fog = 2 }
+    public enum ButtonSize { Small = 0, Normal = 1, Large = 2 }
     public enum GraphicsLevel { Simple = 0, Medium = 1, Full = 2 }
 
     /// <summary>Where the camera sits. Saved as a number: append only.</summary>

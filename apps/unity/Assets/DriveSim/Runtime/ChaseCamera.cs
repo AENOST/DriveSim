@@ -140,7 +140,7 @@ namespace DriveSim.Game
         bool Free(Vector2 screenPos)
         {
             Vector2 gui = new Vector2(screenPos.x, Screen.height - screenPos.y);
-            if (gui.y < GameUI.Unit * 1.05f) return false;                       // pause, view, blinkers, score
+            if (gui.y < GameUI.Safe.y + GameUI.Edge + GameUI.Unit * 0.8f) return false;                       // pause, view, blinkers, score
             if (Speedometer.Area.Contains(gui) || Minimap.Area.Contains(gui)) return false;
             if (Runner != null && Runner.Controls != null && Runner.Controls.Covers(gui)) return false;
             return true;
@@ -203,7 +203,7 @@ namespace DriveSim.Game
             float u = GameUI.Unit;
             bool sv = GameSettings.Language != "en";
             string label = View == CameraView.Chase ? (sv ? "Förarvy" : "Driver view") : (sv ? "Bakifrån" : "Behind");
-            if (GUI.Button(new Rect(10f + u * 2.0f + u * 0.15f, 10f, u * 2.3f, u * 0.75f), label, GameUI.Pill)) Toggle();
+            if (GameUI.RoadButton(new Rect(GameUI.Safe.x + GameUI.Edge + u * 2.15f, GameUI.Safe.y + GameUI.Edge, u * 2.3f, u * 0.75f), label)) Toggle();
         }
     }
 }

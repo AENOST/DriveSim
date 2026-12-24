@@ -393,3 +393,14 @@ Kirill's list, and where each thing is. Built-in pipeline, gamma colours, no new
 - Unity says that surface shaders, which this look and the houses are built on, end with version 6.7.
 - **Street lamps are not Unity lights.** Each would draw every house around it once more. The nearest sixteen are added up in
   the shaders. People and cars use Unity's own shader and do not catch that light.
+
+## Sizes that follow the screen (2026-12-23)
+
+- **One place decides:** SimCore `HudSize` (tested on ten screens in `SimCore.Tests`). Speedometer, pedals, steering, blinkers, menus and
+  map each take a share of the screen, with a smallest size in real millimetres so a thumb still hits a pedal on a phone.
+- **Computer (1920x1080):** speedometer 112 -> 227 px. **Phone (2400x1080, 420 dpi):** 292 -> 248 px, pedals 16 % smaller.
+- **Notch, home bar, round corners:** everything keeps inside `GameUI.Safe` with 2 mm of air (`GameUI.Edge`).
+- **Settings, two rows:** how see-through the buttons are (0-80 %, never invisible) and smaller / normal / larger. The real buttons show
+  behind the settings card while you choose. Lists in the menus can be dragged with a finger.
+- **The game stays in landscape on a phone.** Upright, the steering and the pedals would overlap.
+- **Not tried on a real phone.** Sizes there come from the dpi the phone reports. `scripts/unity/HudCheck.cs` takes pictures at other sizes.
