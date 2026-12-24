@@ -6,6 +6,7 @@
 // Rounded panels are small textures made in code and nine-sliced by GUIStyle.border, so they stay crisp at any
 // size without image assets.
 using System.Collections.Generic;
+using DriveSim.Sim;
 using UnityEngine;
 
 namespace DriveSim.Game
@@ -20,14 +21,50 @@ namespace DriveSim.Game
             ActionInk = Color.white;
 
         static readonly Dictionary<long, Texture2D> textures = new Dictionary<long, Texture2D>();
-        static GUIStyle card, cardText, title, label, muted, button, selected, pill, remark;
+        static GUIStyle card, cardText, title, label, muted, button, selected, pill, remark, plate, plateText;
         static int sizedFor = -1;
 
-        /// <summary>A comfortable touch unit in pixels: about 9 mm, never more than a ninth of the screen height.</summary>
-        public static float Unit
+        /// <summary>Set only by the picture tool in the editor, to see another device's screen. Zero in the game.</summary>
+        public static float TestDpi; public static Rect TestSafe;
+
+        /// <summary>Pixels in a millimetre on this screen.</summary>
+        public static float PerMm { get { return (float)HudSize.PixelsPerMm(TestDpi > 0f ? TestDpi : Screen.dpi, Screen.width, Screen.height, Application.isMobilePlatform); } }
+
+        /// <summary>The unit menus and labels are built from; it follows the screen (SimCore HudSize).</summary>
+        public static float Unit { get { return (float)HudSize.MenuUnit(Screen.width, Screen.height, PerMm); } }
+
+        /// <summary>The part of the screen no notch or home bar covers, in GUI coordinates (y down).</summary>
+        public static Rect Safe
         {
-            get { float dpi = Screen.dpi > 0 ? Screen.dpi : 160f; return Mathf.Clamp(dpi * 0.36f, 40f, Screen.height / 9f); }
+            get
+            {
+                Rect s = TestSafe.width > 0f ? TestSafe : Screen.safeArea;
+                return s.width > 0f && s.height > 0f ? new Rect(s.x, Screen.height - s.y - s.height, s.width, s.height) : new Rect(0f, 0f, Screen.width, Screen.height);
+            }
         }
+
+        /// <summary>Air between the screen's edge and what is drawn: 2 mm, so a phone's round corners cut nothing off.</summary>
+        public static float Edge { get { return Mathf.Max(10f, PerMm * 2f); } }
+
+        /// <summary>How solid a button's plate is (the learner's setting). A pressed one always shows clearly.</summary>
+        public static float PlateAlpha(bool pressed) { float a = 1f - GameSettings.SeeThrough; return pressed ? Mathf.Max(a, 0.85f) : a; }
+        /// <summary>The words and arrows fade only half as much, so a button can always be found and read.</summary>
+        public static float InkAlpha { get { return 1f - GameSettings.SeeThrough * 0.5f; } }
+
+        /// <summary>A button over the road (pause, view, map), as see-through as the learner chose.</summary>
+        public static bool RoadButton(Rect r, string text)
+        {
+            Ensure();
+            Color keep = GUI.color;
+            GUI.color = Alpha(keep, keep.a * PlateAlpha(false));
+            bool pressed = GUI.Button(r, GUIContent.none, plate);
+            GUI.color = Alpha(keep, keep.a * InkAlpha);
+            GUI.Label(r, text, plateText);
+            GUI.color = keep;
+            return pressed;
+        }
+        /// <summary>The same plate for the blinkers and the gear, which read fingers themselves.</summary>
+        public static GUIStyle Plate { get { Ensure(); return plate; } }
 
         public static GUIStyle CardStyle { get { Ensure(); return card; } }
         public static GUIStyle CardText { get { Ensure(); return cardText; } }
@@ -79,6 +116,10 @@ namespace DriveSim.Game
             pill.border = new RectOffset(r, r, r, r);
             pill.padding = new RectOffset((int)(u * 0.3f), (int)(u * 0.3f), 4, 4);
 
+            plate = Panel(Rounded(Card, LineStrong, r), r);
+            plateText = Text(Ink, u * 0.3f, FontStyle.Bold, TextAnchor.MiddleCenter);
+            plateText.wordWrap = false;
+
             remark = Text(Ink, u * 0.34f, FontStyle.Bold, TextAnchor.MiddleCenter);
             remark.border = new RectOffset(r, r, r, r);
             remark.padding = new RectOffset((int)(u * 0.35f), (int)(u * 0.35f), (int)(u * 0.15f), (int)(u * 0.15f));
@@ -91,7 +132,7 @@ namespace DriveSim.Game
             return Rounded(Alpha(Card, 0.94f), edge, 12, 3);
         }
 
-        /// <summary>A pedal: a tall rounded plate with horizontal ribs, like a real one.</summary>
+        /// <summary>A pedal: a tall rounded plate with horizontal ribs, like a real one. Solid; the drawer sets how see-through.</summary>
         public static Texture2D Pedal(bool pressed)
         {
             long key = 0x5ED0L | (pressed ? 1L << 40 : 0);
@@ -99,9 +140,9 @@ namespace DriveSim.Game
             if (textures.TryGetValue(key, out t) && t != null) return t;
             const int w = 64, h = 128, rad = 14;
             t = New(w, h);
-            Color plate = pressed ? Alpha(Action, 0.94f) : Alpha(CardHover, 0.85f);
-            Color rib = pressed ? Alpha(Hex(0x064da8), 0.95f) : Alpha(Bg, 0.55f);
-            Color edge = pressed ? Accent : Alpha(LineStrong, 0.85f);
+            Color plate = pressed ? Action : CardHover;
+            Color rib = pressed ? Hex(0x064da8) : Color.Lerp(CardHover, Bg, 0.6f);
+            Color edge = pressed ? Accent : LineStrong;
             var px = new Color[w * h];
             for (int y = 0; y < h; y++)
                 for (int x = 0; x < w; x++)
@@ -119,7 +160,7 @@ namespace DriveSim.Game
             return t;
         }
 
-        /// <summary>A round touch button, half see-through so the town shows through it.</summary>
+        /// <summary>A round touch button. Solid; the drawer sets how see-through.</summary>
         public static Texture2D Disc(bool pressed)
         {
             long key = 0xD15CL | (pressed ? 1L << 40 : 0);
@@ -127,7 +168,7 @@ namespace DriveSim.Game
             if (textures.TryGetValue(key, out t) && t != null) return t;
             const int s = 96;
             t = New(s, s);
-            Color fill = pressed ? Alpha(Action, 0.93f) : Alpha(CardHover, 0.80f), edge = pressed ? Accent : Alpha(LineStrong, 0.85f);
+            Color fill = pressed ? Action : CardHover, edge = pressed ? Accent : LineStrong;
             var px = new Color[s * s];
             float c = (s - 1) / 2f, R = s / 2f - 1f;
             for (int y = 0; y < s; y++)

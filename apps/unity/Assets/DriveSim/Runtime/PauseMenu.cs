@@ -21,11 +21,14 @@ namespace DriveSim.Game
         Screen_ waitingScreen = Screen_.Start;
         float unit;
         GUIStyle centred, body;
+        /// <summary>Follows the unit: a window can change size while the game runs.</summary>
+        GUIStyle Centred { get { if (centred == null) centred = new GUIStyle(GameUI.Label) { alignment = TextAnchor.MiddleCenter }; centred.fontSize = GameUI.Label.fontSize; return centred; } }
 
         void OnGUI()
         {
             if (Runner == null) return;
             unit = GameUI.Unit;
+            float x0 = GameUI.Safe.x + GameUI.Edge, y0 = GameUI.Safe.y + GameUI.Edge;
             bool sv = GameSettings.Language != "en";
             if (body == null) body = new GUIStyle(GameUI.Label) { wordWrap = true };
             body.fontSize = GameUI.Label.fontSize;
@@ -42,28 +45,29 @@ namespace DriveSim.Game
             if (Runner.Over)
             {
                 // The verdict is on screen (TrackRunner); from here, drive again or leave.
-                if (GUI.Button(new Rect(10f, 10f, unit * 2.6f, unit * 0.75f), sv ? "Kör igen" : "Drive again", GameUI.Selected))
+                if (GUI.Button(new Rect(x0, y0, unit * 2.6f, unit * 0.75f), sv ? "Kör igen" : "Drive again", GameUI.Selected))
                 { waitingScreen = Screen_.Start; Runner.Restart(); }
-                if (GUI.Button(new Rect(10f, 10f + unit * 0.85f, unit * 2.6f, unit * 0.75f), sv ? "Huvudmenyn" : "Main menu", GameUI.Button))
+                if (GUI.Button(new Rect(x0, y0 + unit * 0.85f, unit * 2.6f, unit * 0.75f), sv ? "Huvudmenyn" : "Main menu", GameUI.Button))
                 { waitingScreen = Screen_.Main; Runner.Restart(); }
                 // Passed and the next lesson is open: offer it. "Ny lektion upplåst" only when this drive opened it.
                 var next = NextOpen();
                 if (next != null && Runner.Lesson != null && Runner.Lesson.Passed)
                 {
                     string label = (Runner.JustOpened == next ? (sv ? "Upplåst! Nästa: " : "Unlocked! Next: ") : (sv ? "Nästa: " : "Next: ")) + next.Title(sv);
-                    if (GUI.Button(new Rect(10f, 10f + unit * 1.7f, unit * 4.6f, unit * 0.75f), label, GameUI.Selected))
+                    if (GUI.Button(new Rect(x0, y0 + unit * 1.7f, unit * 4.6f, unit * 0.75f), label, GameUI.Selected))
                     { waitingScreen = Screen_.Start; Runner.Load(next); }
                 }
                 return;
             }
             if (!Runner.Paused)
             {
-                if (GUI.Button(new Rect(10f, 10f, unit * 2.0f, unit * 0.75f), sv ? "II  Paus" : "II  Pause", GameUI.Pill)) Runner.SetPaused(true);
+                if (GameUI.RoadButton(new Rect(x0, y0, unit * 2.0f, unit * 0.75f), sv ? "II  Paus" : "II  Pause")) Runner.SetPaused(true);
                 return;
             }
 
             Dim();
-            Card(11f, 13f);
+            ShowButtons();
+            Card(11.5f, 13.5f);
             GUILayout.Label(sv ? "Paus" : "Paused", GameUI.Title);
             SettingsRows(sv);
             GUILayout.FlexibleSpace();
@@ -132,6 +136,7 @@ namespace DriveSim.Game
             GUILayout.Label(sv ? "Körlektioner" : "Driving lessons", GameUI.Title);
             int passed = 0; for (int i = 0; i < course.Steps.Count; i++) if (course.Status(i, p) == StepStatus.Passed) passed++;
             GUILayout.Label(string.Format(sv ? "{0} av {1} godkända. Klara en lektion för att låsa upp nästa." : "{0} of {1} passed. Pass a lesson to unlock the next.", passed, course.Steps.Count), GameUI.Muted_);
+            FingerScroll(ref lessonsScroll);
             lessonsScroll = GUILayout.BeginScrollView(lessonsScroll);
             for (int i = 0; i < course.Steps.Count; i++)
             {
@@ -167,7 +172,8 @@ namespace DriveSim.Game
 
         void SettingsScreen(bool sv)
         {
-            Card(11f, 12f);
+            ShowButtons();
+            Card(11.5f, 12.5f);
             GUILayout.Label(sv ? "Inställningar" : "Settings", GameUI.Title);
             SettingsRows(sv);
             GUILayout.FlexibleSpace();
@@ -178,6 +184,7 @@ namespace DriveSim.Game
         Vector2 settingsScroll;
         void SettingsRows(bool sv)
         {
+            FingerScroll(ref settingsScroll);
             settingsScroll = GUILayout.BeginScrollView(settingsScroll);
             Row(sv ? "Språk" : "Language", () =>
             {
@@ -194,7 +201,7 @@ namespace DriveSim.Game
             {
                 float vol = GameSettings.Volume;
                 if (GUILayout.Button("−", GameUI.Button, GUILayout.Width(unit))) GameSettings.Volume = vol - 0.1f;
-                GUILayout.Label(Mathf.RoundToInt(vol * 100f) + " %", centred ?? (centred = new GUIStyle(GameUI.Label) { alignment = TextAnchor.MiddleCenter }), GUILayout.Width(unit * 1.4f), GUILayout.Height(unit * 0.95f));
+                GUILayout.Label(Mathf.RoundToInt(vol * 100f) + " %", Centred, GUILayout.Width(unit * 1.4f), GUILayout.Height(unit * 0.95f));
                 if (GUILayout.Button("+", GameUI.Button, GUILayout.Width(unit))) GameSettings.Volume = vol + 0.1f;
             });
             Row(sv ? "Text" : "Text", () =>
@@ -209,6 +216,21 @@ namespace DriveSim.Game
                 if (Choice(sv ? "Knappar" : "Buttons", s == ControlScheme.Buttons)) GameSettings.Scheme = ControlScheme.Buttons;
                 if (Choice(sv ? "Ratt" : "Wheel", s == ControlScheme.Wheel)) GameSettings.Scheme = ControlScheme.Wheel;
                 if (Choice(sv ? "Luta" : "Tilt", s == ControlScheme.Tilt)) GameSettings.Scheme = ControlScheme.Tilt;
+            });
+            // The size follows the screen by itself; this is only for taste.
+            Row(sv ? "Knappar" : "Buttons", () =>
+            {
+                float t = GameSettings.SeeThrough;
+                if (GUILayout.Button("−", GameUI.Button, GUILayout.Width(unit))) GameSettings.SeeThrough = t - 0.1f;
+                GUILayout.Label(string.Format(sv ? "{0} % genomskinliga" : "{0} % see-through", Mathf.RoundToInt(t * 100f)), Centred, GUILayout.Width(unit * 3.6f), GUILayout.Height(unit * 0.95f));
+                if (GUILayout.Button("+", GameUI.Button, GUILayout.Width(unit))) GameSettings.SeeThrough = t + 0.1f;
+            });
+            Row(sv ? "Knappstorlek" : "Button size", () =>
+            {
+                var b = GameSettings.Buttons;
+                if (Choice(sv ? "Mindre" : "Smaller", b == ButtonSize.Small)) GameSettings.Buttons = ButtonSize.Small;
+                if (Choice(sv ? "Normal" : "Normal", b == ButtonSize.Normal)) GameSettings.Buttons = ButtonSize.Normal;
+                if (Choice(sv ? "Större" : "Larger", b == ButtonSize.Large)) GameSettings.Buttons = ButtonSize.Large;
             });
             Row(sv ? "Grafik" : "Graphics", () =>
             {
@@ -233,6 +255,23 @@ namespace DriveSim.Game
             GUI.color = keep;
         }
 
+        // The driving buttons behind the settings card, so a change of size or see-through shows while you choose.
+        void ShowButtons() { if (Runner.Controls != null) Runner.Controls.Draw(); }
+
+        // A finger anywhere on a list drags it: the scroll bar alone is too thin for a thumb. The press then no longer
+        // counts as a press on the button it began on. A mouse has its wheel and the bar.
+        float dragged;
+        void FingerScroll(ref Vector2 scroll)
+        {
+            var e = Event.current;
+            if (e.type == EventType.MouseDown) dragged = 0f;
+            if (e.type != EventType.MouseDrag || Input.touchCount == 0) return;
+            dragged += Mathf.Abs(e.delta.y);
+            if (dragged < unit * 0.25f) return;
+            GUIUtility.hotControl = 0;
+            scroll.y = Mathf.Max(0f, scroll.y - e.delta.y);
+        }
+
         void Card(float wUnits, float hUnits)
         {
             float w = Mathf.Min(Screen.width - 40f, unit * wUnits), h = Mathf.Min(Screen.height - 40f, unit * hUnits);
@@ -242,7 +281,7 @@ namespace DriveSim.Game
         void Row(string name, System.Action controls)
         {
             GUILayout.BeginHorizontal();
-            GUILayout.Label(name, GameUI.Label, GUILayout.Width(unit * 2.2f), GUILayout.Height(unit * 0.95f));
+            GUILayout.Label(name, GameUI.Label, GUILayout.Width(unit * 2.5f), GUILayout.Height(unit * 0.95f));
             controls();
             GUILayout.EndHorizontal();
             GUILayout.Space(unit * 0.12f);
