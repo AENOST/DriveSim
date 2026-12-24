@@ -21,7 +21,7 @@ namespace DriveSim.Game
             ActionInk = Color.white;
 
         static readonly Dictionary<long, Texture2D> textures = new Dictionary<long, Texture2D>();
-        static GUIStyle card, cardText, title, label, muted, button, selected, pill, remark, plate, plateText;
+        static GUIStyle card, cardText, title, label, muted, button, selected, pill, remark, plate, plateText, small, smallHead;
         static int sizedFor = -1;
 
         /// <summary>Set only by the picture tool in the editor, to see another device's screen. Zero in the game.</summary>
@@ -76,6 +76,11 @@ namespace DriveSim.Game
         public static GUIStyle Pill { get { Ensure(); return pill; } }
         public static GUIStyle Remark { get { Ensure(); return remark; } }
 
+        /// <summary>Reading text without a box, for lists (the end of a lesson).</summary>
+        public static GUIStyle Small { get { Ensure(); return small; } }
+        /// <summary>A heading over Small; whoever draws it sets the colour.</summary>
+        public static GUIStyle SmallHead { get { Ensure(); return smallHead; } }
+
         static void Ensure()
         {
             int size = Mathf.RoundToInt(Unit);
@@ -116,6 +121,9 @@ namespace DriveSim.Game
             pill.border = new RectOffset(r, r, r, r);
             pill.padding = new RectOffset((int)(u * 0.3f), (int)(u * 0.3f), 4, 4);
 
+            small = Text(Ink, u * 0.34f, FontStyle.Normal, TextAnchor.UpperLeft);
+            smallHead = Text(Ink, u * 0.39f, FontStyle.Bold, TextAnchor.UpperLeft);
+
             plate = Panel(Rounded(Card, LineStrong, r), r);
             plateText = Text(Ink, u * 0.3f, FontStyle.Bold, TextAnchor.MiddleCenter);
             plateText.wordWrap = false;
@@ -130,6 +138,40 @@ namespace DriveSim.Game
         {
             Color edge = tone == DriveSim.Sim.LineTone.Good ? Ok : tone == DriveSim.Sim.LineTone.Bad ? Bad : Blue;
             return Rounded(Alpha(Card, 0.94f), edge, 12, 3);
+        }
+
+        /// <summary>A panel for what went well (green) or what did not (red): the card colour with a hint of the edge's.</summary>
+        public static Texture2D Tinted(Color edge) { return Rounded(Color.Lerp(Card, edge, 0.13f), edge, 12, 2); }
+
+        /// <summary>A green disc with a tick or a red one with a cross. Drawn here, because not every device's font has the
+        /// signs; and the shape says it too, for whoever cannot tell the colours apart.</summary>
+        public static Texture2D Mark(bool good)
+        {
+            long key = 0x3A2CL | (good ? 1L << 40 : 0);
+            Texture2D t;
+            if (textures.TryGetValue(key, out t) && t != null) return t;
+            const int s = 64;
+            t = New(s, s);
+            var px = new Color[s * s];
+            for (int y = 0; y < s; y++)   // y up, as in every texture
+                for (int x = 0; x < s; x++)
+                {
+                    var p = new Vector2(x + 0.5f, y + 0.5f);
+                    float ink = good ? Mathf.Min(ToLine(p, new Vector2(18, 32), new Vector2(28, 21)), ToLine(p, new Vector2(28, 21), new Vector2(46, 43)))
+                                     : Mathf.Min(ToLine(p, new Vector2(21, 21), new Vector2(43, 43)), ToLine(p, new Vector2(21, 43), new Vector2(43, 21)));
+                    Color c = Color.Lerp(good ? Ok : Bad, Color.white, Mathf.Clamp01(4.5f - ink));
+                    c.a = Mathf.Clamp01(s / 2f - (p - new Vector2(s / 2f, s / 2f)).magnitude);
+                    px[y * s + x] = c;
+                }
+            t.SetPixels(px); t.Apply();
+            textures[key] = t;
+            return t;
+        }
+
+        static float ToLine(Vector2 p, Vector2 a, Vector2 b)
+        {
+            Vector2 d = b - a;
+            return (p - a - d * Mathf.Clamp01(Vector2.Dot(p - a, d) / d.sqrMagnitude)).magnitude;
         }
 
         /// <summary>A pedal: a tall rounded plate with horizontal ribs, like a real one. Solid; the drawer sets how see-through.</summary>
