@@ -36,6 +36,8 @@ function build() {
     if (s.dark_crossings) want.add(s.dark_crossings.fact);
     if (s.impaired) s.facts.forEach(id => want.add(id));
   }
+  // What a lesson quotes that neither its track nor its roadmap drive names (course.json).
+  for (const l of JSON.parse(fs.readFileSync(path.join(ROOT, 'apps/unity/Assets/StreamingAssets/course/course.json'), 'utf8')).lessons) (l.facts || []).forEach(id => want.add(id));
   const missing = [...want].filter(id => !byId.has(id));
   if (missing.length) throw new Error('tracks cite facts that are not in the catalog: ' + missing.join(', '));
   const out = {

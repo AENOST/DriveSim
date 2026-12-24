@@ -219,6 +219,34 @@
       "review": "pending"
     },
     {
+      "id": "rf.trafiksakerhet.anpassa-hastighet.halka",
+      "statement": {
+        "sv": "Föraren ska hålla en med hänsyn till omständigheterna tillräckligt låg hastighet vid halt väglag.",
+        "en": "The driver must keep a speed low enough for the circumstances on slippery roads."
+      },
+      "source": {
+        "type": "TrF",
+        "ref": "3 kap. 15 §",
+        "url": "https://lagen.nu/1998:1276"
+      },
+      "confidence": "high",
+      "review": "pending"
+    },
+    {
+      "id": "rf.trafiksakerhet.halka.kor-mjukt",
+      "statement": {
+        "sv": "Vid halka ska man hålla extra avstånd och undvika häftiga inbromsningar, snabba accelerationer och plötsliga rattrörelser.",
+        "en": "On slippery roads keep extra distance and avoid harsh braking, rapid acceleration and sudden steering."
+      },
+      "source": {
+        "type": "Annat",
+        "ref": "Pressmeddelande: Nu kommer svarthalkan (TT)",
+        "url": "https://via.tt.se/pressmeddelande/4596671/nu-kommer-svarthalkan-forsta-halkan-ar-har?lang=sv"
+      },
+      "confidence": "high",
+      "review": "pending"
+    },
+    {
       "id": "rf.trafiksakerhet.morker.overgangsstalle",
       "statement": {
         "sv": "Var extra uppmärksam vid övergångsställen och korsningar i mörker, eftersom fotgängare och cyklister kan vara svåra att upptäcka; var beredd att stanna och lämna företräde.",
