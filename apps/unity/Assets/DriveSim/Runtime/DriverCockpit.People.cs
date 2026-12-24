@@ -12,7 +12,7 @@ namespace DriveSim.Game
 {
     public sealed partial class DriverCockpit
     {
-        /// <summary>The instructor has taken the wheel. Whoever knows sets it (the simulation, once it can steer for the learner).</summary>
+        /// <summary>The instructor has taken the wheel. Follows the simulation, see Update.</summary>
         public bool InstructorSteers;
 
         // ---- LOOK: the Visual lane (Gemini) may change anything between here and END LOOK. Rules: docs/agents/figures.md

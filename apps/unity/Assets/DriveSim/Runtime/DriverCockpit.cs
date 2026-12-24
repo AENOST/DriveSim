@@ -75,6 +75,7 @@ namespace DriveSim.Game
             Indicator ind = Runner.Controls != null ? Runner.Controls.Indicator : Indicator.Off;
             if (stalk != null) stalk.localRotation = Quaternion.Euler(0f, 0f, ind == Indicator.Left ? 9f : ind == Indicator.Right ? -9f : 0f);
             bool reverse = Runner.Controls != null && Runner.Controls.Reverse;
+            InstructorSteers = Runner.Sim.Steering;
             Gauges(ind, reverse); ScreenMap(reverse); MovePeople(wheel, ind, reverse);
             if (reversing != null && reversing.Glass.activeSelf != reverse) reversing.Glass.SetActive(reverse);
         }

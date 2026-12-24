@@ -428,9 +428,8 @@ when you look straight ahead, as in a real car.
   wheel's own speed. The car's handling is unchanged.
 - **The instructor** (`DriverCockpit.People.cs`, `PedestrianFigure.Seated.cs`): one of the CC0 people already in the town, sitting, with a
   seat belt. A woman, because the voice is. She looks at the road, now and then in the mirror or at you.
-- **When she takes the wheel**, she leans over and holds its upper right. `DriverCockpit.InstructorSteers` starts it, and
-  **nothing sets it yet**: the instructor's steering is PR #153. Once both are in, `Update` needs
-  `InstructorSteers = Runner.Sim.Steering;`. Her arm then covers part of the map screen.
+- **When she takes the wheel** (`Simulation.Steering`), she leans over and holds its upper right until she hands it back. Her arm
+  then covers part of the map screen.
 - All of it only shows; nothing here feeds the simulation.
 
 ## Sizes that follow the screen (2026-12-23)
