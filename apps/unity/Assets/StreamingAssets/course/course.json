@@ -102,26 +102,7 @@
       }
     },
     {
-      "id": "t1.korsningar", "theme": true,
-      "track": "track.town.block.001.json",
-      "min_decisions": 3, "max_decisions": 5,
-      "title": { "sv": "Korsningar och skyltar", "en": "Junctions and signs" },
-      "goal": { "sv": "Vem kör först? Högerregeln, väjningsplikt, stopplikt och trafikljus på samma tur.", "en": "Who goes first? The right-hand rule, give way, stop and traffic lights in one drive." },
-      "intro": {
-        "sv": [
-          "Idag handlar det om korsningar, och vem som får köra först.",
-          "Finns det inga skyltar gäller högerregeln: du väjer för den som kommer från höger.",
-          "Vid stopplikt ska hjulen stå helt still vid linjen, även om vägen ser tom ut."
-        ],
-        "en": [
-          "Today is about junctions, and who gets to go first.",
-          "With no signs, the right-hand rule applies: give way to traffic from your right.",
-          "At a stop sign the wheels must stand still at the line, even if the road looks empty."
-        ]
-      }
-    },
-    {
-      "id": "t2.gaende", "theme": true,
+      "id": "t1.gaende", "theme": true,
       "track": "track.town.storgatan.001.json",
       "min_crossings": 4, "min_decisions": 4, "max_decisions": 7,
       "title": { "sv": "Gående i stan", "en": "People on foot" },
@@ -140,7 +121,7 @@
       }
     },
     {
-      "id": "t3.landsvag", "theme": true,
+      "id": "t2.landsvag", "theme": true,
       "track": "track.town.helastan.001.json",
       "start": { "road": "landsvag_v_n1", "at_m": 250 },
       "fast_road": { "kmh": 70, "min_m": 1500, "then_slower_m": 250 }, "min_decisions": 3, "max_decisions": 6,
@@ -160,7 +141,7 @@
       }
     },
     {
-      "id": "t4.dimma", "theme": true,
+      "id": "t3.dimma", "theme": true,
       "scenario": "sc.trafikregler.dimma",
       "title": { "sv": "Köra i dimma", "en": "Driving in fog" },
       "goal": { "sv": "Skylten säger 70, men du ser bara en kort bit. Anpassa farten efter vädret.", "en": "The sign says 70, but you only see a short way. Adapt your speed to the weather." },
@@ -178,7 +159,7 @@
       }
     },
     {
-      "id": "t5.morker", "theme": true,
+      "id": "t4.morker", "theme": true,
       "scenario": "sc.trafiksakerhet.morker",
       "title": { "sv": "Köra i mörker", "en": "Driving in the dark" },
       "goal": { "sv": "Gående utan reflex syns sent. Kom fram till varje övergångsställe beredd att stanna.", "en": "People without reflectors are seen late. Come up to every crossing ready to stop." },
@@ -196,7 +177,7 @@
       }
     },
     {
-      "id": "t6.halka", "theme": true,
+      "id": "t5.halka", "theme": true,
       "track": "track.town.helastan.001.json",
       "start": { "road": "landsvag_n_e1", "at_m": 200 },
       "slippery": {
@@ -220,7 +201,7 @@
       }
     },
     {
-      "id": "t7.alkohol", "theme": true,
+      "id": "t6.alkohol", "theme": true,
       "scenario": "sc.personliga.paverkad",
       "title": { "sv": "Alkohol och körning", "en": "Alcohol and driving" },
       "goal": { "sv": "Kör samma sträcka två gånger, sedan med sena reaktioner och suddig syn. Bara för att visa skillnaden.", "en": "Drive the same stretch twice, the second time with late reactions and blurred sight. Only to show the difference." },

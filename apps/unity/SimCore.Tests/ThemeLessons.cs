@@ -14,7 +14,7 @@ namespace SimCore.Tests
         {
             string sa = Path.Combine(root, "apps/unity/Assets/StreamingAssets");
             var course = CourseOf(root); var themes = course.Steps.FindAll(s => s.Theme); int main = course.Steps.Count - themes.Count;
-            Ok(themes.Count >= 7 && course.Steps.FindIndex(s => s.Theme) == main, "themes: " + themes.Count + " lessons, after the course");
+            Ok(themes.Count >= 6 && course.Steps.FindIndex(s => s.Theme) == main, "themes: " + themes.Count + " lessons, after the course");
 
             // ---- open from the start, and no part of the course's order
             var p = new CourseProgress();
@@ -23,7 +23,7 @@ namespace SimCore.Tests
             Ok(course.Status(1, p) == StepStatus.Locked, "themes: passing them opens nothing in the course");
 
             // ---- each brings its own conditions
-            var fog = course.Find("t4.dimma"); var dark = course.Find("t5.morker"); var ice = course.Find("t6.halka"); var alcohol = course.Find("t7.alkohol");
+            var fog = course.Find("t3.dimma"); var dark = course.Find("t4.morker"); var ice = course.Find("t5.halka"); var alcohol = course.Find("t6.alkohol");
             Ok(fog.Weather == Weather.Fog && fog.Drive.SightM == 40 && dark.Evening && dark.Drive.DarkSeenM == 20 && alcohol.Compares && alcohol.Drive.DelayS == 0.6 && !alcohol.Planned, "themes: fog, dark and alcohol are the roadmap's own drives");
             Ok(ice.Compares && ice.Drive.Friction < 0.4 && ice.Weather == Weather.Clear, "themes: the slippery road compares two laps too");
             int refused = 0; var drives = ScenarioList.Parse(File.ReadAllText(Path.Combine(sa, "scenarios/scenarios.json")));
@@ -31,6 +31,9 @@ namespace SimCore.Tests
             foreach (var bad in new[] { "\"scenario\":\"sc.nope\"", "\"scenario\":\"sc.trafiksakerhet.halka\"", "\"scenario\":\"sc.trafikregler.dimma\",\"weather\":\"clear\"", "\"track\":\"t\",\"slippery\":{\"friction\":0.2,\"stops\":3}", "\"track\":\"t\",\"start\":{\"road\":\"r\",\"at_m\":1},\"slippery\":{\"friction\":0,\"stops\":3}" })
                 try { Course.Parse(one(bad), drives); } catch (CourseFormatException) { refused++; }
             Ok(refused == 5, "themes: an unknown, planned or overruled roadmap drive and an impossible road are refused (" + refused + ")");
+
+            // Kirill, 2026-12-15: "the traffic is one-sided". The hand-made sample tracks are for the tests, not for lessons.
+            Ok(course.Steps.TrueForAll(s => !s.TrackFile.Contains("town.block") && !s.TrackFile.Contains("track.roundabout")), "themes: every lesson is on a road with traffic both ways");
 
             // ---- driven
             string log = "", failedAt = "";
@@ -47,7 +50,7 @@ namespace SimCore.Tests
                 {
                     var t = load(); var plan = RoutePlanner.Plan(t, sd * 2654435761u, st.Drive.Plan()); double timeout = t.TimeoutS;
                     var sim = new Simulation(t, sd); sim.EnableInstructorBrake(); sim.EnableInstructorSteering(); var run = new LessonRun(plan, sim); run.Observe();
-                    var path = st.TrackFile.Contains("town.block") ? Bots.TownPath(plan) : Bots.NetworkPath(t, plan);
+                    var path = Bots.NetworkPath(t, plan);
                     for (int i = 0; i < path.Kmh.Count; i++)
                     {
                         if (st.Drive.SightM > 0) path.Kmh[i] = Math.Min(path.Kmh[i], Sight.SafeKmh(st.Drive.SightM) - 4);

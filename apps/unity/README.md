@@ -70,7 +70,7 @@ dotnet apps/unity/SimCore.Tests/bin/Debug/net8.0/SimCore.Tests.dll
   4. Storgatan
   5. Hela stan
 - **How a lesson opens.** Passing a lesson opens the next. The first is always open.
-- **The themes, after the course** (2026-12-24, `"theme": true`): junctions and signs, people on foot, the country road, fog, dark,
+- **The themes, after the course** (2026-12-24, `"theme": true`): people on foot, the country road, fog, dark,
   slippery road, alcohol. One subject each, open from the start, in any order.
   - Fog, dark and alcohol are the roadmap's own drives (`"scenario"`: an id in `scenarios.json`). The others state their conditions in
     the course file, in the same words (`Scenario.ReadConditions`).
