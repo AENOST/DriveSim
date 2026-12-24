@@ -256,10 +256,14 @@ namespace DriveSim.Sim
         /// <summary>The speed limit in force at p, for the speedometer (2026-12-13): the lowest of the max_speed rules
         /// whose zone contains p - the one a driver would be faulted under first - with that rule's tolerance. False
         /// where no limit rule covers p: then there is no limit to show, rather than a guessed one.</summary>
-        public bool SpeedLimitAt(Vec2 p, out double kmh, out double toleranceKmh)
+        public bool SpeedLimitAt(Vec2 p, out double kmh, out double toleranceKmh) { return SpeedLimitAt(p, Rules, out kmh, out toleranceKmh); }
+
+        /// <summary>The same, looking only at these rules: for many points close together, take SpeedRulesIn a box round them
+        /// first. A big town has hundreds of rules.</summary>
+        public bool SpeedLimitAt(Vec2 p, List<RuleSpec> among, out double kmh, out double toleranceKmh)
         {
             kmh = double.PositiveInfinity; toleranceKmh = 0;
-            foreach (var r in Rules)
+            foreach (var r in among)
             {
                 if (r.Type != "max_speed" || r.Kmh >= kmh) continue;
                 Zone z;
@@ -269,9 +273,33 @@ namespace DriveSim.Sim
             if (double.IsPositiveInfinity(kmh)) { kmh = 0; return false; }
             return true;
         }
+
+        /// <summary>The speed rules, in their own order, that can hold anywhere in the box from lo to hi.</summary>
+        public List<RuleSpec> SpeedRulesIn(Vec2 lo, Vec2 hi)
+        {
+            var found = new List<RuleSpec>();
+            foreach (var r in Rules)
+            {
+                Zone z;
+                if (r.Type != "max_speed" || r.Zone == null || !Zones.TryGetValue(r.Zone, out z)) continue;
+                Vec2 reach = new Vec2(z.Radius, z.Radius), a = z.IsCircle ? z.Center - reach : z.Min, b = z.IsCircle ? z.Center + reach : z.Max;
+                if (a.X <= hi.X && b.X >= lo.X && a.Y <= hi.Y && b.Y >= lo.Y) found.Add(r);
+            }
+            return found;
+        }
+
         public RoadNetwork Network;     // optional (ADR-0014): roads and junctions a route can be planned on
 
         /// <summary>Start the drive somewhere else than the track says: standing on this road, so many metres along its lane.</summary>
+        /// <summary>The same roads and road users, with conditions of its own: where it starts, how far one sees, the grip. For a drive on a
+        /// track that others use too.</summary>
+        public Track ForDrive()
+        {
+            var t = (Track)MemberwiseClone();
+            if (Network != null) t.Network = new RoadNetwork { StartRoad = Network.StartRoad, Roads = Network.Roads, Junctions = Network.Junctions };
+            return t;
+        }
+
         public void StartOn(string road, double atM)
         {
             Road r;

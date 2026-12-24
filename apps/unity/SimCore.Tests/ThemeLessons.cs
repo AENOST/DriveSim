@@ -32,6 +32,12 @@ namespace SimCore.Tests
                 try { Course.Parse(one(bad), drives); } catch (CourseFormatException) { refused++; }
             Ok(refused == 5, "themes: an unknown, planned or overruled roadmap drive and an impossible road are refused (" + refused + ")");
 
+            // The game keeps the last track it read, and lesson 5, fog, slippery road and alcohol all drive the big town.
+            var shared = TrackLoader.Parse(File.ReadAllText(Path.Combine(sa, "tracks", ice.TrackFile))); string road = shared.Network.StartRoad; Vec2 at = shared.EgoPos; double grip = shared.Friction;
+            var foggy = fog.Drive.On(shared); var icy = ice.Drive.On(shared); var second = new TwoLaps(ice.Drive); second.Begin(new Simulation(ice.Drive.On(shared), 1), 1); second.Begin(new Simulation(icy, 1), 1);
+            Ok(foggy.SightM == 40 && foggy.Network.StartRoad != road && icy.Friction < grip && icy.SightM == 0 && shared.SightM == 0 && shared.Friction == grip && shared.Network.StartRoad == road && Vec2.Distance(shared.EgoPos, at) == 0,
+               "themes: fog and ice stay in their own lesson, also when lessons share a track");
+
             // Kirill, 2026-12-15: "the traffic is one-sided". The hand-made sample tracks are for the tests, not for lessons.
             Ok(course.Steps.TrueForAll(s => !s.TrackFile.Contains("town.block") && !s.TrackFile.Contains("track.roundabout")), "themes: every lesson is on a road with traffic both ways");
 

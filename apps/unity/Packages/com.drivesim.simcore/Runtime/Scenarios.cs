@@ -50,6 +50,9 @@ namespace DriveSim.Sim
             t.SightM = SightM; t.SightFactId = SightFactId; t.DarkSeenM = DarkSeenM; t.DarkFactId = DarkFactId;
         }
 
+        /// <summary>The same on a copy: the track itself is not touched, so the next lesson on it is an ordinary one.</summary>
+        public Track On(Track shared) { var t = shared.ForDrive(); Prepare(t); return t; }
+
         public PlanOptions Plan()
         {
             return new PlanOptions { MinJunctions = MinDecisions, Junctions = MaxDecisions, AvoidEarlyDeadEnds = true, FastKmh = FastKmh, MinFastM = MinFastM, MinSlowM = MinSlowM, MinCrossings = MinCrossings };
