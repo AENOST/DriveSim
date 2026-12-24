@@ -35,12 +35,12 @@ namespace DriveSim.Game
         void OnEnable()
         {
             GameSettings.Changed += Apply;
-            if (Runner != null) { Runner.InstructorSaid += OnSaid; Runner.Restarted += Clear; }
+            if (Runner != null) { Runner.InstructorSaid += OnSaid; Runner.Restarted += Clear; Runner.VoiceSpeaking = Speaking; Runner.VoiceHas = Has; }
         }
         void OnDisable()
         {
             GameSettings.Changed -= Apply;
-            if (Runner != null) { Runner.InstructorSaid -= OnSaid; Runner.Restarted -= Clear; }
+            if (Runner != null) { Runner.InstructorSaid -= OnSaid; Runner.Restarted -= Clear; Runner.VoiceSpeaking = null; Runner.VoiceHas = null; }
         }
 
         void Apply()
@@ -49,6 +49,10 @@ namespace DriveSim.Game
             if (source != null) source.volume = GameSettings.Volume;
             if (!VoiceOn) Clear();   // switched off mid-sentence: stop now, not after the line
         }
+
+        bool Speaking() { return VoiceOn && (source.isPlaying || queue.Count > 0); }
+        bool Has(string key) { return VoiceOn && Clip(key) != null; }
+        AudioClip Clip(string key) { return Resources.Load<AudioClip>("voice/" + (Runner != null ? Runner.Language : "sv") + "/" + key); }
 
         void Clear() { queue.Clear(); if (source != null && source.isPlaying) source.Stop(); }
 
@@ -67,7 +71,7 @@ namespace DriveSim.Game
             if (source.isPlaying || queue.Count == 0) return;
             string key = queue[0].Key; playingPriority = queue[0].Value; queue.RemoveAt(0);
             string lang = Runner != null ? Runner.Language : "sv";
-            var clip = Resources.Load<AudioClip>("voice/" + lang + "/" + key);
+            var clip = Clip(key);
             if (clip == null)
             {
                 if (missing.Add(lang + "/" + key)) Debug.Log("Voice: no clip yet for " + key + " (" + lang + ") - run scripts/generate-voice.js");

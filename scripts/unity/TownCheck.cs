@@ -4,7 +4,7 @@
 // (no -nographics and no -quit: it needs the graphics card, and quits by itself). Pictures and report.txt go to the
 // folder in the environment variable TOWNCHECK_OUT. Exit code 0 = no shader or import problem found.
 using System; using System.Collections; using System.Collections.Generic; using System.IO; using System.Reflection; using System.Text;
-using DriveSim.Game; using UnityEditor; using UnityEditor.Rendering; using UnityEditor.SceneManagement; using UnityEngine;
+using DriveSim.Game; using DriveSim.Sim; using UnityEditor; using UnityEditor.Rendering; using UnityEditor.SceneManagement; using UnityEngine;
 namespace DriveSim.EditorTools
 {
     public static class TownCheck

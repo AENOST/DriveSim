@@ -3,7 +3,8 @@
 //
 //   Speed       more than 10 km/h over the limit (20 % over on faster roads) for a second - by a school or anywhere
 //               else signed 30 or lower, 5 km/h for half a second - without the learner braking: the instructor brakes firmly down to the limit. Less than that stays the learner's own
-//               mistake - the ordinary speeding fault, from limit + tolerance, comes first.
+//               mistake - the ordinary speeding fault, from limit + tolerance, comes first. Past a sign with a lower
+//               limit there is time to slow down: the line comes down as fast as an easy brake would bring the car.
 //   Pedestrian  the car is about to hit someone, or to pass within a second of them. The instructor waits as long
 //               as is safe, then stops the car short of where they walk, and holds it until the crossing is empty.
 //
@@ -13,8 +14,10 @@
 // always the brake. Braking when it is too late to stop short would leave the car standing in someone's path, so
 // then the car is let past.
 //
-// People walking along the pavement (OnPavement) only count at that last moment. A car in a bend always points at the
-// pavement for a while; braking early for that would fail a learner who does nothing wrong.
+// Early, only people on their way over the road count. Someone waiting at a crossing or walking along the pavement
+// counts at that last moment and no sooner, and only if straightening the wheel would not save them either: a car in a
+// bend, or steered by short taps on a key, points at the pavement all the time (Kirill, 2026-12-24: the teacher stopped
+// a car doing 40 with nobody on the crossing).
 //
 // The chosen numbers are design choices, not measurements of what a real instructor does.
 //
@@ -45,6 +48,9 @@ namespace DriveSim.Sim
         public const double SlowZoneKmh = 30, SlowZoneMarginKmh = 5, SlowZoneGraceS = 0.5;
         /// <summary>Braking for speed: firm, but below what counts as a hard brake.</summary>
         public const double SpeedBrakeDecel = 3.5;
+        /// <summary>Where the limit drops, the instructor's line follows at this many km/h per second (1.5 m/s²).</summary>
+        public const double EaseDownKmhPerS = 5.4;
+        const double SteerMeanS = 0.4;   // looking ahead, the wheel is taken as it was held over about this long
         const double HitDist = 1.1, ClearDist = HitDist + 0.25;   // from the car's centreline to a person
         // Before the last possible moment: would this much braking, after this long, still be enough?
         const double FirmBrake = 0.7, FirmAfterS = 0.3, LookS = 4.0, CoarseDt = 0.1;
@@ -58,9 +64,11 @@ namespace DriveSim.Sim
         public bool InstructorOn { get; private set; }
         /// <summary>Why the instructor is braking right now, or None.</summary>
         public BrakeReason Braking { get; private set; }
+        /// <summary>The limit the instructor goes by now, in km/h; NaN before the first signed road.</summary>
+        public double InstructorLimitKmh { get { return limitKmh; } }
         public readonly List<Intervention> Interventions = new List<Intervention>();
 
-        double limitKmh = double.NaN, overS, clearS, lastPedBrake = -1e9; int limitTick = -1;
+        double limitKmh = double.NaN, overS, clearS, ceilingKmh, steerMean, lastPedBrake = -1e9; int limitTick = -1;
         double underAt, speedFaultAt = -1e9, speedChargeAt = -1e9, lastPedCharge = -1e9;
         bool speedBrake, pedBrake; VehicleInput plan;
         /// <summary>The instructor's brake has already cost points since the car was last within the limit.</summary>
@@ -100,9 +108,10 @@ namespace DriveSim.Sim
                 if (Track.SpeedLimitAt(Ego.Pos, out k, out tol)) limitKmh = k;
             }
             double kmh = Math.Abs(Ego.Speed) * 3.6;
+            if (!double.IsNaN(limitKmh)) ceilingKmh = Math.Max(SpeedCeiling(limitKmh), ceilingKmh - EaseDownKmhPerS * Dt);
             if (double.IsNaN(limitKmh) || kmh <= limitKmh) { overS = 0; speedBrake = false; underAt = Time; return learner; }
             bool slowing = learner.Throttle <= 0 && learner.Brake >= 0.25;
-            overS = kmh > SpeedCeiling(limitKmh) && !slowing ? overS + Dt : 0;
+            overS = kmh > ceilingKmh && !slowing ? overS + Dt : 0;
             if (!speedBrake && overS >= (limitKmh <= SlowZoneKmh ? SlowZoneGraceS : SpeedGraceS))
             {
                 speedBrake = true;
@@ -117,13 +126,18 @@ namespace DriveSim.Sim
 
         VehicleInput ForPeople(VehicleInput input)
         {
+            steerMean += (input.Steer - steerMean) * Dt / SteerMeanS;
             FindClose();
             bool hold = pedBrake && CrossingAhead(input);   // also for someone too far off to be reached
             if (close.Count == 0 && !hold) { pedBrake = false; plan = input; return input; }
 
             var stop = new VehicleInput(0, 1, input.Steer, input.Reverse);
-            bool danger = (!ClearFirm(input) && !ClearIfKept(input, CoarseDt, PassS) && ClearAfter(stop, true))
-                       || (!ClearAfter(input, false) && !ClearIfKept(input, Dt, 0));
+            var steady = input; steady.Steer = steerMean;
+            // The way out after this step: full brakes with the wheel as it is or, failing that, let go straight.
+            var next = input; bool wayOut = ClearAfter(input, false);
+            if (!wayOut && ClearAfter(input, false, 0)) { wayOut = true; next.Steer = 0; }
+            bool danger = (!ClearFirm(steady) && !ClearIfKept(steady, CoarseDt, PassS) && ClearAfter(stop, true))
+                       || (!wayOut && !ClearIfKept(input, Dt, 0));
             if (danger || hold)
             {
                 clearS = 0;
@@ -144,7 +158,7 @@ namespace DriveSim.Sim
                 clearS += Dt;
                 if (clearS >= 0.3) pedBrake = false;
             }
-            if (!pedBrake) { plan = input; return input; }
+            if (!pedBrake) { plan = next; return input; }
             lastPedBrake = Time;
 
             // The learner may still steer, unless that would swing the car into someone: then the wheel stays where
@@ -193,11 +207,11 @@ namespace DriveSim.Sim
         }
 
         /// <summary>One step with this input, then full braking: does the car stop without touching anyone? Exact.
-        /// With outOfTheWay: and does nobody then walk into it where it stands?</summary>
-        bool ClearAfter(VehicleInput input, bool outOfTheWay)
+        /// With outOfTheWay: and does nobody then walk into it where it stands? With brakeSteer: the wheel while braking.</summary>
+        bool ClearAfter(VehicleInput input, bool outOfTheWay, double brakeSteer = double.NaN)
         {
             var prev = Ego; var car = VehicleModel.Step(prev, input, Track.Friction, Dt, Params);
-            var full = new VehicleInput(0, 1, input.Steer, input.Reverse);
+            var full = new VehicleInput(0, 1, double.IsNaN(brakeSteer) ? input.Steer : brakeSteer, input.Reverse);
             for (int k = 1; k < 2000; k++)
             {
                 if (Touches(prev, car, (Tick + k) * Dt)) return false;
@@ -239,19 +253,24 @@ namespace DriveSim.Sim
         {
             for (double u = 0; u <= StandS; u += CoarseDt)
                 for (int k = 0; k < close.Count; k++)
-                    if (closeD[k] >= HitDist && !(early && Pedestrians[close[k]].OnPavement) && DistanceToCar(car, PedestrianAt(close[k], t + u).Pos, ahead) < HitDist) return false;
+                {
+                    if (closeD[k] < HitDist || (early && !crosses[close[k]])) continue;
+                    var p = PedestrianAt(close[k], t + u);
+                    if ((!early || p.Active) && DistanceToCar(car, p.Pos, ahead) < HitDist) return false;
+                }
             return true;
         }
 
-        /// <summary>Does the moving car touch anyone at time t (early: anyone but people on the pavement)? Someone already up against it (they walked up to a
+        /// <summary>Does the moving car touch anyone at time t (early: anyone crossing the road)? Someone already up against it (they walked up to a
         /// standing car) only counts if it moves towards them, so it can always drive away.</summary>
         bool Touches(VehicleState prev, VehicleState car, double t, double ahead = 0, bool early = false)
         {
             if (Math.Abs(car.Speed) <= StopSpeed) return false;
             for (int k = 0; k < close.Count; k++)
             {
-                if (early && Pedestrians[close[k]].OnPavement) continue;
-                Vec2 p = PedestrianAt(close[k], t).Pos; double d = DistanceToCar(car, p, ahead);
+                if (early && !crosses[close[k]]) continue;
+                var who = PedestrianAt(close[k], t); if (early && !who.Active) continue;
+                Vec2 p = who.Pos; double d = DistanceToCar(car, p, ahead);
                 if (closeD[k] >= ClearDist ? d < ClearDist : closeD[k] >= HitDist ? d < HitDist : d < HitDist && d < DistanceToCar(prev, p, ahead) - 1e-9) return true;
             }
             return false;

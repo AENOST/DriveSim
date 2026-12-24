@@ -301,6 +301,12 @@ ordinary speeding fault stands alone. The thresholds are design choices. Off by 
 Weak spots: no brake for other cars, red lights or solid objects; people keep their timetable, so one can still walk
 into a car that is standing on a crossing (not counted as a hit).
 
+**The instructor braked for nothing, 2026-12-24.** Kirill: at 40 with nobody on the crossing the teacher stopped the car for
+people on the pavement. The look ahead took a short full-lock tap on a key as held for seconds. Now only someone walking over
+the road counts early, the wheel is averaged over about 0.4 s, and at the last moment the instructor may also straighten the
+wheel. After a sign with a lower limit the speed at which the instructor brakes comes down by 5.4 km/h per second instead of
+at once, and the game shows why the instructor brakes: a pedestrian, or the limit.
+
 **The instructor takes the wheel, 2026-12-23.** Kirill: drive out of your lane or off the road and the teacher says so, or takes the
 wheel and brings you back; and you lose points when the teacher has to step in. The car's body 0.2 m over a line is told
 ("Håll dig i ditt körfält."), free of charge. Not corrected in about 1.5 s - at once for a wrenched wheel or something in the way - the
