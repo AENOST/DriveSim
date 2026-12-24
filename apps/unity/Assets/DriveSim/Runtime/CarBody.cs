@@ -31,6 +31,7 @@ namespace DriveSim.Game
         static readonly Color Trim = VisualLook.Graphite;
         static readonly Color Satin = VisualLook.Alloy;
         static readonly Color Head = new Color(0.93f, 0.97f, 1.0f);
+        static readonly Color HeadDay = new Color(0.66f, 0.70f, 0.76f);   // running lights by day: a lamp that is on, but darker than white, so it does not glow
         static readonly Color TailDim = new Color(0.56f, 0.035f, 0.055f);
         static readonly Color TailBright = new Color(1.0f, 0.10f, 0.13f);
         static readonly Color ReverseWhite = new Color(1f, 1f, 0.95f), TailEvening = new Color(0.80f, 0.05f, 0.06f);
@@ -110,6 +111,7 @@ namespace DriveSim.Game
         void OnEnable()
         {
             if (kind.Length > 0) return;   // drawn on the first visible frame, see Update
+            if (Application.isPlaying && Controls == null) return;   // other road users too: most of a big town's cars are never near
             if (!Application.isPlaying || brakeOn == null) Rebuild();
         }
 
@@ -212,13 +214,15 @@ namespace DriveSim.Game
         void BuildSignals(float h)
         {
             float fz = CentreZ + h + 0.005f, rz = CentreZ - h - 0.005f, x = Width * 0.5f - 0.32f;
-            for (int s = -1; s <= 1; s += 2) Lamp("head", new Vector3(s * x, 0.76f, fz), new Vector3(0.43f, 0.085f, 0.02f), Head);
+            heads.Clear(); tails.Clear(); dipped = -1;
+            for (int s = -1; s <= 1; s += 2) heads.Add(Lamp("head", new Vector3(s * x, 0.76f, fz), new Vector3(0.43f, 0.085f, 0.02f), HeadDay).GetComponent<Renderer>());
             float tailY = Shape == Style.Saloon ? 0.70f : 0.84f;
             brakeOff = new GameObject("tail (off)"); brakeOff.transform.SetParent(transform, false);
             brakeOn = new GameObject("tail (braking)"); brakeOn.transform.SetParent(transform, false);
             for (int s = -1; s <= 1; s += 2)
             {
-                Lamp("tail", new Vector3(s * x, tailY, rz), new Vector3(0.40f, 0.10f, 0.02f), TailDim).transform.SetParent(brakeOff.transform, true);
+                var dim = Lamp("tail", new Vector3(s * x, tailY, rz), new Vector3(0.40f, 0.10f, 0.02f), TailDim);
+                dim.transform.SetParent(brakeOff.transform, true); tails.Add(dim.GetComponent<Renderer>());
                 Lamp("tail", new Vector3(s * x, tailY, rz), new Vector3(0.40f, 0.10f, 0.02f), TailBright).transform.SetParent(brakeOn.transform, true);
             }
             brakeOn.SetActive(false);
@@ -289,41 +293,101 @@ namespace DriveSim.Game
                 lens.SetActive(true);
             }
             brakeOn.SetActive(false);
-            EveningLamps(layout);
+            Lights(layout, modelPath);
             GameObject reverse = Lens("reverse", "reverse", layout.reverse, 0.065f, Head);
             if (Controls != null) reverseLamp = reverse;   // other road users never reverse: theirs stays off
         }
 
         Transform lampParts;
-        GameObject eveningHead, eveningTail;
+        GameObject tailLit;                                                  // an imported car's tail lamps, shown when they are on
+        readonly List<Renderer> heads = new List<Renderer>(), tails = new List<Renderer>();   // tails: only on the car built here
+        int dipped = -1;                                                     // -1 not known, 0 running lights, 1 dipped beam
 
-        /// <summary>Headlamps and tail lamps an imported car has lit in the evening. The models have no headlamp of their own to
-        /// light, so that is a lens beside the blinker; the tail lamp is the brake lamp, dimmer.</summary>
-        void EveningLamps(SignalLayout layout)
+        /// <summary>Headlamps and tail lamps of an imported car. The models have no headlamp of their own to
+        /// light, so that is a round glass laid on the headlamp's place (HeadLamps.json), or a lens beside the blinker for a model
+        /// that is not listed there; the tail lamp is the brake lamp, dimmer.</summary>
+        void Lights(SignalLayout layout, string modelPath)
         {
-            eveningHead = new GameObject("head lamps"); eveningHead.transform.SetParent(transform, false); eveningHead.SetActive(false);
-            eveningTail = new GameObject("tail lamps"); eveningTail.transform.SetParent(transform, false); eveningTail.SetActive(false);
-            foreach (var front in new[] { layout.frontLeft, layout.frontRight })
+            var headRoot = new GameObject("head lamps"); headRoot.transform.SetParent(transform, false);
+            tailLit = new GameObject("tail lamps"); tailLit.transform.SetParent(transform, false); tailLit.SetActive(false);
+            heads.Clear(); tails.Clear(); dipped = -1;
+            Mesh glass = HeadLampMesh(modelPath);
+            if (glass != null)
             {
-                GameObject lens = Lens("head", "head", front, 0.13f, Head); if (lens == null) continue;
+                var lamps = new GameObject("head"); lamps.transform.SetParent(headRoot.transform, false);
+                lamps.transform.localPosition = Vector3.forward * CentreZ; lamps.transform.localScale = new Vector3(importedWidth, importedWidth, Length);
+                lamps.AddComponent<MeshFilter>().sharedMesh = glass;
+                var r = lamps.AddComponent<MeshRenderer>(); r.sharedMaterial = Flat(HeadDay); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; heads.Add(r);
+            }
+            else foreach (var front in new[] { layout.frontLeft, layout.frontRight })
+            {
+                GameObject lens = Lens("head", "head", front, 0.13f, HeadDay); if (lens == null) continue;
                 lens.transform.localPosition -= new Vector3(Mathf.Sign(lens.transform.localPosition.x) * 0.13f, 0f, -0.012f);
                 lens.transform.localScale = new Vector3(0.13f, 0.055f, 0.01f);
-                lens.transform.SetParent(eveningHead.transform, true); lens.SetActive(true);
+                lens.transform.SetParent(headRoot.transform, true); lens.SetActive(true); heads.Add(lens.GetComponent<Renderer>());
             }
             foreach (Transform lit in brakeOn.transform)
             {
-                GameObject tail = Instantiate(lit.gameObject, lit.position, lit.rotation, eveningTail.transform);
+                GameObject tail = Instantiate(lit.gameObject, lit.position, lit.rotation, tailLit.transform);
                 tail.transform.localScale = lit.localScale;
                 var tr = tail.GetComponent<Renderer>(); tr.sharedMaterial = Flat(TailEvening); tr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
         }
 
-        void ShowEveningLamps(bool braking)
+        [System.Serializable] sealed class HeadLampFile { public HeadLampShape[] lamps = null; }
+
+        /// <summary>The left headlamp of one model: its middle and the points round its edge, x, y, z each, as shares of the car's
+        /// width, width and length like the signal sockets. Measured on the model's own surface, a little in front of it.</summary>
+        [System.Serializable] sealed class HeadLampShape { public string model = ""; public float[] left = null; }
+
+        static Dictionary<string, Mesh> headLamps;
+
+        /// <summary>Both headlamps of a model as one mesh, or null when HeadLamps.json does not list it.</summary>
+        static Mesh HeadLampMesh(string modelPath)
         {
-            if (eveningHead == null) return;
-            bool on = LookDirector.IsEvening;
-            if (eveningHead.activeSelf != on) eveningHead.SetActive(on);
-            if (eveningTail.activeSelf != (on && !braking)) eveningTail.SetActive(on && !braking);   // braking: the bright lamp takes its place
+            if (headLamps == null)
+            {
+                headLamps = new Dictionary<string, Mesh>();
+                var json = Resources.Load<TextAsset>("DriveSim/Look/HeadLamps");
+                var file = json == null ? null : JsonUtility.FromJson<HeadLampFile>(json.text);
+                if (file != null && file.lamps != null) foreach (var lamp in file.lamps) headLamps[lamp.model] = Glasses(lamp);
+            }
+            Mesh m; return headLamps.TryGetValue(modelPath.Substring(modelPath.LastIndexOf('/') + 1), out m) ? m : null;
+        }
+
+        static Mesh Glasses(HeadLampShape lamp)
+        {
+            int n = lamp.left.Length / 3, rim = n - 1;
+            var v = new Vector3[n * 2]; var normals = new Vector3[n * 2]; var colours = new Color[n * 2]; var tris = new int[rim * 6];
+            for (int i = 0; i < n; i++)
+            {
+                v[i] = new Vector3(lamp.left[i * 3], lamp.left[i * 3 + 1], lamp.left[i * 3 + 2]); v[n + i] = Vector3.Scale(v[i], new Vector3(-1f, 1f, 1f));
+                normals[i] = normals[n + i] = Vector3.forward; colours[i] = colours[n + i] = Color.white;
+            }
+            // The points run from the car's left side over the top; seen from in front that is clockwise on the mirrored lamp only.
+            for (int i = 0; i < rim; i++)
+            {
+                int a = 1 + i, b = 1 + (i + 1) % rim, t = i * 6;
+                tris[t] = 0; tris[t + 1] = b; tris[t + 2] = a;
+                tris[t + 3] = n; tris[t + 4] = n + a; tris[t + 5] = n + b;
+            }
+            var m = new Mesh { name = "head lamps " + lamp.model, hideFlags = HideFlags.DontSave, vertices = v, normals = normals, colors = colours, triangles = tris };
+            m.RecalculateBounds();
+            return m;
+        }
+
+        /// <summary>Other road users have dipped beam and tail lights on when the weather or the dark asks for them; the learner's car as
+        /// the learner has set them. Otherwise running lights: at the front only.</summary>
+        void ShowLights(bool braking)
+        {
+            bool on = Controls != null ? Controls.LightsOn : LookDirector.NeedsLights;
+            if (dipped != (on ? 1 : 0))
+            {
+                dipped = on ? 1 : 0;
+                foreach (var r in heads) if (r != null) r.sharedMaterial = Flat(on ? Head : HeadDay);
+                foreach (var r in tails) if (r != null) r.sharedMaterial = Flat(on ? TailEvening : TailDim);
+            }
+            if (tailLit != null && tailLit.activeSelf != (on && !braking)) tailLit.SetActive(on && !braking);   // braking: the bright lamp takes its place
         }
 
         static bool Socket(SignalSocket socket) { return socket != null && socket.normal.sqrMagnitude >= 0.01f; }
@@ -403,6 +467,7 @@ namespace DriveSim.Game
             // Instantiate detailed meshes on the first visible frame instead of for every parked or distant car.
             if (Application.isPlaying && Controls == null && !trafficVisualReady)
             {
+                if (!MayBuild()) return;
                 trafficVisualReady = true;
                 if (kind.Length > 0)
                 {
@@ -411,11 +476,11 @@ namespace DriveSim.Game
                     if (trafficModel == null) Debug.LogError("No model for a " + kind + " under Resources/" + Cc0Vehicles);
                     else Rebuild();
                 }
-                else if (PickTrafficModel()) Rebuild();
+                else { PickTrafficModel(); Rebuild(); }   // without a model: the body built in code
             }
             Indicator ind = Controls != null ? Controls.Indicator : Signal;
             bool braking = Controls != null ? Controls.Current.Brake > 0.05 || Controls.InstructorBraking : Braking;
-            ShowEveningLamps(braking);
+            ShowLights(braking);
             if (braking != brakeShown)
             {
                 brakeShown = braking;
@@ -432,6 +497,22 @@ namespace DriveSim.Game
             ShowBlinkers(blinkL, ind == Indicator.Left && flash);
             ShowBlinkers(blinkR, ind == Indicator.Right && flash);
         }
+
+        const int NewPerFrame = 6;
+        static int buildFrame, builtNow, heldBack = -10;
+        /// <summary>A few new cars a frame: a whole street of them at once is a visible stop.</summary>
+        static bool MayBuild()
+        {
+            if (buildFrame != Time.frameCount) { buildFrame = Time.frameCount; builtNow = 0; }
+            if (builtNow >= NewPerFrame) { heldBack = Time.frameCount; return false; }
+            builtNow++; return true;
+        }
+        /// <summary>Some cars in view are still waiting for their bodies.</summary>
+        public static bool StillBuilding { get { return Time.frameCount - heldBack <= 1; } }
+
+        /// <summary>Throws away whatever the prefab was drawn with, so copies of it are light. The body comes back when the
+        /// car is first near.</summary>
+        public void Strip() { for (int i = transform.childCount - 1; i >= 0; i--) Destroy(transform.GetChild(i).gameObject); }
 
         void ShowBlinkers(GameObject[] lamps, bool on)
         {
@@ -669,8 +750,8 @@ namespace DriveSim.Game
             if (kind == "Unlit")
             {
                 // Lamps that are lit shine (LookMat.Lamp); a dim tail lamp, a blinker that is off and a number plate are paint.
-                bool lamp = c == TailBright || c == Amber || c == Head || c == ReverseWhite || c == TailEvening;
-                m = lamp ? LookMat.Lamp(c, c == TailEvening ? 1.25f : 2.4f, 0.5f, false) : LookMat.Paint("CarBody Unlit");
+                bool lamp = c == TailBright || c == Amber || c == Head || c == ReverseWhite || c == TailEvening || c == HeadDay;
+                m = lamp ? LookMat.Lamp(c, c == HeadDay ? 1f : c == TailEvening ? 1.25f : 2.4f, 0.5f, false) : LookMat.Paint("CarBody Unlit");
                 if (m != null) { m.color = c; cache[c] = m; return m; }
             }
             m = new Material(s) { name = "CarBody " + kind, hideFlags = HideFlags.DontSave, color = c };
