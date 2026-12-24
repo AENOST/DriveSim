@@ -36,8 +36,9 @@ namespace DriveSim.Game
                     else if (g == Grain.Brushed) a = 0.86f + 0.10f * Noise(u * 3f, v * 128f, 3, 128) + 0.04f * Hash(x, y);
                     else if (g == Grain.Wood)
                     {
-                        float ring = v * 9f + 1.6f * Noise(u * 2f, v * 3f, 2, 3) + 0.4f * Noise(u * 5f, v * 12f, 5, 12);
-                        a = 0.72f + 0.24f * Mathf.Abs(Mathf.Repeat(ring, 1f) - 0.5f) * 2f - 0.16f * (Noise(u * 10f, v * 110f, 10, 110) > 0.72f ? 1f : 0f);
+                        // Straight-grained: broad soft bands, fine lines along them, and shallow open pores.
+                        float bend = 0.035f * Noise(u * 2f, v * 2f, 2), w = v + bend;
+                        a = 0.74f + 0.13f * Noise(u * 1f, w * 14f, 1, 14) + 0.10f * Noise(u * 3f, w * 56f, 3, 56) - 0.10f * Mathf.Clamp01((Noise(u * 6f, v * 120f, 6, 120) - 0.60f) * 3f);
                     }
                     else a = 0.62f + 0.38f * Hash(x / 2, y / 2);
                     px[y * Size + x] = new Color(a, a, a, 1f);

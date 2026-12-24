@@ -2,6 +2,10 @@
 // learners won't have any questions about how a car actually works from inside"): a speedometer with the limit in force
 // marked on it, a rev counter with its red zone, coolant temperature and fuel, the figure, the gear, and the lamps.
 //
+// The speedometer is the on-screen one (Speedometer.cs) built into the car (Kirill, 2026-12-24: "duplicate this speedometer"):
+// the same scale, colours, needle, figures and limit sign, each part as big for its dial. Change one and change the other. The
+// rev counter is made as its twin, with the gear where the speed stands and a band of light that follows the needle.
+//
 // Where each reading comes from. The speed, the limit, the blinkers, the headlamps and D or R are the simulation's own.
 // Revs, gear number, temperature and fuel are worked out by Engine.cs, which is calculated from the speed and the
 // accelerator: the simulation has no engine. The red and yellow warning lamps light for a moment when the car is
@@ -23,15 +27,16 @@ namespace DriveSim.Game
         // ---- LOOK: the Visual lane (Gemini) may change anything between here and END LOOK. Rules: docs/agents/figures.md
         // A real car's colours, and the reason to know them: red = stop, yellow = have it seen to, green = switched on.
         static readonly Color WarnRed = new Color(1f, 0.16f, 0.12f), WarnYellow = new Color(1f, 0.70f, 0.08f), PrintSoft = new Color(0.62f, 0.67f, 0.73f);
+        static readonly Color Face = Color.Lerp(GameUI.Bg, GameUI.Card, 0.2f);   // the on-screen dial's; its other colours are GameUI's own
         // ---- END LOOK
 
-        const float DialR = 0.060f, DialX = 0.108f, SmallR = 0.0185f, LampCheckS = 2.4f, MaxRpm = 7000f;
-        static readonly Vector3 ClusterAt = new Vector3(-0.37f, 0.943f, 1.80f); static readonly Quaternion ClusterTip = Quaternion.Euler(14f, 0f, 0f);   // tipped back towards the driver's eyes
+        const float DialR = 0.070f, DialX = 0.098f, SmallR = 0.0165f, LampCheckS = 2.4f, MaxRpm = 7000f;
+        static readonly Vector3 ClusterAt = new Vector3(-0.37f, 0.951f, 1.80f); static readonly Quaternion ClusterTip = Quaternion.Euler(14f, 0f, 0f);   // tipped back towards the driver's eyes
 
         // One engine as long as the game runs: started again for the next lesson it is still warm.
         static readonly Engine engine = new Engine();
         Transform speedNeedle, revNeedle, tempNeedle, fuelNeedle, limitMark, figures;
-        Renderer blinkL, blinkR; readonly List<Renderer> figureInks = new List<Renderer>();
+        Renderer blinkL, blinkR; readonly List<Renderer> figureInks = new List<Renderer>(); Renderer speedInk, revInk; Mesh sweep; int[] sweepAll; int sweepShown = -1;
         MeshFilter[] digits; MeshFilter gearNo; GameObject gearD, gearR, headlamp;
         readonly List<GameObject> checkLamps = new List<GameObject>(), engineLamps = new List<GameObject>();
         static Mesh[] digitMesh;
@@ -58,7 +63,9 @@ namespace DriveSim.Game
             On(limitMark, hasLimit && limit <= MaxKmh); if (hasLimit) Turn(limitMark, DialDeg((float)limit / MaxKmh));
             ShowLimit(hasLimit ? (int)limit : 0);
             // Yellow above the limit, red where the simulation starts counting it as a fault: as the on-screen dial.
-            Ink(figureInks, Mat(!hasLimit || whole <= limit + 0.5 ? Print : whole <= limit + over ? WarnYellow : WarnRed, true));
+            Color state = !hasLimit || whole <= limit + 0.5 ? GameUI.Ink : whole <= limit + over ? GameUI.Yellow : GameUI.Bad;
+            Ink(figureInks, Mat(state, true)); Ink(speedInk, Mat(state == GameUI.Ink ? GameUI.Accent : state, true));
+            Ink(revInk, Mat(shownRpm < Engine.RedRpm ? GameUI.Accent : GameUI.Bad, true)); Sweep(shownRpm / MaxRpm);
             if (whole != shownKmh) { shownKmh = whole; Figure(digits, whole); figures.localPosition = new Vector3((whole >= 100 ? 0f : whole >= 10 ? -0.5f : -1f) * FigureStep, 0f, 0f); }
 
             bool flash = Mathf.Repeat(Time.time * 1.5f, 1f) < 0.5f;   // in step with the on-screen blinkers
@@ -70,10 +77,35 @@ namespace DriveSim.Game
             foreach (var l in engineLamps) On(l, !engine.Running);    // oil pressure and charging come with the engine
         }
 
+        GameObject limitSign; MeshFilter[] limitDigits; int shownLimit = -1;
+
+        /// <summary>The limit in force, as the Swedish C31 sign: yellow, red ring, black figures. As the on-screen dial's.</summary>
+        void LimitSign(Transform parent, Vector3 at)
+        {
+            const float R = 0.0235f; Transform sign = Child("limit sign", parent, at, Quaternion.identity); limitSign = sign.gameObject;
+            var s = new ShapeSink();
+            s.Turned(Mat(new Color(0.85f, 0.85f, 0.85f), true), new[] { R, 0f, R * 0.94f, 0f }, 48);
+            s.Turned(Mat(new Color(0.84f, 0f, 0.11f), true), new[] { R * 0.94f, 0f, R * 0.80f, 0f }, 48); s.Turned(Mat(new Color(0.98f, 0.80f, 0.10f), true), new[] { R * 0.80f, 0f, 0f, 0f }, 48);
+            s.Flush(sign);
+            limitDigits = new MeshFilter[3]; Material black = Mat(new Color(0.07f, 0.07f, 0.08f), true);
+            for (int i = 0; i < 3; i++) limitDigits[i] = Glyph(sign, black, Vector3.zero, 1f);
+            limitSign.SetActive(false);
+        }
+
+        void ShowLimit(int kmh)
+        {
+            On(limitSign, kmh > 0);
+            if (kmh == shownLimit || kmh <= 0) return;
+            shownLimit = kmh; Figure(limitDigits, kmh);
+            float size = kmh >= 100 ? 0.58f : 0.76f, step = FigureStep * size, shift = kmh >= 100 ? 0f : kmh >= 10 ? -0.5f : -1f;
+            for (int i = 0; i < 3; i++) { limitDigits[i].transform.localPosition = new Vector3((i - 1 + shift) * step, 0f, -0.0014f); limitDigits[i].transform.localScale = new Vector3(size, size, 1f); }
+        }
+
         static void Turn(Transform t, float deg) { t.localRotation = Quaternion.Euler(0f, 0f, deg); }
         static void On(GameObject g, bool on) { if (g.activeSelf != on) g.SetActive(on); }
         static void On(Component c, bool on) { On(c.gameObject, on); }
-        static void Ink(List<Renderer> all, Material m) { foreach (var r in all) if (r.sharedMaterial != m) r.sharedMaterial = m; }
+        static void Ink(List<Renderer> all, Material m) { foreach (var r in all) Ink(r, m); }
+        static void Ink(Renderer r, Material m) { if (r.sharedMaterial != m) r.sharedMaterial = m; }
         /// <summary>A whole number in up to three figures, the last one always in the last place.</summary>
         static void Figure(MeshFilter[] at, int n)
         {
@@ -81,13 +113,13 @@ namespace DriveSim.Game
         }
 
         /// <summary>A dial's needle angle for 0..1 of its scale: from lower left, over the top, to lower right.</summary>
-        static float DialDeg(float k) { return Mathf.Lerp(125f, -125f, Mathf.Clamp01(k)); }
+        static float DialDeg(float k) { return Mathf.Lerp(135f, -135f, Mathf.Clamp01(k)); }
         static float SmallDeg(float k) { return Mathf.Lerp(62f, -62f, Mathf.Clamp01(k)); }
         static Vector3 Out(float deg) { float a = deg * Mathf.Deg2Rad; return new Vector3(-Mathf.Sin(a), Mathf.Cos(a), 0f); }
 
         // ---- building it
 
-        const float FigureW = 0.0150f, FigureH = 0.0290f, FigureStep = 0.0215f;
+        const float FigureW = 0.0118f, FigureH = 0.0205f, FigureStep = 0.0166f, FigureY = -0.35f * DialR, UnitY = -0.66f * DialR, FigureLine = 0.0036f, BandR = 0.957f, BandW = 0.050f * DialR;
 
         void Cluster(ShapeSink s)
         {
@@ -95,73 +127,79 @@ namespace DriveSim.Game
             Vector3 at = ClusterAt; Quaternion tip = ClusterTip;
             // The hood: an arch over the dials.
             var arch = new List<Vector3>();
-            for (int i = 0; i <= 18; i++) { float a = Mathf.PI * i / 18f; arch.Add(new Vector3(-0.37f + Mathf.Cos(a) * 0.192f, 0.905f + Mathf.Pow(Mathf.Max(0f, Mathf.Sin(a)), 0.5f) * 0.137f, 0f)); }
+            for (int i = 0; i <= 18; i++) { float a = Mathf.PI * i / 18f; arch.Add(new Vector3(-0.37f + Mathf.Cos(a) * 0.200f, 0.905f + Mathf.Pow(Mathf.Max(0f, Mathf.Sin(a)), 0.42f) * 0.160f, 0f)); }
             for (int i = 0; i < 18; i++)
             {
                 Vector3 a = arch[i], b = arch[i + 1]; float yaw = Mathf.Atan2(b.y - a.y, b.x - a.x) * Mathf.Rad2Deg;
                 s.Place((a + b) * 0.5f + new Vector3(0f, 0f, 1.845f), Quaternion.Euler(0f, 0f, yaw));
                 s.Round(top, Vector3.zero, new Vector3(Vector3.Distance(a, b) + 0.012f, 0.014f, 0.16f), 0.005f);
             }
-            s.Place(at, tip); s.Round(gloss, new Vector3(0f, 0f, 0.012f), new Vector3(0.366f, 0.146f, 0.012f), 0.005f);
+            s.Place(at, tip); s.Round(gloss, new Vector3(0f, 0f, 0.012f), new Vector3(0.374f, 0.168f, 0.012f), 0.005f);
 
-            // Left: speed, with fuel in the gap of its scale. Right: revs in thousands, with the coolant's temperature.
+            // Left: speed. Right: revs in thousands. Both as the on-screen dial: long marks with short ones between, figures inside.
+            Material ink = Mat(GameUI.Ink, true), muted = Mat(GameUI.Muted, true), bad = Mat(GameUI.Bad, true), line = Mat(GameUI.Line, true);
             Transform speed = Dial(s, -DialX), revs = Dial(s, DialX);
             int marks = Mathf.RoundToInt(MaxKmh / 5f);
-            for (int k = 0; k <= marks; k++) Mark(s, print, DialDeg(k / (float)marks), k % 4 == 0 ? 0.80f : k % 2 == 0 ? 0.85f : 0.90f, k % 2 == 0 ? 0.0020f : 0.0010f);
-            for (int k = 0; k <= marks; k += 4) Text(s, print, (k * 5).ToString(System.Globalization.CultureInfo.InvariantCulture), Out(DialDeg(k / (float)marks)) * (DialR * 0.64f), 0.0072f);
-            Text(s, dim, "km/h", new Vector3(0f, DialR * 0.32f, 0f), 0.0056f);
+            for (int k = 0; k <= marks; k++) Mark(s, k % 2 == 0 ? ink : muted, DialDeg(k / (float)marks), k % 2 == 0);
+            for (int k = 0; k <= marks; k += 4) Text(s, muted, (k * 5).ToString(System.Globalization.CultureInfo.InvariantCulture), Out(DialDeg(k / (float)marks)) * (DialR * 0.61f), 0.0078f);
+            Text(s, muted, "km/h", new Vector3(0f, UnitY, 0f), 0.0078f);
             s.Place(at + tip * new Vector3(DialX, 0f, 0f), tip);
-            for (int k = 0; k <= 28; k++) Mark(s, k >= 24 ? red : print, DialDeg(k / 28f), k % 4 == 0 ? 0.80f : k % 2 == 0 ? 0.85f : 0.90f, k % 2 == 0 ? 0.0020f : 0.0010f);
-            Bow(s, red, Vector3.zero, DialR * 0.955f, DialDeg((float)Engine.RedRpm / MaxRpm), DialDeg(1f), 0.0036f);
-            for (int k = 0; k <= 7; k++) Text(s, k >= 6 ? red : print, k.ToString(System.Globalization.CultureInfo.InvariantCulture), Out(DialDeg(k / 7f)) * (DialR * 0.64f), 0.0090f);
-            Text(s, dim, "x1000", new Vector3(0f, DialR * 0.40f, 0f), 0.0050f); Text(s, dim, "r/min", new Vector3(0f, DialR * 0.27f, 0f), 0.0050f);
-
-            Vector3 small = new Vector3(0f, -DialR * 0.60f, 0f);
-            s.Place(at + tip * new Vector3(-DialX, 0f, 0f), tip); Small(s, small, "E", "F", 0f, 0.12f);
-            s.Strokes(dim, new[] { new float[] { 0, 0, 0, 1, .6f, 1, .6f, 0, 0, 0 }, new float[] { 0, .55f, .6f, .55f }, new float[] { .6f, .45f, .8f, .45f, .8f, .1f, 1, .1f, 1, .75f, .8f, .95f } }, small + new Vector3(-0.0035f, -0.0125f, 0f), 0.007f, 0.0075f, 0.0009f);   // a petrol pump
-            s.Place(at + tip * new Vector3(DialX, 0f, 0f), tip); Small(s, small, "C", "H", 0.88f, 1f);
-            s.Strokes(dim, new[] { new float[] { .5f, .35f, .5f, 1 }, new float[] { .5f, .95f, .75f, .95f }, new float[] { .5f, .72f, .75f, .72f }, new float[] { 0, .1f, .25f, .2f, .5f, .1f, .75f, .2f, 1, .1f }, new float[] { .38f, .35f, .62f, .35f } }, small + new Vector3(-0.004f, -0.0125f, 0f), 0.008f, 0.0085f, 0.0010f);   // a thermometer in water
+            float redAt = (float)Engine.RedRpm / MaxRpm;
+            for (int k = 0; k <= 28; k++) if (k % 2 == 0) Mark(s, k >= 24 ? bad : k % 4 == 0 ? ink : muted, DialDeg(k / 28f), k % 4 == 0);
+            Bow(s, line, Vector3.zero, DialR * BandR, DialDeg(0f), DialDeg(redAt), BandW); Bow(s, bad, Vector3.zero, DialR * BandR, DialDeg(redAt), DialDeg(1f), BandW);
+            for (int k = 0; k <= 7; k++) Text(s, k >= 6 ? bad : ink, k.ToString(System.Globalization.CultureInfo.InvariantCulture), Out(DialDeg(k / 7f)) * (DialR * 0.60f), 0.0112f);
+            Text(s, muted, "x1000", new Vector3(0f, UnitY, 0f), 0.0066f); Text(s, muted, "r/min", new Vector3(0f, UnitY - 0.0098f, 0f), 0.0066f);
             s.Place(Vector3.zero);
 
             limitMark = Child("limit", speed, new Vector3(0f, 0f, 0.0008f), Quaternion.identity);
-            var one = new ShapeSink(); one.Box(red, new Vector3(0f, DialR * 0.93f, 0f), new Vector3(0.0042f, DialR * 0.13f, 0.0008f)); one.Flush(limitMark);
-            fuelNeedle = Needle(Child("fuel", speed, small, Quaternion.identity), SmallR * 1.02f, 0.0016f, 0.0032f); tempNeedle = Needle(Child("temperature", revs, small, Quaternion.identity), SmallR * 1.02f, 0.0016f, 0.0032f);
-            speedNeedle = Needle(speed, DialR, 0.0030f, 0.0095f); revNeedle = Needle(revs, DialR, 0.0030f, 0.0095f);
+            var one = new ShapeSink(); one.Box(bad, new Vector3(0f, DialR * 0.87f, 0f), new Vector3(DialR * 0.07f, DialR * 0.20f, 0.0008f)); one.Flush(limitMark);
+            speedNeedle = BigNeedle(speed, out speedInk); revNeedle = BigNeedle(revs, out revInk);
+            MakeSweep(revs);
 
-            // Between the dials: the speed in figures and the gear, with the lamps above.
+            // The figures, and between the dials the limit sign, the small gauges and the lamps.
             if (digitMesh == null || digitMesh[0] == null)
             {
                 digitMesh = new Mesh[10];
                 for (int i = 0; i < 10; i++)
                 {
                     var d = new ShapeSink(); var tmp = Child("digit", root, Vector3.zero, Quaternion.identity);
-                    d.Strokes(print, Figures[i], new Vector3(-FigureW * 0.5f, -FigureH * 0.5f, 0f), FigureW, FigureH, 0.0034f); d.Flush(tmp);
+                    d.Strokes(print, Figures[i], new Vector3(-FigureW * 0.5f, -FigureH * 0.5f, 0f), FigureW, FigureH, FigureLine); d.Flush(tmp);
                     digitMesh[i] = tmp.GetComponentInChildren<MeshFilter>().sharedMesh; Destroy(tmp.gameObject);
                 }
             }
             Transform mid = Child("figures", root, at + tip * new Vector3(0f, 0f, 0.0045f), tip);
-            figures = Child("speed", mid, Vector3.zero, Quaternion.identity);
+            figures = Child("speed", speed, Vector3.zero, Quaternion.identity);
             digits = new MeshFilter[3];
-            for (int i = 0; i < 3; i++) { digits[i] = Glyph(figures, print, new Vector3((i - 1) * FigureStep, 0.004f, 0f), 1f); figureInks.Add(digits[i].GetComponent<Renderer>()); }
-            s.Place(at + tip * new Vector3(0f, -0.0165f, 0.0045f), tip); s.Box(dim, Vector3.zero, new Vector3(0.060f, 0.0008f, 0.0008f)); s.Place(Vector3.zero);
+            for (int i = 0; i < 3; i++) { digits[i] = Glyph(figures, ink, new Vector3((i - 1) * FigureStep, FigureY, 0f), 1f); figureInks.Add(digits[i].GetComponent<Renderer>()); }
             Material green = Mat(LampGreen, true), orange = Mat(BrakeArc, true), yellow = Mat(WarnYellow, true);
-            gearD = Icon(mid, green, new Vector3(-0.007f, -0.029f, 0f), 0.011f, 0.016f, 0.0024f, new float[] { 0, 0, 0, 1, .6f, 1, 1, .7f, 1, .3f, .6f, 0, 0, 0 });
-            gearR = Icon(mid, orange, new Vector3(0f, -0.029f, 0f), 0.011f, 0.016f, 0.0024f, new float[] { 0, 0, 0, 1, 1, 1, 1, .5f, 0, .5f }, new float[] { .4f, .5f, 1, 0 });
-            gearNo = Glyph(mid, green, new Vector3(0.0085f, -0.029f, 0f), 0.016f / FigureH);
+            // The gear stands in the rev counter where the speed stands in the speedometer.
+            gearD = Icon(revs, ink, new Vector3(-0.0086f, FigureY, 0f), FigureW, FigureH, FigureLine, new float[] { 0, 0, 0, 1, .55f, 1, .86f, .86f, 1, .62f, 1, .38f, .86f, .14f, .55f, 0, 0, 0 });
+            gearR = Icon(revs, orange, new Vector3(0f, FigureY, 0f), FigureW, FigureH, FigureLine, new float[] { 0, 0, 0, 1, .7f, 1, .96f, .88f, .96f, .60f, .7f, .47f, 0, .47f }, new float[] { .5f, .47f, 1, 0 });
+            gearNo = Glyph(revs, ink, new Vector3(0.0086f, FigureY, 0f), 1f);
+            LimitSign(mid, new Vector3(0f, 0.040f, 0f));
 
-            // Filled arrows for the blinkers, the dipped headlamps, and the lamps a car tests when it starts.
-            float y1 = 0.057f, y2 = 0.037f; const float L = 0.0135f, W = 0.0013f;
+            // Under the sign the coolant's temperature and the fuel.
+            Vector3 heat = new Vector3(0f, -0.004f, 0f), fuel = new Vector3(0f, -0.037f, 0f);
+            s.Place(at + tip * new Vector3(0f, 0f, 0.0045f), tip); Small(s, heat, "C", "H", 0.88f, 1f); Small(s, fuel, "E", "F", 0f, 0.12f);
+            s.Strokes(dim, new[] { new float[] { .5f, .35f, .5f, 1 }, new float[] { .5f, .95f, .75f, .95f }, new float[] { .5f, .72f, .75f, .72f }, new float[] { 0, .1f, .25f, .2f, .5f, .1f, .75f, .2f, 1, .1f }, new float[] { .38f, .35f, .62f, .35f } }, heat + new Vector3(-0.004f, -0.0125f, 0f), 0.008f, 0.0085f, 0.0010f);   // a thermometer in water
+            s.Strokes(dim, new[] { new float[] { 0, 0, 0, 1, .6f, 1, .6f, 0, 0, 0 }, new float[] { 0, .55f, .6f, .55f }, new float[] { .6f, .45f, .8f, .45f, .8f, .1f, 1, .1f, 1, .75f, .8f, .95f } }, fuel + new Vector3(-0.0035f, -0.0125f, 0f), 0.007f, 0.0075f, 0.0009f);   // a petrol pump
+            s.Place(Vector3.zero);
+            tempNeedle = Needle(Child("temperature", mid, heat + new Vector3(0f, 0f, -0.0012f), Quaternion.identity), SmallR * 1.02f, 0.0016f, 0.0030f); fuelNeedle = Needle(Child("fuel", mid, fuel + new Vector3(0f, 0f, -0.0012f), Quaternion.identity), SmallR * 1.02f, 0.0016f, 0.0030f);
+
+            // Above the sign the blinkers and the dipped headlamps. The lamps a car tests when it starts are in the dials, where
+            // nothing is to be seen once they are out.
+            float y1 = 0.069f, y2 = 0.026f; const float L = 0.0135f, W = 0.0013f, X = 0.0185f;
             blinkL = Arrow(mid, green, new Vector3(-0.029f, y1, 0f), -1f); blinkR = Arrow(mid, green, new Vector3(0.029f, y1, 0f), 1f);
-            headlamp = Icon(mid, green, new Vector3(0f, y1, 0f), L * 1.15f, L * 0.85f, W, new float[] { .45f, 0, .45f, 1, .75f, .95f, .98f, .65f, .98f, .35f, .75f, .05f, .45f, 0 }, new float[] { .33f, .9f, 0, .75f }, new float[] { .33f, .63f, 0, .48f }, new float[] { .33f, .37f, 0, .22f }, new float[] { .33f, .1f, 0, -.05f });
+            headlamp = Icon(mid, green, new Vector3(-0.047f, y1, 0f), L * 1.1f, L * 0.8f, W, new float[] { .45f, 0, .45f, 1, .75f, .95f, .98f, .65f, .98f, .35f, .75f, .05f, .45f, 0 }, new float[] { .33f, .9f, 0, .75f }, new float[] { .33f, .63f, 0, .48f }, new float[] { .33f, .37f, 0, .22f }, new float[] { .33f, .1f, 0, -.05f });
             // Oil pressure: a can with a drop. Charging: a battery with its plus and minus.
-            engineLamps.Add(Icon(mid, red, new Vector3(-0.049f, y1, 0f), L * 1.2f, L * 0.7f, W, new float[] { .12f, .1f, .12f, .6f, .55f, .6f, .68f, .42f, .98f, .75f, .72f, .1f, .12f, .1f }, new float[] { .12f, .5f, 0, .6f, 0, .8f }, new float[] { .35f, .6f, .35f, .85f }, new float[] { .22f, .87f, .48f, .87f }, new float[] { 1f, .42f, 1f, .25f }));
-            engineLamps.Add(Icon(mid, red, new Vector3(0.049f, y1, 0f), L * 1.1f, L * 0.75f, W, new float[] { 0, 0, 0, .8f, 1, .8f, 1, 0, 0, 0 }, new float[] { .15f, .95f, .32f, .95f }, new float[] { .68f, .95f, .85f, .95f }, new float[] { .15f, .42f, .38f, .42f }, new float[] { .62f, .42f, .85f, .42f }, new float[] { .735f, .25f, .735f, .59f }));
+            engineLamps.Add(Icon(revs, red, new Vector3(-X, y2, 0f), L * 1.2f, L * 0.7f, W, new float[] { .12f, .1f, .12f, .6f, .55f, .6f, .68f, .42f, .98f, .75f, .72f, .1f, .12f, .1f }, new float[] { .12f, .5f, 0, .6f, 0, .8f }, new float[] { .35f, .6f, .35f, .85f }, new float[] { .22f, .87f, .48f, .87f }, new float[] { 1f, .42f, 1f, .25f }));
+            engineLamps.Add(Icon(revs, red, new Vector3(X, y2, 0f), L * 1.1f, L * 0.75f, W, new float[] { 0, 0, 0, .8f, 1, .8f, 1, 0, 0, 0 }, new float[] { .15f, .95f, .32f, .95f }, new float[] { .68f, .95f, .85f, .95f }, new float[] { .15f, .42f, .38f, .42f }, new float[] { .62f, .42f, .85f, .42f }, new float[] { .735f, .25f, .735f, .59f }));
             // The engine itself, the brakes, ABS and the seat belt.
-            checkLamps.Add(Icon(mid, yellow, new Vector3(-0.036f, y2, 0f), L * 1.2f, L * 0.85f, W, new float[] { .2f, .2f, .2f, .7f, .4f, .7f, .5f, .8f, .75f, .8f, .75f, .6f, .88f, .6f, .88f, .75f, 1, .75f, 1, .15f, .88f, .15f, .88f, .3f, .75f, .3f, .65f, 0, .4f, 0, .3f, .2f, .2f, .2f }, new float[] { .35f, .98f, .7f, .98f }, new float[] { .53f, .8f, .53f, .98f }, new float[] { 0, .2f, 0, .7f }, new float[] { 0, .45f, .2f, .45f }));
+            checkLamps.Add(Icon(revs, yellow, new Vector3(0f, y2, 0f), L * 1.2f, L * 0.85f, W, new float[] { .2f, .2f, .2f, .7f, .4f, .7f, .5f, .8f, .75f, .8f, .75f, .6f, .88f, .6f, .88f, .75f, 1, .75f, 1, .15f, .88f, .15f, .88f, .3f, .75f, .3f, .65f, 0, .4f, 0, .3f, .2f, .2f, .2f }, new float[] { .35f, .98f, .7f, .98f }, new float[] { .53f, .8f, .53f, .98f }, new float[] { 0, .2f, 0, .7f }, new float[] { 0, .45f, .2f, .45f }));
             var ring = Ring(.5f, .5f, .36f, 0f, 360f); var l = Ring(.5f, .5f, .54f, 120f, 240f); var r = Ring(.5f, .5f, .54f, -60f, 60f);
-            checkLamps.Add(Icon(mid, red, new Vector3(0.036f, y2, 0f), L, L, W, ring, l, r, new float[] { .5f, .70f, .5f, .45f }, new float[] { .5f, .33f, .5f, .29f }));
-            checkLamps.Add(Icon(mid, yellow, new Vector3(-0.012f, y2, 0f), L, L, W * 0.85f, ring, l, r, new float[] { .24f, .38f, .31f, .62f, .38f, .38f }, new float[] { .26f, .46f, .36f, .46f }, new float[] { .44f, .38f, .44f, .62f, .55f, .58f, .44f, .5f, .56f, .44f, .44f, .38f }, new float[] { .73f, .60f, .63f, .60f, .63f, .5f, .73f, .5f, .73f, .4f, .62f, .4f }));
-            checkLamps.Add(Icon(mid, red, new Vector3(0.012f, y2, 0f), L * 0.9f, L, W, Ring(.5f, .84f, .15f, 0f, 360f), new float[] { .2f, 0, .2f, .45f, .35f, .6f, .65f, .6f, .8f, .45f, .8f, 0 }, new float[] { .32f, .55f, .8f, .05f }));
+            checkLamps.Add(Icon(speed, red, new Vector3(-X, y2, 0f), L, L, W, ring, l, r, new float[] { .5f, .70f, .5f, .45f }, new float[] { .5f, .33f, .5f, .29f }));
+            checkLamps.Add(Icon(speed, yellow, new Vector3(0f, y2, 0f), L, L, W * 0.85f, ring, l, r, new float[] { .24f, .38f, .31f, .62f, .38f, .38f }, new float[] { .26f, .46f, .36f, .46f }, new float[] { .44f, .38f, .44f, .62f, .55f, .58f, .44f, .5f, .56f, .44f, .44f, .38f }, new float[] { .73f, .60f, .63f, .60f, .63f, .5f, .73f, .5f, .73f, .4f, .62f, .4f }));
+            checkLamps.Add(Icon(speed, red, new Vector3(X, y2, 0f), L * 0.9f, L, W, Ring(.5f, .84f, .15f, 0f, 360f), new float[] { .2f, 0, .2f, .45f, .35f, .6f, .65f, .6f, .8f, .45f, .8f, 0 }, new float[] { .32f, .55f, .8f, .05f }));
         }
 
         /// <summary>A dial's rim and face, x beside the middle of the cluster. Leaves the sink placed on the face.</summary>
@@ -170,21 +208,53 @@ namespace DriveSim.Game
             Material satin = Mat(Satin, false, 0.55f, Grain.Brushed); const float R = DialR;
             Vector3 at = ClusterAt + ClusterTip * new Vector3(x, 0f, 0f);
             s.Place(at, ClusterTip);
-            s.Turned(satin, new[] { R * 1.09f, 0.004f, R * 1.09f, -0.005f, R * 1.03f, -0.006f, R, -0.001f }, 48);
-            s.Turned(Mat(Dark, false, 0.12f), new[] { R, 0.002f, 0f, 0.002f }, 48);
+            s.Turned(satin, new[] { R * 1.08f, 0.004f, R * 1.08f, -0.004f, R * 1.04f, -0.006f, R * 1.015f, -0.001f }, 64);
+            s.Turned(Mat(GameUI.LineStrong, true), new[] { R * 1.02f, 0.0016f, R * 0.985f, 0.0016f }, 64); s.Turned(Mat(Face, true), new[] { R * 0.99f, 0.002f, 0f, 0.002f }, 64);
             if (x > 0f) s.Place(ClusterAt + ClusterTip * new Vector3(-x, 0f, 0f), ClusterTip);   // the speed's scale is drawn first
             return Child("dial", root, at + ClusterTip * new Vector3(0f, 0f, -0.004f), ClusterTip);
         }
 
-        static void Mark(ShapeSink s, Material m, float deg, float from, float w)
+        /// <summary>One line of a dial's scale, as Speedometer.Face draws them.</summary>
+        static void Mark(ShapeSink s, Material m, float deg, bool major)
         {
-            Vector3 d = Out(deg) * DialR, a = d * from, b = d * 0.955f; s.Strokes(m, new[] { new[] { a.x, a.y, b.x, b.y } }, Vector3.zero, 1f, 1f, w);
+            Vector3 d = Out(deg) * DialR; s.Taper(m, d * (major ? 0.77f : 0.84f), d * 0.93f, DialR * (major ? 0.044f : 0.026f), DialR * (major ? 0.044f : 0.026f));
+        }
+
+        /// <summary>The on-screen dial's needle and hub: tapered to a point, lit in the colour of how the speed is.</summary>
+        Transform BigNeedle(Transform dial, out Renderer ink)
+        {
+            var t = Child("needle", dial, new Vector3(0f, 0f, -0.0010f), Quaternion.identity);
+            var s = new ShapeSink(); s.Taper(Mat(GameUI.Accent, true), new Vector3(0f, -DialR * 0.08f, 0f), new Vector3(0f, DialR * 0.86f, 0f), DialR * 0.09f, DialR * 0.014f); s.Flush(t);
+            ink = t.GetComponentInChildren<Renderer>();
+            s.Turned(Mat(GameUI.Card, true), new[] { DialR * 0.12f, -0.0026f, 0f, -0.0032f }, 32); s.Flush(dial);
+            return t;
+        }
+
+        /// <summary>The light that follows the rev needle along the edge: one mesh, of which only the part up to the needle is drawn.</summary>
+        void MakeSweep(Transform dial)
+        {
+            const int N = 140; var v = new Vector3[N * 2 + 2]; var n = new Vector3[v.Length]; sweepAll = new int[N * 6];
+            for (int i = 0; i <= N; i++)
+            {
+                Vector3 d = Out(DialDeg(i / (float)N)) * DialR; v[i * 2] = d * BandR - d.normalized * (BandW * 0.5f); v[i * 2 + 1] = d * BandR + d.normalized * (BandW * 0.5f); n[i * 2] = n[i * 2 + 1] = Vector3.back;
+                if (i < N) { int a = i * 2; new[] { a, a + 1, a + 3, a, a + 3, a + 2 }.CopyTo(sweepAll, i * 6); }
+            }
+            sweep = new Mesh { name = "rev band", hideFlags = HideFlags.DontSave }; sweep.MarkDynamic(); sweep.vertices = v; sweep.normals = n; sweep.triangles = sweepAll; sweep.RecalculateBounds();
+            var t = Child("band", dial, new Vector3(0f, 0f, 0.0030f), Quaternion.identity); t.gameObject.AddComponent<MeshFilter>().sharedMesh = sweep;
+            var r = t.gameObject.AddComponent<MeshRenderer>(); r.sharedMaterial = Mat(GameUI.Accent, true); r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
+            sweepShown = -1;
+        }
+
+        void Sweep(float k)
+        {
+            int n = Mathf.RoundToInt(Mathf.Clamp01(k) * sweepAll.Length / 6); if (n == sweepShown) return;
+            sweepShown = n; sweep.SetTriangles(sweepAll, 0, n * 6, 0, false);
         }
 
         /// <summary>A band along part of a circle, between two needle angles.</summary>
         static void Bow(ShapeSink s, Material m, Vector3 mid, float r, float from, float to, float w)
         {
-            const int N = 14; var p = new float[N * 2 + 2];
+            int N = Mathf.Max(8, Mathf.CeilToInt(Mathf.Abs(to - from) / 5f)); var p = new float[N * 2 + 2];
             for (int i = 0; i <= N; i++) { Vector3 q = mid + Out(Mathf.Lerp(from, to, i / (float)N)) * r; p[i * 2] = q.x; p[i * 2 + 1] = q.y; }
             s.Strokes(m, new[] { p }, Vector3.zero, 1f, 1f, w);
         }

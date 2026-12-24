@@ -251,6 +251,27 @@ namespace DriveSim.Game
                 }
         }
 
+        /// <summary>A bent sheet through rows of points, equally many in each: panels, pillars and linings. It faces towards.</summary>
+        public void Sheet(Material m, Vector3[][] rows, Vector3 towards)
+        {
+            int a = rows.Length, b = rows[0].Length; var n = new Vector3[a, b];
+            for (int i = 0; i < a; i++)
+                for (int k = 0; k < b; k++)
+                {
+                    Vector3 du = rows[Mathf.Min(a - 1, i + 1)][k] - rows[Mathf.Max(0, i - 1)][k], dv = rows[i][Mathf.Min(b - 1, k + 1)] - rows[i][Mathf.Max(0, k - 1)];
+                    n[i, k] = Vector3.Cross(du * 100f, dv * 100f).normalized; if (Vector3.Dot(n[i, k], towards - rows[i][k]) < 0f) n[i, k] = -n[i, k];
+                }
+            for (int i = 0; i + 1 < a; i++)
+                for (int k = 0; k + 1 < b; k++) Quad(m, rows[i][k], rows[i][k + 1], rows[i + 1][k + 1], rows[i + 1][k], n[i, k], n[i, k + 1], n[i + 1, k + 1], n[i + 1, k]);
+        }
+
+        /// <summary>A flat bar facing -z from a to b, wa wide at a and wb at b: a dial's marks and needles.</summary>
+        public void Taper(Material m, Vector3 a, Vector3 b, float wa, float wb)
+        {
+            Vector3 d = (b - a).normalized, o = new Vector3(-d.y, d.x, 0f) * 0.5f, n = Vector3.back;
+            Quad(m, a - o * wa, b - o * wb, b + o * wb, a + o * wa, n, n, n, n);
+        }
+
         /// <summary>One object per material under parent. They cast and take no shadows.</summary>
         public void Flush(Transform parent)
         {
