@@ -191,8 +191,11 @@ and not only after a whole chapter. This changes the following. Everything else 
   and quotes the law. It has no points, no pass and no record, so it can never read as `completed`. The end screen says that the delay and
   the blur are our choice and stand for no particular alcohol level.
 
-New scenarios: **fog and alcohol are `ready`** (judged and tested in SimCore; nothing in Unity loads scenarios yet). Slippery road and darkness
-are `planned`. Slippery road needs grip that changes with the road: rain is only a look today.
+- **The drive in the dark** (`dark_crossings`, SimCore `Sight.cs`): judged once per zebra crossing, as the car comes within 20 m of it, the distance at
+  which the catalog says someone without a reflector is first seen. The car must be able to stop in what is left. Using
+  it at every crossing, lit or not, is the teaching choice.
+
+New scenarios: **fog, darkness and alcohol are `ready`** (judged and tested in SimCore; nothing in Unity loads scenarios yet). Slippery road is `planned`. Slippery road needs grip that changes with the road: rain is only a look today.
 
 ## 7. Order of work, once K1–K3 are answered
 

@@ -96,6 +96,9 @@ namespace DriveSim.Sim
             { Simulation.SightFault, (f, r, sv) => double.IsNaN(f.Measured) ? null : sv
                 ? "Du körde i " + N0(f.SpeedKmh) + " km/h. Då behöver du ungefär " + N0(f.Measured) + " meter för att stanna, och det är längre än du ser."
                 : "You were doing " + N0(f.SpeedKmh) + " km/h. At that speed you need about " + N0(f.Measured) + " metres to stop, which is further than you can see." },
+            { Simulation.DarkCrossingFault, (f, r, sv) => double.IsNaN(f.Measured) ? null : sv
+                ? "Du körde mot övergångsstället i " + N0(f.SpeedKmh) + " km/h. Då behöver du ungefär " + N0(f.Measured) + " meter för att stanna, och en gående utan reflex syns först på kortare håll än så."
+                : "You were heading for the crossing at " + N0(f.SpeedKmh) + " km/h. At that speed you need about " + N0(f.Measured) + " metres to stop, and someone without a reflector is seen only closer than that." },
             { "must_stop_at_signal", (f, r, sv) =>
                 {
                     if (double.IsNaN(f.Measured)) return null;

@@ -407,6 +407,8 @@ namespace DriveSim.Sim
                         {
                             double kmh, tol;
                             signed[k] = Track.SpeedLimitAt(lane.PointAt(k * LimitStepM), out kmh, out tol) ? kmh : double.PositiveInfinity;
+                            if (Track.DarkSeenM > 0)   // the others come up to a zebra ready to stop too
+                                foreach (var c in Track.Crossings) if (Vec2.Distance(lane.PointAt(k * LimitStepM), (c.A + c.B) * 0.5) < Track.DarkSeenM + c.Width / 2 + 4) { signed[k] = Math.Min(signed[k], Sight.SafeKmh(Track.DarkSeenM)); break; }
                         }
                     }
                     for (int k = 0; k < cnt; k++) npcLimit[i][k] = Math.Min(n.SpeedKmh, signed[k] - n.MarginKmh) / 3.6;

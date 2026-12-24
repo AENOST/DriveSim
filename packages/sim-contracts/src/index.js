@@ -474,6 +474,13 @@ function validateScenarios(doc, facts, tracks, areas) {
       need(s.sight && (s.facts || []).includes(s.sight.fact), `${w}: the rule sight is judged by must be one of the scenario's facts`);
       need(s.sight && typeof s.sight.note === 'string' && s.sight.note.trim().length >= 10, `${w}: sight needs a note saying the distance is a teaching choice`);
     }
+    const dc = s.dark_crossings;
+    if (dc !== undefined) {
+      need(dc && isNum(dc.seen_m) && dc.seen_m > 0 && Number.isInteger(dc.min) && dc.min >= 1, `${w}: dark_crossings needs seen_m above 0 and min of at least 1`);
+      need(dc && (s.facts || []).includes(dc.fact) && (s.facts || []).includes(dc.source), `${w}: dark_crossings needs its rule and the source of its distance among the scenario's facts`);
+      need(dc && typeof dc.note === 'string' && dc.note.trim().length >= 10, `${w}: dark_crossings needs a note`);
+      need(s.time === 'evening', `${w}: dark_crossings only make sense in the evening`);
+    }
     const im = s.impaired;
     if (im !== undefined) {
       need(im && isNum(im.delay_s) && im.delay_s > 0 && im.delay_s <= 2 && isNum(im.blur) && im.blur >= 0 && im.blur <= 1 && Number.isInteger(im.stops) && im.stops >= 2, `${w}: impaired needs 0 < delay_s <= 2, blur 0-1 and at least 2 stops`);
@@ -490,6 +497,7 @@ function validateScenarios(doc, facts, tracks, areas) {
         if (s.start !== undefined) need(!!(s.start && isNum(s.start.at_m) && s.start.at_m >= 0 && t.map && t.map.network && t.map.network.roads.some(r => r.id === s.start.road)), `${w}: start must be a road of its track and at_m from 0`);
         const enforced = enforcedFacts(t);
         if (s.sight) enforced.add(s.sight.fact);
+        if (dc) { enforced.add(dc.fact); enforced.add(dc.source); }
         // An impaired drive judges nothing: it states its facts on the end screen (ImpairedDrive.Compare).
         if (!im) (s.facts || []).forEach(id => need(enforced.has(id), `${w}: ready, but its track does not enforce ${id}`));
       }

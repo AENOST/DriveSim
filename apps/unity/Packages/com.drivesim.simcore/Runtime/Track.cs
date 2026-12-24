@@ -234,6 +234,8 @@ namespace DriveSim.Sim
         /// <summary>How far the driver sees on this drive, in metres; 0 = not judged (Sight.cs). Set by the scenario, with the
         /// rule it goes by, before the Simulation is made.</summary>
         public double SightM; public string SightFactId;
+        /// <summary>In the dark: from how far someone without a reflector is seen, in metres; 0 = not judged (Sight.cs).</summary>
+        public double DarkSeenM; public string DarkFactId;
         public Dictionary<string, Lane> Lanes = new Dictionary<string, Lane>();
         public Dictionary<string, Zone> Zones = new Dictionary<string, Zone>();
         public Dictionary<string, Vec2> ConflictPoints = new Dictionary<string, Vec2>();

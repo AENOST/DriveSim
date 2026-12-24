@@ -33,6 +33,9 @@ namespace DriveSim.Sim
         /// <summary>How far the driver sees, in metres, and the rule it is judged by (Sight.cs); 0 = not judged.</summary>
         public double SightM; public string SightFactId;
 
+        /// <summary>In the dark: from how far someone without a reflector is seen, and the rule it is judged by; 0 = not judged.</summary>
+        public double DarkSeenM; public string DarkFactId; public int MinCrossings;
+
         /// <summary>A drive that compares two laps, the second with this delay and blur (ImpairedDrive.cs). No route, no points,
         /// nothing recorded; null-like 0 on every other drive.</summary>
         public double DelayS, Blur; public int Stops;
@@ -42,12 +45,12 @@ namespace DriveSim.Sim
         public void Prepare(Track t)
         {
             if (StartRoad != null) t.StartOn(StartRoad, StartAtM);
-            t.SightM = SightM; t.SightFactId = SightFactId;
+            t.SightM = SightM; t.SightFactId = SightFactId; t.DarkSeenM = DarkSeenM; t.DarkFactId = DarkFactId;
         }
 
         public PlanOptions Plan()
         {
-            return new PlanOptions { MinJunctions = MinDecisions, Junctions = MaxDecisions, AvoidEarlyDeadEnds = true, FastKmh = FastKmh, MinFastM = MinFastM };
+            return new PlanOptions { MinJunctions = MinDecisions, Junctions = MaxDecisions, AvoidEarlyDeadEnds = true, FastKmh = FastKmh, MinFastM = MinFastM, MinCrossings = MinCrossings };
         }
         public readonly List<string> Facts = new List<string>();
     }
@@ -119,6 +122,13 @@ namespace DriveSim.Sim
                     var si = Json.Obj(v, "sight");
                     s.SightM = Json.Num(Json.Get(si, "visibility_m", "sight"), "visibility_m"); s.SightFactId = Json.Str(Json.Get(si, "fact", "sight"), "fact");
                     if (s.SightM <= 0) throw new CourseFormatException("scenario " + s.Id + ": visibility_m must be above 0");
+                }
+                if (d.TryGetValue("dark_crossings", out v))
+                {
+                    var dc = Json.Obj(v, "dark_crossings");
+                    s.DarkSeenM = Json.Num(Json.Get(dc, "seen_m", "dark_crossings"), "seen_m"); s.DarkFactId = Json.Str(Json.Get(dc, "fact", "dark_crossings"), "fact");
+                    s.MinCrossings = (int)Json.Num(Json.Get(dc, "min", "dark_crossings"), "min");
+                    if (s.DarkSeenM <= 0 || s.MinCrossings < 1 || !s.Evening) throw new CourseFormatException("scenario " + s.Id + ": dark_crossings needs seen_m above 0, min of at least 1 and time evening");
                 }
                 if (list.All.Exists(x => x.Id == s.Id)) throw new CourseFormatException("duplicate scenario id " + s.Id);
                 list.All.Add(s);
