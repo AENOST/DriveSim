@@ -222,7 +222,7 @@ namespace DriveSim.Game
         /// <summary>Records a finished, graded course drive (never an aborted one) and notes a lesson it opened.</summary>
         void RecordCourse()
         {
-            if (Course == null || Step == null || lesson == null || !lesson.Done || Aborted) return;
+            if (Course == null || Step == null || lesson == null || !lesson.Done || Aborted || sim.Left != LeftArea.No) return;   // cut short by leaving the area: its score says nothing about the lesson
             int i = Course.Steps.IndexOf(Step);
             bool nextWasLocked = i + 1 < Course.Steps.Count && Course.Status(i + 1, Progress) == StepStatus.Locked;
             Progress.Record(Step.Id, lesson.Score, lesson.Passed);
@@ -311,6 +311,7 @@ namespace DriveSim.Game
                 if (brakes) made.EnableInstructorBrake();
                 made.EnableInstructorSteering();   // the learner's setting goes in with the controls (ReadInput). On the late lap too:
                                                    // the learner is meant to feel the delay, not to hit a tree
+                made.EnablePracticeArea();         // always: no setting lets the car leave the roads (Kirill, 2026-12-24)
                 if (solids != null) made.SetObstacles(solids);
                 return made;
             };
@@ -844,6 +845,7 @@ namespace DriveSim.Game
         string BrakingWhy(bool sv)
         {
             if (sim.Braking == BrakeReason.Pedestrian) return sv ? "Läraren bromsar: gående" : "Instructor braking: pedestrian";
+            if (sim.Braking == BrakeReason.Area) return sim.Left == LeftArea.OffRoad ? (sv ? "Läraren stannar bilen: av vägen" : "Instructor stopping the car: off the road") : sv ? "Läraren stannar bilen: vägen slutar" : "Instructor stopping the car: the road ends";
             if (sim.Braking != BrakeReason.Speed) return sv ? "Läraren bromsar" : "Instructor braking";
             string limit = sim.InstructorLimitKmh.ToString("0", System.Globalization.CultureInfo.InvariantCulture);
             return sv ? "Läraren bromsar: här gäller " + limit : "Instructor braking: the limit is " + limit;

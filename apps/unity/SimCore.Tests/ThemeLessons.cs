@@ -55,7 +55,7 @@ namespace SimCore.Tests
                 for (uint sd = 1; sd <= 3; sd++)
                 {
                     var t = load(); var plan = RoutePlanner.Plan(t, sd * 2654435761u, st.Drive.Plan()); double timeout = t.TimeoutS;
-                    var sim = new Simulation(t, sd); sim.EnableInstructorBrake(); sim.EnableInstructorSteering(); var run = new LessonRun(plan, sim); run.Observe();
+                    var sim = new Simulation(t, sd); sim.EnableInstructorBrake(); sim.EnableInstructorSteering(); sim.EnablePracticeArea(); var run = new LessonRun(plan, sim); run.Observe();
                     var path = Bots.NetworkPath(t, plan);
                     for (int i = 0; i < path.Kmh.Count; i++)
                     {
@@ -87,7 +87,7 @@ namespace SimCore.Tests
             string bad = ""; var laps = new TwoLaps(st.Drive); var said = new List<string>(); double most = 0;
             for (int lap = 0; lap < 2; lap++)
             {
-                var t = load(); var s = new Simulation(t, 3); s.EnableInstructorBrake(); s.EnableInstructorSteering(); s.StopAtEndZone = false;
+                var t = load(); var s = new Simulation(t, 3); s.EnableInstructorBrake(); s.EnableInstructorSteering(); s.EnablePracticeArea(); s.StopAtEndZone = false;
                 laps.Begin(s, 3); said.Add(laps.Opening);
                 var lane = t.Lanes[t.Network.Roads[st.Drive.StartRoad].Lane]; var pts = new List<Vec2>(); for (double m = st.Drive.StartAtM; m < lane.Length; m += 2) pts.Add(lane.PointAt(m));
                 var f = new Bots.Follower(pts, 14); double called = -1; bool standing = false;
