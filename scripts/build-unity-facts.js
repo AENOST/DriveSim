@@ -32,6 +32,7 @@ function build() {
   // Rules that belong to a drive and not to a track (Sight.cs).
   for (const s of JSON.parse(fs.readFileSync(path.join(ROOT, 'packages/sim-contracts/scenarios/scenarios.json'), 'utf8')).scenarios) {
     if (s.sight) want.add(s.sight.fact);
+    if (s.dark_crossings) want.add(s.dark_crossings.fact);
     if (s.impaired) s.facts.forEach(id => want.add(id));
   }
   const missing = [...want].filter(id => !byId.has(id));

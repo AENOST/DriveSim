@@ -36,8 +36,33 @@ namespace DriveSim.Sim
         public const double SightGraceS = 1.5, SightAgainS = 10;
         double sightOver, sightLast = -1e9;
 
+        /// <summary>Fault id: too fast towards a zebra crossing in the dark (Track.DarkSeenM). Judged once per approach, as the front of
+        /// the car comes that close: someone without a reflector on the crossing is seen first now, and the car has to stop in what is left.</summary>
+        public const string DarkCrossingFault = "dark_crossing";
+        double[] toCrossing;
+
+        void JudgeDarkCrossings()
+        {
+            if (Track.DarkSeenM <= 0) return;
+            if (toCrossing == null) { toCrossing = new double[Track.Crossings.Count]; for (int i = 0; i < toCrossing.Length; i++) toCrossing[i] = double.NaN; }
+            Vec2 h = new Vec2(Math.Cos(Ego.Heading), Math.Sin(Ego.Heading)), front = Ego.Pos + h * 3.6;
+            for (int i = 0; i < toCrossing.Length; i++)
+            {
+                var c = Track.Crossings[i]; Vec2 m = (c.A + c.B) * 0.5, to = m - front, across = c.B - c.A; double half = across.Length / 2;
+                double ahead = to.X * h.X + to.Y * h.Y, side = Math.Abs(to.X * h.Y - to.Y * h.X), square = Math.Abs(h.X * across.X + h.Y * across.Y) / (2 * half);
+                // On this street, driving across the crossing rather than along it.
+                double d = ahead > 0 && ahead < 60 && side < half && square < 0.35 ? ahead - c.Width / 2 : double.NaN, was = toCrossing[i];
+                toCrossing[i] = d;
+                if (double.IsNaN(d) || double.IsNaN(was) || was <= Track.DarkSeenM || d > Track.DarkSeenM || Ego.Speed < 5 / 3.6) continue;
+                Exp(DarkCrossingFault).Tested++;
+                double kmh = Ego.Speed * 3.6;
+                if (kmh > Sight.SafeKmh(Track.DarkSeenM) + 2) AddFault(DarkCrossingFault, Track.DarkFactId, Severity.Major, Sight.StoppingM(kmh));
+            }
+        }
+
         void JudgeSight()
         {
+            JudgeDarkCrossings();
             if (Track.SightM <= 0) return;
             double kmh = Math.Abs(Ego.Speed) * 3.6, safe = Sight.SafeKmh(Track.SightM), limit, tol;
             // A test only where the sign would let the driver go faster than they can see.

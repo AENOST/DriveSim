@@ -61,14 +61,25 @@
       "id": "sc.trafiksakerhet.morker",
       "area": "trafiksakerhet",
       "after": "rm.trafiksakerhet.l07",
-      "status": "planned",
+      "status": "ready",
+      "track": "track.town.storgatan.001.json",
+      "min_decisions": 4,
+      "max_decisions": 7,
+      "weather": "clear",
+      "time": "evening",
+      "dark_crossings": {
+        "seen_m": 20,
+        "min": 3,
+        "fact": "rf.trafiksakerhet.morker.overgangsstalle",
+        "source": "rf.trafiksakerhet.morker.reflex",
+        "note": "20 m is the catalog's figure for someone without a reflector in dipped headlights. Judging every crossing by it, also one under a street lamp, is a teaching choice. Never shown as a limit."
+      },
       "title": { "sv": "Köra i mörker", "en": "Driving in the dark" },
       "goal": {
-        "sv": "Håll en fart där du hinner stanna inom det du ser, och upptäck gående med och utan reflex.",
-        "en": "Keep a speed at which you can stop within what you can see, and spot pedestrians with and without reflectors."
+        "sv": "Kör genom stan på kvällen. Utan reflex syns en gående först på cirka 20 meter, så kom fram till varje övergångsställe i en fart där du hinner stanna.",
+        "en": "Drive through town in the evening. Without a reflector someone is seen only from about 20 metres, so come up to every crossing at a speed at which you can stop."
       },
       "facts": [
-        "rf.trafiksakerhet.morker.siktstracka",
         "rf.trafiksakerhet.morker.overgangsstalle",
         "rf.trafiksakerhet.morker.reflex"
       ]

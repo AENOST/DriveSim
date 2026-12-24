@@ -215,6 +215,20 @@
       },
       "confidence": "high",
       "review": "pending"
+    },
+    {
+      "id": "rf.trafiksakerhet.morker.overgangsstalle",
+      "statement": {
+        "sv": "Var extra uppmärksam vid övergångsställen och korsningar i mörker, eftersom fotgängare och cyklister kan vara svåra att upptäcka; var beredd att stanna och lämna företräde.",
+        "en": "Be extra attentive at crossings and junctions in the dark, as pedestrians and cyclists can be hard to spot; be ready to stop and give way."
+      },
+      "source": {
+        "type": "Transportstyrelsen",
+        "ref": "Vi syns i trafiken – kör lugnt och använd reflex (2026-11-05)",
+        "url": "https://www.transportstyrelsen.se/sv/om-oss/pressrum/nyhetsarkiv/2026/vi-syns-i-trafiken--kor-lugnt-och-anvand-reflex/"
+      },
+      "confidence": "high",
+      "review": "pending"
     }
   ]
 }
