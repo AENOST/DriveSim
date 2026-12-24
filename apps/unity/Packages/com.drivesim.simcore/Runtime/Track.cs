@@ -291,6 +291,15 @@ namespace DriveSim.Sim
         public RoadNetwork Network;     // optional (ADR-0014): roads and junctions a route can be planned on
 
         /// <summary>Start the drive somewhere else than the track says: standing on this road, so many metres along its lane.</summary>
+        /// <summary>The same roads and road users, with conditions of its own: where it starts, how far one sees, the grip. For a drive on a
+        /// track that others use too.</summary>
+        public Track ForDrive()
+        {
+            var t = (Track)MemberwiseClone();
+            if (Network != null) t.Network = new RoadNetwork { StartRoad = Network.StartRoad, Roads = Network.Roads, Junctions = Network.Junctions };
+            return t;
+        }
+
         public void StartOn(string road, double atM)
         {
             Road r;

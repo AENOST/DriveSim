@@ -29,13 +29,14 @@ namespace DriveSim.Sim
         const double NoseM = 2.0;
 
         bool carBrake; double carClearS, carSteer, lastCarBrake = -1e9, lastCarCharge = -1e9;
-        readonly List<int> ahead = new List<int>();
+        readonly List<int> ahead = new List<int>(); double[] wasSpeed, slowing;
 
         /// <summary>The instructor braked for a vehicle just now: driving too close to it is the same mistake.</summary>
         bool JustBrakedForCar { get { return Time - lastCarCharge < CarEpisodeS; } }
 
         VehicleInput ForCars(VehicleInput input)
         {
+            WatchSpeeds();
             carSteer += (input.Steer - carSteer) * Dt / SteerMeanS;
             // Backwards, or with the instructor at the wheel (who looks out for cars already), this is not needed.
             if (input.Reverse || Ego.Speed < 0 || Steering || (Ego.Speed <= StopSpeed && input.Throttle <= 0)) { carBrake = false; return input; }
@@ -152,12 +153,23 @@ namespace DriveSim.Sim
             return BoxesOverlap(nose, h, (NoseM + margin) / 2, CarHalfWidth, at, axis, half, HalfWidthOf(n));
         }
 
-        /// <summary>Metres NPC i drives in t seconds: at its speed now, or braking down to the speed its driver is after.</summary>
+        /// <summary>How hard each vehicle is braking, m/s², averaged over a few steps: what a driver sees of the others. One coming up
+        /// to a give-way line is stopping there, and must not be taken for one that drives on (2026-12-25, a crossroads at 70).</summary>
+        void WatchSpeeds()
+        {
+            if (wasSpeed == null) { wasSpeed = new double[Npcs.Length]; slowing = new double[Npcs.Length]; for (int i = 0; i < Npcs.Length; i++) wasSpeed[i] = Npcs[i].Speed; }
+            for (int i = 0; i < Npcs.Length; i++)
+            {
+                double v = Npcs[i].Speed; slowing[i] += ((wasSpeed[i] - v) / Dt - slowing[i]) * 0.1; wasSpeed[i] = v;
+            }
+        }
+
+        /// <summary>Metres NPC i drives in t seconds: at its speed now, or going on braking as it does until it stands.</summary>
         double Travel(int i, double t)
         {
-            double v = Npcs[i].Speed, to = npcTarget == null || double.IsNaN(npcTarget[i]) || !(npcTarget[i] < v) ? v : npcTarget[i];
-            double slow = Math.Min(t, (v - to) / NpcBrake);
-            return v * slow - 0.5 * NpcBrake * slow * slow + to * (t - slow);
+            double v = Npcs[i].Speed, a = Math.Min(NpcBrake, slowing[i]);
+            if (a < 0.5) return v * t;
+            t = Math.Min(t, v / a); return v * t - 0.5 * a * t * t;
         }
 
         /// <summary>A place along a way; past either end, straight on.</summary>

@@ -139,7 +139,7 @@ namespace DriveSim.Sim
     public enum LineChannel { Direction, Remark }
     public enum LineTone { Info, Good, Bad }
 
-    public enum LessonEventKind { Start, Instruction, StepDone, StepMissed, RuleFault, Finished, SpeedLimit, InstructorBrake, LaneWarning, Intro }   // append only. Intro: said before the lesson starts; StepId is its clip
+    public enum LessonEventKind { Start, Instruction, StepDone, StepMissed, RuleFault, Finished, SpeedLimit, InstructorBrake, LaneWarning, Intro, Drive }   // append only. Intro (said before the lesson starts) and Drive (TwoLaps): StepId is the clip
 
     public struct LessonEvent
     {
@@ -405,7 +405,7 @@ namespace DriveSim.Sim
             switch (e.Kind)
             {
                 case LessonEventKind.Start: return "start";
-                case LessonEventKind.Intro: return e.StepId;
+                case LessonEventKind.Intro: case LessonEventKind.Drive: return e.StepId;
                 case LessonEventKind.Instruction:
                     return "ins-" + Names[(int)e.Instruction] + (e.Instruction == Instruction.RoundaboutExit ? "-" + e.Exit : "") + "-d" + e.DistanceM;
                 case LessonEventKind.StepDone: return "done";
@@ -454,7 +454,7 @@ namespace DriveSim.Sim
         {
             switch (e.Kind)
             {
-                case LessonEventKind.Instruction: case LessonEventKind.Finished: return 2;
+                case LessonEventKind.Instruction: case LessonEventKind.Finished: case LessonEventKind.Drive: return 2;
                 case LessonEventKind.RuleFault: case LessonEventKind.StepMissed: case LessonEventKind.SpeedLimit: case LessonEventKind.InstructorBrake: case LessonEventKind.LaneWarning: return 1;
                 default: return 0;   // Start, StepDone, Intro
             }

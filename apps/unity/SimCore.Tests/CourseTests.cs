@@ -13,7 +13,7 @@ namespace SimCore.Tests
         static void CourseTests(string root)
         {
             string sa = Path.Combine(root, "apps/unity/Assets/StreamingAssets");
-            var course = Course.Parse(File.ReadAllText(Path.Combine(sa, "course/course.json")));
+            var course = CourseOf(root);
             Ok(course.Steps.Count >= 5 && course.Steps[0].Id == "c1.rondell", "course: " + course.Steps.Count + " lessons load, starting with the roundabout");
 
             // Weather belongs to the lesson: a clear day when left out, and a misspelt one is refused, not guessed.
@@ -49,7 +49,9 @@ namespace SimCore.Tests
                 try
                 {
                     var t = TrackLoader.Parse(File.ReadAllText(Path.Combine(sa, "tracks", st.TrackFile)));
-                    if (!st.Planned)
+                    st.Drive.Prepare(t);
+                    if (st.Compares) { if (ImpairedDrive.StretchM(t, st.Drive.Friction) < 500) broken += " " + st.Id + ":too short a stretch"; }
+                    else if (!st.Planned)
                     {
                         string mine = File.ReadAllText(Path.Combine(sa, "lessons", st.LessonFile));
                         string contract = Path.Combine(root, "packages/sim-contracts/lessons", st.LessonFile);
@@ -61,7 +63,7 @@ namespace SimCore.Tests
                         if (t.Network == null) { broken += " " + st.Id + ":no network"; continue; }
                         for (uint sd = 1; sd <= 5; sd++)
                         {
-                            var plan = RoutePlanner.Plan(t, sd, new PlanOptions { MinJunctions = st.MinDecisions, Junctions = st.MaxDecisions, AvoidEarlyDeadEnds = true });
+                            var plan = RoutePlanner.Plan(t, sd, st.Drive.Plan());
                             int moves = plan.Steps.FindAll(x => x.Id != "finish").Count;
                             if (moves < 1 || moves > st.MaxDecisions) broken += " " + st.Id + ":seed" + sd + " has " + moves + " decisions";
                         }
@@ -76,13 +78,13 @@ namespace SimCore.Tests
             string failed = ""; int drives = 0;
             foreach (var st in course.Steps)
             {
-                if (!st.Planned || st.TrackFile.Contains("helastan")) continue;
+                if (!st.Planned || st.Theme || st.TrackFile.Contains("helastan")) continue;   // the themes: ThemeLessons
                 var t = TrackLoader.Parse(File.ReadAllText(Path.Combine(sa, "tracks", st.TrackFile)));
                 bool block = st.TrackFile.Contains("town.block");
                 if (t.Carriageways.Count == 0 && !block) continue;   // a roundabout-only track: see above
                 for (uint sd = 1; sd <= 3; sd++)
                 {
-                    var plan = RoutePlanner.Plan(t, sd, new PlanOptions { MinJunctions = st.MinDecisions, Junctions = st.MaxDecisions, AvoidEarlyDeadEnds = true });
+                    var plan = RoutePlanner.Plan(t, sd, st.Drive.Plan());
                     var sim = new Simulation(t, 1); var run = new LessonRun(plan, sim); run.Observe();
                     var np = block ? Bots.TownPath(plan) : Bots.NetworkPath(t, plan); double doneAt = double.MaxValue;
                     Bots.Polite(sim, np, x => { if (!run.Done) { run.Observe(); if (run.Done) doneAt = x.Time; } },
