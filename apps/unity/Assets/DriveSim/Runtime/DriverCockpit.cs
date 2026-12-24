@@ -36,6 +36,7 @@ namespace DriveSim.Game
         // ---- END LOOK
 
         Transform root, wheelSpin, stalk;
+        readonly SoftWheel softWheel = new SoftWheel();
         Color paint = VisualLook.LearnerPaint;
         readonly Dictionary<Renderer, ShadowCastingMode> hidden = new Dictionary<Renderer, ShadowCastingMode>();
         bool shown;
@@ -45,7 +46,7 @@ namespace DriveSim.Game
             if (on && root == null) Build();
             if (root != null) root.gameObject.SetActive(on);
             if (on == shown) return;
-            shown = on; ShowsSpeed = on; ShowsMap = on && map != null; screenOn = 0f;
+            shown = on; softWheel.Reset(); ShowsSpeed = on; ShowsMap = on && map != null; screenOn = 0f;
             if (on)
             {
                 hidden.Clear();
@@ -68,7 +69,8 @@ namespace DriveSim.Game
             if (!shown || Runner == null || Runner.Sim == null) return;
             var ego = Runner.Sim.Ego;
             // Sim: positive steer is to the left. Seen from the seat, a left turn of the wheel is counter-clockwise.
-            float wheel = (float)(ego.SteerAngle * Mathf.Rad2Deg) * SteeringRatio;
+            // Eased: the simulation turns the road wheels faster than any arms could turn this.
+            float wheel = softWheel.Step((float)(ego.SteerAngle * Mathf.Rad2Deg) * SteeringRatio, Time.deltaTime);
             if (wheelSpin != null) wheelSpin.localRotation = Quaternion.Euler(0f, 0f, wheel);
             Indicator ind = Runner.Controls != null ? Runner.Controls.Indicator : Indicator.Off;
             if (stalk != null) stalk.localRotation = Quaternion.Euler(0f, 0f, ind == Indicator.Left ? 9f : ind == Indicator.Right ? -9f : 0f);

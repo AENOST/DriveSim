@@ -28,7 +28,7 @@ namespace DriveSim.Game
         readonly WheelHands holds = new WheelHands();
         Arm leftArm, rightArm; PedestrianFigure instructor; Transform column;
         Indicator lastInd; bool lastReverse, peopleReady; float flick = 9f, toLever = 9f;
-        float taking, glance, glanceTo, nextGlance, rimHold;
+        float taking, glance, glanceTo, glanceSpeed, nextGlance, rimHold;
 
         void People()
         {
@@ -92,7 +92,7 @@ namespace DriveSim.Game
             s.Box(web, new Vector3(0f, 0f, 0.5f), new Vector3(0.044f, 0.003f, 1f)); s.Flush(tail);
         }
 
-        static float Ease(float t) { t = Mathf.Clamp01(t); return t * t * (3f - 2f * t); }
+        static float Ease(float t) { t = Mathf.Clamp01(t); return t * t * t * (t * (6f * t - 15f) + 10f); }
 
         void MovePeople(float wheel, Indicator ind, bool reverse)
         {
@@ -101,8 +101,8 @@ namespace DriveSim.Game
             if (ind != lastInd && ind != Indicator.Off) flick = 0f;
             if (reverse != lastReverse) toLever = 0f;
             lastInd = ind; lastReverse = reverse; flick += dt; toLever += dt;
-            // To the lever in 0.35 s, a moment there, and back.
-            float lever = Ease(toLever / 0.35f) * (1f - Ease((toLever - 0.75f) / 0.40f)), stretch = Ease(flick / 0.12f) * (1f - Ease((flick - 0.22f) / 0.20f));
+            // To the lever in half a second, a moment there, and back.
+            float lever = Ease(toLever / 0.55f) * (1f - Ease((toLever - 0.90f) / 0.60f)), stretch = Ease(flick / 0.22f) * (1f - Ease((flick - 0.32f) / 0.34f));
             holds.Step(wheel, dt, false, lever > 0f);
             Place(leftArm, holds.Left, 0f, stretch); Place(rightArm, holds.Right, lever, 0f);
             if (instructor != null) Instruct(wheel, dt);
@@ -132,7 +132,7 @@ namespace DriveSim.Game
             a.Hand.Close(Mathf.Min(closed, 1f - 0.9f * stretch), stretch);
 
             // The arm: from a shoulder that gives a little when the hand is far away.
-            Vector3 wrist = a.Hand.WristAt, shoulder = a.Shoulder, way = wrist - shoulder; float far = way.magnitude - (UpperArm + LowerArm) * 0.985f;
+            Vector3 wrist = a.Hand.WristAt, rest = column.localPosition + new Vector3(a.Side * Rim, 0f, -0.07f), shoulder = a.Shoulder + (wrist - rest) * 0.14f, way = wrist - shoulder; float far = way.magnitude - (UpperArm + LowerArm) * 0.985f;
             if (far > 0f) shoulder += way.normalized * far;
             Vector3 elbow = PedestrianFigure.Elbow(shoulder, wrist, UpperArm, LowerArm, new Vector3(a.Side * 0.75f, -1f, -0.1f));
             a.Upper.localPosition = shoulder; a.Upper.localRotation = Quaternion.LookRotation(elbow - shoulder, Vector3.up);
@@ -142,7 +142,7 @@ namespace DriveSim.Game
 
         void Instruct(float wheel, float dt)
         {
-            taking = Mathf.MoveTowards(taking, InstructorSteers ? 1f : 0f, dt / (InstructorSteers ? 0.35f : 0.7f));
+            taking = Mathf.MoveTowards(taking, InstructorSteers ? 1f : 0f, dt / (InstructorSteers ? 0.6f : 1.1f));
             float take = Ease(taking), breath = Mathf.Sin(Time.time * 1.5f);
             if (Time.time >= nextGlance)
             {
@@ -151,11 +151,11 @@ namespace DriveSim.Game
                 glanceTo = !away ? 0f : which < 0.4f ? -24f : which < 0.7f ? -52f : 34f;
                 nextGlance = Time.time + (away ? Random.Range(0.7f, 1.6f) : Random.Range(2.5f, 7f));
             }
-            glance = Mathf.MoveTowards(glance, InstructorSteers ? -9f : glanceTo, dt * (30f + Mathf.Abs(glanceTo - glance) * 6f));
+            glance = Mathf.SmoothDamp(glance, InstructorSteers ? -9f : glanceTo, ref glanceSpeed, 0.16f, 400f, Mathf.Max(dt, 1e-4f));
 
             // Their hand takes the wheel high on their own side, above the learner's, and goes a little way with it.
             holds.RightMost = InstructorSteers || taking > 0f ? 14f : 62f;
-            rimHold = Mathf.Clamp(wheel * 0.5f, -12f, 26f);
+            rimHold = 7f + 19f * (float)System.Math.Tanh((wheel * 0.5f - 7f) / 19f);   // slides more the further it turns
             float at = (44f + rimHold) * Mathf.Deg2Rad; Vector3 outward = new Vector3(Mathf.Cos(at), Mathf.Sin(at), 0f);
             Vector3 rim = column.localPosition + column.localRotation * (outward * (Rim + 0.006f) + new Vector3(0f, 0f, -0.020f));
             Quaternion grab = Quaternion.LookRotation(new Vector3(-0.62f, -0.12f, 0.78f), new Vector3(0.10f, 0.92f, 0.30f));
@@ -163,7 +163,7 @@ namespace DriveSim.Game
             instructor.Sit(new PedestrianFigure.Seated
             {
                 Hips = new Vector3(0.40f, 0.625f, 1.00f), Lean = Mathf.Lerp(17f, -16f, take) + breath * 0.35f, Twist = 24f * take, Tip = 17f * take,
-                LookTurn = glance, LookDown = 3f + (glanceTo < -40f ? 6f : 0f) * Mathf.Clamp01(-glance / 50f),
+                LookTurn = glance, LookDown = 3f + 6f * Ease((-glance - 24f) / 28f),
                 LeftHand = Vector3.Lerp(lapLeft, rim - grab * Vector3.forward * 0.072f + grab * Vector3.up * 0.020f, take) + new Vector3(0f, 0.06f, 0f) * Mathf.Sin(take * Mathf.PI),
                 RightHand = lapRight,
                 LeftTurn = Quaternion.Slerp(Quaternion.LookRotation(new Vector3(0.22f, -0.10f, 1f), Vector3.up), grab, take), RightTurn = Quaternion.LookRotation(new Vector3(-0.20f, -0.10f, 1f), Vector3.up)

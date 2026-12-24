@@ -421,6 +421,11 @@ when you look straight ahead, as in a real car.
   comfortable that hand takes a new hold while the other keeps the wheel. They never cross. When the wheel is held still for a
   while they go back to where the dials are free. The left hand stretches to the stalk when the blinker is set, the right one goes
   to the gear lever when you change between forward and reverse.
+- **Soft steering** (`SoftWheel` in `WheelHands.cs`): the simulation turns the road wheels from centre to full lock in about a
+  third of a second. The steering wheel you see gathers speed and slows down softly instead, at most 270 degrees a second. Small
+  turns are true to a real car (15 to 1); big ones are held back, so full lock shows as about 250 degrees where a real wheel
+  would go 470. In a sudden full turn the car answers before the wheel has come all the way round. Hands let go and land at the
+  wheel's own speed. The car's handling is unchanged.
 - **The instructor** (`DriverCockpit.People.cs`, `PedestrianFigure.Seated.cs`): one of the CC0 people already in the town, sitting, with a
   seat belt. A woman, because the voice is. She looks at the road, now and then in the mirror or at you.
 - **When she takes the wheel**, she leans over and holds its upper right. `DriverCockpit.InstructorSteers` starts it, and
