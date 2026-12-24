@@ -102,7 +102,7 @@ namespace DriveSim.Game
             if (Input.GetKeyDown(KeyCode.R)) Reverse = !Reverse;   // R: reverse gear on and off
 
             // Gas drives the way the gear points; the car itself refuses until it has stopped rolling the other way.
-            Current = new VehicleInput(throttle, brk, steer, Reverse);
+            Current = new VehicleInput(throttle, brk, steer, Reverse) { Signal = blinker.State };
             blinker.Observe(steer);
         }
 

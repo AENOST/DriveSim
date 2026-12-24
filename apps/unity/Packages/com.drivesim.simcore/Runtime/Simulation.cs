@@ -30,7 +30,7 @@ namespace DriveSim.Sim
             if (Frames.Count > 0)
             {
                 var l = Frames[Frames.Count - 1].Input;
-                if (l.Throttle == i.Throttle && l.Brake == i.Brake && l.Steer == i.Steer && l.Reverse == i.Reverse) return;
+                if (l.Throttle == i.Throttle && l.Brake == i.Brake && l.Steer == i.Steer && l.Reverse == i.Reverse && l.Signal == i.Signal && l.NoSteeringHelp == i.NoSteeringHelp) return;
             }
             Frames.Add(new InputFrame { Tick = tick, Input = i });
         }
@@ -1137,7 +1137,7 @@ namespace DriveSim.Sim
             Recorder.Record(Tick, input);
             var before = Ego;
             input = Late(input);                               // an impaired drive: the car gets it late (ImpairedDrive.cs)
-            if (InstructorOn) input = WithInstructor(input);   // recorded above as the learner gave it
+            if (InstructorOn || SteeringOn) input = WithInstructor(input);   // recorded above as the learner gave it
             Ego = VehicleModel.Step(Ego, input, Track.Friction, Dt, Params);
             DistanceM += Math.Abs(Ego.Speed) * Dt; if (Math.Abs(Ego.Speed) > 1 / 3.6) MovingS += Dt;
             if (obstacles != null) Solid(before);
@@ -1310,7 +1310,7 @@ namespace DriveSim.Sim
                     else if (Math.Abs(Ego.Speed) * 3.6 > spec.Kmh + spec.ToleranceKmh)
                     {
                         st.Over += Dt;
-                        if (st.Over >= 0.5 && !st.Faulted) { st.Faulted = true; AddFault(spec.Id, spec.FactId, spec.Severity); }
+                        if (st.Over >= 0.5 && !st.Faulted) { st.Faulted = true; if (!SpeedCharged) { AddFault(spec.Id, spec.FactId, spec.Severity); speedFaultAt = Time; } }
                     }
                     else st.Over = 0;
                 }
@@ -1391,7 +1391,7 @@ namespace DriveSim.Sim
                             wrong = side > KeepRightSlackM; right = side < 0;
                         }
                     }
-                    if (wrong) { st.Over += Dt; if (st.Over >= 1.0 && !st.Faulted) { st.Faulted = true; AddFault(spec.Id, spec.FactId, spec.Severity); } }
+                    if (wrong) { st.Over += Dt; if (st.Over >= 1.0 && !st.Faulted) { st.Faulted = true; if (!LaneCharged) { AddFault(spec.Id, spec.FactId, spec.Severity); keepFaultAt = Time; } } }
                     else { st.Over = 0; if (right) st.Faulted = false; }
                 }
                 else if (spec.Type == "must_stop")
