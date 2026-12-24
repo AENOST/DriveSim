@@ -466,13 +466,24 @@ function validateScenarios(doc, facts, tracks, areas) {
     });
     // Teaching thresholds (K3) carry a note saying they are a teaching choice, never a legal limit.
     (s.thresholds || []).forEach((t, k) => need(t && typeof t.note === 'string' && t.note.trim().length >= 10, `${w}: threshold ${k} needs a note saying it is a teaching choice`));
+    // How the drive looks and what it judges besides the track's rules (SimCore Scenarios.cs, Sight.cs).
+    need(s.weather === undefined || ['clear', 'rain', 'fog'].includes(s.weather), `${w}: weather must be clear, rain or fog`);
+    need(s.time === undefined || ['day', 'evening'].includes(s.time), `${w}: time must be day or evening`);
+    if (s.sight !== undefined) {
+      need(s.sight && isNum(s.sight.visibility_m) && s.sight.visibility_m > 0, `${w}: sight needs visibility_m above 0`);
+      need(s.sight && (s.facts || []).includes(s.sight.fact), `${w}: the rule sight is judged by must be one of the scenario's facts`);
+      need(s.sight && typeof s.sight.note === 'string' && s.sight.note.trim().length >= 10, `${w}: sight needs a note saying the distance is a teaching choice`);
+    }
+    if (s.fast_road !== undefined) need(s.fast_road && isNum(s.fast_road.kmh) && s.fast_road.kmh > 0 && isNum(s.fast_road.min_m) && s.fast_road.min_m > 0, `${w}: fast_road needs kmh and min_m above 0`);
     if (s.status === 'ready') {
       const t = tracks.get(s.track);
       need(!!t, `${w}: ready but its track ${s.track} does not exist`);
       need(Number.isInteger(s.min_decisions) && Number.isInteger(s.max_decisions) && s.min_decisions >= 1 && s.max_decisions >= s.min_decisions, `${w}: needs 1 <= min_decisions <= max_decisions`);
       if (t) {
         need(!!(t.map && t.map.network), `${w}: its track has no road network to plan a lesson on`);
+        if (s.start !== undefined) need(!!(s.start && isNum(s.start.at_m) && s.start.at_m >= 0 && t.map && t.map.network && t.map.network.roads.some(r => r.id === s.start.road)), `${w}: start must be a road of its track and at_m from 0`);
         const enforced = enforcedFacts(t);
+        if (s.sight) enforced.add(s.sight.fact);
         (s.facts || []).forEach(id => need(enforced.has(id), `${w}: ready, but its track does not enforce ${id}`));
       }
     } else if (s.track !== undefined) {

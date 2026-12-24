@@ -410,6 +410,7 @@ namespace DriveSim.Sim
                         }
                     }
                     for (int k = 0; k < cnt; k++) npcLimit[i][k] = Math.Min(n.SpeedKmh, signed[k] - n.MarginKmh) / 3.6;
+                    if (Track.SightM > 0) for (int k = 0; k < cnt; k++) npcLimit[i][k] = Math.Min(npcLimit[i][k], (Sight.SafeKmh(Track.SightM) - n.MarginKmh) / 3.6);   // the others drive by what they see too
                     npcTop[i] = 0; foreach (var v in npcLimit[i]) npcTop[i] = Math.Max(npcTop[i], v);   // the fastest it will ever drive
                 }
                 npcLaneIx[i] = IxOf(laneIx, n.Lane); yieldId[i] = new int[n.Yields.Count];
@@ -1422,6 +1423,7 @@ namespace DriveSim.Sim
                 }
             }
             if (underLimit) Exp("max_speed").Seconds += Dt;
+            JudgeSight();
         }
 
         // The ego enters the yield zone: is a road user on `to_lane` closer to the conflict point than min_gap_s?

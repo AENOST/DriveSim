@@ -77,7 +77,19 @@
       "id": "sc.trafikregler.dimma",
       "area": "trafikregler",
       "after": "rm.trafikregler.l07",
-      "status": "planned",
+      "status": "ready",
+      "track": "track.town.helastan.001.json",
+      "start": { "road": "landsvag_n_e1", "at_m": 560 },
+      "min_decisions": 2,
+      "max_decisions": 4,
+      "fast_road": { "kmh": 70, "min_m": 1200 },
+      "weather": "fog",
+      "time": "day",
+      "sight": {
+        "visibility_m": 40,
+        "fact": "rf.trafikregler.hastighetsgranser.anpassa",
+        "note": "Teaching choice: 40 m is a fog thick enough that 70 km/h cannot be stopped in time (56 m, Trafikverket) and 50 km/h can (35 m). Not a legal limit, and never shown as one."
+      },
       "title": { "sv": "Köra i dimma", "en": "Driving in fog" },
       "goal": {
         "sv": "Skylten säger 70, men du ser bara en kort bit. Håll en fart där du hinner stanna inom det du ser.",

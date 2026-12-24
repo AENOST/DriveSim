@@ -44,6 +44,12 @@ bad(d => { R(d).min_decisions = 0; }, 'min_decisions below 1');
 bad(d => { R(d).max_decisions = 1; R(d).min_decisions = 3; }, 'max below min');
 bad(d => { delete R(d).goal.en; }, 'a goal without English');
 bad(d => { R(d).thresholds = [{ what: 'speed', value: 30, unit: 'km/h' }]; }, 'a teaching threshold without a note');
+const F = d => d.scenarios.find(s => s.id === 'sc.trafikregler.dimma');
+bad(d => { delete F(d).sight; }, 'a fog drive that judges nothing about the fog');
+bad(d => { delete F(d).sight.note; }, 'a visibility without a note that it is a teaching choice');
+bad(d => { F(d).sight.visibility_m = 0; }, 'no visibility');
+bad(d => { F(d).weather = 'snow'; }, 'a weather the game does not have');
+bad(d => { F(d).start.road = 'landsvag_nope'; }, 'a start on a road that is not there');
 bad(d => { d.schema = 'drivesim.scenarios/2'; }, 'a wrong schema');
 // a learning goal alone is not enforcement
 const goalOnly = clone(tracks.get(R(doc).track));

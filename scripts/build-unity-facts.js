@@ -29,6 +29,8 @@ function build() {
     for (const r of t.rules || []) if (r.fact) want.add(r.fact);
     for (const s of (t.map && t.map.signs) || []) if (s.fact) want.add(s.fact);
   }
+  // Rules that belong to a drive and not to a track (Sight.cs).
+  for (const s of JSON.parse(fs.readFileSync(path.join(ROOT, 'packages/sim-contracts/scenarios/scenarios.json'), 'utf8')).scenarios) if (s.sight) want.add(s.sight.fact);
   const missing = [...want].filter(id => !byId.has(id));
   if (missing.length) throw new Error('tracks cite facts that are not in the catalog: ' + missing.join(', '));
   const out = {

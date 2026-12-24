@@ -87,11 +87,11 @@ with sync_playwright() as p:
             'sc.personliga.paverkad': 'rm.personliga.l02'}
     s = stops()
     check('the map has every drive right after its level', {i: l for i, l, _ in s} == want)
-    check('a new learner: one locked, the rest planned', sorted(x[2] for x in s) == ['locked'] + ['planned'] * 6)
+    check('a new learner: two locked, the rest planned', sorted(x[2] for x in s) == ['locked'] * 2 + ['planned'] * 5)
     check('drives are not counted as levels', pg.locator('[data-rmmap] [data-rmstep][data-rmdrive]').count() == 0)
     pg.click('[data-rmdriveopen="sc.trafikregler.dimma"]')
     body = pg.inner_text('[data-rmdriveintro]')
-    check('a stop says what the drive is and where it belongs', 'Köra i dimma' in body and 'Trafikregler Nivå 8' in body and 'kommer snart' in body)
+    check('a stop says what the drive is and where it belongs', 'Köra i dimma' in body and 'Trafikregler Nivå 8' in body and 'låses upp' in body)
     check('and that it cannot be started yet', 'går inte att starta än' in body and pg.locator('[data-rmdriveintro] button').count() == 1)
     pg.click('[data-rm=map]')
     check('back to the map', pg.locator('[data-rmmap]').count() == 1)

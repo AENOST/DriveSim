@@ -55,11 +55,11 @@ namespace SimCore.Tests
                 ready++;
                 try
                 {
-                    var t = TrackLoader.Parse(File.ReadAllText(Path.Combine(sa, "tracks", s.TrackFile)));
+                    var t = TrackLoader.Parse(File.ReadAllText(Path.Combine(sa, "tracks", s.TrackFile))); s.Prepare(t);
                     if (t.Network == null) { broken += " " + s.Id + ":no network"; continue; }
                     for (uint sd = 1; sd <= 5; sd++)
                     {
-                        var plan = RoutePlanner.Plan(t, sd, new PlanOptions { MinJunctions = s.MinDecisions, Junctions = s.MaxDecisions, AvoidEarlyDeadEnds = true });
+                        var plan = RoutePlanner.Plan(t, sd, s.Plan());
                         int moves = plan.Steps.FindAll(x => x.Id != "finish").Count;
                         if (moves < 1 || moves > s.MaxDecisions) broken += " " + s.Id + ":seed" + sd + " has " + moves + " decisions";
                     }
