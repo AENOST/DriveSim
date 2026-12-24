@@ -182,6 +182,23 @@ namespace SimCore.Tests
                 var sum = Summary.Of(first, run, true);   // seen in Unity, 2026-12-25: "du följde alla 6 anvisningar" after 100 metres
                 Ok(sum.Title == "Lektionen avbruten – inte godkänd" && !sum.Strengths.Exists(x => x.StartsWith("Vägvisning")), "crash: the summary says the lesson was stopped, and praises no directions that were never given");
             }
+
+            // ---- the lessons with two laps have no LessonRun: a hard crash still ends the drive, and is not measured as a stopping distance
+            {
+                var t = LoadTrack(root, sg); Vec2 called = new Vec2(); StopCalls c = null; Simulation s = null;
+                for (int go = 0; go < 2; go++)
+                {
+                    s = new Simulation(t, 5); Vec2 h = new Vec2(Math.Cos(s.Ego.Heading), Math.Sin(s.Ego.Heading));
+                    if (go == 1) s.SetObstacles(new[] { Obstacle.Circle(called + h * 14, 0.2) });
+                    s.EnableCrashes(); s.StopAtEndZone = false; c = new StopCalls(s, 1, 1);
+                    for (int k = 0; k < 50 * 30 && !s.Done && !c.Done; k++)
+                    {
+                        var i = new VehicleInput(s.Ego.Speed < 50 / 3.6 ? 1 : 0.1, 0, 0); s.Step(i);
+                        if (c.Observe(i) == StopCallKind.StopNow) { called = s.Ego.Pos; if (go == 0) break; }
+                    }
+                }
+                Ok(s.HardCrash && s.Done && !c.Results.Exists(r => r.Valid), "crash: with no route to judge the drive still ends, and the crash is no stopping distance (" + s.Crashes.Count + " hits, " + c.Results.Count + " stops)");
+            }
         }
     }
 }

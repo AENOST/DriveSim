@@ -1185,7 +1185,7 @@ namespace DriveSim.Sim
             EndOutside();
             Mix(Ego.Pos.X); Mix(Ego.Pos.Y); Mix(Ego.Heading); Mix(Ego.Speed); Mix(Ego.SteerAngle);
             if (sliding) { Mix(side); Mix(spin); }
-            if (StopAtEndZone && HardCrashOver) Finished = true;   // in a lesson, LessonRun ends it
+            if (HardCrashOver) Finished = true;   // a lesson (LessonRun) and the two laps end here too
             else if (StopAtEndZone && Track.Zones[Track.EndZone].Contains(Ego.Pos) && Left == LeftArea.No) Finished = true;
             else if (Time >= Track.TimeoutS) TimedOut = true;
         }

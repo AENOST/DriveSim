@@ -110,6 +110,7 @@ namespace DriveSim.Game
         float Summarise(bool sv, float u, float w, bool draw)
         {
             float y = 0f;
+            if (Runner.Laps != null) return TwoLapsCompared(sv, u, w, draw);
             y = Text(summary.Title, GameUI.Title, y, w, draw);
             y = Text(summary.Stats, GameUI.Muted_, y, w, draw) + u * 0.3f;
 
@@ -133,6 +134,21 @@ namespace DriveSim.Game
             }
             return y;
         }
+
+        /// <summary>The end of a lesson that compares two laps: what was measured and the law. No points and no verdict.</summary>
+        float TwoLapsCompared(bool sv, float u, float w, bool draw)
+        {
+            if (compared == null || comparedFor != Runner.Laps || comparedSv != sv) { compared = Runner.Laps.Compare(book, sv); comparedFor = Runner.Laps; comparedSv = sv; }
+            float y = Text(Runner.Step.Title(sv), GameUI.Title, 0f, w, draw);
+            y = Text(sv ? "Inga poäng i den här lektionen." : "No points in this lesson.", GameUI.Muted_, y, w, draw) + u * 0.3f;
+            if (Runner.Sim != null && Runner.Sim.Left != LeftArea.No)
+                y = Text(Runner.Sim.Left == LeftArea.OffRoad ? (sv ? "Du körde av vägen. Lektionen avbröts." : "You drove off the road. The lesson was stopped.") : (sv ? "Här slutar övningsområdet. Lektionen avbröts." : "The practice area ends here. The lesson was stopped."), GameUI.CardText, y, w, draw) + u * 0.2f;
+            if (Runner.Sim != null && Runner.Sim.HardCrash)
+                y = Text(sv ? "Du krockade. Lektionen avbröts." : "You crashed. The lesson was stopped.", GameUI.CardText, y, w, draw) + u * 0.2f;
+            foreach (var line in compared) y = Text(line, GameUI.CardText, y, w, draw) + u * 0.2f;
+            return y;
+        }
+        List<string> compared; TwoLaps comparedFor; bool comparedSv;
 
         static float Text(string text, GUIStyle style, float y, float w, bool draw)
         {
