@@ -116,8 +116,8 @@ namespace DriveSim.Game
             }
             else GUILayout.Label(sv ? "Körlektion" : "Driving lesson", GameUI.Title);
             GUILayout.Label(sv
-                ? "Följ instruktörens anvisningar och trafikreglerna. Fel ger minuspoäng; godkänt från 75 poäng. Kör du på någon avbryts lektionen."
-                : "Follow the instructor's directions and the traffic rules. Mistakes cost points; 75 passes. Hitting someone ends the lesson.", body);
+                ? "Följ instruktörens anvisningar och trafikreglerna. Fel ger minuspoäng; godkänt från 75 poäng. Kör du på någon eller av vägen avbryts lektionen."
+                : "Follow the instructor's directions and the traffic rules. Mistakes cost points; 75 passes. Hitting someone or driving off the road ends the lesson.", body);
             if (Runner.PlannedSteps > 0)
                 GUILayout.Label(string.Format(sv ? "Den här rutten har {0} moment." : "This route has {0} steps.", Runner.PlannedSteps), GameUI.Muted_);
             GUILayout.Label(sv ? "Övningslektion, inget riktigt prov." : "A practice lesson, not a real test.", GameUI.Muted_);

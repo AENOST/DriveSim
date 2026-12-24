@@ -159,9 +159,19 @@ namespace DriveSim.Sim
                     practise.Add(new KeyValuePair<int, string>(10 * 1000 + missed, sv
                         ? "Vägvisning: du missade " + missed + " av " + steps + " anvisningar. Lyssna efter avståndet (\"om 100 meter\") och välj körfält i god tid."
                         : "Directions: you missed " + missed + " of " + steps + " directions. Listen for the distance (\"in 100 metres\") and get into lane in good time."));
-                else if (lesson.Done && steps >= 3)
+                else if (lesson.Done && steps >= 3 && sim.Left == LeftArea.No)
                     s.Strengths.Add(sv ? "Vägvisning: du följde alla " + steps + " anvisningar." : "Directions: you followed all " + steps + " directions.");
             }
+
+            // Why it ended early comes first.
+            if (sim.Left == LeftArea.OffRoad)
+                practise.Add(new KeyValuePair<int, string>(99 * 1000, sv
+                    ? "Du körde av vägen, och då avbryts körningen. Håll en fart där du hinner styra, och bromsa i tid före svängar."
+                    : "You drove off the road, and that ends the drive. Keep a speed at which you have time to steer, and brake in good time before turns."));
+            else if (sim.Left == LeftArea.RoadEnd)
+                practise.Add(new KeyValuePair<int, string>(99 * 1000, sv
+                    ? "Du körde mot kanten av övningsområdet, där vägen tar slut. Följ kartan och lärarens anvisningar."
+                    : "You drove towards the edge of the practice area, where the road ends. Follow the map and the instructor's directions."));
 
             practise.Sort((a, b) => b.Key.CompareTo(a.Key));
             foreach (var p in practise) s.Practise.Add(p.Value);
@@ -170,13 +180,14 @@ namespace DriveSim.Sim
             {
                 s.Passed = lesson.Done ? lesson.Passed : (bool?)null;
                 s.Title = !lesson.Done ? (sv ? "Lektionen avslutad" : "Lesson ended")
+                        : sim.Left != LeftArea.No ? (sv ? "Lektionen avbruten – inte godkänd" : "Lesson stopped - not passed")
                         : lesson.Passed ? (sv ? "Lektionen klar – godkänd" : "Lesson complete - passed")
                         : (sv ? "Lektionen klar – inte godkänd den här gången" : "Lesson complete - not passed this time");
             }
-            else s.Title = sv ? "Körningen klar" : "Drive complete";
+            else s.Title = sim.Left != LeftArea.No ? (sv ? "Körningen avbruten" : "Drive stopped") : sv ? "Körningen klar" : "Drive complete";
 
             string km = (sim.DistanceM / 1000).ToString("0.0", Inv); if (sv) km = km.Replace('.', ',');
-            s.Stats = km + " km · " + Min(sim.MovingS, sv) + (lesson != null ? (sv ? " · " + lesson.Score + " poäng" : " · score " + lesson.Score) : "");
+            s.Stats = km + " km · " + Min(sim.MovingS, sv) + (lesson != null && sim.Left == LeftArea.No ? (sv ? " · " + lesson.Score + " poäng" : " · score " + lesson.Score) : "");
             return s;
         }
     }
