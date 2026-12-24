@@ -179,6 +179,8 @@ namespace SimCore.Tests
                 var end = run.Events[run.Events.Count - 1];
                 Ok(run.Done && !run.Passed && end.Kind == LessonEventKind.Finished && end.Crashed && run.Events.FindAll(e => e.Kind == LessonEventKind.StepMissed).Count == 0 && run.RulesLost == run.Cost(Severity.Critical) && Math.Abs(first.Ego.Speed) <= Simulation.StopSpeed,
                    "crash: a hard crash ends the lesson at rest, not passed, for the crash's points alone: " + LessonText.Say(end, "sv"));
+                var sum = Summary.Of(first, run, true);   // seen in Unity, 2026-12-25: "du följde alla 6 anvisningar" after 100 metres
+                Ok(sum.Title == "Lektionen avbruten – inte godkänd" && !sum.Strengths.Exists(x => x.StartsWith("Vägvisning")), "crash: the summary says the lesson was stopped, and praises no directions that were never given");
             }
         }
     }
