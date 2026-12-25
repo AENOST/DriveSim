@@ -2012,7 +2012,7 @@ html[data-theme="light"] .rm-home {
 
 /* Phone touch targets and small labels. dashboard.css loads after this sheet. */
 @media (max-width: 520px) {
-  .ghost, .primary, .linkbtn, .choice, .cell, .dash-streak { min-height: 44px; }
+  .ghost, .primary, .linkbtn, .choice, .cell, .dash-streak, .segmented button { min-height: 44px; }
   .choice kbd, .rtag, .rmmap[data-rmmap] .rm-best,
   .chatlist .msgrow .mtime, .chatlist .msgrow .ghost.tiny,
   .dashboard-bottom-nav .dash-nav-btn span,
