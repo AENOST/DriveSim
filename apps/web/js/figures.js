@@ -39,18 +39,26 @@
   /* ---------- car: size box x -11..11, y -20..20, nose at -y ---------- */
   function car(g, color) {
     g.setAttribute('data-figure', 'car');
-    el('rect', { x: -11, y: -20, width: 22, height: 40, rx: 6, fill: color, stroke: '#fff', 'stroke-width': 1.5, class: 'fig-car-body' }, g);
-    el('rect', { x: -8, y: -12, width: 16, height: 9, rx: 2, fill: 'rgba(15,23,32,.8)', class: 'fig-car-glass' }, g);
-    el('rect', { x: -8, y: 7, width: 16, height: 7, rx: 2, fill: 'rgba(15,23,32,.6)', class: 'fig-car-glass' }, g);
-    el('circle', { cx: -7, cy: -19, r: 2, fill: '#fff8c4', class: 'fig-car-lamp' }, g);
-    el('circle', { cx: 7, cy: -19, r: 2, fill: '#fff8c4', class: 'fig-car-lamp' }, g);
+    el('rect', { x: -10, y: -19, width: 20, height: 38, rx: 5, fill: color,
+      stroke: '#fff', 'stroke-width': 1.5, class: 'fig-car-body' }, g);
+    el('path', { d: 'M-8 -11Q0 -14 8 -11L6 -4H-6ZM-6 7H6L8 13Q0 15 -8 13Z',
+      fill: '#192c3c', class: 'fig-car-glass' }, g);
+    for (const side of [-1, 1]) {
+      el('rect', { x: side * 6 - 2.5, y: -18.5, width: 5, height: 3, rx: 1.5,
+        fill: '#fff8c4', class: 'fig-car-lamp' }, g);
+      el('path', { d: 'M8 -6V10L7 6V-3Z', transform: 'scale(' + side + ' 1)', fill: '#192c3c' }, g);
+    }
   }
 
   /* ---------- pedestrian, seen from above: size box x -7..7, y -14..11 ---------- */
   function ped(g, color) {
     g.setAttribute('data-figure', 'ped');
-    el('ellipse', { cx: 0, cy: 2, rx: 6, ry: 8, fill: color, stroke: '#fff', 'stroke-width': 1.5, class: 'fig-ped-body' }, g);
-    el('circle', { cx: 0, cy: -8, r: 5, fill: '#ffd8b0', stroke: '#fff', 'stroke-width': 1.5, class: 'fig-ped-head' }, g);
+    // A walking silhouette without a fixed travel direction (the board translates pedestrians).
+    el('path', { d: 'M-2 4L-4 9M2 4L4 8', stroke: '#192c3c', 'stroke-width': 3.5,
+      'stroke-linecap': 'round' }, g);
+    el('rect', { x: -6, y: -4, width: 12, height: 11, rx: 5, fill: color,
+      stroke: '#fff', 'stroke-width': 1.5, class: 'fig-ped-body' }, g);
+    el('circle', { cx: 0, cy: -7, r: 5, fill: '#ffd8b0', stroke: '#fff', 'stroke-width': 1.5, class: 'fig-ped-head' }, g);
   }
 
   /* ---------- cyclist: x ±6, y ±14, facing up ---------- */
@@ -63,6 +71,8 @@
     el('path', { d: 'M-5 -6L-3 -7H3L5 -6', stroke: '#fff', 'stroke-width': 1.8,
       'stroke-linecap': 'round', fill: 'none', class: 'fig-front' }, g);
     el('path', { d: 'M-3 0L-4.5 -5.5M3 0L4.5 -5.5', stroke: '#ffd8b0', 'stroke-width': 2,
+      'stroke-linecap': 'round' }, g);
+    el('path', { d: 'M-4 1V5M4 3V7', stroke: '#192c3c', 'stroke-width': 2.5,
       'stroke-linecap': 'round' }, g);
     el('path', { d: 'M-4 0Q-5 -3 0 -3Q5 -3 4 0L3 5Q0 7 -3 5Z', fill: color,
       stroke: '#fff', 'stroke-width': 1.2, class: 'fig-actor' }, g);
@@ -87,9 +97,14 @@
       for (const y of [-32, 32]) {
         el('circle', { cx: side * 9, cy: y, r: 3.5, fill: glass }, g);
         if (lit) {
-          el('circle', { cx: side * 9, cy: y, r: 2.6, fill: '#ffac00', stroke: '#fff6ad', class: 'fig-blink-on' }, g);
+          el('circle', { cx: side * 9, cy: y, r: 2.9, fill: '#ffac00', stroke: '#fff6ad', class: 'fig-blink-on' }, g);
         }
       }
+    }
+    // Keep the side indicator visible between the two corner lamps.
+    if (opts && (opts.blink === 'left' || opts.blink === 'right')) {
+      el('rect', { x: opts.blink === 'left' ? -12 : 8, y: -10, width: 4, height: 6, rx: 1,
+        fill: '#ffac00', stroke: '#fff6ad', class: 'fig-blink-on' }, g);
     }
     // Kerb-side folding door and roof ventilation grille.
     el('path', { d: 'M8 -19H11V-12H8ZM8 -15.5H11', stroke: '#fff', fill: 'none' }, g);
@@ -102,8 +117,12 @@
     g.setAttribute('data-figure', 'emergency');
     el('rect', { x: -10, y: -25, width: 20, height: 25, rx: 5, fill: '#ffed63', stroke: '#fff' }, g);
     el('rect', { x: -8, y: -20, width: 16, height: 8, rx: 2, fill: '#192c3c', class: 'fig-front' }, g);
-    el('rect', { x: -11, y: -11, width: 22, height: 36, rx: 3, fill: '#fff', stroke: '#fff' }, g);
+    el('rect', { x: -11, y: -11, width: 22, height: 36, rx: 3, fill: '#ffed63', stroke: '#fff' }, g);
     el('rect', { x: -11, y: 13, width: 22, height: 7, fill: color, class: 'fig-actor' }, g);
+    // Yellow body and alternating green blocks along both flanks.
+    for (const x of [-11, 7]) {
+      el('path', { d: 'M0 -4H4V1H0ZM0 6H4V11H0Z', fill: '#00754a', transform: 'translate(' + x + ' 0)' }, g);
+    }
     // Six arms of the blue medical star.
     el('path', { d: 'M0 -2V10M-5.2 1L5.2 7M-5.2 7L5.2 1', stroke: '#1558be', 'stroke-width': 3.5 }, g);
     el('rect', { x: -10, y: -11, width: 20, height: 7, rx: 2, fill: '#14274c' }, g);
@@ -124,15 +143,16 @@
     el('rect', { x: -10, y: -8.5, width: 20, height: 9.5, rx: 4.5, fill: navy, stroke: '#fff', 'stroke-width': 1.2 }, g);
     el('rect', { x: -7, y: -9.5, width: 14, height: 11.5, rx: 2.5, fill: '#e5fa32' }, g);
     if (pose === 'beckon') {
-      // One long arm out towards the driver, the hand bent back in: "come on".
-      const arm = { d: 'M8 -3V5.5', fill: 'none', 'stroke-linecap': 'round' };
+      // P4 seen from above: right arm beckons, opposite arm extended.
+      el('path', { d: 'M7 -4H10V2', fill: 'none', stroke: '#fff', 'stroke-width': 3.5 }, g);
+      const arm = { d: 'M-8 -3V6', fill: 'none', 'stroke-linecap': 'round' };
       el('path', { ...arm, stroke: '#fff', 'stroke-width': 6.4 }, g);
       el('path', { ...arm, stroke: navy, 'stroke-width': 4.4, class: 'fig-police-arm' }, g);
-      el('path', { d: 'M8 7.5Q7 9.8 3.2 8.6', fill: 'none', stroke: '#fff', 'stroke-width': 4.2,
+      el('path', { d: 'M-8 7Q-7 10 -2 7', fill: 'none', stroke: '#fff', 'stroke-width': 4.2,
         'stroke-linecap': 'round' }, g);
-      // The movement of the wave: from the driver, in towards the officer.
-      el('path', { d: 'M-7.5 11L-4.5 8.2L-1.5 11M-7.5 7.4L-4.5 4.6L-1.5 7.4', fill: 'none', stroke: '#e5fa32',
-        'stroke-width': 1.7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
+      // The motion is towards the officer, in the driver's direction of travel.
+      el('path', { d: 'M2 9L6 5L10 9', fill: 'none', stroke: '#e5fa32',
+        'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
     }
     // Face, then the police cap: white-edged crown, gold badge, dark peak on the face side.
     el('path', { d: 'M-4 -.4H4Q3.6 3.8 0 3.8Q-3.6 3.8 -4 -.4Z', fill: skin, class: 'fig-front' }, g);
@@ -141,27 +161,46 @@
     el('circle', { cx: 0, cy: -1.6, r: 1.2, fill: '#ffdb4a' }, g);
   }
 
-  /* ---------- small sign at a junction arm: size box ±17. kind: yield | stop | main ---------- */
-  function sign(g, kind) {
-    g.setAttribute('data-figure', 'sign'); g.setAttribute('data-figure-kind', kind);
+  // Transportstyrelsen sign faces. Use one coordinate system for both games.
+  const red = '#ee3a42', yellow = '#ffd204', blue = '#005596';
+
+  function priorityFace(g, kind) {
     if (kind === 'yield') {
-      el('polygon', { points: '-15,-12 15,-12 0,14', fill: '#fecb00', stroke: '#d6001c', 'stroke-width': 4, 'stroke-linejoin': 'round' }, g);
+      // B1: rounded outside corners, sharp inside corners.
+      el('polygon', { points: '-43,-37 43,-37 0,37.5', fill: red, stroke: red,
+        'stroke-width': 17, 'stroke-linejoin': 'round' }, g);
+      el('polygon', { points: '-41,-36 41,-36 0,35', fill: yellow }, g);
     } else if (kind === 'stop') {
-      const pts = []; for (let i = 0; i < 8; i++) { const a = (22.5 + i * 45) * Math.PI / 180; pts.push((15 * Math.cos(a)).toFixed(1) + ',' + (15 * Math.sin(a)).toFixed(1)); }
-      el('polygon', { points: pts.join(' '), fill: '#d6001c', stroke: '#fff', 'stroke-width': 1.5 }, g);
-      el('text', { x: 0, y: 3, 'text-anchor': 'middle', 'font-size': 8, 'font-weight': 800, fill: '#fff', 'font-family': 'Arial,sans-serif' }, g).textContent = 'STOP';
+      // B2: the flat sides, not the vertices, set the width.
+      el('polygon', { points: '-20,-49 20,-49 49,-20 49,20 20,49 -20,49 -49,20 -49,-20',
+        fill: red, stroke: '#fff', 'stroke-width': 4.5 }, g);
+      // Narrow, even strokes keep the counters open without relying on installed fonts.
+      el('path', { d: 'M-25 -9C-28 -16 -39 -14 -39 -6C-39 2 -25 -2 -25 6C-25 14 -36 16 -40 8' +
+        'M-21 -12H-3M-12 -12V14M4 -5a7 7 0 0 1 14 0V6a7 7 0 0 1 -14 0Z' +
+        'M27 14V-12H34a7 7 0 0 1 0 14H27', fill: 'none', stroke: '#fff', 'stroke-width': 4 }, g);
     } else if (kind === 'main') {
-      el('polygon', { points: '0,-17 17,0 0,17 -17,0', fill: '#fecb00', stroke: '#fff', 'stroke-width': 3, 'stroke-linejoin': 'round' }, g);
+      // B4: black edge and a continuous white band, including on the board.
+      el('polygon', { points: '0,-52 52,0 0,52 -52,0', fill: '#000' }, g);
+      el('polygon', { points: '0,-47 47,0 0,47 -47,0', fill: '#fff' }, g);
+      el('polygon', { points: '0,-39 39,0 0,39 -39,0', fill: yellow }, g);
     }
   }
 
-  /* ---------- traffic light: size box x -7..7, y -16..16. state: red | green. Red on top, green at the bottom. */
+  /* ---------- small sign at a junction arm: size box ±17. kind: yield | stop | main ---------- */
+  function sign(g, kind) {
+    g.setAttribute('data-figure', 'sign'); g.setAttribute('data-figure-kind', kind);
+    priorityFace(el('g', { transform: 'scale(.326)' }, g), kind);
+  }
+
+  /* ---------- traffic light: x ±7, y ±16. SIG1 and SIG3, full circular vehicle signals. ---------- */
   function light(g, state) {
     g.setAttribute('data-figure', 'light'); g.setAttribute('data-figure-kind', state);
-    el('rect', { x: -7, y: -16, width: 14, height: 32, rx: 4, fill: '#111', stroke: '#666', 'stroke-width': 1, class: 'fig-light-box' }, g);
-    el('circle', { cx: 0, cy: -9, r: 4, fill: state === 'red' ? '#ff4d4f' : '#4a2224' }, g);
-    el('circle', { cx: 0, cy: 0, r: 4, fill: '#4a4020' }, g);
-    el('circle', { cx: 0, cy: 9, r: 4, fill: state === 'green' ? '#3ddc84' : '#1f3a2a' }, g);
+    el('rect', { x: -6, y: -16, width: 12, height: 32, fill: '#000', class: 'fig-light-box' }, g);
+    for (const y of [-10, 0, 10]) {
+      const lit = (y === -10 && state === 'red') || (y === 10 && state === 'green');
+      el('circle', { cx: 0, cy: y, r: 4, fill: lit ? (y < 0 ? red : '#32c889') : '#000',
+        stroke: lit ? 'none' : '#fff', 'stroke-width': .65 }, g);
+    }
   }
 
   /* ---------- order badge after answering ("1", "2", …): size box ±11 ---------- */
@@ -174,52 +213,55 @@
    * the post below it to y 60. Each must stay the real Swedish sign (Transportstyrelsen, vägmärkesförordningen). */
   function bigSign(g, id) {
     g.setAttribute('data-figure', 'bigsign'); g.setAttribute('data-figure-kind', id);
-    const font = 'Arial,Helvetica,sans-serif';
-    el('rect', { x: -4, y: 40, width: 8, height: 20, fill: '#8b97a3', transform: 'translate(0 0)' }, g);
+    el('rect', { x: -4, y: 40, width: 8, height: 20, fill: '#8b97a3' }, g);
     switch (id) {
       case 'yield':
-        el('polygon', { points: '-48,-38 48,-38 0,46', fill: '#fecb00', stroke: '#d6001c', 'stroke-width': 12, 'stroke-linejoin': 'round' }, g); break;
-      case 'stop': {
-        const pts = []; for (let i = 0; i < 8; i++) { const a = (22.5 + i * 45) * Math.PI / 180; pts.push((48 * Math.cos(a)).toFixed(1) + ',' + (48 * Math.sin(a)).toFixed(1)); }
-        el('polygon', { points: pts.join(' '), fill: '#d6001c', stroke: '#fff', 'stroke-width': 4 }, g);
-        el('text', { x: 0, y: 9, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 800, fill: '#fff', 'font-family': font }, g).textContent = 'STOP'; break; }
+      case 'stop':
       case 'main':
-        el('polygon', { points: '0,-52 52,0 0,52 -52,0', fill: '#fff', stroke: '#222', 'stroke-width': 2, 'stroke-linejoin': 'round' }, g);
-        el('polygon', { points: '0,-44 44,0 0,44 -44,0', fill: '#fecb00', 'stroke-linejoin': 'round' }, g); break;
+        priorityFace(g, id);
+        break;
       case 'speed50':
-        el('circle', { r: 48, fill: '#fecb00', stroke: '#d6001c', 'stroke-width': 11 }, g);
-        el('text', { x: 0, y: 14, 'text-anchor': 'middle', 'font-size': 38, 'font-weight': 800, fill: '#111', 'font-family': font }, g).textContent = '50'; break;
+        // C31-5. The same digits also appear at .36 scale beside the bus stop.
+        el('circle', { r: 46, fill: yellow, stroke: red, 'stroke-width': 12 }, g);
+        el('ellipse', { cx: 18.5, cy: 0, rx: 13, ry: 20, fill: 'none', stroke: '#000', 'stroke-width': 8 }, g);
+        el('path', { d: 'M-5 -20H-25L-28 -3Q-24 -5 -18 -5C-2 -5 -2 20 -18 20Q-27 20 -29 12',
+          fill: 'none', stroke: '#000', 'stroke-width': 8, 'stroke-miterlimit': 1.8 }, g);
+        break;
       case 'nostop':
-        el('circle', { r: 48, fill: '#1d5fbf', stroke: '#d6001c', 'stroke-width': 9 }, g);
-        el('line', { x1: -30, y1: -30, x2: 30, y2: 30, stroke: '#d6001c', 'stroke-width': 9, 'stroke-linecap': 'round' }, g);
-        el('line', { x1: 30, y1: -30, x2: -30, y2: 30, stroke: '#d6001c', 'stroke-width': 9, 'stroke-linecap': 'round' }, g); break;
       case 'noparking':
-        el('circle', { r: 48, fill: '#1d5fbf', stroke: '#d6001c', 'stroke-width': 9 }, g);
-        el('line', { x1: -30, y1: 30, x2: 30, y2: -30, stroke: '#d6001c', 'stroke-width': 9, 'stroke-linecap': 'round' }, g); break;
+        el('circle', { r: 46, fill: blue, stroke: red, 'stroke-width': 12 }, g);
+        // C35 descends from the upper left. C39 adds the opposite diagonal.
+        el('path', { d: id === 'nostop' ? 'M-31 -31L31 31M-31 31L31 -31' : 'M-31 -31L31 31',
+          stroke: red, 'stroke-width': 9 }, g);
+        break;
       case 'noentry':
-        el('circle', { r: 48, fill: '#d6001c', stroke: '#fff', 'stroke-width': 3 }, g);
-        el('rect', { x: -32, y: -8, width: 64, height: 16, rx: 2, fill: '#fecb00' }, g); break;
+        el('circle', { r: 52, fill: red }, g);
+        el('path', { d: 'M-46 -10H46Q48 0 46 10H-46Q-48 0 -46 -10Z', fill: yellow }, g);
+        break;
       case 'novehicles':
-        el('circle', { r: 48, fill: '#fecb00', stroke: '#d6001c', 'stroke-width': 11 }, g); break;
+        // C2 has a wider red band than the speed limit.
+        el('circle', { r: 42, fill: yellow, stroke: red, 'stroke-width': 20 }, g);
+        break;
       case 'roundabout':
-        el('circle', { r: 48, fill: '#1d5fbf', stroke: '#fff', 'stroke-width': 3 }, g);
-        // three arrows chasing each other counter-clockwise (screen angle decreases)
-        for (let k = 0; k < 3; k++) {
-          const startDeg = k * 120 + 100, endDeg = k * 120 + 30, r = 26, rad = Math.PI / 180;
-          const xs = r * Math.cos(startDeg * rad), ys = r * Math.sin(startDeg * rad);
-          const xe = r * Math.cos(endDeg * rad), ye = r * Math.sin(endDeg * rad);
-          el('path', { d: `M${xs.toFixed(1)},${ys.toFixed(1)} A${r} ${r} 0 0 0 ${xe.toFixed(1)},${ye.toFixed(1)}`,
-            fill: 'none', stroke: '#fff', 'stroke-width': 7 }, g);
-          // arrow head at the end of the arc, pointing along the direction of travel
-          el('polygon', { points: '0,-10 10,6 -10,6', fill: '#fff',
-            transform: `translate(${xe.toFixed(1)} ${ye.toFixed(1)}) rotate(${endDeg})` }, g);
+        el('circle', { r: 50.5, fill: blue, stroke: '#fff', 'stroke-width': 2.5 }, g);
+        // D3: the left arrow points down. Rotate the whole arrow about the centre.
+        for (const angle of [0, 120, 240]) {
+          el('path', { d: 'M-7 -25A26 26 0 0 0 -25 -7H-34L-22 6L-9 -7H-18A19 19 0 0 1 -5 -19Z',
+            fill: '#fff', transform: 'rotate(' + angle + ')' }, g);
         }
         break;
       case 'crossing':
-        el('rect', { x: -48, y: -48, width: 96, height: 96, rx: 8, fill: '#1d5fbf', stroke: '#fff', 'stroke-width': 3 }, g);
-        el('polygon', { points: '0,-36 34,26 -34,26', fill: '#fff', stroke: '#111', 'stroke-width': 2.5, 'stroke-linejoin': 'round' }, g);
-        el('circle', { cx: 0, cy: -8, r: 5, fill: '#111' }, g);
-        el('path', { d: 'M0,-3 L0,10 M0,2 L-8,7 M0,2 L8,6 M0,10 L-6,19 M0,10 L6,19', stroke: '#111', 'stroke-width': 3.5, fill: 'none', 'stroke-linecap': 'round' }, g);
+        // B3: leftward stride over four perspective stripes.
+        el('rect', { x: -50.5, y: -50.5, width: 101, height: 101, rx: 5, fill: blue,
+          stroke: '#fff', 'stroke-width': 2.5 }, g);
+        el('polygon', { points: '0,-50 49,36 -49,36', fill: '#fff' }, g);
+        el('path', { d: 'M-42 32L-36 22H-27L-31 32ZM-18 32L-15 22H-6L-7 32Z' +
+          'M7 32L6 22H15L18 32ZM31 32L27 22H36L42 32Z', fill: '#000' }, g);
+        el('path', { d: 'M-3 -29H2V-26L7 -23L12 -14L13 -3Q11 0 9 -3L8 -12L5 -16L6 -5' +
+          'L12 9L22 20L19 26H13L16 22L5 12L0 3L-17 26L-25 22L-23 20L-19 21L-4 -5L-4 -13' +
+          'L-13 -6Q-17 -5 -15 -9L-8 -14L-6 -22L-3 -26Z', fill: '#000', stroke: '#fff',
+          'stroke-width': 1.4, 'paint-order': 'stroke' }, g);
+        el('circle', { cx: -1.5, cy: -31.5, r: 4.5, fill: '#000' }, g);
         break;
     }
   }

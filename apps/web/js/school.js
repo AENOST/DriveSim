@@ -238,9 +238,9 @@
           <button class="ghost small" data-school="assign" data-kind="intersection">${tc('assignCross')}</button>
         </div>
         <div>
-          <h4>${tc('note')}</h4>
+          <h4><label for="studentNote">${tc('note')}</label></h4>
           <form data-school-form="note" class="acctform">
-            <textarea name="body" rows="3" maxlength="1000" placeholder="${esc(tc('notePlaceholder'))}"></textarea>
+            <textarea id="studentNote" name="body" rows="3" maxlength="1000" placeholder="${esc(tc('notePlaceholder'))}"></textarea>
             <button class="primary small" type="submit"${tv.busy ? ' disabled' : ''}>${tc('send')}</button>
           </form>
         </div>

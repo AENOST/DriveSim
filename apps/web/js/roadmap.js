@@ -221,14 +221,14 @@
     const level = levelById.get(sess.levelId);
     const item = q(), chosen = sess.answers[item.id], answered = chosen !== undefined;
     ctx.app.innerHTML = `<section class="exam rmrun">
-      <div class="exbar"><span class="exqn">${R('qOf')} ${sess.i + 1} ${R('of')} ${sess.itemIds.length} · ${topicName(item.topic)}</span></div>
-      <div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${sess.itemIds.length}" aria-valuenow="${sess.i}"><i style="width:${(sess.i / sess.itemIds.length) * 100}%"></i></div>
+      <div class="exbar"><span class="exqn" id="questionNumber">${R('qOf')} ${sess.i + 1} ${R('of')} ${sess.itemIds.length} · ${topicName(item.topic)}</span></div>
+      <div class="prog" role="progressbar" aria-labelledby="questionNumber" aria-valuemin="0" aria-valuemax="${sess.itemIds.length}" aria-valuenow="${sess.i}"><i style="width:${(sess.i / sess.itemIds.length) * 100}%"></i></div>
       <p class="note">${levelTitle(level)}</p>
-      <h2 class="exstem">${tx(item.stem)}</h2>
-      <div class="choices" role="radiogroup" aria-label="${tx(item.stem).replace(/"/g, '&quot;')}">
+      <h2 class="exstem" id="questionStem">${tx(item.stem)}</h2>
+      <div class="choices" role="group" aria-labelledby="questionStem">
         ${orderOf(item.id).map((id, n) => {
           const cls = !answered ? '' : id === item.correct ? ' ok' : id === chosen ? ' bad' : '';
-          return `<button type="button" class="choice${cls}" role="radio" aria-checked="${chosen === id}" data-opt="${id}"${answered ? ' disabled' : ''}><span class="ctext">${optText(item, id)}</span><kbd>${n + 1}</kbd></button>`;
+          return `<button type="button" class="choice${cls}" aria-pressed="${chosen === id}" data-opt="${id}"${answered ? ' disabled' : ''}><span class="ctext">${optText(item, id)}</span><kbd aria-hidden="true">${n + 1}</kbd></button>`;
         }).join('')}
       </div>
       ${answered ? feedback(item) : ''}

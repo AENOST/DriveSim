@@ -108,7 +108,7 @@
         <button class="ghost" data-act="back-settings">${arrow()} ${ui('back_settings')}</button>
         <h2 tabindex="-1" id="sethead">${ui('settings')}</h2>
       </div>
-      <nav class="setmenu">${rows}</nav>
+      <nav class="setmenu" aria-labelledby="sethead">${rows}</nav>
     </section>`;
   }
 
@@ -140,7 +140,7 @@
           ${I.LANGUAGES.map(l => {
             const on = l.code === lang, can = I.isAvailable(l.code);
             return `<button type="button" class="langopt" role="radio" aria-checked="${on}" data-lang="${l.code}"${can ? '' : ' disabled'}>
-              <span><span lang="${l.code}" dir="${l.dir}">${l.name}</span>${l.code !== 'en' && l.code !== lang ? ` <small>· ${l.english}</small>` : ''}</span>
+              <span><span lang="${l.code}" dir="${l.dir}">${l.name}</span>${l.code !== 'en' && l.code !== lang ? ` <small lang="en">· ${l.english}</small>` : ''}</span>
               ${on ? `<span class="tick">✓ ${ui('selected')}</span>` : (can ? '' : `<small>${ui('comingSoon')}</small>`)}
             </button>`;
           }).join('')}
@@ -294,7 +294,7 @@
     return `<section class="run">
       <div class="runbar">
         <button class="ghost" data-act="home">${arrow()} ${ui('menu')}</button>
-        <div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${run.items.length}" aria-valuenow="${run.i}"><i style="width:${pct}%"></i></div>
+        <div class="prog" role="progressbar" aria-labelledby="roundQuestion" aria-valuemin="0" aria-valuemax="${run.items.length}" aria-valuenow="${run.i}"><i style="width:${pct}%"></i></div>
         <div class="stats"><b>${run.score}</b> ${ui('pts')} · 🔥${run.streak}</div>
       </div>${inner}</section>`;
   }
@@ -330,7 +330,7 @@
       <div class="cols">
         <div class="board-wrap"><div id="board"></div><p class="legend">${legendFor(s)}</p></div>
         <div class="panel">
-          <p class="qnum">${ui('scenario')} ${run.i + 1}/${run.items.length}</p>
+          <p class="qnum" id="roundQuestion">${ui('scenario')} ${run.i + 1}/${run.items.length}</p>
           <h2>${ui('whoFirst')}</h2>
           <div class="choices" id="choices"></div>
           <div id="fb"></div>
@@ -342,7 +342,7 @@
     ids.forEach((id, n) => {
       const b = document.createElement('button');
       b.className = 'choice'; b.dataset.choice = id;
-      b.innerHTML = `<span class="dot" style="background:${window.DSFigures.PALETTE.actor[id]}"></span><span class="ctext">${actorLabel(id, board.kinds[id])}</span><kbd>${n + 1}</kbd>`;
+      b.innerHTML = `<span class="dot" style="background:${window.DSFigures.PALETTE.actor[id]}"></span><span class="ctext">${actorLabel(id, board.kinds[id])}</span><kbd aria-hidden="true">${n + 1}</kbd>`;
       b.addEventListener('click', () => answerScenario(id));
       box.appendChild(b);
     });
@@ -372,7 +372,7 @@
     if (!q._order) q._order = shuffle(q.opts.map((_, i) => i));
     app.innerHTML = frame(`
       <div class="panel solo">
-        <p class="qnum">${ui('question')} ${run.i + 1}/${run.items.length} · ${t(D.TOPICS[q.topic])}</p>
+        <p class="qnum" id="roundQuestion">${ui('question')} ${run.i + 1}/${run.items.length} · ${t(D.TOPICS[q.topic])}</p>
         <h2>${t(q.q)}</h2>
         <div class="choices" id="choices"></div>
         <div id="fb"></div>
@@ -381,7 +381,7 @@
     q._order.forEach((oi, n) => {
       const b = document.createElement('button');
       b.className = 'choice'; b.dataset.choice = String(oi);
-      b.innerHTML = `<span class="ctext">${t(q.opts[oi])}</span><kbd>${n + 1}</kbd>`;
+      b.innerHTML = `<span class="ctext">${t(q.opts[oi])}</span><kbd aria-hidden="true">${n + 1}</kbd>`;
       b.addEventListener('click', () => answerQuiz(oi));
       box.appendChild(b);
     });
@@ -413,7 +413,7 @@
       <div class="cols">
         <div class="board-wrap"><div id="signbox" class="signbox"></div></div>
         <div class="panel">
-          <p class="qnum">${ui('sign')} ${run.i + 1}/${run.items.length}</p>
+          <p class="qnum" id="roundQuestion">${ui('sign')} ${run.i + 1}/${run.items.length}</p>
           <h2>${ui('signQ')}</h2>
           <div class="choices" id="choices"></div>
           <div id="fb"></div>
@@ -425,7 +425,7 @@
       const m = D.SIGNS.find(x => x.id === id);
       const b = document.createElement('button');
       b.className = 'choice'; b.dataset.choice = id;
-      b.innerHTML = `<span class="ctext">${t(m.meaning)}</span><kbd>${n + 1}</kbd>`;
+      b.innerHTML = `<span class="ctext">${t(m.meaning)}</span><kbd aria-hidden="true">${n + 1}</kbd>`;
       b.addEventListener('click', () => answerSign(id));
       box.appendChild(b);
     });

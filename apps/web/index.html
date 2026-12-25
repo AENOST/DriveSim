@@ -8,9 +8,9 @@
   <meta name="description" content="DriveSim: ett interaktivt spel för att lära sig svenska trafikregler. Högerregeln, väjningsplikt, cirkulationsplatser, vägmärken och mer.">
   <meta name="theme-color" content="#0b101d">
   <link rel="icon" href="assets/dashboard/logo.svg" type="image/svg+xml">
-  <script src="js/theme.js?v=eb6bec4f7a"></script>   <!-- must run before the first paint; see the file for why it is not inline -->
-  <link rel="stylesheet" href="css/style.css?v=eb6bec4f7a">
-  <link rel="stylesheet" href="css/dashboard.css?v=eb6bec4f7a">
+  <script src="js/theme.js?v=e18faafa5d"></script>   <!-- must run before the first paint; see the file for why it is not inline -->
+  <link rel="stylesheet" href="css/style.css?v=e18faafa5d">
+  <link rel="stylesheet" href="css/dashboard.css?v=e18faafa5d">
 </head>
 <body>
   <header class="top">
@@ -28,11 +28,17 @@
         </div>
       </div>
       <nav id="desktopNav" class="dashboard-nav" aria-label="Huvudmeny" hidden></nav>
-      <button id="settingsBtn" class="langbtn" type="button" aria-haspopup="false"><span class="settings-gear" aria-hidden="true">⚙</span><span class="dashboard-avatar" aria-hidden="true">●</span> <span id="settingsLabel"></span></button>
+      <button id="settingsBtn" class="langbtn" type="button">
+        <svg class="settings-gear" aria-hidden="true" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.5">
+          <circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/>
+          <path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/>
+        </svg>
+        <span class="dashboard-avatar" aria-hidden="true">●</span> <span id="settingsLabel"></span>
+      </button>
     </div>
   </header>
 
-  <main id="app" aria-live="polite"></main>
+  <main id="app" tabindex="-1" aria-live="polite"></main>
 
   <nav id="mobileNav" class="dashboard-bottom-nav" aria-label="Huvudmeny" hidden></nav>
   <footer>
@@ -40,21 +46,21 @@
   </footer>
 
   <noscript><p style="padding:1rem">DriveSim kräver JavaScript. / DriveSim needs JavaScript.</p></noscript>
-  <script src="js/i18n.js?v=eb6bec4f7a"></script>
-  <script src="js/data.js?v=eb6bec4f7a"></script>
-  <script src="js/figures.js?v=eb6bec4f7a"></script>
-  <script src="js/board.js?v=eb6bec4f7a"></script>
-  <script src="js/generated/exam-bundle.js?v=eb6bec4f7a"></script>
-  <script src="js/situation.js?v=eb6bec4f7a"></script>
-  <script src="js/exam.js?v=eb6bec4f7a"></script>
-  <script src="js/practice.js?v=eb6bec4f7a"></script>
-  <script src="js/roadmap.js?v=eb6bec4f7a"></script>
-  <script src="js/config.js?v=eb6bec4f7a"></script>
-  <script src="js/sync.js?v=eb6bec4f7a"></script>
-  <script src="js/account.js?v=eb6bec4f7a"></script>
-  <script src="js/school.js?v=eb6bec4f7a"></script>
-  <script src="js/chat.js?v=eb6bec4f7a"></script>
-  <script src="js/startpage.js?v=eb6bec4f7a"></script>
-  <script src="js/app.js?v=eb6bec4f7a"></script>
+  <script src="js/i18n.js?v=e18faafa5d"></script>
+  <script src="js/data.js?v=e18faafa5d"></script>
+  <script src="js/figures.js?v=e18faafa5d"></script>
+  <script src="js/board.js?v=e18faafa5d"></script>
+  <script src="js/generated/exam-bundle.js?v=e18faafa5d"></script>
+  <script src="js/situation.js?v=e18faafa5d"></script>
+  <script src="js/exam.js?v=e18faafa5d"></script>
+  <script src="js/practice.js?v=e18faafa5d"></script>
+  <script src="js/roadmap.js?v=e18faafa5d"></script>
+  <script src="js/config.js?v=e18faafa5d"></script>
+  <script src="js/sync.js?v=e18faafa5d"></script>
+  <script src="js/account.js?v=e18faafa5d"></script>
+  <script src="js/school.js?v=e18faafa5d"></script>
+  <script src="js/chat.js?v=e18faafa5d"></script>
+  <script src="js/startpage.js?v=e18faafa5d"></script>
+  <script src="js/app.js?v=e18faafa5d"></script>
 </body>
 </html>
