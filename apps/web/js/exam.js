@@ -55,7 +55,7 @@
 
   const canAsk = () => !!(ctx.sync && ctx.sync.configured());
   const signedIn = () => canAsk() && ctx.sync.signedIn();
-  const errText = e => E({ signed_out: 'errSignedOut', network: 'errNetwork', too_many: 'errTooMany', closed: 'errClosed' }[e] || 'errServer');
+  const errorKey = e => ({ signed_out: 'errSignedOut', network: 'errNetwork', too_many: 'errTooMany', closed: 'errClosed' }[e] || 'errServer');
   const orderFor = (sid, ids) => { const o = {}; ids.forEach(id => { o[id] = Core.shuffle(byId.get(id).options.map(x => x.id), Core.rng(sid + '|' + id)); }); return o; };
 
   /** Ask the server for a new exam: it draws the items. Nothing is drawn or scored here. */
@@ -64,10 +64,10 @@
     busy = 'starting'; message = null; intro();
     const r = await ctx.sync.rpc('exam_start', { p_blueprint: BP.id });
     busy = null;
-    if (!r.ok) { message = errText(r.error); if (ctx.inExam() && !ctx.isSettings()) intro(); return; }
+    if (!r.ok) { message = errorKey(r.error); if (ctx.inExam() && !ctx.isSettings()) intro(); return; }
     const d = r.data || {}, ids = Array.isArray(d.items) ? d.items : [];
     // the server drew from its copy of the bank; if this page's bundle is older it cannot show every item
-    if (!d.session || typeof d.session !== 'string' || new Set(ids).size !== BP.total || ids.length !== BP.total || !ids.every(id => byId.has(id))) { message = E('errBank'); if (ctx.inExam() && !ctx.isSettings()) intro(); return; }
+    if (!d.session || typeof d.session !== 'string' || new Set(ids).size !== BP.total || ids.length !== BP.total || !ids.every(id => byId.has(id))) { message = 'errBank'; if (ctx.inExam() && !ctx.isSettings()) intro(); return; }
     exam = { session: d.session, itemIds: ids, optionOrder: orderFor(d.session, ids), answers: {}, unsent: {}, flags: {}, i: 0,
              startedAt: Date.now(), done: false, view: 'question' };
     persist(); lastAnnounced = null;
@@ -126,7 +126,7 @@
       ${!canAsk() ? `<p class="note" data-exgate="unavailable">${E('unavailable')}</p>`
         : !signedIn() ? `<p class="note" data-exgate="signin">${E('needSignIn')}</p><button class="primary" data-ex="signin">${E('signIn')}</button>`
         : `${root.navigator && root.navigator.onLine === false ? `<p class="note" data-exgate="offline">${E('offline')}</p>` : ''}
-          ${message ? `<p class="note" role="alert" data-exerror>${message}</p>` : ''}
+          ${message ? `<p class="note" role="alert" data-exerror>${E(message)}</p>` : ''}
           ${busy === 'starting' ? `<p class="muted" data-exbusy>${E('starting')}</p>`
           : saved ? `<div class="resume"><p>${ended ? E('expired') : E('resumeInfo') + ' ' + E('timeLeft') + ': ' + fmt(Core.secondsLeft(BP, saved.startedAt, Date.now()))}</p>
             <button class="primary" data-ex="resume">${E(ended ? 'finish' : 'resume')}</button>
@@ -177,7 +177,7 @@
         const cls = ['cell', exam.answers[id] ? 'done' : '', exam.flags[id] ? 'flag' : '', n === exam.i ? 'cur' : ''].join(' ');
         return `<button type="button" aria-current="${n === exam.i}" class="${cls}" data-goto="${n}"${busy || ended ? ' disabled' : ''} aria-label="${E('qOf')} ${n + 1}${exam.answers[id] ? ', ' + E('answered') : ', ' + E('noAnswer')}${exam.flags[id] ? ', ' + E('flaggedN') : ''}">${n + 1}</button>`;
       }).join('')}</div>
-      ${message ? `<p class="note" role="alert" data-exerror>${message}</p>` : ''}
+      ${message ? `<p class="note" role="alert" data-exerror>${E(message)}</p>` : ''}
       ${busy === 'finishing' ? `<p class="muted" data-exbusy>${E('finishing')}</p>`
         : ended ? `<p>${E('expired')}</p><button class="primary" data-ex="finish-yes">${E('finish')}</button>
           <button class="ghost" data-ex="menu">${E('toMenu')}</button>`
@@ -202,7 +202,7 @@
     if (!exam) { busy = null; return; }
     // Past the deadline the server takes no more answers: hand in what it has, and say how many did not make it.
     if (expired(exam)) exam.timeUp = true;
-    if (!saved && !exam.closed) { busy = null; message = E('errUnsaved'); if (ctx.inExam() && !ctx.isSettings()) overview(true); return; }
+    if (!saved && !exam.closed) { busy = null; message = 'errUnsaved'; if (ctx.inExam() && !ctx.isSettings()) overview(true); return; }
     const r = await ctx.sync.rpc('exam_finish', { p_session: exam.session });
     if (!exam) { busy = null; return; }
     if (expired(exam)) exam.timeUp = true;
@@ -211,7 +211,7 @@
         !Number.isInteger(d.score) || d.score < 0 || d.score > d.total ||
         !Number.isInteger(d.pass_mark) || typeof d.passed !== 'boolean' ||
         review.length !== d.total || !review.every((x, i) => x && x.item === exam.itemIds[i])) {
-      busy = null; message = errText(r.error);
+      busy = null; message = errorKey(r.error);
       if (ctx.inExam() && !ctx.isSettings()) overview(true);
       return;
     }
