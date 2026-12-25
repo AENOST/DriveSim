@@ -293,6 +293,29 @@
           "Slow down in time, keep your distance to the side and be ready to stop."
         ]
       }
+    },
+    {
+      "id": "t10.blandat", "theme": true,
+      "track": "track.town.storgatan.001.json",
+      "min_decisions": 5, "max_decisions": 8,
+      "hidden_crossings": { "fact": "rf.trafiksakerhet.anpassa-hastighet.overgangsstalle", "min": 1 },
+      "children_near": { "fact": "rf.trafiksakerhet.anpassa-hastighet.barn", "min": 1 },
+      "standing_buses": { "fact": "rf.trafiksakerhet.anpassa-hastighet.stannad-buss", "min": 1 },
+      "facts": ["rf.trafiksakerhet.anpassa-hastighet.overgangsstalle", "rf.trafiksakerhet.anpassa-hastighet.barn", "rf.trafiksakerhet.anpassa-hastighet.stannad-buss"],
+      "title": { "sv": "Upptäck faran", "en": "Spot the danger" },
+      "goal": { "sv": "Läraren säger inte vad som väntar. Upptäck det själv och sänk farten i tid.", "en": "The instructor won't say what is coming. Spot it yourself and slow down in time." },
+      "intro": {
+        "sv": [
+          "Idag säger jag inte vad du ska titta efter.",
+          "Fråga dig hela tiden vad du inte ser, och vem som kan komma ut där.",
+          "Ofta händer ingenting. Sänk farten ändå, innan du vet."
+        ],
+        "en": [
+          "Today I won't tell you what to look for.",
+          "Keep asking yourself what you can't see, and who could come out there.",
+          "Often nothing happens. Slow down anyway, before you know."
+        ]
+      }
     }
   ]
 }

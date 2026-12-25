@@ -80,6 +80,7 @@ namespace DriveSim.Sim
 
         static bool Room(Track t, Vec2 inLane, Vec2 along, Vec2 kerb, List<Vec2> pavements, IList<Obstacle> solids)
         {
+            if (DangerPlaces.Taken(t, inLane)) return false;
             foreach (var c in t.Crossings) if (Vec2.Distance((c.A + c.B) * 0.5, inLane) < CrossingM) return false;
             if (!pavements.Exists(p => Vec2.Distance(p, kerb) < 3)) return false;
             bool straight = false;   // the learner's lane runs straight past them, and no other road is near

@@ -88,7 +88,9 @@ dotnet apps/unity/SimCore.Tests/bin/Debug/net8.0/SimCore.Tests.dll
   - The bus at the stop (`t9.buss`, a prototype) has buses standing at the side of the road (`StandingBuses`); at two in five somebody steps out in
     front. Judged once, as the road in front of the bus comes into view. The lanes themselves bend round each bus, on the drive's own copy of
     the track: the other traffic follows them, nobody has to wait, and the instructor lets the car over the middle there. Teaching choices too.
-  - "What did you miss?" (`MissedDanger`, drawn by `FaultCoach`): after any of them, the approach that went worst from above, beside the same
+  - Spot the danger (`t10.blandat`, a prototype) mixes the three and does not say what to look for. `DangerPlaces` places whatever a drive asks
+    for; places of different kinds are 60 m apart, and every route passes at least one of each where the town has room.
+  - "What did you miss?" (`MissedDanger`, drawn by `FaultCoach`): after any of these drives, the approach that went worst from above, beside the same
     one at a speed that is enough. Only the measured speed and the stopping distances the verdict used; nothing when no approach was too fast.
 - **A new lesson is one entry in the course file:** a track, then either an authored `lesson` file or
   `min_decisions`/`max_decisions` for a planned route, plus a title and a goal.
