@@ -580,7 +580,8 @@
       saveOk: T('Alla svar sparade', 'All answers saved'),
       savePending: T('Sparar svar …', 'Saving answers …'),
       saveFailed: T('Svaret kunde inte sparas – tiden är slut', 'The answer could not be saved – time is up'),
-      lostAnswers: T('svar hann inte sparas innan tiden tog slut och räknades som obesvarade.', 'answers did not reach the server before time ran out and counted as unanswered.'),
+      lostAnswers: T('Antal frågor utan sparat svar när tiden tog slut: {n}. De räknades som obesvarade.', 'Answers that could not be saved in time: {n}. These questions counted as unanswered.'),
+      previousAnswers: T('Antal svar där den senaste ändringen inte sparades: {n}. Det tidigare sparade svaret räknades.', 'Changes that could not be saved in time: {n}. The earlier saved choice counted instead.'),
       verified: T('Rättat av servern.', 'Marked by the server.'),
       disclaimerResult: T('Resultatet är en övning och ingen garanti för det riktiga provet.', 'This result is practice only and no guarantee for the real test.'),
       areas: {

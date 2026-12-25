@@ -225,7 +225,8 @@
       correct: d.score, total: d.total, pass: d.passed === true, passMark: d.pass_mark,
       percent: Math.round((d.score / d.total) * 100), byArea,
       review: review.map(x => ({ item: x.item, chosen: x.chosen == null ? null : x.chosen, correct: x.correct })),
-      lost: Object.keys(exam.unsent).length
+      lost: review.filter(x => exam.unsent[x.item] && x.chosen == null).length,
+      previous: review.filter(x => exam.unsent[x.item] && x.chosen != null && x.chosen !== exam.unsent[x.item]).length
     };
     exam.done = true; exam.endedAt = Math.min(Date.now(), exam.startedAt + BP.minutes * 60000);
     const row = { at: exam.endedAt, correct: d.score, total: d.total, pass: d.passed === true, verified: true };
@@ -243,7 +244,8 @@
     const wrong = r.review.filter(x => x.chosen !== x.correct && byId.has(x.item));
     ctx.app.innerHTML = `<section class="result exresult">
       ${exam.timeUp ? `<p class="note">${E('timeUp')}</p>` : ''}
-      ${r.lost ? `<p class="note" data-exlost="${r.lost}">${r.lost} ${E('lostAnswers')}</p>` : ''}
+      ${r.lost ? `<p class="note" data-exlost="${r.lost}">${E('lostAnswers').replace('{n}', r.lost)}</p>` : ''}
+      ${r.previous ? `<p class="note">${E('previousAnswers').replace('{n}', r.previous)}</p>` : ''}
       <p class="muted" data-exverified>${E('verified')}</p>
       <h2 class="${r.pass ? 'pass' : 'fail'}">${r.pass ? '✅ ' + E('resultPass') : E('resultFail')}</h2>
       <p class="bigscore"><b>${r.correct}</b> ${E('score')} ${r.total} · ${r.percent}%</p>
