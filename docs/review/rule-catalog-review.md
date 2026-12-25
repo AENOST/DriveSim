@@ -433,7 +433,7 @@
   - _Note:_ The regulation gives no fixed distance for warning signs; the distance the game shows on the T2 plate is the real distance in the track to the roundabout.
 - [ ] `rf.trafikregler.vagmarken.t2-avstand` (high) – Tilläggstavlan T2 Avstånd anger avståndet till det som vägmärket ovanför avser.
   - [Transportstyrelsen Vägmärken – tilläggstavlor, T2 Avstånd](https://www.transportstyrelsen.se/sv/vagtrafik/trafikregler-och-vagmarken/vagmarken/tillaggstavlor/avstand)
-- [ ] `rf.trafikregler.trafiksignal.rott-gult` (high) – Stanna vid linjen eller annars före signalen vid rött, rödgult eller fast gult, utom om du inte kan stanna säkert när grönt blir gult. En konturpil gäller bara i visade riktningar och en grön pil tillåter körning i pilens riktning även vid samtidigt rött.
+- [ ] `rf.trafikregler.trafiksignal.rott-gult` (high) – Stanna vid linjen, eller före signalen om linje saknas, vid rött, rödgult och fast gult. Undantag: när grönt slår om till gult och fordonet inte kan stannas på ett trafiksäkert sätt. En konturpil gäller bara visade riktningar. En grön pil tillåter körning i pilens riktning även vid rött.
   - [VMF 3 kap. 6 § – fordonssignaler](https://lagen.nu/2007:90#K3P6)
 - [ ] `rf.trafikregler.vagmarken.indelning` (high) – Vägmärken omfattar varnings-, väjningsplikts-, förbuds-, påbuds- och anvisningsmärken, lokaliseringsmärken (F–I) samt upplysningsmärken (J).
   - [VMF 2 kap. 1 §](https://lagen.nu/2007:90#K2P1)

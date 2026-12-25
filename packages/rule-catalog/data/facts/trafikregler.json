@@ -292,8 +292,8 @@
     "area": "trafikregler",
     "topic": "trafiksignal",
     "statement": {
-      "sv": "Stanna vid linjen eller annars före signalen vid rött, rödgult eller fast gult, utom om du inte kan stanna säkert när grönt blir gult. En konturpil gäller bara i visade riktningar och en grön pil tillåter körning i pilens riktning även vid samtidigt rött.",
-      "en": "Stop at the line or, if absent, before the signal on red, red with amber or steady amber, unless you cannot stop safely as green turns amber. An outline arrow limits the signal to the directions shown and a green arrow lets you go that way even alongside red."
+      "sv": "Stanna vid linjen, eller före signalen om linje saknas, vid rött, rödgult och fast gult. Undantag: när grönt slår om till gult och fordonet inte kan stannas på ett trafiksäkert sätt. En konturpil gäller bara visade riktningar. En grön pil tillåter körning i pilens riktning även vid rött.",
+      "en": "Stop at the line, or before the signal if there is no line, on red, red with amber and steady amber. Exception: when green changes to amber and the vehicle cannot be stopped safely. An outline arrow applies only to the directions shown. A green arrow lets you go that way even alongside red."
     },
     "source": {
       "type": "VMF",
