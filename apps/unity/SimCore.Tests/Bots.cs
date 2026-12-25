@@ -250,8 +250,8 @@ namespace SimCore.Tests
                     // Go only if the light will be green from arrival until the car is through; otherwise stop at the line.
                     if (passed.Contains(r.Id)) continue;
                     // The light of another way into this junction, on a route that comes through it twice: not mine now.
-                    if (!Facing(sim, r)) continue;
                     var z = sim.Track.Zones[r.Zone];
+                    if (!double.IsNaN(r.HeadingDeg) && z.DistanceTo(sim.Ego.Pos) < 45 && !Applies(z, r, Ahead(path, at, 60))) continue;
                     Vec2 front = sim.Ego.Pos + new Vec2(Math.Cos(sim.Ego.Heading), Math.Sin(sim.Ego.Heading)) * 3.6;
                     if (z.Contains(front)) { passed.Add(r.Id); continue; }
                     double d = z.DistanceTo(front);
@@ -270,9 +270,12 @@ namespace SimCore.Tests
             }
         }
 
-        static bool Facing(Simulation sim, RuleSpec r)
+        /// <summary>The path from here on, this many metres of it.</summary>
+        static List<Vec2> Ahead(RoutePath path, int at, double metres)
         {
-            return double.IsNaN(r.HeadingDeg) || Math.Abs(Math.IEEERemainder(sim.Ego.Heading * 180 / Math.PI - r.HeadingDeg, 360)) <= r.HeadingTolDeg;
+            var pts = new List<Vec2>();
+            for (int j = Math.Max(0, at - 1); j < path.Points.Count && metres > 0; j++) { pts.Add(path.Points[j]); if (j > 0) metres -= Vec2.Distance(path.Points[j - 1], path.Points[j]); }
+            return pts;
         }
 
         /// <summary>Does the path run through the rule's zone - and, for a rule with a heading, while pointing that
