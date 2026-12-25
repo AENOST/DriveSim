@@ -21,6 +21,11 @@
 - **sig2** – Scenario link set by Claude on 2026-12-15 without human review: new scenario: red for you, green for the crossing road. Confirm the facts this situation shows.
 - **r1** – Scenario link set by Claude on 2026-12-15 without human review: motsols added (the cars do drive anticlockwise). Confirm the facts this situation shows.
 - **r2** – Scenario link set by Claude on 2026-12-15 without human review: as r1. Confirm the facts this situation shows.
+- **bike1** – Scenario link set by Claude on 2026-12-25 without human review: new scenario: out across a cycle path, cyclist first. Confirm the facts this situation shows.
+- **bike2** – Scenario link set by Claude on 2026-12-25 without human review: new scenario: leaving a roundabout over an unsupervised cycle crossing. Confirm the facts this situation shows.
+- **bus1** – Scenario link set by Claude on 2026-12-25 without human review: new scenario: bus indicating to leave its stop at 50 km/h. Confirm the facts this situation shows.
+- **emg1** – Scenario link set by Claude on 2026-12-25 without human review: new scenario: ambulance with blue lights from behind. Confirm the facts this situation shows.
+- **pol1** – Scenario link set by Claude on 2026-12-25 without human review: new scenario: police officer waves you on against the right-hand rule. Confirm the facts this situation shows.
 
 ## Existing game content not yet backed by a verified fact
 

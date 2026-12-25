@@ -112,6 +112,21 @@
     "r2": [
       "rf.trafikregler.cirkulationsplats.vajningsplikt",
       "rf.trafikregler.cirkulationsplats.motsols"
+    ],
+    "bike1": [
+      "rf.trafikregler.foretrade.cykelbana"
+    ],
+    "bike2": [
+      "rf.trafikregler.overgangsstalle.cykelpassage-efter-svang"
+    ],
+    "bus1": [
+      "rf.trafikregler.foretrade.buss-hallplats"
+    ],
+    "emg1": [
+      "rf.trafikregler.foretrade.fri-vag"
+    ],
+    "pol1": [
+      "rf.trafikregler.polis.anvisning"
     ]
   },
   "unlinked": {
@@ -180,6 +195,26 @@
     {
       "id": "r2",
       "issue": "Scenario link set by Claude on 2026-12-15 without human review: as r1. Confirm the facts this situation shows."
+    },
+    {
+      "id": "bike1",
+      "issue": "Scenario link set by Claude on 2026-12-25 without human review: new scenario: out across a cycle path, cyclist first. Confirm the facts this situation shows."
+    },
+    {
+      "id": "bike2",
+      "issue": "Scenario link set by Claude on 2026-12-25 without human review: new scenario: leaving a roundabout over an unsupervised cycle crossing. Confirm the facts this situation shows."
+    },
+    {
+      "id": "bus1",
+      "issue": "Scenario link set by Claude on 2026-12-25 without human review: new scenario: bus indicating to leave its stop at 50 km/h. Confirm the facts this situation shows."
+    },
+    {
+      "id": "emg1",
+      "issue": "Scenario link set by Claude on 2026-12-25 without human review: new scenario: ambulance with blue lights from behind. Confirm the facts this situation shows."
+    },
+    {
+      "id": "pol1",
+      "issue": "Scenario link set by Claude on 2026-12-25 without human review: new scenario: police officer waves you on against the right-hand rule. Confirm the facts this situation shows."
     }
   ]
 }

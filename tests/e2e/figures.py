@@ -31,7 +31,7 @@ def dist(a, b):
 
 # Size boxes from figures.js (with a little slack for strokes). A figure that outgrows them overlaps the lane
 # next to it, which on a junction diagram reads as a different situation.
-BOX = {'car': (13, 22), 'ped': (9, 16), 'sign': (19, 19), 'light': (9, 18), 'bigsign': (58, 61)}
+BOX = {'car': (13, 22), 'ped': (9, 16), 'bike': (7, 15), 'bus': (14, 37), 'emergency': (13, 27), 'police': (13, 13), 'sign': (19, 19), 'light': (9, 18), 'bigsign': (58, 61)}
 
 with sync_playwright() as p:
     b = p.chromium.launch()
@@ -111,7 +111,7 @@ with sync_playwright() as p:
     # The real game: the answer buttons must show the same colour as the figure they name.
     pg.click('.modes [data-mode=cross]'); pg.wait_for_selector('#board svg [data-figure]')
     pairs = pg.evaluate("""() => [...document.querySelectorAll('#choices [data-choice]')].map(b => {
-        const g = document.querySelector('#board .actor[data-id="' + b.dataset.choice + '"] .fig-car-body, #board .actor[data-id="' + b.dataset.choice + '"] .fig-ped-body');
+        const g = document.querySelector('#board .actor[data-id="' + b.dataset.choice + '"]').querySelector('.fig-car-body, .fig-ped-body, .fig-actor');
         return [b.dataset.choice, getComputedStyle(b.querySelector('.dot')).backgroundColor, g && getComputedStyle(g).fill]; })""")
     check('in the junction game every answer button\'s dot matches its figure\'s colour',
           len(pairs) >= 2 and all(f and dist(d, f) < 0.02 for _, d, f in pairs))
