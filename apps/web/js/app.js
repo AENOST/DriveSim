@@ -718,9 +718,9 @@
     }
   });
 
-  X.init({ storage, load, app, t, ex: k => t(D.UI.ex[k]), save, lang: () => lang, home, inExam: () => area === 'exam', isSettings: () => inSettings, sync: SY, openAccount: () => settings('account') });
-  PR.init({ storage, markDirty: SY.markDirty, app, t, save, lang: () => lang, home, active: () => area === 'weak' || area === 'blitz', isSettings: () => inSettings, onSessionDone: syncNow });
-  RM.init({ getLearner: PR.getLearner, updateLearner: PR.updateLearner, app, t, lang: () => lang, home, active: () => area === 'roadmap', isSettings: () => inSettings, onSessionDone: syncNow });
+  X.init({ storage, load, app, t, ex: k => t(D.UI.ex[k]), save, lang: () => lang, home, inExam: () => area === 'exam', isSettings: () => inSettings || inTeacher, sync: SY, openAccount: () => settings('account') });
+  PR.init({ storage, markDirty: SY.markDirty, app, t, save, lang: () => lang, home, active: () => area === 'weak' || area === 'blitz', isSettings: () => inSettings || inTeacher, onSessionDone: syncNow });
+  RM.init({ getLearner: PR.getLearner, updateLearner: PR.updateLearner, app, t, lang: () => lang, home, active: () => area === 'roadmap', isSettings: () => inSettings || inTeacher, onSessionDone: syncNow });
   AC.init({ app, t, sync: SY, lang: () => lang, inSettings: () => inSettings, redraw: () => { if (inSettings) settings(setPage); }, syncNow, openSettings: () => settings('account'), onProfileChange: () => { SC.forget(); CH.forget(); if (!inSettings && !area && !run) home(); } });
   SC.init({ app, t, sync: SY, lang: () => lang, redraw: () => { if (inTeacher) teacherView(); else if (inSettings) settings(setPage); } });
   // Unlike school.js's redraw, chat's unread count is also shown on the home page now (the messages

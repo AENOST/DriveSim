@@ -143,7 +143,9 @@
     if (advance) { clearTimeout(advance); advance = null; }
     if (!sess || sess.done || sess.answers[q().id] === undefined) return;
     if (sess.i >= sess.itemIds.length - 1) { finish(false); return; }
-    sess.i++; question();
+    sess.i++;
+    if (ctx.isSettings()) return;
+    question();
     root.scrollTo && root.scrollTo(0, 0);
   }
 
