@@ -466,11 +466,11 @@ namespace DriveSim.Game
         {
             string file = string.IsNullOrEmpty(DetailsFile) ? track.Id.Replace("track.", "") + ".json" : DetailsFile;
             string path = Path.Combine(Application.streamingAssetsPath, "details", file);
-            if (!File.Exists(path)) return;
+            if (!GameFile.Exists(path)) return;
             List<object> props;
             try
             {
-                var root = Json.Obj(Json.Parse(File.ReadAllText(path)), "details");
+                var root = Json.Obj(Json.Parse(GameFile.ReadAllText(path)), "details");
                 if (Json.Str(Json.Get(root, "schema", "details"), "schema") != "drivesim.details/1" || Json.Str(Json.Get(root, "track", "details"), "track") != track.Id)
                 { Debug.LogWarning("TownDressing: " + file + " is not drivesim.details/1 for " + track.Id + "; skipped", this); return; }
                 props = Json.Arr(Json.Get(root, "props", "details"), "props");

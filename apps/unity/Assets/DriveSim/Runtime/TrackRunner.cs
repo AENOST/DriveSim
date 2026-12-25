@@ -188,7 +188,7 @@ namespace DriveSim.Game
         {
             Progress = GameSettings.Course;
             string path = Path.Combine(Application.streamingAssetsPath, "course", "course.json"), drives = Path.Combine(Application.streamingAssetsPath, "scenarios", "scenarios.json");
-            try { Course = Course.Parse(File.ReadAllText(path), ScenarioList.Parse(File.ReadAllText(drives))); }   // Android: StreamingAssets needs UnityWebRequest - same open point as tracks
+            try { Course = Course.Parse(GameFile.ReadAllText(path), ScenarioList.Parse(GameFile.ReadAllText(drives))); }
             catch (Exception e) { Course = null; Debug.LogWarning("No course (" + e.Message + "): driving the scene's own track and lesson."); return; }
             // Carry on where the learner was, if that lesson is still open; else the first open one.
             var chosen = Course.Find(GameSettings.CurrentLesson);
@@ -658,7 +658,7 @@ namespace DriveSim.Game
             string path = Path.Combine(Application.streamingAssetsPath, "lessons", LessonFile);
             try
             {
-                lesson = new LessonRun(LessonLoader.Parse(File.ReadAllText(path), track), sim);
+                lesson = new LessonRun(LessonLoader.Parse(GameFile.ReadAllText(path), track), sim);
             }
             catch (LessonFormatException ex) { error = ex.Message; Debug.LogError(error); lesson = null; }
             catch (IOException ex) { error = "Could not read " + path + ": " + ex.Message; Debug.LogError(error); lesson = null; }

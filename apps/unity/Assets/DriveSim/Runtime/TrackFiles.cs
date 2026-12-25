@@ -13,15 +13,15 @@ namespace DriveSim.Game
     {
         static string lastFile; static DateTime lastWritten; static Track last;
 
-        // Android serves StreamingAssets through UnityWebRequest, not File IO - handle that before shipping.
+        // GameFile reads it on Android too, where the files are packed inside the app.
         public static string PathOf(string file) { return Path.Combine(Application.streamingAssetsPath, "tracks", file); }
 
         /// <summary>The track in this file. Throws TrackFormatException or IOException, like reading it does.</summary>
         public static Track Get(string file)
         {
-            string path = PathOf(file); DateTime written = File.GetLastWriteTimeUtc(path);   // written: somebody may edit it in the editor
+            string path = PathOf(file); DateTime written = GameFile.LastWriteTimeUtc(path);   // written: somebody may edit it in the editor
             if (last != null && lastFile == file && lastWritten == written) return last;
-            return Keep(file, written, TrackLoader.Parse(File.ReadAllText(path)));
+            return Keep(file, written, TrackLoader.Parse(GameFile.ReadAllText(path)));
         }
 
         /// <summary>Reads the file on another thread, so the screen keeps moving; Get then has it at once. A negative step means:
@@ -29,9 +29,9 @@ namespace DriveSim.Game
         public static IEnumerator<float> Read(string file)
         {
 #if !UNITY_WEBGL || UNITY_EDITOR   // a web page has one thread
-            string path = PathOf(file); DateTime written = File.GetLastWriteTimeUtc(path);
+            string path = PathOf(file); DateTime written = GameFile.LastWriteTimeUtc(path);
             if (last != null && lastFile == file && lastWritten == written) yield break;
-            var job = System.Threading.Tasks.Task.Run(() => TrackLoader.Parse(File.ReadAllText(path)));
+            var job = System.Threading.Tasks.Task.Run(() => TrackLoader.Parse(GameFile.ReadAllText(path)));
             while (!job.IsCompleted) yield return -1f;
             if (job.Exception == null) Keep(file, written, job.Result);
 #else

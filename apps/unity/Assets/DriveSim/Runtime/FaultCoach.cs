@@ -35,7 +35,7 @@ namespace DriveSim.Game
         {
             bookTried = true;
             string path = Path.Combine(Application.streamingAssetsPath, "facts", "rule-facts.json");
-            try { book = FactBook.Parse(File.ReadAllText(path)); }   // Android: StreamingAssets needs UnityWebRequest - same open point as tracks
+            try { book = FactBook.Parse(GameFile.ReadAllText(path)); }
             catch (System.Exception e) { book = null; Debug.LogWarning("Rule facts not loaded (" + path + "): " + e.Message + ". Mistakes are explained without the rule text."); }
         }
 

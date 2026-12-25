@@ -40,7 +40,8 @@ dotnet apps/unity/SimCore.Tests/bin/Debug/net8.0/SimCore.Tests.dll
 ## Known gaps
 
 - No scene, no art, no URP settings, no input-system bindings (the runner still uses the legacy `Input` class).
-- `StreamingAssets` is read with `File.ReadAllText`, which **does not work on Android** – it needs `UnityWebRequest`.
+- `StreamingAssets` is read through SimCore's `GameFile`, which also reads them packed inside an Android app. Tested on a
+  zip file in SimCore.Tests, **never on a real phone**. A web build still cannot read them.
 - The track copies under `Assets/StreamingAssets/tracks` are duplicates; a build step should copy them instead.
 - Determinism holds within one runtime. `Math.Sin/Cos/Tan/Atan2` are not guaranteed bit-identical across
   platforms, so a replay recorded on a phone may not re-score identically on a server. Fixed-point or a bundled

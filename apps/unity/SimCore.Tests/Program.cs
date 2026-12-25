@@ -89,6 +89,14 @@ namespace SimCore.Tests
                 Environment.Exit(failed == 0 ? 0 : 1);
             }
 
+            // Only reading the game's files, also on Android: dotnet SimCore.Tests.dll --only-files
+            if (Array.IndexOf(args, "--only-files") >= 0)
+            {
+                GameFileTests(root);
+                Console.WriteLine(failed == 0 ? "✔ files OK – " + n + " assertions" : "✖ files: " + failed + " of " + n + " assertions failed");
+                Environment.Exit(failed == 0 ? 0 : 1);
+            }
+
             // Only how the car sounds: dotnet SimCore.Tests.dll --only-sound
             if (Array.IndexOf(args, "--only-sound") >= 0)
             {
@@ -1268,6 +1276,7 @@ namespace SimCore.Tests
             InstructorCarBrakeTests(root);
             EngineTests();
             CarSoundTests();
+            GameFileTests(root);
             InstructorSteeringTests(root);
             if (!noTowns) { RerouteTests(root); PracticeAreaTests(root); CourseTests(root); LivelyLessons(root); PeopleRoundTheBlocks(root, "helastan", 1500); PeopleRoundTheBlocks(root, "storgatan", 200); }
             ScenarioTests(root); if (!noTowns) { ImpairedDriveTests(root); DarkDrive(root); FogDrive(root); ThemeLessons(root); }
