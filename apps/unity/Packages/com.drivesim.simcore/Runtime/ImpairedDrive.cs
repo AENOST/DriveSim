@@ -57,7 +57,7 @@ namespace DriveSim.Sim
 
         readonly Simulation sim; readonly Rng rng; readonly int count; readonly double maxMetres;
         readonly double giveUpS, bite;
-        double wait, steady, calledAt, from, stoodAt = -1, bit = double.NaN; bool spoiled; StopResult now;
+        double wait, steady, calledAt, from, stoodAt = -1, bit = double.NaN; bool spoiled; int hits; StopResult now;
 
         public StopCalls(Simulation sim, uint seed, int count = 3, double maxMetres = double.PositiveInfinity, double giveUpS = GiveUpS)
         {
@@ -79,13 +79,13 @@ namespace DriveSim.Sim
                 steady = kmh >= MinKmh ? steady + Simulation.Dt : 0;
                 // A call to someone already braking measures nothing: it waits until they are off the brake and the car is too.
                 if (steady < wait || learner.Brake > 0.02 || sim.Braking != BrakeReason.None || sim.Ego.Accel < -0.6) return StopCallKind.None;
-                Calling = true; calledAt = sim.Time; from = sim.DistanceM; spoiled = false; bit = double.NaN;
+                Calling = true; calledAt = sim.Time; from = sim.DistanceM; spoiled = false; hits = sim.Crashes.Count; bit = double.NaN;
                 now = new StopResult { SpeedKmh = kmh };
                 return StopCallKind.StopNow;
             }
             if (Calling)
             {
-                if (sim.Braking != BrakeReason.None) spoiled = true;
+                if (sim.Braking != BrakeReason.None || sim.HardCrash || sim.Crashes.Count > hits) spoiled = true;   // stopped by a crash is not a stopping distance
                 if (double.IsNaN(bit) && sim.Ego.Accel < -bite) bit = sim.DistanceM - from;   // the car has begun to brake
                 bool stood = Math.Abs(sim.Ego.Speed) <= Simulation.StopSpeed, gaveUp = sim.Time - calledAt > giveUpS;
                 if (!stood && !gaveUp) return StopCallKind.None;

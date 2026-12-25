@@ -139,6 +139,20 @@ Take another way than the instructor asked for, and the route is worked out agai
 - It also works after a U-turn. An authored lesson file has no new route: a wrong turn there still costs what the file says.
 - Voice clips missing: `route-new`, `route-no_way_back`.
 
+## Crashes (2026-12-24)
+
+Cars are solid bodies with a weight (`SimCore/Crash.cs`). When the learner's car meets another car, a house, a tree or a
+post, both get the push that speed, angle and weight give, and their tyres bring them to rest.
+
+- **A light touch** (under 10 km/h) costs its points and the drive goes on. The other car waits a moment and drives on.
+- **A hard crash** ends the lesson, not passed, once everything has come to rest. The instructor holds the brake meanwhile.
+- **Run into from behind**, or while standing still: no points.
+- A knocked car stops short of people. Nobody is shown hurt.
+- `TrackRunner.Crashed` is raised for the jolt in the camera and the body, and for a sound.
+
+`Simulation.EnableCrashes()` turns it on; a run without it replays as before. The 10 km/h, the weights and the friction are
+design choices, not measured values.
+
 ## The instructor explains mistakes (2026-12-14)
 
 - **While driving** the instructor still only says the short remark. Each remark has a voice clip.
