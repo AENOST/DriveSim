@@ -53,7 +53,7 @@
 
   function readinessBlock(est) {
     return `<section class="readiness"><h3>${P('readiness')}</h3>
-      ${est ? `<p class="bigscore"><b>${Math.round(est.probability * 100)}%</b></p>`
+      ${est ? `<p class="bigscore"><b>${root.DSStart.chance(est.probability)}</b></p>`
             : `<p class="muted">${tx(D.UI.start.areaLocked)} · ${P('readinessLocked')} (${L.readinessCount(learner, Bank.items)}/${L.MIN_ANSWERS_FOR_READINESS})</p>`}
       ${est ? `<p class="muted">${P('readinessNote')}</p>` : ''}</section>`;
   }
