@@ -27,8 +27,11 @@
       // A lock request can itself be denied when site storage is blocked.
       let entered = false;
       try {
-        if (disk && navigator.locks) return await navigator.locks.request(key, () => {
+        if (disk && navigator.locks) return await navigator.locks.request(key, async () => {
           entered = true;
+          // A lock grant can arrive before another tab's storage events in Chromium.
+          // Give this renderer a turn to process them before reading the shared save.
+          await new Promise(resolve => setTimeout(resolve, 16));
           return write();
         });
       } catch (e) { if (entered) throw e; }
