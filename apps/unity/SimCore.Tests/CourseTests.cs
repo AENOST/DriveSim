@@ -42,6 +42,19 @@ namespace SimCore.Tests
             eager.Step(0.02, true, true); bool held = eager.Done; eager.Step(0.02, true, false); eager.Step(0.02, true, true);
             Ok(!held && eager.Done, "intro: pressing the accelerator ends it, a pedal held since before does not");
 
+            // The learner starts the car: brake, start button, D. Nothing goes on by itself or in the wrong order.
+            var car = new CarStart();
+            for (int i = 0; i < 500; i++) car.Do(0.02, false, false, i % 50 == 0);
+            Ok(car.Step == CarStartStep.Off && car.Asking == CarStart.AskStart, "start: the car waits for the learner, and D does nothing with the engine off");
+            bool told = car.Do(0.02, false, true, false), again = car.Do(0.02, false, true, false);
+            Ok(told && !again && car.Step == CarStartStep.Off && car.Asking == CarStart.AskBrake, "start: without the brake it does not start, and the instructor says why, once");
+            car.Do(0.02, true, false, false); car.Do(0.02, false, true, false);
+            Ok(car.FootOnBrake && car.Step == CarStartStep.Cranking && car.Asking == null, "start: a press on the brake holds, so one finger can press start next");
+            double crank = 0; while (!car.Do(0.02, false, false, true) && crank < 5) crank += 0.02;
+            Ok(car.Step == CarStartStep.Park && car.Asking == CarStart.AskGear && crank < 1.5, "start: D is asked for once the engine runs (" + crank.ToString("0.0") + " s), not before");
+            car.Do(0.02, false, false, true);
+            Ok(car.Step == CarStartStep.Drive && car.Asking == null && !car.FootOnBrake, "start: D, and the drive can begin");
+
             // Every lesson is real: its track loads, an authored lesson fits its track, a planned one plans within its range.
             string broken = "";
             foreach (var st in course.Steps)

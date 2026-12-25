@@ -581,6 +581,7 @@ namespace DriveSim.Sim
             foreach (int k in SpokenLimitsKmh) all.Add(new LessonEvent { Kind = LessonEventKind.SpeedLimit, Kmh = k });
             var map = new SortedDictionary<string, string>(StringComparer.Ordinal);
             foreach (var e in all) map[Key(e)] = Spoken(e, lang);
+            foreach (string k in CarStart.Keys) map[k] = CarStart.Line(k, lang != "en");
             foreach (var k in ImpairedDrive.Keys) map[k] = ImpairedDrive.Line(k, lang != "en");
             return map;
         }

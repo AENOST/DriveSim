@@ -334,7 +334,10 @@
       "missed-wrong_way": "Det där var fel väg.",
       "route-new": "Ingen fara, jag hittar en ny väg. Kör vidare.",
       "route-no_way_back": "Härifrån kommer vi inte tillbaka. Vi får ta lektionen igen.",
-      "start": "Då kör vi. Lyssna på mina instruktioner och följ trafikreglerna."
+      "start": "Då kör vi. Lyssna på mina instruktioner och följ trafikreglerna.",
+      "start-brake": "Trampa på bromsen först, annars startar inte bilen.",
+      "start-car": "Håll foten på bromsen och tryck på startknappen.",
+      "start-gear": "Nu är motorn igång. Lägg i D."
     },
     "en": {
       "brake-speed": "I'm braking. You're going too fast.",
@@ -668,7 +671,10 @@
       "missed-wrong_way": "That was the wrong way.",
       "route-new": "No problem, I'll find a new way. Keep driving.",
       "route-no_way_back": "We can't get back from here. We'll have to take the lesson again.",
-      "start": "Let's go. Listen to my directions and follow the traffic rules."
+      "start": "Let's go. Listen to my directions and follow the traffic rules.",
+      "start-brake": "Press the brake first, or the car won't start.",
+      "start-car": "Keep your foot on the brake and press the start button.",
+      "start-gear": "The engine is running. Now put it in D."
     }
   }
 }
