@@ -117,6 +117,9 @@
     if (view === 'profile') { pushPage(null); settings(null); return; }
     if (!dashboardViews.includes(view)) return;
     dashboardView = view;
+    const url = new URL(location.href);
+    url.searchParams.set('view', view);
+    try { history.replaceState(history.state, '', url); } catch (e) { /* file:// may refuse */ }
     home();
     window.scrollTo(0, 0);
     // Focus the newly rendered view for keyboard and screen-reader navigation.
