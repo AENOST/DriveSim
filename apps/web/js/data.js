@@ -457,7 +457,7 @@
     { id: 'noparking', topic: 'vagmarken', meaning: T('Förbud att parkera', 'No parking'),
       exp: T('Du får inte parkera, men korta stopp (t.ex. av- och påstigning) är tillåtna. Ett snedstreck = parkering, två = även stannande.', 'You may not park, but brief stops (e.g. dropping off passengers) are allowed. One stripe = parking, two = stopping too.'), src: 'Transportstyrelsen' },
     { id: 'noentry', topic: 'vagmarken', meaning: T('Förbud mot infart med fordon', 'No entry for vehicles'),
-      exp: T('Rött med vitt streck: du får inte köra in från den här sidan.', 'Red with a white bar: you may not drive in from this side.'), src: 'Transportstyrelsen' },
+      exp: T('Rött med gult streck: du får inte köra in från den här sidan.', 'Red with a yellow bar: you may not drive in from this side.'), src: 'Transportstyrelsen' },
     { id: 'novehicles', topic: 'vagmarken', meaning: T('Förbud mot trafik med fordon (båda riktningarna)', 'No vehicles in either direction'),
       exp: T('Röd ring med gul mitt: fordonstrafik är förbjuden åt båda håll.', 'Red ring with a yellow centre: no vehicle traffic either way.'), src: 'Transportstyrelsen' },
     { id: 'roundabout', topic: 'vagmarken', meaning: T('Cirkulationsplats', 'Roundabout (cirkulationsplats)'),
