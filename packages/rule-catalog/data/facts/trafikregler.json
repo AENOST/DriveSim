@@ -579,18 +579,18 @@
     "area": "trafikregler",
     "topic": "motorvag",
     "statement": {
-      "sv": "Endast motorfordon som kan framföras med minst 40 km/h får trafikera motorväg.",
-      "en": "Only motor vehicles able to travel at least 40 km/h may use a motorway."
+      "sv": "Endast motorfordon som är konstruerade för och får köras i minst 40 km/h får trafikera motorväg. Moped klass I får inte köras där.",
+      "en": "Only motor vehicles designed for and allowed to travel at 40 km/h or more may use a motorway. Class I mopeds may not be driven there."
     },
     "source": {
       "type": "TrF",
       "ref": "9 kap. 1 §",
       "url": "https://lagen.nu/1998:1276"
     },
-    "confidence": "medium",
+    "confidence": "high",
     "verified": {
-      "date": "2026-12-02",
-      "method": "Section located and paraphrase checked via lagen.nu text summary (not verbatim)"
+      "date": "2026-12-25",
+      "method": "Primary text read via lagen.nu"
     },
     "review": "pending"
   },
@@ -739,8 +739,8 @@
     "area": "trafikregler",
     "topic": "belysning",
     "statement": {
-      "sv": "Helljus ska användas när förarens synfält med hänsyn till hastigheten annars inte är tillräckligt, men inte vid möte eller där vägen är väl belyst.",
-      "en": "Full beam must be used when the driver's field of view is otherwise insufficient for the speed, but not when meeting traffic or where the road is well lit."
+      "sv": "Helljus ska användas när förarens synfält med hänsyn till hastigheten annars inte är tillräckligt, men inte där vägen är väl belyst, när en mötande förare kan bländas eller nära bakom ett annat fordon.",
+      "en": "Full beam must be used when the driver's field of view is otherwise insufficient for the speed, but not where the road is well lit, when an oncoming driver could be dazzled or close behind another vehicle."
     },
     "source": {
       "type": "TrF",
@@ -749,8 +749,8 @@
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-02",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Primary text read via lagen.nu"
     },
     "review": "pending"
   },
@@ -1001,8 +1001,8 @@
     "area": "trafikregler",
     "topic": "olycka",
     "statement": {
-      "sv": "Är ett fordon efter en olycka placerat så att det kan vara till fara eller hinder för trafiken ska det omedelbart flyttas till en lämplig plats.",
-      "en": "If a vehicle after an accident is placed so that it may endanger or obstruct traffic, it must be moved to a suitable place immediately."
+      "sv": "Är ett fordon efter en olycka placerat så att det kan vara till fara eller hinder för trafiken ska det omedelbart flyttas till en lämplig plats. Har någon dött eller skadats svårt får det bara flyttas om det är en fara för annan trafik.",
+      "en": "If a vehicle after an accident is placed so that it may endanger or obstruct traffic, it must be moved to a suitable place immediately. If someone has died or been seriously injured, it may only be moved if it is a danger to other traffic."
     },
     "source": {
       "type": "TrF",
@@ -1011,8 +1011,8 @@
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-02",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Primary text read via lagen.nu"
     },
     "review": "pending"
   },
@@ -1161,8 +1161,8 @@
     "area": "trafikregler",
     "topic": "jarnvag",
     "statement": {
-      "sv": "Omkörning får inte ske strax före eller i en plankorsning, utom när korsningen har bommar eller trafiken regleras av trafiksignaler.",
-      "en": "Overtaking is not allowed just before or in a level crossing, unless the crossing has barriers or is controlled by traffic signals."
+      "sv": "Omkörning får inte ske strax före eller i en plankorsning, utom när korsningen har bommar eller regleras med sådana trafiksignaler som används i vägkorsningar. Tvåhjuliga fordon utan sidvagn får dock köras om.",
+      "en": "Overtaking is not allowed just before or in a level crossing, unless the crossing has barriers or is controlled by the kind of traffic signals used at road junctions. Two-wheeled vehicles without a sidecar may still be overtaken."
     },
     "source": {
       "type": "TrF",
@@ -1171,8 +1171,8 @@
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Primary text read via lagen.nu"
     },
     "review": "pending"
   },
@@ -1382,8 +1382,8 @@
     "area": "trafikregler",
     "topic": "svangning",
     "statement": {
-      "sv": "Där körbanan före en korsning har flera körfält ska föraren i god tid placera fordonet längst till höger vid högersväng och längst till vänster vid vänstersväng.",
-      "en": "Where the road has several lanes before a junction, the driver must in good time position the vehicle in the rightmost lane to turn right and the leftmost lane to turn left."
+      "sv": "Där körbanan före en korsning har två eller flera körfält i samma färdriktning ska föraren i god tid placera fordonet i körfältet längst till höger vid högersväng och längst till vänster vid vänstersväng.",
+      "en": "Where the road has two or more lanes in the same direction before a junction, the driver must in good time position the vehicle in the rightmost of those lanes to turn right and the leftmost of them to turn left."
     },
     "source": {
       "type": "TrF",
@@ -1392,8 +1392,8 @@
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Primary text read via lagen.nu"
     },
     "review": "pending"
   },
@@ -1442,8 +1442,8 @@
     "area": "trafikregler",
     "topic": "svangning",
     "statement": {
-      "sv": "Vid vänstersväng ska fordonet föras så nära körbanans mitt som möjligt.",
-      "en": "When turning left, the vehicle must be kept as close to the middle of the carriageway as possible."
+      "sv": "Vid vänstersväng ska fordonet föras så nära körbanans mitt som möjligt. På en körbana med enkelriktad trafik ska det föras så nära vänstra kanten som möjligt.",
+      "en": "When turning left, the vehicle must be kept as close to the middle of the carriageway as possible. On a one-way carriageway it must be kept as close to the left edge as possible."
     },
     "source": {
       "type": "TrF",
@@ -1452,11 +1452,10 @@
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Primary text read via lagen.nu"
     },
-    "review": "pending",
-    "notes": "On one-way roads the left edge applies; statement kept to the main rule."
+    "review": "pending"
   },
   {
     "id": "rf.trafikregler.svangning.ut-till-hoger",
@@ -1663,8 +1662,8 @@
     "area": "trafikregler",
     "topic": "omkorning",
     "statement": {
-      "sv": "Den som blir omkörd ska hålla så långt till höger som möjligt och får inte öka hastigheten eller på annat sätt försvåra omkörningen.",
-      "en": "A driver being overtaken must keep as far to the right as possible and must not increase speed or otherwise make overtaking harder."
+      "sv": "Den som märker att någon ska köra om till vänster ska hålla så långt till höger som möjligt och får inte öka hastigheten eller på annat sätt försvåra omkörningen.",
+      "en": "A driver who notices that someone is about to overtake on the left must keep as far to the right as possible and must not increase speed or otherwise make overtaking harder."
     },
     "source": {
       "type": "TrF",
@@ -1673,8 +1672,8 @@
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Primary text read via lagen.nu"
     },
     "review": "pending"
   },
@@ -1823,8 +1822,8 @@
     "area": "trafikregler",
     "topic": "foretrade",
     "statement": {
-      "sv": "Om det finns ett retardationsfält ska föraren snarast möjligt köra in i det.",
-      "en": "If there is a deceleration lane the driver must enter it as soon as possible."
+      "sv": "En förare som ska lämna vägen ska snarast möjligt köra in i retardationsfältet om det finns ett.",
+      "en": "A driver who is leaving the road must enter the deceleration lane as soon as possible if there is one."
     },
     "source": {
       "type": "TrF",
@@ -1833,8 +1832,8 @@
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Primary text read via lagen.nu"
     },
     "review": "pending"
   },
@@ -1843,8 +1842,8 @@
     "area": "trafikregler",
     "topic": "foretrade",
     "statement": {
-      "sv": "Där högsta tillåtna hastighet är 50 km/h eller lägre ska en förare som närmar sig en buss som visar tecken för att starta från en busshållplats sakta ner och ge bussen möjlighet att lämna hållplatsen.",
-      "en": "Where the speed limit is 50 km/h or lower, a driver approaching a bus signalling to leave a bus stop must slow down and let the bus pull out."
+      "sv": "Där högsta tillåtna hastighet är 50 km/h eller lägre ska en förare som närmar sig en buss som visar tecken för att starta från en busshållplats sakta ner och ge bussen möjlighet att lämna hållplatsen. Om det behövs ska föraren stanna.",
+      "en": "Where the speed limit is 50 km/h or lower, a driver approaching a bus signalling to leave a bus stop must slow down and let the bus pull out. The driver must stop if needed."
     },
     "source": {
       "type": "TrF",
@@ -1853,8 +1852,8 @@
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Primary text read via lagen.nu"
     },
     "review": "pending"
   },
@@ -2104,8 +2103,8 @@
     "area": "trafikregler",
     "topic": "parkering",
     "statement": {
-      "sv": "Ett fordon som på grund av olycka eller motorfel blivit stående där det inte får stannas eller parkeras ska snarast flyttas till en lämplig plats.",
-      "en": "A vehicle left standing by accident or engine failure where stopping or parking is prohibited must be moved to a suitable place as soon as possible."
+      "sv": "Ett fordon som på grund av olycka eller motorfel blivit stående där det inte får stannas eller parkeras ska snarast flyttas till en lämplig plats. Efter en olycka där någon dött eller skadats svårt får det bara flyttas om det är en fara för annan trafik.",
+      "en": "A vehicle left standing by accident or engine failure where stopping or parking is prohibited must be moved to a suitable place as soon as possible. After an accident with a death or serious injury, it may only be moved if it is a danger to other traffic."
     },
     "source": {
       "type": "TrF",
@@ -2114,8 +2113,8 @@
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Primary text read via lagen.nu"
     },
     "review": "pending"
   },
@@ -2405,8 +2404,8 @@
     "area": "trafikregler",
     "topic": "vagren",
     "statement": {
-      "sv": "Om det behövs för att underlätta framkomligheten för annan trafik får vägrenen användas tillfälligt även vid färd med andra fordon.",
-      "en": "If needed to help other traffic get through, the hard shoulder may be used temporarily by other vehicles too."
+      "sv": "Om det behövs för att underlätta framkomligheten för annan trafik får vägrenen användas tillfälligt även vid färd med andra fordon, men inte där körbanan har en heldragen kantlinje.",
+      "en": "If needed to help other traffic get through, the hard shoulder may be used temporarily by other vehicles too, but not where the carriageway has a solid edge line."
     },
     "source": {
       "type": "TrF",
@@ -2415,11 +2414,10 @@
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Primary text read via lagen.nu"
     },
-    "review": "pending",
-    "notes": "Does not apply where the carriageway is bounded by a solid edge line (then only the first-paragraph cases)."
+    "review": "pending"
   },
   {
     "id": "rf.trafikregler.cirkulationsplats.refug",
@@ -2446,8 +2444,8 @@
     "area": "trafikregler",
     "topic": "cykel",
     "statement": {
-      "sv": "Cyklande och förare av moped klass II får före en korsning hålla till höger även när de ska svänga vänster, och ska fortsätta genom korsningen och svänga först när det kan ske utan fara.",
-      "en": "Cyclists and class II moped riders may keep right before a junction even when turning left; they must continue through the junction and turn only when it is safe."
+      "sv": "Cyklande och förare av moped klass II får före en korsning hålla till höger även när de ska svänga vänster, och ska fortsätta genom korsningen och svänga först när det kan ske utan fara. Det gäller inte i ett körfält som bara är till för högersväng.",
+      "en": "Cyclists and class II moped riders may keep right before a junction even when turning left; they must continue through the junction and turn only when it is safe. This does not apply in a lane for right-turning traffic only."
     },
     "source": {
       "type": "TrF",
@@ -2456,8 +2454,8 @@
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Primary text read via lagen.nu"
     },
     "review": "pending"
   },

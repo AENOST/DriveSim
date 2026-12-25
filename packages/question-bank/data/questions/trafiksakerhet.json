@@ -6,36 +6,36 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Hur ska avståndet till fordonet framför anpassas?",
-      "en": "How must the distance to the vehicle ahead be adapted?"
+      "sv": "Du kör bakom en bil på landsväg. Hur väljer du avståndet?",
+      "en": "You’re following a car on a country road. How do you choose the gap?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Till exakt två bilängder",
-          "en": "To exactly two car lengths"
+          "sv": "Jag håller två billängder",
+          "en": "I leave two car lengths"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Det behöver inte anpassas om du kör lugnt",
-          "en": "It need not be adapted if you drive calmly"
+          "sv": "Jag håller samma lucka som bilen bakom",
+          "en": "I match the gap behind me"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Så att det inte finns risk för påkörning om det saktar in",
-          "en": "So there is no risk of collision if it slows down"
+          "sv": "Jag lämnar utrymme att stanna",
+          "en": "I leave room to stop"
         }
       }
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Avståndet ska anpassas så att påkörning inte riskeras om framförvarande saktar in.",
-      "en": "The distance must be adapted so there is no collision risk if the vehicle ahead slows."
+      "sv": "Håll avstånd så att du inte kör på bilen om den saktar in eller stannar. Det ska också vara lätt för andra att köra om.",
+      "en": "Leave enough space to avoid hitting the car if it slows down or stops. Your gap must also make it easier for others to overtake."
     },
     "fact_ids": [
       "rf.trafiksakerhet.stoppstracka.avstand"
@@ -135,29 +135,29 @@
     "type": "mcq_single",
     "difficulty": 3,
     "stem": {
-      "sv": "Du kör 30 km/h. Ungefär hur långt bort kan ett hinder vara för att du ska hinna stanna?",
-      "en": "You drive at 30 km/h. About how far away can an obstacle be for you to stop in time?"
+      "sv": "Du kör i 30 km/h med bra däck, bra väglag och fint väder. Hur lång är stoppsträckan i Trafikverkets exempel?",
+      "en": "You’re driving at 30 km/h with good tyres in good road and weather conditions. What’s the stopping distance in Trafikverket’s example?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Cirka 5 meter",
-          "en": "About 5 metres"
+          "sv": "Cirka 8 meter",
+          "en": "About 8 metres"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Cirka 40 meter",
-          "en": "About 40 metres"
+          "sv": "Cirka 35 meter",
+          "en": "About 35 metres"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Cirka 3 meter",
-          "en": "About 3 metres"
+          "sv": "Cirka 12 meter",
+          "en": "About 12 metres"
         }
       },
       {
@@ -170,8 +170,8 @@
     ],
     "correct": "d",
     "explanation": {
-      "sv": "Vid 30 km/h hinner man stanna för ett hinder cirka 17 meter bort.",
-      "en": "At 30 km/h you can stop for an obstacle about 17 metres away."
+      "sv": "I exemplet tar det cirka 17 meter från det att du upptäcker hindret tills bilen står stilla.",
+      "en": "In this example, you travel about 17 metres from spotting the obstacle to coming to a stop."
     },
     "fact_ids": [
       "rf.trafiksakerhet.stoppstracka.30kmh-17m"
@@ -185,36 +185,36 @@
     "type": "mcq_single",
     "difficulty": 1,
     "stem": {
-      "sv": "Varför är blixthalka (svarthalka) särskilt farlig?",
-      "en": "Why is black ice especially dangerous?"
+      "sv": "Vad gör svarthalka svår att upptäcka?",
+      "en": "Why is black ice hard to spot?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Den förekommer bara på motorväg.",
-          "en": "It occurs only on motorways."
+          "sv": "Isen ser ofta ut som snö",
+          "en": "The ice often looks like snow"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Den syns ofta inte.",
-          "en": "It is often invisible."
+          "sv": "Vägen kan se ut att vara våt",
+          "en": "The road can look wet"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Den finns bara vid kraftigt snöfall.",
-          "en": "It only occurs in heavy snowfall."
+          "sv": "Vägbanan får en vit hinna",
+          "en": "A white film forms on the road"
         }
       }
     ],
     "correct": "b",
     "explanation": {
-      "sv": "Blixthalka är extra farlig eftersom den ofta inte syns.",
-      "en": "Black ice is especially dangerous because it is often invisible."
+      "sv": "Svarthalka syns ofta inte. Vägen kan se våt ut fast den är täckt av is.",
+      "en": "Black ice is often invisible. The road can look wet even when it’s covered in ice."
     },
     "fact_ids": [
       "rf.trafiksakerhet.halka.svarthalka"
@@ -228,36 +228,36 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Termometern visar +2 grader. Kan vägen ändå vara hal?",
-      "en": "The thermometer shows +2 °C. Can the road still be slippery?"
+      "sv": "Det är +2 °C i luften. Hur kan det ändå bli halt av is på vägen?",
+      "en": "The air temperature is +2 °C. How can the road still become icy?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Ja, till exempel när fukt på vägbanan fryser till is.",
-          "en": "Yes, for example when moisture on the road freezes to ice."
+          "sv": "Fukt fryser på en kallare vägbana",
+          "en": "Moisture freezes on a colder surface"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Nej, halka kräver minusgrader i luften.",
-          "en": "No, ice needs sub-zero air temperature."
+          "sv": "Regn fryser när det träffar varm asfalt",
+          "en": "Rain freezes as it hits warm asphalt"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Nej, om det inte regnar.",
-          "en": "No, unless it is raining."
+          "sv": "Vatten fryser när däcken pressar på",
+          "en": "Tyre pressure makes water freeze"
         }
       }
     ],
     "correct": "a",
     "explanation": {
-      "sv": "Det kan vara halt även vid plusgrader.",
-      "en": "Roads can be icy even above zero."
+      "sv": "Vägbanan kan vara kallare än luften. Då kan fukt på vägen frysa trots plusgrader i luften.",
+      "en": "The road can be colder than the air. Moisture on it can freeze even when the air temperature is above zero."
     },
     "fact_ids": [
       "rf.trafiksakerhet.halka.plusgrader"
@@ -271,36 +271,36 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Vilka vägavsnitt är särskilt utsatta för halka?",
-      "en": "Which road sections are especially prone to ice?"
+      "sv": "Två vägsträckor är lika fuktiga. Den ena ligger i sol och den andra i skugga. Var är risken för halka störst?",
+      "en": "Two stretches of road are equally damp. One is sunny and the other is shaded. Where is the risk of ice greater?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Vägar som ligger i solen",
-          "en": "Roads in direct sunlight"
+          "sv": "På sträckan i sol",
+          "en": "On the sunny stretch"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Skuggiga partier och områden nära vattendrag",
-          "en": "Shaded sections and areas near watercourses"
+          "sv": "På sträckan i skugga",
+          "en": "On the shaded stretch"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Nyasfalterade motorvägar",
-          "en": "Newly paved motorways"
+          "sv": "Risken är lika stor",
+          "en": "The risk is the same"
         }
       }
     ],
     "correct": "b",
     "explanation": {
       "sv": "Skuggiga vägpartier och områden nära vattendrag är extra utsatta.",
-      "en": "Shaded sections and areas near water are especially exposed."
+      "en": "Shaded stretches and areas near water are especially prone to ice."
     },
     "fact_ids": [
       "rf.trafiksakerhet.halka.skugga-vatten"
@@ -321,29 +321,29 @@
       {
         "id": "a",
         "text": {
-          "sv": "Hålla kort avstånd för att se bättre",
-          "en": "Keep a short distance to see better"
+          "sv": "Hålla avståndet och bromsa sent",
+          "en": "Keep the gap and brake late"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Bromsa hårt för att kontrollera greppet",
-          "en": "Brake hard to test the grip"
+          "sv": "Köra närmare och bromsa mjukt",
+          "en": "Follow more closely and brake gently"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Hålla extra avstånd och undvika häftiga inbromsningar, snabba accelerationer och plötsliga rattrörelser",
-          "en": "Keep extra distance and avoid harsh braking, rapid acceleration and sudden steering"
+          "sv": "Öka avståndet och köra mjukt",
+          "en": "Leave more space and drive smoothly"
         }
       }
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Vid halka: extra avstånd och mjuka rörelser.",
-      "en": "In slippery conditions: extra distance and smooth movements."
+      "sv": "Håll extra avstånd när det är halt. Bromsa, gasa och sväng mjukt.",
+      "en": "Leave extra space when it’s slippery. Brake, accelerate and steer gently."
     },
     "fact_ids": [
       "rf.trafiksakerhet.halka.kor-mjukt"
@@ -357,36 +357,36 @@
     "type": "mcq_single",
     "difficulty": 1,
     "stem": {
-      "sv": "Vem ska använda bilbälte?",
-      "en": "Who must use a seat belt?"
+      "sv": "Ni är fyra vuxna som åker i en personbil på landsväg. Det finns bältesplatser åt alla. Vilka måste sitta på en sådan plats och använda bältet?",
+      "en": "Four adults are travelling in a car on a country road. There are belted seats for everyone. Who must take a belted seat and buckle up?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Bara föraren",
-          "en": "Only the driver"
+          "sv": "De två som sitter fram",
+          "en": "The two in the front"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Alla som färdas på en plats med bälte, om en sådan finns",
-          "en": "Everyone travelling in a seat with a belt, where one is available"
+          "sv": "Alla fyra i bilen",
+          "en": "All four in the car"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Bara de som sitter fram",
-          "en": "Only front-seat occupants"
+          "sv": "De två som sitter bak",
+          "en": "The two in the back"
         }
       }
     ],
     "correct": "b",
     "explanation": {
-      "sv": "Alla i ett fordon med bilbälten ska använda en plats med bälte om en sådan finns.",
-      "en": "Everyone in a vehicle fitted with belts must use a belted seat if one is available."
+      "sv": "När det finns en ledig plats med bälte ska du välja den och spänna fast dig.",
+      "en": "When a belted seat is available, you must take it and fasten the belt."
     },
     "fact_ids": [
       "rf.trafiksakerhet.bilbalte.alla"
@@ -400,8 +400,8 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Vilken längd ska ett barn ha för att få åka utan särskild skyddsanordning (barnstol/bälteskudde)?",
-      "en": "How tall must a child be to travel without a special child restraint?"
+      "sv": "Hur långt måste ett barn som huvudregel vara för att få åka i personbil utan särskilt barnskydd?",
+      "en": "As a rule, how tall must a child be to travel in a car without a child restraint?"
     },
     "options": [
       {
@@ -435,8 +435,8 @@
     ],
     "correct": "d",
     "explanation": {
-      "sv": "Barn kortare än 135 cm ska använda barnstol, bälteskudde eller annan skyddsanordning.",
-      "en": "Children shorter than 135 cm must use a child seat, booster or other restraint."
+      "sv": "Barn under 135 cm ska normalt använda till exempel en bilbarnstol eller bälteskudde.",
+      "en": "Children under 135 cm normally need a child restraint such as a child seat or booster cushion."
     },
     "fact_ids": [
       "rf.trafiksakerhet.bilbalte.barn-135"
@@ -450,36 +450,36 @@
     "type": "mcq_single",
     "difficulty": 3,
     "stem": {
-      "sv": "Får ett barn under tre år åka i ett fordon där en särskild skyddsanordning inte kan användas?",
-      "en": "May a child under three travel in a vehicle where a child restraint cannot be used?"
+      "sv": "Du reser med en tvååring en kort sträcka vid ett enstaka tillfälle. Barnskydd kan inte användas. Var får barnet åka?",
+      "en": "You’re making a short, one-off trip with a two-year-old. No child restraint can be used. Where may the child ride?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Nej, med undantag för tillfällig färd i taxi",
-          "en": "No, except for a short taxi journey"
+          "sv": "I baksätet i en taxi",
+          "en": "In the back of a taxi"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Ja, om barnet sitter i knät på en vuxen",
-          "en": "Yes, if the child sits on an adult's lap"
+          "sv": "I framsätet i en taxi",
+          "en": "In the front of a taxi"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Ja, om färden är kortare än en mil",
-          "en": "Yes, if the trip is under ten kilometres"
+          "sv": "I baksätet i en privatbil",
+          "en": "In the back of a private car"
         }
       }
     ],
     "correct": "a",
     "explanation": {
-      "sv": "Barn under tre år får inte färdas där skyddsanordning inte kan användas, utom tillfälligt i taxi.",
-      "en": "A child under three may not travel where a restraint cannot be used, except briefly in a taxi."
+      "sv": "För barn under tre år gäller undantaget bara vid tillfälliga, korta taxiresor. Barnet får inte sitta fram.",
+      "en": "For children under three, the exception applies only to occasional short taxi trips. The child must not sit in front."
     },
     "fact_ids": [
       "rf.trafiksakerhet.bilbalte.under-3"
@@ -493,36 +493,36 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Vem ska se till att passagerare under 15 år använder bilbälte eller annan skyddsanordning?",
-      "en": "Who must make sure passengers under 15 use a seat belt or other restraint?"
+      "sv": "Du kör med en tolvåring som enda passagerare. Vem ska se till att barnet använder bilbälte?",
+      "en": "You’re driving with a 12-year-old as your only passenger. Who must make sure the child wears a seat belt?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Endast barnets föräldrar.",
-          "en": "Only the child's parents."
+          "sv": "Tolvåringen",
+          "en": "The child"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Föraren, tillsammans med annan ombordpersonal, ledsagare och gruppledare.",
-          "en": "The driver, together with other crew, escorts and group leaders."
+          "sv": "Du som förare",
+          "en": "You as the driver"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Passageraren själv, från tio års ålder.",
-          "en": "The passenger themself, from the age of ten."
+          "sv": "Barnets föräldrar",
+          "en": "The child’s guardian"
         }
       }
     ],
     "correct": "b",
     "explanation": {
-      "sv": "Föraren, annan ombordpersonal, ledsagare och ledare för en grupp ska se till att passagerare under femton år använder bälte eller skyddsanordning.",
-      "en": "The driver, other crew, escorts and group leaders must ensure passengers under fifteen use a belt or restraint."
+      "sv": "Som förare ska du se till att passagerare under 15 år använder bälte eller särskilt barnskydd.",
+      "en": "As the driver, you must make sure passengers under 15 use a seat belt or child restraint."
     },
     "fact_ids": [
       "rf.trafiksakerhet.bilbalte.ansvar-under-15"
@@ -536,36 +536,36 @@
     "type": "mcq_single",
     "difficulty": 3,
     "stem": {
-      "sv": "Ett 5-årigt barn, 110 cm långt, ska åka en kort tillfällig sträcka och ingen barnstol finns. Vad gäller?",
-      "en": "A 5-year-old, 110 cm tall, will travel a short occasional distance and no child seat is available. What applies?"
+      "sv": "Du ska skjutsa en femåring en kort sträcka vid ett enstaka tillfälle. Barnet är 110 cm långt. Barnskydd kan inte användas i bilen. Var får barnet åka?",
+      "en": "You’re giving a five-year-old a short, one-off lift. The child is 110 cm tall. No child restraint can be used in the car. Where may the child ride?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Barnet får åka utan skyddsanordning, men inte i framsätet.",
-          "en": "The child may travel without a restraint, but not in the front seat."
+          "sv": "I baksätet med bilbälte",
+          "en": "In the back with a seat belt"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Barnet får sitta fram med vanligt bälte.",
-          "en": "The child may sit in front with the ordinary belt."
+          "sv": "I framsätet med bilbälte",
+          "en": "In the front with a seat belt"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Barnet får inte åka alls.",
-          "en": "The child may not travel at all."
+          "sv": "I en vuxens knä i baksätet",
+          "en": "On an adult’s lap in the back"
         }
       }
     ],
     "correct": "a",
     "explanation": {
-      "sv": "Barn som är tre år eller äldre och kortare än 135 cm får vid tillfälliga transporter på korta sträckor åka utan skyddsanordning, men inte i framsätet.",
-      "en": "Children three or older and under 135 cm may travel short, occasional journeys without a restraint, but not in the front seat."
+      "sv": "Vid en tillfällig, kort resa utan möjlighet till barnskydd måste barn från tre år som är under 135 cm sitta bak i bilen och använda bältet om det går.",
+      "en": "On a short, occasional trip when a child restraint can’t be used, children aged three or over and under 135 cm must sit in the back of the car and wear a belt if possible."
     },
     "fact_ids": [
       "rf.trafiksakerhet.bilbalte.tillfallig-transport"
@@ -579,36 +579,36 @@
     "type": "mcq_single",
     "difficulty": 1,
     "stem": {
-      "sv": "Du är 10 år och åker i en buss där det finns bilbälten. Vad gäller för dig?",
-      "en": "You are 10 and travel in a bus fitted with seat belts. What applies to you?"
+      "sv": "En tioåring åker långfärdsbuss. En plats med bälte är ledig. Vad måste barnet göra?",
+      "en": "A ten-year-old is on a long-distance coach. A seat with a belt is free. What must the child do?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Bälte behövs bara på motorväg.",
-          "en": "A belt is only needed on motorways."
+          "sv": "Använda bälte på motorväg men inte på landsväg",
+          "en": "Wear a belt on motorways but not on country roads"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Du ska sitta på en plats med bälte om en sådan finns och använda bältet.",
-          "en": "You must sit in a belted seat if one is available and use the belt."
+          "sv": "Ta bältesplatsen och spänna fast sig",
+          "en": "Take the belted seat and buckle up"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Bälte behövs bara om du sitter längst fram.",
-          "en": "A belt is only needed if you sit at the front."
+          "sv": "Använda bälte på första raden men inte längre bak",
+          "en": "Wear a belt in the front row but not further back"
         }
       }
     ],
     "correct": "b",
     "explanation": {
-      "sv": "Alla busspassagerare över tre år ska sitta på en plats med bilbälte om en sådan är tillgänglig och använda bältet.",
-      "en": "All bus passengers over three must sit in a belted seat if available and use the belt."
+      "sv": "På långfärdsbuss ska passagerare över tre år välja en plats med bälte om det finns och använda bältet.",
+      "en": "On a long-distance coach, passengers over three must take a belted seat if available and wear the belt."
     },
     "fact_ids": [
       "rf.trafiksakerhet.bilbalte.buss-over-3"
@@ -622,36 +622,36 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Vad gäller för bältesplikt för passagerare på en lokalbuss i tättbebyggt område?",
-      "en": "What applies to seat-belt use for passengers on a local bus in a built-up area?"
+      "sv": "Du åker lokalbuss i ett tättbebyggt område. En plats med bälte är ledig. Vad gäller?",
+      "en": "You’re on a local bus in a built-up area. A seat with a belt is free. What are the rules?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Alla måste sitta med bälte.",
-          "en": "Everyone must sit with a belt."
+          "sv": "Du måste välja bältesplatsen",
+          "en": "You must take the belted seat"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Endast barn får åka utan bälte.",
-          "en": "Only children may travel without a belt."
+          "sv": "Föraren måste anvisa dig en plats",
+          "en": "The driver must assign you a place"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Passagerarna får använda en annan plats än en plats med bilbälte.",
-          "en": "Passengers may use a seat without a seat belt."
+          "sv": "Du får välja en annan plats",
+          "en": "You may choose another place"
         }
       }
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Vid lokala transporter i tättbebyggda områden får busspassagerare använda en plats utan bilbälte.",
-      "en": "On local transport in built-up areas bus passengers may use a seat without a belt."
+      "sv": "Vid lokal trafik i tättbebyggt område får du använda en annan plats även om det finns en ledig bältesplats.",
+      "en": "On a local service in a built-up area you may use another place even if a belted seat is free."
     },
     "fact_ids": [
       "rf.trafiksakerhet.bilbalte.buss-lokal"
@@ -665,8 +665,8 @@
     "type": "mcq_single",
     "difficulty": 3,
     "stem": {
-      "sv": "En tung buss har inte bältesplats åt alla passagerare över tre år. Hur fort får den högst framföras?",
-      "en": "A heavy bus does not have belted seats for all passengers over three. What is its maximum speed?"
+      "sv": "En tung buss kör på en väg där hastighetsgränsen är 110 km/h. Det finns inte bältesplatser åt alla över tre år. Vilken är bussens högsta tillåtna hastighet?",
+      "en": "A heavy bus is on a road with a 110 km/h limit. There aren’t enough belted seats for everyone over three. What’s the bus’s maximum legal speed?"
     },
     "options": [
       {
@@ -700,8 +700,8 @@
     ],
     "correct": "c",
     "explanation": {
-      "sv": "En tung buss får framföras i 100 km/h endast om alla passagerare över tre år har bältesplats, annars i högst 90 km/h.",
-      "en": "A heavy bus may do 100 km/h only if all passengers over three have belted seats; otherwise 90 km/h at most."
+      "sv": "Gränsen är 90 km/h om inte alla över tre år har tillgång till en bältesplats. En lägre hastighetsgräns på vägen gäller även för bussen.",
+      "en": "The limit is 90 km/h unless everyone over three has access to a belted seat. Any lower road limit also applies to the bus."
     },
     "fact_ids": [
       "rf.trafiksakerhet.bilbalte.tung-buss-hastighet"
@@ -715,36 +715,36 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Hur ska en person som åker sittande i rullstol färdas i bilen?",
-      "en": "How must a person who travels seated in a wheelchair ride in the vehicle?"
+      "sv": "Din passagerare sitter kvar i sin rullstol. Stolen är säkrad på rullstolsplatsen. Vad gäller för bilbältet?",
+      "en": "Your passenger stays in their wheelchair. It’s secured in the wheelchair space. What’s the rule for the seat belt?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Utan bälte, eftersom rullstolen är fastsatt.",
-          "en": "Without a belt, since the wheelchair is secured."
+          "sv": "Det räcker att stolen är säkrad",
+          "en": "Securing the chair is enough"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "På valfri plats, bältet är frivilligt.",
-          "en": "In any seat; the belt is optional."
+          "sv": "Passageraren får välja själv",
+          "en": "The passenger can choose"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "På rullstolsplats och med bilbälte om sådant finns.",
-          "en": "In a wheelchair space and with a seat belt if there is one."
+          "sv": "Bältet ska användas om det finns",
+          "en": "The belt must be worn if fitted"
         }
       }
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Den som åker sittande i rullstol ska sitta på rullstolsplats och använda bilbälte om det finns.",
-      "en": "A person seated in a wheelchair must be in a wheelchair space and use the seat belt if there is one."
+      "sv": "Rullstolen ska vara fastsatt eller ha stöd av en särskild anordning. Passageraren ska också använda bilbälte om det finns.",
+      "en": "The wheelchair must be secured or supported by a device designed for it. The passenger must also wear a seat belt if fitted."
     },
     "fact_ids": [
       "rf.trafiksakerhet.bilbalte.rullstol"
@@ -758,36 +758,36 @@
     "type": "mcq_single",
     "difficulty": 1,
     "stem": {
-      "sv": "Hur ska avståndet till fordonet framför dig anpassas?",
-      "en": "How must the distance to the vehicle ahead of you be adapted?"
+      "sv": "Bilen framför dig stannar plötsligt. Vad måste du ha lämnat plats för?",
+      "en": "The car ahead stops suddenly. What must your gap allow you to do?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Alltid till minst 50 meter.",
-          "en": "Always to at least 50 metres."
+          "sv": "Att sakta in utan att stanna",
+          "en": "Slow down without stopping"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Så att det inte finns risk för påkörning om det saktar in eller stannar.",
-          "en": "So there is no risk of a collision if it slows down or stops."
+          "sv": "Att stanna utan att krocka",
+          "en": "Stop without a collision"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Så att du kan se dess registreringsskylt.",
-          "en": "So that you can read its number plate."
+          "sv": "Att byta till ett annat körfält",
+          "en": "Move into another lane"
         }
       }
     ],
     "correct": "b",
     "explanation": {
-      "sv": "Avståndet ska anpassas så att det inte finns risk för påkörning om fordonet framför saktar in eller stannar.",
-      "en": "The distance must be adapted so there is no risk of collision if the vehicle ahead slows or stops."
+      "sv": "Du ska kunna undvika att köra på bilen framför även om den stannar.",
+      "en": "You must be able to avoid hitting the car ahead even if it stops."
     },
     "fact_ids": [
       "rf.trafiksakerhet.avstand.anpassa"
@@ -844,36 +844,36 @@
     "type": "mcq_single",
     "difficulty": 1,
     "stem": {
-      "sv": "Vad ska hastigheten anpassas till?",
-      "en": "What must your speed be adapted to?"
+      "sv": "Du väljer fart efter väglag, väder och sikt. Vad mer måste du ta hänsyn till?",
+      "en": "You’ve allowed for road conditions, weather and visibility when choosing your speed. What else must you consider?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Bara den skyltade hastigheten.",
-          "en": "Only the posted speed limit."
+          "sv": "Hur långt du ska köra",
+          "en": "How far you’re going"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Vad trafiksäkerheten kräver, med hänsyn till bland annat väg, väder, sikt och fordonets belastning.",
-          "en": "What traffic safety requires, considering road, weather, visibility and the vehicle's load."
+          "sv": "Hur tungt bilen är lastad",
+          "en": "The load in your car"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Bara vägens skick.",
-          "en": "Only the condition of the road."
+          "sv": "Hur lång tid resan får ta",
+          "en": "How much time you have"
         }
       }
     ],
     "correct": "b",
     "explanation": {
-      "sv": "Hastigheten ska anpassas till vad trafiksäkerheten kräver.",
-      "en": "Speed must be adapted to what traffic safety requires."
+      "sv": "Anpassa farten efter vad som är säkert. Även bilens skick och last påverkar ditt val.",
+      "en": "Choose a safe speed. The condition of your car and its load also matter."
     },
     "fact_ids": [
       "rf.trafiksakerhet.anpassa-hastighet.trafiksakerhet"
@@ -887,36 +887,36 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Hur snabbt får du som mest köra i förhållande till vad du kan överblicka av vägen?",
-      "en": "How fast may you drive at most in relation to what you can see of the road?"
+      "sv": "I dimma ser du 40 meter av vägen framför dig. Din stoppsträcka är 50 meter. Vad måste du ändra?",
+      "en": "In fog you can see 40 metres ahead. Your stopping distance is 50 metres. What must you do?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Så fort som skylten tillåter, oavsett sikt.",
-          "en": "As fast as the sign allows, regardless of visibility."
+          "sv": "Byta till helljus",
+          "en": "Switch to full beam"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Det räcker att du kan stanna inom 20 meter.",
-          "en": "It is enough that you can stop within 20 metres."
+          "sv": "Öka avståndet till vägkanten",
+          "en": "Move further from the kerb"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Du måste kunna stanna på den del av vägen du kan överblicka och framför förutsebara hinder.",
-          "en": "You must be able to stop on the part of the road you can see and before any foreseeable obstacle."
+          "sv": "Sänka farten",
+          "en": "Slow down"
         }
       }
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Hastigheten får aldrig vara högre än att föraren kan stanna på den överblickbara delen av vägen och framför förutsebara hinder.",
-      "en": "Speed must never exceed what lets the driver stop on the visible part of the road and before foreseeable obstacles."
+      "sv": "Du måste kunna stanna på den del av vägen du ser och före hinder du kan förutse.",
+      "en": "You must be able to stop within the distance you can see and before any obstacle you can anticipate."
     },
     "fact_ids": [
       "rf.trafiksakerhet.anpassa-hastighet.overblick"
@@ -930,36 +930,36 @@
     "type": "mcq_single",
     "difficulty": 1,
     "stem": {
-      "sv": "Vilken hastighet ska du hålla vid ett övergångsställe?",
-      "en": "What speed must you keep at a pedestrian crossing?"
+      "sv": "Du närmar dig ett övergångsställe. Vad avgör hur låg fart du behöver hålla?",
+      "en": "You’re approaching a pedestrian crossing. What determines how slowly you need to drive?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Alltid den skyltade hastigheten.",
-          "en": "Always the posted speed."
+          "sv": "Farten på bilen bakom",
+          "en": "The speed of the car behind"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "En med hänsyn till omständigheterna tillräckligt låg hastighet.",
-          "en": "A speed low enough for the circumstances."
+          "sv": "Läget vid övergångsstället",
+          "en": "Conditions at the crossing"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Alltid 30 km/h.",
-          "en": "Always 30 km/h."
+          "sv": "Farten i körfältet bredvid",
+          "en": "The speed in the next lane"
         }
       }
     ],
     "correct": "b",
     "explanation": {
-      "sv": "Vid övergångsställen ska hastigheten vara tillräckligt låg med hänsyn till omständigheterna.",
-      "en": "At pedestrian crossings the speed must be low enough for the circumstances."
+      "sv": "Vid övergångsställen ska du hålla så låg fart som situationen kräver.",
+      "en": "At a pedestrian crossing, keep your speed low enough for the situation."
     },
     "fact_ids": [
       "rf.trafiksakerhet.anpassa-hastighet.overgangsstalle"
@@ -973,36 +973,36 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Du närmar dig en skarp kurva. Vad gäller för hastigheten?",
-      "en": "You approach a sharp bend. What applies to your speed?"
+      "sv": "Vägen är torr och sikten god. Var behöver du ändå vara särskilt noga med att hålla låg fart?",
+      "en": "The road is dry and visibility is good. Where must you still take particular care to keep your speed down?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Du får hålla skyltad hastighet, den är redan anpassad för kurvan.",
-          "en": "You may keep the posted speed; it is already adapted to the bend."
+          "sv": "På en lång raksträcka",
+          "en": "On a long straight stretch"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Du ska öka farten för att stabilisera bilen.",
-          "en": "You should speed up to stabilise the car."
+          "sv": "Där vägen blir bredare",
+          "en": "Where the road widens"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Den ska vara tillräckligt låg med hänsyn till omständigheterna.",
-          "en": "It must be low enough for the circumstances."
+          "sv": "I en skarp kurva",
+          "en": "On a sharp bend"
         }
       }
     ],
     "correct": "c",
     "explanation": {
-      "sv": "I skarpa kurvor ska föraren hålla en tillräckligt låg hastighet.",
-      "en": "In sharp bends the driver must keep a sufficiently low speed."
+      "sv": "I en skarp kurva ska du hålla så låg fart som förhållandena kräver.",
+      "en": "On a sharp bend, keep your speed low enough for the conditions."
     },
     "fact_ids": [
       "rf.trafiksakerhet.anpassa-hastighet.skarp-kurva"
@@ -1016,36 +1016,36 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Lågt solljus gör att du blir bländad. Vad ska du göra?",
-      "en": "Low sun dazzles you. What should you do?"
+      "sv": "Solen står lågt. När måste du anpassa farten till risken för bländning?",
+      "en": "The sun is low. When must you adjust your speed for glare?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Hålla en tillräckligt låg hastighet.",
-          "en": "Keep a sufficiently low speed."
+          "sv": "Redan när du riskerar att bländas",
+          "en": "As soon as glare is a risk"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Köra som vanligt tills du ser bättre.",
-          "en": "Drive as normal until you can see better."
+          "sv": "Först när du tappar sikten helt",
+          "en": "Once you can’t see at all"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Öka farten för att snabbt komma ur bländningen.",
-          "en": "Speed up to get out of the glare quickly."
+          "sv": "När bilen framför börjar bromsa",
+          "en": "When the car ahead starts braking"
         }
       }
     ],
     "correct": "a",
     "explanation": {
-      "sv": "Vid risk för bländning ska hastigheten vara tillräckligt låg.",
-      "en": "When there is a risk of dazzle the speed must be low enough."
+      "sv": "Håll låg fart redan när det finns risk för bländning.",
+      "en": "Keep your speed down as soon as there’s a risk of glare."
     },
     "fact_ids": [
       "rf.trafiksakerhet.anpassa-hastighet.blandning"
@@ -1059,36 +1059,36 @@
     "type": "mcq_single",
     "difficulty": 1,
     "stem": {
-      "sv": "Vägen är hal och den skyltade hastigheten är 90 km/h. Vad gäller?",
-      "en": "The road is slippery and the posted speed is 90 km/h. What applies?"
+      "sv": "Det är halt på en väg där du får köra högst 90 km/h. Vad avgör hur mycket du behöver sänka farten?",
+      "en": "The road is slippery and the speed limit is 90 km/h. What determines how much you need to slow down?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Du får köra 90 eftersom det är tillåtet.",
-          "en": "You may drive 90 because it is allowed."
+          "sv": "Hur fort bilen bakom kör",
+          "en": "How fast the car behind is going"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Du ska alltid köra exakt 70 km/h.",
-          "en": "You must always drive exactly 70 km/h."
+          "sv": "Hur fort mötande bilar kör",
+          "en": "How fast oncoming cars are going"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Du ska hålla en tillräckligt låg hastighet, även om det blir under 90.",
-          "en": "You must keep a sufficiently low speed, even if it is below 90."
+          "sv": "Hur halt det är på vägen",
+          "en": "How slippery the road is"
         }
       }
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Vid halt väglag ska hastigheten vara tillräckligt låg med hänsyn till omständigheterna.",
-      "en": "On slippery roads the speed must be low enough for the circumstances."
+      "sv": "När det är halt ska du hålla så låg fart som väglaget och övriga förhållanden kräver.",
+      "en": "When it’s slippery, keep your speed low enough for the road surface and other conditions."
     },
     "fact_ids": [
       "rf.trafiksakerhet.anpassa-hastighet.halka"
@@ -1102,36 +1102,36 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "En skolbuss står stilla och barn stiger av. Hur ska du närma dig?",
-      "en": "A school bus is stopped and children are getting off. How should you approach?"
+      "sv": "Barn stiger av en skolbuss. När måste du hålla låg fart?",
+      "en": "Children are getting off a school bus. When must you be driving slowly?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Med tillräckligt låg hastighet.",
-          "en": "At a sufficiently low speed."
+          "sv": "När du närmar dig bussen",
+          "en": "As you approach the bus"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Med vanlig fart, bussen står ju stilla.",
-          "en": "At normal speed; the bus is stationary."
+          "sv": "Först när du är jämsides",
+          "en": "Only once you’re alongside"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Med ljudsignal så att barnen skyndar sig.",
-          "en": "Sounding the horn so the children hurry."
+          "sv": "När bussen blinkar ut",
+          "en": "When it signals to pull out"
         }
       }
     ],
     "correct": "a",
     "explanation": {
-      "sv": "Föraren ska hålla en tillräckligt låg hastighet när fordonet närmar sig en buss som stannat för på- eller avstigning.",
-      "en": "The driver must keep a low enough speed when approaching a bus stopped for boarding or alighting."
+      "sv": "Håll låg fart när du närmar dig en buss som har stannat för att släppa av eller ta upp passagerare.",
+      "en": "Keep your speed down as you approach a bus that has stopped to let passengers on or off."
     },
     "fact_ids": [
       "rf.trafiksakerhet.anpassa-hastighet.stannad-buss"
@@ -1145,36 +1145,36 @@
     "type": "mcq_single",
     "difficulty": 1,
     "stem": {
-      "sv": "Du ser barn som leker bredvid vägen. Vad gör du?",
-      "en": "You see children playing beside the road. What do you do?"
+      "sv": "Barn leker vid vägkanten. När måste du hålla låg fart?",
+      "en": "Children are playing by the road. When must you be driving slowly?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Håller samma hastighet men tutar.",
-          "en": "Keep your speed but sound the horn."
+          "sv": "När ett barn kliver ut i vägen",
+          "en": "Once a child steps into the road"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Sänker hastigheten till en tillräckligt låg nivå.",
-          "en": "Reduce your speed to a sufficiently low level."
+          "sv": "Redan när du närmar dig barnen",
+          "en": "As you approach the children"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Ökar farten för att snabbt passera.",
-          "en": "Speed up to pass quickly."
+          "sv": "När barnen visar att de vill gå över",
+          "en": "Once they signal they want to cross"
         }
       }
     ],
     "correct": "b",
     "explanation": {
-      "sv": "När fordonet närmar sig barn på eller bredvid vägen ska hastigheten vara tillräckligt låg.",
-      "en": "When approaching children on or beside the road the speed must be low enough."
+      "sv": "Du ska hålla tillräckligt låg fart när du närmar dig barn på eller bredvid vägen.",
+      "en": "Keep your speed low enough as you approach children on or beside the road."
     },
     "fact_ids": [
       "rf.trafiksakerhet.anpassa-hastighet.barn"
@@ -1188,36 +1188,36 @@
     "type": "mcq_single",
     "difficulty": 1,
     "stem": {
-      "sv": "Du kommer över en kulle och ser kor på vägen. Vad ska du göra?",
-      "en": "You come over a hill and see cows on the road. What should you do?"
+      "sv": "Du ser kor på vägen längre fram. När måste du hålla låg fart?",
+      "en": "You see cows on the road ahead. When must you be driving slowly?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Hålla en tillräckligt låg hastighet.",
-          "en": "Keep a sufficiently low speed."
+          "sv": "När du närmar dig korna",
+          "en": "As you approach the cows"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Tuta och köra vidare i samma fart.",
-          "en": "Sound the horn and carry on at the same speed."
+          "sv": "Först när de går över vägen",
+          "en": "Only once they start crossing"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Köra förbi så fort som möjligt.",
-          "en": "Drive past as fast as possible."
+          "sv": "Först när de är i ditt körfält",
+          "en": "Only once they’re in your lane"
         }
       }
     ],
     "correct": "a",
     "explanation": {
-      "sv": "När fordonet närmar sig kreatur på vägen ska hastigheten vara tillräckligt låg.",
-      "en": "When approaching livestock on the road the speed must be low enough."
+      "sv": "Håll låg fart när du närmar dig kreatur på vägen.",
+      "en": "Keep your speed down as you approach livestock on the road."
     },
     "fact_ids": [
       "rf.trafiksakerhet.anpassa-hastighet.kreatur"
@@ -1231,36 +1231,36 @@
     "type": "mcq_single",
     "difficulty": 1,
     "stem": {
-      "sv": "Vad gäller för hastigheten där vägarbete pågår?",
-      "en": "What applies to speed where road works are in progress?"
+      "sv": "Det pågår vägarbete men du ser inga vägarbetare. Vad gäller för farten?",
+      "en": "Roadworks are in progress but you can’t see any workers. How do you choose your speed?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Bara skyltad hastighet gäller.",
-          "en": "Only the posted speed applies."
+          "sv": "Jag håller samma fart som bilen bakom",
+          "en": "I match the traffic behind me"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Den ska vara tillräckligt låg med hänsyn till omständigheterna.",
-          "en": "It must be low enough for the circumstances."
+          "sv": "Jag kör långsamt förbi arbetet",
+          "en": "I drive slowly past the works"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Du får köra som vanligt om inga arbetare syns.",
-          "en": "You may drive as usual if no workers are visible."
+          "sv": "Jag väntar på en ny hastighetsskylt",
+          "en": "I wait for a new speed limit sign"
         }
       }
     ],
     "correct": "b",
     "explanation": {
-      "sv": "Där vägarbete pågår ska föraren hålla en tillräckligt låg hastighet.",
-      "en": "Where road works are in progress the driver must keep a sufficiently low speed."
+      "sv": "Där vägarbete pågår ska du hålla låg fart även om du inte ser någon som arbetar.",
+      "en": "Keep your speed down at roadworks even if you can’t see anyone working."
     },
     "fact_ids": [
       "rf.trafiksakerhet.anpassa-hastighet.vagarbete"
@@ -1274,36 +1274,36 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Hur ska du köra förbi en olycksplats?",
-      "en": "How should you drive past the scene of an accident?"
+      "sv": "Du får passera en olycksplats i ett öppet körfält. Hur väljer du farten?",
+      "en": "You’re allowed to pass a crash site in an open lane. How do you choose your speed?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Du ska alltid stanna och titta.",
-          "en": "You must always stop and look."
+          "sv": "Jag håller samma fart som bilen bakom",
+          "en": "I match the car behind me"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Så fort som möjligt, för att inte hindra.",
-          "en": "As fast as possible, so as not to obstruct."
+          "sv": "Jag håller den skyltade maxfarten",
+          "en": "I keep to the posted maximum"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Med tillräckligt låg hastighet.",
-          "en": "At a sufficiently low speed."
+          "sv": "Jag kör långsamt förbi olyckan",
+          "en": "I pass the crash slowly"
         }
       }
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Förbi en olycksplats ska föraren hålla en tillräckligt låg hastighet.",
-      "en": "Past an accident scene the driver must keep a sufficiently low speed."
+      "sv": "När du passerar en olycksplats ska du hålla så låg fart som situationen kräver.",
+      "en": "When passing a crash site, keep your speed low enough for the situation."
     },
     "fact_ids": [
       "rf.trafiksakerhet.anpassa-hastighet.olycksplats"
@@ -1317,36 +1317,36 @@
     "type": "mcq_single",
     "difficulty": 3,
     "stem": {
-      "sv": "Vägen är lerig och en cyklist färdas vid vägkanten. Vad ska du tänka på?",
-      "en": "The road is muddy and a cyclist is at the roadside. What should you think of?"
+      "sv": "Du riskerar att stänka lera på en cyklist när du kör om. Vad krävs av dig?",
+      "en": "You risk splashing a cyclist with mud as you overtake. What must you do?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Det är cyklistens ansvar att hålla undan.",
-          "en": "It is the cyclist's responsibility to keep clear."
+          "sv": "Jag ska varna med signalhornet",
+          "en": "Sound the horn as a warning"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Hålla så låg hastighet att ingen utsätts för smutsstänk.",
-          "en": "Keep a speed low enough that nobody is splashed with dirt."
+          "sv": "Jag ska hålla tillräckligt låg fart",
+          "en": "Keep my speed low enough"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Inget särskilt, smutsstänk regleras inte.",
-          "en": "Nothing in particular; splashing is not regulated."
+          "sv": "Jag ska vänta på tecken från cyklisten",
+          "en": "Wait for the cyclist to signal"
         }
       }
     ],
     "correct": "b",
     "explanation": {
-      "sv": "Vid smutsigt väglag ska hastigheten vara så låg att ingen annan trafikant utsätts för smutsstänk.",
-      "en": "On dirty roads speed must be low enough that no other road user is splashed."
+      "sv": "Om du riskerar att stänka lera på en annan trafikant ska du hålla tillräckligt låg fart.",
+      "en": "Keep your speed low enough if you risk splashing another road user with mud."
     },
     "fact_ids": [
       "rf.trafiksakerhet.anpassa-hastighet.smutsstank"
@@ -1360,36 +1360,36 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Behöver du använda bilbälte medan bilen står stilla?",
-      "en": "Do you need to use the seat belt while the car is stationary?"
+      "sv": "Du står stilla vid vägkanten och ska köra framåt. När måste bältet senast vara på enligt lag?",
+      "en": "You’ve stopped at the roadside and are about to pull away. By law, when must your belt be on at the latest?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Ja, alltid.",
-          "en": "Yes, always."
+          "sv": "När du startar motorn",
+          "en": "When you start the engine"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Ja, men bara på motorväg.",
-          "en": "Yes, but only on motorways."
+          "sv": "När du lägger i växeln",
+          "en": "When you put the car in gear"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Nej, bältet behöver inte användas när fordonet inte är i rörelse.",
-          "en": "No, the belt need not be used when the vehicle is not moving."
+          "sv": "När bilen börjar rulla",
+          "en": "When the car starts moving"
         }
       }
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Bilbältet behöver inte användas när fordonet inte är i rörelse.",
-      "en": "The seat belt need not be used when the vehicle is not moving."
+      "sv": "Lagen kräver inte att du använder bältet när bilen står stilla.",
+      "en": "The law doesn’t require you to wear a belt while the car is stationary."
     },
     "fact_ids": [
       "rf.trafiksakerhet.bilbalte.undantag-stilla"
@@ -1403,36 +1403,36 @@
     "type": "mcq_single",
     "difficulty": 3,
     "stem": {
-      "sv": "Behöver du använda bilbälte när du backar?",
-      "en": "Do you need to wear your seat belt when reversing?"
+      "sv": "Vid vilken manöver behöver du enligt lag inte använda bilbälte på vägen?",
+      "en": "During which manoeuvre on the road does the law allow you to drive without a seat belt?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Nej, vid backning behöver bältet inte användas.",
-          "en": "No, the belt need not be used when reversing."
+          "sv": "När du backar",
+          "en": "Reversing"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Ja, alltid.",
-          "en": "Yes, always."
+          "sv": "När du gör en U-sväng",
+          "en": "Making a U-turn"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Ja, om du backar längre än 20 meter.",
-          "en": "Yes, if you reverse more than 20 metres."
+          "sv": "När du kör fram i en kö",
+          "en": "Moving forward in a queue"
         }
       }
     ],
     "correct": "a",
     "explanation": {
-      "sv": "Bilbältet behöver inte användas vid backning.",
-      "en": "The seat belt need not be used when reversing."
+      "sv": "Du behöver enligt lag inte använda bilbälte när du backar.",
+      "en": "The law doesn’t require you to wear a seat belt when reversing."
     },
     "fact_ids": [
       "rf.trafiksakerhet.bilbalte.undantag-backning"
@@ -1446,36 +1446,36 @@
     "type": "mcq_single",
     "difficulty": 3,
     "stem": {
-      "sv": "Behöver du använda bilbälte när du kör inom en parkeringsplats eller ett bensinstationsområde?",
-      "en": "Do you need to wear a seat belt when driving within a car park or a petrol-station area?"
+      "sv": "Du kör långsamt framåt. Var gäller ett undantag från bälteskravet?",
+      "en": "You’re driving forwards slowly. Where does a seat belt exemption apply?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Ja, det gäller överallt.",
-          "en": "Yes, it applies everywhere."
+          "sv": "I en kö på landsväg",
+          "en": "In a queue on a country road"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Ja, men bara om du kör fortare än 10 km/h.",
-          "en": "Yes, but only if you drive faster than 10 km/h."
+          "sv": "På en villagata",
+          "en": "On a residential street"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Nej, vid färd inom sådana områden behöver bältet inte användas.",
-          "en": "No, the belt need not be used when driving within such areas."
+          "sv": "Inom en parkeringsplats",
+          "en": "Within a car park"
         }
       }
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Bältet behöver inte användas vid färd inom parkeringsplats, p-hus, bensinstations- eller verkstadsområde eller liknande.",
-      "en": "The belt need not be used within car parks, petrol-station or workshop areas or similar."
+      "sv": "När du kör inom en parkeringsplats eller ett parkeringshus kräver lagen inte att du använder bälte.",
+      "en": "The law doesn’t require a belt when driving within a car park, including a multi-storey car park."
     },
     "fact_ids": [
       "rf.trafiksakerhet.bilbalte.undantag-parkeringsplats"
@@ -1489,36 +1489,36 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Får ett barn färdas i en bakåtvänd barnstol på en plats med aktiv krockkudde framför?",
-      "en": "May a child travel in a rear-facing child seat on a seat with an active airbag in front?"
+      "sv": "Du ska ha en bakåtvänd bilbarnstol i framsätet. Vad gäller för krockkudden framför barnet?",
+      "en": "You plan to use a rear-facing child seat in the front. What must you do about the airbag in front of the child?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Ja, om barnet är fastspänt med bälte.",
-          "en": "Yes, if the child is belted in."
+          "sv": "Den ska vara inkopplad",
+          "en": "Switch it on"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Nej, inte om inte krockkudden har satts ur funktion.",
-          "en": "No, not unless the airbag has been deactivated."
+          "sv": "Den ska vara urkopplad",
+          "en": "Switch it off"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Ja, om bilen står stilla.",
-          "en": "Yes, if the car is stationary."
+          "sv": "Det beror på barnets längd",
+          "en": "Go by the child’s height"
         }
       }
     ],
     "correct": "b",
     "explanation": {
-      "sv": "Bakåtvänd barnstol framför en aktiv krockkudde är förbjudet och livsfarligt.",
-      "en": "A rear-facing child seat in front of an active airbag is prohibited and life-threatening."
+      "sv": "En aktiv krockkudde framför en bakåtvänd bilbarnstol är livsfarlig. Du måste koppla ur den om barnet ska åka där.",
+      "en": "An active airbag in front of a rear-facing child seat can be fatal. You must switch it off for the child to travel there."
     },
     "fact_ids": [
       "rf.trafiksakerhet.bilbalte.krockkudde-lag",
@@ -1533,8 +1533,8 @@
     "type": "mcq_single",
     "difficulty": 3,
     "stem": {
-      "sv": "Hur långt bör ett barn vara för att sitta framför en aktiv krockkudde?",
-      "en": "How tall should a child be to sit in front of an active airbag?"
+      "sv": "Vilken minimilängd rekommenderar Trafikverket för barn som sitter framåtvända framför en aktiv krockkudde?",
+      "en": "What minimum height does Trafikverket recommend for a child facing forwards in front of an active airbag?"
     },
     "options": [
       {
@@ -1568,8 +1568,8 @@
     ],
     "correct": "d",
     "explanation": {
-      "sv": "För placering framför en aktiv krockkudde ska barnet vara minst 140 cm. 135 cm är gränsen för kravet på skyddsanordning.",
-      "en": "For sitting in front of an active airbag the child should be at least 140 cm. 135 cm is the limit for the restraint requirement."
+      "sv": "Rådet är minst 140 cm om inte biltillverkaren anger annat. Ett barn får aldrig åka bakåtvänt framför en aktiv krockkudde.",
+      "en": "The recommendation is at least 140 cm unless the car maker advises otherwise. A child must never ride rear-facing in front of an active airbag."
     },
     "fact_ids": [
       "rf.trafiksakerhet.bilbalte.krockkudde-140"
@@ -1583,36 +1583,36 @@
     "type": "mcq_single",
     "difficulty": 1,
     "stem": {
-      "sv": "Vad är rekommendationen för hur länge barn ska sitta bakåtvänt?",
-      "en": "What is the recommendation for how long children should sit rear-facing?"
+      "sv": "Till vilken ålder rekommenderar Trafikverket att barn åker bakåtvänt som minst?",
+      "en": "According to Trafikverket, until at least what age should children travel rear-facing?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Så länge som möjligt, till minst fyra års ålder.",
-          "en": "As long as possible, until at least four years of age."
+          "sv": "4–5 år",
+          "en": "4–5 years"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Till ungefär ett års ålder.",
-          "en": "Until about one year of age."
+          "sv": "1–2 år",
+          "en": "1–2 years"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Tills barnet är tre år.",
-          "en": "Until the child is three."
+          "sv": "2–3 år",
+          "en": "2–3 years"
         }
       }
     ],
     "correct": "a",
     "explanation": {
-      "sv": "Rekommendationen är bakåtvänt så länge som möjligt, till minst fyra år.",
-      "en": "The recommendation is rear-facing for as long as possible, until at least four."
+      "sv": "Låt barn åka bakåtvänt till minst fyra–fem års ålder, gärna längre.",
+      "en": "Keep children rear-facing until at least age four to five, preferably longer."
     },
     "fact_ids": [
       "rf.trafiksakerhet.bilbalte.bakatvant-rek"
@@ -1647,8 +1647,8 @@
       {
         "id": "c",
         "text": {
-          "sv": "Fem gånger högre.",
-          "en": "Five times higher."
+          "sv": "Fem gånger så hög.",
+          "en": "Five times as high."
         }
       },
       {
@@ -1661,8 +1661,8 @@
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Små barn i framåtvända stolar löper fem gånger högre risk än barn i bakåtvända.",
-      "en": "Small children in forward-facing seats face five times the risk of those in rear-facing seats."
+      "sv": "För små barn är risken att dödas eller skadas svårt fem gånger så hög i en framåtvänd stol som i en bakåtvänd.",
+      "en": "For small children, the risk of death or serious injury is five times as high in a forward-facing seat as in a rear-facing one."
     },
     "fact_ids": [
       "rf.trafiksakerhet.bilbalte.bakatvant-risk"
@@ -1719,36 +1719,36 @@
     "type": "mcq_single",
     "difficulty": 3,
     "stem": {
-      "sv": "Vad menas med en passagerarplats i en bil?",
-      "en": "What is meant by a passenger seat in a car?"
+      "sv": "Vilka platser i bilen räknas som passagerarplatser?",
+      "en": "Which seats in a car count as passenger seats?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Bara platsen bredvid föraren.",
-          "en": "Only the seat next to the driver."
+          "sv": "Platsen bredvid föraren",
+          "en": "The seat beside the driver"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Alla platser utom förarplatsen, både i framsätet och baksätet.",
-          "en": "All seats except the driver seat, in both the front and the back."
+          "sv": "Alla utom förarplatsen",
+          "en": "All except the driver’s seat"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Bara platserna i baksätet.",
-          "en": "Only the seats in the back."
+          "sv": "Platserna i baksätet",
+          "en": "The seats in the back"
         }
       }
     ],
     "correct": "b",
     "explanation": {
-      "sv": "Passagerarplats är alla platser i bilen förutom förarplatsen.",
-      "en": "A passenger seat is every seat in the car except the driver seat."
+      "sv": "Alla platser utom förarens räknas, både fram och bak.",
+      "en": "Every seat except the driver’s counts, both in the front and in the back."
     },
     "fact_ids": [
       "rf.trafiksakerhet.bilbalte.passagerarplats"
@@ -1762,36 +1762,36 @@
     "type": "mcq_single",
     "difficulty": 1,
     "stem": {
-      "sv": "När är frosthalka särskilt vanlig?",
-      "en": "When is frost slipperiness especially common?"
+      "sv": "Efter vilken höstnatt är risken för frosthalka särskilt stor?",
+      "en": "After what kind of autumn night is frost especially likely to make roads slippery?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "På hösten när nätterna är klara och kalla.",
-          "en": "In autumn on clear, cold nights."
+          "sv": "En klar och kall natt",
+          "en": "A clear, cold night"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Mitt på dagen vid stark sol.",
-          "en": "At midday in strong sun."
+          "sv": "En klar och mild natt",
+          "en": "A clear, mild night"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Bara när det har snöat.",
-          "en": "Only after snowfall."
+          "sv": "En mulen och mild natt",
+          "en": "A cloudy, mild night"
         }
       }
     ],
     "correct": "a",
     "explanation": {
-      "sv": "Frosthalka är vanlig på hösten vid klara, kalla nätter.",
-      "en": "Frost slipperiness is common in autumn on clear, cold nights."
+      "sv": "Efter en klar, kall natt kan fukt frysa på en snöfri vägbana.",
+      "en": "After a clear, cold night, moisture can freeze on a road even when there’s no snow."
     },
     "fact_ids": [
       "rf.trafiksakerhet.halka.frost"
@@ -1805,36 +1805,36 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Under vilka förhållanden uppstår svarthalka ofta?",
-      "en": "Under what conditions does black ice often form?"
+      "sv": "Det är runt noll grader. På vilken vägyta bildas lätt svarthalka?",
+      "en": "It’s around freezing. On which road surface is black ice most likely to form?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Bara vid kraftigt snöfall och minus femton grader.",
-          "en": "Only in heavy snow at minus fifteen degrees."
+          "sv": "En kall och torr yta",
+          "en": "A cold, dry surface"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "När vägytan är kall och fuktig vid temperaturer kring noll grader.",
-          "en": "When the road surface is cold and damp at temperatures around zero degrees."
+          "sv": "En kall och fuktig yta",
+          "en": "A cold, damp surface"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "När vägytan är torr och varm.",
-          "en": "When the road surface is dry and warm."
+          "sv": "En varm och fuktig yta",
+          "en": "A warm, damp surface"
         }
       }
     ],
     "correct": "b",
     "explanation": {
-      "sv": "Svarthalka uppstår ofta på kall, fuktig vägyta kring noll grader.",
-      "en": "Black ice often forms on a cold, damp road surface around zero degrees."
+      "sv": "Svarthalka uppstår ofta när vägbanan är kall och fuktig och temperaturen ligger runt noll.",
+      "en": "Black ice often forms on cold, damp roads when the temperature is around freezing."
     },
     "fact_ids": [
       "rf.trafiksakerhet.halka.svarthalka-vagyta"
@@ -1891,36 +1891,36 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Varför blir det ofta halt på broar före vanlig väg?",
-      "en": "Why do bridges often become slippery before ordinary road?"
+      "sv": "Varför blir broar ofta hala före resten av vägen?",
+      "en": "Why do bridges often get icy before the rest of the road?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Broar värms upp långsammare av marken men kyls lika snabbt som vanlig väg.",
-          "en": "Bridges are warmed more slowly by the ground but cool as fast as ordinary road."
+          "sv": "De får mindre värme från trafiken",
+          "en": "They get less heat from traffic"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Broar kyls ner snabbare eftersom kall luft kommer åt både ovanifrån och underifrån.",
-          "en": "Bridges cool faster because cold air reaches them from both above and below."
+          "sv": "De kyls både uppifrån och nerifrån",
+          "en": "They cool from above and below"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Trafiken är tätare på broar.",
-          "en": "Traffic is denser on bridges."
+          "sv": "De får mer nederbörd än vägen",
+          "en": "They get more rain than the road"
         }
       }
     ],
     "correct": "b",
     "explanation": {
-      "sv": "Broar kyls snabbare eftersom kall luft kommer åt dem från båda hållen.",
-      "en": "Bridges cool faster since cold air reaches them from both sides."
+      "sv": "Kall luft kommer åt bron både uppifrån och nerifrån. Därför kyls den snabbare än resten av vägen.",
+      "en": "Cold air reaches a bridge from above and below, so it cools faster than the rest of the road."
     },
     "fact_ids": [
       "rf.trafiksakerhet.halka.broar"
@@ -1934,36 +1934,36 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Du startar resan vid plusgrader. Vad bör du vara beredd på?",
-      "en": "You start your journey at above-zero temperatures. What should you be prepared for?"
+      "sv": "Det är plusgrader i luften och vägen är fuktig. Vad bör du vara beredd på om temperaturen sjunker snabbt?",
+      "en": "The air temperature is above freezing and the road is damp. What should you be prepared for if the temperature drops quickly?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Att det aldrig kan bli halt när det börjar med plusgrader.",
-          "en": "That it can never get slippery if it starts above zero."
+          "sv": "Att vägen torkar snabbare",
+          "en": "The road drying faster"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Att vägen alltid är sandad hela sträckan.",
-          "en": "That the road is always sanded all the way."
+          "sv": "Att väggreppet blir bättre",
+          "en": "Your tyres gaining grip"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Att temperaturen kan sjunka snabbt under resan så att det blir halt.",
-          "en": "That the temperature may drop quickly during the trip and make it slippery."
+          "sv": "Att det plötsligt blir ishalt",
+          "en": "Suddenly losing grip on ice"
         }
       }
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Temperaturen kan falla snabbt under en resa och ge oväntad halka.",
-      "en": "The temperature can fall fast during a trip and cause unexpected slipperiness."
+      "sv": "När temperaturen sjunker snabbt kan vägen plötsligt bli hal.",
+      "en": "A sudden drop in temperature can make the road slippery without warning."
     },
     "fact_ids": [
       "rf.trafiksakerhet.halka.fallande-temp"
@@ -1977,36 +1977,36 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Vad gör salt på vägbanan?",
-      "en": "What does salt on the road do?"
+      "sv": "Hur påverkar vägsalt vattnets fryspunkt?",
+      "en": "How does road salt affect the freezing point of water?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Det sänker fryspunkten så att frost eller is inte kan lägga sig.",
-          "en": "It lowers the freezing point so frost or ice cannot form."
+          "sv": "Den sjunker",
+          "en": "It falls"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Det höjer vägbanans temperatur med flera grader.",
-          "en": "It raises the road temperature by several degrees."
+          "sv": "Den stiger",
+          "en": "It rises"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Det binder dammet så att sikten blir bättre.",
-          "en": "It binds dust so visibility improves."
+          "sv": "Den ändras inte",
+          "en": "It stays the same"
         }
       }
     ],
     "correct": "a",
     "explanation": {
-      "sv": "Salt sänker fryspunkten så att frost och is inte kan bildas.",
-      "en": "Salt lowers the freezing point so frost and ice cannot form."
+      "sv": "Salt sänker fryspunkten och kan förebygga halka. Vid sträng kyla räcker saltet inte till.",
+      "en": "Salt lowers the freezing point and can help prevent ice. In severe cold, salt alone won’t do the job."
     },
     "fact_ids": [
       "rf.trafiksakerhet.halka.salt"
@@ -2020,36 +2020,36 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Vad råder Trafikverket förare med sommardäck att göra vid vinterväglag?",
-      "en": "What does the Swedish Transport Administration advise drivers with summer tyres to do in winter conditions?"
+      "sv": "Du har sommardäck och det är vinterväglag. Vad råder Trafikverket dig att göra?",
+      "en": "Your car has summer tyres and there are winter road conditions. What does Trafikverket advise you to do?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Köra som vanligt men lite långsammare.",
-          "en": "Drive as usual but a bit slower."
+          "sv": "Köra med lägre fart",
+          "en": "Drive more slowly"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Sänka lufttrycket i däcken.",
-          "en": "Lower the tyre pressure."
+          "sv": "Sänka däcktrycket",
+          "en": "Lower the tyre pressure"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Låta bilen stå, eftersom risken för att förlora kontrollen är stor.",
-          "en": "Leave the car, since the risk of losing control is great."
+          "sv": "Låta bilen stå",
+          "en": "Leave the car parked"
         }
       }
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Vid vinterväglag och sommardäck rekommenderas att bilen får stå.",
-      "en": "In winter conditions with summer tyres the advice is to leave the car."
+      "sv": "Trafikverket råder dig att låta bilen stå om du har sommardäck och det är vinterväglag.",
+      "en": "Trafikverket advises you to leave the car parked in winter road conditions if it has summer tyres."
     },
     "fact_ids": [
       "rf.trafiksakerhet.halka.sommardack"
@@ -2156,8 +2156,8 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Hur lång är stoppsträckan ungefär vid 70 km/h under goda förhållanden?",
-      "en": "Roughly how long is the stopping distance at 70 km/h in good conditions?"
+      "sv": "Hur lång är stoppsträckan vid 70 km/h i Trafikverkets exempel med bra däck, väglag och väder?",
+      "en": "What’s the stopping distance at 70 km/h in Trafikverket’s example with good tyres, road conditions and weather?"
     },
     "options": [
       {
@@ -2170,22 +2170,22 @@
       {
         "id": "b",
         "text": {
-          "sv": "Cirka 35 meter.",
-          "en": "About 35 metres."
+          "sv": "Cirka 69 meter.",
+          "en": "About 69 metres."
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Cirka 100 meter.",
-          "en": "About 100 metres."
+          "sv": "Cirka 97 meter.",
+          "en": "About 97 metres."
         }
       }
     ],
     "correct": "a",
     "explanation": {
-      "sv": "Vid 70 km/h är stoppsträckan cirka 56 meter.",
-      "en": "At 70 km/h the stopping distance is about 56 metres."
+      "sv": "I exemplet är stoppsträckan cirka 56 meter vid 70 km/h.",
+      "en": "In the example, the stopping distance at 70 km/h is about 56 metres."
     },
     "fact_ids": [
       "rf.trafiksakerhet.stoppstracka.70kmh-56m"
@@ -2199,15 +2199,15 @@
     "type": "mcq_single",
     "difficulty": 3,
     "stem": {
-      "sv": "Hur lång är stoppsträckan ungefär vid 100 km/h under goda förhållanden?",
-      "en": "Roughly how long is the stopping distance at 100 km/h in good conditions?"
+      "sv": "Hur lång är stoppsträckan vid 100 km/h i Trafikverkets exempel med bra däck, väglag och väder?",
+      "en": "What’s the stopping distance at 100 km/h in Trafikverket’s example with good tyres, road conditions and weather?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Cirka 60 meter.",
-          "en": "About 60 metres."
+          "sv": "Cirka 82 meter.",
+          "en": "About 82 metres."
         }
       },
       {
@@ -2220,22 +2220,22 @@
       {
         "id": "c",
         "text": {
-          "sv": "Cirka 150 meter.",
-          "en": "About 150 metres."
+          "sv": "Cirka 56 meter.",
+          "en": "About 56 metres."
         }
       },
       {
         "id": "d",
         "text": {
-          "sv": "Cirka 200 meter.",
-          "en": "About 200 metres."
+          "sv": "Cirka 69 meter.",
+          "en": "About 69 metres."
         }
       }
     ],
     "correct": "b",
     "explanation": {
-      "sv": "Vid 100 km/h är stoppsträckan cirka 97 meter.",
-      "en": "At 100 km/h the stopping distance is about 97 metres."
+      "sv": "I exemplet är stoppsträckan cirka 97 meter vid 100 km/h.",
+      "en": "In the example, the stopping distance at 100 km/h is about 97 metres."
     },
     "fact_ids": [
       "rf.trafiksakerhet.stoppstracka.100kmh-97m"
@@ -2292,36 +2292,36 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Vad mer än hastigheten påverkar stoppsträckan?",
-      "en": "Besides speed, what else affects the stopping distance?"
+      "sv": "Du kör lika fort och reagerar lika snabbt vid två inbromsningar. Hur påverkas stoppsträckan om du bromsar mindre kraftigt andra gången?",
+      "en": "Your speed and reaction time are the same in two stops. How does braking more gently the second time affect your stopping distance?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Bilens färg.",
-          "en": "The colour of the car."
+          "sv": "Den blir kortare",
+          "en": "It gets shorter"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Hur kraftig inbromsningen är.",
-          "en": "How hard you brake."
+          "sv": "Den blir längre",
+          "en": "It gets longer"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Radions volym.",
-          "en": "The volume of the radio."
+          "sv": "Den blir lika lång",
+          "en": "It stays the same"
         }
       }
     ],
     "correct": "b",
     "explanation": {
-      "sv": "Stoppsträckan påverkas också av inbromsningens kraft.",
-      "en": "The stopping distance is also affected by braking force."
+      "sv": "Stoppsträckan är reaktionssträckan plus bromssträckan. Här är reaktionssträckan densamma.",
+      "en": "Stopping distance is reaction distance plus braking distance. Here the reaction distance stays the same."
     },
     "fact_ids": [
       "rf.trafiksakerhet.stoppstracka.inbromsning"
@@ -2378,36 +2378,36 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "När bör du sänka hastigheten extra enligt Transportstyrelsen?",
-      "en": "When should you reduce speed further, according to Transportstyrelsen?"
+      "sv": "Du kör i mörker och bländas av mötande trafik. Hur bör du anpassa farten?",
+      "en": "You’re driving in the dark and oncoming headlights dazzle you. How should you adjust your speed?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Vid dimma, snöfall och bländande möten.",
-          "en": "In fog, snowfall and dazzling meetings."
+          "sv": "Sänka farten ytterligare",
+          "en": "Slow down further"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Bara vid kraftig motvind.",
-          "en": "Only in strong headwind."
+          "sv": "Hålla samma fart som före mötet",
+          "en": "Keep your previous speed"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Bara när du kör på motorväg.",
-          "en": "Only when driving on a motorway."
+          "sv": "Följa den mötande bilens fart",
+          "en": "Match the oncoming car’s speed"
         }
       }
     ],
     "correct": "a",
     "explanation": {
-      "sv": "Sänk hastigheten extra vid dimma, snöfall och bländande möten.",
-      "en": "Reduce speed further in fog, snowfall and dazzling meetings."
+      "sv": "Sänk farten extra när du bländas av mötande trafik, vid dimma och vid snöfall.",
+      "en": "Slow down further when oncoming traffic dazzles you, in fog and in falling snow."
     },
     "fact_ids": [
       "rf.trafiksakerhet.morker.extra-sanka"
@@ -2421,36 +2421,36 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "När bör du använda helljus enligt Transportstyrelsens råd?",
-      "en": "When should you use full beam, according to Transportstyrelsen?"
+      "sv": "Du kör med helljus på en mörk landsväg och möter en bil. När ska du blända av?",
+      "en": "You’re using full beam on a dark country road. A car is coming towards you. When must you dip your headlights?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Alltid i mörker, även vid möte.",
-          "en": "Always in the dark, even when meeting traffic."
+          "sv": "När den andra föraren blinkar",
+          "en": "When the other driver flashes"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Bara på motorväg.",
-          "en": "Only on motorways."
+          "sv": "När bilarna är jämsides",
+          "en": "When the cars are side by side"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "När det går utan att blända andra – och växla till halvljus i god tid.",
-          "en": "When possible without dazzling others – and switch to dipped beam in good time."
+          "sv": "Innan du riskerar att blända",
+          "en": "Before you risk dazzling the driver"
         }
       }
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Helljus används när det är möjligt utan att blända, med halvljus i god tid.",
-      "en": "Use full beam when possible without dazzling, switching to dipped beam in good time."
+      "sv": "Växla till halvljus i god tid så att du inte bländar den mötande föraren.",
+      "en": "Switch to dipped beam in good time so you don’t dazzle the oncoming driver."
     },
     "fact_ids": [
       "rf.trafiksakerhet.morker.helljus"
@@ -2507,36 +2507,36 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Vad blir svårare i mörker?",
-      "en": "What becomes harder in the dark?"
+      "sv": "Hur påverkar mörker din förmåga att bedöma avstånd?",
+      "en": "How does darkness affect your ability to judge distances?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Att upptäcka stora, upplysta byggnader.",
-          "en": "Spotting large, lit buildings."
+          "sv": "Det blir lättare",
+          "en": "It gets easier"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Att uppskatta avstånd, och fotgängare och cyklister syns sämre.",
-          "en": "Judging distances, and pedestrians and cyclists are harder to see."
+          "sv": "Det blir svårare",
+          "en": "It gets harder"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Ingenting – avstånd bedöms lika lätt som i dagsljus.",
-          "en": "Nothing – distances are judged as easily as in daylight."
+          "sv": "Det gör ingen skillnad",
+          "en": "It makes no difference"
         }
       }
     ],
     "correct": "b",
     "explanation": {
-      "sv": "I mörker är avstånd svårare att bedöma och oskyddade trafikanter syns sämre.",
-      "en": "In the dark distances are harder to judge and vulnerable road users are less visible."
+      "sv": "I mörker är det svårare att bedöma avstånd. Du ser också fotgängare och cyklister sämre.",
+      "en": "It’s harder to judge distances in the dark. Pedestrians and cyclists are also harder to see."
     },
     "fact_ids": [
       "rf.trafiksakerhet.morker.avstand-gaende"
@@ -2550,36 +2550,36 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Varför ska du vara extra uppmärksam på vilt i skymningen på hösten?",
-      "en": "Why should you be extra alert for wildlife at dusk in autumn?"
+      "sv": "Du kör på hösten. När bör du vara särskilt uppmärksam på vilt på vägen?",
+      "en": "You’re driving in autumn. When should you be especially alert for wildlife on the road?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Vilt rör sig då på vägarna och är betydligt svårare att upptäcka i tid.",
-          "en": "Wildlife then moves onto roads and is much harder to spot in time."
+          "sv": "I skymningen",
+          "en": "At dusk"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Vilt är då alltid försett med reflex.",
-          "en": "Wildlife then always has reflectors."
+          "sv": "Mitt på dagen",
+          "en": "At midday"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Vilt går bara över vägen vid rastplatser.",
-          "en": "Wildlife only crosses roads at rest areas."
+          "sv": "Sent på förmiddagen",
+          "en": "Late in the morning"
         }
       }
     ],
     "correct": "a",
     "explanation": {
-      "sv": "Vilt rör sig på vägarna i skymningen under hösten och syns dåligt.",
-      "en": "Wildlife moves onto roads at dusk in autumn and is hard to see."
+      "sv": "På hösten rör sig vilt på vägarna i skymningen. I mörker är djuren svårare att upptäcka i tid.",
+      "en": "In autumn, animals move onto roads at dusk. They’re harder to spot in time in the dark."
     },
     "fact_ids": [
       "rf.trafiksakerhet.morker.vilt"
@@ -2593,36 +2593,36 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Vad kan göra att mötande trafik bländar dig?",
-      "en": "What can make oncoming traffic dazzle you?"
+      "sv": "Vilket fel på din bil kan göra att du bländar mötande förare med halvljuset?",
+      "en": "Which fault could cause your dipped headlights to dazzle oncoming drivers?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Rena strålkastare.",
-          "en": "Clean headlights."
+          "sv": "Halvljuset är för lågt ställt",
+          "en": "The beams point too low"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Felinställda eller starka strålkastare.",
-          "en": "Misaligned or very bright headlights."
+          "sv": "Halvljuset är för högt ställt",
+          "en": "The beams point too high"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Rätt inställt halvljus.",
-          "en": "Correctly aligned dipped beam."
+          "sv": "En halvljuslampa är trasig",
+          "en": "One of the bulbs has blown"
         }
       }
     ],
     "correct": "b",
     "explanation": {
-      "sv": "Felinställda eller starka strålkastare kan blända mötande trafik.",
-      "en": "Misaligned or very bright headlights can dazzle oncoming traffic."
+      "sv": "Felinställda strålkastare kan blända mötande förare även när du kör med halvljus.",
+      "en": "Misaligned headlights can dazzle oncoming drivers even on dipped beam."
     },
     "fact_ids": [
       "rf.trafiksakerhet.morker.blandning"
@@ -2686,36 +2686,36 @@
     "type": "mcq_single",
     "difficulty": 1,
     "stem": {
-      "sv": "Vad bör du undvika att använda medan du kör i mörker enligt Transportstyrelsen?",
-      "en": "What should you avoid using while driving in the dark, according to Transportstyrelsen?"
+      "sv": "Du närmar dig ett övergångsställe i mörker. Vad bör du vänta med tills du stannat?",
+      "en": "You’re approaching a pedestrian crossing in the dark. What should you put off until you’ve stopped?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Bilens blinkers.",
-          "en": "The car turn signals."
+          "sv": "Titta i backspegeln",
+          "en": "Checking your mirror"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Mobilen, bilens pekskärm och radion.",
-          "en": "The phone, the car touchscreen and the radio."
+          "sv": "Byta radiokanal",
+          "en": "Changing radio stations"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Bilens vindrutetorkare.",
-          "en": "The car windscreen wipers."
+          "sv": "Kontrollera farten",
+          "en": "Checking your speed"
         }
       }
     ],
     "correct": "b",
     "explanation": {
-      "sv": "Undvik mobil, pekskärm och radio – i mörker är fotgängare svårare att upptäcka.",
-      "en": "Avoid phone, touchscreen and radio – pedestrians are harder to spot in the dark."
+      "sv": "Undvik att använda mobilen, pekskärmen eller radion när du kör. I mörker kan det vara svårt att se gående.",
+      "en": "Avoid using your phone, touchscreen or radio while driving. Pedestrians can be hard to see in the dark."
     },
     "fact_ids": [
       "rf.trafiksakerhet.morker.mobil"
