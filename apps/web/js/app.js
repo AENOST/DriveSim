@@ -57,9 +57,23 @@
     let saved;
     try { saved = JSON.parse(storage.getItem(KEY)); } catch (e) { /* invalid JSON */ }
     const p = Object.assign({ xp: 0, bestStreak: 0, best: {}, topics: {} }, saved);
+    const count = n => Number.isSafeInteger(n) && n >= 0;
+    const map = value => value && typeof value === 'object' && !Array.isArray(value);
+    if (!count(p.xp)) p.xp = 0;
+    if (!count(p.bestStreak)) p.bestStreak = 0;
+    if (!map(p.best)) p.best = {};
+    for (const k of Object.keys(p.best)) if (!count(p.best[k])) delete p.best[k];
+    if (!map(p.topics)) p.topics = {};
+    for (const [k, row] of Object.entries(p.topics)) {
+      if (!row || !count(row.t) || !count(row.c) || row.c > row.t) delete p.topics[k];
+    }
+    if (p.exams !== undefined) {
+      p.exams = Array.isArray(p.exams) ? p.exams.filter(h => h && count(h.at) && h.at <= 8640000000000000 &&
+        count(h.correct) && count(h.total) && h.total > 0 && h.correct <= h.total && typeof h.pass === 'boolean').slice(-20) : [];
+    }
     // Migrate old browser-scored bests before the first paint. Only server-marked exams count.
     if (!p.bestExamVerified) {
-      const scores = (p.exams || []).filter(h => h.verified).map(h => h.correct);
+      const scores = (p.exams || []).filter(h => h.verified === true).map(h => h.correct);
       if (scores.length) p.best.exam = Math.max(...scores); else delete p.best.exam;
       p.bestExamVerified = true;
     }
@@ -330,7 +344,7 @@
       return;
     }
     // The full study dashboard is kept intact under Theory, not deleted or crowded onto Home.
-    const weak = Object.entries(prog.topics).filter(([, v]) => v.t >= 3)
+    const weak = Object.entries(prog.topics).filter(([k, v]) => D.TOPICS[k] && v.t >= 3)
       .map(([k, v]) => [k, v.c / v.t]).filter(([, p]) => p < 0.8).sort((a, b) => a[1] - b[1]).slice(0, 3);
     app.innerHTML = `
       ${ST.sectionHead('theory')}

@@ -114,7 +114,7 @@
     stopTick(); screen = 'intro';
     const saved = restore();
     ctx.storage.removeItem(OLD_KEY);
-    const hist = (ctx.load().exams || []).filter(h => h.verified).slice(-5).reverse();   // only results the server computed
+    const hist = (ctx.load().exams || []).filter(h => h.verified === true).slice(-5).reverse();   // only results the server computed
     const small = Bank.items.length < BP.total * 3;
     const ended = saved && expired(saved);
     ctx.app.innerHTML = `<section class="exintro">
