@@ -56,36 +56,36 @@
     "type": "mcq_single",
     "difficulty": 1,
     "stem": {
-      "sv": "Vad gäller för däckens lufttryck för att köra miljövänligt?",
-      "en": "What applies to tyre pressure for environmentally friendly driving?"
+      "sv": "Vilket råd om däcktryck ger Transportstyrelsen för sparsam körning?",
+      "en": "What tyre pressure advice does Transportstyrelsen give for economical driving?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Rätt lufttryck ger lägre bränsleförbrukning och lägre utsläpp.",
-          "en": "Correct tyre pressure gives lower fuel consumption and lower emissions."
+          "sv": "Kör med rätt lufttryck för bilen.",
+          "en": "Use the correct pressure for the car."
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Lufttrycket påverkar inte bränsleförbrukningen.",
-          "en": "Tyre pressure does not affect fuel consumption."
+          "sv": "Kör med samma tryck i alla bilar.",
+          "en": "Use the same pressure for every car."
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Lufttrycket bör alltid vara så lågt som möjligt.",
-          "en": "Tyre pressure should always be as low as possible."
+          "sv": "Håll trycket så lågt som möjligt.",
+          "en": "Keep the pressure as low as possible."
         }
       }
     ],
     "correct": "a",
     "explanation": {
-      "sv": "Rätt lufttryck bidrar till lägre bränsleförbrukning och lägre utsläpp.",
-      "en": "Correct tyre pressure helps reduce fuel consumption and emissions."
+      "sv": "Rätt lufttryck i däcken är ett av råden för sparsam körning.",
+      "en": "Using the correct tyre pressure is one of the tips for economical driving."
     },
     "fact_ids": [
       "rf.miljo.sparsam-korning.lufttryck"
@@ -99,36 +99,36 @@
     "type": "mcq_single",
     "difficulty": 1,
     "stem": {
-      "sv": "Varför bör du ta bort takbox och takräcke när du inte behöver dem?",
-      "en": "Why should you remove a roof box and roof rack when you do not need them?"
+      "sv": "Du vill köra sparsamt och behöver varken takbox eller takräcke. Vad rekommenderar Transportstyrelsen?",
+      "en": "You want to drive economically and need neither your roof box nor your roof rack. What does Transportstyrelsen recommend?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "De gör bilen lättare att styra.",
-          "en": "They make the car easier to steer."
+          "sv": "Låt båda sitta kvar.",
+          "en": "Leave both in place."
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "De minskar däckslitaget.",
-          "en": "They reduce tyre wear."
+          "sv": "Ta bara av takboxen.",
+          "en": "Remove just the roof box."
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "De ökar luftmotståndet och därmed bränsleförbrukningen.",
-          "en": "They increase air resistance and therefore fuel consumption."
+          "sv": "Ta av både box och räcke.",
+          "en": "Remove both box and rack."
         }
       }
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Takräcke och takbox ökar luftmotståndet och bränsleförbrukningen.",
-      "en": "Roof racks and boxes increase air resistance and fuel consumption."
+      "sv": "Ta bort både takbox och takräcke när du inte behöver dem. Det är ett råd för sparsam körning.",
+      "en": "Remove both the roof box and the rack when you don’t need them. This is one of the tips for economical driving."
     },
     "fact_ids": [
       "rf.miljo.sparsam-korning.takracke"
@@ -550,8 +550,8 @@
     "type": "mcq_single",
     "difficulty": 1,
     "stem": {
-      "sv": "Vad säger trafikförordningen om buller från ett fordon?",
-      "en": "What does the Road Traffic Ordinance say about noise from a vehicle?"
+      "sv": "Vad säger trafikförordningen om buller från ett motordrivet fordon?",
+      "en": "What does the Traffic Ordinance say about noise from a motor-powered vehicle?"
     },
     "options": [
       {
@@ -571,15 +571,15 @@
       {
         "id": "c",
         "text": {
-          "sv": "Föraren ska behandla fordonet så att det inte bullrar onödigt mycket.",
-          "en": "The driver must handle the vehicle so that it does not make unnecessary noise."
+          "sv": "Föraren ska undvika onödigt buller.",
+          "en": "The driver must avoid unnecessary noise."
         }
       }
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Föraren ska behandla fordonet så att det inte bullrar onödigt mycket.",
-      "en": "The driver must handle the vehicle so that it does not make unnecessary noise."
+      "sv": "När du kör ett motordrivet fordon ska du undvika onödigt buller, även på dagen.",
+      "en": "When driving a motor-powered vehicle, avoid unnecessary noise, even during the day."
     },
     "fact_ids": [
       "rf.miljo.buller.onodigt-buller"

@@ -24,31 +24,31 @@ Förklaring: Vid sommarväglag ska däcken ha ett mönsterdjup på minst 1,6 mm.
 
 ### q.fordon.002 · nivå 1 · dack
 
-**Vilket mönsterdjup krävs som minst på vinterdäck på en personbil?**
-*What minimum tread depth is required on winter tyres on a car?*
+**Det är vinterväglag i januari. Din personbil har en totalvikt på högst 3 500 kg. Vilket är minsta tillåtna mönsterdjup på vinterdäcken?**
+*It’s January and winter road conditions apply. Your car has a gross vehicle weight of up to 3,500 kg. What’s the minimum legal tread depth on its winter tyres?*
 
 - ▫️ **a** 1,6 millimeter / *1.6 mm*
 - ▫️ **b** 5 millimeter / *5 mm*
 - ✅ **c** 3 millimeter / *3 mm*
 - ▫️ **d** 8 millimeter / *8 mm*
 
-Förklaring: Vinterdäck på personbil ska ha minst 3 mm mönsterdjup.
+Förklaring: Vid vinterväglag 1 december–31 mars krävs minst 3 mm på personbilar med en totalvikt på högst 3 500 kg.
 
 - Källa: `rf.fordon.dack.vinter-3mm` – Transportstyrelsen Vinterdäck – minsta mönsterdjup – https://www.transportstyrelsen.se/sv/vagtrafik/fordon/fordonsregler/dack/vinterdack/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.fordon.003 · nivå 2 · dack
 
-**Det är den 15 januari och vägen är täckt av snö. Vad gäller för din personbil?**
-*It is 15 January and the road is covered in snow. What applies to your car?*
+**Du kör din nya personbil till skolan den 15 januari. Vägen är snötäckt. Bilen saknar utrustning som kan ersätta vinterdäck. Vad gäller?**
+*You’re driving your new car to school on 15 January. The road is covered in snow. Your car has no equipment that can replace winter tyres. What applies?*
 
 - ▫️ **a** Sommardäck med 1,6 mm mönsterdjup räcker. / *Summer tyres with 1.6 mm tread are enough.*
 - ✅ **b** Bilen måste ha vinterdäck. / *The car must have winter tyres.*
 - ▫️ **c** Det finns inga särskilda krav på däcken. / *There are no special tyre requirements.*
 
-Förklaring: Mellan 1 december och 31 mars krävs vinterdäck på personbil vid vinterväglag.
+Förklaring: Vid vinterväglag 1 december–31 mars krävs normalt vinterdäck eller likvärdig utrustning. Bland annat är bilar av en årsmodell som är minst 30 år gammal undantagna.
 
-- Källa: `rf.fordon.dack.vinter-period` – Polisen Vinter- och sommardäck – https://polisen.se/lagar-och-regler/trafik-och-fordon/vinter--och-sommardack/ (fakta: pending)
+- Källa: `rf.fordon.dack.vinter-period` – TrF 4 kap. 18 a och 18 c §§ – https://lagen.nu/1998:1276#K4P18a (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.fordon.004 · nivå 2 · dack
@@ -63,7 +63,7 @@ Förklaring: Mellan 1 december och 31 mars krävs vinterdäck på personbil vid 
 
 Förklaring: Vinterväglag räknas som snö, is, snömodd eller frost på någon del av vägen, oavsett lufttemperatur.
 
-- Källa: `rf.fordon.dack.vintervaglag-def` – Transportstyrelsen Lathund: tillåtna däckkombinationer vid vinterväglag – https://www.transportstyrelsen.se/globalassets/global/vag/fordon/lathund---tillatna-dackkombinationer-for-fordon-och-slap-vid-vintervaglag.pdf (fakta: pending)
+- Källa: `rf.fordon.dack.vintervaglag-def` – Transportstyrelsen Vinterdäck – vinterväglag – https://www.transportstyrelsen.se/sv/vagtrafik/fordon/fordonsregler/dack/vinterdack/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.fordon.005 · nivå 2 · dack
@@ -76,7 +76,7 @@ Förklaring: Vinterväglag räknas som snö, is, snömodd eller frost på någon
 - ▫️ **c** 1 december – 31 mars / *1 December – 31 March*
 - ▫️ **d** 15 september – 30 april / *15 September – 30 April*
 
-Förklaring: Dubbdäck får användas 1 oktober–15 april, och även under annan tid om det är eller befaras bli vinterväglag.
+Förklaring: Dubbdäck är tillåtna 1 oktober–15 april och annars om det är eller väntas bli vinterväglag. Följ lokala förbud mot dubbdäck.
 
 - Källa: `rf.fordon.dack.dubbdack-tillatna` – Polisen Vinter- och sommardäck – https://polisen.se/lagar-och-regler/trafik-och-fordon/vinter--och-sommardack/ (fakta: pending)
 - [ ] granskad och godkänd
@@ -107,21 +107,21 @@ Förklaring: Utan vinterväglag får dubbdäck inte användas mellan 16 april oc
 
 Förklaring: Om bilen har dubbdäck ska släpet också ha dubbdäck vid vinterväglag 1 december–31 mars.
 
-- Källa: `rf.fordon.dack.slap` – Transportstyrelsen Vinterdäck på släpvagn – https://transportstyrelsen.se/sv/vagtrafik/Fordon/Fordonsregler/dack/Vinterdack/ (fakta: pending)
+- Källa: `rf.fordon.dack.slap` – Transportstyrelsen Vinterdäck – släpvagn och undantag – https://www.transportstyrelsen.se/sv/vagtrafik/fordon/fordonsregler/dack/vinterdack/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.fordon.008 · nivå 2 · dack
 
-**Hur ska dubbfria vinterdäck vara märkta?**
-*How must studless winter tyres be marked?*
+**Vilken märkning krävs på dubbfria vinterdäck på en personbil med en totalvikt på högst 3 500 kg?**
+*Which marking is required on studless winter tyres on a car with a gross vehicle weight of up to 3,500 kg?*
 
-- ▫️ **a** Med symbolen solen / *With a sun symbol*
-- ✅ **b** Med symbolen alptopp/snöflinga / *With the alpine-peak/snowflake symbol*
-- ▫️ **c** Med texten "ECO" / *With the text "ECO"*
+- ▫️ **a** Sol bakom ett moln / *Sun behind a cloud*
+- ✅ **b** Alptopp och snöflinga / *Mountain and snowflake*
+- ▫️ **c** Bokstäverna ECO / *The letters ECO*
 
-Förklaring: Dubbfria vinterdäck ska vara märkta med symbolen alptopp/snöflinga.
+Förklaring: På lätta personbilar ska dubbfria vinterdäck ha symbolen alptopp med snöflinga (3PMSF). På släp med en totalvikt på högst 3 500 kg godtas även M+S-däck gjorda för vinterkörning till och med 30 november 2028.
 
-- Källa: `rf.fordon.dack.markning` – Transportstyrelsen Vinterdäck – https://www.transportstyrelsen.se/sv/vinterdack (fakta: pending)
+- Källa: `rf.fordon.dack.markning` – Transportstyrelsen Vinterdäck – https://www.transportstyrelsen.se/sv/vinterdack/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.fordon.009 · nivå 3 · dack
@@ -141,45 +141,45 @@ Förklaring: Samtliga däck på tunga lastbilar och tunga bussar ska ha minst 5 
 
 ### q.fordon.010 · nivå 2 · besiktning
 
-**När ska en ny personbil senast kontrollbesiktas första gången?**
-*When must a new car at the latest have its first inspection?*
+**En ny personbil eller lastbil har en totalvikt på högst 3 500 kg. När ska den senast besiktas första gången enligt huvudregeln? Räkna från månaden då den först togs i trafik.**
+*A new car or lorry has a gross vehicle weight of up to 3,500 kg. What’s the normal deadline for its first inspection? Count from the month it first entered service.*
 
-- ▫️ **a** Senast 12 månader efter första registreringen / *No later than 12 months after first registration*
-- ✅ **b** Senast 36 månader efter den månad då den först togs i trafik / *No later than 36 months after the month it was first put into service*
-- ▫️ **c** Senast 24 månader efter inköpet / *No later than 24 months after purchase*
+- ▫️ **a** 12 månader / *12 months*
+- ✅ **b** 36 månader / *36 months*
+- ▫️ **c** 24 månader / *24 months*
 
-Förklaring: Första kontrollbesiktningen sker senast 36 månader efter den månad bilen först togs i trafik.
+Förklaring: För personbilar och lastbilar med en totalvikt på högst 3 500 kg är gränsen normalt 36 månader efter den månad då fordonet först togs i trafik.
 
-- Källa: `rf.fordon.besiktning.forsta-36` – Transportstyrelsen Besiktningsregler – personbil och lastbil ≤ 3 500 kg – https://www.transportstyrelsen.se/sv/vagtrafik/fordon/aga-kopa-eller-salja-fordon/fordonsbesiktning/besiktningsregler/personbil-och-lastbil-som-inte-overstiger-3500-kg-i-totalvikt (fakta: pending)
+- Källa: `rf.fordon.besiktning.forsta-36` – Transportstyrelsen Besiktningsregler – personbil och lastbil ≤ 3 500 kg – https://www.transportstyrelsen.se/sv/vagtrafik/fordon/aga-kopa-eller-salja-fordon/fordonsbesiktning/besiktningsregler/personbil-och-lastbil-som-inte-overstiger-3500-kg-i-totalvikt/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.fordon.011 · nivå 2 · besiktning
 
-**Hur lång tid får det som mest gå mellan första och andra kontrollbesiktningen?**
-*What is the maximum time between the first and the second inspection?*
+**En personbil eller lastbil har en totalvikt på högst 3 500 kg. När ska den senast besiktas andra gången enligt huvudregeln? Räkna från månaden för den första besiktningen.**
+*A car or lorry has a gross vehicle weight of up to 3,500 kg. What’s the normal deadline for its second inspection? Count from the month of the first inspection.*
 
 - ▫️ **a** 12 månader / *12 months*
 - ▫️ **b** 36 månader / *36 months*
-- ✅ **c** 24 månader efter månaden för den första besiktningen / *24 months after the month of the first inspection*
+- ✅ **c** 24 månader / *24 months*
 
 Förklaring: Den andra besiktningen ska ske senast 24 månader efter den månad då den första utfördes.
 
-- Källa: `rf.fordon.besiktning.andra-24` – Transportstyrelsen Besiktningsregler – personbil och lastbil ≤ 3 500 kg – https://www.transportstyrelsen.se/sv/vagtrafik/fordon/aga-kopa-eller-salja-fordon/fordonsbesiktning/besiktningsregler/personbil-och-lastbil-som-inte-overstiger-3500-kg-i-totalvikt (fakta: pending)
+- Källa: `rf.fordon.besiktning.andra-24` – Transportstyrelsen Besiktningsregler – personbil och lastbil ≤ 3 500 kg – https://www.transportstyrelsen.se/sv/vagtrafik/fordon/aga-kopa-eller-salja-fordon/fordonsbesiktning/besiktningsregler/personbil-och-lastbil-som-inte-overstiger-3500-kg-i-totalvikt/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.fordon.012 · nivå 3 · besiktning
 
-**Efter den andra kontrollbesiktningen ska en personbil besiktas igen senast:**
-*After the second inspection a car must be inspected again at the latest:*
+**En personbil eller lastbil med en totalvikt på högst 3 500 kg har besiktats för andra gången. När ska den senast besiktas igen enligt huvudregeln? Räkna från besiktningsmånaden.**
+*A car or lorry with a gross vehicle weight of up to 3,500 kg has had its second inspection. What’s the normal deadline for the next one? Count from the inspection month.*
 
-- ✅ **a** 14 månader efter månaden för föregående besiktning / *14 months after the month of the previous inspection*
-- ▫️ **b** 24 månader efter föregående besiktning / *24 months after the previous inspection*
-- ▫️ **c** 36 månader efter föregående besiktning / *36 months after the previous inspection*
-- ▫️ **d** 8 månader efter föregående besiktning / *8 months after the previous inspection*
+- ✅ **a** 14 månader / *14 months*
+- ▫️ **b** 24 månader / *24 months*
+- ▫️ **c** 36 månader / *36 months*
+- ▫️ **d** 8 månader / *8 months*
 
-Förklaring: Därefter gäller 14 månader efter den månad då föregående besiktning gjordes.
+Förklaring: Efter andra besiktningen gäller normalt högst 14 månader från månaden för den senaste besiktningen.
 
-- Källa: `rf.fordon.besiktning.darefter-14` – Transportstyrelsen Besiktningsregler – personbil och lastbil ≤ 3 500 kg – https://www.transportstyrelsen.se/sv/vagtrafik/fordon/aga-kopa-eller-salja-fordon/fordonsbesiktning/besiktningsregler/personbil-och-lastbil-som-inte-overstiger-3500-kg-i-totalvikt (fakta: pending)
+- Källa: `rf.fordon.besiktning.darefter-14` – Transportstyrelsen Besiktningsregler – personbil och lastbil ≤ 3 500 kg – https://www.transportstyrelsen.se/sv/vagtrafik/fordon/aga-kopa-eller-salja-fordon/fordonsbesiktning/besiktningsregler/personbil-och-lastbil-som-inte-overstiger-3500-kg-i-totalvikt/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.fordon.013 · nivå 1 · lastning
@@ -254,58 +254,58 @@ Förklaring: Kopplingsanordningen ska vara tydligt utmärkt om avståndet mellan
 
 ### q.fordon.018 · nivå 1 · forsakring
 
-**Vilken försäkring måste alla motordrivna fordon i trafik ha?**
-*Which insurance must every motor vehicle in traffic have?*
+**Vilken försäkring måste en privatägd personbil i trafik ha?**
+*Which insurance must a privately owned car used in traffic have?*
 
 - ✅ **a** Trafikförsäkring. / *Third-party traffic insurance.*
 - ▫️ **b** Helförsäkring. / *Comprehensive insurance.*
 - ▫️ **c** Halvförsäkring. / *Part-comprehensive insurance.*
 
-Förklaring: Alla motordrivna fordon som används i trafik ska vara trafikförsäkrade.
+Förklaring: En privatbil i trafik måste ha trafikförsäkring. Vissa andra motordrivna fordon är undantagna, till exempel de som är byggda för att föras av gående.
 
-- Källa: `rf.fordon.forsakring.obligatorisk` – Transportstyrelsen Trafikförsäkring – https://www.transportstyrelsen.se/sv/vagtrafik/fordon/trafikforsakring/ (fakta: pending)
+- Källa: `rf.fordon.forsakring.obligatorisk` – Lag Trafikskadelag (1975:1410), 1 a och 2 §§ – https://lagen.nu/1975:1410#P1a (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.fordon.019 · nivå 1 · forsakring
 
-**Vem ska teckna trafikförsäkringen för ett fordon?**
-*Who must take out traffic insurance for a vehicle?*
+**En vuxen är registrerad ägare till sin påställda bil och lånar ut den till en vän över helgen. Vem ansvarar för trafikförsäkringen?**
+*An adult is the registered owner of a car that’s in use and lends it to a friend for the weekend. Who is responsible for its traffic insurance?*
 
 - ▫️ **a** Den som kör bilen för tillfället. / *Whoever is driving at the time.*
 - ▫️ **b** Den som äger verkstaden. / *Whoever owns the workshop.*
 - ✅ **c** Fordonets registrerade ägare. / *The vehicle's registered owner.*
 
-Förklaring: Det är fordonets registrerade ägare som ska teckna trafikförsäkring.
+Förklaring: Här ansvarar ägaren. Vid vissa kreditköp och långtidsavtal ansvarar innehavaren. För en minderårig utan rätt att köra bilen ansvarar den registrerade förmyndaren.
 
-- Källa: `rf.fordon.forsakring.agare` – Transportstyrelsen När ska du teckna en trafikförsäkring – https://www.transportstyrelsen.se/sv/vagtrafik/Fordon/Trafikforsakring/Nar-ska-du-teckna-en-trafikforsakring (fakta: pending)
+- Källa: `rf.fordon.forsakring.agare` – Lag Trafikskadelag (1975:1410), 2 § – https://lagen.nu/1975:1410#P2 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.fordon.020 · nivå 2 · forsakring
 
-**Din bil är avställd. Behöver du teckna trafikförsäkring?**
-*Your car is declared off road. Do you need to take out traffic insurance?*
+**Din avställda bil står oanvänd i garaget. Behöver den trafikförsäkring då?**
+*Your car is declared off road and sits unused in the garage. Does it need traffic insurance then?*
 
-- ✅ **a** Nej, inte så länge den är avställd. / *No, not while it is declared off road.*
+- ✅ **a** Nej, inte när den står så. / *No, not while stored like this.*
 - ▫️ **b** Ja, alltid. / *Yes, always.*
 - ▫️ **c** Ja, men bara halva avgiften. / *Yes, but only half the premium.*
 
-Förklaring: Är fordonet avställt behöver man inte teckna trafikförsäkring.
+Förklaring: En avställd bil som inte används behöver normalt ingen trafikförsäkring. För en tillåten resa till eller från närmaste besiktning krävs däremot trafikförsäkring.
 
-- Källa: `rf.fordon.forsakring.avstalld` – Transportstyrelsen När ska du teckna en trafikförsäkring – https://www.transportstyrelsen.se/sv/vagtrafik/Fordon/Trafikforsakring/Nar-ska-du-teckna-en-trafikforsakring (fakta: pending)
+- Källa: `rf.fordon.forsakring.avstalld` – Transportstyrelsen Ställa av ditt fordon – köra ett avställt fordon – https://www.transportstyrelsen.se/avstallning/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.fordon.021 · nivå 2 · forsakring
 
-**Vad ersätter trafikförsäkringen inte?**
-*What does traffic insurance not compensate?*
+**Du orsakar en olycka. Vilken skada ersätter inte din egen trafikförsäkring?**
+*You cause an accident. Which damage does your own third-party traffic insurance leave uncovered?*
 
-- ▫️ **a** Sakskador på ett annat fordon som du orsakat. / *Property damage to another vehicle that you caused.*
+- ▫️ **a** Skador på en annan persons bil. / *Damage to someone else’s car.*
 - ✅ **b** Skador på det egna fordonet. / *Damage to your own vehicle.*
-- ▫️ **c** Skador på en lyktstolpe du kört in i. / *Damage to a lamp post you drove into.*
+- ▫️ **c** Skador på kommunens lyktstolpe. / *Damage to the council’s lamp post.*
 
-Förklaring: Trafikförsäkringen ersätter inte skador på det egna fordonet.
+Förklaring: Din trafikförsäkring ersätter inte skador på din egen bil. Om en annan förare orsakar olyckan kan den förarens trafikförsäkring göra det.
 
-- Källa: `rf.fordon.forsakring.egna-skador` – Transportstyrelsen Trafikförsäkring – https://www.transportstyrelsen.se/sv/vagtrafik/fordon/trafikforsakring/ (fakta: pending)
+- Källa: `rf.fordon.forsakring.egna-skador` – Transportstyrelsen Trafikförsäkring – https://www.transportstyrelsen.se/sv/vagtrafik/fordon/aga-kopa-eller-salja-fordon/trafikforsakring/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.fordon.022 · nivå 3 · forsakring
@@ -375,35 +375,35 @@ Förklaring: Kedjor, rep och presenningar får inte hänga löst utanför fordon
 
 Förklaring: Lastens yttersta del ska vara tydligt utmärkt när den skjuter ut mer än en meter bakom fordonet.
 
-- Källa: `rf.fordon.lastning.utskjutande` – TrF 3 kap. 82 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.fordon.lastning.utskjutande` – TrF 3 kap. 82 § – https://lagen.nu/1998:1276#K3P82 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.fordon.027 · nivå 3 · lastning
 
-**Samma last som sticker ut bakom bilen, men nu i mörker. Hur ska den märkas ut?**
-*The same load projecting behind the car, now in the dark. How must it be marked?*
+**Du kör i mörker. Lasten sticker ut 1,2 meter framför bilen och 1,2 meter bakom den. Vilka färger ska lyktorna och reflexerna ha längst ut på lasten?**
+*You’re driving in the dark. Your load projects 1.2 metres in front of the car and 1.2 metres behind it. What colours must the lights and reflectors at the ends of the load be?*
 
-- ✅ **a** Framtill med vitt ljus och vita reflexer, baktill med rött ljus och röda reflexer. / *At the front with white light and white reflectors, at the rear with red light and red reflectors.*
-- ▫️ **b** Med en röd flagga på lasten. / *With a red flag on the load.*
-- ▫️ **c** Det räcker att bilens baklyktor är tända. / *It is enough that the car's rear lights are on.*
+- ✅ **a** Vitt fram och rött bak. / *White at the front and red at the rear.*
+- ▫️ **b** Rött fram och vitt bak. / *Red at the front and white at the rear.*
+- ▫️ **c** Rött både fram och bak. / *Red at both front and rear.*
 
-Förklaring: I mörker ska utskjutande last märkas med lykta och reflexer: vitt framtill, rött baktill.
+Förklaring: Här måste båda ändarna märkas ut. I mörker, skymning, gryning och vid dålig sikt krävs vitt ljus och vita reflexer fram samt rött ljus och röda reflexer bak.
 
-- Källa: `rf.fordon.lastning.utskjutande-mork` – TrF 3 kap. 82 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.fordon.lastning.utskjutande-mork` – TrF 3 kap. 82 § – https://lagen.nu/1998:1276#K3P82 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.fordon.028 · nivå 3 · lastning
 
-**Lasten sticker ut 30 centimeter i sidled utanför fordonet och syns inte tydligt för andra. Vad gäller?**
-*The load sticks out 30 cm sideways beyond the vehicle and is not clearly visible to others. What applies?*
+**Du kör på en enskild väg. Lasten sticker ut 30 cm åt sidan och syns inte tydligt för andra. Vad gäller för märkningen?**
+*You’re driving on a private road. The load sticks out 30 cm to the side and isn’t clearly visible to others. What marking is required?*
 
 - ▫️ **a** Inget krav, det är under en meter. / *No requirement, it is under a metre.*
-- ▫️ **b** Du ska köra på vägrenen. / *You must drive on the hard shoulder.*
+- ▫️ **b** Det räcker att märka ut bilens bakruta. / *Marking the car’s rear window is enough.*
 - ✅ **c** Den ska vara tydligt utmärkt. / *It must be clearly marked.*
 
-Förklaring: Last som skjuter ut mer än 20 cm i sidled ska vara tydligt utmärkt om den inte tydligt syns för andra.
+Förklaring: Last som sticker ut mer än 20 cm åt sidan ska märkas ut. Tydligt synliga delar kan undantas, men inte i mörker, skymning, gryning eller när förhållandena kräver märkning.
 
-- Källa: `rf.fordon.lastning.sidled` – TrF 3 kap. 83 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.fordon.lastning.sidled` – TrF 3 kap. 83 § – https://lagen.nu/1998:1276#K3P83 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.fordon.029 · nivå 3 · koppling
@@ -451,17 +451,17 @@ Förklaring: Uteblir besiktningen i tid inträder körförbud automatiskt. Fordo
 
 ### q.fordon.032 · nivå 2 · besiktning
 
-**Hur får du köra ett fordon som har inträtt körförbud på grund av utebliven besiktning?**
-*How may you drive a vehicle with an automatic driving ban due to a missed inspection?*
+**Din påställda bil har fått automatiskt körförbud efter en missad besiktning. Du tar kortast lämpliga väg. Vart får du köra?**
+*Your car is registered for use but has an automatic driving ban after a missed inspection. You take the shortest suitable route. Where may you drive?*
 
-- ▫️ **a** Som vanligt, men bara i dagsljus. / *As usual, but only in daylight.*
-- ✅ **b** Bara kortast lämpliga väg till verkstad för reparation och till besiktningsföretag, om fordonet är påställt. / *Only the shortest suitable route to a workshop for repair and to an inspection company, if the vehicle is registered as in use.*
-- ▫️ **c** Inte alls – fordonet måste alltid bärgas. / *Not at all – the vehicle must always be towed.*
-- ▫️ **d** Bara till närmaste bensinstation. / *Only to the nearest petrol station.*
+- ▫️ **a** Till jobbet och hem i dagsljus. / *To work and back in daylight.*
+- ✅ **b** Till reparation på verkstad eller kontrollbesiktning. / *To a workshop for repairs or to an inspection.*
+- ▫️ **c** Ingenstans, bilen måste alltid bärgas. / *Nowhere, the car always needs recovery.*
+- ▫️ **d** Till närmaste bensinstation för att tanka. / *To the nearest petrol station for fuel.*
 
-Förklaring: Med inträtt körförbud får fordonet bara köras kortast lämpliga väg till verkstad och till besiktning. Bärgning krävs vid meddelat körförbud.
+Förklaring: Med det här körförbudet får en påställd bil köras kortast lämpliga väg till reparation eller kontrollbesiktning. Är bilen avställd gäller bara kortast lämpliga väg till närmaste besiktning.
 
-- Källa: `rf.fordon.besiktning.korforbud-vag` – Transportstyrelsen Besiktning av fordon – https://transportstyrelsen.se/fordonsbesiktning (fakta: pending)
+- Källa: `rf.fordon.besiktning.korforbud-vag` – Transportstyrelsen Besiktning av fordon – https://www.transportstyrelsen.se/fordonsbesiktning/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.fordon.033 · nivå 2 · besiktning
@@ -475,21 +475,21 @@ Förklaring: Med inträtt körförbud får fordonet bara köras kortast lämplig
 
 Förklaring: Ett fordon i så dåligt skick att det är en fara för trafiksäkerheten kan få meddelat körförbud och måste då bärgas.
 
-- Källa: `rf.fordon.besiktning.korforbud-meddelat` – Transportstyrelsen Besiktning av fordon – https://transportstyrelsen.se/fordonsbesiktning (fakta: pending)
+- Källa: `rf.fordon.besiktning.korforbud-meddelat` – Transportstyrelsen Besiktning av fordon – https://www.transportstyrelsen.se/fordonsbesiktning/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.fordon.034 · nivå 2 · besiktning
 
-**Vad innebär det att fordonet föreläggs om efterkontroll?**
-*What does it mean that a vehicle is ordered to a re-inspection?*
+**Bilen blir underkänd vid besiktningen utan att få körförbud. Du får ett krav på efterkontroll. Vad måste du göra?**
+*Your car fails its inspection without a driving ban. You’re told it needs a follow-up check. What must you do?*
 
-- ▫️ **a** Fordonet måste genast ställas av. / *The vehicle must be declared off road immediately.*
-- ▫️ **b** Fordonet får aldrig användas igen. / *The vehicle may never be used again.*
-- ✅ **c** Bristerna är för stora för godkänt men inte så allvarliga att körförbud meddelas; de ska åtgärdas och fordonet komma tillbaka inom viss tid. / *The defects are too serious for approval but not serious enough for a driving ban; they must be fixed and the vehicle return within a set time.*
+- ▫️ **a** Ställa av bilen direkt och lämna in skyltarna. / *Declare it off road immediately and hand in the plates.*
+- ▫️ **b** Skrota bilen eftersom den inte får användas igen. / *Scrap it because it can never be used again.*
+- ✅ **c** Åtgärda felen snarast och ordna kontroll i tid. / *Fix the faults promptly and arrange a check in time.*
 
-Förklaring: Vid efterkontroll ska bristerna åtgärdas och fordonet kontrolleras igen inom föreskriven tid.
+Förklaring: Du kan återvända till besiktningen. En ackrediterad verkstad kan också reparera bilen, kontrollera arbetet och skicka in ett intyg i tid.
 
-- Källa: `rf.fordon.besiktning.efterkontroll` – Transportstyrelsen Besiktning av fordon – kontrollbesiktning – https://www.transportstyrelsen.se/sv/vagtrafik/fordon/fordonsbesiktning/kontrollbesiktning/ (fakta: pending)
+- Källa: `rf.fordon.besiktning.efterkontroll` – Transportstyrelsen Besiktning av fordon – efterkontroll – https://www.transportstyrelsen.se/sv/vagtrafik/fordon/aga-kopa-eller-salja-fordon/fordonsbesiktning/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.fordon.035 · nivå 2 · besiktning
@@ -536,17 +536,17 @@ Förklaring: Det är ägaren som själv ansvarar för att fordonet kontrollbesik
 
 ### q.fordon.038 · nivå 3 · besiktning
 
-**Du låter kontrollbesikta bilen långt före sista datum. När börjar tiden till nästa besiktning räknas?**
-*You have your car officially inspected well before the deadline. When does the next inspection period start?*
+**Du besiktar en personbil eller lastbil med en totalvikt på högst 3 500 kg långt före sista datum. Från vilken månad räknas tiden till nästa besiktning?**
+*You have a car or lorry with a gross vehicle weight of up to 3,500 kg inspected well before the deadline. Which month starts the next inspection period?*
 
-- ▫️ **a** Från den ursprungliga månaden – en tidig besiktning ändrar inget. / *From the original month – an early inspection changes nothing.*
-- ✅ **b** Från den månad då besiktningen genomfördes. / *From the month in which the inspection was carried out.*
-- ▫️ **c** Från årsskiftet. / *From the turn of the year.*
-- ▫️ **d** Från den dag registreringsbeviset utfärdades. / *From the day the registration certificate was issued.*
+- ▫️ **a** Från månaden då fristen skulle ha gått ut. / *From the month of the original deadline.*
+- ✅ **b** Från månaden då fordonet besiktades. / *From the month of the inspection.*
+- ▫️ **c** Från januari nästa år. / *From January next year.*
+- ▫️ **d** Från månaden då registreringsbeviset utfärdades. / *From the month the registration certificate was issued.*
 
-Förklaring: Tiden till nästa besiktning räknas från den månad då fordonet genomförde en kontrollbesiktning.
+Förklaring: Räkna från den månad då fordonet faktiskt besiktades, även om du var tidigt ute.
 
-- Källa: `rf.fordon.besiktning.tidigare` – Transportstyrelsen Besiktningsregler – personbil och lastbil ≤ 3 500 kg – https://www.transportstyrelsen.se/sv/vagtrafik/fordon/aga-kopa-eller-salja-fordon/fordonsbesiktning/besiktningsregler/personbil-och-lastbil-som-inte-overstiger-3500-kg-i-totalvikt (fakta: pending)
+- Källa: `rf.fordon.besiktning.tidigare` – Transportstyrelsen Besiktningsregler – personbil och lastbil ≤ 3 500 kg – https://www.transportstyrelsen.se/sv/vagtrafik/fordon/aga-kopa-eller-salja-fordon/fordonsbesiktning/besiktningsregler/personbil-och-lastbil-som-inte-overstiger-3500-kg-i-totalvikt/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.fordon.039 · nivå 1 · agarbyte
@@ -579,31 +579,31 @@ Förklaring: Om säljaren inte fullföljt sina kreditåtaganden kan köparen få
 
 ### q.fordon.041 · nivå 2 · agarbyte
 
-**Vad ska en anmälan om ägarbyte innehålla?**
-*What must a notification of change of ownership contain?*
+**Ni anmäler ett ägarbyte på registreringsbeviset. Ni har fyllt i köparens uppgifter och datumet för ägarbytet. Vem ska skriva under?**
+*You’re reporting a change of ownership on the registration certificate. You’ve filled in the buyer’s details and the transfer date. Who must sign?*
 
-- ▫️ **a** Bara säljarens underskrift. / *Only the seller signature.*
-- ▫️ **b** Endast köparens personnummer. / *Only the buyer personal number.*
-- ✅ **c** Köparens uppgifter, datum för äganderättens övergång och underskrift av både säljare och köpare. / *The buyer details, the date ownership passes, and signatures of both seller and buyer.*
+- ▫️ **a** Enbart den som säljer bilen. / *Only the person selling the car.*
+- ▫️ **b** Enbart den som köper bilen. / *Only the person buying the car.*
+- ✅ **c** Både säljaren och köparen. / *Both seller and buyer.*
 
-Förklaring: Anmälan ska bland annat ha köparens uppgifter, datum och båda parters underskrifter.
+Förklaring: På papper ska både köpare och säljare skriva under. Ange också köparens uppgifter och datumet då bilen byter ägare.
 
-- Källa: `rf.fordon.agarbyte.anmalan-innehall` – Transportstyrelsen Ägarbyte av fordon – anmälans innehåll – https://www.transportstyrelsen.se/sv/vagtrafik/Fordon/Agarbyte/Leasingfordon (fakta: pending)
+- Källa: `rf.fordon.agarbyte.anmalan-innehall` – Transportstyrelsen Ägarbyte av fordon – anmälans innehåll – https://www.transportstyrelsen.se/sv/vagtrafik/fordon/aga-kopa-eller-salja-fordon/agarbyte/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.fordon.042 · nivå 3 · agarbyte
 
-**Hur anmäls ett ägarbyte när minst en part är ett företag med organisationsnummer?**
-*How is a change of ownership notified when at least one party is a company with an organisation number?*
+**Du säljer din bil direkt till ett företag med organisationsnummer. Ingen fordonshandlare är inblandad. Hur anmäler ni ägarbytet till Transportstyrelsen?**
+*You sell your car directly to a company with an organisation number. No vehicle dealer is involved. How do you report the transfer to Transportstyrelsen?*
 
-- ▫️ **a** Det går bara att anmäla muntligt hos besiktningsföretaget. / *It can only be notified orally at the inspection company.*
-- ▫️ **b** Ingen anmälan behövs för företag. / *No notification is needed for companies.*
-- ✅ **c** På det senast utfärdade registreringsbeviset del 2, som skickas in till Transportstyrelsen. / *On part 2 of the latest registration certificate, sent to Transportstyrelsen.*
-- ▫️ **d** Via en vanlig e-post till säljaren. / *By ordinary e-mail to the seller.*
+- ▫️ **a** Meddela besiktningsföretaget muntligt. / *Tell the inspection company verbally.*
+- ▫️ **b** Företag behöver inte anmäla ägarbyte. / *Companies don’t need to report a transfer.*
+- ✅ **c** Skicka in del 2 av senaste registreringsbeviset. / *Send in part 2 of the latest registration certificate.*
+- ▫️ **d** Skicka ett vanligt mejl med köparens namn. / *Send a regular email with the buyer’s name.*
 
-Förklaring: Är en part ett företag ska anmälan göras på registreringsbevisets del 2 och skickas till Transportstyrelsen.
+Förklaring: Här ska ni skicka in del 2 av det senaste registreringsbeviset. Säljer du till en fordonshandlare kan handlaren anmäla digitalt med kontrollnumret.
 
-- Källa: `rf.fordon.agarbyte.foretag` – Transportstyrelsen Ägarbyte av fordon – anmälans innehåll – https://www.transportstyrelsen.se/sv/vagtrafik/Fordon/Agarbyte/Leasingfordon (fakta: pending)
+- Källa: `rf.fordon.agarbyte.foretag` – Transportstyrelsen Ägarbyte av fordon – företag och fordonshandlare – https://www.transportstyrelsen.se/sv/vagtrafik/fordon/aga-kopa-eller-salja-fordon/agarbyte/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.fordon.043 · nivå 3 · agarbyte
@@ -617,7 +617,7 @@ Förklaring: Är en part ett företag ska anmälan göras på registreringsbevis
 
 Förklaring: Anmäler du avställning och ägarbyte i samma anmälan får den nya ägaren tillbaka skatten.
 
-- Källa: `rf.fordon.agarbyte.avstalld-skatt` – Transportstyrelsen Ägarbyte av fordon – anmälans innehåll – https://www.transportstyrelsen.se/sv/vagtrafik/Fordon/Agarbyte/Leasingfordon (fakta: pending)
+- Källa: `rf.fordon.agarbyte.avstalld-skatt` – Transportstyrelsen Ägarbyte av fordon – avställning och fordonsskatt – https://www.transportstyrelsen.se/sv/vagtrafik/fordon/aga-kopa-eller-salja-fordon/agarbyte/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.fordon.044 · nivå 3 · skatt
@@ -636,16 +636,16 @@ Förklaring: Fordonsskatt återbetalas inte vid ägarbyte för ett fortsatt pås
 
 ### q.fordon.045 · nivå 1 · skatt
 
-**Vad avgör i vilken månad fordonsskatten ska betalas?**
-*What decides in which month vehicle tax is paid?*
+**Vad avgör den ordinarie betalningsmånaden för fordonsskatten?**
+*What sets the regular payment month for vehicle tax?*
 
 - ▫️ **a** Bokstäverna i registreringsnumret. / *The letters in the registration number.*
 - ✅ **b** Slutsiffran i fordonets registreringsnummer. / *The last digit of the registration number.*
 - ▫️ **c** Den månad bilen köptes. / *The month the car was bought.*
 
-Förklaring: Slutsiffran i registreringsnumret bestämmer betalningsmånaden.
+Förklaring: Den sista siffran i registreringsnumret bestämmer den ordinarie betalningsmånaden.
 
-- Källa: `rf.fordon.skatt.betalningsmanad` – Annat Skatteverket – Betala fordonsskatt – https://skatteverket.se/foretag/skatterochavdrag/bilochtrafik/fordonsskatt/betalafordonsskatt.106.233f91f71260075abe880009633.html (fakta: pending)
+- Källa: `rf.fordon.skatt.betalningsmanad` – Transportstyrelsen Skattskyldighet – betalningsmånad – https://www.transportstyrelsen.se/sv/vagtrafik/fordon/skatter-och-avgifter/fordonsskatt/skattskyldighet/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.fordon.046 · nivå 2 · skatt
@@ -707,16 +707,16 @@ Förklaring: Fordonsskatt betalas inte för avställda fordon.
 
 ### q.fordon.050 · nivå 2 · skatt
 
-**Vad beror fordonsskattens storlek på?**
-*What does the amount of vehicle tax depend on?*
+**Vilka är två exempel på sådant som kan påverka fordonsskatten?**
+*Which pair gives two examples of things that can affect vehicle tax?*
 
 - ▫️ **a** Bilens färg och inredning. / *The colour and interior of the car.*
-- ▫️ **b** Förarens ålder. / *The age of the driver.*
-- ✅ **c** Drivmedel och koldioxidutsläpp, eller fordonsslag, drivmedel och skattevikt. / *Fuel and carbon dioxide emissions, or vehicle type, fuel and tax weight.*
+- ▫️ **b** Förarens ålder och körvana. / *The driver’s age and experience.*
+- ✅ **c** Drivmedel och koldioxidutsläpp. / *Fuel type and CO₂ emissions.*
 
-Förklaring: Skatten beror på drivmedel och koldioxidutsläpp, eller på fordonsslag, drivmedel och skattevikt.
+Förklaring: Skatten kan bland annat bero på drivmedel och koldioxidutsläpp. Fordonsslag och skattevikt kan också spela roll.
 
-- Källa: `rf.fordon.skatt.storlek` – Annat Skatteverket – Fordonsskatt – https://www.skatteverket.se/foretag/skatterochavdrag/bilochtrafikiforetaget/fordonsskatt.106.233f91f71260075abe880008514.html (fakta: pending)
+- Källa: `rf.fordon.skatt.storlek` – Transportstyrelsen Skattens storlek – https://www.transportstyrelsen.se/sv/vagtrafik/fordon/skatter-och-avgifter/fordonsskatt/skattens-storlek/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.fordon.051 · nivå 1 · skylt
@@ -742,24 +742,24 @@ Förklaring: Personbil, lastbil och buss ska ha två skyltar, en fram och en bak
 - ▫️ **b** Två: en fram och en bak. / *Two: one at the front and one at the rear.*
 - ✅ **c** En, placerad bak. / *One, placed at the rear.*
 
-Förklaring: Motorcykel, moped och släp ska ha en skylt placerad bak.
+Förklaring: En motorcykel ska ha en registreringsskylt bak.
 
-- Källa: `rf.fordon.skylt.antal-mc` – Transportstyrelsen Om registreringsskylt – https://transportstyrelsen.se/sv/vagtrafik/Fordon/Om-registreringsskylt/ (fakta: pending)
+- Källa: `rf.fordon.skylt.antal-mc` – Lag Förordning (2019:383) om fordons registrering och användning, 3 kap. 6 § – https://lagen.nu/2019:383#K3P6 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.fordon.053 · nivå 3 · skylt
 
-**Hur många registreringsskyltar ska en traktor ha, och var ska den sitta?**
-*How many number plates must a tractor have and where?*
+**Det går utan problem att sätta en skylt fram på traktorn. Hur många registreringsskyltar krävs och var ska de sitta?**
+*A plate fits easily on the front of the tractor. How many number plates are required and where?*
 
 - ▫️ **a** En, placerad bak. / *One, placed at the rear.*
 - ▫️ **b** Två: en fram och en bak. / *Two: one front and one rear.*
 - ▫️ **c** Ingen – traktorer saknar skylt. / *None – tractors have no plate.*
 - ✅ **d** En, placerad fram. / *One, placed at the front.*
 
-Förklaring: Traktor, motorredskap och terrängfordon ska ha en skylt placerad fram.
+Förklaring: Traktorn ska ha en skylt fram. Om det medför stora besvär får skylten sitta på en annan lämplig plats.
 
-- Källa: `rf.fordon.skylt.antal-traktor` – Transportstyrelsen Om registreringsskylt – https://transportstyrelsen.se/sv/vagtrafik/Fordon/Om-registreringsskylt/ (fakta: pending)
+- Källa: `rf.fordon.skylt.antal-traktor` – Lag Förordning (2019:383) om fordons registrering och användning, 3 kap. 6 § – https://lagen.nu/2019:383#K3P6 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.fordon.054 · nivå 2 · skylt
@@ -837,28 +837,28 @@ Förklaring: Sparsam körning kan minska bränsleanvändningen med omkring 4–1
 
 ### q.miljo.002 · nivå 1 · sparsam-korning
 
-**Vad gäller för däckens lufttryck för att köra miljövänligt?**
-*What applies to tyre pressure for environmentally friendly driving?*
+**Vilket råd om däcktryck ger Transportstyrelsen för sparsam körning?**
+*What tyre pressure advice does Transportstyrelsen give for economical driving?*
 
-- ✅ **a** Rätt lufttryck ger lägre bränsleförbrukning och lägre utsläpp. / *Correct tyre pressure gives lower fuel consumption and lower emissions.*
-- ▫️ **b** Lufttrycket påverkar inte bränsleförbrukningen. / *Tyre pressure does not affect fuel consumption.*
-- ▫️ **c** Lufttrycket bör alltid vara så lågt som möjligt. / *Tyre pressure should always be as low as possible.*
+- ✅ **a** Kör med rätt lufttryck för bilen. / *Use the correct pressure for the car.*
+- ▫️ **b** Kör med samma tryck i alla bilar. / *Use the same pressure for every car.*
+- ▫️ **c** Håll trycket så lågt som möjligt. / *Keep the pressure as low as possible.*
 
-Förklaring: Rätt lufttryck bidrar till lägre bränsleförbrukning och lägre utsläpp.
+Förklaring: Rätt lufttryck i däcken är ett av råden för sparsam körning.
 
 - Källa: `rf.miljo.sparsam-korning.lufttryck` – Transportstyrelsen Sparsam körning – https://www.transportstyrelsen.se/sv/vagtrafik/miljo/klimat-och-energi/sparsam-korning/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.miljo.003 · nivå 1 · sparsam-korning
 
-**Varför bör du ta bort takbox och takräcke när du inte behöver dem?**
-*Why should you remove a roof box and roof rack when you do not need them?*
+**Du vill köra sparsamt och behöver varken takbox eller takräcke. Vad rekommenderar Transportstyrelsen?**
+*You want to drive economically and need neither your roof box nor your roof rack. What does Transportstyrelsen recommend?*
 
-- ▫️ **a** De gör bilen lättare att styra. / *They make the car easier to steer.*
-- ▫️ **b** De minskar däckslitaget. / *They reduce tyre wear.*
-- ✅ **c** De ökar luftmotståndet och därmed bränsleförbrukningen. / *They increase air resistance and therefore fuel consumption.*
+- ▫️ **a** Låt båda sitta kvar. / *Leave both in place.*
+- ▫️ **b** Ta bara av takboxen. / *Remove just the roof box.*
+- ✅ **c** Ta av både box och räcke. / *Remove both box and rack.*
 
-Förklaring: Takräcke och takbox ökar luftmotståndet och bränsleförbrukningen.
+Förklaring: Ta bort både takbox och takräcke när du inte behöver dem. Det är ett råd för sparsam körning.
 
 - Källa: `rf.miljo.sparsam-korning.takracke` – Transportstyrelsen Sparsam körning – https://www.transportstyrelsen.se/sv/vagtrafik/miljo/klimat-och-energi/sparsam-korning/ (fakta: pending)
 - [ ] granskad och godkänd
@@ -994,16 +994,16 @@ Förklaring: Miljözon klass 3 ställer högst krav.
 
 ### q.miljo.013 · nivå 1 · buller
 
-**Vad säger trafikförordningen om buller från ett fordon?**
-*What does the Road Traffic Ordinance say about noise from a vehicle?*
+**Vad säger trafikförordningen om buller från ett motordrivet fordon?**
+*What does the Traffic Ordinance say about noise from a motor-powered vehicle?*
 
 - ▫️ **a** Buller är tillåtet så länge det är dagtid. / *Noise is allowed as long as it is daytime.*
 - ▫️ **b** Buller regleras bara för motorcyklar. / *Noise is regulated only for motorcycles.*
-- ✅ **c** Föraren ska behandla fordonet så att det inte bullrar onödigt mycket. / *The driver must handle the vehicle so that it does not make unnecessary noise.*
+- ✅ **c** Föraren ska undvika onödigt buller. / *The driver must avoid unnecessary noise.*
 
-Förklaring: Föraren ska behandla fordonet så att det inte bullrar onödigt mycket.
+Förklaring: När du kör ett motordrivet fordon ska du undvika onödigt buller, även på dagen.
 
-- Källa: `rf.miljo.buller.onodigt-buller` – TrF 4 kap. 7 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.miljo.buller.onodigt-buller` – TrF 4 kap. 7 § – https://lagen.nu/1998:1276#K4P7 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.miljo.014 · nivå 1 · buller
@@ -1159,7 +1159,7 @@ Förklaring: Personbilar och tunga lastbilar bidrar mest till kväveoxidutsläpp
 
 Förklaring: Dieselbilar är mer klimatvänliga men sämre för luftkvaliteten.
 
-- Källa: `rf.miljo.luft.diesel` – Annat Naturvårdsverket – Kväveoxider, utsläpp till luft från vägtransporter – https://www.naturvardsverket.se/Sa-mar-miljon/Statistik-A-O/Kvaveoxider-utslapp-till-luft-fran-vagtransporter/ (fakta: pending)
+- Källa: `rf.miljo.luft.diesel` – Annat Naturvårdsverket – Kväveoxider, utsläpp till luft från vägtransporter – https://www.naturvardsverket.se/data-och-statistik/luft/utslapp/utslapp-av-kvaveoxider-till-luft-fran-vagtransporter/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.miljo.025 · nivå 2 · luft
@@ -1217,7 +1217,7 @@ Förklaring: Förbudet ska minska dubbdäckens negativa påverkan på luftkvalit
 
 Förklaring: Håll avstånd så att du inte kör på bilen om den saktar in eller stannar. Det ska också vara lätt för andra att köra om.
 
-- Källa: `rf.trafiksakerhet.stoppstracka.avstand` – TrF 3 kap. 2 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafiksakerhet.stoppstracka.avstand` – TrF 3 kap. 2 § – https://lagen.nu/1998:1276#K3P2 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.002 · nivå 1 · stoppstracka
@@ -1316,7 +1316,7 @@ Förklaring: Skuggiga vägpartier och områden nära vattendrag är extra utsatt
 
 Förklaring: Håll extra avstånd när det är halt. Bromsa, gasa och sväng mjukt.
 
-- Källa: `rf.trafiksakerhet.halka.kor-mjukt` – Annat Pressmeddelande: Nu kommer svarthalkan (TT) – https://via.tt.se/pressmeddelande/4596671/nu-kommer-svarthalkan-forsta-halkan-ar-har?lang=sv (fakta: pending)
+- Källa: `rf.trafiksakerhet.halka.kor-mjukt` – Trafikverket Risk för halt väglag i Dalarnas län – kör försiktigt – https://www.trafikverket.se/om-oss/nyheter/lansnyheter/dalarna/2026/risk-for-halt-vaglag-i-dalarnas-lan--kor-forsiktigt/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.009 · nivå 1 · bilbalte
@@ -1330,7 +1330,7 @@ Förklaring: Håll extra avstånd när det är halt. Bromsa, gasa och sväng mju
 
 Förklaring: När det finns en ledig plats med bälte ska du välja den och spänna fast dig.
 
-- Källa: `rf.trafiksakerhet.bilbalte.alla` – TrF 4 kap. 10 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafiksakerhet.bilbalte.alla` – TrF 4 kap. 10 § – https://lagen.nu/1998:1276#K4P10 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.010 · nivå 2 · bilbalte
@@ -1345,7 +1345,7 @@ Förklaring: När det finns en ledig plats med bälte ska du välja den och spä
 
 Förklaring: Barn under 135 cm ska normalt använda till exempel en bilbarnstol eller bälteskudde.
 
-- Källa: `rf.trafiksakerhet.bilbalte.barn-135` – TrF 4 kap. 10 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafiksakerhet.bilbalte.barn-135` – TrF 4 kap. 10 § – https://lagen.nu/1998:1276#K4P10 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.011 · nivå 3 · bilbalte
@@ -1867,7 +1867,7 @@ Förklaring: Salt sänker fryspunkten och kan förebygga halka. Vid sträng kyla
 
 Förklaring: Trafikverket råder dig att låta bilen stå om du har sommardäck och det är vinterväglag.
 
-- Källa: `rf.trafiksakerhet.halka.sommardack` – Trafikverket Nu kommer svarthalkan – första halkan är här (pressmeddelande 2026-10-21) – https://via.tt.se/pressmeddelande/4596671/nu-kommer-svarthalkan-forsta-halkan-ar-har?lang=sv (fakta: pending)
+- Källa: `rf.trafiksakerhet.halka.sommardack` – Trafikverket Risk för halt väglag i Dalarnas län – kör försiktigt – https://www.trafikverket.se/om-oss/nyheter/lansnyheter/dalarna/2026/risk-for-halt-vaglag-i-dalarnas-lan--kor-forsiktigt/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.048 · nivå 1 · halka
@@ -1967,7 +1967,7 @@ Förklaring: Stoppsträckan är reaktionssträckan plus bromssträckan. Här är
 
 Förklaring: Hastigheten ska anpassas efter sikten så att du hinner stanna inom den sträcka du ser.
 
-- Källa: `rf.trafiksakerhet.morker.siktstracka` – Transportstyrelsen Vi syns i trafiken – kör lugnt och använd reflex (pressmeddelande 2026-11-05) – https://via.tt.se/pressmeddelande/4628570/vi-syns-i-trafiken-kor-lugnt-och-anvand-reflex?publisherId=3235769 (fakta: pending)
+- Källa: `rf.trafiksakerhet.morker.siktstracka` – Transportstyrelsen Vi syns i trafiken – kör lugnt och använd reflex – https://www.transportstyrelsen.se/sv/om-oss/pressrum/nyhetsarkiv/2026/vi-syns-i-trafiken--kor-lugnt-och-anvand-reflex/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.055 · nivå 2 · morker
@@ -1981,7 +1981,7 @@ Förklaring: Hastigheten ska anpassas efter sikten så att du hinner stanna inom
 
 Förklaring: Sänk farten extra när du bländas av mötande trafik, vid dimma och vid snöfall.
 
-- Källa: `rf.trafiksakerhet.morker.extra-sanka` – Transportstyrelsen Vi syns i trafiken – kör lugnt och använd reflex (pressmeddelande 2026-11-05) – https://via.tt.se/pressmeddelande/4628570/vi-syns-i-trafiken-kor-lugnt-och-anvand-reflex?publisherId=3235769 (fakta: pending)
+- Källa: `rf.trafiksakerhet.morker.extra-sanka` – Transportstyrelsen Vi syns i trafiken – kör lugnt och använd reflex – https://www.transportstyrelsen.se/sv/om-oss/pressrum/nyhetsarkiv/2026/vi-syns-i-trafiken--kor-lugnt-och-anvand-reflex/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.056 · nivå 2 · morker
@@ -1995,7 +1995,7 @@ Förklaring: Sänk farten extra när du bländas av mötande trafik, vid dimma o
 
 Förklaring: Växla till halvljus i god tid så att du inte bländar den mötande föraren.
 
-- Källa: `rf.trafiksakerhet.morker.helljus` – Transportstyrelsen Vi syns i trafiken – kör lugnt och använd reflex (2026-11-05) – https://www.transportstyrelsen.se/sv/om-oss/pressrum/nyhetsarkiv/2026/vi-syns-i-trafiken--kor-lugnt-och-anvand-reflex/ (fakta: pending)
+- Källa: `rf.trafiksakerhet.morker.helljus` – TrF 3 kap. 70 § – https://lagen.nu/1998:1276#K3P70 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.057 · nivå 1 · morker
@@ -2101,16 +2101,16 @@ Förklaring: Fotgängare och cyklister är svåra att upptäcka i mörker, så v
 
 ### q.trafikregler.001 · nivå 1 · foretrade
 
-**Du och en annan bil närmar er en korsning utan skyltar. Den andra kommer från höger. Vad gäller?**
-*You and another car approach a junction with no signs. The other car comes from the right. What applies?*
+**Två likvärdiga gator korsas utan skyltar eller signaler. Du och en bil från höger ska köra rakt fram samtidigt. Ingen kommer från en utfart. Vad gäller?**
+*Two streets of equal priority cross with no signs or signals. You and a car from the right both want to go straight ahead at the same time. Neither is pulling out of a driveway. What applies?*
 
 - ✅ **a** Du ska väja för bilen från höger. / *You must give way to the car from the right.*
 - ▫️ **b** Bilen från höger ska väja för dig. / *The car from the right must give way to you.*
 - ▫️ **c** Den som kommer först kör först. / *Whoever arrives first goes first.*
 
-Förklaring: Utan skyltar väjer du för fordon som närmar sig från höger (högerregeln).
+Förklaring: När era vägar korsas väjer du normalt för bilen från höger. Andra regler gäller till exempel vid utfart eller när du kör in i en cirkulationsplats.
 
-- Källa: `rf.trafikregler.foretrade.hogerregel` – TrF 3 kap. 18 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafikregler.foretrade.hogerregel` – TrF 3 kap. 18 och 21–23 §§ samt 2 kap. 2 § – https://lagen.nu/1998:1276#K3P18 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.002 · nivå 1 · foretrade
@@ -2144,16 +2144,16 @@ Förklaring: Den som ska väja ska tydligt visa det genom att i god tid sänka h
 
 ### q.trafikregler.004 · nivå 1 · foretrade
 
-**Var ska du stanna vid ett stoppmärke?**
-*Where must you stop at a stop sign?*
+**Du har stopplikt i en vägkorsning utan stopplinje. Var ska du stanna?**
+*You must stop at a road junction with no stop line. Where must you stop?*
 
-- ▫️ **a** Först när du ser korsande trafik. / *Only when you see crossing traffic.*
-- ✅ **b** Vid stopplinjen, eller om den saknas, strax före den korsande vägen. / *At the stop line, or if there is none, immediately before the crossing road.*
+- ▫️ **a** Precis efter den korsande vägen. / *Just beyond the intersecting road.*
+- ✅ **b** Precis före den korsande vägen. / *Just before the intersecting road.*
 - ▫️ **c** Mitt i korsningen. / *In the middle of the junction.*
 
-Förklaring: Den med stopplikt ska stanna vid stopplinjen eller omedelbart före den korsande vägen.
+Förklaring: Stanna vid stopplinjen om det finns en. Annars stannar du precis innan du kör in på den korsande vägen, leden eller spårområdet.
 
-- Källa: `rf.trafikregler.foretrade.stopplikt` – TrF 3 kap. 19 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafikregler.foretrade.stopplikt` – TrF 3 kap. 19 § – https://lagen.nu/1998:1276#K3P19 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.005 · nivå 2 · foretrade
@@ -2167,7 +2167,7 @@ Förklaring: Den med stopplikt ska stanna vid stopplinjen eller omedelbart före
 
 Förklaring: Den som ska lämna fri väg ska stanna om det är nödvändigt.
 
-- Källa: `rf.trafikregler.foretrade.fri-vag` – TrF 2 kap. 5 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafikregler.foretrade.fri-vag` – TrF 2 kap. 5 § – https://lagen.nu/1998:1276#K2P5 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.006 · nivå 1 · cirkulationsplats
@@ -2214,31 +2214,31 @@ Förklaring: Man får inte stanna eller parkera i en cirkulationsplats.
 
 ### q.trafikregler.009 · nivå 1 · vagmarken
 
-**Vad betyder vägmärket Väjningsplikt (B1)?**
-*What does the Give Way sign (B1) mean?*
+**Vad betyder märket Väjningsplikt (B1) utan tilläggstavla vid en vägkorsning?**
+*What does the Give Way sign (B1) without an extra panel mean at a road junction?*
 
 - ▫️ **a** Jag måste alltid stanna helt. / *I must always stop completely.*
 - ▫️ **b** Jag har företräde i korsningen. / *I have priority in the junction.*
-- ✅ **c** Jag har väjningsplikt mot fordon på den korsande vägen. / *I must give way to vehicles on the crossing road.*
+- ✅ **c** Jag ska väja för korsande trafik. / *I must give way to crossing traffic.*
 
-Förklaring: B1 betyder väjningsplikt mot fordon på den korsande vägen.
+Förklaring: B1 betyder att du ska väja för fordon på korsande väg eller led. Med tavlan T2 förvarnar märket om väjningsplikt och med T3 om stopplikt längre fram.
 
 - Källa: `rf.trafikregler.vagmarken.b1-vajningsplikt` – Transportstyrelsen B1 Väjningsplikt – https://www.transportstyrelsen.se/sv/vagtrafik/trafikregler-och-vagmarken/vagmarken/vajningspliktsmarken/vajningsplikt/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.010 · nivå 2 · vagmarken
 
-**Vilken av följande är en grupp av vägmärken?**
-*Which of the following is a group of road signs?*
+**Vilket av följande är det officiella namnet på en grupp vägmärken?**
+*Which of these is the official name of a group of road signs?*
 
 - ▫️ **a** Hastighetsmärken / *Speed signs*
 - ▫️ **b** Trafikantmärken / *Road-user signs*
 - ✅ **c** Förbudsmärken / *Prohibitory signs*
 - ▫️ **d** Nödmärken / *Emergency signs*
 
-Förklaring: Vägmärken delas in i varnings-, väjningsplikts-, förbuds-, påbuds-, anvisnings- och lokaliseringsmärken.
+Förklaring: Förbudsmärken är grupp C. Grupperna F–I är olika slags lokaliseringsmärken. Grupp J är upplysningsmärken.
 
-- Källa: `rf.trafikregler.vagmarken.indelning` – VMF 2 kap. 1 § – https://lagen.nu/2007:90 (fakta: pending)
+- Källa: `rf.trafikregler.vagmarken.indelning` – VMF 2 kap. 1 § – https://lagen.nu/2007:90#K2P1 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.011 · nivå 1 · overgangsstalle
@@ -2257,16 +2257,16 @@ Förklaring: Vid obevakat övergångsställe ska du väja för gående som gått
 
 ### q.trafikregler.012 · nivå 2 · overgangsstalle
 
-**Du närmar dig en obevakad cykelpassage. Vad ska du göra?**
-*You approach an unsupervised cycle crossing. What must you do?*
+**Cyklister och mopedförare är redan ute på en obevakad cykelpassage. Vad ska du göra när du närmar dig med bil?**
+*Cyclists and moped riders are already on an uncontrolled cycle passage. What must you do as you approach by car?*
 
-- ✅ **a** Anpassa hastigheten så att cyklister inte utsätts för fara. / *Adapt your speed so cyclists are not endangered.*
-- ▫️ **b** Behålla hastigheten, cyklisterna ska vänta. / *Keep your speed, cyclists must wait.*
-- ▫️ **c** Alltid stanna helt. / *Always stop completely.*
+- ✅ **a** Anpassa farten så att du inte utsätter dem för fara. / *Adjust your speed so you don’t put them in danger.*
+- ▫️ **b** Håll farten eftersom de måste vänta på dig. / *Keep your speed because they must wait for you.*
+- ▫️ **c** Stanna alltid helt före varje cykelpassage. / *Always stop completely before every cycle passage.*
 
-Förklaring: Föraren ska anpassa hastigheten så att det inte uppstår fara för cyklande.
+Förklaring: Anpassa farten så att cyklister och mopedförare på passagen inte utsätts för fara.
 
-- Källa: `rf.trafikregler.overgangsstalle.cykelpassage` – TrF 3 kap. 61 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafikregler.overgangsstalle.cykelpassage` – TrF 3 kap. 61 § – https://lagen.nu/1998:1276#K3P61 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.013 · nivå 1 · hastighetsgranser
@@ -2329,17 +2329,17 @@ Förklaring: Hastigheten ska anpassas till trafiksäkerheten även om skylten ti
 
 ### q.trafikregler.017 · nivå 2 · motorvag
 
-**Vilken är högsta tillåtna hastighet på motorväg om Trafikverket inte beslutat annat?**
-*What is the maximum speed on a motorway unless the Transport Administration decides otherwise?*
+**Vilken hastighetsgräns gäller normalt på motorväg om ingen annan gräns är angiven?**
+*What’s the normal speed limit on a motorway if no other limit is specified?*
 
 - ▫️ **a** 90 km/h / *90 km/h*
 - ▫️ **b** 100 km/h / *100 km/h*
 - ✅ **c** 110 km/h / *110 km/h*
 - ▫️ **d** 120 km/h / *120 km/h*
 
-Förklaring: På motorväg får man inte köra fortare än 110 km/h om inte 120 km/h föreskrivits.
+Förklaring: Normalt gäller 110 km/h. Trafikverket kan höja gränsen till 120 km/h. Följ lägre gränser där de gäller.
 
-- Källa: `rf.trafikregler.motorvag.max-110` – TrF 9 kap. 1 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafikregler.motorvag.max-110` – TrF 9 kap. 1 § och 10 kap. 1 § 15 – https://lagen.nu/1998:1276#K10P1 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.018 · nivå 1 · motorvag
@@ -2358,16 +2358,16 @@ Förklaring: På motorväg får fordon inte vändas eller backas.
 
 ### q.trafikregler.019 · nivå 2 · motorvag
 
-**Var får du stanna eller parkera på en motorväg?**
-*Where may you stop or park on a motorway?*
+**Var får du stanna med personbil för att ta en paus på motorvägen?**
+*Where may you stop your car for a break on a motorway?*
 
-- ✅ **a** Endast på parkeringsplatser och rastplatser / *Only at parking areas and rest areas*
-- ▫️ **b** På vägrenen om det är bråttom / *On the hard shoulder if in a hurry*
-- ▫️ **c** Överallt där det är bred vägren / *Anywhere with a wide hard shoulder*
+- ✅ **a** På skyltad parkerings- eller rastplats. / *In a signed parking or rest area.*
+- ▫️ **b** På vägrenen om pausen är kort. / *On the shoulder for a short break.*
+- ▫️ **c** Överallt där vägrenen är bred. / *Anywhere the shoulder is wide.*
 
-Förklaring: På motorväg får man stanna eller parkera bara på parkerings- eller rastplatser.
+Förklaring: Stanna bara på skyltade parkerings- eller rastplatser för att ta en paus. Bussar i linjetrafik får också stanna vid särskilt anordnade hållplatser.
 
-- Källa: `rf.trafikregler.motorvag.ej-stanna` – TrF 9 kap. 1 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafikregler.motorvag.ej-stanna` – TrF 9 kap. 1 § – https://lagen.nu/1998:1276#K9P1 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.020 · nivå 2 · motorvag
@@ -2466,7 +2466,7 @@ Förklaring: Som huvudregel stannas och parkeras fordon på högra sidan i färd
 
 Förklaring: Man får inte stanna eller parkera på ett övergångsställe eller inom tio meter före det.
 
-- Källa: `rf.trafikregler.parkering.overgangsstalle-10m` – TrF 3 kap. 53 § 1 – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafikregler.parkering.overgangsstalle-10m` – TrF 3 kap. 53 § 1 – https://lagen.nu/1998:1276#K3P53 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.027 · nivå 2 · parkering
@@ -2527,16 +2527,16 @@ Förklaring: Man får inte stanna eller parkera på eller nära backkrön, eller
 
 ### q.trafikregler.031 · nivå 3 · parkering
 
-**Du parkerar längs en heldragen linje mellan körfält. Hur stort avstånd måste du minst lämna till linjen?**
-*You park alongside a solid line between lanes. What is the minimum gap you must leave between your car and the line?*
+**Du parkerar längs en heldragen linje mellan körfält. Det finns ingen streckad linje mellan bilen och den heldragna linjen. Vilket avstånd måste du minst lämna?**
+*You park alongside a solid line between lanes. There’s no broken line between your car and the solid line. What’s the minimum gap you must leave?*
 
 - ▫️ **a** 2 meter / *2 metres*
 - ✅ **b** 3 meter / *3 metres*
 - ▫️ **c** 5 meter / *5 metres*
 
-Förklaring: Stopp och parkering längs heldragen linje är förbjudet om avståndet understiger tre meter.
+Förklaring: Lämna minst tre meter när du stannar eller parkerar. Kravet gäller inte om en streckad linje ligger emellan.
 
-- Källa: `rf.trafikregler.parkering.heldragen-linje` – TrF 3 kap. 53 § 6 – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafikregler.parkering.heldragen-linje` – TrF 3 kap. 53 § 6 – https://lagen.nu/1998:1276#K3P53 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.032 · nivå 1 · parkering
@@ -2570,7 +2570,7 @@ Förklaring: Den som varit inblandad ska stanna kvar och i mån av förmåga hj�
 ### q.trafikregler.034 · nivå 2 · olycka
 
 **Någon har skadats mer än obetydligt i en trafikolycka. När måste polisen underrättas?**
-*Someone has more than a minor injury after a crash. When must the police be notified?*
+*Someone’s injury in a crash is more than negligible. When must the police be notified?*
 
 - ▫️ **a** Polisen behöver inte underrättas. / *The police need not be notified.*
 - ▫️ **b** Först efter en vecka. / *Only after a week.*
@@ -2578,7 +2578,7 @@ Förklaring: Den som varit inblandad ska stanna kvar och i mån av förmåga hj�
 
 Förklaring: Har någon skadats och skadan inte är obetydlig ska polisen underrättas snarast möjligt.
 
-- Källa: `rf.trafikregler.olycka.polis` – TrF 2 kap. 8 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafikregler.olycka.polis` – TrF 2 kap. 8 § – https://lagen.nu/1998:1276#K2P8 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.035 · nivå 2 · olycka
@@ -2710,44 +2710,44 @@ Förklaring: Du får köra om en bil strax före eller i en plankorsning bara om
 
 ### q.trafikregler.044 · nivå 2 · korfalt
 
-**Du kör på en väg med två körfält i din riktning och ingen omkörning pågår. Vilket körfält ska du som huvudregel använda?**
-*You drive on a road with two lanes in your direction and no overtaking is under way. Which lane should you normally use?*
+**Du kör på en 90-väg med två körfält åt ditt håll. Båda är för bilar och leder till samma mål. Du ska rakt fram och kör inte om. Vilket körfält ska du använda?**
+*You’re on a road with a 90 km/h limit and two lanes in your direction. Both are for cars and lead to the same destination. You’re going straight on and aren’t overtaking. Which lane should you use?*
 
-- ✅ **a** Det körfält som ligger längst till höger och är avsett för fordonet. / *The rightmost lane that is intended for your vehicle.*
-- ▫️ **b** Det körfält som är längst till vänster. / *The leftmost lane.*
+- ✅ **a** Det högra körfältet. / *The right lane.*
+- ▫️ **b** Det vänstra körfältet. / *The left lane.*
 - ▫️ **c** Vilket körfält som helst. / *Any lane you like.*
 
-Förklaring: Fordon ska föras i det körfält som är längst till höger i färdriktningen och avsett för fordonet.
+Förklaring: Håll normalt till höger. Du får välja det körfält som passar din färd bäst om fälten är skyltade för olika mål. Det får du också vid högst 70 km/h med minst två markerade körfält åt ditt håll.
 
-- Källa: `rf.trafikregler.korfalt.hoger` – TrF 3 kap. 7 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafikregler.korfalt.hoger` – TrF 3 kap. 7 § – https://lagen.nu/1998:1276#K3P7 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.045 · nivå 1 · korfalt
 
-**Du cyklar längs en väg som har en cykelbana. Var ska du cykla?**
-*You cycle along a road that has a cycle path. Where should you ride?*
+**Du är 14 år och cyklar längs en väg med cykelbana. Cykelbanan leder direkt till ditt mål. Var ska du cykla?**
+*You’re 14 and riding along a road with a cycle path. The path leads straight to your destination. Where must you ride?*
 
 - ▫️ **a** På körbanan. / *On the carriageway.*
 - ▫️ **b** På gångbanan. / *On the footway.*
 - ✅ **c** På cykelbanan. / *On the cycle path.*
 
-Förklaring: Cyklar ska vid färd på väg föras på cykelbana om sådan finns.
+Förklaring: Använd cykelbanan. Med särskild försiktighet får du välja körbanan om den passar bättre för att nå ditt mål. Från 15 år får du också göra det med särskild försiktighet där gränsen är högst 50 km/h.
 
-- Källa: `rf.trafikregler.korfalt.korbana` – TrF 3 kap. 6 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafikregler.korfalt.korbana` – TrF 3 kap. 6 § – https://lagen.nu/1998:1276#K3P6 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.046 · nivå 1 · korfalt
 
-**Var ska en tvåhjulig moped klass II köras om det finns en cykelbana längs vägen?**
-*Where must a two-wheeled class II moped be ridden if there is a cycle path along the road?*
+**Du kör en tvåhjulig moped klass II. Cykelbanan längs vägen är öppen för mopeder och leder direkt till ditt mål. Var ska du köra?**
+*You’re riding a two-wheeled class II moped. The cycle path along the road is open to mopeds and leads straight to your destination. Where must you ride?*
 
 - ✅ **a** På cykelbanan. / *On the cycle path.*
 - ▫️ **b** På körbanan. / *On the carriageway.*
 - ▫️ **c** På gångbanan. / *On the footway.*
 
-Förklaring: Cyklar och tvåhjuliga mopeder klass II ska föras på cykelbana om sådan finns.
+Förklaring: Använd cykelbanan. Du får välja körbanan med särskild försiktighet om den passar bättre för att nå ditt mål.
 
-- Källa: `rf.trafikregler.korfalt.korbana` – TrF 3 kap. 6 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafikregler.korfalt.korbana` – TrF 3 kap. 6 § – https://lagen.nu/1998:1276#K3P6 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.047 · nivå 1 · korfalt
@@ -2766,16 +2766,16 @@ Förklaring: Om en heldragen linje skiljer körfälten åt får byte av körfäl
 
 ### q.trafikregler.048 · nivå 2 · korfalt
 
-**Körfälten är åtskilda av en vägmarkering. Hur ska du placera fordonet?**
-*The lanes are separated by a road marking. How must you position your vehicle?*
+**Två körfält åt samma håll skiljs åt av en vägmarkering. Hur ska du placera fordonet när du fortsätter i ditt körfält?**
+*A road marking separates two lanes going the same way. How must you position your vehicle as you continue in your lane?*
 
 - ✅ **a** Hela fordonet ska hållas inom ett av körfälten. / *The whole vehicle must be kept within one of the lanes.*
 - ▫️ **b** Hjulen på ena sidan får ligga över linjen. / *The wheels on one side may be over the line.*
 - ▫️ **c** Det räcker att förarplatsen är inom körfältet. / *It is enough that the driver's seat is within the lane.*
 
-Förklaring: Hela fordonet ska föras inom ett av de avskilda fälten.
+Förklaring: När markerade körfält går åt samma håll ska hela fordonet hållas i ett körfält.
 
-- Källa: `rf.trafikregler.korfalt.hela-fordonet` – TrF 3 kap. 9 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafikregler.korfalt.hela-fordonet` – TrF 3 kap. 9 § – https://lagen.nu/1998:1276#K3P9 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.049 · nivå 2 · korfalt
@@ -2906,16 +2906,16 @@ Förklaring: Vid svängning ska särskild uppmärksamhet riktas på den bakomvar
 
 ### q.trafikregler.058 · nivå 2 · svangning
 
-**Hur ska du placera bilen under en högersväng i en korsning?**
-*How should you position the car during a right turn at a junction?*
+**Du kör på körbanan och ska svänga höger i en korsning. Hur ska du placera bilen i svängen?**
+*You’re driving on the carriageway and turning right at a junction. How should you position the car during the turn?*
 
 - ▫️ **a** Mitt i körbanan. / *In the middle of the carriageway.*
 - ✅ **b** Så nära körbanans högra kant som lämpligen kan ske. / *As close to the right edge of the carriageway as is suitable.*
 - ▫️ **c** Så nära vänsterkanten som möjligt, för en vid sväng. / *As close to the left edge as possible, for a wide turn.*
 
-Förklaring: Vid högersväng ska fordonet föras så nära körbanans högra kant som lämpligen kan ske.
+Förklaring: Håll så nära körbanans högra kant som det är lämpligt. Kör du på vägrenen ska du i stället hålla så nära vägens högra kant som möjligt.
 
-- Källa: `rf.trafikregler.svangning.hogersvang` – TrF 3 kap. 26 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafikregler.svangning.hogersvang` – TrF 3 kap. 26 § – https://lagen.nu/1998:1276#K3P26 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.059 · nivå 2 · svangning
@@ -2934,16 +2934,16 @@ Förklaring: Vid vänstersväng ska fordonet föras så nära körbanans mitt so
 
 ### q.trafikregler.060 · nivå 2 · svangning
 
-**Var på körbanan ska fordonet befinna sig när det lämnar korsningen efter en sväng?**
-*Where on the carriageway must the vehicle be when it leaves the junction after a turn?*
+**Du svänger in på en väg med ett körfält i varje riktning. Var på körbanan ska du vara när du lämnar korsningen?**
+*You turn onto a road with one lane in each direction. Where on the carriageway must you be as you leave the junction?*
 
 - ▫️ **a** I mitten av körbanan. / *In the middle of the carriageway.*
-- ✅ **b** Till höger på den körbana det förs in på. / *On the right of the carriageway it enters.*
+- ✅ **b** På höger sida. / *On the right.*
 - ▫️ **c** På den sida där det finns minst trafik. / *On the side with the least traffic.*
 
-Förklaring: En sväng ska göras så att fordonet efteråt befinner sig till höger på den körbana det förs in på.
+Förklaring: Håll till höger efter svängen. Finns flera körfält åt ditt håll ska du anpassa svängen till trafiken och vart du ska sedan.
 
-- Källa: `rf.trafikregler.svangning.ut-till-hoger` – TrF 3 kap. 26 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafikregler.svangning.ut-till-hoger` – TrF 3 kap. 26–27 §§ – https://lagen.nu/1998:1276#K3P27 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.061 · nivå 2 · svangning
@@ -3060,16 +3060,16 @@ Förklaring: Den som kör om ska lämna ett betryggande avstånd i sidled.
 
 ### q.trafikregler.069 · nivå 1 · omkorning
 
-**Du har kört om en bil till vänster på en tvåfältsväg. När ska du köra tillbaka till höger?**
-*You have overtaken a car on the left on a two-lane road. When must you move back to the right?*
+**Du har kört om en bil till vänster på en väg med ett körfält i varje riktning. När ska du köra tillbaka till höger?**
+*You’ve overtaken a car on the left on a road with one lane each way. When must you move back to the right?*
 
-- ▫️ **a** Först efter 500 meter. / *Only after 500 metres.*
-- ✅ **b** Så snart det kan ske utan fara eller olägenhet. / *As soon as it can be done without danger or inconvenience.*
-- ▫️ **c** Du får stanna kvar i vänster fält. / *You may stay in the left lane.*
+- ▫️ **a** Först när du har kört ytterligare 500 meter. / *Only after driving another 500 metres.*
+- ✅ **b** Så snart det går utan fara eller olägenhet. / *As soon as it’s safe and won’t inconvenience anyone.*
+- ▫️ **c** Du får ligga kvar tills du möter en bil. / *You can stay left until a car comes the other way.*
 
-Förklaring: Efter omkörning till vänster ska man hålla till höger så snart det kan ske utan fara eller olägenhet.
+Förklaring: Återgå åt höger så snart det går utan fara eller olägenhet. Med flera körfält åt ditt håll får du ligga kvar om du snart ska köra om igen eller svänga vänster och inte märkbart hindrar trafik som hinner ikapp.
 
-- Källa: `rf.trafikregler.omkorning.tillbaka-hoger` – TrF 3 kap. 37 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafikregler.omkorning.tillbaka-hoger` – TrF 3 kap. 37 § och 7 § fjärde stycket – https://lagen.nu/1998:1276#K3P37 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.070 · nivå 1 · omkorning
@@ -3097,7 +3097,7 @@ Förklaring: Den som blir omkörd ska hålla så långt till höger som möjligt
 
 Förklaring: Den som kör sakta på smal, krokig väg ska minska farten och vid behov föra fordonet åt sidan för att underlätta omkörning.
 
-- Källa: `rf.trafikregler.omkorning.omkord-sakta` – TrF 3 kap. 38 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafikregler.omkorning.omkord-sakta` – TrF 3 kap. 38 § – https://lagen.nu/1998:1276#K3P38 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.072 · nivå 3 · omkorning
@@ -3116,16 +3116,16 @@ Förklaring: Omkörning strax före eller i en korsning är förbjuden, med unda
 
 ### q.trafikregler.073 · nivå 2 · omkorning
 
-**Du närmar dig ett backkrön med skymd sikt på en väg med ett körfält i varje riktning. Får du köra om?**
-*You approach a hill crest with obscured view on a road with one lane in each direction. May you overtake?*
+**Sikten är skymd vid ett backkrön. Du måste gå ut i mötande körfält för att köra om bilen framför. Får du köra om där?**
+*You can’t see over the crest of a hill. You’d have to use the oncoming lane to pass the car ahead. May you overtake there?*
 
-- ✅ **a** Nej, du skulle behöva använda det mötande körfältet. / *No, you would have to use the oncoming lane.*
+- ✅ **a** Nej, sikten över krönet är skymd. / *No, you can’t see over the crest.*
 - ▫️ **b** Ja, om du kör fortare än fordonet framför. / *Yes, if you are faster than the vehicle ahead.*
 - ▫️ **c** Ja, om du blinkar i god tid. / *Yes, if you signal in good time.*
 
-Förklaring: Vid skymd sikt får man köra om vid backkrön eller i kurva bara om inget mötande körfält behöver tas i anspråk.
+Förklaring: Vid skymd sikt över ett krön eller i en kurva får du normalt inte använda mötande körfält för att köra om. Du får dock passera tvåhjuliga fordon utan sidvagn när det är säkert.
 
-- Källa: `rf.trafikregler.omkorning.backkron-kurva` – TrF 3 kap. 39 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafikregler.omkorning.backkron-kurva` – TrF 3 kap. 39 § – https://lagen.nu/1998:1276#K3P39 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.074 · nivå 1 · omkorning
@@ -3144,16 +3144,16 @@ Förklaring: Fordon får inte köras om strax före eller på ett obevakat över
 
 ### q.trafikregler.075 · nivå 1 · foretrade
 
-**Du kör ut från en mindre väg på en huvudled där det saknas accelerationsfält. Vad gäller?**
-*You enter a priority road from a minor road where there is no acceleration lane. What applies?*
+**Du kör från en mindre väg in på en huvudled utan accelerationsfält. Du måste byta körfält för att komma in på huvudleden. Vad gäller?**
+*You enter a priority road from a minor road. There’s no acceleration lane and you must change lanes to join the priority road. What applies?*
 
-- ✅ **a** Du har väjningsplikt mot fordon på huvudleden. / *You must give way to vehicles on the priority road.*
+- ✅ **a** Du ska väja för trafiken på huvudleden. / *Give way to traffic on the priority road.*
 - ▫️ **b** Du har företräde om du kommer först. / *You have priority if you arrive first.*
-- ▫️ **c** Du får köra ut om du blinkar. / *You may pull out if you signal.*
+- ▫️ **c** En blinkning ger dig företräde. / *Signalling gives you priority.*
 
-Förklaring: Den som kör in på en huvudled där accelerationsfält saknas har väjningsplikt.
+Förklaring: Här ska du väja för trafiken på huvudleden. Den regeln gäller inte om du kommer in utan att byta körfält.
 
-- Källa: `rf.trafikregler.foretrade.infart-huvudled` – TrF 3 kap. 21 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafikregler.foretrade.infart-huvudled` – TrF 3 kap. 21 § – https://lagen.nu/1998:1276#K3P21 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.076 · nivå 2 · foretrade
@@ -3242,30 +3242,30 @@ Förklaring: På cykelbanor ska cyklande lämnas företräde av andra fordonsfö
 
 ### q.trafikregler.082 · nivå 1 · overgangsstalle
 
-**Var ska en gående som huvudregel korsa en körbana?**
-*Where should a pedestrian as a main rule cross a carriageway?*
+**Du ska gå över körbanan och det finns ett övergångsställe i närheten. Var ska du gå över?**
+*You want to cross the carriageway on foot. There’s a pedestrian crossing nearby. Where must you cross?*
 
 - ✅ **a** På ett övergångsställe. / *At a pedestrian crossing.*
-- ▫️ **b** Där som helst det är glest mellan bilarna. / *Anywhere there is a gap between cars.*
+- ▫️ **b** I första luckan mellan bilar. / *At the first gap between cars.*
 - ▫️ **c** Bakom ett parkerat fordon. / *From behind a parked vehicle.*
 
-Förklaring: Gående ska korsa en kör- eller cykelbana på ett övergångsställe.
+Förklaring: Använd ett övergångsställe om det finns ett i närheten. Annars ska du gå tvärs över, helst vid en korsning, utan onödigt dröjsmål.
 
-- Källa: `rf.trafikregler.overgangsstalle.gaende-korsar` – TrF 7 kap. 3 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafikregler.overgangsstalle.gaende-korsar` – TrF 7 kap. 3 § – https://lagen.nu/1998:1276#K7P3 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.083 · nivå 1 · cykel
 
-**Får flera personer färdas på en cykel än den är byggd för?**
-*May more people ride on a bicycle than it is built for?*
+**Får fler personer åka på en cykel utan ekerskydd än den är byggd för?**
+*May a bicycle without spoke guards carry more people than it’s built for?*
 
 - ▫️ **a** Ja, om båda är under 18 år. / *Yes, if both are under 18.*
-- ✅ **b** Nej. / *No.*
+- ✅ **b** Nej, inte på den cykeln. / *No, not on this bicycle.*
 - ▫️ **c** Ja, på vägar utan bilar. / *Yes, on roads without cars.*
 
-Förklaring: På en cykel eller moped får inte fler personer färdas än den är byggd för.
+Förklaring: För extra barn krävs lämpliga säten och effektivt ekerskydd. Från 15 år får du då ta med ett extra barn under tio år. Från 18 år får du ta med två under sex år.
 
-- Källa: `rf.trafikregler.cykel.antal-personer` – TrF 6 kap. 3 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafikregler.cykel.antal-personer` – TrF 6 kap. 3 § – https://lagen.nu/1998:1276#K6P3 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.084 · nivå 1 · cykel
@@ -3285,15 +3285,15 @@ Förklaring: Cyklande får inte låta cykeln dras eller skjutas av annat fordon 
 ### q.trafikregler.085 · nivå 1 · cykel
 
 **Du cyklar mot en cykelpassage där du ska ut på körbanan. Vad ska du göra?**
-*You cycle towards a cycle crossing where you will enter the carriageway. What should you do?*
+*You’re about to ride onto the carriageway at a cycle passage. What must you do?*
 
 - ▫️ **a** Öka farten för att hinna över. / *Speed up to get across.*
 - ✅ **b** Sänka hastigheten. / *Reduce your speed.*
 - ▫️ **c** Hoppa av och aldrig cykla över. / *Dismount and never ride across.*
 
-Förklaring: Den som ska färdas ut på en cykelpassage ska sänka hastigheten.
+Förklaring: Cyklister och förare av moped klass II ska sakta ner och ta hänsyn till fordon som närmar sig. Korsa bara vägen om det är säkert.
 
-- Källa: `rf.trafikregler.cykel.cykelpassage-hastighet` – TrF 6 kap. 6 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafikregler.cykel.cykelpassage-hastighet` – TrF 6 kap. 6 § – https://lagen.nu/1998:1276#K6P6 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.086 · nivå 1 · parkering
@@ -3349,7 +3349,7 @@ Förklaring: Inom tättbebyggt område får fordon inte stannas eller parkeras p
 
 Förklaring: Du får inte stanna eller parkera bilen på en gång- eller cykelbana.
 
-- Källa: `rf.trafikregler.parkering.gang-cykelbana` – TrF 3 kap. 48 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafikregler.parkering.gang-cykelbana` – TrF 3 kap. 48 § – https://lagen.nu/1998:1276#K3P48 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.090 · nivå 1 · parkering
@@ -3410,17 +3410,17 @@ Förklaring: Vid en markerad hållplats får andra fordon stanna endast för på
 
 ### q.trafikregler.094 · nivå 3 · parkering
 
-**Vid ett busshållplatsmärke utan markering på vägen: hur långt före och efter märket gäller förbud mot att stanna och parkera?**
-*At a bus-stop sign with no marking on the road, how far before and after the sign does the stopping and parking ban apply?*
+**En busshållplats saknar vägmarkering. Hur långt före och efter skylten får du inte parkera din bil?**
+*A bus stop has no road markings. How far before and after the sign is it forbidden to park your car?*
 
 - ▫️ **a** 5 meter före och 20 meter efter / *5 metres before and 20 metres after*
 - ▫️ **b** 10 meter före och 10 meter efter / *10 metres before and 10 metres after*
 - ▫️ **c** 30 meter före och 30 meter efter / *30 metres before and 30 metres after*
 - ✅ **d** 20 meter före och 5 meter efter / *20 metres before and 5 metres after*
 
-Förklaring: Förbudet gäller inom tjugo meter före och fem meter efter hållplatsmärket.
+Förklaring: Utan vägmarkering gäller förbudet 20 meter före och 5 meter efter skylten. Du får stanna för på- eller avstigning om du inte hindrar hållplatstrafiken.
 
-- Källa: `rf.trafikregler.parkering.hallplats-20-5` – TrF 3 kap. 54 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafikregler.parkering.hallplats-20-5` – TrF 3 kap. 54 § – https://lagen.nu/1998:1276#K3P54 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.095 · nivå 2 · parkering
@@ -3432,9 +3432,9 @@ Förklaring: Förbudet gäller inom tjugo meter före och fem meter efter hållp
 - ▫️ **b** Ja, förbudet gäller bara efter skylten. / *Yes, the ban only applies after the sign.*
 - ✅ **c** Nej, förbudet gäller 20 meter före skylten. / *No, the ban applies 20 metres before the sign.*
 
-Förklaring: Utan markering gäller förbudet inom tjugo meter före och fem meter efter hållplatsmärket.
+Förklaring: Utan vägmarkering gäller förbudet 20 meter före och 5 meter efter skylten. Du får stanna för på- eller avstigning om du inte hindrar hållplatstrafiken.
 
-- Källa: `rf.trafikregler.parkering.hallplats-20-5` – TrF 3 kap. 54 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafikregler.parkering.hallplats-20-5` – TrF 3 kap. 54 § – https://lagen.nu/1998:1276#K3P54 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.096 · nivå 2 · parkering
@@ -3442,13 +3442,13 @@ Förklaring: Utan markering gäller förbudet inom tjugo meter före och fem met
 **Vilka fordon får parkeras på en laddplats?**
 *Which vehicles may park at a charging space?*
 
-- ▫️ **a** Alla fordon, om ingen annan väntar. / *Any vehicle, if nobody else is waiting.*
-- ✅ **b** Endast fordon som kan laddas externt med el. / *Only vehicles that can be externally charged with electricity.*
-- ▫️ **c** Endast taxibilar. / *Only taxis.*
+- ▫️ **a** Alla fordon om ingen väntar på att ladda. / *Any vehicle if nobody is waiting to charge.*
+- ✅ **b** Bara fordon som kan laddas utifrån för eldrift. / *Only vehicles that can run on an external charge.*
+- ▫️ **c** Bara elbilar som används som taxi. / *Only electric cars used as taxis.*
 
-Förklaring: På en laddplats får endast fordon som kan laddas externt med el parkeras eller stannas.
+Förklaring: För att parkera här måste fordonet kunna laddas utifrån för eldrift. Andra fordon får stanna för att släppa av eller ta upp passagerare.
 
-- Källa: `rf.trafikregler.parkering.laddplats` – TrF 3 kap. 54 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafikregler.parkering.laddplats` – TrF 3 kap. 54 § – https://lagen.nu/1998:1276#K3P54 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.097 · nivå 1 · parkering
@@ -3467,44 +3467,44 @@ Förklaring: Ett fordon får inte parkeras framför infarten till en fastighet.
 
 ### q.trafikregler.098 · nivå 2 · parkering
 
-**Får du parkera bredvid en bil som redan står parkerad vid körbanans kant (dubbelparkering)?**
-*May you park alongside a car already parked at the edge of the carriageway (double parking)?*
+**Får du parkera på körbanan bredvid en bil som redan står parkerad vid körbanans kant (dubbelparkering)?**
+*May you park on the carriageway alongside a car already parked at its edge (double parking)?*
 
-- ✅ **a** Nej. / *No.*
+- ✅ **a** Nej, inte bredvid en parkerad bil. / *No, not alongside a parked car.*
 - ▫️ **b** Ja, om du har varningsblinkers på. / *Yes, if your hazard lights are on.*
 - ▫️ **c** Ja, om det bara tar några minuter. / *Yes, if it only takes a few minutes.*
 
-Förklaring: Ett fordon får inte parkeras på körbanan bredvid ett annat fordon som parkerats vid körbanans kant.
+Förklaring: Du får inte dubbelparkera bredvid bilen. Förbudet gäller inte om fordonet vid kanten är en tvåhjulig cykel, moped eller motorcykel utan sidvagn.
 
-- Källa: `rf.trafikregler.parkering.dubbelparkering` – TrF 3 kap. 55 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafikregler.parkering.dubbelparkering` – TrF 3 kap. 55 § – https://lagen.nu/1998:1276#K3P55 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.099 · nivå 2 · olycka
 
-**Din bil får motorstopp och blir stående på körbanan på en väg med 90 km/h där man inte får stanna. Vad ska du göra enligt trafikförordningen?**
-*Your car breaks down on the carriageway of a 90 km/h road where stopping is prohibited. What does the Traffic Ordinance require you to do?*
+**Din bil måste ha varningstriangel. Den får motorstopp och blir stående på körbanan på en motorväg med 90 km/h. Vad kräver trafikförordningen att du gör?**
+*Your car must carry a warning triangle. It breaks down and is stuck on the carriageway of a motorway with a 90 km/h limit. What does the Traffic Ordinance require you to do?*
 
 - ▫️ **a** Bara slå på varningsblinkers. / *Only switch on the hazard lights.*
-- ▫️ **b** Ingenting, om du står kvar kort tid. / *Nothing, if you stay only briefly.*
+- ▫️ **b** Vänta med triangeln tills det blir mörkt. / *Wait until dark to put out the triangle.*
 - ✅ **c** Sätta ut varningstriangel. / *Place a warning triangle.*
 
-Förklaring: Föraren ska sätta ut varningstriangeln när fordonet blivit stående på körbanan där hastigheten är över 50 km/h och stannande inte är tillåtet.
+Förklaring: Din bil ska ha varningstriangel. Sätt ut den vid haveri på körbanan eller vägrenen där gränsen är över 50 km/h och vissa stopp- eller parkeringsförbud gäller. Motorväg är ett exempel.
 
-- Källa: `rf.trafikregler.olycka.triangel` – TrF 3 kap. 57 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafikregler.olycka.triangel` – TrF 3 kap. 57 § – https://lagen.nu/1998:1276#K3P57 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.100 · nivå 3 · olycka
 
-**Du har parkerat på en körbana i tät dimma så att andra förare har svårt att se bilen i tid. Vad ska du göra?**
-*You have parked on a carriageway in thick fog so that other drivers have trouble seeing the car in time. What should you do?*
+**Din bil ska ha varningstriangel. Du har parkerat på körbanan i tät dimma och andra förare har svårt att se bilen i tid. Vad ska du göra?**
+*Your car must carry a warning triangle. You’ve parked on the carriageway in thick fog and other drivers have trouble seeing the car in time. What must you do?*
 
 - ✅ **a** Sätta ut varningstriangel. / *Place a warning triangle.*
-- ▫️ **b** Lämna bilen eftersom du bara står en kort stund. / *Leave the car since you are only there briefly.*
-- ▫️ **c** Ingenting, bilen har ju parkeringsljus. / *Nothing; the car has parking lights.*
+- ▫️ **b** Låta triangeln ligga kvar om du står kort. / *Leave the triangle in the car if you park briefly.*
+- ▫️ **c** Bara tända parkeringsljuset. / *Only turn on the parking lights.*
 
-Förklaring: En varningstriangel ska också sättas ut när väder eller andra omständigheter gör det svårt för andra förare att se ett parkerat fordon i tid.
+Förklaring: Om bilen ska ha varningstriangel måste du sätta ut den när du parkerat på körbanan och andra förare har svårt att se bilen i tid, till exempel i dimma.
 
-- Källa: `rf.trafikregler.olycka.triangel-sikt` – TrF 3 kap. 57 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafikregler.olycka.triangel-sikt` – TrF 3 kap. 57 § – https://lagen.nu/1998:1276#K3P57 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.101 · nivå 1 · signalering
@@ -3565,58 +3565,58 @@ Förklaring: Den som kör om ska lämna ett betryggande avstånd i sidled.
 
 ### q.trafikregler.105 · nivå 2 · vagren
 
-**Det finns ingen cykelbana men en bred, lämplig vägren. Var ska en cyklist färdas?**
-*There is no cycle path but a wide, suitable hard shoulder. Where should a cyclist ride?*
+**Det finns ingen cykelbana men en bred, lämplig vägren. Var ska en vuxen cyklist färdas?**
+*There’s no cycle path but the shoulder is wide and suitable. Where must an adult cyclist ride?*
 
-- ✅ **a** På vägrenen. / *On the hard shoulder.*
+- ✅ **a** På vägrenen. / *On the shoulder.*
 - ▫️ **b** På körbanans mitt. / *In the middle of the carriageway.*
 - ▫️ **c** På gångbanan. / *On the footway.*
 
 Förklaring: När cykelbana saknas ska cyklar använda vägrenen om den är tillräckligt bred och lämplig.
 
-- Källa: `rf.trafikregler.vagren.cykel-moped` – TrF 3 kap. 12 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafikregler.vagren.cykel-moped` – TrF 3 kap. 12 § – https://lagen.nu/1998:1276#K3P12 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.106 · nivå 2 · vagren
 
 **Var ska en moped klass I köras om vägrenen är bred och lämplig?**
-*Where must a class I moped be ridden if the hard shoulder is wide and suitable?*
+*Where must a class I moped be ridden if the shoulder is wide and suitable?*
 
 - ▫️ **a** På körbanan, i mitten. / *On the carriageway, in the middle.*
-- ✅ **b** På vägrenen. / *On the hard shoulder.*
+- ✅ **b** På vägrenen. / *On the shoulder.*
 - ▫️ **c** På gångbanan. / *On the footway.*
 
 Förklaring: Moped klass I ska använda vägrenen om den är tillräckligt bred och lämplig.
 
-- Källa: `rf.trafikregler.vagren.moped1` – TrF 3 kap. 12 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafikregler.vagren.moped1` – TrF 3 kap. 12 § – https://lagen.nu/1998:1276#K3P12 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.107 · nivå 3 · vagren
 
 **En traktor som är konstruerad för högst 30 km/h kör på en väg med bred, lämplig vägren. Var ska den köras?**
-*A tractor built for at most 30 km/h drives on a road with a wide, suitable hard shoulder. Where must it be driven?*
+*A tractor built for a maximum of 30 km/h is on a road with a wide, suitable shoulder. Where must it be driven?*
 
-- ✅ **a** På vägrenen. / *On the hard shoulder.*
+- ✅ **a** På vägrenen. / *On the shoulder.*
 - ▫️ **b** På körbanan, så långt till höger som möjligt. / *On the carriageway, as far right as possible.*
 - ▫️ **c** Mitt på körbanan. / *In the middle of the carriageway.*
 
 Förklaring: Fordon konstruerade för högst 40 km/h ska använda vägrenen om den är tillräckligt bred och lämplig.
 
-- Källa: `rf.trafikregler.vagren.langsamma` – TrF 3 kap. 12 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafikregler.vagren.langsamma` – TrF 3 kap. 12 § – https://lagen.nu/1998:1276#K3P12 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.108 · nivå 3 · vagren
 
-**På en väg utan heldragen kantlinje: när får du tillfälligt använda vägrenen med personbil?**
-*On a road without a solid edge line: when may you temporarily use the hard shoulder with a car?*
+**Vägen saknar heldragen kantlinje. När får du tillfälligt använda vägrenen med personbil?**
+*The road has no solid edge line. When may you temporarily use the shoulder in a car?*
 
-- ▫️ **a** Aldrig, vägrenen är bara för cyklister. / *Never; the hard shoulder is for cyclists only.*
-- ✅ **b** När det behövs för att underlätta framkomligheten för annan trafik. / *When needed to help other traffic get through.*
+- ▫️ **a** Aldrig, vägrenen är bara för cyklister. / *Never, the shoulder is only for cyclists.*
+- ✅ **b** När det behövs för att släppa fram annan trafik. / *When necessary to let other traffic through.*
 - ▫️ **c** Alltid när du kör om. / *Always when overtaking.*
 
-Förklaring: Vägrenen får användas tillfälligt av andra fordon om det behövs för att underlätta framkomligheten.
+Förklaring: Här får du tillfälligt använda vägrenen om det behövs för att släppa fram andra. Det får du inte göra över en heldragen kantlinje.
 
-- Källa: `rf.trafikregler.vagren.tillfalligt` – TrF 3 kap. 12 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafikregler.vagren.tillfalligt` – TrF 3 kap. 12 § – https://lagen.nu/1998:1276#K3P12 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.109 · nivå 1 · cirkulationsplats
@@ -3649,16 +3649,16 @@ Förklaring: Håller du till höger ska du fortsätta genom korsningen och svän
 
 ### q.trafikregler.111 · nivå 1 · gaende
 
-**Du åker rullskridskor på en väg. Får du hålla i en bil som drar dig?**
-*You are roller-skating on a road. May you hold on to a car that pulls you?*
+**Du åker rullskridskor på en trafikerad gata. Får du hålla i en bil som drar dig?**
+*You’re roller-skating on a busy street. May you hold on to a car that pulls you along?*
 
 - ▫️ **a** Ja, om bilen kör långsamt. / *Yes, if the car drives slowly.*
 - ▫️ **b** Ja, om du har hjälm. / *Yes, if you wear a helmet.*
-- ✅ **c** Nej, du får inte låta dig dras av ett motordrivet fordon. / *No, you must not be towed by a motor vehicle.*
+- ✅ **c** Nej, inte på den här gatan. / *No, not on this street.*
 
-Förklaring: Den som åker rullskridskor eller liknande på väg får inte låta sig dras av ett motordrivet fordon.
+Förklaring: På rullskridskor får du normalt inte låta en bil dra dig. Ett undantag gäller på ägovägar och liknande vägar med lite trafik.
 
-- Källa: `rf.trafikregler.gaende.dras-ej` – TrF 3 kap. 4 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafikregler.gaende.dras-ej` – TrF 3 kap. 4 § – https://lagen.nu/1998:1276#K3P4 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.112 · nivå 2 · omkorning
@@ -3691,16 +3691,16 @@ Förklaring: Cyklande och mopedförare får köra om andra fordon än cykel och 
 
 ### q.trafikregler.114 · nivå 2 · omkorning
 
-**I vilket fall får du inte köra om?**
-*In which case must you not overtake?*
+**Du vill köra om i ett körfält där mötande trafik är tillåten. När är omkörningen förbjuden?**
+*You want to overtake in a lane where oncoming traffic is allowed. When is overtaking forbidden?*
 
-- ✅ **a** Om du inte efteråt kan köra tillbaka till höger utan fara för andra. / *If you cannot return to the right afterwards without danger to others.*
+- ✅ **a** Om du inte kan återgå åt höger utan fara för andra. / *If moving back to the right would put others at risk.*
 - ▫️ **b** Om fordonet framför kör långsammare än 30 km/h. / *If the vehicle ahead is driving slower than 30 km/h.*
 - ▫️ **c** Om du har kört efter fordonet i mer än en minut. / *If you have followed the vehicle for more than a minute.*
 
-Förklaring: Man får inte köra om om det inte går att köra tillbaka till högra delen av körbanan utan fara.
+Förklaring: Du måste kunna återgå åt höger utan fara för andra. Det kravet gäller inte om du kör om i ett körfält där mötande trafik är förbjuden.
 
-- Källa: `rf.trafikregler.omkorning.tillbaka-mojlighet` – TrF 3 kap. 36 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafikregler.omkorning.tillbaka-mojlighet` – TrF 3 kap. 36 § – https://lagen.nu/1998:1276#K3P36 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.115 · nivå 2 · omkorning
@@ -3733,16 +3733,16 @@ Förklaring: Vid ett bevakat övergångsställe ska föraren låta gående som g
 
 ### q.trafikregler.117 · nivå 2 · overgangsstalle
 
-**Du har just svängt i en korsning och ska passera ett bevakat övergångsställe. Vad gäller?**
-*You have just turned at a junction and will pass a supervised crossing. What applies?*
+**Efter en sväng i en korsning kommer du till ett bevakat övergångsställe. En gående ska just gå ut på grönt. Vad ska du göra?**
+*After turning at a junction, you reach a signal-controlled pedestrian crossing. Someone is about to step out on a green pedestrian signal. What must you do?*
 
 - ▫️ **a** Du har företräde eftersom du svängde först. / *You have priority because you turned first.*
-- ✅ **b** Kör långsamt och väj för gående som är på eller just ska gå ut på övergångsstället. / *Drive slowly and give way to pedestrians on or about to step onto the crossing.*
-- ▫️ **c** Du får köra i vanlig fart om ingen gående syns. / *You may drive at normal speed if no pedestrian is visible.*
+- ✅ **b** Kör sakta och väj för den gående. / *Drive slowly and give way to the pedestrian.*
+- ▫️ **c** Kör vidare i samma fart om du hinner före. / *Keep your speed if you can get across first.*
 
-Förklaring: Efter svängen ska du köra långsamt och väja för den som är på eller just ska gå ut på övergångsstället.
+Förklaring: Efter svängen ska du köra sakta och väja för gående som gått ut på rätt sätt eller just ska göra det.
 
-- Källa: `rf.trafikregler.overgangsstalle.bevakat-efter-svang` – TrF 3 kap. 60 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafikregler.overgangsstalle.bevakat-efter-svang` – TrF 3 kap. 60 § – https://lagen.nu/1998:1276#K3P60 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.118 · nivå 2 · overgangsstalle
@@ -3761,16 +3761,16 @@ Förklaring: Föraren ska anpassa körsättet så att hen inte tvingas stanna p�
 
 ### q.trafikregler.119 · nivå 3 · overgangsstalle
 
-**Du kör ut ur en rondell och en cyklist är på en obevakad cykelpassage vid avfarten. Vad gör du?**
-*You exit a roundabout and a cyclist is on an unsupervised cycle crossing at the exit. What do you do?*
+**Du kör ut ur en cirkulationsplats. En cyklist är på en obevakad cykelpassage vid avfarten. Vad gör du?**
+*You’re leaving a roundabout. A cyclist is on an uncontrolled cycle passage at the exit. What do you do?*
 
-- ▫️ **a** Kör före, du har ju ett körfält. / *Drive ahead; you have a lane.*
+- ▫️ **a** Kör först eftersom du är i ett körfält. / *Go first because you’re in a traffic lane.*
 - ✅ **b** Kör med låg hastighet och låter cyklisten passera. / *Drive slowly and let the cyclist pass.*
 - ▫️ **c** Tutar så att cyklisten skyndar sig. / *Sound the horn so the cyclist hurries.*
 
-Förklaring: Den som kör ut ur en cirkulationsplats ska passera en obevakad cykelpassage med låg hastighet och släppa fram cyklande.
+Förklaring: Kör sakta vid en obevakad cykelpassage efter en sväng i en korsning eller på väg ut ur en cirkulationsplats. Släpp fram cyklister och mopedförare som är på passagen eller just ska köra ut på den.
 
-- Källa: `rf.trafikregler.overgangsstalle.cykelpassage-efter-svang` – TrF 3 kap. 61 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafikregler.overgangsstalle.cykelpassage-efter-svang` – TrF 3 kap. 61 § – https://lagen.nu/1998:1276#K3P61 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.120 · nivå 1 · signalering
@@ -3784,7 +3784,7 @@ Förklaring: Den som kör ut ur en cirkulationsplats ska passera en obevakad cyk
 
 Förklaring: Föraren ska ge tecken med körriktningsvisaren vid start från vägkant, byte av körfält och svängning.
 
-- Källa: `rf.trafikregler.signalering.blinkers` – TrF 3 kap. 65 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafikregler.signalering.blinkers` – TrF 3 kap. 65 § – https://lagen.nu/1998:1276#K3P65 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.121 · nivå 1 · signalering
@@ -3817,16 +3817,16 @@ Förklaring: Teckengivningen ska upphöra så snart manövern är avslutad.
 
 ### q.trafikregler.123 · nivå 2 · signalering
 
-**Du ska stanna eller hastigt minska farten. Hur visar du det?**
-*You are about to stop or suddenly slow down. How do you show it?*
+**Din bil har fungerande bromsljus. Hur visar du att du ska stanna eller hastigt minska farten?**
+*Your car has working brake lights. How do you signal that you’re about to stop or slow down sharply?*
 
 - ✅ **a** Med stopplyktan (bromsljuset). / *With the brake light.*
 - ▫️ **b** Med höger körriktningsvisare. / *With the right indicator.*
 - ▫️ **c** Med helljus. / *With high beam.*
 
-Förklaring: En förare som ska stanna eller hastigt minska farten ska ge tecken med stopplyktan.
+Förklaring: Ge tecken i god tid med bromsljuset. Om fordonet saknar bromsljus ska du höja armen.
 
-- Källa: `rf.trafikregler.signalering.stopplykta` – TrF 3 kap. 65 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafikregler.signalering.stopplykta` – TrF 3 kap. 65 § – https://lagen.nu/1998:1276#K3P65 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.124 · nivå 3 · belysning
@@ -3929,30 +3929,30 @@ Förklaring: Dimbakljus får användas endast i dimma, kraftig nederbörd eller 
 
 ### q.trafikregler.131 · nivå 2 · belysning
 
-**Du parkerar vid en väg i mörker. Vilken belysning ska vara tänd?**
-*You park beside a road in the dark. Which lights must be on?*
+**Du parkerar bilen på körbanan i mörker. Vägen saknar belysning. Vilka lyktor ska vara tända?**
+*You park your car on the carriageway after dark. The road is unlit. Which lights must be on?*
 
-- ▫️ **a** Halvljus. / *Dipped headlights.*
-- ▫️ **b** Ingen, om du står kort. / *None, if you stand briefly.*
+- ▫️ **a** Halvljus och baklyktor. / *Dipped headlights and rear lights.*
+- ▫️ **b** Inga vid kort parkering. / *None for a short stay.*
 - ✅ **c** Parkerings- och baklyktor. / *Parking and rear lights.*
 
-Förklaring: Ett stannat eller parkerat fordon ska ha parkerings- och baklyktor tända i mörker, skymning och gryning.
+Förklaring: Tänd parkerings- och baklyktorna. Det behövs inte utanför både körbana och vägren eller om vägbelysningen gör att bilen syns tydligt i god tid.
 
-- Källa: `rf.trafikregler.belysning.parkeringsljus` – TrF 3 kap. 74 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafikregler.belysning.parkeringsljus` – TrF 3 kap. 74–75 §§ – https://lagen.nu/1998:1276#K3P75 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.132 · nivå 3 · belysning
 
-**En personbil (högst 6 m lång och 2 m bred) parkeras vid kanten av en väg med 50 km/h i mörker. Vad räcker?**
-*A car (at most 6 m long and 2 m wide) is parked at the edge of a 50 km/h road in the dark. What is sufficient?*
+**Du parkerar på körbanan längs kanten av en obelyst 50-väg i mörker. Bilen är högst 6 m lång och 2 m bred. Inget annat fordon är tillkopplat. Vilka lyktor räcker?**
+*After dark you park on the carriageway along the edge of an unlit road with a 50 km/h limit. The car is at most 6 m long and 2 m wide. No other vehicle is attached. Which lights are enough?*
 
-- ✅ **a** Parkerings- och baklyktor mot vägens mitt. / *Parking and rear lights on the side towards the middle of the road.*
-- ▫️ **b** Bara lyktor mot trottoaren. / *Only lights on the pavement side.*
-- ▫️ **c** Inga lyktor alls. / *No lights at all.*
+- ✅ **a** Parkerings- och baklyktor på sidan mot vägens mitt. / *Parking and rear lights on the side nearest the road centre.*
+- ▫️ **b** Parkerings- och baklyktor på sidan mot vägkanten. / *Parking and rear lights on the side nearest the verge.*
+- ▫️ **c** Inga lyktor när bilen står vid kanten. / *No lights when parked at the edge.*
 
-Förklaring: Ett fordon på högst 6 x 2 meter som parkeras vid en väg med högst 50 km/h behöver bara ha lyktorna tända mot vägens mitt.
+Förklaring: Här räcker lyktorna på sidan mot vägens mitt. Undantaget gäller vid högst 50 km/h och inom måtten 6 × 2 m. Det gäller inte med tillkopplat fordon.
 
-- Källa: `rf.trafikregler.belysning.parkeringsljus-en-sida` – TrF 3 kap. 74 § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.trafikregler.belysning.parkeringsljus-en-sida` – TrF 3 kap. 74 § – https://lagen.nu/1998:1276#K3P74 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.133 · nivå 3 · belysning
@@ -3971,16 +3971,16 @@ Förklaring: Vitt ljus får inte visas bakåt annat än vid backning eller arbet
 
 ### q.trafikregler.134 · nivå 1 · olycka
 
-**Du har kört på ett rådjur. Vad måste du göra?**
-*You have hit a roe deer. What must you do?*
+**Du har kört på ett rådjur med bilen. Vad måste du göra?**
+*You’ve hit a roe deer with your car. What must you do?*
 
 - ✅ **a** Ringa 112 och anmäla olyckan. / *Call 112 and report the accident.*
 - ▫️ **b** Köra vidare om bilen verkar hel. / *Drive on if the car seems intact.*
 - ▫️ **c** Anmäla den vid nästa polisstation en annan dag. / *Report it at a police station another day.*
 
-Förklaring: Kör man på vilt ska man ringa 112 och anmäla olyckan; att låta bli är olagligt.
+Förklaring: Anmälningsplikten gäller vissa djur, bland annat rådjur. Ring 112 direkt och märk ut platsen.
 
-- Källa: `rf.trafikregler.olycka.vilt-112` – Trafikverket Se upp för vilt på vägarna – https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/se-upp-for-vilt-pa-vagarna/ (fakta: pending)
+- Källa: `rf.trafikregler.olycka.vilt-112` – Polisen Viltolyckor – anmälningsplikt – https://polisen.se/lagar-och-regler/trafik-och-fordon/viltolyckor/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.135 · nivå 2 · olycka
@@ -3994,33 +3994,33 @@ Förklaring: Kör man på vilt ska man ringa 112 och anmäla olyckan; att låta 
 
 Förklaring: Remsan ska hängas på den sida där viltet försvann.
 
-- Källa: `rf.trafikregler.olycka.vilt-markera` – Trafikverket Viltolyckor – https://www.trafikverket.se/viltolyckor (fakta: pending)
+- Källa: `rf.trafikregler.olycka.vilt-markera` – Trafikverket Se upp för vilt på vägarna – viltolyckor – https://www.trafikverket.se/viltolyckor (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.136 · nivå 1 · olycka
 
-**Vad ska du göra på olycksplatsen efter en viltolycka, utöver att ringa?**
-*What should you do at the scene after a wildlife accident, besides phoning?*
+**Du har kört på ett rådjur som sprang in i skogen. Bilen står kvar på körbanan och är svår att se. Du har ringt 112. Vad ska du göra på platsen?**
+*You hit a roe deer that ran into the woods. Your car is stuck on the carriageway and is hard to see. You’ve called 112. What should you do at the scene?*
 
 - ▫️ **a** Bara slå på varningsblinkers. / *Only switch on the hazard lights.*
-- ▫️ **b** Leta rätt på djuret och flytta det. / *Find the animal and move it.*
+- ▫️ **b** Följa spåren och själv leta upp rådjuret. / *Follow the tracks and find the deer yourself.*
 - ✅ **c** Sätta ut varningstriangel och markera platsen. / *Place a warning triangle and mark the spot.*
 
-Förklaring: Efter en viltolycka ska man placera ut varningstriangel och markera olycksplatsen.
+Förklaring: Markera platsen på den sida där rådjuret försvann. Sätt ut en varningstriangel när det behövs för att varna andra, som här.
 
-- Källa: `rf.trafikregler.olycka.vilt-triangel` – Trafikverket Viltolyckor – https://www.trafikverket.se/viltolyckor (fakta: pending)
+- Källa: `rf.trafikregler.olycka.vilt-triangel` – Polisen Viltolyckor – https://polisen.se/lagar-och-regler/trafik-och-fordon/viltolyckor/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafikregler.137 · nivå 2 · olycka
 
-**Du körde på en älg som sprang iväg och inte verkade skadad. Måste du anmäla?**
-*You hit an elk that ran off and did not seem hurt. Must you report it?*
+**Du körde på en älg med bilen. Älgen sprang iväg och verkade oskadd. Måste du anmäla olyckan?**
+*You hit a moose with your car. It ran off and seemed unhurt. Must you report the accident?*
 
 - ▫️ **a** Nej, bara om djuret ligger kvar. / *No, only if the animal stays.*
-- ✅ **b** Ja, även om djuret inte är synligt skadat. / *Yes, even if the animal is not visibly injured.*
+- ✅ **b** Ja, även om älgen verkar oskadd. / *Yes, even if the moose seems unhurt.*
 - ▫️ **c** Nej, bara om bilen blivit skadad. / *No, only if your car is damaged.*
 
-Förklaring: En viltolycka ska anmälas även om djuret inte är synligt skadat.
+Förklaring: Kör du på en älg måste du genast ringa 112 även om älgen verkar oskadd. Anmälningsplikten gäller vissa djurarter.
 
 - Källa: `rf.trafikregler.olycka.vilt-oskadat` – Annat Naturvårdsverket – Trafikolyckor klövvilt – https://www.naturvardsverket.se/data-och-statistik/vilt/trafikolyckor-klovvilt (fakta: pending)
 - [ ] granskad och godkänd
@@ -4066,7 +4066,7 @@ Förklaring: Du får inte köra om du är så trött att du inte kan köra säke
 
 Förklaring: Du får inte använda mobilen eller annan kommunikationsutrustning i handen när du kör bil på väg.
 
-- Källa: `rf.personliga.mobil.ej-halla` – TrF 4 kap. 10 e § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.personliga.mobil.ej-halla` – TrF 4 kap. 10 e § – https://lagen.nu/1998:1276#K4P10e (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.personliga.003 · nivå 3 · mobil
@@ -4081,7 +4081,7 @@ Förklaring: Du får inte använda mobilen eller annan kommunikationsutrustning 
 
 Förklaring: Även med handsfree får du bara prata i mobilen om det inte påverkar körningen negativt.
 
-- Källa: `rf.personliga.mobil.ej-menligt` – TrF 4 kap. 10 e § – https://lagen.nu/1998:1276 (fakta: pending)
+- Källa: `rf.personliga.mobil.ej-menligt` – TrF 4 kap. 10 e § – https://lagen.nu/1998:1276#K4P10e (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.personliga.004 · nivå 1 · alkohol-droger
@@ -4297,7 +4297,7 @@ Förklaring: Normalt krävs tio år utan anfall och utan behandling med epilepsi
 
 Förklaring: När du tar B som första behörighet är prövotiden två år från dagen för godkänt förarprov.
 
-- Källa: `rf.personliga.provotid.tva-ar` – Transportstyrelsen Nytt körkort efter återkallelse – https://www.transportstyrelsen.se/sv/vagtrafik/korkort/forlorat-korkort/nytt-korkort-efter-aterkallelse/ (fakta: pending)
+- Källa: `rf.personliga.provotid.tva-ar` – Lag Körkortslag (1998:488), 3 kap. 18 § – https://lagen.nu/1998:488#K3P18 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.personliga.019 · nivå 3 · provotid
@@ -4354,7 +4354,7 @@ Förklaring: Handledaren ska ha fyllt 24 år.
 
 Förklaring: Du ska ha haft behörighet för det fordonsslag ni ska övningsköra med i sammanlagt minst fem av de senaste tio åren.
 
-- Källa: `rf.personliga.handledare.fem-av-tio` – Transportstyrelsen Introduktionsutbildningen tas bort – det här behöver du ha koll på (2026) – https://www.transportstyrelsen.se/sv/om-oss/pressrum/nyhetsarkiv/2026/introduktionsutbildningen-tas-bort--det-har-behover-du-ha-koll-pa/ (fakta: pending)
+- Källa: `rf.personliga.handledare.fem-av-tio` – Transportstyrelsen Handledare – krav på handledare – https://www.transportstyrelsen.se/sv/vagtrafik/korkort/ta-korkort/handledarskap-och-ovningskorning/handledare/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.personliga.023 · nivå 2 · handledare
@@ -4369,7 +4369,7 @@ Förklaring: Du ska ha haft behörighet för det fordonsslag ni ska övningskör
 
 Förklaring: För att övningsköra med personbil utan släp behöver du ha fyllt 16 år och ha ett giltigt körkortstillstånd.
 
-- Källa: `rf.personliga.handledare.elev` – Transportstyrelsen Introduktionsutbildningen tas bort – det här behöver du ha koll på (2026) – https://www.transportstyrelsen.se/sv/om-oss/pressrum/nyhetsarkiv/2026/introduktionsutbildningen-tas-bort--det-har-behover-du-ha-koll-pa/ (fakta: pending)
+- Källa: `rf.personliga.handledare.elev` – Lag Körkortslag (1998:488), 4 kap. 1–2 §§ – https://lagen.nu/1998:488#K4P2 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.personliga.024 · nivå 3 · handledare
@@ -4411,7 +4411,7 @@ Förklaring: Transportstyrelsen måste godkänna dig som handledare för varje e
 
 Förklaring: Vid privat övningskörning måste Transportstyrelsen ha godkänt handledaren för dig. Annars räknas det som olovlig körning.
 
-- Källa: `rf.personliga.handledare.olovlig` – Transportstyrelsen Måste handledare och elev gå utbildning vid samma tillfälle – https://www.transportstyrelsen.se/sv/vagtrafik/korkort/handledare/handledarskap/maste-handledare-och-elev-ga-utbildning-vid-samma-tillfalle (fakta: pending)
+- Källa: `rf.personliga.handledare.olovlig` – Transportstyrelsen Handledare – olovlig körning – https://www.transportstyrelsen.se/sv/vagtrafik/korkort/ta-korkort/handledarskap-och-ovningskorning/handledare/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.personliga.027 · nivå 3 · handledare
@@ -4425,7 +4425,7 @@ Förklaring: Vid privat övningskörning måste Transportstyrelsen ha godkänt h
 
 Förklaring: Förutom böter riskerar du att få körkortstillståndet återkallat vid olovlig körning.
 
-- Källa: `rf.personliga.handledare.olovlig-foljder` – Transportstyrelsen Måste handledare och elev gå utbildning vid samma tillfälle – https://www.transportstyrelsen.se/sv/vagtrafik/korkort/handledare/handledarskap/maste-handledare-och-elev-ga-utbildning-vid-samma-tillfalle (fakta: pending)
+- Källa: `rf.personliga.handledare.olovlig-foljder` – Transportstyrelsen Handledare – olovlig körning – https://www.transportstyrelsen.se/sv/vagtrafik/korkort/ta-korkort/handledarskap-och-ovningskorning/handledare/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.personliga.028 · nivå 3 · handledare

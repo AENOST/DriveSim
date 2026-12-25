@@ -49,8 +49,8 @@
     "type": "mcq_single",
     "difficulty": 1,
     "stem": {
-      "sv": "Vilket mönsterdjup krävs som minst på vinterdäck på en personbil?",
-      "en": "What minimum tread depth is required on winter tyres on a car?"
+      "sv": "Det är vinterväglag i januari. Din personbil har en totalvikt på högst 3 500 kg. Vilket är minsta tillåtna mönsterdjup på vinterdäcken?",
+      "en": "It’s January and winter road conditions apply. Your car has a gross vehicle weight of up to 3,500 kg. What’s the minimum legal tread depth on its winter tyres?"
     },
     "options": [
       {
@@ -84,8 +84,8 @@
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Vinterdäck på personbil ska ha minst 3 mm mönsterdjup.",
-      "en": "Winter tyres on a car must have at least 3 mm tread depth."
+      "sv": "Vid vinterväglag 1 december–31 mars krävs minst 3 mm på personbilar med en totalvikt på högst 3 500 kg.",
+      "en": "From 1 December to 31 March in winter road conditions, cars with a gross vehicle weight of up to 3,500 kg need at least 3 mm of tread."
     },
     "fact_ids": [
       "rf.fordon.dack.vinter-3mm"
@@ -99,8 +99,8 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Det är den 15 januari och vägen är täckt av snö. Vad gäller för din personbil?",
-      "en": "It is 15 January and the road is covered in snow. What applies to your car?"
+      "sv": "Du kör din nya personbil till skolan den 15 januari. Vägen är snötäckt. Bilen saknar utrustning som kan ersätta vinterdäck. Vad gäller?",
+      "en": "You’re driving your new car to school on 15 January. The road is covered in snow. Your car has no equipment that can replace winter tyres. What applies?"
     },
     "options": [
       {
@@ -127,8 +127,8 @@
     ],
     "correct": "b",
     "explanation": {
-      "sv": "Mellan 1 december och 31 mars krävs vinterdäck på personbil vid vinterväglag.",
-      "en": "Between 1 December and 31 March a car needs winter tyres in winter road conditions."
+      "sv": "Vid vinterväglag 1 december–31 mars krävs normalt vinterdäck eller likvärdig utrustning. Bland annat är bilar av en årsmodell som är minst 30 år gammal undantagna.",
+      "en": "In winter road conditions from 1 December to 31 March, you normally need winter tyres or equivalent equipment. Cars whose model year is at least 30 years old are among the exceptions."
     },
     "fact_ids": [
       "rf.fordon.dack.vinter-period"
@@ -227,8 +227,8 @@
     ],
     "correct": "a",
     "explanation": {
-      "sv": "Dubbdäck får användas 1 oktober–15 april, och även under annan tid om det är eller befaras bli vinterväglag.",
-      "en": "Studded tyres may be used 1 October–15 April, and at other times if winter conditions exist or are expected."
+      "sv": "Dubbdäck är tillåtna 1 oktober–15 april och annars om det är eller väntas bli vinterväglag. Följ lokala förbud mot dubbdäck.",
+      "en": "Studded tyres are allowed from 1 October to 15 April and at other times if winter road conditions exist or are expected. Obey local bans on studded tyres."
     },
     "fact_ids": [
       "rf.fordon.dack.dubbdack-tillatna"
@@ -335,36 +335,36 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Hur ska dubbfria vinterdäck vara märkta?",
-      "en": "How must studless winter tyres be marked?"
+      "sv": "Vilken märkning krävs på dubbfria vinterdäck på en personbil med en totalvikt på högst 3 500 kg?",
+      "en": "Which marking is required on studless winter tyres on a car with a gross vehicle weight of up to 3,500 kg?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Med symbolen solen",
-          "en": "With a sun symbol"
+          "sv": "Sol bakom ett moln",
+          "en": "Sun behind a cloud"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Med symbolen alptopp/snöflinga",
-          "en": "With the alpine-peak/snowflake symbol"
+          "sv": "Alptopp och snöflinga",
+          "en": "Mountain and snowflake"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Med texten \"ECO\"",
-          "en": "With the text \"ECO\""
+          "sv": "Bokstäverna ECO",
+          "en": "The letters ECO"
         }
       }
     ],
     "correct": "b",
     "explanation": {
-      "sv": "Dubbfria vinterdäck ska vara märkta med symbolen alptopp/snöflinga.",
-      "en": "Studless winter tyres must carry the alpine-peak/snowflake symbol."
+      "sv": "På lätta personbilar ska dubbfria vinterdäck ha symbolen alptopp med snöflinga (3PMSF). På släp med en totalvikt på högst 3 500 kg godtas även M+S-däck gjorda för vinterkörning till och med 30 november 2028.",
+      "en": "Studless winter tyres on light cars need the mountain and snowflake symbol (3PMSF). On trailers with a gross weight of up to 3,500 kg, M+S tyres made for winter driving also qualify through 30 November 2028."
     },
     "fact_ids": [
       "rf.fordon.dack.markning"
@@ -428,51 +428,8 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "När ska en ny personbil senast kontrollbesiktas första gången?",
-      "en": "When must a new car at the latest have its first inspection?"
-    },
-    "options": [
-      {
-        "id": "a",
-        "text": {
-          "sv": "Senast 12 månader efter första registreringen",
-          "en": "No later than 12 months after first registration"
-        }
-      },
-      {
-        "id": "b",
-        "text": {
-          "sv": "Senast 36 månader efter den månad då den först togs i trafik",
-          "en": "No later than 36 months after the month it was first put into service"
-        }
-      },
-      {
-        "id": "c",
-        "text": {
-          "sv": "Senast 24 månader efter inköpet",
-          "en": "No later than 24 months after purchase"
-        }
-      }
-    ],
-    "correct": "b",
-    "explanation": {
-      "sv": "Första kontrollbesiktningen sker senast 36 månader efter den månad bilen först togs i trafik.",
-      "en": "The first inspection is due no later than 36 months after the month the car was first put into service."
-    },
-    "fact_ids": [
-      "rf.fordon.besiktning.forsta-36"
-    ],
-    "review": "pending"
-  },
-  {
-    "id": "q.fordon.011",
-    "area": "fordon",
-    "topic": "besiktning",
-    "type": "mcq_single",
-    "difficulty": 2,
-    "stem": {
-      "sv": "Hur lång tid får det som mest gå mellan första och andra kontrollbesiktningen?",
-      "en": "What is the maximum time between the first and the second inspection?"
+      "sv": "En ny personbil eller lastbil har en totalvikt på högst 3 500 kg. När ska den senast besiktas första gången enligt huvudregeln? Räkna från månaden då den först togs i trafik.",
+      "en": "A new car or lorry has a gross vehicle weight of up to 3,500 kg. What’s the normal deadline for its first inspection? Count from the month it first entered service."
     },
     "options": [
       {
@@ -492,8 +449,51 @@
       {
         "id": "c",
         "text": {
-          "sv": "24 månader efter månaden för den första besiktningen",
-          "en": "24 months after the month of the first inspection"
+          "sv": "24 månader",
+          "en": "24 months"
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "För personbilar och lastbilar med en totalvikt på högst 3 500 kg är gränsen normalt 36 månader efter den månad då fordonet först togs i trafik.",
+      "en": "For cars and lorries with a gross vehicle weight of up to 3,500 kg, the normal deadline is 36 months after the month the vehicle first entered service."
+    },
+    "fact_ids": [
+      "rf.fordon.besiktning.forsta-36"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.fordon.011",
+    "area": "fordon",
+    "topic": "besiktning",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "En personbil eller lastbil har en totalvikt på högst 3 500 kg. När ska den senast besiktas andra gången enligt huvudregeln? Räkna från månaden för den första besiktningen.",
+      "en": "A car or lorry has a gross vehicle weight of up to 3,500 kg. What’s the normal deadline for its second inspection? Count from the month of the first inspection."
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "12 månader",
+          "en": "12 months"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "36 månader",
+          "en": "36 months"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "24 månader",
+          "en": "24 months"
         }
       }
     ],
@@ -514,43 +514,43 @@
     "type": "mcq_single",
     "difficulty": 3,
     "stem": {
-      "sv": "Efter den andra kontrollbesiktningen ska en personbil besiktas igen senast:",
-      "en": "After the second inspection a car must be inspected again at the latest:"
+      "sv": "En personbil eller lastbil med en totalvikt på högst 3 500 kg har besiktats för andra gången. När ska den senast besiktas igen enligt huvudregeln? Räkna från besiktningsmånaden.",
+      "en": "A car or lorry with a gross vehicle weight of up to 3,500 kg has had its second inspection. What’s the normal deadline for the next one? Count from the inspection month."
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "14 månader efter månaden för föregående besiktning",
-          "en": "14 months after the month of the previous inspection"
+          "sv": "14 månader",
+          "en": "14 months"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "24 månader efter föregående besiktning",
-          "en": "24 months after the previous inspection"
+          "sv": "24 månader",
+          "en": "24 months"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "36 månader efter föregående besiktning",
-          "en": "36 months after the previous inspection"
+          "sv": "36 månader",
+          "en": "36 months"
         }
       },
       {
         "id": "d",
         "text": {
-          "sv": "8 månader efter föregående besiktning",
-          "en": "8 months after the previous inspection"
+          "sv": "8 månader",
+          "en": "8 months"
         }
       }
     ],
     "correct": "a",
     "explanation": {
-      "sv": "Därefter gäller 14 månader efter den månad då föregående besiktning gjordes.",
-      "en": "After that, 14 months after the month of the previous inspection."
+      "sv": "Efter andra besiktningen gäller normalt högst 14 månader från månaden för den senaste besiktningen.",
+      "en": "After the second inspection, the normal deadline is 14 months after the month of the last inspection."
     },
     "fact_ids": [
       "rf.fordon.besiktning.darefter-14"
@@ -779,8 +779,8 @@
     "type": "mcq_single",
     "difficulty": 1,
     "stem": {
-      "sv": "Vilken försäkring måste alla motordrivna fordon i trafik ha?",
-      "en": "Which insurance must every motor vehicle in traffic have?"
+      "sv": "Vilken försäkring måste en privatägd personbil i trafik ha?",
+      "en": "Which insurance must a privately owned car used in traffic have?"
     },
     "options": [
       {
@@ -807,8 +807,8 @@
     ],
     "correct": "a",
     "explanation": {
-      "sv": "Alla motordrivna fordon som används i trafik ska vara trafikförsäkrade.",
-      "en": "All motor vehicles used in traffic must have traffic insurance."
+      "sv": "En privatbil i trafik måste ha trafikförsäkring. Vissa andra motordrivna fordon är undantagna, till exempel de som är byggda för att föras av gående.",
+      "en": "A private car used in traffic must have third-party traffic insurance. Some other motor-powered vehicles are exempt, such as those designed to be operated by someone on foot."
     },
     "fact_ids": [
       "rf.fordon.forsakring.obligatorisk"
@@ -822,8 +822,8 @@
     "type": "mcq_single",
     "difficulty": 1,
     "stem": {
-      "sv": "Vem ska teckna trafikförsäkringen för ett fordon?",
-      "en": "Who must take out traffic insurance for a vehicle?"
+      "sv": "En vuxen är registrerad ägare till sin påställda bil och lånar ut den till en vän över helgen. Vem ansvarar för trafikförsäkringen?",
+      "en": "An adult is the registered owner of a car that’s in use and lends it to a friend for the weekend. Who is responsible for its traffic insurance?"
     },
     "options": [
       {
@@ -850,8 +850,8 @@
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Det är fordonets registrerade ägare som ska teckna trafikförsäkring.",
-      "en": "The registered owner must take out traffic insurance."
+      "sv": "Här ansvarar ägaren. Vid vissa kreditköp och långtidsavtal ansvarar innehavaren. För en minderårig utan rätt att köra bilen ansvarar den registrerade förmyndaren.",
+      "en": "Here the owner is responsible. For certain credit purchases and long-term agreements, the holder is responsible. For a minor without a licence to drive the car, the registered guardian is responsible."
     },
     "fact_ids": [
       "rf.fordon.forsakring.agare"
@@ -865,15 +865,15 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Din bil är avställd. Behöver du teckna trafikförsäkring?",
-      "en": "Your car is declared off road. Do you need to take out traffic insurance?"
+      "sv": "Din avställda bil står oanvänd i garaget. Behöver den trafikförsäkring då?",
+      "en": "Your car is declared off road and sits unused in the garage. Does it need traffic insurance then?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Nej, inte så länge den är avställd.",
-          "en": "No, not while it is declared off road."
+          "sv": "Nej, inte när den står så.",
+          "en": "No, not while stored like this."
         }
       },
       {
@@ -893,8 +893,8 @@
     ],
     "correct": "a",
     "explanation": {
-      "sv": "Är fordonet avställt behöver man inte teckna trafikförsäkring.",
-      "en": "You do not need traffic insurance for a vehicle declared off road."
+      "sv": "En avställd bil som inte används behöver normalt ingen trafikförsäkring. För en tillåten resa till eller från närmaste besiktning krävs däremot trafikförsäkring.",
+      "en": "A car declared off road and left unused normally needs no traffic insurance. A permitted trip to or from the nearest inspection station does require it."
     },
     "fact_ids": [
       "rf.fordon.forsakring.avstalld"
@@ -908,15 +908,15 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Vad ersätter trafikförsäkringen inte?",
-      "en": "What does traffic insurance not compensate?"
+      "sv": "Du orsakar en olycka. Vilken skada ersätter inte din egen trafikförsäkring?",
+      "en": "You cause an accident. Which damage does your own third-party traffic insurance leave uncovered?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Sakskador på ett annat fordon som du orsakat.",
-          "en": "Property damage to another vehicle that you caused."
+          "sv": "Skador på en annan persons bil.",
+          "en": "Damage to someone else’s car."
         }
       },
       {
@@ -929,15 +929,15 @@
       {
         "id": "c",
         "text": {
-          "sv": "Skador på en lyktstolpe du kört in i.",
-          "en": "Damage to a lamp post you drove into."
+          "sv": "Skador på kommunens lyktstolpe.",
+          "en": "Damage to the council’s lamp post."
         }
       }
     ],
     "correct": "b",
     "explanation": {
-      "sv": "Trafikförsäkringen ersätter inte skador på det egna fordonet.",
-      "en": "Traffic insurance does not cover damage to your own vehicle."
+      "sv": "Din trafikförsäkring ersätter inte skador på din egen bil. Om en annan förare orsakar olyckan kan den förarens trafikförsäkring göra det.",
+      "en": "Your third-party traffic insurance doesn’t cover damage to your own car. If another driver causes the accident, their insurance may cover it."
     },
     "fact_ids": [
       "rf.fordon.forsakring.egna-skador"
@@ -1166,36 +1166,36 @@
     "type": "mcq_single",
     "difficulty": 3,
     "stem": {
-      "sv": "Samma last som sticker ut bakom bilen, men nu i mörker. Hur ska den märkas ut?",
-      "en": "The same load projecting behind the car, now in the dark. How must it be marked?"
+      "sv": "Du kör i mörker. Lasten sticker ut 1,2 meter framför bilen och 1,2 meter bakom den. Vilka färger ska lyktorna och reflexerna ha längst ut på lasten?",
+      "en": "You’re driving in the dark. Your load projects 1.2 metres in front of the car and 1.2 metres behind it. What colours must the lights and reflectors at the ends of the load be?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Framtill med vitt ljus och vita reflexer, baktill med rött ljus och röda reflexer.",
-          "en": "At the front with white light and white reflectors, at the rear with red light and red reflectors."
+          "sv": "Vitt fram och rött bak.",
+          "en": "White at the front and red at the rear."
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Med en röd flagga på lasten.",
-          "en": "With a red flag on the load."
+          "sv": "Rött fram och vitt bak.",
+          "en": "Red at the front and white at the rear."
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Det räcker att bilens baklyktor är tända.",
-          "en": "It is enough that the car's rear lights are on."
+          "sv": "Rött både fram och bak.",
+          "en": "Red at both front and rear."
         }
       }
     ],
     "correct": "a",
     "explanation": {
-      "sv": "I mörker ska utskjutande last märkas med lykta och reflexer: vitt framtill, rött baktill.",
-      "en": "In the dark a projecting load must be marked with lamp and reflectors: white at the front, red at the rear."
+      "sv": "Här måste båda ändarna märkas ut. I mörker, skymning, gryning och vid dålig sikt krävs vitt ljus och vita reflexer fram samt rött ljus och röda reflexer bak.",
+      "en": "Both ends need marking here. In darkness, at dusk or dawn and in poor visibility, use white lights and reflectors at the front and red lights and reflectors at the rear."
     },
     "fact_ids": [
       "rf.fordon.lastning.utskjutande-mork"
@@ -1209,8 +1209,8 @@
     "type": "mcq_single",
     "difficulty": 3,
     "stem": {
-      "sv": "Lasten sticker ut 30 centimeter i sidled utanför fordonet och syns inte tydligt för andra. Vad gäller?",
-      "en": "The load sticks out 30 cm sideways beyond the vehicle and is not clearly visible to others. What applies?"
+      "sv": "Du kör på en enskild väg. Lasten sticker ut 30 cm åt sidan och syns inte tydligt för andra. Vad gäller för märkningen?",
+      "en": "You’re driving on a private road. The load sticks out 30 cm to the side and isn’t clearly visible to others. What marking is required?"
     },
     "options": [
       {
@@ -1223,8 +1223,8 @@
       {
         "id": "b",
         "text": {
-          "sv": "Du ska köra på vägrenen.",
-          "en": "You must drive on the hard shoulder."
+          "sv": "Det räcker att märka ut bilens bakruta.",
+          "en": "Marking the car’s rear window is enough."
         }
       },
       {
@@ -1237,8 +1237,8 @@
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Last som skjuter ut mer än 20 cm i sidled ska vara tydligt utmärkt om den inte tydligt syns för andra.",
-      "en": "A load projecting more than 20 cm sideways must be clearly marked unless it is clearly visible to others."
+      "sv": "Last som sticker ut mer än 20 cm åt sidan ska märkas ut. Tydligt synliga delar kan undantas, men inte i mörker, skymning, gryning eller när förhållandena kräver märkning.",
+      "en": "Mark a load that projects more than 20 cm to the side. Clearly visible parts can be exempt, but not in darkness, at dusk or dawn, or when conditions require marking."
     },
     "fact_ids": [
       "rf.fordon.lastning.sidled"
@@ -1382,43 +1382,43 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Hur får du köra ett fordon som har inträtt körförbud på grund av utebliven besiktning?",
-      "en": "How may you drive a vehicle with an automatic driving ban due to a missed inspection?"
+      "sv": "Din påställda bil har fått automatiskt körförbud efter en missad besiktning. Du tar kortast lämpliga väg. Vart får du köra?",
+      "en": "Your car is registered for use but has an automatic driving ban after a missed inspection. You take the shortest suitable route. Where may you drive?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Som vanligt, men bara i dagsljus.",
-          "en": "As usual, but only in daylight."
+          "sv": "Till jobbet och hem i dagsljus.",
+          "en": "To work and back in daylight."
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Bara kortast lämpliga väg till verkstad för reparation och till besiktningsföretag, om fordonet är påställt.",
-          "en": "Only the shortest suitable route to a workshop for repair and to an inspection company, if the vehicle is registered as in use."
+          "sv": "Till reparation på verkstad eller kontrollbesiktning.",
+          "en": "To a workshop for repairs or to an inspection."
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Inte alls – fordonet måste alltid bärgas.",
-          "en": "Not at all – the vehicle must always be towed."
+          "sv": "Ingenstans, bilen måste alltid bärgas.",
+          "en": "Nowhere, the car always needs recovery."
         }
       },
       {
         "id": "d",
         "text": {
-          "sv": "Bara till närmaste bensinstation.",
-          "en": "Only to the nearest petrol station."
+          "sv": "Till närmaste bensinstation för att tanka.",
+          "en": "To the nearest petrol station for fuel."
         }
       }
     ],
     "correct": "b",
     "explanation": {
-      "sv": "Med inträtt körförbud får fordonet bara köras kortast lämpliga väg till verkstad och till besiktning. Bärgning krävs vid meddelat körförbud.",
-      "en": "With an automatic driving ban the vehicle may only be driven the shortest suitable route to a workshop and to inspection. Towing is required for an issued driving ban."
+      "sv": "Med det här körförbudet får en påställd bil köras kortast lämpliga väg till reparation eller kontrollbesiktning. Är bilen avställd gäller bara kortast lämpliga väg till närmaste besiktning.",
+      "en": "Under this ban, a car registered for use may take the shortest suitable route to repairs or inspection. A car declared off road may only take the shortest suitable route to the nearest inspection station."
     },
     "fact_ids": [
       "rf.fordon.besiktning.korforbud-vag"
@@ -1475,36 +1475,36 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Vad innebär det att fordonet föreläggs om efterkontroll?",
-      "en": "What does it mean that a vehicle is ordered to a re-inspection?"
+      "sv": "Bilen blir underkänd vid besiktningen utan att få körförbud. Du får ett krav på efterkontroll. Vad måste du göra?",
+      "en": "Your car fails its inspection without a driving ban. You’re told it needs a follow-up check. What must you do?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Fordonet måste genast ställas av.",
-          "en": "The vehicle must be declared off road immediately."
+          "sv": "Ställa av bilen direkt och lämna in skyltarna.",
+          "en": "Declare it off road immediately and hand in the plates."
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Fordonet får aldrig användas igen.",
-          "en": "The vehicle may never be used again."
+          "sv": "Skrota bilen eftersom den inte får användas igen.",
+          "en": "Scrap it because it can never be used again."
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Bristerna är för stora för godkänt men inte så allvarliga att körförbud meddelas; de ska åtgärdas och fordonet komma tillbaka inom viss tid.",
-          "en": "The defects are too serious for approval but not serious enough for a driving ban; they must be fixed and the vehicle return within a set time."
+          "sv": "Åtgärda felen snarast och ordna kontroll i tid.",
+          "en": "Fix the faults promptly and arrange a check in time."
         }
       }
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Vid efterkontroll ska bristerna åtgärdas och fordonet kontrolleras igen inom föreskriven tid.",
-      "en": "At a re-inspection the defects must be fixed and the vehicle checked again within the set time."
+      "sv": "Du kan återvända till besiktningen. En ackrediterad verkstad kan också reparera bilen, kontrollera arbetet och skicka in ett intyg i tid.",
+      "en": "You can return to the inspection station. An accredited workshop can also repair the car, check the work and submit a certificate by the deadline."
     },
     "fact_ids": [
       "rf.fordon.besiktning.efterkontroll"
@@ -1647,43 +1647,43 @@
     "type": "mcq_single",
     "difficulty": 3,
     "stem": {
-      "sv": "Du låter kontrollbesikta bilen långt före sista datum. När börjar tiden till nästa besiktning räknas?",
-      "en": "You have your car officially inspected well before the deadline. When does the next inspection period start?"
+      "sv": "Du besiktar en personbil eller lastbil med en totalvikt på högst 3 500 kg långt före sista datum. Från vilken månad räknas tiden till nästa besiktning?",
+      "en": "You have a car or lorry with a gross vehicle weight of up to 3,500 kg inspected well before the deadline. Which month starts the next inspection period?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Från den ursprungliga månaden – en tidig besiktning ändrar inget.",
-          "en": "From the original month – an early inspection changes nothing."
+          "sv": "Från månaden då fristen skulle ha gått ut.",
+          "en": "From the month of the original deadline."
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Från den månad då besiktningen genomfördes.",
-          "en": "From the month in which the inspection was carried out."
+          "sv": "Från månaden då fordonet besiktades.",
+          "en": "From the month of the inspection."
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Från årsskiftet.",
-          "en": "From the turn of the year."
+          "sv": "Från januari nästa år.",
+          "en": "From January next year."
         }
       },
       {
         "id": "d",
         "text": {
-          "sv": "Från den dag registreringsbeviset utfärdades.",
-          "en": "From the day the registration certificate was issued."
+          "sv": "Från månaden då registreringsbeviset utfärdades.",
+          "en": "From the month the registration certificate was issued."
         }
       }
     ],
     "correct": "b",
     "explanation": {
-      "sv": "Tiden till nästa besiktning räknas från den månad då fordonet genomförde en kontrollbesiktning.",
-      "en": "The time to the next inspection is counted from the month in which the vehicle was inspected."
+      "sv": "Räkna från den månad då fordonet faktiskt besiktades, även om du var tidigt ute.",
+      "en": "Count from the month the vehicle was actually inspected, even if you went early."
     },
     "fact_ids": [
       "rf.fordon.besiktning.tidigare"
@@ -1783,36 +1783,36 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Vad ska en anmälan om ägarbyte innehålla?",
-      "en": "What must a notification of change of ownership contain?"
+      "sv": "Ni anmäler ett ägarbyte på registreringsbeviset. Ni har fyllt i köparens uppgifter och datumet för ägarbytet. Vem ska skriva under?",
+      "en": "You’re reporting a change of ownership on the registration certificate. You’ve filled in the buyer’s details and the transfer date. Who must sign?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Bara säljarens underskrift.",
-          "en": "Only the seller signature."
+          "sv": "Enbart den som säljer bilen.",
+          "en": "Only the person selling the car."
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Endast köparens personnummer.",
-          "en": "Only the buyer personal number."
+          "sv": "Enbart den som köper bilen.",
+          "en": "Only the person buying the car."
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Köparens uppgifter, datum för äganderättens övergång och underskrift av både säljare och köpare.",
-          "en": "The buyer details, the date ownership passes, and signatures of both seller and buyer."
+          "sv": "Både säljaren och köparen.",
+          "en": "Both seller and buyer."
         }
       }
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Anmälan ska bland annat ha köparens uppgifter, datum och båda parters underskrifter.",
-      "en": "The notification must include the buyer details, the date and both parties signatures."
+      "sv": "På papper ska både köpare och säljare skriva under. Ange också köparens uppgifter och datumet då bilen byter ägare.",
+      "en": "On paper, both buyer and seller must sign. Include the buyer’s details and the date ownership changes."
     },
     "fact_ids": [
       "rf.fordon.agarbyte.anmalan-innehall"
@@ -1826,43 +1826,43 @@
     "type": "mcq_single",
     "difficulty": 3,
     "stem": {
-      "sv": "Hur anmäls ett ägarbyte när minst en part är ett företag med organisationsnummer?",
-      "en": "How is a change of ownership notified when at least one party is a company with an organisation number?"
+      "sv": "Du säljer din bil direkt till ett företag med organisationsnummer. Ingen fordonshandlare är inblandad. Hur anmäler ni ägarbytet till Transportstyrelsen?",
+      "en": "You sell your car directly to a company with an organisation number. No vehicle dealer is involved. How do you report the transfer to Transportstyrelsen?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Det går bara att anmäla muntligt hos besiktningsföretaget.",
-          "en": "It can only be notified orally at the inspection company."
+          "sv": "Meddela besiktningsföretaget muntligt.",
+          "en": "Tell the inspection company verbally."
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Ingen anmälan behövs för företag.",
-          "en": "No notification is needed for companies."
+          "sv": "Företag behöver inte anmäla ägarbyte.",
+          "en": "Companies don’t need to report a transfer."
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "På det senast utfärdade registreringsbeviset del 2, som skickas in till Transportstyrelsen.",
-          "en": "On part 2 of the latest registration certificate, sent to Transportstyrelsen."
+          "sv": "Skicka in del 2 av senaste registreringsbeviset.",
+          "en": "Send in part 2 of the latest registration certificate."
         }
       },
       {
         "id": "d",
         "text": {
-          "sv": "Via en vanlig e-post till säljaren.",
-          "en": "By ordinary e-mail to the seller."
+          "sv": "Skicka ett vanligt mejl med köparens namn.",
+          "en": "Send a regular email with the buyer’s name."
         }
       }
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Är en part ett företag ska anmälan göras på registreringsbevisets del 2 och skickas till Transportstyrelsen.",
-      "en": "If a party is a company the notification goes on part 2 of the registration certificate and is sent to Transportstyrelsen."
+      "sv": "Här ska ni skicka in del 2 av det senaste registreringsbeviset. Säljer du till en fordonshandlare kan handlaren anmäla digitalt med kontrollnumret.",
+      "en": "Here you must send in part 2 of the latest registration certificate. If you sell to a dealer, the dealer can report the transfer online using the control number."
     },
     "fact_ids": [
       "rf.fordon.agarbyte.foretag"
@@ -1962,8 +1962,8 @@
     "type": "mcq_single",
     "difficulty": 1,
     "stem": {
-      "sv": "Vad avgör i vilken månad fordonsskatten ska betalas?",
-      "en": "What decides in which month vehicle tax is paid?"
+      "sv": "Vad avgör den ordinarie betalningsmånaden för fordonsskatten?",
+      "en": "What sets the regular payment month for vehicle tax?"
     },
     "options": [
       {
@@ -1990,8 +1990,8 @@
     ],
     "correct": "b",
     "explanation": {
-      "sv": "Slutsiffran i registreringsnumret bestämmer betalningsmånaden.",
-      "en": "The last digit of the registration number sets the payment month."
+      "sv": "Den sista siffran i registreringsnumret bestämmer den ordinarie betalningsmånaden.",
+      "en": "The last digit in the registration number sets the regular payment month."
     },
     "fact_ids": [
       "rf.fordon.skatt.betalningsmanad"
@@ -2184,8 +2184,8 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Vad beror fordonsskattens storlek på?",
-      "en": "What does the amount of vehicle tax depend on?"
+      "sv": "Vilka är två exempel på sådant som kan påverka fordonsskatten?",
+      "en": "Which pair gives two examples of things that can affect vehicle tax?"
     },
     "options": [
       {
@@ -2198,22 +2198,22 @@
       {
         "id": "b",
         "text": {
-          "sv": "Förarens ålder.",
-          "en": "The age of the driver."
+          "sv": "Förarens ålder och körvana.",
+          "en": "The driver’s age and experience."
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Drivmedel och koldioxidutsläpp, eller fordonsslag, drivmedel och skattevikt.",
-          "en": "Fuel and carbon dioxide emissions, or vehicle type, fuel and tax weight."
+          "sv": "Drivmedel och koldioxidutsläpp.",
+          "en": "Fuel type and CO₂ emissions."
         }
       }
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Skatten beror på drivmedel och koldioxidutsläpp, eller på fordonsslag, drivmedel och skattevikt.",
-      "en": "The tax depends on fuel and CO2 emissions, or on vehicle type, fuel and tax weight."
+      "sv": "Skatten kan bland annat bero på drivmedel och koldioxidutsläpp. Fordonsslag och skattevikt kan också spela roll.",
+      "en": "Tax can depend on factors such as fuel type and CO₂ emissions. Vehicle type and taxable weight can also matter."
     },
     "fact_ids": [
       "rf.fordon.skatt.storlek"
@@ -2298,8 +2298,8 @@
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Motorcykel, moped och släp ska ha en skylt placerad bak.",
-      "en": "Motorcycles, mopeds and trailers must have one plate at the rear."
+      "sv": "En motorcykel ska ha en registreringsskylt bak.",
+      "en": "A motorcycle must have one number plate at the rear."
     },
     "fact_ids": [
       "rf.fordon.skylt.antal-mc"
@@ -2313,8 +2313,8 @@
     "type": "mcq_single",
     "difficulty": 3,
     "stem": {
-      "sv": "Hur många registreringsskyltar ska en traktor ha, och var ska den sitta?",
-      "en": "How many number plates must a tractor have and where?"
+      "sv": "Det går utan problem att sätta en skylt fram på traktorn. Hur många registreringsskyltar krävs och var ska de sitta?",
+      "en": "A plate fits easily on the front of the tractor. How many number plates are required and where?"
     },
     "options": [
       {
@@ -2348,8 +2348,8 @@
     ],
     "correct": "d",
     "explanation": {
-      "sv": "Traktor, motorredskap och terrängfordon ska ha en skylt placerad fram.",
-      "en": "Tractors, motor implements and terrain vehicles must have one plate at the front."
+      "sv": "Traktorn ska ha en skylt fram. Om det medför stora besvär får skylten sitta på en annan lämplig plats.",
+      "en": "The tractor needs one plate at the front. If that would cause considerable difficulty, another suitable position is allowed."
     },
     "fact_ids": [
       "rf.fordon.skylt.antal-traktor"
