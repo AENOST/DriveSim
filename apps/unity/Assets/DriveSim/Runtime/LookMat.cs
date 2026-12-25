@@ -33,6 +33,15 @@ namespace DriveSim.Game
             return m;
         }
 
+        /// <summary>Words painted on a sign, in this font. Unlike the font's own material it is hidden by what stands in front.</summary>
+        public static Material Words(Font font)
+        {
+            Shader s = Find("SignText"); if (s == null) return null;
+            var m = new Material(s) { name = "Sign words", hideFlags = HideFlags.DontSave, mainTexture = font.material.mainTexture };
+            Font.textureRebuilt += f => { if (f == font && m != null) m.mainTexture = f.material.mainTexture; };   // when the font needs more letters
+            return m;
+        }
+
         /// <summary>A lamp glass. power: how much brighter than its colour. scatter: 0 = a clear lens, 1 = a milky globe.
         /// eveningOnly: lit when it is evening (a street lamp), else always (a brake lamp, shown only while it is on).</summary>
         public static Material Lamp(Color c, float power, float scatter, bool eveningOnly)

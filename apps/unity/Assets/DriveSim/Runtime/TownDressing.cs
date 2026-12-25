@@ -648,14 +648,15 @@ namespace DriveSim.Game
                 var tm = go.AddComponent<TextMesh>();
                 Font f = BuiltinFont();
                 if (f == null) { Destroy0(go); return; }   // no font in this build: a blank board beats an error
+                if (words == null) words = LookMat.Words(f);
                 tm.font = f;
-                go.GetComponent<MeshRenderer>().sharedMaterial = f.material;
+                go.GetComponent<MeshRenderer>().sharedMaterial = words != null ? words : f.material;
                 tm.text = text; tm.anchor = TextAnchor.MiddleCenter; tm.alignment = TextAlignment.Center;
                 tm.characterSize = 0.06f * sc; tm.fontSize = 48; tm.color = Color.white;
             }
         }
 
-        static Font font;
+        static Font font; static Material words;
         static Font BuiltinFont()
         {
             if (font != null) return font;

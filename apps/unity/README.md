@@ -400,6 +400,8 @@ Kirill's list, and where each thing is. Built-in pipeline, gamma colours, no new
 | Subsurface scattering for lamps | an approximation: brightest where the way through the glass is short, deeper in colour at the edges, the sun shines through from behind | `Glow.shader` |
 | Planar reflections | the road and its puddles have a true one. **Windows and car paint do not**: they reflect a cube picture of the street, drawn again as the car moves. A mirror for each window direction would draw the town once more each | `LookDirector.MirrorRoad`, `Probe` |
 | Caustics in puddles | a moving net of light on the bottom, faint by day as it is under a grey sky | `DSCaustic` |
+| Puddles | only where rain falls. Fog leaves the road damp: a puddle in it mirrored the white fog and looked like snow | `Surface.shader` |
+| Words on shop signs | an own shader, as the font's own one draws through houses | `SignText.shader`, `LookMat.Words` |
 | Volumetric fog | marched from the eye, with drifting banks and halos round street lamps and in the headlights. It does not know the shadow map, so no shafts between houses | `Post.shader` pass 2 |
 | Bloom | from anything brighter than white: street lamps, shop windows and signs, traffic lights, brake lamps, blinkers | `Post.shader` passes 4-6 |
 | ACES | Stephen Hill's fit | `Post.shader` pass 7 |

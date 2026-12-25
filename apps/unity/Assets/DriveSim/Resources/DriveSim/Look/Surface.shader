@@ -66,7 +66,8 @@ Shader "DriveSim/Surface"
             {
                 float up = saturate(WorldNormalVector(IN, float3(0, 0, 1)).y * 4.0 - 3.0);
                 float close = saturate(1.3 - 6.0 * length(fwidth(wp.xz)));   // ripples too small to see would flicker
-                float water = _Puddles > 0 ? DSPuddle(wp.xz, _DSWeather.x) * up : 0;
+                // Puddles only where rain falls. Fog leaves a road damp; a puddle in it mirrored the white fog and looked like snow.
+                float water = _Puddles > 0 && _DSWeather.y > 0 ? DSPuddle(wp.xz, _DSWeather.x) * up : 0;
                 float3 dry = c;
                 c *= lerp(1.0, 0.62, wet);                                      // wet stone is darker
                 gloss = lerp(gloss, _Puddles > 0 ? lerp(0.55, 0.75, saturate(1.2 - rough)) : 0.30, wet * lerp(0.6, 1.0, up));   // grass does not shine
