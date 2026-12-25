@@ -6,6 +6,7 @@
  * Runs fully in the browser; the answer key is in the page, so this is practice, not a secure exam. */
 (function (root) {
   'use strict';
+  if (!root.DSCore || !root.DSBank || !root.DS) return;
   const Core = root.DSCore, Bank = root.DSBank, D = root.DS;
   const L = Core.learner, RM = Core.roadmap;
   const byId = new Map(Bank.items.map(q => [q.id, q]));

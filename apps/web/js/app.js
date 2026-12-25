@@ -3,6 +3,13 @@
   'use strict';
   const D = window.DS, B = window.Board, I = window.I18N, X = window.DSExam, PR = window.DSPractice, RM = window.DSRoadmap, AC = window.DSAccount, ST = window.DSStart, SC = window.DSSchool, CH = window.DSChat;
   const app = document.getElementById('app');
+  // Keep the shell's bilingual retry if a required script could not load.
+  if (!D || !B || !I || !X || !PR || !RM || !AC || !ST || !SC || !CH ||
+      !window.DSSyncLib || !window.DSTheme || !window.DSFigures) {
+    document.getElementById('settingsBtn').disabled = true;
+    document.getElementById('retry').addEventListener('click', e => { e.preventDefault(); location.reload(); });
+    return;
+  }
   const KEY = 'drivesim.v1';
 
   // If a key becomes unwritable, keep its latest value for this visit. Never replace

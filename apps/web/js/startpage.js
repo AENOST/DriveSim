@@ -2,6 +2,7 @@
  * Rendering only - the numbers come from packages/core (progress.js, learner.js), the account state from sync.js. */
 (function (root) {
   'use strict';
+  if (!root.DSCore || !root.DSBank || !root.DS) return;
   const D = root.DS, Core = root.DSCore, Bank = root.DSBank, L = root.DSCore.learner, PG = root.DSCore.progress, CH = root.DSChat;
   let ctx = null;
   let cache = { key: null, value: null };          // cheap now, but it still walks the whole bank

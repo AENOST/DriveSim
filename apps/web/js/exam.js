@@ -7,6 +7,7 @@
  * State survives reloads (localStorage), and a running exam resumes against the same server session. */
 (function (root) {
   'use strict';
+  if (!root.DSCore || !root.DSBank || !root.DS) return;
   const Core = root.DSCore, Bank = root.DSBank, D = root.DS;
   const KEY = 'drivesim.exam.v2';      // v1 held locally scored exams; those cannot be resumed against a server session
   const OLD_KEY = 'drivesim.exam.v1';
