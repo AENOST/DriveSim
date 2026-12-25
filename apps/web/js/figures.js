@@ -198,7 +198,7 @@
         el('line', { x1: -30, y1: 30, x2: 30, y2: -30, stroke: '#d6001c', 'stroke-width': 9, 'stroke-linecap': 'round' }, g); break;
       case 'noentry':
         el('circle', { r: 48, fill: '#d6001c', stroke: '#fff', 'stroke-width': 3 }, g);
-        el('rect', { x: -32, y: -8, width: 64, height: 16, rx: 2, fill: '#fff' }, g); break;
+        el('rect', { x: -32, y: -8, width: 64, height: 16, rx: 2, fill: '#fecb00' }, g); break;
       case 'novehicles':
         el('circle', { r: 48, fill: '#fecb00', stroke: '#d6001c', 'stroke-width': 11 }, g); break;
       case 'roundabout':
