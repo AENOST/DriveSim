@@ -32,7 +32,9 @@
     try {
       const s = JSON.parse(ctx.storage.getItem(KEY));
       if (!s || typeof s.session !== 'string' || !Array.isArray(s.itemIds) || s.itemIds.length !== BP.total || !s.itemIds.every(id => byId.has(id))) return null;
-      if (typeof s.startedAt !== 'number') return null;
+      if (!Number.isFinite(s.startedAt)) return null;
+      // The order is deterministic for this server draw, even if the cached map is damaged.
+      s.optionOrder = orderFor(s.session, s.itemIds);
       s.answers = s.answers || {}; s.unsent = s.unsent || {}; s.flags = s.flags || {}; s.i = Math.min(Math.max(0, s.i | 0), s.itemIds.length - 1); s.view = 'question';
       return s;
     } catch (e) { return null; }
@@ -63,7 +65,7 @@
     if (!r.ok) { message = errText(r.error); if (ctx.inExam() && !ctx.isSettings()) intro(); return; }
     const d = r.data || {}, ids = Array.isArray(d.items) ? d.items : [];
     // the server drew from its copy of the bank; if this page's bundle is older it cannot show every item
-    if (typeof d.session !== 'string' || ids.length !== BP.total || !ids.every(id => byId.has(id))) { message = E('errBank'); if (ctx.inExam()) intro(); return; }
+    if (!d.session || typeof d.session !== 'string' || new Set(ids).size !== BP.total || ids.length !== BP.total || !ids.every(id => byId.has(id))) { message = E('errBank'); if (ctx.inExam() && !ctx.isSettings()) intro(); return; }
     exam = { session: d.session, itemIds: ids, optionOrder: orderFor(d.session, ids), answers: {}, unsent: {}, flags: {}, i: 0,
              startedAt: Date.now(), done: false, view: 'question' };
     persist(); lastAnnounced = null;
@@ -281,7 +283,7 @@
     const a = e.target.closest('[data-ex]'); if (!a) return;
     switch (a.dataset.ex) {
       case 'menu': ctx.home(); break;
-      case 'new': stopTick(); exam = null; persist(); startNew(); break;
+      case 'new': startNew(); break;
       case 'signin': if (ctx.openAccount) ctx.openAccount(); break;
       case 'resume': exam = pending; lastAnnounced = null; render(); if (exam && !exam.done) flush(); break;
       case 'prev': go(exam.i - 1); break;
