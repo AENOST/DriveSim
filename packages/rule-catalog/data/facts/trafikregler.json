@@ -142,6 +142,26 @@
     "review": "pending"
   },
   {
+    "id": "rf.trafikregler.cirkulationsplats.tecken-ut",
+    "area": "trafikregler",
+    "topic": "cirkulationsplats",
+    "statement": {
+      "sv": "När du ska köra ut ur en cirkulationsplats ska du ge tecken till höger. Vid infarten finns inget krav på tecken.",
+      "en": "When you are about to leave a roundabout you must signal right. No signal is required when entering."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Att köra i cirkulationsplats",
+      "url": "https://www.transportstyrelsen.se/globalassets/global/publikationer-och-rapporter/vag/trafikant/produkter/att-koera-i-cirkulationsplats-a5-webb.pdf"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2026-12-25",
+      "method": "Transportstyrelsen's brochure read (verbatim excerpts)"
+    },
+    "review": "pending"
+  },
+  {
     "id": "rf.trafikregler.cirkulationsplats.ej-parkera",
     "area": "trafikregler",
     "topic": "cirkulationsplats",

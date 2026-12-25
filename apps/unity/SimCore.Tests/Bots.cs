@@ -141,7 +141,7 @@ namespace SimCore.Tests
             return Math.Abs(wish) > 0.15 ? Math.Sign(wish) : 0;
         }
 
-        public static void Polite(Simulation sim, RoutePath path, Action<Simulation> onTick, int maxTicks = 9000, string stopZone = null, int stopFromPoint = 0, Func<Simulation, bool> until = null, bool keys = false)
+        public static void Polite(Simulation sim, RoutePath path, Action<Simulation> onTick, int maxTicks = 9000, string stopZone = null, int stopFromPoint = 0, Func<Simulation, bool> until = null, bool keys = false, Func<double, Indicator> signal = null)
         {
             var f = new Follower(path.Points, 6); double key = 0;
             var yields = new List<RuleSpec>(); var cleared = new HashSet<string>();
@@ -265,7 +265,7 @@ namespace SimCore.Tests
                     if (d < 1.5) hold = true;
                 }
                 var c = hold ? new VehicleInput(0, 0.6, 0) : Speed(sim.Ego.Speed, target);
-                sim.Step(new VehicleInput(c.Throttle, c.Brake, steer));
+                sim.Step(new VehicleInput(c.Throttle, c.Brake, steer) { Signal = signal != null ? signal(steer) : Indicator.Off });
                 if (onTick != null) onTick(sim);
             }
         }

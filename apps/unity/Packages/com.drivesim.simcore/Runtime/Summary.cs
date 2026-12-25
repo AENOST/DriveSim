@@ -119,6 +119,16 @@ namespace DriveSim.Sim
                                                                  : "Standing bus: you passed slowly all " + e.Tested + " times."),
                 Practise = (e, sv) => sv ? "Stannad buss: för fort förbi " + Times(e.Faults, true) + ". Tänk att någon alltid är på väg ut framför bussen."
                                          : "Standing bus: too fast past it " + Times(e.Faults, false) + ". Always expect someone to step out in front of the bus." },
+            new Topic { RuleType = Simulation.SignalTurnFault, Weight = 45,
+                Strength = (e, sv) => e.Tested < 2 ? null : (sv ? "Blinkers: du blinkade rätt i alla " + e.Tested + " svängar."
+                                                                 : "Indicators: you signalled correctly for all " + e.Tested + " turns."),
+                Practise = (e, sv) => sv ? "Blinkers: " + Times(e.Faults, true) + " svängde du utan att ha blinkat rätt i förväg. Blinka först, bromsa sedan, och sväng sist."
+                                         : "Indicators: " + Times(e.Faults, false) + " you turned without having signalled correctly. Signal first, then brake, and turn last." },
+            new Topic { RuleType = Simulation.SignalExitFault, Weight = 44,
+                Strength = (e, sv) => e.Tested < 1 ? null : (sv ? "Rondell: du blinkade höger " + (e.Tested == 1 ? "när du körde ut." : "alla " + Times(e.Tested, true) + " du körde ut.")
+                                                                 : "Roundabouts: you signalled right " + (e.Tested == 1 ? "when you left." : "all " + Times(e.Tested, false) + " you left one.")),
+                Practise = (e, sv) => sv ? "Rondell: " + Times(e.Faults, true) + " körde du ut utan att ha blinkat höger i förväg. Blinka höger när du har passerat avfarten före din."
+                                         : "Roundabouts: " + Times(e.Faults, false) + " you left without having signalled right first. Signal right once you have passed the exit before yours." },
             new Topic { RuleType = "min_following_time", Weight = 40,
                 Strength = (e, sv) => e.Seconds < 30 ? null : (sv ? "Avstånd: du höll avståndet till bilen framför (" + Min(e.Seconds, true) + " bakom andra bilar)."
                                                                    : "Following distance: you kept your distance to the car in front (" + Min(e.Seconds, false) + " behind other cars)."),
@@ -151,7 +161,7 @@ namespace DriveSim.Sim
                 faults.TryGetValue(topic.RuleType, out e.Faults);
                 Simulation.Exposure x; if (sim.Tested.TryGetValue(topic.RuleType, out x)) { e.Tested = x.Tested; e.Seconds = x.Seconds; }
                 // A rule this track does not have is never a strength (a crash and hitting someone have no rule).
-                bool onTrack = e.Rule != null || (topic.RuleType == Simulation.SightFault && t.SightM > 0) || (topic.RuleType == Simulation.DarkCrossingFault && t.DarkSeenM > 0) || (topic.RuleType == Simulation.HiddenCrossingFault && t.ParkedVans != null) || (topic.RuleType == Simulation.ChildrenFault && t.Children != null) || (topic.RuleType == Simulation.BusFault && t.Buses != null) || topic.RuleType == "collision" || topic.RuleType == Simulation.HitPedestrian;
+                bool onTrack = e.Rule != null || (topic.RuleType == Simulation.SightFault && t.SightM > 0) || (topic.RuleType == Simulation.DarkCrossingFault && t.DarkSeenM > 0) || (topic.RuleType == Simulation.HiddenCrossingFault && t.ParkedVans != null) || (topic.RuleType == Simulation.ChildrenFault && t.Children != null) || (topic.RuleType == Simulation.BusFault && t.Buses != null) || topic.RuleType == Simulation.SignalTurnFault || topic.RuleType == Simulation.SignalExitFault || topic.RuleType == "collision" || topic.RuleType == Simulation.HitPedestrian;
                 if (e.Faults > 0) practise.Add(new KeyValuePair<int, string>(topic.Weight * 1000 + e.Faults, topic.Practise(e, sv)));
                 else if (onTrack && !(savedPeople > 0 && topic.RuleType == "must_yield_pedestrian") && !(savedCar > 0 && (topic.RuleType == "min_following_time" || topic.RuleType == "must_yield")) && !(savedSpeed > 0 && topic.RuleType == "max_speed") && !(savedLane > 0 && topic.RuleType == "keep_right")) { var line = topic.Strength(e, sv); if (line != null) s.Strengths.Add(line); }
             }

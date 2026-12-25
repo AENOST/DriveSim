@@ -56,34 +56,51 @@ namespace DriveSim.Sim
 
     /// <summary>
     /// Blinker with a real car's self-cancel: it goes off once the wheels have turned that way and come back
-    /// toward straight. Not scored yet - ADR-0014 needs a sourced fact before indicator use costs points.
+    /// toward straight. What it is judged on is in Signalling.cs.
     /// </summary>
     public sealed class Blinker
     {
         /// <summary>Fraction of the steering input that must be passed for the turn to count, and the fraction that counts as back.</summary>
         public const double ArmAt = 0.35, CancelBelow = 0.10;
 
+        /// <summary>And the car itself has turned this far (radians, about 20 degrees). The steering buttons are nothing or full
+        /// lock, so without this one tap to stay in the lane switched the blinker off long before the turn (2026-12-25).</summary>
+        public const double TurnedRad = 0.35;
+
         public Indicator State { get; private set; }
-        bool armed;
+        /// <summary>With the heading known, the wheel must have been back this long: between two taps on a steering button it is
+        /// back for a moment in the middle of the turn.</summary>
+        public const double BackS = 0.7;
+        bool armed; double back, from = double.NaN;   // where the car pointed, at its furthest from turning that way
 
         /// <summary>Press a stalk: the same side again switches it off, the other side switches over.</summary>
         public void Press(Indicator side)
         {
             State = State == side ? Indicator.Off : side;
-            armed = false;
+            armed = false; back = 0; from = double.NaN;
         }
 
         /// <summary>
         /// Call once per sim step with the driver's steer input (-1..1, positive = left) - the steering-wheel
         /// position, not the road-wheel angle, because the sim narrows the road-wheel angle at speed and a
-        /// roundabout at 30 km/h would then never arm the cancel.
+        /// roundabout at 30 km/h would then never arm the cancel. heading: where the car points (radians, left is more);
+        /// NaN when that is not known, and then the wheel alone decides. dt: seconds since the last call.
         /// </summary>
-        public void Observe(double steerFraction)
+        public void Observe(double steerFraction, double heading = double.NaN, double dt = 0)
         {
             if (State == Indicator.Off || double.IsNaN(steerFraction)) return;
             double toward = State == Indicator.Left ? steerFraction : -steerFraction;
-            if (toward >= ArmAt) armed = true;
-            else if (armed && toward < CancelBelow) { State = Indicator.Off; armed = false; }
+            bool turned = true;
+            if (!double.IsNaN(heading))
+            {
+                double h = State == Indicator.Left ? heading : -heading;
+                if (double.IsNaN(from) || h < from) from = h;
+                turned = h - from >= TurnedRad;
+            }
+            if (toward >= ArmAt && turned) armed = true;
+            if (toward >= CancelBelow) { back = 0; return; }
+            back += dt;
+            if (armed && (double.IsNaN(heading) || back >= BackS)) { State = Indicator.Off; armed = false; }
         }
     }
 

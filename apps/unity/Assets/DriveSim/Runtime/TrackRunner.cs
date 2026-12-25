@@ -329,6 +329,7 @@ namespace DriveSim.Game
                                                    // the learner is meant to feel the delay, not to hit a tree
                 made.EnablePracticeArea();         // always: no setting lets the car leave the roads (Kirill, 2026-12-24)
                 if (solids != null) made.SetObstacles(solids);
+                if (laps == null) made.EnableSignalCheck();   // blinkers cost points (Kirill, 2026-12-25); the two laps are about something else
                 made.EnableCrashes();   // cars are solid: a crash is a hit (Kirill, 2026-12-24)
                 return made;
             };
@@ -636,7 +637,7 @@ namespace DriveSim.Game
                 if (laps != null) SayDrive(laps.Observe(hands));
                 accumulator -= Simulation.Dt;
             }
-            if (Controls != null) Controls.InstructorBraking = sim.Braking != BrakeReason.None;
+            if (Controls != null) { Controls.InstructorBraking = sim.Braking != BrakeReason.None; Controls.Heading = sim.Ego.Heading; }
             Speak();
             Draw();
             for (; crashesSeen < sim.Crashes.Count; crashesSeen++) if (Crashed != null) Crashed(sim.Crashes[crashesSeen]);

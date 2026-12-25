@@ -335,4 +335,14 @@ stopped about 3 m before the end, with the same result; backing up against such 
 over at 14 m from the road. No setting switches this off. It looks at the road surface, never at the route: a wrong turn is not leaving.
 Code: SimCore `PracticeArea.cs`; the distances are design choices. Tracks without `carriageways` (not in the course) are not covered.
 
-Not built yet: blinker scoring, a first-person camera (Kirill, 2026-12-09: wanted as a choice later, not now), and a device build.
+**Blinkers count, 2026-12-25.** Kirill: you have to use the blinkers when turning, in and out of roundabouts and at every junction.
+A left or right turn at a junction needs the indicator on that side before it begins (`rf.trafikregler.signalering.blinkers`, TrF 3 kap.
+65 §), and leaving a roundabout needs it to the right (`rf.trafikregler.cirkulationsplats.tecken-ut`). Driving *into* a roundabout is
+not judged, whatever is shown: Transportstyrelsen says no signal is required there. **Points:** a minor fault each time,
+`signal_turn` or `signal_exit`, judged by the way the car really takes and not by the route; none when the instructor had the wheel.
+The two-lap lessons (slippery road, alcohol) leave it out. The blinker now switches itself off only after the car has turned about
+20 degrees that way: one tap on a steering button used to cancel it before the turn. Code: SimCore `Signalling.cs`; the
+distances are design choices. Weak spots: a signal in the last 15 m is enough, so "in good time" is not judged; nor is a signal left on,
+pulling out round a standing vehicle, or a U-turn.
+
+Not built yet: a first-person camera (Kirill, 2026-12-09: wanted as a choice later, not now), and a device build.

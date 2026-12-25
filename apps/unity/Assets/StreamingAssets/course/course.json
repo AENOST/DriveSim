@@ -12,12 +12,14 @@
         "sv": [
           "Hej! Idag ska vi öva på att köra i en rondell.",
           "När du kör in ska du väja för alla som redan är i rondellen.",
-          "Håll till höger på vägen, och lyssna på vilken avfart du ska ta."
+          "Håll till höger på vägen, och lyssna på vilken avfart du ska ta.",
+          "Blinka höger innan du kör ut. På vägen in behöver du inte blinka."
         ],
         "en": [
           "Hi! Today we're going to practise driving in a roundabout.",
           "When you enter, give way to everyone already in the roundabout.",
-          "Keep right on the road, and listen for which exit to take."
+          "Keep right on the road, and listen for which exit to take.",
+          "Signal right before you leave. On the way in you don't have to signal."
         ]
       }
     },
@@ -51,13 +53,15 @@
           "Idag ska vi öva på att svänga i korsningar, runt ett kvarter.",
           "Vid väjningsplikt väjer du för trafiken på den korsande vägen.",
           "När du ska svänga vänster släpper du fram mötande trafik först.",
-          "Det är dimma idag. Kör inte fortare än att du hinner stanna på den sträcka du ser."
+          "Det är dimma idag. Kör inte fortare än att du hinner stanna på den sträcka du ser.",
+          "Blinka i god tid före varje sväng, så att andra ser vart du ska."
         ],
         "en": [
           "Today we're going to practise turning at junctions, around a block.",
           "At a give way sign, give way to traffic on the crossing road.",
           "When you turn left, let oncoming traffic pass first.",
-          "It's foggy today. Drive no faster than you can stop within the distance you can see."
+          "It's foggy today. Drive no faster than you can stop within the distance you can see.",
+          "Signal in good time before every turn, so that others see where you're going."
         ]
       }
     },
