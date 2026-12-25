@@ -118,7 +118,9 @@ namespace DriveSim.Sim
                 if (double.IsNaN(d) || double.IsNaN(was) || was <= v.SeenM || d > v.SeenM || Ego.Speed < 5 / 3.6) continue;
                 Exp(HiddenCrossingFault).Tested++;
                 double kmh = Ego.Speed * 3.6;
-                if (kmh > Sight.SafeKmh(v.SeenM) + 2) AddFault(HiddenCrossingFault, Track.HiddenFactId, Severity.Major, Sight.StoppingM(kmh));
+                bool fast = kmh > Sight.SafeKmh(v.SeenM) + 2;
+                Dangers.Add(new DangerMoment { Kind = DangerKind.HiddenCrossing, T = Time, SpeedKmh = kmh, ToM = v.SeenM, HaveM = v.SeenM, TooFast = fast });
+                if (fast) AddFault(HiddenCrossingFault, Track.HiddenFactId, Severity.Major, Sight.StoppingM(kmh));
             }
         }
     }

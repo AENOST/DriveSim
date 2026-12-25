@@ -119,6 +119,8 @@ namespace DriveSim.Game
             y = Text(summary.Title, GameUI.Title, y, w, draw);
             y = Text(summary.Stats, GameUI.Muted_, y, w, draw) + u * 0.3f;
 
+            y = Missed(sv, u, y, w, draw);   // first: it is what a danger drive is about, and a phone shows little at a time
+
             // Side by side: what went well in green, what to practise in red (Kirill, 2026-12-24).
             float gap = u * 0.3f, half = (w - gap) / 2f;
             string noGood = sv ? "Den här körningen testade för lite för att säga något säkert om det." : "This drive did not test enough to say anything sure about that.";
@@ -148,6 +150,56 @@ namespace DriveSim.Game
             }
             return y;
         }
+
+        // ---- "What did you miss?" (danger drives): the worst approach from above, over and over: the learner's own speed on the
+        // upper road, a speed that is enough on the lower one.
+        const float RoadM = 9f, CarM = 4.5f, CarWideM = 1.8f, HoldS = 1.6f;
+        float missedFrom = -1f; DangerMoment missedOf;
+
+        float Missed(bool sv, float u, float y, float w, bool draw)
+        {
+            var d = MissedDanger.Worst(Runner.Sim); if (d == null) return y;
+            y = Text(MissedDanger.Headline(sv), GameUI.SmallHead, y, w, draw) + u * 0.1f;
+            y = Text(MissedDanger.Say(d, sv), GameUI.Small, y, w, draw) + u * 0.15f;
+            if (draw && missedOf != d) { missedOf = d; missedFrom = Time.unscaledTime; }
+            float t = Time.unscaledTime - missedFrom, round = HoldS + (float)MissedDanger.StopsAfterS(d.SpeedKmh) + HoldS;
+            t = t % round - HoldS;
+            // The same scale on both roads: from behind the car to where the faster one stops.
+            float from = -(float)d.ToM - CarM - 2f, to = Mathf.Max((float)(d.StopM - d.ToM) + 4f, 7f), perM = w / (to - from);
+            y = Road(d, d.SpeedKmh, true, t, sv, u, y, w, from, perM, draw);
+            y = Road(d, d.EnoughKmh, false, t, sv, u, y + u * 0.12f, w, from, perM, draw);
+            return y + u * 0.35f;
+        }
+
+        /// <summary>One road with one car, driving to the right. x = 0 is the stripes' near edge, or the children.</summary>
+        float Road(DangerMoment d, double kmh, bool own, float t, bool sv, float u, float y, float w, float from, float perM, bool draw)
+        {
+            y = Line(MissedDanger.Label(kmh, own, sv), GameUI.Small, own ? GameUI.BadInk : GameUI.OkInk, 0f, y, w, draw) + u * 0.05f;
+            // The road's own half and the pavement below it is enough, and keeps it low on a phone.
+            float lane = RoadM / 2f * perM, walk = 1.6f * perM, high = lane + walk;
+            if (!draw) return y + high;
+            System.Func<float, float> X = m => (m - from) * perM;
+            Fill(new Rect(0f, y, w, lane), Asphalt); Fill(new Rect(0f, y + lane, w, walk), Pavement);
+            for (float m = from; m < from + w / perM; m += 3f) Fill(new Rect(X(m), y, Mathf.Min(1.5f * perM, w - X(m)), Mathf.Max(1f, 0.12f * perM)), Color.white);
+            if (d.Kind == DangerKind.HiddenCrossing)
+            {
+                for (float m = 0.3f; m < RoadM / 2f; m += 1f) Fill(new Rect(X(0f), y + m * perM, 4f * perM, 0.5f * perM), Color.white);
+                float van = (float)HiddenPeople.VanLengthM;
+                Fill(new Rect(X(-(float)HiddenPeople.GapM - van), y + lane - 0.85f * perM, van * perM, (float)HiddenPeople.VanWidthM * perM), GameUI.Ink);
+                Person(X(2f), y + lane + 0.5f * perM, perM);
+            }
+            else { Person(X(-0.75f), y + lane + 0.7f * perM, perM); Person(X(0.75f), y + lane + 0.7f * perM, perM); }
+            // Where it stops, there from the start: the eye can follow the car to it.
+            float stop = (float)(MissedDanger.TravelledM(kmh, 1e6) - d.ToM), front = (float)(MissedDanger.TravelledM(kmh, t) - d.ToM);
+            Fill(new Rect(X(stop), y, Mathf.Max(2f, 0.2f * perM), lane), own ? GameUI.Bad : GameUI.Ok);
+            Fill(new Rect(X(front - CarM), y + (lane - CarWideM * perM) / 2f, CarM * perM, CarWideM * perM), own ? GameUI.Bad : GameUI.Ok);
+            Fill(new Rect(X(front - 1.7f), y + (lane - 1.5f * perM) / 2f, 0.6f * perM, 1.5f * perM), Asphalt);   // the windscreen: which way it goes
+            return y + high;
+        }
+
+        static readonly Color Asphalt = new Color(0.27f, 0.29f, 0.33f), Pavement = new Color(0.55f, 0.53f, 0.49f);
+        static void Fill(Rect r, Color c) { GUI.DrawTexture(r, GameUI.Rounded(c, c, 0, 0)); }
+        static void Person(float x, float y, float perM) { float s = Mathf.Max(8f, 0.9f * perM); GUI.DrawTexture(new Rect(x - s / 2f, y - s / 2f, s, s), GameUI.Rounded(GameUI.Accent, GameUI.Accent, 12, 0)); }
 
         /// <summary>One of the two lists, with its colour and signs. Only measures when high is 0. Returns the height it needs.</summary>
         static float Column(bool good, List<string> lines, string none, float x, float top, float w, float high, bool sv, float u)

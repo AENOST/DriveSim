@@ -50,6 +50,12 @@ namespace SimCore.Tests
             }
             Ok(wrong == "", "children: they play beside the road, never on it" + wrong);
 
+            // ---- what did you miss: the car on the end screen stops where the verdict says, and the slower one in time
+            var m = new DangerMoment { SpeedKmh = 40, ToM = 18, HaveM = 15 }; double last = 0; bool on = true;
+            for (double s = 0; s < 8; s += 0.05) { double x = MissedDanger.TravelledM(40, s); on &= x >= last - 1e-9; last = x; }
+            Ok(on && Math.Abs(last - Sight.StoppingM(40)) < 1e-6 && Math.Abs(MissedDanger.TravelledM(40, 0.5) - 40 / 3.6 / 2) < 1e-6 && Math.Abs(MissedDanger.TravelledM(40, MissedDanger.StopsAfterS(40)) - last) < 1e-6
+               && Sight.StoppingM(m.EnoughKmh) <= m.HaveM && MissedDanger.Say(m, true).Contains("8 meter för sent"), "children: the replay stops where the verdict says - " + MissedDanger.Say(m, true));
+
             // ---- driven
             string bad = "", hit = "", log = ""; int leastMet = int.MaxValue, caught = 0, tooFast = 0, met = 0, ran = 0, ranFast = 0, saved = 0, strengths = 0, practise = 0; bool explained = false;
             var book = FactBook.Parse(File.ReadAllText(Path.Combine(sa, "facts/rule-facts.json")));
@@ -73,6 +79,7 @@ namespace SimCore.Tests
                     if (sim.Collisions > 0) hit += who;
                     if (eases && (hits.Count > 0 || !run.Passed || sim.Interventions.Count > 0)) bad += who;
                     if (eases) ran += went.Count; else { ranFast += went.Count; if (went.Count > 0 && sim.Interventions.Count > 0) saved++; met += n; tooFast += hits.Count; if (hits.Count > 0) caught++; }
+                    if ((MissedDanger.Worst(sim) != null) != (hits.Count > 0) || sim.Dangers.Count != n || (eases && sim.Dangers.FindAll(x => x.Ran).Count != went.Count)) bad += " [the replay does not match the drive, seed " + sd + "]";
                     var sum = Summary.Of(sim, run, true);
                     if (eases && (n < 2 || sum.Strengths.Exists(x => x.StartsWith("Barn vid")))) strengths++;
                     if (!eases && sum.Practise.Exists(x => x.StartsWith("Barn vid"))) practise++;

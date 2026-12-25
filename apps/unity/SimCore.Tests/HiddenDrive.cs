@@ -62,6 +62,7 @@ namespace SimCore.Tests
                     string who = " [seed " + sd + (eases ? " eases off" : " by the sign") + ": " + hits.Count + " of " + n + " too fast, " + (sim.Faults.Count - hits.Count) + " other faults, " + run.Score + " points, passed " + run.Passed + ", crashes " + sim.Collisions + ", instructor " + sim.Interventions.Count + ", " + sim.Time.ToString("0") + " s]"; log += who + "\n";
                     if (sim.Collisions > 0 || (eases && (hits.Count > 0 || !run.Passed || sim.Interventions.Count > 0))) bad += who;
                     if (!eases) { met += n; tooFast += hits.Count; if (hits.Count > 0) caught++; }
+                    if ((MissedDanger.Worst(sim) != null) != (hits.Count > 0) || sim.Dangers.Count != n) bad += " [the replay does not match the faults, seed " + sd + "]";
                     var sum = Summary.Of(sim, run, true);
                     if (eases && (n < 2 || sum.Strengths.Exists(x => x.StartsWith("Dold fara")))) strengths++;
                     if (!eases && sum.Practise.Exists(x => x.StartsWith("Dold fara"))) practise++;

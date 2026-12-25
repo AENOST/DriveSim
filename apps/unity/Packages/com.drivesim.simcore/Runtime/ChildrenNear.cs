@@ -134,9 +134,11 @@ namespace DriveSim.Sim
                 if (double.IsNaN(d) || double.IsNaN(was) || was <= ChildrenNear.JudgedM || d > ChildrenNear.JudgedM || Ego.Speed < 5 / 3.6) continue;
                 Exp(ChildrenFault).Tested++;
                 double kmh = Ego.Speed * 3.6;
-                if (kmh > ChildrenNear.SafeKmh + 2) AddFault(ChildrenFault, Track.ChildrenFactId, Severity.Major, Sight.StoppingM(kmh));
+                bool fast = kmh > ChildrenNear.SafeKmh + 2;
+                if (fast) AddFault(ChildrenFault, Track.ChildrenFactId, Severity.Major, Sight.StoppingM(kmh));
                 // Nobody runs in front of the other traffic: it does not look out for them.
                 if (c.Runner >= 0 && double.IsNaN(ranAt[c.Runner]) && !TrafficNear(c.InLane)) ranAt[c.Runner] = Time;
+                Dangers.Add(new DangerMoment { Kind = DangerKind.Children, T = Time, SpeedKmh = kmh, ToM = ChildrenNear.JudgedM, HaveM = ChildrenNear.JudgedM - ChildrenNear.ShortM, TooFast = fast, Ran = c.Runner >= 0 && ranAt[c.Runner] == Time });
             }
         }
 
