@@ -22,19 +22,53 @@
   warning.dataset.storageWarning = '';
   warning.hidden = !!disk;
   app.before(warning);
+
+  // Chromium can grant the lock before another tab sees the previous write.
+  // Acknowledge actual storage events across tabs. No extra keys in the save.
+  const peers = new Set(), receipts = new Map();
+  try {
+    const channel = new BroadcastChannel('drivesim.progress');
+    const tab = Math.random().toString(36);
+    channel.onmessage = ({ data }) => {
+      if (!data || !data.tab) return;
+      if (data.left) { peers.delete(data.tab); return; }
+      peers.add(data.tab);
+      if (data.hello) channel.postMessage({ tab });
+      if (receipts.has(data.key)) receipts.get(data.key)(data);
+    };
+    window.addEventListener('pageshow', () => channel.postMessage({ tab, hello: true }));
+    window.addEventListener('pagehide', () => channel.postMessage({ tab, left: true }));
+    window.addEventListener('storage', e => {
+      if (e.key === KEY || e.key === 'drivesim.learner.v1') channel.postMessage({ tab, key: e.key, value: e.newValue });
+    });
+  } catch (e) { /* BroadcastChannel unavailable */ }
+
+  function waitForReaders(key, value) {
+    const waiting = new Set(peers);
+    return new Promise(resolve => {
+      function done() { clearTimeout(timer); receipts.delete(key); resolve(); }
+      // A suspended or closed tab must never block study.
+      const timer = setTimeout(() => { waiting.forEach(id => peers.delete(id)); done(); }, 200);
+      receipts.set(key, data => {
+        if (data.value === value) waiting.delete(data.tab);
+        if (!waiting.size) done();
+      });
+    });
+  }
+
   const storage = {
     async update(key, write) {
-      // A lock request can itself be denied when site storage is blocked.
       let entered = false;
       try {
-        if (disk && navigator.locks) return await navigator.locks.request(key, async () => {
+        if (disk && navigator.locks && !memory.has(key)) return await navigator.locks.request(key, async () => {
           entered = true;
-          // A lock grant can arrive before another tab's storage events in Chromium.
-          // Give this renderer a turn to process them before reading the shared save.
-          await new Promise(resolve => setTimeout(resolve, 16));
-          return write();
+          const before = this.getItem(key);
+          const result = write();
+          const after = this.getItem(key);
+          if (peers.size && before !== after && !memory.has(key)) await waitForReaders(key, after);
+          return result;
         });
-      } catch (e) { if (entered) throw e; }
+      } catch (e) { if (entered) throw e; } // Lock access denied. Never replay a mutation.
       return write();
     },
     getItem(key) {
