@@ -4,21 +4,20 @@
     "area": "trafikregler",
     "topic": "foretrade",
     "statement": {
-      "sv": "När två fordons färdvägar korsar varandra ska föraren väja för det fordon som närmar sig från höger, om inte väjningsplikt, stopplikt eller något annat undantag gäller.",
-      "en": "When two vehicles' paths cross, the driver must give way to the vehicle approaching from the right, unless a yield sign, stop sign or another exception applies."
+      "sv": "När två fordons vägar korsas ska du normalt väja för fordonet från höger. Andra regler gäller bland annat vid utfart och infart i cirkulationsplats eller när en skylt eller signal anger annat.",
+      "en": "When two vehicles’ paths cross, normally give way to the vehicle from the right. Exceptions include pulling out of a driveway, entering a roundabout and situations where signs or signals direct otherwise."
     },
     "source": {
       "type": "TrF",
-      "ref": "3 kap. 18 §",
-      "url": "https://lagen.nu/1998:1276"
+      "ref": "3 kap. 18 och 21–23 §§ samt 2 kap. 2 §",
+      "url": "https://lagen.nu/1998:1276#K3P18"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-02",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
-    "review": "pending",
-    "notes": "Exceptions refer to 3 kap. 21–23 §§."
+    "review": "pending"
   },
   {
     "id": "rf.trafikregler.foretrade.omsorg",
@@ -65,18 +64,18 @@
     "area": "trafikregler",
     "topic": "foretrade",
     "statement": {
-      "sv": "En förare med stopplikt ska stanna vid stopplinjen, eller om stopplinje saknas, omedelbart före den korsande vägen.",
-      "en": "A driver who must stop must stop at the stop line, or if there is none, immediately before the crossing road."
+      "sv": "Vid stopplikt eller stopp för trafiksignal ska du stanna vid stopplinjen. Saknas linjen, stanna omedelbart före signalen eller innan du kör in på korsande väg, led eller spårområde.",
+      "en": "When required to stop by a stop sign or traffic light, stop at the line. If there is no line, stop immediately before the signal or before entering the crossing road, route or track area."
     },
     "source": {
       "type": "TrF",
       "ref": "3 kap. 19 §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K3P19"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-02",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -85,21 +84,20 @@
     "area": "trafikregler",
     "topic": "foretrade",
     "statement": {
-      "sv": "Den som ska lämna fri väg, till exempel för ett utryckningsfordon, ska stanna om det är nödvändigt.",
-      "en": "A driver who must make way, for example for an emergency vehicle, must stop if necessary."
+      "sv": "Förare ska lämna fri väg för utryckningsfordon som ger föreskriven larmsignal och stanna vid behov.",
+      "en": "Drivers must make way for emergency vehicles giving the prescribed alarm signal and stop if necessary."
     },
     "source": {
       "type": "TrF",
       "ref": "2 kap. 5 §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K2P5"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-02",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
-    "review": "pending",
-    "notes": "Statement kept narrow; the full rule on emergency vehicles has more detail."
+    "review": "pending"
   },
   {
     "id": "rf.trafikregler.cirkulationsplats.vajningsplikt",
@@ -186,8 +184,8 @@
     "area": "trafikregler",
     "topic": "vagmarken",
     "statement": {
-      "sv": "Vägmärket Väjningsplikt (B1) betyder att föraren har väjningsplikt mot fordon på den korsande vägen.",
-      "en": "The Give Way sign (B1) means the driver must give way to vehicles on the crossing road."
+      "sv": "B1 innebär väjningsplikt mot fordon på korsande väg eller led. Med tilläggstavla T2 förvarnar märket om väjningsplikt och med T3 om stopplikt.",
+      "en": "B1 means give way to vehicles on the crossing road or route. With panel T2 it warns of a give-way ahead and with T3 of a stop ahead."
     },
     "source": {
       "type": "Transportstyrelsen",
@@ -196,8 +194,8 @@
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-02",
-      "method": "Authority web page (Transportstyrelsen/Trafikverket/Polisen) read 2026-12-02"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on transportstyrelsen.se"
     },
     "review": "pending"
   },
@@ -206,13 +204,13 @@
     "area": "trafikregler",
     "topic": "vagmarken",
     "statement": {
-      "sv": "Vägmärket Stopplikt (B2) anger att föraren har stopplikt.",
-      "en": "The Stop sign (B2) means the driver must stop."
+      "sv": "B2 innebär stopplikt före infart på korsande väg, led eller spårområde.",
+      "en": "B2 requires a stop before entering the crossing road, route or track area."
     },
     "source": {
-      "type": "TSFS",
-      "ref": "TSFS 2019:74 – märke B2 Stopplikt",
-      "url": "https://transportstyrelsen.se/TSFS/TSFS%202019_74.pdf"
+      "type": "VMF",
+      "ref": "2 kap. 6 § – märke B2 Stopplikt",
+      "url": "https://lagen.nu/2007:90#K2P6"
     },
     "also": [
       {
@@ -221,10 +219,10 @@
         "url": "https://lagen.nu/2007:90"
       }
     ],
-    "confidence": "medium",
+    "confidence": "high",
     "verified": {
-      "date": "2026-12-02",
-      "method": "Sign name seen in the TSFS 2019:74 table of contents; meaning follows from the name (VMF 1 kap. 2 §)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -233,21 +231,20 @@
     "area": "trafikregler",
     "topic": "vagmarken",
     "statement": {
-      "sv": "Vägmärket Hastighetsbegränsning (C31) förbjuder att föra fordon med högre hastighet än den som anges på märket. Det gäller till nästa märke som anger en annan hastighetsbegränsning.",
-      "en": "The Speed limit sign (C31) prohibits driving faster than the speed shown on it. It applies until the next sign showing a different speed limit."
+      "sv": "Kör inte fortare än hastigheten på C31. Gränsen gäller tills en annan hastighet anges med C31 eller du passerar C32, E7 (gågata) eller E9 (gångfartsområde).",
+      "en": "Do not exceed the speed shown on C31. It applies until a different C31 limit or a C32, E7 (pedestrian street) or E9 (walking speed area) sign."
     },
     "source": {
       "type": "VMF",
       "ref": "2 kap. 8 § – märke C31 Hastighetsbegränsning",
-      "url": "https://lagen.nu/2007:90"
+      "url": "https://lagen.nu/2007:90#K2P8"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-09",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
-    "review": "pending",
-    "notes": "Validity also ends at C32 (tillfällig hastighetsbegränsning upphör), E7 (gågata) and E9 (gångfartsområde); not modelled in the sim."
+    "review": "pending"
   },
   {
     "id": "rf.trafikregler.vagmarken.a30-cirkulationsplats",
@@ -295,42 +292,40 @@
     "area": "trafikregler",
     "topic": "trafiksignal",
     "statement": {
-      "sv": "Vid fast rött sken från en trafiksignal får fordon inte passera stopplinjen eller, om sådan saknas, signalen. Rött och gult samtidigt betyder detsamma. Fast gult sken betyder också stopp, utom för ett fordon som när signalen slår om från grönt är så nära att det inte kan stannas på ett trafiksäkert sätt.",
-      "en": "On a steady red signal, vehicles must not pass the stop line or, if there is none, the signal. Red and yellow together mean the same. A steady yellow also means stop, except for a vehicle that is so close when the signal changes from green that it cannot stop safely."
+      "sv": "Stanna vid linjen, eller före signalen om linje saknas, vid rött, rödgult och fast gult. Undantag: när grönt slår om till gult och fordonet inte kan stannas på ett trafiksäkert sätt. En konturpil gäller bara visade riktningar. En grön pil tillåter körning i pilens riktning även vid rött.",
+      "en": "Stop at the line, or before the signal if there is no line, on red, red with amber and steady amber. Exception: when green changes to amber and the vehicle cannot be stopped safely. An outline arrow applies only to the directions shown. A green arrow lets you go that way even alongside red."
     },
     "source": {
       "type": "VMF",
-      "ref": "3 kap. 5–6 §§ – fordonssignaler",
-      "url": "https://lagen.nu/2007:90"
+      "ref": "3 kap. 6 § – fordonssignaler",
+      "url": "https://lagen.nu/2007:90#K3P6"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-10",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
-    "review": "pending",
-    "notes": "Signal order (3 kap. 5 §): red, red+yellow, green, yellow, red. Green means vehicles may continue (6 §)."
+    "review": "pending"
   },
   {
     "id": "rf.trafikregler.vagmarken.indelning",
     "area": "trafikregler",
     "topic": "vagmarken",
     "statement": {
-      "sv": "Vägmärken delas in i varningsmärken, väjningspliktsmärken, förbudsmärken, påbudsmärken, anvisningsmärken och lokaliseringsmärken.",
-      "en": "Road signs are divided into warning, give-way, prohibitory, mandatory, informatory and location signs."
+      "sv": "Vägmärken omfattar varnings-, väjningsplikts-, förbuds-, påbuds- och anvisningsmärken, lokaliseringsmärken (F–I) samt upplysningsmärken (J).",
+      "en": "Road signs include warnings, priority signs, prohibitions, mandatory signs, indications, direction and location signs (F–I) and information signs (J)."
     },
     "source": {
       "type": "VMF",
       "ref": "2 kap. 1 §",
-      "url": "https://lagen.nu/2007:90"
+      "url": "https://lagen.nu/2007:90#K2P1"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-02",
-      "method": "Primary text via data.riksdagen.se (search excerpt of Vägmärkesförordningen)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
-    "review": "pending",
-    "notes": "Chapter numbering to be double-checked; the classification A–G itself is verified."
+    "review": "pending"
   },
   {
     "id": "rf.trafikregler.overgangsstalle.obevakat",
@@ -357,18 +352,18 @@
     "area": "trafikregler",
     "topic": "overgangsstalle",
     "statement": {
-      "sv": "En förare som närmar sig en obevakad cykelpassage ska anpassa hastigheten så att det inte uppstår fara för cyklande.",
-      "en": "A driver approaching an unsupervised cycle crossing must adapt speed so cyclists are not endangered."
+      "sv": "När du närmar dig en obevakad cykelpassage ska du anpassa farten så att du inte utsätter cyklande och mopedförare på passagen för fara.",
+      "en": "When approaching an uncontrolled cycle passage, adjust your speed so you do not endanger cyclists and moped riders on it."
     },
     "source": {
       "type": "TrF",
       "ref": "3 kap. 61 §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K3P61"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-02",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -499,18 +494,18 @@
     "area": "trafikregler",
     "topic": "motorvag",
     "statement": {
-      "sv": "På motorväg får fordon inte föras med högre hastighet än 110 km/h, om inte Trafikverket har föreskrivit 120 km/h.",
-      "en": "On a motorway vehicles may not exceed 110 km/h unless the Transport Administration has set 120 km/h."
+      "sv": "På motorväg gäller normalt högst 110 km/h, men Trafikverket kan höja gränsen till 120 km/h. Följ lägre gränser där de gäller.",
+      "en": "The normal motorway limit is 110 km/h, but Trafikverket may raise it to 120 km/h. Observe lower limits where they apply."
     },
     "source": {
       "type": "TrF",
-      "ref": "9 kap. 1 §",
-      "url": "https://lagen.nu/1998:1276"
+      "ref": "9 kap. 1 § och 10 kap. 1 § 15",
+      "url": "https://lagen.nu/1998:1276#K10P1"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-02",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -539,18 +534,18 @@
     "area": "trafikregler",
     "topic": "motorvag",
     "statement": {
-      "sv": "På motorväg får fordon inte stannas eller parkeras annat än på parkeringsplatser eller rastplatser.",
-      "en": "Vehicles may not stop or park on a motorway except at parking or rest areas."
+      "sv": "Stanna eller parkera på motorväg endast på skyltad parkerings- eller rastplats. Linjebussar får stanna vid särskilt anordnade hållplatser.",
+      "en": "Stop or park on motorways only in signed parking or rest areas. Scheduled buses may stop at specially provided stops."
     },
     "source": {
       "type": "TrF",
       "ref": "9 kap. 1 §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K9P1"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-02",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -679,18 +674,18 @@
     "area": "trafikregler",
     "topic": "signalering",
     "statement": {
-      "sv": "Föraren ska i god tid visa sin avsikt med körriktningsvisare vid byte av körfält, start från vägkant och svängning.",
-      "en": "The driver must signal in good time with the indicator when changing lanes, pulling away and turning."
+      "sv": "Ge tecken i god tid med blinkers vid körfältsbyte, start från vägkant och sväng. Saknas blinkers, sträck ut armen.",
+      "en": "Use your indicators in good time before changing lanes, pulling away from the kerb or turning. If there are no indicators, extend your arm."
     },
     "source": {
       "type": "TrF",
       "ref": "3 kap. 65 §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K3P65"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-02",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -699,18 +694,18 @@
     "area": "trafikregler",
     "topic": "belysning",
     "statement": {
-      "sv": "Vid färd på väg ska de lyktor och strålkastare som är föreskrivna för fordonet vara tända.",
-      "en": "When driving on a road, the lamps and headlights prescribed for the vehicle must be lit."
+      "sv": "Ha normalt fordonets föreskrivna ljus tända vid körning på väg. När du använder bilens föreskrivna varsellyktor i dagsljus får bak- och sidolyktorna vara släckta.",
+      "en": "Normally keep the vehicle’s required lights on when driving on a road. When using the car’s approved daytime running lights in daylight, the rear and side lights may be off."
     },
     "source": {
       "type": "TrF",
       "ref": "3 kap. 68 §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K3P68"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-02",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -781,17 +776,17 @@
     "topic": "parkering",
     "statement": {
       "sv": "Man får inte stanna eller parkera på ett övergångsställe eller inom tio meter före det, och detsamma gäller cykelpassage och cykelöverfart.",
-      "en": "You must not stop or park on a pedestrian crossing or within ten metres before it; the same applies to cycle crossings."
+      "en": "Do not stop or park on or within ten metres before a pedestrian crossing, a cycle passage (cykelpassage) or a cycle crossing (cykelöverfart)."
     },
     "source": {
       "type": "TrF",
       "ref": "3 kap. 53 § 1",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K3P53"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-02",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -880,18 +875,18 @@
     "area": "trafikregler",
     "topic": "parkering",
     "statement": {
-      "sv": "Man får inte stanna eller parkera längs en heldragen linje som anger gräns mellan körfält om avståndet mellan fordonet och linjen är mindre än tre meter.",
-      "en": "You must not stop or park along a solid lane line if the distance between the vehicle and the line is less than three metres."
+      "sv": "Stanna eller parkera inte närmare en heldragen körfältslinje än tre meter om inte en streckad linje ligger emellan.",
+      "en": "Do not stop or park less than three metres from a solid lane divider unless a broken line intervenes."
     },
     "source": {
       "type": "TrF",
       "ref": "3 kap. 53 § 6",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K3P53"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-02",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -960,21 +955,20 @@
     "area": "trafikregler",
     "topic": "olycka",
     "statement": {
-      "sv": "Den som har varit inblandad i en olycka ska på begäran lämna sitt namn och sin adress till den andra parten.",
-      "en": "A person involved in an accident must give their name and address to the other party on request."
+      "sv": "Har du varit inblandad i en trafikolycka ska du på begäran lämna namn, adress och upplysningar om olyckan till andra inblandade och dem vars egendom skadats.",
+      "en": "If you were involved in a crash, give your name, address and details of the crash on request to others involved and anyone whose property was damaged."
     },
     "source": {
       "type": "TrF",
       "ref": "2 kap. 8 §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K2P8"
     },
-    "confidence": "medium",
+    "confidence": "high",
     "verified": {
-      "date": "2026-12-02",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
-    "review": "pending",
-    "notes": "Statement paraphrases \"uppge namn\" (the quoted excerpt was cut); check full wording."
+    "review": "pending"
   },
   {
     "id": "rf.trafikregler.olycka.polis",
@@ -982,17 +976,17 @@
     "topic": "olycka",
     "statement": {
       "sv": "Har någon skadats och skadan inte är obetydlig ska polisen underrättas snarast möjligt.",
-      "en": "If someone is injured and the injury is not minor, the police must be notified as soon as possible."
+      "en": "Notify the police as soon as possible if anyone suffers more than a negligible injury in a crash."
     },
     "source": {
       "type": "TrF",
       "ref": "2 kap. 8 §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K2P8"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-02",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -1181,39 +1175,38 @@
     "area": "trafikregler",
     "topic": "korfalt",
     "statement": {
-      "sv": "Vid färd på väg ska fordon föras i det körfält som är längst till höger i färdriktningen och som är avsett för fordonet.",
-      "en": "On a road, vehicles must be driven in the rightmost lane in the direction of travel that is intended for the vehicle."
+      "sv": "Kör normalt längst till höger i ett körfält avsett för ditt fordon. Du får välja det körfält som passar din färd bäst om fälten är skyltade för olika mål eller om gränsen är högst 70 km/h och minst två körfält åt ditt håll är markerade.",
+      "en": "Normally use the rightmost lane for your vehicle. You may choose the lane best suited to your route if lanes are signed for different destinations or if the limit is 70 km/h or less and at least two lanes are marked in your direction."
     },
     "source": {
       "type": "TrF",
       "ref": "3 kap. 7 §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K3P7"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
-    "review": "pending",
-    "notes": "Exceptions exist (e.g. overtaking, turning); statement kept to the main rule."
+    "review": "pending"
   },
   {
     "id": "rf.trafikregler.korfalt.korbana",
     "area": "trafikregler",
     "topic": "korfalt",
     "statement": {
-      "sv": "Vid färd på väg ska fordon föras på körbana, och cyklar och tvåhjuliga mopeder klass II ska föras på cykelbana om sådan finns.",
-      "en": "On a road, vehicles must be driven on the carriageway; bicycles and two-wheeled class II mopeds must use the cycle path if there is one."
+      "sv": "Cyklar och tvåhjuliga mopeder klass II ska normalt använda cykelbanan. Med särskild försiktighet får du välja körbanan om färdmålet gör den lämpligare eller om du cyklar, har fyllt 15 år och hastighetsgränsen är högst 50 km/h.",
+      "en": "Bicycles and two-wheeled class II mopeds must normally use the cycle path. With special care, you may use the carriageway if your destination makes it more suitable or if you are cycling, aged at least 15 and the speed limit is at most 50 km/h."
     },
     "source": {
       "type": "TrF",
       "ref": "3 kap. 6 §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K3P6"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -1242,18 +1235,18 @@
     "area": "trafikregler",
     "topic": "korfalt",
     "statement": {
-      "sv": "Om körfält är skilda åt av en vägmarkering ska hela fordonet föras inom ett av de avskilda fälten.",
-      "en": "If lanes are separated by a road marking, the whole vehicle must be kept within one of the lanes."
+      "sv": "Håll hela fordonet inom ett körfält när flera körfält åt samma håll skiljs åt med vägmarkering.",
+      "en": "Keep the whole vehicle in one lane where markings separate lanes going the same way."
     },
     "source": {
       "type": "TrF",
       "ref": "3 kap. 9 §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K3P9"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -1422,18 +1415,18 @@
     "area": "trafikregler",
     "topic": "svangning",
     "statement": {
-      "sv": "Vid högersväng ska fordonet föras så nära körbanans högra kant som lämpligen kan ske.",
-      "en": "When turning right, the vehicle must be kept as close to the right edge of the carriageway as is suitable."
+      "sv": "Vid högersväng ska du hålla så nära körbanans högra kant som det är lämpligt. Kör du på vägrenen ska du hålla så nära vägens högra kant som möjligt.",
+      "en": "When turning right, keep as close to the right edge of the carriageway as is appropriate. If driving on the shoulder, keep as close as possible to the right edge of the road."
     },
     "source": {
       "type": "TrF",
       "ref": "3 kap. 26 §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K3P26"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -1462,18 +1455,18 @@
     "area": "trafikregler",
     "topic": "svangning",
     "statement": {
-      "sv": "En sväng ska göras så att fordonet, när det lämnar vägkorsningen, befinner sig till höger på den körbana det förs in på.",
-      "en": "A turn must be made so that the vehicle, on leaving the junction, is on the right-hand side of the carriageway it enters."
+      "sv": "Efter svängen ska du normalt vara till höger på den nya körbanan. Finns flera körfält åt ditt håll ska du anpassa svängen till övrig trafik och din fortsatta färd.",
+      "en": "Normally finish a turn on the right of the new carriageway. If there are several lanes in your direction, adapt the turn to other traffic and your onward route."
     },
     "source": {
       "type": "TrF",
-      "ref": "3 kap. 26 §",
-      "url": "https://lagen.nu/1998:1276"
+      "ref": "3 kap. 26–27 §§",
+      "url": "https://lagen.nu/1998:1276#K3P27"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -1642,20 +1635,21 @@
     "area": "trafikregler",
     "topic": "omkorning",
     "statement": {
-      "sv": "Efter en omkörning till vänster ska föraren hålla till höger så snart det kan ske utan fara eller olägenhet.",
-      "en": "After overtaking on the left, the driver must move back to the right as soon as this can be done without danger or inconvenience."
+      "sv": "Efter omkörning till vänster ska du normalt återgå åt höger så snart det går utan fara eller olägenhet. Vid flera körfält åt ditt håll får du stanna kvar inför en snar omkörning eller vänstersväng om det inte märkbart besvärar upphinnande trafik.",
+      "en": "After passing on the left, normally return right as soon as you can without danger or inconvenience. With several lanes in your direction, you may stay for another imminent pass or left turn if you do not significantly hinder traffic catching up."
     },
     "source": {
       "type": "TrF",
-      "ref": "3 kap. 37 §",
-      "url": "https://lagen.nu/1998:1276"
+      "ref": "3 kap. 37 § och 7 § fjärde stycket",
+      "url": "https://lagen.nu/1998:1276#K3P37"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
-    "review": "pending"
+    "review": "pending",
+    "notes": "The return duty also does not apply on roads limited to 70 km/h or less with at least two marked lanes in the same direction (3 kap. 7 § fourth paragraph)."
   },
   {
     "id": "rf.trafikregler.omkorning.omkord-hoger",
@@ -1682,18 +1676,18 @@
     "area": "trafikregler",
     "topic": "omkorning",
     "statement": {
-      "sv": "Om ett fordon förs sakta eller upptar stort utrymme och vägen är smal, krokig eller har en icke obetydlig mötande trafik ska föraren minska farten för att underlätta omkörning.",
-      "en": "If a vehicle moves slowly or takes up much space and the road is narrow, winding or has significant oncoming traffic, the driver must slow down to make overtaking easier."
+      "sv": "Kör du sakta eller tar stor plats ska du underlätta omkörning på smal eller krokig körbana eller vid mycket mötande trafik. Sänk farten och kör vid behov åt sidan så snart det går.",
+      "en": "If you drive slowly or take up much space, help others pass on narrow or winding roads or when there is substantial oncoming traffic. Slow down and, if needed, pull aside as soon as possible."
     },
     "source": {
       "type": "TrF",
       "ref": "3 kap. 38 §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K3P38"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -1722,18 +1716,18 @@
     "area": "trafikregler",
     "topic": "omkorning",
     "statement": {
-      "sv": "Där sikten är skymd vid ett backkrön eller i en kurva får omkörning ske endast om körbanan har minst två körfält i färdriktningen där mötande trafik inte får förekomma, eller om inget mötande körfält behöver tas i anspråk.",
-      "en": "Where visibility is obscured at a hill crest or in a bend, overtaking is allowed only where the carriageway has at least two lanes in the direction of travel with no oncoming traffic, or where no oncoming lane needs to be used."
+      "sv": "Vid skymd sikt över krön eller i kurva får du normalt bara köra om utan att använda ett mötande körfält. Du får dock passera tvåhjuliga fordon utan sidvagn när det är säkert.",
+      "en": "At a blind crest or bend, normally only overtake if you can stay out of oncoming lanes. You may still pass two-wheelers without sidecars if it is safe."
     },
     "source": {
       "type": "TrF",
       "ref": "3 kap. 39 §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K3P39"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -1782,18 +1776,18 @@
     "area": "trafikregler",
     "topic": "foretrade",
     "statement": {
-      "sv": "En förare som från en väg kör in på en huvudled, motorväg eller motortrafikled där accelerationsfält saknas har väjningsplikt mot fordon på den väg föraren kör in på.",
-      "en": "A driver entering a priority road, motorway or motor-traffic road from another road where there is no acceleration lane must give way to vehicles on the road being entered."
+      "sv": "Kör du in från en väg på huvudled, motorväg eller motortrafikled utan accelerationsfält ska du väja för trafiken där. Det gäller inte om du kommer in utan att byta körfält.",
+      "en": "When joining a priority road, motorway or expressway from another road without an acceleration lane, give way to traffic there. This rule does not apply if you join without changing lanes."
     },
     "source": {
       "type": "TrF",
       "ref": "3 kap. 21 §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K3P21"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -1902,39 +1896,38 @@
     "area": "trafikregler",
     "topic": "overgangsstalle",
     "statement": {
-      "sv": "Gående ska korsa en kör- eller cykelbana på ett övergångsställe.",
-      "en": "Pedestrians must cross a carriageway or cycle path at a pedestrian crossing."
+      "sv": "Gå över kör- eller cykelbanan på ett övergångsställe om det finns ett i närheten. Annars ska du gå tvärs över, helst vid en korsning, utan onödigt dröjsmål.",
+      "en": "Use a pedestrian crossing to cross a carriageway or cycle path if one is nearby. Otherwise go straight across without unnecessary delay, preferably at a junction."
     },
     "source": {
       "type": "TrF",
       "ref": "7 kap. 3 §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K7P3"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
-    "review": "pending",
-    "notes": "Statement kept to the quoted sentence; exceptions apply when a crossing is far away."
+    "review": "pending"
   },
   {
     "id": "rf.trafikregler.cykel.antal-personer",
     "area": "trafikregler",
     "topic": "cykel",
     "statement": {
-      "sv": "På en cykel eller en moped får inte samtidigt färdas flera personer än den är byggd för.",
-      "en": "A bicycle or moped must not carry more people than it is built for."
+      "sv": "Ta normalt inte fler på cykeln eller mopeden än den är byggd för. På cykel eller moped klass II med lämpliga säten och effektivt ekerskydd får du från 15 år ta ett extra barn under tio år och från 18 år två under sex år.",
+      "en": "Normally stay within the bicycle or moped’s capacity. On a bicycle or class II moped with suitable seats and effective spoke guards, riders aged 15 or over may carry one extra child under ten and those aged 18 or over may carry two under six."
     },
     "source": {
       "type": "TrF",
       "ref": "6 kap. 3 §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K6P3"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -1963,18 +1956,18 @@
     "area": "trafikregler",
     "topic": "cykel",
     "statement": {
-      "sv": "Cyklande eller förare av moped klass II som ska färdas ut på en cykelpassage ska sänka hastigheten.",
-      "en": "A cyclist or class II moped rider about to enter a cycle crossing must reduce speed."
+      "sv": "Vid cykelpassage ska cyklande och förare av moped klass II sakta ner, ta hänsyn till annalkande fordon och bara korsa vägen utan fara.",
+      "en": "At a cycle passage, cyclists and class II moped riders must slow down, consider approaching vehicles and cross only when safe."
     },
     "source": {
       "type": "TrF",
       "ref": "6 kap. 6 §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K6P6"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -2043,18 +2036,18 @@
     "area": "trafikregler",
     "topic": "parkering",
     "statement": {
-      "sv": "På en gång- eller cykelbana får andra fordon än tvåhjuliga cyklar och tvåhjuliga mopeder klass II inte stannas eller parkeras.",
-      "en": "On a footway or cycle path, vehicles other than two-wheeled bicycles and two-wheeled class II mopeds must not be stopped or parked."
+      "sv": "På gång- eller cykelbana får bara tvåhjuliga cyklar och tvåhjuliga mopeder klass II stanna eller parkera. Elcyklar utan trampor eller vev med högst 250 W kontinuerlig märkeffekt som inte är självbalanserande får bara parkeras där på cykelplats eller i cykelställ.",
+      "en": "Only two-wheeled bicycles and two-wheeled class II mopeds may stop or park on footways or cycle paths. Non-self-balancing electric cycles without pedals or cranks rated at up to 250 W continuous power may park there only in cycle spaces or racks."
     },
     "source": {
       "type": "TrF",
       "ref": "3 kap. 48 §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K3P48"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -2143,18 +2136,18 @@
     "area": "trafikregler",
     "topic": "parkering",
     "statement": {
-      "sv": "Saknas markering för en busshållplats gäller förbudet mot att stanna och parkera inom tjugo meter före och fem meter efter vägmärket busshållplats.",
-      "en": "If a bus stop is not marked on the road, the ban on stopping and parking applies within twenty metres before and five metres after the bus-stop sign."
+      "sv": "Utan vägmarkering får du inte stanna eller parkera 20 m före eller 5 m efter hållplatsskylten. Du får dock stanna för på- eller avstigning om du inte hindrar hållplatstrafiken.",
+      "en": "If a bus stop has no road markings, do not stop or park within 20 m before or 5 m after the sign. You may stop to pick up or drop off passengers without obstructing services."
     },
     "source": {
       "type": "TrF",
       "ref": "3 kap. 54 §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K3P54"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -2163,18 +2156,18 @@
     "area": "trafikregler",
     "topic": "parkering",
     "statement": {
-      "sv": "På en laddplats får endast fordon som kan laddas externt med elektrisk energi för framdrivning parkeras eller stannas.",
-      "en": "At a charging space only vehicles that can be externally charged with electricity for propulsion may be parked or stopped."
+      "sv": "På en laddplats får bara fordon som kan laddas externt för eldrift stanna eller parkera. Andra fordon får stanna för på- eller avstigning.",
+      "en": "Only vehicles that can be charged externally for electric propulsion may stop or park in a charging space. Others may stop to pick up or drop off passengers."
     },
     "source": {
       "type": "TrF",
       "ref": "3 kap. 54 §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K3P54"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -2203,18 +2196,18 @@
     "area": "trafikregler",
     "topic": "parkering",
     "statement": {
-      "sv": "Ett fordon får inte parkeras på en huvudled.",
-      "en": "A vehicle must not be parked on a priority road (huvudled)."
+      "sv": "Parkera inte på huvudled om inte skyltning medger det.",
+      "en": "Do not park on a priority road unless signs permit it."
     },
     "source": {
       "type": "TrF",
-      "ref": "3 kap. 55 §",
-      "url": "https://lagen.nu/1998:1276"
+      "ref": "3 kap. 55 § och 2 kap. 2 §",
+      "url": "https://lagen.nu/1998:1276#K2P2"
     },
-    "confidence": "medium",
+    "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Excerpt read via lagen.nu; possible qualifiers in the full text not confirmed – needs closer check"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -2223,59 +2216,59 @@
     "area": "trafikregler",
     "topic": "parkering",
     "statement": {
-      "sv": "Ett fordon får inte parkeras på en körbana bredvid ett annat fordon som stannats eller parkerats längs körbanans kant.",
-      "en": "A vehicle must not be parked on the carriageway alongside another vehicle stopped or parked at the edge of the carriageway."
+      "sv": "Parkera inte på körbanan bredvid ett fordon som stannat eller parkerat längs kanten. Förbudet gäller inte om fordonet vid kanten är en tvåhjulig cykel, moped eller motorcykel utan sidvagn.",
+      "en": "Do not park on the carriageway alongside a vehicle stopped or parked at the edge. This ban does not apply if the vehicle at the edge is a two-wheeled bicycle, moped or motorcycle without a sidecar."
     },
     "source": {
       "type": "TrF",
       "ref": "3 kap. 55 §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K3P55"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
-    "review": "pending",
-    "notes": "Exception for two-wheeled cycles, mopeds and motorcycles without sidecar."
+    "review": "pending"
   },
   {
     "id": "rf.trafikregler.olycka.triangel",
     "area": "trafikregler",
     "topic": "olycka",
     "statement": {
-      "sv": "Föraren ska sätta ut varningstriangel när fordonet på grund av olycka eller motorfel blivit stående på körbanan eller vägrenen där högsta tillåtna hastighet är över 50 km/h och fordonet inte får stannas eller parkeras där.",
-      "en": "The driver must place a warning triangle when the vehicle, due to an accident or breakdown, is stopped on the carriageway or hard shoulder where the speed limit is above 50 km/h and stopping or parking is not allowed there."
+      "sv": "Måste fordonet ha varningstriangel ska du sätta ut den vid haveri eller olycka på körbana eller vägren där gränsen är över 50 km/h och ett stopp- eller parkeringsförbud som nämns i 57 § gäller. Det gäller till exempel i tunnlar och på motorväg.",
+      "en": "If your vehicle must carry a triangle, put it out after a breakdown or crash on the carriageway or shoulder where the limit exceeds 50 km/h and a stopping or parking ban listed in chapter 3 section 57 applies. Examples include tunnels and motorways."
     },
     "source": {
       "type": "TrF",
       "ref": "3 kap. 57 §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K3P57"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
-    "review": "pending"
+    "review": "pending",
+    "notes": "The bans are those in 3 kap. 47 §, 53 § first paragraph points 4–5 and 9 kap. 1–2 §§. Other duties to warn still apply."
   },
   {
     "id": "rf.trafikregler.olycka.triangel-sikt",
     "area": "trafikregler",
     "topic": "olycka",
     "statement": {
-      "sv": "En varningstriangel ska också sättas ut när ett fordon av annat skäl parkerats på en körbana och väder eller andra omständigheter gör det svårt för andra förare att se fordonet i tid.",
-      "en": "A warning triangle must also be placed when a vehicle has for another reason been parked on a carriageway and weather or other conditions make it hard for other drivers to see it in time."
+      "sv": "Om fordonet måste ha varningstriangel ska du också sätta ut den när du parkerat på körbanan av andra skäl och väder eller annat gör det svårt för andra förare att se fordonet i tid.",
+      "en": "If your vehicle must carry a warning triangle, also put it out when parked on the carriageway for other reasons if weather or other conditions make it hard for drivers to see it in time."
     },
     "source": {
       "type": "TrF",
       "ref": "3 kap. 57 §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K3P57"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -2345,17 +2338,17 @@
     "topic": "vagren",
     "statement": {
       "sv": "När cykelbana saknas ska cyklar och mopeder klass II använda vägrenen, om den är tillräckligt bred och lämplig.",
-      "en": "When there is no cycle path, bicycles and class II mopeds must use the hard shoulder, if it is wide enough and suitable."
+      "en": "When there is no cycle path, bicycles and class II mopeds must use the shoulder, if it is wide enough and suitable."
     },
     "source": {
       "type": "TrF",
       "ref": "3 kap. 12 §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K3P12"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -2365,17 +2358,17 @@
     "topic": "vagren",
     "statement": {
       "sv": "Moped klass I ska använda vägrenen, om den är tillräckligt bred och lämplig.",
-      "en": "Class I mopeds must use the hard shoulder if it is wide enough and suitable."
+      "en": "Class I mopeds must use the shoulder if it is wide enough and suitable."
     },
     "source": {
       "type": "TrF",
       "ref": "3 kap. 12 §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K3P12"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -2385,17 +2378,17 @@
     "topic": "vagren",
     "statement": {
       "sv": "Fordon som är konstruerade för högst 40 km/h eller inte får föras fortare än 40 km/h ska använda vägrenen, om den är tillräckligt bred och lämplig.",
-      "en": "Vehicles built for at most 40 km/h, or not allowed to go faster than 40 km/h, must use the hard shoulder if it is wide enough and suitable."
+      "en": "Vehicles built for at most 40 km/h, or not allowed to go faster than 40 km/h, must use the shoulder if it is wide enough and suitable."
     },
     "source": {
       "type": "TrF",
       "ref": "3 kap. 12 §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K3P12"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -2405,17 +2398,17 @@
     "topic": "vagren",
     "statement": {
       "sv": "Om det behövs för att underlätta framkomligheten för annan trafik får vägrenen användas tillfälligt även vid färd med andra fordon, men inte där körbanan har en heldragen kantlinje.",
-      "en": "If needed to help other traffic get through, the hard shoulder may be used temporarily by other vehicles too, but not where the carriageway has a solid edge line."
+      "en": "If needed to help other traffic get through, other vehicles may also use the shoulder temporarily, except where there is a solid edge line."
     },
     "source": {
       "type": "TrF",
       "ref": "3 kap. 12 §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K3P12"
     },
     "confidence": "high",
     "verified": {
       "date": "2026-12-25",
-      "method": "Primary text read via lagen.nu"
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -2464,21 +2457,20 @@
     "area": "trafikregler",
     "topic": "gaende",
     "statement": {
-      "sv": "Den som åker kälke, skidor, skridskor, rullskridskor eller liknande på väg får inte låta sig dras av ett motordrivet fordon.",
-      "en": "A person on a sledge, skis, skates, roller skates or similar on the road must not be towed by a motor vehicle."
+      "sv": "På väg får den som åker skidor, kälke, skridskor, rullskridskor eller liknande normalt inte dras av ett motordrivet fordon eller en spårvagn. Tolkning är tillåten på ägovägar eller liknande vägar med ringa trafik.",
+      "en": "On roads, people on skis, sledges, skates, roller skates or similar equipment must normally not be towed by motor-powered vehicles or trams. Ski towing is allowed on lightly used farm access roads or similar roads."
     },
     "source": {
       "type": "TrF",
       "ref": "3 kap. 4 §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K3P4"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
-    "review": "pending",
-    "notes": "Exception for estate roads and similar roads with little traffic (towing allowed)."
+    "review": "pending"
   },
   {
     "id": "rf.trafikregler.omkorning.hoger-vanstersvang",
@@ -2525,18 +2517,18 @@
     "area": "trafikregler",
     "topic": "omkorning",
     "statement": {
-      "sv": "En förare får inte köra om om det inte finns möjlighet att efter omkörningen föra fordonet tillbaka till högra delen av körbanan utan fara för övriga trafikanter.",
-      "en": "A driver must not overtake unless it is possible to return to the right-hand part of the carriageway afterwards without danger to others."
+      "sv": "Kör bara om när du kan återgå åt höger utan fara för andra. Det kravet gäller inte om du kör om i ett körfält där mötande trafik är förbjuden.",
+      "en": "Overtake only if you can return to the right without endangering others. This condition does not apply when overtaking in a lane closed to oncoming traffic."
     },
     "source": {
       "type": "TrF",
       "ref": "3 kap. 36 §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K3P36"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -2545,18 +2537,18 @@
     "area": "trafikregler",
     "topic": "overgangsstalle",
     "statement": {
-      "sv": "En förare som efter att ha svängt i en korsning ska passera ett bevakat övergångsställe ska köra med låg hastighet och har väjningsplikt mot gående som gått ut på eller just ska gå ut på övergångsstället.",
-      "en": "A driver who has turned at a junction and then passes a supervised pedestrian crossing must drive slowly and give way to pedestrians on or about to step onto it."
+      "sv": "Kör sakta när du passerar ett bevakat övergångsställe efter en sväng i en korsning. Väj för gående som på rätt sätt har gått ut eller just ska gå ut på övergångsstället.",
+      "en": "Drive slowly at a controlled pedestrian crossing after turning at a junction. Give way to pedestrians who have entered correctly or are just about to do so."
     },
     "source": {
       "type": "TrF",
       "ref": "3 kap. 60 §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K3P60"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -2585,18 +2577,18 @@
     "area": "trafikregler",
     "topic": "overgangsstalle",
     "statement": {
-      "sv": "En förare som ska köra ut ur en cirkulationsplats eller efter en sväng passera en obevakad cykelpassage ska köra med låg hastighet och lämna cyklande tillfälle att passera.",
-      "en": "A driver leaving a roundabout, or passing an unsupervised cycle crossing after a turn, must drive slowly and let cyclists pass."
+      "sv": "Kör sakta vid en obevakad cykelpassage när du lämnar en cirkulationsplats eller har svängt i en korsning. Låt cyklande och mopedförare som är på passagen eller just ska köra ut på den passera.",
+      "en": "Drive slowly at an uncontrolled cycle passage when leaving a roundabout or after turning at a junction. Let cyclists and moped riders cross if they are on the passage or just about to enter it."
     },
     "source": {
       "type": "TrF",
       "ref": "3 kap. 61 §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K3P61"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -2645,18 +2637,18 @@
     "area": "trafikregler",
     "topic": "signalering",
     "statement": {
-      "sv": "En förare som ska stanna eller hastigt minska farten ska ge tecken med stopplyktan.",
-      "en": "A driver who is about to stop or suddenly reduce speed must signal with the brake light."
+      "sv": "Ge tecken i god tid med stopplyktan när du ska stanna eller hastigt minska farten. Saknas stopplykta ska du höja armen.",
+      "en": "Signal in good time with the brake light before stopping or slowing down abruptly. If there is no brake light, raise your arm."
     },
     "source": {
       "type": "TrF",
       "ref": "3 kap. 65 §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K3P65"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -2785,18 +2777,18 @@
     "area": "trafikregler",
     "topic": "belysning",
     "statement": {
-      "sv": "Ett stannat eller parkerat fordon på en väg ska ha parkerings- och baklyktor tända under mörker, skymning eller gryning och i övrigt när väder eller andra omständigheter gör det nödvändigt.",
-      "en": "A stopped or parked vehicle on a road must have parking and rear lights on in darkness, dusk or dawn and otherwise when weather or circumstances make it necessary."
+      "sv": "Tänd parkerings- och baklyktor vid stopp eller parkering i mörker, skymning, gryning eller dålig sikt. Det behövs inte utanför både körbana och vägren eller om vägbelysningen gör att fordonet syns tydligt på tillräckligt avstånd.",
+      "en": "Use parking and rear lights when stopped or parked in darkness, twilight or poor visibility. They are unnecessary off both the carriageway and shoulder or if road lighting makes the vehicle clearly visible from far enough away."
     },
     "source": {
       "type": "TrF",
-      "ref": "3 kap. 74 §",
-      "url": "https://lagen.nu/1998:1276"
+      "ref": "3 kap. 74–75 §§",
+      "url": "https://lagen.nu/1998:1276#K3P75"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -2805,21 +2797,20 @@
     "area": "trafikregler",
     "topic": "belysning",
     "statement": {
-      "sv": "Ett motordrivet fordon som är högst sex meter långt och två meter brett och parkeras längs kanten på en väg med högst 50 km/h behöver bara ha parkerings- och baklyktor tända mot vägens mitt.",
-      "en": "A motor vehicle at most six metres long and two metres wide parked at the edge of a road with a limit of 50 km/h or lower need only have parking and rear lights lit on the side towards the middle of the road."
+      "sv": "Vid parkering längs vägkanten där gränsen är högst 50 km/h räcker parkerings- och baklyktor mot vägens mitt för motordrivna fordon upp till 6 m långa och 2 m breda. Det gäller inte om ett annat fordon är tillkopplat.",
+      "en": "At the road edge where the limit is 50 km/h or less, a parked motor-powered vehicle up to 6 m long and 2 m wide needs parking and rear lights only on the side facing the centre. This does not apply if another vehicle is attached."
     },
     "source": {
       "type": "TrF",
       "ref": "3 kap. 74 §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K3P74"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
-    "review": "pending",
-    "notes": "Does not apply if another vehicle is coupled to it."
+    "review": "pending"
   },
   {
     "id": "rf.trafikregler.belysning.vitt-bakat",
@@ -2846,32 +2837,33 @@
     "area": "trafikregler",
     "topic": "olycka",
     "statement": {
-      "sv": "Kör man på vilt ska man ringa 112 och anmäla olyckan, och det är olagligt att inte anmäla.",
-      "en": "If you hit wildlife you must call 112 and report the accident; failing to report is illegal."
+      "sv": "Du måste genast ringa 112 om du kör på ett djur som omfattas av anmälningsplikten i 40 § jaktförordningen, till exempel älg, rådjur eller vildsvin.",
+      "en": "You must call 112 immediately if you hit an animal covered by the reporting duty in section 40 of the Hunting Ordinance, such as a moose, roe deer or wild boar."
     },
     "source": {
-      "type": "Trafikverket",
-      "ref": "Se upp för vilt på vägarna",
-      "url": "https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/se-upp-for-vilt-pa-vagarna/"
+      "type": "Polisen",
+      "ref": "Viltolyckor – anmälningsplikt",
+      "url": "https://polisen.se/lagar-och-regler/trafik-och-fordon/viltolyckor/"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page text read via web search 2026-12-03"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on polisen.se and section 40 of the Hunting Ordinance on lagen.nu"
     },
-    "review": "pending"
+    "review": "pending",
+    "notes": "Species covered by the duty are listed in 40 § jaktförordningen (1987:905), https://lagen.nu/1987:905#P40"
   },
   {
     "id": "rf.trafikregler.olycka.vilt-markera",
     "area": "trafikregler",
     "topic": "olycka",
     "statement": {
-      "sv": "Platsen för viltolyckan ska märkas ut, med viltolycksremsa på den sida av vägen där djuret försvann.",
-      "en": "The site of a wildlife accident must be marked, with a marking strip on the side of the road where the animal disappeared."
+      "sv": "Sätt normalt en viltolycksremsa på den sida där djuret försvann. Vid kollision med vildsvin, björn, lo eller varg råder Trafikverket dig att fortsätta 200 m, stanna, markera platsen och genast ringa polisen.",
+      "en": "Normally put a wildlife collision marker on the side where the animal disappeared. For wild boar, bear, lynx or wolf, Trafikverket advises driving on 200 m, stopping, marking the spot and calling the police immediately."
     },
     "source": {
       "type": "Trafikverket",
-      "ref": "Viltolyckor",
+      "ref": "Se upp för vilt på vägarna – viltolyckor",
       "url": "https://www.trafikverket.se/viltolyckor"
     },
     "also": [
@@ -2883,8 +2875,8 @@
     ],
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page text read via web search 2026-12-03"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on trafikverket.se"
     },
     "review": "pending"
   },
@@ -2893,28 +2885,29 @@
     "area": "trafikregler",
     "topic": "olycka",
     "statement": {
-      "sv": "Efter en viltolycka ska man placera ut varningstriangel och markera olycksplatsen.",
-      "en": "After a wildlife accident you should place a warning triangle and mark the accident site."
+      "sv": "Vid en anmälningspliktig viltolycka ska du märka ut platsen enligt råden för djurarten. Sätt ut varningstriangel vid behov för att varna andra.",
+      "en": "After a reportable wildlife collision, mark the site according to the guidance for that species. Put out a warning triangle when needed to warn others."
     },
     "source": {
-      "type": "Trafikverket",
+      "type": "Polisen",
       "ref": "Viltolyckor",
-      "url": "https://www.trafikverket.se/viltolyckor"
+      "url": "https://polisen.se/lagar-och-regler/trafik-och-fordon/viltolyckor/"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page text read via web search 2026-12-03"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on polisen.se and trafikverket.se"
     },
-    "review": "pending"
+    "review": "pending",
+    "notes": "Trafikverket gives separate marking advice for wild boar, bear, lynx and wolf at https://www.trafikverket.se/viltolyckor"
   },
   {
     "id": "rf.trafikregler.olycka.vilt-oskadat",
     "area": "trafikregler",
     "topic": "olycka",
     "statement": {
-      "sv": "En viltolycka ska anmälas även om djuret inte är synligt skadat.",
-      "en": "A wildlife accident must be reported even if the animal is not visibly injured."
+      "sv": "Om du kör på ett djur som omfattas av anmälningsplikten, till exempel ett rådjur, ska du anmäla olyckan även om djuret inte är synligt skadat.",
+      "en": "If you hit an animal covered by the reporting duty, such as a roe deer, you must report the collision even if the animal has no visible injuries."
     },
     "source": {
       "type": "Annat",
@@ -2923,8 +2916,8 @@
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page text read via web search 2026-12-03"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on naturvardsverket.se"
     },
     "review": "pending"
   },

@@ -24,8 +24,8 @@
     "area": "fordon",
     "topic": "dack",
     "statement": {
-      "sv": "Vinterdäck på personbil och andra lätta fordon (högst 3,5 ton) ska ha ett mönsterdjup på minst 3 millimeter.",
-      "en": "Winter tyres on cars and other light vehicles (up to 3.5 tonnes) must have a tread depth of at least 3 mm."
+      "sv": "Vid vinterväglag 1 december–31 mars krävs minst 3 mm mönsterdjup på personbilar och andra lätta fordon upp till 3,5 ton.",
+      "en": "In winter road conditions from 1 December through 31 March cars and other light vehicles up to 3.5 tonnes need at least 3 mm of tread."
     },
     "source": {
       "type": "Transportstyrelsen",
@@ -41,8 +41,8 @@
     ],
     "confidence": "high",
     "verified": {
-      "date": "2026-12-02",
-      "method": "Authority web page (Transportstyrelsen/Trafikverket/Polisen) read 2026-12-02"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on transportstyrelsen.se"
     },
     "review": "pending"
   },
@@ -51,13 +51,13 @@
     "area": "fordon",
     "topic": "dack",
     "statement": {
-      "sv": "Mellan 1 december och 31 mars krävs vinterdäck på personbil om det är vinterväglag.",
-      "en": "Between 1 December and 31 March, a car must have winter tyres if there are winter road conditions."
+      "sv": "Vid vinterväglag 1 december–31 mars ska personbilar normalt ha vinterdäck eller likvärdig utrustning. Undantag gäller till exempel för årsmodeller som är minst 30 år gamla.",
+      "en": "In winter road conditions from 1 December through 31 March, cars normally need winter tyres or equivalent equipment. Exceptions include cars whose model year is at least 30 years old."
     },
     "source": {
-      "type": "Polisen",
-      "ref": "Vinter- och sommardäck",
-      "url": "https://polisen.se/lagar-och-regler/trafik-och-fordon/vinter--och-sommardack/"
+      "type": "TrF",
+      "ref": "4 kap. 18 a och 18 c §§",
+      "url": "https://lagen.nu/1998:1276#K4P18a"
     },
     "also": [
       {
@@ -68,8 +68,8 @@
     ],
     "confidence": "high",
     "verified": {
-      "date": "2026-12-02",
-      "method": "Authority web page (Transportstyrelsen/Trafikverket/Polisen) read 2026-12-02"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -83,13 +83,13 @@
     },
     "source": {
       "type": "Transportstyrelsen",
-      "ref": "Lathund: tillåtna däckkombinationer vid vinterväglag",
-      "url": "https://www.transportstyrelsen.se/globalassets/global/vag/fordon/lathund---tillatna-dackkombinationer-for-fordon-och-slap-vid-vintervaglag.pdf"
+      "ref": "Vinterdäck – vinterväglag",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/fordonsregler/dack/vinterdack/"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-02",
-      "method": "Authority web page (Transportstyrelsen/Trafikverket/Polisen) read 2026-12-02"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on transportstyrelsen.se"
     },
     "review": "pending"
   },
@@ -98,8 +98,8 @@
     "area": "fordon",
     "topic": "dack",
     "statement": {
-      "sv": "Dubbdäck får användas mellan 1 oktober och 15 april, och även under annan tid om det är eller befaras bli vinterväglag.",
-      "en": "Studded tyres may be used from 1 October to 15 April, and at other times if winter conditions exist or are expected."
+      "sv": "Dubbdäck är tillåtna 1 oktober–15 april och annars om det är eller väntas bli vinterväglag. Följ lokala dubbdäcksförbud.",
+      "en": "Studded tyres are allowed from 1 October through 15 April and otherwise if winter road conditions exist or are expected. Observe local bans on studs."
     },
     "source": {
       "type": "Polisen",
@@ -115,8 +115,8 @@
     ],
     "confidence": "high",
     "verified": {
-      "date": "2026-12-02",
-      "method": "Authority web page (Transportstyrelsen/Trafikverket/Polisen) read 2026-12-02"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on polisen.se"
     },
     "review": "pending"
   },
@@ -145,13 +145,13 @@
     "area": "fordon",
     "topic": "dack",
     "statement": {
-      "sv": "Släpvagn som dras av personbil ska vid vinterväglag 1 december–31 mars ha vinterdäck, och om bilen har dubbdäck ska släpet också ha dubbdäck.",
-      "en": "A trailer towed by a car must have winter tyres in winter conditions from 1 December to 31 March, and if the car has studded tyres the trailer must too."
+      "sv": "Vid vinterväglag 1 december–31 mars ska släpvagnar bakom personbilar normalt ha vinterdäck eller likvärdig utrustning. Har bilen dubbdäck ska även släpvagnen ha det vid vinterväglag.",
+      "en": "In winter road conditions from 1 December through 31 March, trailers towed by cars normally need winter tyres or equivalent equipment. In winter road conditions, if the car has studded tyres the trailer must too."
     },
     "source": {
       "type": "Transportstyrelsen",
-      "ref": "Vinterdäck på släpvagn",
-      "url": "https://transportstyrelsen.se/sv/vagtrafik/Fordon/Fordonsregler/dack/Vinterdack/"
+      "ref": "Vinterdäck – släpvagn och undantag",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/fordonsregler/dack/vinterdack/"
     },
     "also": [
       {
@@ -162,28 +162,29 @@
     ],
     "confidence": "high",
     "verified": {
-      "date": "2026-12-02",
-      "method": "Authority web page (Transportstyrelsen/Trafikverket/Polisen) read 2026-12-02"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on transportstyrelsen.se and chapter 4 sections 18 a and 18 c on lagen.nu"
     },
-    "review": "pending"
+    "review": "pending",
+    "notes": "See also 4 kap. 18 a and 18 c §§ on equivalent equipment and exceptions, https://lagen.nu/1998:1276#K4P18a"
   },
   {
     "id": "rf.fordon.dack.markning",
     "area": "fordon",
     "topic": "dack",
     "statement": {
-      "sv": "Dubbfria vinterdäck ska vara märkta med symbolen alptopp/snöflinga.",
-      "en": "Studless winter tyres must be marked with the alpine-peak/snowflake symbol."
+      "sv": "Dubbfria vinterdäck på lätta personbilar ska ha symbolen alptopp/snöflinga. På släpvagnar med totalvikt högst 3 500 kg godtas även M+S-däck särskilt framtagna för vinterkörning till och med 30 november 2028.",
+      "en": "Studless winter tyres on light cars must carry the mountain and snowflake symbol. Trailers up to 3,500 kg gross weight may also use M+S tyres designed specifically for winter driving through 30 November 2028."
     },
     "source": {
       "type": "Transportstyrelsen",
       "ref": "Vinterdäck",
-      "url": "https://www.transportstyrelsen.se/sv/vinterdack"
+      "url": "https://www.transportstyrelsen.se/sv/vinterdack/"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-02",
-      "method": "Authority web page (Transportstyrelsen/Trafikverket/Polisen) read 2026-12-02"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on transportstyrelsen.se"
     },
     "review": "pending"
   },
@@ -212,18 +213,18 @@
     "area": "fordon",
     "topic": "besiktning",
     "statement": {
-      "sv": "En personbil ska kontrollbesiktas första gången senast 36 månader efter den månad då den först togs i trafik.",
-      "en": "A car must have its first inspection no later than 36 months after the month it was first put into service."
+      "sv": "En personbil eller lastbil med totalvikt högst 3 500 kg ska kontrollbesiktas första gången senast 36 månader efter den månad då den först togs i trafik.",
+      "en": "A car or lorry up to 3,500 kg gross weight must have its first inspection no later than 36 months after the month it first entered service."
     },
     "source": {
       "type": "Transportstyrelsen",
       "ref": "Besiktningsregler – personbil och lastbil ≤ 3 500 kg",
-      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/aga-kopa-eller-salja-fordon/fordonsbesiktning/besiktningsregler/personbil-och-lastbil-som-inte-overstiger-3500-kg-i-totalvikt"
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/aga-kopa-eller-salja-fordon/fordonsbesiktning/besiktningsregler/personbil-och-lastbil-som-inte-overstiger-3500-kg-i-totalvikt/"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-02",
-      "method": "Authority web page (Transportstyrelsen/Trafikverket/Polisen) read 2026-12-02"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on transportstyrelsen.se"
     },
     "review": "pending"
   },
@@ -232,18 +233,18 @@
     "area": "fordon",
     "topic": "besiktning",
     "statement": {
-      "sv": "Andra kontrollbesiktningen ska ske senast 24 månader efter den månad då den första besiktningen utfördes.",
-      "en": "The second inspection must take place no later than 24 months after the month of the first inspection."
+      "sv": "En personbil eller lastbil med totalvikt högst 3 500 kg ska kontrollbesiktas andra gången senast 24 månader efter den månad då den först besiktades.",
+      "en": "A car or lorry up to 3,500 kg gross weight must have its second inspection no later than 24 months after the month of its first inspection."
     },
     "source": {
       "type": "Transportstyrelsen",
       "ref": "Besiktningsregler – personbil och lastbil ≤ 3 500 kg",
-      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/aga-kopa-eller-salja-fordon/fordonsbesiktning/besiktningsregler/personbil-och-lastbil-som-inte-overstiger-3500-kg-i-totalvikt"
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/aga-kopa-eller-salja-fordon/fordonsbesiktning/besiktningsregler/personbil-och-lastbil-som-inte-overstiger-3500-kg-i-totalvikt/"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-02",
-      "method": "Authority web page (Transportstyrelsen/Trafikverket/Polisen) read 2026-12-02"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on transportstyrelsen.se"
     },
     "review": "pending"
   },
@@ -252,18 +253,18 @@
     "area": "fordon",
     "topic": "besiktning",
     "statement": {
-      "sv": "Därefter ska personbilen besiktas senast 14 månader efter den månad då föregående besiktning utfördes.",
-      "en": "After that the car must be inspected no later than 14 months after the month of the previous inspection."
+      "sv": "Efter andra besiktningen ska en personbil eller lastbil med totalvikt högst 3 500 kg besiktas senast 14 månader efter månaden för föregående besiktning.",
+      "en": "After its second inspection, a car or lorry up to 3,500 kg gross weight must be inspected no later than 14 months after the month of its previous inspection."
     },
     "source": {
       "type": "Transportstyrelsen",
       "ref": "Besiktningsregler – personbil och lastbil ≤ 3 500 kg",
-      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/aga-kopa-eller-salja-fordon/fordonsbesiktning/besiktningsregler/personbil-och-lastbil-som-inte-overstiger-3500-kg-i-totalvikt"
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/aga-kopa-eller-salja-fordon/fordonsbesiktning/besiktningsregler/personbil-och-lastbil-som-inte-overstiger-3500-kg-i-totalvikt/"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-02",
-      "method": "Authority web page (Transportstyrelsen/Trafikverket/Polisen) read 2026-12-02"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on transportstyrelsen.se"
     },
     "review": "pending"
   },
@@ -272,18 +273,18 @@
     "area": "fordon",
     "topic": "lastning",
     "statement": {
-      "sv": "Lasten får inte hindra förarens sikt eller förarens möjlighet att manövrera, och inte skymma körriktningsvisare, stopplyktor eller strålkastare.",
-      "en": "The load must not obstruct the driver's view or ability to manoeuvre, or hide indicators, brake lights or headlights."
+      "sv": "Last får inte hindra sikt eller manövrering eller skymma föreskrivna körriktningstecken, stopptecken, lyktor eller strålkastare.",
+      "en": "Loads must not impair vision or manoeuvring or obscure prescribed turn signals, stop signals, lamps or headlights."
     },
     "source": {
       "type": "TrF",
       "ref": "3 kap. 78 §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K3P78"
     },
-    "confidence": "medium",
+    "confidence": "high",
     "verified": {
-      "date": "2026-12-02",
-      "method": "Section located and paraphrase checked via lagen.nu text summary (not verbatim)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -292,18 +293,18 @@
     "area": "fordon",
     "topic": "lastning",
     "statement": {
-      "sv": "Last ska vid behov vara fastgjord och övertäckt så att den inte faller av, dammar eller utgör fara.",
-      "en": "Loads must where needed be secured and covered so they do not fall off, create dust or pose a danger."
+      "sv": "Säkra lasten om lasten eller lastutrymmet kräver det och täck den vid behov. Den får inte riskera att falla av, skapa störande damm eller skada människor eller egendom.",
+      "en": "Secure the load if its nature or the cargo space requires it and cover it when needed. Make sure it cannot fall off, cause a dust nuisance or harm people or property."
     },
     "source": {
       "type": "TrF",
       "ref": "3 kap. 80 §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K3P80"
     },
-    "confidence": "medium",
+    "confidence": "high",
     "verified": {
-      "date": "2026-12-02",
-      "method": "Section located and paraphrase checked via lagen.nu text summary (not verbatim)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -432,18 +433,18 @@
     "area": "fordon",
     "topic": "forsakring",
     "statement": {
-      "sv": "Alla motordrivna fordon som används i trafik ska vara trafikförsäkrade.",
-      "en": "All motor vehicles used in traffic must have third-party traffic insurance."
+      "sv": "Motordrivna fordon i trafik ska normalt ha trafikförsäkring. Undantag gäller bland annat fordon som är avsedda att föras av gående.",
+      "en": "Motor-powered vehicles in traffic normally require third-party traffic insurance. Exceptions include vehicles designed to be operated by pedestrians."
     },
     "source": {
-      "type": "Transportstyrelsen",
-      "ref": "Trafikförsäkring",
-      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/trafikforsakring/"
+      "type": "Lag",
+      "ref": "Trafikskadelag (1975:1410), 1 a och 2 §§",
+      "url": "https://lagen.nu/1975:1410#P1a"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page text read via web search 2026-12-03"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -452,38 +453,39 @@
     "area": "fordon",
     "topic": "forsakring",
     "statement": {
-      "sv": "Det är fordonets registrerade ägare som ska teckna trafikförsäkring, från den dag fordonet tas i trafik eller omedelbart om det redan är i trafik.",
-      "en": "The registered owner must take out traffic insurance, from the day the vehicle is put into traffic or immediately if it is already in traffic."
+      "sv": "Ordna trafikförsäkring från påställningsdagen eller direkt vid köp av ett påställt fordon. Normalt ansvarar ägaren, men i vissa fall ansvarar innehavaren eller en registrerad förmyndare.",
+      "en": "Arrange traffic insurance from the day the vehicle is put on the road or immediately if you buy one already in use. The owner is normally responsible, but in some cases the holder or a registered guardian is responsible."
     },
     "source": {
-      "type": "Transportstyrelsen",
-      "ref": "När ska du teckna en trafikförsäkring",
-      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/Fordon/Trafikforsakring/Nar-ska-du-teckna-en-trafikforsakring"
+      "type": "Lag",
+      "ref": "Trafikskadelag (1975:1410), 2 §",
+      "url": "https://lagen.nu/1975:1410#P2"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page text read via web search 2026-12-03"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu and the insurance start date on transportstyrelsen.se"
     },
-    "review": "pending"
+    "review": "pending",
+    "notes": "Insurance start date checked under När ska du teckna en trafikförsäkring? at https://www.transportstyrelsen.se/sv/vagtrafik/fordon/aga-kopa-eller-salja-fordon/trafikforsakring/"
   },
   {
     "id": "rf.fordon.forsakring.avstalld",
     "area": "fordon",
     "topic": "forsakring",
     "statement": {
-      "sv": "Om fordonet är avställt behöver man inte teckna trafikförsäkring.",
-      "en": "If the vehicle is deregistered from traffic (avställt) you do not need traffic insurance."
+      "sv": "Ett avställt fordon behöver normalt inte trafikförsäkring. För färd kortast lämpliga väg till eller från närmaste besiktning krävs trafikförsäkring och det får inte finnas obetalda fordonsskatter.",
+      "en": "A vehicle declared off road normally needs no traffic insurance. Driving the shortest suitable route to or from the nearest inspection requires traffic insurance and no unpaid vehicle tax."
     },
     "source": {
       "type": "Transportstyrelsen",
-      "ref": "När ska du teckna en trafikförsäkring",
-      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/Fordon/Trafikforsakring/Nar-ska-du-teckna-en-trafikforsakring"
+      "ref": "Ställa av ditt fordon – köra ett avställt fordon",
+      "url": "https://www.transportstyrelsen.se/avstallning/"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page text read via web search 2026-12-03"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on transportstyrelsen.se"
     },
     "review": "pending"
   },
@@ -492,29 +494,28 @@
     "area": "fordon",
     "topic": "forsakring",
     "statement": {
-      "sv": "Trafikförsäkringen ersätter inte skador på det egna fordonet.",
-      "en": "Traffic insurance does not compensate damage to your own vehicle."
+      "sv": "Din egen trafikförsäkring ersätter inte skador på din bil. Motpartens kan göra det om motparten är vållande.",
+      "en": "Your own traffic insurance does not cover damage to your car. The other party’s policy may cover it if they are at fault."
     },
     "source": {
       "type": "Transportstyrelsen",
       "ref": "Trafikförsäkring",
-      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/trafikforsakring/"
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/aga-kopa-eller-salja-fordon/trafikforsakring/"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page text read via web search 2026-12-03"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on transportstyrelsen.se"
     },
-    "review": "pending",
-    "notes": "TS: \"Observera att du inte får ersättning för – skador på det egna fordonet\"."
+    "review": "pending"
   },
   {
     "id": "rf.fordon.forsakring.ej-automatiskt",
     "area": "fordon",
     "topic": "forsakring",
     "statement": {
-      "sv": "Ett fordon blir inte automatiskt avställt om det får körförbud, till exempel på grund av utebliven besiktning; man måste själv ställa av det.",
-      "en": "A vehicle is not automatically deregistered if it gets a driving ban, for example for a missed inspection; you must do it yourself."
+      "sv": "Ett fordon blir inte automatiskt avställt om det får körförbud, till exempel på grund av utebliven besiktning. Man måste själv ställa av det.",
+      "en": "A vehicle is not automatically declared off road after a driving ban, for example for a missed inspection. You must make the declaration yourself."
     },
     "source": {
       "type": "Transportstyrelsen",
@@ -523,8 +524,8 @@
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page text read via web search 2026-12-03"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on transportstyrelsen.se"
     },
     "review": "pending"
   },
@@ -534,7 +535,7 @@
     "topic": "forsakring",
     "statement": {
       "sv": "Ett avställt fordon får inte bogseras.",
-      "en": "A deregistered vehicle must not be towed."
+      "en": "A vehicle declared off road must not be towed."
     },
     "source": {
       "type": "Transportstyrelsen",
@@ -543,8 +544,8 @@
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page text read via web search 2026-12-03"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on transportstyrelsen.se"
     },
     "review": "pending"
   },
@@ -593,18 +594,18 @@
     "area": "fordon",
     "topic": "lastning",
     "statement": {
-      "sv": "Lastens yttersta del ska vara tydligt utmärkt när lasten skjuter ut framför fordonet eller mer än en meter bakom fordonet.",
-      "en": "The outermost part of a load must be clearly marked when it projects in front of the vehicle or more than one metre behind it."
+      "sv": "Märk tydligt ut lastens yttersta del om den sticker ut framför fordonet eller mer än en meter bakom. Fram behövs ingen märkning om utsprånget är under en meter och syns tydligt för andra.",
+      "en": "Clearly mark the outer end of a load projecting in front of the vehicle or more than one metre behind it. A front projection of less than one metre is exempt if clearly visible to others."
     },
     "source": {
       "type": "TrF",
       "ref": "3 kap. 82 §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K3P82"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -613,18 +614,18 @@
     "area": "fordon",
     "topic": "lastning",
     "statement": {
-      "sv": "I mörker, skymning och gryning ska utskjutande last märkas ut framtill med en lykta som visar vitt ljus och vita reflexer och baktill med en lykta som visar rött ljus och röda reflexer.",
-      "en": "In darkness, dusk and dawn, a projecting load must be marked at the front with a white light and white reflectors and at the rear with a red light and red reflectors."
+      "sv": "När utskjutande last kräver märkning enligt 82 § ska du i mörker, skymning och gryning använda vitt ljus och vita reflexer fram, rött ljus och röda reflexer bak. Detsamma gäller när väder eller andra förhållanden kräver det.",
+      "en": "For projecting loads requiring marking under section 82, use white light and white reflectors at the front and red light and red reflectors at the rear in darkness, dusk or dawn. Do the same whenever weather or other conditions require it."
     },
     "source": {
       "type": "TrF",
       "ref": "3 kap. 82 §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K3P82"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -633,21 +634,20 @@
     "area": "fordon",
     "topic": "lastning",
     "statement": {
-      "sv": "Last som i sidled skjuter ut mer än 20 centimeter utanför fordonet, eller är mer än 260 centimeter bred, ska vid färd på väg vara tydligt utmärkt.",
-      "en": "A load that projects more than 20 cm sideways beyond the vehicle, or is more than 260 cm wide, must be clearly marked when driven on the road."
+      "sv": "Märk ut last som sticker ut i sidled om den är bredare än 260 cm eller sticker ut mer än 20 cm åt sidan. Tydligt synliga delar undantas utom i mörker, skymning, gryning eller när förhållandena kräver märkning.",
+      "en": "Mark a load that projects sideways if it is over 260 cm wide or projects more than 20 cm to the side. Clearly visible projections are exempt except in darkness, twilight or when conditions require marking."
     },
     "source": {
       "type": "TrF",
       "ref": "3 kap. 83 §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K3P83"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
-    "review": "pending",
-    "notes": "No marking needed if the projecting parts are clearly visible to others anyway."
+    "review": "pending"
   },
   {
     "id": "rf.fordon.koppling.max-antal",
@@ -715,13 +715,13 @@
     "area": "fordon",
     "topic": "besiktning",
     "statement": {
-      "sv": "Ett fordon med inträtt körförbud får bara köras kortast lämpliga väg till verkstad för reparation och till besiktningsföretag för kontrollbesiktning, under förutsättning att fordonet är påställt.",
-      "en": "A vehicle with an automatic driving ban may only be driven the shortest suitable route to a workshop for repair and to an inspection company for inspection, provided it is registered as in use."
+      "sv": "Vid automatiskt körförbud får ett påställt fordon bara köras kortast lämpliga väg till verkstad för reparation och till kontrollbesiktning. Ett avställt fordon får då bara köras kortast lämpliga väg till närmaste besiktningsföretag.",
+      "en": "With an automatic driving ban, a vehicle registered for use may only take the shortest suitable route to a workshop for repair and to inspection. A vehicle declared off road may only take the shortest suitable route to the nearest inspection provider."
     },
     "source": {
       "type": "Transportstyrelsen",
       "ref": "Besiktning av fordon",
-      "url": "https://transportstyrelsen.se/fordonsbesiktning"
+      "url": "https://www.transportstyrelsen.se/fordonsbesiktning/"
     },
     "also": [
       {
@@ -732,8 +732,8 @@
     ],
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on transportstyrelsen.se"
     },
     "review": "pending"
   },
@@ -742,18 +742,18 @@
     "area": "fordon",
     "topic": "besiktning",
     "statement": {
-      "sv": "Ett fordon kan få körförbud direkt vid en poliskontroll eller kontrollbesiktning om det är i så dåligt skick att det är en fara för trafiksäkerheten (meddelat körförbud); fordonet måste då bärgas från platsen.",
-      "en": "A vehicle can get an immediate driving ban at a police check or inspection if it is in such poor condition that it endangers road safety (issued driving ban); it must then be towed away from the spot."
+      "sv": "Vid meddelat körförbud på grund av trafikfarligt skick vid besiktning eller poliskontroll måste fordonet bärgas från platsen. Därefter får det bara köras kortast lämpliga väg till närmaste besiktningsstation.",
+      "en": "If an inspection or police check results in an immediate driving ban because the vehicle is unsafe, it must be recovered from the scene. After that it may only be driven by the shortest suitable route to the nearest inspection station."
     },
     "source": {
       "type": "Transportstyrelsen",
       "ref": "Besiktning av fordon",
-      "url": "https://transportstyrelsen.se/fordonsbesiktning"
+      "url": "https://www.transportstyrelsen.se/fordonsbesiktning/"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on transportstyrelsen.se"
     },
     "review": "pending"
   },
@@ -762,18 +762,18 @@
     "area": "fordon",
     "topic": "besiktning",
     "statement": {
-      "sv": "Har ett fordon brister som gör att det inte kan godkännas, men som inte är så allvarliga att körförbud meddelas, föreläggs ägaren om efterkontroll: bristerna ska åtgärdas och fordonet komma tillbaka inom en viss tid.",
-      "en": "If a vehicle has defects that prevent approval but are not serious enough for a driving ban, the owner is ordered to a re-inspection: the defects must be fixed and the vehicle return within a set time."
+      "sv": "Vid krav på efterkontroll ska du åtgärda bristerna snarast och ordna kontrollen i tid. En ackrediterad verkstad kan också reparera, kontrollera och skicka in intyg.",
+      "en": "If a re-inspection is required, fix the defects promptly and arrange the check by the deadline. An accredited workshop can also repair the vehicle, check it and submit a certificate."
     },
     "source": {
       "type": "Transportstyrelsen",
-      "ref": "Besiktning av fordon – kontrollbesiktning",
-      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/fordonsbesiktning/kontrollbesiktning/"
+      "ref": "Besiktning av fordon – efterkontroll",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/aga-kopa-eller-salja-fordon/fordonsbesiktning/"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on transportstyrelsen.se"
     },
     "review": "pending"
   },
@@ -842,18 +842,18 @@
     "area": "fordon",
     "topic": "besiktning",
     "statement": {
-      "sv": "Ett fordon får besiktas tidigare än vad som krävs; tiden till nästa besiktning räknas då från den månad då fordonet genomförde en kontrollbesiktning.",
-      "en": "A vehicle may be inspected earlier than required; the time to the next inspection is then counted from the month in which the inspection was carried out."
+      "sv": "Du får besikta en personbil eller lastbil med totalvikt högst 3 500 kg i förtid. Tiden till nästa besiktning räknas från den månad då fordonet besiktades.",
+      "en": "You may have a car or lorry up to 3,500 kg gross weight inspected early. The next interval runs from the month of the actual inspection."
     },
     "source": {
       "type": "Transportstyrelsen",
       "ref": "Besiktningsregler – personbil och lastbil ≤ 3 500 kg",
-      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/aga-kopa-eller-salja-fordon/fordonsbesiktning/besiktningsregler/personbil-och-lastbil-som-inte-overstiger-3500-kg-i-totalvikt"
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/aga-kopa-eller-salja-fordon/fordonsbesiktning/besiktningsregler/personbil-och-lastbil-som-inte-overstiger-3500-kg-i-totalvikt/"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on transportstyrelsen.se"
     },
     "review": "pending"
   },
@@ -902,18 +902,18 @@
     "area": "fordon",
     "topic": "agarbyte",
     "statement": {
-      "sv": "En anmälan om ägarbyte ska innehålla köparens person- eller organisationsnummer, namn och adress i Sverige, datum för äganderättens övergång samt underskrift av både säljare och köpare.",
-      "en": "A notification of change of ownership must contain the buyer's personal or organisation number, name and Swedish address, the date ownership passes, and signatures of both seller and buyer."
+      "sv": "Vid ägarbyte på registreringsbeviset anger ni köparens personnummer, organisationsnummer eller annat tilldelat nummer samt namn och adress i Sverige. Ange överlåtelsedatum och låt både säljare och köpare skriva under.",
+      "en": "For a transfer on the registration certificate, give the buyer’s personal identity number, organisation number or other assigned number, name and address in Sweden. Include the transfer date and both parties’ signatures."
     },
     "source": {
       "type": "Transportstyrelsen",
       "ref": "Ägarbyte av fordon – anmälans innehåll",
-      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/Fordon/Agarbyte/Leasingfordon"
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/aga-kopa-eller-salja-fordon/agarbyte/"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on transportstyrelsen.se"
     },
     "review": "pending"
   },
@@ -922,18 +922,18 @@
     "area": "fordon",
     "topic": "agarbyte",
     "statement": {
-      "sv": "Vid ägarbyte till en underårig ska anmälan även innehålla vårdnadshavarnas personnummer, namn och underskrifter.",
-      "en": "When ownership passes to a minor, the notification must also contain the guardians' personal numbers, names and signatures."
+      "sv": "Vid ägarbyte till en underårig med körkort eller förarbevis för fordonet behövs inget godkännande från vårdnadshavarna. Annars anges normalt deras personnummer, namn och underskrifter samt vem som ska registreras som ansvarig.",
+      "en": "A minor with a licence or permit to drive the vehicle needs no guardian consent to become its owner. Otherwise, normally give the guardians’ identity numbers, names and signatures and state which guardian will be registered as responsible."
     },
     "source": {
       "type": "Transportstyrelsen",
-      "ref": "Ägarbyte av fordon – anmälans innehåll",
-      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/Fordon/Agarbyte/Leasingfordon"
+      "ref": "Ägarbyte av fordon – underårig",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/aga-kopa-eller-salja-fordon/agarbyte/"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on transportstyrelsen.se"
     },
     "review": "pending"
   },
@@ -942,18 +942,18 @@
     "area": "fordon",
     "topic": "agarbyte",
     "statement": {
-      "sv": "Vid ägarbyte där minst en part är ett företag med organisationsnummer måste anmälan göras på det senast utfärdade registreringsbeviset del 2 och skickas in till Transportstyrelsen.",
-      "en": "When at least one party is a company with an organisation number, the notification must be made on part 2 of the latest registration certificate and sent to Transportstyrelsen."
+      "sv": "Om en part är ett företag med organisationsnummer ska ni normalt skicka in del 2 av senaste registreringsbeviset till Transportstyrelsen. Säljer du till en fordonshandlare kan handlaren anmäla digitalt med kontrollnumret.",
+      "en": "If either party is a company with an organisation number, normally send part 2 of the latest registration certificate to Transportstyrelsen. A dealer buying the vehicle can report the transfer digitally using the control number."
     },
     "source": {
       "type": "Transportstyrelsen",
-      "ref": "Ägarbyte av fordon – anmälans innehåll",
-      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/Fordon/Agarbyte/Leasingfordon"
+      "ref": "Ägarbyte av fordon – företag och fordonshandlare",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/aga-kopa-eller-salja-fordon/agarbyte/"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on transportstyrelsen.se"
     },
     "review": "pending"
   },
@@ -982,18 +982,18 @@
     "area": "fordon",
     "topic": "agarbyte",
     "statement": {
-      "sv": "Om fordonet ställs av i samma anmälan som ägarbytet betalar Transportstyrelsen tillbaka skatten till den nya ägaren.",
-      "en": "If the vehicle is deregistered in the same notification as the change of ownership, Transportstyrelsen refunds the tax to the new owner."
+      "sv": "Vid avställning och ägarbyte i samma anmälan återbetalas överskjutande fordonsskatt på minst 50 kr till den nya ägaren.",
+      "en": "If the vehicle is declared off road in the same notification as the ownership transfer, the new owner gets any surplus vehicle tax of at least SEK 50."
     },
     "source": {
       "type": "Transportstyrelsen",
-      "ref": "Ägarbyte av fordon – anmälans innehåll",
-      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/Fordon/Agarbyte/Leasingfordon"
+      "ref": "Ägarbyte av fordon – avställning och fordonsskatt",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/aga-kopa-eller-salja-fordon/agarbyte/"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on transportstyrelsen.se"
     },
     "review": "pending"
   },
@@ -1002,18 +1002,18 @@
     "area": "fordon",
     "topic": "skatt",
     "statement": {
-      "sv": "Det är slutsiffran i fordonets registreringsnummer som bestämmer i vilken månad fordonsskatten ska betalas.",
-      "en": "The last digit of the vehicle's registration number determines the month in which vehicle tax is paid."
+      "sv": "Betalningsmånaden för ordinarie fordonsskatt bestäms av registreringsnumrets sista siffra.",
+      "en": "The last digit of the registration number determines the regular vehicle tax payment month."
     },
     "source": {
-      "type": "Annat",
-      "ref": "Skatteverket – Betala fordonsskatt",
-      "url": "https://skatteverket.se/foretag/skatterochavdrag/bilochtrafik/fordonsskatt/betalafordonsskatt.106.233f91f71260075abe880009633.html"
+      "type": "Transportstyrelsen",
+      "ref": "Skattskyldighet – betalningsmånad",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/skatter-och-avgifter/fordonsskatt/skattskyldighet/"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on transportstyrelsen.se"
     },
     "review": "pending"
   },
@@ -1042,8 +1042,8 @@
     "area": "fordon",
     "topic": "skatt",
     "statement": {
-      "sv": "Betalas fordonsskatten inte i tid påförs oftast en dröjsmålsavgift på minst 100 kronor.",
-      "en": "If vehicle tax is not paid on time a late-payment fee of at least SEK 100 is usually charged."
+      "sv": "Dröjsmålsavgiften för fordonsskatt är normalt minst 100 kr. Om du är skyldig mindre än 100 kr är avgiften lika stor som skulden.",
+      "en": "The usual minimum late fee for vehicle tax is SEK 100. If you owe less than SEK 100, the fee equals the amount owed."
     },
     "source": {
       "type": "Transportstyrelsen",
@@ -1052,8 +1052,8 @@
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on transportstyrelsen.se"
     },
     "review": "pending"
   },
@@ -1083,7 +1083,7 @@
     "topic": "skatt",
     "statement": {
       "sv": "Om ett fordon ställs av behöver man inte längre betala fordonsskatt.",
-      "en": "Once a vehicle is deregistered (avställd) vehicle tax no longer has to be paid."
+      "en": "Vehicle tax ceases when a vehicle is declared off road."
     },
     "source": {
       "type": "Transportstyrelsen",
@@ -1092,8 +1092,8 @@
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on transportstyrelsen.se"
     },
     "review": "pending"
   },
@@ -1123,7 +1123,7 @@
     "topic": "skatt",
     "statement": {
       "sv": "Vägtrafikregisteravgiften ska betalas trots att bilen är avställd.",
-      "en": "The road traffic register fee must be paid even though the car is deregistered."
+      "en": "The road traffic register fee is still payable for a car declared off road."
     },
     "source": {
       "type": "Transportstyrelsen",
@@ -1132,8 +1132,8 @@
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on transportstyrelsen.se"
     },
     "review": "pending"
   },
@@ -1142,18 +1142,18 @@
     "area": "fordon",
     "topic": "skatt",
     "statement": {
-      "sv": "Fordonsskattens storlek beror på drivmedel och koldioxidutsläpp, eller på fordonsslag, drivmedel och skattevikt.",
-      "en": "The amount of vehicle tax depends on fuel and carbon dioxide emissions, or on vehicle type, fuel and tax weight."
+      "sv": "Fordonsskatten kan bero på bland annat fordonsslag, drivmedel och koldioxidutsläpp eller skattevikt.",
+      "en": "Vehicle tax can depend on factors including vehicle type, fuel and CO₂ emissions or taxable weight."
     },
     "source": {
-      "type": "Annat",
-      "ref": "Skatteverket – Fordonsskatt",
-      "url": "https://www.skatteverket.se/foretag/skatterochavdrag/bilochtrafikiforetaget/fordonsskatt.106.233f91f71260075abe880008514.html"
+      "type": "Transportstyrelsen",
+      "ref": "Skattens storlek",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/skatter-och-avgifter/fordonsskatt/skattens-storlek/"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on transportstyrelsen.se"
     },
     "review": "pending"
   },
@@ -1162,8 +1162,8 @@
     "area": "fordon",
     "topic": "skatt",
     "statement": {
-      "sv": "En avställning kan inte begäras från ett datum bakåt i tiden; den räknas från den dag en fullständig anmälan kommer in till Transportstyrelsen.",
-      "en": "Deregistration cannot be requested from a past date; it counts from the day a complete notification reaches Transportstyrelsen."
+      "sv": "En avställning kan inte begäras från ett datum bakåt i tiden. Den räknas från den dag en fullständig anmälan kommer in till Transportstyrelsen.",
+      "en": "An off-road declaration cannot be backdated. It takes effect on the day Transportstyrelsen receives a complete notification."
     },
     "source": {
       "type": "Transportstyrelsen",
@@ -1172,8 +1172,8 @@
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on transportstyrelsen.se"
     },
     "review": "pending"
   },
@@ -1202,18 +1202,18 @@
     "area": "fordon",
     "topic": "skylt",
     "statement": {
-      "sv": "Motorcykel, moped och släpvagn ska ha en registreringsskylt, placerad bak.",
-      "en": "Motorcycles, mopeds and trailers must have one number plate, placed at the rear."
+      "sv": "Motorcyklar, mopeder klass I och släp ska normalt ha en registreringsskylt bak. På släp efter traktor eller motorredskap får den sitta på annan lämplig plats om placering bak medför avsevärd olägenhet.",
+      "en": "Motorcycles, class I mopeds and trailers normally have one rear plate. Trailers towed by tractors or motorised equipment may use another suitable position if rear placement causes considerable inconvenience."
     },
     "source": {
-      "type": "Transportstyrelsen",
-      "ref": "Om registreringsskylt",
-      "url": "https://transportstyrelsen.se/sv/vagtrafik/Fordon/Om-registreringsskylt/"
+      "type": "Lag",
+      "ref": "Förordning (2019:383) om fordons registrering och användning, 3 kap. 6 §",
+      "url": "https://lagen.nu/2019:383#K3P6"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -1222,18 +1222,18 @@
     "area": "fordon",
     "topic": "skylt",
     "statement": {
-      "sv": "Traktor, motorredskap och terrängfordon ska ha en registreringsskylt, placerad fram.",
-      "en": "Tractors, motor implements and terrain vehicles must have one number plate, placed at the front."
+      "sv": "Traktorer, motorredskap och terrängmotorfordon ska ha en registreringsskylt fram. På traktorer, motorredskap och terrängskotrar får den sitta på annan lämplig plats om placering fram medför avsevärd olägenhet.",
+      "en": "Tractors, motorised equipment and motorised off-road vehicles must have one front plate. Tractors, motorised equipment and off-road scooters may use another suitable position if front placement causes considerable inconvenience."
     },
     "source": {
-      "type": "Transportstyrelsen",
-      "ref": "Om registreringsskylt",
-      "url": "https://transportstyrelsen.se/sv/vagtrafik/Fordon/Om-registreringsskylt/"
+      "type": "Lag",
+      "ref": "Förordning (2019:383) om fordons registrering och användning, 3 kap. 6 §",
+      "url": "https://lagen.nu/2019:383#K3P6"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -1322,19 +1322,20 @@
     "area": "fordon",
     "topic": "skylt",
     "statement": {
-      "sv": "Registreringsskyltarna ska vara väl synliga och hållas i sådant skick att de lätt kan avläsas; under färd får last eller annat inte placeras så att skyltarna inte går att avläsa.",
-      "en": "Number plates must be clearly visible and kept in a condition that makes them easy to read; while driving, load or other items must not be placed so the plates cannot be read."
+      "sv": "Håll registreringsskyltarna synliga och läsbara även med last. Om lasten skymmer en skylt kan du använda en godkänd extra skylt på lasten så att den och bilens andra ordinarie skylt går att läsa.",
+      "en": "Keep number plates visible and readable even when carrying a load. If the load obscures a plate, you can fit an approved extra plate on the load so that it and the car’s other regular plate are readable."
     },
     "source": {
       "type": "Lag",
-      "ref": "SFS 2021:1308 (ändring i förordning om fordons registrering), 7 §",
-      "url": "https://www.xn--svenskfrfattningssamling-roc.se/sites/default/files/sfs/2021-12/SFS2021-1308.pdf"
+      "ref": "Förordning (2019:383) om fordons registrering och användning, 3 kap. 7 och 13 §§",
+      "url": "https://lagen.nu/2019:383#K3P7"
     },
-    "confidence": "medium",
+    "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Search-result snippet only; base ordinance not confirmed"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
-    "review": "pending"
+    "review": "pending",
+    "notes": "A separate exception applies if working equipment obscures one plate during road maintenance or similar work."
   }
 ]
