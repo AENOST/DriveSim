@@ -670,14 +670,10 @@ namespace DriveSim.Game
             if (PlanRoute)
             {
                 uint seed = RouteSeed != 0 ? RouteSeed : (uint)UnityEngine.Random.Range(1, int.MaxValue);
-                Lesson planned = track.Network != null ? RoutePlanner.Plan(track, seed, Step != null ? Step.Drive.Plan() : new PlanOptions { MinJunctions = MinDecisions, Junctions = Mathf.Max(MinDecisions, MaxDecisions), AvoidEarlyDeadEnds = true }) : null;
-                if (planned == null && (track.Children != null || track.Buses != null))   // trees and houses left too few places: meet those there are
-                {
-                    var fewer = Step.Drive.Plan(); fewer.MinChildren = 0; planned = RoutePlanner.Plan(track, seed, fewer);
-                    Debug.LogWarning("Too few places with children or buses for a whole route");
-                }
+                Lesson planned = track.Network != null ? RoutePlanner.PlanWithMost(track, seed, Step != null ? Step.Drive.Plan() : new PlanOptions { MinJunctions = MinDecisions, Junctions = Mathf.Max(MinDecisions, MaxDecisions), AvoidEarlyDeadEnds = true }) : null;
                 if (planned == null) { error = "This track has no road network a route can be planned on."; Debug.LogError(error); return; }
                 Debug.Log("Planned route, seed " + seed + ": " + planned.Steps.Count + " steps");
+                if (Step != null && planned.Options.MinChildren < Step.Drive.MinChildren) Debug.LogWarning("Few places for this danger drive: the route has at least " + planned.Options.MinChildren);
                 lesson = new LessonRun(planned, sim);   // first Observe (the intro) waits for StartDriving
                 return;
             }

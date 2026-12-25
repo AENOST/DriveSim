@@ -117,9 +117,8 @@ namespace DriveSim.Game
             float y = 0f;
             if (Runner.Laps != null) return TwoLapsCompared(sv, u, w, draw);
             y = Text(summary.Title, GameUI.Title, y, w, draw);
+            y = Missed(sv, u, y, w, draw);   // first, the moving picture before the words: a phone shows little at a time
             y = Text(summary.Stats, GameUI.Muted_, y, w, draw) + u * 0.3f;
-
-            y = Missed(sv, u, y, w, draw);   // first: it is what a danger drive is about, and a phone shows little at a time
 
             // Side by side: what went well in green, what to practise in red (Kirill, 2026-12-24).
             float gap = u * 0.3f, half = (w - gap) / 2f;
@@ -160,7 +159,6 @@ namespace DriveSim.Game
         {
             var d = MissedDanger.Worst(Runner.Sim); if (d == null) return y;
             y = Text(MissedDanger.Headline(sv), GameUI.SmallHead, y, w, draw) + u * 0.1f;
-            y = Text(MissedDanger.Say(d, sv), GameUI.Small, y, w, draw) + u * 0.15f;
             if (draw && missedOf != d) { missedOf = d; missedFrom = Time.unscaledTime; }
             float t = Time.unscaledTime - missedFrom, round = HoldS + (float)MissedDanger.StopsAfterS(d.SpeedKmh) + HoldS;
             t = t % round - HoldS;
@@ -168,6 +166,7 @@ namespace DriveSim.Game
             float from = -(float)d.ToM - CarM - 2f, to = Mathf.Max((float)(d.StopM - d.ToM) + 4f, 7f), perM = w / (to - from);
             y = Road(d, d.SpeedKmh, true, t, sv, u, y, w, from, perM, draw);
             y = Road(d, d.EnoughKmh, false, t, sv, u, y + u * 0.12f, w, from, perM, draw);
+            y = Text(MissedDanger.Say(d, sv), GameUI.Small, y + u * 0.15f, w, draw);
             return y + u * 0.35f;
         }
 
@@ -177,7 +176,7 @@ namespace DriveSim.Game
             y = Line(MissedDanger.Label(kmh, own, sv), GameUI.Small, own ? GameUI.BadInk : GameUI.OkInk, 0f, y, w, draw) + u * 0.05f;
             // The road's own half and the pavement below it is enough, and keeps it low on a phone.
             bool bus = d.Kind == DangerKind.Bus;   // and round a bus, a metre of the other half
-            float lane = (RoadM / 2f + (bus ? 1.1f : 0f)) * perM, middle = y + lane - RoadM / 2f * perM, walk = 1.6f * perM, high = lane + walk;
+            float lane = (RoadM / 2f + (bus ? 1.1f : 0f)) * perM, middle = y + lane - RoadM / 2f * perM, walk = 1.2f * perM, high = lane + walk;
             if (!draw) return y + high;
             System.Func<float, float> X = m => (m - from) * perM;
             Fill(new Rect(0f, y, w, lane), Asphalt); Fill(new Rect(0f, y + lane, w, walk), Pavement);

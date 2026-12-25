@@ -120,20 +120,21 @@ namespace DriveSim.Sim
             }
             if (d.TryGetValue("hidden_crossings", out v))
             {
-                HiddenFactId = Json.Str(Json.Get(Json.Obj(v, "hidden_crossings"), "fact", "hidden_crossings"), "fact");
-                if (MinCrossings < 1) throw new CourseFormatException(where + ": hidden_crossings needs min_crossings of at least 1");
+                var hc = Json.Obj(v, "hidden_crossings"); HiddenFactId = Json.Str(Json.Get(hc, "fact", "hidden_crossings"), "fact");
+                MinChildren = (int)Json.Num(Json.Get(hc, "min", "hidden_crossings"), "min");
+                if (MinChildren < 1) throw new CourseFormatException(where + ": hidden_crossings needs min of at least 1");
             }
             if (d.TryGetValue("children_near", out v))
             {
                 var cn = Json.Obj(v, "children_near"); ChildrenFactId = Json.Str(Json.Get(cn, "fact", "children_near"), "fact");
                 MinChildren = (int)Json.Num(Json.Get(cn, "min", "children_near"), "min");
-                if (MinChildren < 1) throw new CourseFormatException(where + ": children_near needs min of at least 1");
+                if (MinChildren < 1 || HiddenFactId != null) throw new CourseFormatException(where + ": children_near needs min of at least 1, and no hidden_crossings beside it");
             }
             if (d.TryGetValue("standing_buses", out v))
             {
                 var sb = Json.Obj(v, "standing_buses"); BusFactId = Json.Str(Json.Get(sb, "fact", "standing_buses"), "fact");
                 MinChildren = (int)Json.Num(Json.Get(sb, "min", "standing_buses"), "min");
-                if (MinChildren < 1 || ChildrenFactId != null) throw new CourseFormatException(where + ": standing_buses needs min of at least 1, and no children_near beside it");
+                if (MinChildren < 1 || ChildrenFactId != null || HiddenFactId != null) throw new CourseFormatException(where + ": standing_buses needs min of at least 1, and no children_near or hidden_crossings beside it");
             }
             if (d.TryGetValue("dark_crossings", out v))
             {

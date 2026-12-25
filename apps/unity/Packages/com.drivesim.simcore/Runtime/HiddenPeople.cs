@@ -18,6 +18,8 @@ namespace DriveSim.Sim
         public string Id; public Crossing At;
         /// <summary>The middle of the van, and the way it and the learner's lane point (radians).</summary>
         public Vec2 Mid; public double Heading;
+        /// <summary>Beside the van, in the middle of the learner's lane.</summary>
+        public Vec2 InLane;
         /// <summary>Metres from the front of the learner's car to the stripes when the edge of the road by the crossing comes into view.</summary>
         public double SeenM;
     }
@@ -48,6 +50,7 @@ namespace DriveSim.Sim
                     {
                         Id = "van_" + c.Id + "_" + way, At = c, Heading = Math.Atan2(along.Y, along.X),
                         Mid = m - along * back - left * (half - OnRoadM + VanWidthM / 2), SeenM = SeenFrom(half, c.Width),
+                        InLane = m - along * back - left * (half / 2),
                     };
                     if (wanted && Room(t, van, m, along, left, half, solids)) t.ParkedVans.Add(van);
                 }

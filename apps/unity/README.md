@@ -80,7 +80,8 @@ dotnet apps/unity/SimCore.Tests/bin/Debug/net8.0/SimCore.Tests.dll
     The slippery road has less grip but looks like any other: there is no ice to see. The teacher's steering stays on, also with late reactions.
   - Hidden danger (`t7.skymt`, a prototype) parks vans too close to the zebra crossings (`HiddenPeople`). Each approach is judged once, as the
     edge of the road comes into view past the van: can the car stop in what is left? The same whether somebody comes or not. How close
-    the vans stand (6 m) and how often (4 in 5) are teaching choices.
+    the vans stand (6 m) and how often (4 in 5) are teaching choices. The route passes at least three (`"min"`); where trees and houses
+    left too few places, as many as a route can (`RoutePlanner.PlanWithMost`, for all three danger drives).
   - Children by the road (`t8.barn`, a prototype) puts two children beside the road between the crossings (`ChildrenNear`); at about one place
     in three one of them runs out. Judged once, 18 m before them, the same whether anybody runs or not. The route passes at least three
     (`"min"`), so they are placed before it is planned. All of it teaching choices.

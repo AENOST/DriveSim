@@ -47,6 +47,24 @@ namespace SimCore.Tests
             var tree = new[] { Obstacle.Circle(t.ParkedVans[0].Mid, 0.3) }; var other = st.Drive.On(shared); HiddenPeople.Park(other, 1, tree);
             Ok(other.ParkedVans.Count == t.ParkedVans.Count - 1 && other.ParkedVans[0].Id == t.ParkedVans[1].Id, "hidden: no van where a tree stands, and the others stay put");
 
+            // ---- every route passes some, also where houses and trees left few (in Unity 16 routes of 40 passed none, 2026-12-25)
+            var clock = new System.Diagnostics.Stopwatch(); double slowest = 0; string few = "";
+            foreach (int leave in new[] { 99, 6, 3 })
+            {
+                int none = 0, least = 99; double all = 0;
+                for (uint sd = 1; sd <= 40; sd++)
+                {
+                    var x = load(sd); var rng = new Rng(sd); while (x.ParkedVans.Count > leave) x.ParkedVans.RemoveAt((int)(rng.Next() * x.ParkedVans.Count));
+                    clock.Restart(); var way = RoutePlanner.PlanWithMost(x, sd * 2654435761u, st.Drive.Plan()); slowest = Math.Max(slowest, clock.Elapsed.TotalSeconds);
+                    int n = way == null ? 0 : RoutePlanner.ChildrenOnWay(x, way); all += n; least = Math.Min(least, n); if (n == 0) none++;
+                    if (way != null && n < way.Options.MinChildren) few += " seed " + sd + " promises more than it has";
+                }
+                Console.WriteLine("  hidden: " + (leave == 99 ? "all" : leave.ToString()) + " vans left: " + none + " of 40 routes pass none, least " + least + ", on average " + (all / 40).ToString("0.0"));
+                if (none > 0 || (leave == 99 && least < st.Drive.MinChildren)) few += " " + leave + " vans: " + none + " routes with none, least " + least;
+            }
+            Console.WriteLine("  hidden: slowest plan " + slowest.ToString("0.00") + " s");
+            Ok(few == "", "hidden: every route passes at least " + st.Drive.MinChildren + " vans, and at least one where only three stand" + few);
+
             // ---- driven
             string bad = "", log = ""; int caught = 0, tooFast = 0, met = 0, strengths = 0, practise = 0; bool explained = false; var book = FactBook.Parse(File.ReadAllText(Path.Combine(sa, "facts/rule-facts.json")));
             for (uint sd = 1; sd <= 5; sd++)
@@ -55,7 +73,7 @@ namespace SimCore.Tests
                     var tr = load(sd); var plan = RoutePlanner.Plan(tr, sd * 2654435761u, st.Drive.Plan());
                     var sim = new Simulation(tr, sd); sim.EnableInstructorBrake(); sim.EnableInstructorSteering(); sim.EnablePracticeArea(); sim.SetObstacles(HiddenPeople.Solids(tr, null)); sim.EnableCrashes();
                     var run = new LessonRun(plan, sim); run.Observe(); var path = Bots.NetworkPath(tr, plan); if (eases) EasesPastVans(tr, path);
-                    else for (int i = 0; i < path.Kmh.Count; i++) if (path.Kmh[i] >= 36) path.Kmh[i] = 40;   // still slows for people it sees; what differs is the empty-looking crossing
+                    else for (int i = 0; i < path.Kmh.Count; i++) if (path.Kmh[i] >= 36) path.Kmh[i] = 40; else if (path.Kmh[i] == 26) path.Kmh[i] = 30;   // still slows for people it sees; what differs is the empty-looking crossing
                     double doneAt = double.MaxValue;
                     Bots.Polite(sim, path, x => { if (!run.Done) { run.Observe(); if (run.Done) doneAt = x.Time; } }, 45000, plan.Steps[plan.Steps.Count - 1].TargetZone, path.LastLeg, x => run.Done && x.Time > doneAt + 1);
                     var hits = sim.Faults.FindAll(f => f.RuleId == Simulation.HiddenCrossingFault); Simulation.Exposure e; sim.Tested.TryGetValue(Simulation.HiddenCrossingFault, out e); int n = e != null ? e.Tested : 0;

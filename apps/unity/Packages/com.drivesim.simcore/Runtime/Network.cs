@@ -142,7 +142,7 @@ namespace DriveSim.Sim
         public double MinSlowM = 0;
         /// <summary>At least this many zebra crossings on the way (0 = does not matter).</summary>
         public int MinCrossings = 0;
-        /// <summary>At least this many places with children by the road (or standing buses), in the learner's own direction (Track.Children).</summary>
+        /// <summary>At least this many places with children by the road (or standing buses, or vans before a crossing), in the learner's own direction.</summary>
         public int MinChildren = 0;
     }
 
@@ -169,6 +169,13 @@ namespace DriveSim.Sim
                 if (l.Steps.Count - 1 >= opt.MinJunctions) return l;
             }
             return best;
+        }
+
+        /// <summary>The same, but where trees and houses left too few places for what a danger drive asks (MinChildren), as many as a way can
+        /// have. The plan keeps the number it got, so a new route after a wrong turn asks for no more either.</summary>
+        public static Lesson PlanWithMost(Track t, uint seed, PlanOptions opt)
+        {
+            for (; ; opt.MinChildren--) { var l = Plan(t, seed, opt); if (l != null || opt.MinChildren <= 0) return l; }
         }
 
         /// <summary>Does the way have what the lesson is about? With what has been driven of it already, on a new route.</summary>
@@ -200,12 +207,13 @@ namespace DriveSim.Sim
             return n;
         }
 
-        /// <summary>How many places with children, or standing buses, the planned way comes up to, on their side of the road.</summary>
+        /// <summary>How many places with children, standing buses, or vans before a crossing, the planned way comes up to, on their side of the road.</summary>
         public static int ChildrenOnWay(Track t, Lesson plan)
         {
             var places = new List<KeyValuePair<Vec2, double>>();
             if (t.Children != null) foreach (var c in t.Children) places.Add(new KeyValuePair<Vec2, double>(c.InLane, c.Heading));
             if (t.Buses != null) foreach (var b in t.Buses) places.Add(new KeyValuePair<Vec2, double>(b.InLane, b.Heading));
+            if (t.ParkedVans != null) foreach (var v in t.ParkedVans) places.Add(new KeyValuePair<Vec2, double>(v.InLane, v.Heading));
             if (places.Count == 0) return 0;
             var way = RouteOutline.Of(t, plan, 2); int n = 0;
             foreach (var c in places)

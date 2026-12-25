@@ -221,9 +221,9 @@
     {
       "id": "t7.skymt", "theme": true,
       "track": "track.town.storgatan.001.json",
-      "min_decisions": 4, "max_decisions": 7, "min_crossings": 4,
+      "min_decisions": 4, "max_decisions": 7,
       "hidden_crossings": {
-        "fact": "rf.trafiksakerhet.anpassa-hastighet.overgangsstalle",
+        "fact": "rf.trafiksakerhet.anpassa-hastighet.overgangsstalle", "min": 3,
         "note": "Prototype. Teaching choice: a van 6 m before the stripes, nearer than the 10 m the law keeps free, and a speed that stops from where the road's edge comes into view. Never shown as a limit."
       },
       "facts": ["rf.trafiksakerhet.anpassa-hastighet.overgangsstalle", "rf.trafikregler.parkering.overgangsstalle-10m"],
