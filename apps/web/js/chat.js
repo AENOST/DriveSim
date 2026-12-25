@@ -127,11 +127,11 @@
   /** One message row. The body itself is an empty slot — paintBodies() fills it with textContent. */
   function messageRow(m) {
     return `<li class="msgrow ${m.mine ? 'mine' : 'theirs'}" data-mid="${esc(m.id)}">
-      <div class="bubble">
+      <div class="bubble" id="message-${esc(m.id)}">
         <span class="mbody" data-mbody></span>
         <span class="mtime">${esc(timeOf(m.created_at))}${m.mine && m.read_at ? ` · ${esc(cc('seen'))}` : ''}</span>
       </div>
-      <button class="ghost tiny" data-chat="report" data-mid="${esc(m.id)}">${cc('report')}</button>
+      <button class="ghost tiny" data-chat="report" aria-describedby="message-${esc(m.id)}" data-mid="${esc(m.id)}">${cc('report')}</button>
       ${reportForm(m.id)}
     </li>`;
   }
