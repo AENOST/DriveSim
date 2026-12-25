@@ -53,6 +53,88 @@
     el('circle', { cx: 0, cy: -8, r: 5, fill: '#ffd8b0', stroke: '#fff', 'stroke-width': 1.5, class: 'fig-ped-head' }, g);
   }
 
+  /* ---------- cyclist: x ±6, y ±14, facing up ---------- */
+  function bike(g, color, opts) {
+    g.setAttribute('data-figure', 'bike');
+    el('path', { d: 'M0 -9V9', stroke: '#c4d5de', 'stroke-width': 1.5 }, g);
+    const tyre = { x: -1.3, width: 2.6, height: 7, rx: 1.3, fill: '#101821', stroke: '#fff', 'stroke-width': .8 };
+    el('rect', { ...tyre, y: -13.5, class: 'fig-front' }, g);
+    el('rect', { ...tyre, y: 6.5 }, g);
+    el('path', { d: 'M-5 -6L-3 -7H3L5 -6', stroke: '#fff', 'stroke-width': 1.8,
+      'stroke-linecap': 'round', fill: 'none', class: 'fig-front' }, g);
+    el('path', { d: 'M-3 0L-4.5 -5.5M3 0L4.5 -5.5', stroke: '#ffd8b0', 'stroke-width': 2,
+      'stroke-linecap': 'round' }, g);
+    el('path', { d: 'M-4 0Q-5 -3 0 -3Q5 -3 4 0L3 5Q0 7 -3 5Z', fill: color,
+      stroke: '#fff', 'stroke-width': 1.2, class: 'fig-actor' }, g);
+    el('ellipse', { cx: 0, cy: -3, rx: 2.9, ry: 3.4, fill: '#fff', stroke: '#213246' }, g);
+    el('path', { d: 'M-1 -5V-2M1 -5V-2', stroke: '#63798c' }, g);
+  }
+
+  /* ---------- city bus: x ±13, y ±36, facing up ---------- */
+  function bus(g, color, opts) {
+    g.setAttribute('data-figure', 'bus');
+    const glass = '#192c3c';
+    el('rect', { x: -12, y: -35, width: 24, height: 70, rx: 4, fill: color,
+      stroke: '#fff', 'stroke-width': 1.5, class: 'fig-actor' }, g);
+    el('rect', { x: -10, y: -29, width: 20, height: 8, rx: 2, fill: glass, class: 'fig-front' }, g);
+    el('rect', { x: -9, y: 26, width: 18, height: 4, rx: 1, fill: glass }, g);
+    for (const side of [-1, 1]) {
+      for (let y = -19; y < 24; y += 9) {
+        el('rect', { x: side * 9.5 - 1.5, y, width: 3, height: 7, rx: 1, fill: glass }, g);
+      }
+      el('rect', { x: side * 4 - 1.5, y: -34, width: 3, height: 2, rx: 1, fill: '#fff8c4', class: 'fig-front' }, g);
+      const lit = opts && opts.blink === (side < 0 ? 'left' : 'right');
+      for (const y of [-32, 32]) {
+        el('circle', { cx: side * 9, cy: y, r: 3.5, fill: glass }, g);
+        if (lit) {
+          el('circle', { cx: side * 9, cy: y, r: 2.6, fill: '#ffac00', stroke: '#fff6ad', class: 'fig-blink-on' }, g);
+        }
+      }
+    }
+    // Kerb-side folding door and roof ventilation grille.
+    el('path', { d: 'M8 -19H11V-12H8ZM8 -15.5H11', stroke: '#fff', fill: 'none' }, g);
+    el('rect', { x: -5, y: 1, width: 10, height: 14, rx: 2, fill: '#fff', opacity: .8 }, g);
+    el('path', { d: 'M-3 5H3M-3 8H3M-3 11H3', stroke: glass, 'stroke-width': 1.5, opacity: .65 }, g);
+  }
+
+  /* ---------- ambulance: x ±12, y ±26, facing up ---------- */
+  function emergency(g, color, opts) {
+    g.setAttribute('data-figure', 'emergency');
+    el('rect', { x: -10, y: -25, width: 20, height: 25, rx: 5, fill: '#ffed63', stroke: '#fff' }, g);
+    el('rect', { x: -8, y: -20, width: 16, height: 8, rx: 2, fill: '#192c3c', class: 'fig-front' }, g);
+    el('rect', { x: -11, y: -11, width: 22, height: 36, rx: 3, fill: '#fff', stroke: '#fff' }, g);
+    el('rect', { x: -11, y: 13, width: 22, height: 7, fill: color, class: 'fig-actor' }, g);
+    // Six arms of the blue medical star.
+    el('path', { d: 'M0 -2V10M-5.2 1L5.2 7M-5.2 7L5.2 1', stroke: '#1558be', 'stroke-width': 3.5 }, g);
+    el('rect', { x: -10, y: -11, width: 20, height: 7, rx: 2, fill: '#14274c' }, g);
+    for (const side of [-1, 1]) {
+      el('circle', { cx: side * 6, cy: -23, r: 1.6, fill: '#fff', class: 'fig-front' }, g);
+      el('rect', { x: side * 5 - 4, y: -10, width: 8, height: 5, rx: 1, fill: '#006aff',
+        stroke: '#7deaff', class: 'fig-bluelight' }, g);
+      el('rect', { x: side * 7 - 3, y: 21, width: 6, height: 3, rx: 1, fill: '#006aff', class: 'fig-bluelight' }, g);
+    }
+  }
+
+  /* ---------- officer: ±12, facing the driver below ---------- */
+  function police(g, pose) {
+    g.setAttribute('data-figure', 'police');
+    g.setAttribute('data-figure-kind', pose);
+    const navy = '#152c50';
+    el('path', { d: 'M-3 -4V-9M3 -4V-9', stroke: navy, 'stroke-width': 5, 'stroke-linecap': 'round' }, g);
+    el('rect', { x: -8, y: -8, width: 16, height: 13, rx: 4, fill: '#e5fa32', stroke: '#fff' }, g);
+    el('path', { d: 'M-6 -6V3M6 -6V3', stroke: '#fff', 'stroke-width': 1.5 }, g);
+    el('circle', { cx: 0, cy: 2, r: 4, fill: '#ffd8b0', class: 'fig-front' }, g);
+    el('ellipse', { cx: 0, cy: -1, rx: 4.5, ry: 4, fill: navy }, g);
+    el('path', { d: 'M-4 1Q0 3 4 1', stroke: '#ffdb4a', 'stroke-width': 1.5, fill: 'none' }, g);
+    if (pose === 'beckon') {
+      const arm = { d: 'M-6 0L-9 5L-5 9', fill: 'none', 'stroke-linejoin': 'round' };
+      el('path', { ...arm, stroke: '#fff', 'stroke-width': 6 }, g);
+      el('path', { ...arm, stroke: navy, 'stroke-width': 4, class: 'fig-police-arm' }, g);
+      el('path', { d: 'M-6 8L-4 10L-2 9', fill: 'none', stroke: '#fff', 'stroke-width': 3,
+        'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
+    }
+  }
+
   /* ---------- small sign at a junction arm: size box ±17. kind: yield | stop | main ---------- */
   function sign(g, kind) {
     g.setAttribute('data-figure', 'sign'); g.setAttribute('data-figure-kind', kind);
@@ -136,5 +218,5 @@
     }
   }
 
-  root.DSFigures = { PALETTE, car, ped, sign, light, badge, bigSign };
+  root.DSFigures = { PALETTE, car, ped, sign, light, badge, bigSign, bike, bus, emergency, police };
 })(typeof window !== 'undefined' ? window : globalThis);
