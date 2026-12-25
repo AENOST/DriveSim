@@ -41,6 +41,8 @@ namespace DriveSim.Sim
         public string Id; public bool Active; public Vec2 Pos; public double Speed; public double S;
         /// <summary>The indicator this car would show: a turn of more than 45° within the next 35 m of its lane.</summary>
         public Indicator Turn;
+        /// <summary>Knocked off its way by a crash (Crash.cs), or on the way back to it: draw it at Pos, pointing Heading.</summary>
+        public bool Loose; public double Heading;
     }
 
     public struct PedestrianState
@@ -474,7 +476,8 @@ namespace DriveSim.Sim
             for (int i = 0; i < Npcs.Length; i++)
             {
                 var n = spec[i]; var lane = Track.Lanes[n.Lane];
-                if (n.Careful) { UpdateCareful(i, n, lane); continue; }
+                if (UpdateLoose(i)) continue;
+                if (n.Careful || (npcOwn != null && npcOwn[i])) { UpdateCareful(i, n, lane); continue; }
                 double t = Time, v = n.SpeedKmh / 3.6;
                 bool active = t >= n.SpawnT;
                 double s = n.S0 + v * Math.Max(0, t - n.SpawnT);
@@ -953,6 +956,13 @@ namespace DriveSim.Sim
                 // Cheap test first: nothing beyond 85 m can be "the car in front" within the 80 m looked at.
                 double dx = Npcs[k].Pos.X - here.X, dy = Npcs[k].Pos.Y - here.Y;
                 if (dx * dx + dy * dy > 85 * 85) continue;
+                if (Npcs[k].Loose)
+                {
+                    // Hit, and perhaps standing askew: any part of it in this lane is something to stop for.
+                    double at = LooseAhead(k, lane, s) - s;
+                    if (at < 80 && at - CarFrontM < lead - leadLen) { lead = at; leadLen = CarFrontM; leadV = Npcs[k].Speed; }
+                    continue;
+                }
                 double ds;
                 if (spec[k].Lane == n.Lane) { ds = Npcs[k].S - s; if (lane.IsRing && ds < 0) ds += lane.Length; }
                 else
@@ -993,11 +1003,13 @@ namespace DriveSim.Sim
             if (Vec2.Distance(here, Ego.Pos) < 60)
             {
                 Vec2 ahead = new Vec2(Math.Cos(Ego.Heading), Math.Sin(Ego.Heading));
+                // With solid cars it stops with its own nose short of the learner's side: 1.0 left it standing half inside.
+                double off = CrashesOn ? CarFrontM + CarHalfWidth : 1.0;
                 for (double u = 1.8; u <= 3.6; u += 0.9)
                 {
                     Vec2 q = Ego.Pos + ahead * u; double sq = lane.ProjectS(q);
                     // The gap is kept to a rear end; here the nearest part of the learner's car is about a metre short of q.
-                    if (sq > s && Vec2.Distance(lane.PointAt(sq), q) < 1.7 && sq - s - 1.0 < lead - leadLen) { lead = sq - s; leadLen = 1.0; leadV = Math.Abs(Ego.Speed); }
+                    if (sq > s && Vec2.Distance(lane.PointAt(sq), q) < 1.7 && sq - s - off < lead - leadLen) { lead = sq - s; leadLen = off; leadV = Math.Abs(Ego.Speed); }
                 }
             }
             npcBlocked[i] = lead < double.MaxValue && lead - leadLen - 2.0 < 1.0 && v < 0.3;
@@ -1160,18 +1172,21 @@ namespace DriveSim.Sim
             Recorder.Record(Tick, input);
             var before = Ego;
             input = Late(input);                               // an impaired drive: the car gets it late (ImpairedDrive.cs)
-            if (InstructorOn || SteeringOn || PracticeAreaOn) input = WithInstructor(input);   // recorded above as the learner gave it
-            Ego = VehicleModel.Step(Ego, input, Track.Friction, Dt, Params);
+            if (HardCrash) { input = new VehicleInput(0, 1, 0); Braking = BrakeReason.None; Steering = false; }   // it is over: the instructor stops the car
+            else if (InstructorOn || SteeringOn || PracticeAreaOn) input = WithInstructor(input);   // recorded above as the learner gave it
+            if (sliding) SlideEgo(input); else Ego = VehicleModel.Step(Ego, input, Track.Friction, Dt, Params);
             DistanceM += Math.Abs(Ego.Speed) * Dt; if (Math.Abs(Ego.Speed) > 1 / 3.6) MovingS += Dt;
-            if (obstacles != null) Solid(before);
+            if (CrashesOn) HitSolids(before); else if (obstacles != null) Solid(before);
             Tick++;
             UpdateSignals(); UpdatePedestrians(); UpdateNpcs();
-            EvaluateRules();
-            CheckContacts();
+            if (CrashesOn) HitCars(before);
+            if (!HardCrash) { EvaluateRules(); CheckContacts(); }
             Metrics(input);
             EndOutside();
             Mix(Ego.Pos.X); Mix(Ego.Pos.Y); Mix(Ego.Heading); Mix(Ego.Speed); Mix(Ego.SteerAngle);
-            if (StopAtEndZone && Track.Zones[Track.EndZone].Contains(Ego.Pos) && Left == LeftArea.No) Finished = true;
+            if (sliding) { Mix(side); Mix(spin); }
+            if (HardCrashOver) Finished = true;   // a lesson (LessonRun) and the two laps end here too
+            else if (StopAtEndZone && Track.Zones[Track.EndZone].Contains(Ego.Pos) && Left == LeftArea.No) Finished = true;
             else if (Time >= Track.TimeoutS) TimedOut = true;
         }
 
@@ -1307,7 +1322,8 @@ namespace DriveSim.Sim
                     Vec2 m = Ego.Pos + new Vec2(Math.Cos(Ego.Heading), Math.Sin(Ego.Heading)) * 1.35;
                     d = SegmentDistance(m, rr, fr) + 0.5;
                 }
-                if (d < CollisionDist && !contact[i]) { contact[i] = true; Collisions++; AddFault("collision", null, Severity.Critical); }
+                if (CrashesOn) { }   // two bodies that touch, not two points that are close (Crash.cs)
+                else if (d < CollisionDist && !contact[i]) { contact[i] = true; Collisions++; AddFault("collision", null, Severity.Critical); }
                 else if (d >= CollisionDist * 1.5) contact[i] = false;
                 if (d < NearMissDist && !nearMiss[i]) { nearMiss[i] = true; NearMisses++; }
             }

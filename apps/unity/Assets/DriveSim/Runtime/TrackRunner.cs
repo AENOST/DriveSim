@@ -47,6 +47,9 @@ namespace DriveSim.Game
         public event Action<LessonEvent, string> InstructorSaid;
         /// <summary>Raised when the lesson starts over, so the voice can drop what it had queued.</summary>
         public event Action Restarted;
+        /// <summary>The learner's car hit something, or was hit, this frame: for the jolt and for a sound.</summary>
+        public event Action<Crash> Crashed;
+        int crashesSeen;
 
         /// <summary>The voice, when there is one: is it speaking, and does it have this clip (and is it switched on)?</summary>
         public Func<bool> VoiceSpeaking; public Func<string, bool> VoiceHas;
@@ -82,7 +85,7 @@ namespace DriveSim.Game
         // screen runs at 60 Hz or more, so drawing the latest step alone shows some steps twice and skips others -
         // a judder you see most while speeding up or braking. Instead every frame draws the moment between the last
         // two steps that the screen is actually at. Visual only: the sim, its scoring and replays are untouched.
-        VehicleState egoPrev; Vec2[] npcPrev; double[] npcPrevS, npcPrevV; float[] npcBrake; bool[] npcPrevOn; Lane[] npcLanes; float[] npcPull, npcMid; RollingPose[] npcPose; bool havePrev;
+        VehicleState egoPrev; Vec2[] npcPrev; double[] npcPrevS, npcPrevV; float[] npcBrake; bool[] npcPrevOn; Lane[] npcLanes; float[] npcPull, npcMid; RollingPose[] npcPose; double[] npcPrevTurn; bool[] npcPrevLoose; bool havePrev;
         PeopleView people;   // everybody on foot
         /// <summary>The car where the screen shows it (between sim steps), and how fast it is turning, for CarFeel.</summary>
         public Vector3 EgoDrawPos { get; private set; }
@@ -164,7 +167,7 @@ namespace DriveSim.Game
             foreach (var lamps in signalLamps) for (int h = 0; h < lamps.Length; h += 3) if (lamps[h] != null) Destroy(lamps[h].transform.parent.gameObject); signalLamps.Clear(); direction = remarkText = null;
             BlurredSight.Set(0f);
             sim = null; lesson = null; laps = null; secondLap = null; Report = null; error = null; Waiting = false; JustOpened = null;
-            eventsSeen = 0; accumulator = 0; clock = 0; Aborted = false;
+            eventsSeen = 0; crashesSeen = 0; accumulator = 0; clock = 0; Aborted = false;
             intro = null; ParkCar();
             if (Restarted != null) Restarted();
             Begin();
@@ -313,6 +316,7 @@ namespace DriveSim.Game
                                                    // the learner is meant to feel the delay, not to hit a tree
                 made.EnablePracticeArea();         // always: no setting lets the car leave the roads (Kirill, 2026-12-24)
                 if (solids != null) made.SetObstacles(solids);
+                made.EnableCrashes();   // cars are solid: a crash is a hit (Kirill, 2026-12-24)
                 return made;
             };
             Track first = track; Func<Simulation> make = () => makeOn(first);
@@ -363,7 +367,7 @@ namespace DriveSim.Game
             }
             people = new PeopleView(track, transform, town != null && town.BuiltFor == track.Id ? town.Solids : null);
             npcPrev = new Vec2[track.Npcs.Count]; npcPrevOn = new bool[track.Npcs.Count]; npcPrevS = new double[track.Npcs.Count]; npcPrevV = new double[track.Npcs.Count]; npcBrake = new float[track.Npcs.Count];
-            npcLanes = new Lane[track.Npcs.Count]; npcPull = new float[track.Npcs.Count]; npcMid = new float[track.Npcs.Count]; npcPose = new RollingPose[track.Npcs.Count];
+            npcLanes = new Lane[track.Npcs.Count]; npcPull = new float[track.Npcs.Count]; npcMid = new float[track.Npcs.Count]; npcPose = new RollingPose[track.Npcs.Count]; npcPrevTurn = new double[track.Npcs.Count]; npcPrevLoose = new bool[track.Npcs.Count];
             for (int i = 0; i < track.Npcs.Count; i++) { Lane ln; npcLanes[i] = track.Lanes.TryGetValue(track.Npcs[i].Lane, out ln) ? ln : null; }
             havePrev = false;
             foreach (var sg in track.Signals) { signalLamps.Add(MakeSignal(sg)); yield return 0.77f; }
@@ -402,7 +406,7 @@ namespace DriveSim.Game
         {
             sim = secondLap(); track = sim.Track;
             BeginLap();
-            havePrev = false; accumulator = 0; direction = remarkText = null;
+            havePrev = false; crashesSeen = 0; accumulator = 0; direction = remarkText = null;
             if (Controls != null) { Controls.ResetGear(); Controls.InstructorBraking = false; }
             keyReverse = false;
             Draw();
@@ -622,6 +626,7 @@ namespace DriveSim.Game
             if (Controls != null) Controls.InstructorBraking = sim.Braking != BrakeReason.None;
             Speak();
             Draw();
+            for (; crashesSeen < sim.Crashes.Count; crashesSeen++) if (Crashed != null) Crashed(sim.Crashes[crashesSeen]);
             if (laps != null)
             {
                 if (laps.LapOver && !laps.Done && !sim.Done) NextLap();
@@ -718,6 +723,7 @@ namespace DriveSim.Game
                 npcPull[i] = (float)((v - npcPrevV[i]) / Simulation.Dt);   // speeding up (+) or slowing down, for the body's pitch
                 npcPrevV[i] = v;
                 npcPrev[i] = sim.Npcs[i].Pos; npcPrevS[i] = sim.Npcs[i].S; npcPrevOn[i] = sim.Npcs[i].Active;
+                npcPrevLoose[i] = sim.Npcs[i].Loose; npcPrevTurn[i] = sim.Npcs[i].Heading;
             }
             people.Remember(sim);
             havePrev = true;
@@ -787,6 +793,16 @@ namespace DriveSim.Game
                 {
                     npcBodies[i].Signal = sim.Npcs[i].Turn;   // they blink before they turn
                     npcBodies[i].Braking = npcBrake[i] > 0f;
+                }
+                if (sim.Npcs[i].Loose)
+                {
+                    // Knocked off its way by a crash: where the simulation has it, not on its lane.
+                    bool smooth = running && npcPrevOn[i] && npcPrevLoose[i];
+                    float now = (float)(sim.Npcs[i].Heading * Mathf.Rad2Deg), was = smooth ? (float)(npcPrevTurn[i] * Mathf.Rad2Deg) : now;
+                    npcViews[i].position = Lerp(smooth ? npcPrev[i] : sim.Npcs[i].Pos, sim.Npcs[i].Pos, k);
+                    npcViews[i].rotation = Quaternion.Euler(0f, 90f - Mathf.LerpAngle(was, now, k), 0f);
+                    if (i < npcBodies.Count && npcBodies[i] != null) npcBodies[i].Drive(0f, running ? (float)sim.Npcs[i].Speed * Time.deltaTime : 0f, 0f, 0f, running ? Time.deltaTime : 0f);
+                    continue;
                 }
                 bool fresh = newWay || !running || !npcPrevOn[i] || sim.Npcs[i].S < npcPrevS[i];   // just appeared or respawned
                 var lane = npcLanes != null && i < npcLanes.Length ? npcLanes[i] : null;
