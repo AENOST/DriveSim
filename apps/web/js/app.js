@@ -5,10 +5,50 @@
   const app = document.getElementById('app');
   const KEY = 'drivesim.v1';
 
+  // If a key becomes unwritable, keep its latest value for this visit. Never replace
+  // a newer disk copy from another tab with a stale in-memory fallback.
+  const memory = new Map();
+  let disk;
+  try { disk = window.localStorage; } catch (e) { disk = null; }
+  const warning = document.createElement('p');
+  warning.setAttribute('role', 'alert');
+  warning.dataset.storageWarning = '';
+  warning.hidden = !!disk;
+  app.before(warning);
+  const storage = {
+    async update(key, write) {
+      // A lock request can itself be denied when site storage is blocked.
+      let entered = false;
+      try {
+        if (disk && navigator.locks) return await navigator.locks.request(key, () => {
+          entered = true;
+          return write();
+        });
+      } catch (e) { if (entered) throw e; }
+      return write();
+    },
+    getItem(key) {
+      if (!memory.has(key) && disk) {
+        try { return disk.getItem(key); } catch (e) { warning.hidden = false; memory.set(key, null); }
+      }
+      return memory.get(key) || null;
+    },
+    setItem(key, value) {
+      if (!memory.has(key) && disk) {
+        try {
+          if (value === null) disk.removeItem(key); else disk.setItem(key, value);
+          return;
+        } catch (e) { warning.hidden = false; }
+      }
+      memory.set(key, value);
+    },
+    removeItem(key) { this.setItem(key, null); }
+  };
+
   /* ---------- state ---------- */
-  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+  function load() { try { return JSON.parse(storage.getItem(KEY)) || {}; } catch (e) { return {}; } }
   const prog = Object.assign({ xp: 0, bestStreak: 0, best: {}, topics: {} }, load());
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(prog)); } catch (e) { /* private mode etc. */ } }
+  function save() { try { storage.setItem(KEY, JSON.stringify(prog)); } catch (e) { /* private mode etc. */ } }
   let lang = I.detect(prog.lang, navigator.languages || [navigator.language]);   // saved choice → browser language → Swedish
   let inSettings = false;
   let inTeacher = false;      // the teacher view, reached from settings; a separate screen, not a card
@@ -47,7 +87,7 @@
     heading.focus({ preventScroll: true });
   }
 
-  const SY = window.DSSyncLib.create({ config: window.DS_CONFIG, storage: localStorage, fetch: (u, i) => window.fetch(u, i), learner: window.DSCore.learner });
+  const SY = window.DSSyncLib.create({ config: window.DS_CONFIG, storage: disk || storage, fetch: (u, i) => window.fetch(u, i), learner: window.DSCore.learner });
   const t = o => I.pick(o, lang);
   const ui = k => t(D.UI[k]);
   const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -60,6 +100,7 @@
 
   /* ---------- header ---------- */
   function header() {
+    warning.textContent = ui('storageWarning');
     document.documentElement.lang = lang;
     document.documentElement.dir = I.dirOf(lang);          // 'rtl' languages flip the layout (the road board stays ltr)
     document.getElementById('sub').textContent = ui('sub');
@@ -617,9 +658,9 @@
     }
   });
 
-  X.init({ app, t, ex: k => t(D.UI.ex[k]), prog, save, lang: () => lang, home, inExam: () => area === 'exam', isSettings: () => inSettings, sync: SY, openAccount: () => settings('account') });
-  PR.init({ app, t, prog, save, lang: () => lang, home, active: () => area === 'weak' || area === 'blitz', isSettings: () => inSettings, onSessionDone: () => { syncNow(false); } });
-  RM.init({ app, t, prog, save, lang: () => lang, home, active: () => area === 'roadmap', isSettings: () => inSettings, onSessionDone: () => { syncNow(false); } });
+  X.init({ storage, app, t, ex: k => t(D.UI.ex[k]), prog, save, lang: () => lang, home, inExam: () => area === 'exam', isSettings: () => inSettings, sync: SY, openAccount: () => settings('account') });
+  PR.init({ storage, app, t, prog, save, lang: () => lang, home, active: () => area === 'weak' || area === 'blitz', isSettings: () => inSettings, onSessionDone: () => { syncNow(false); } });
+  RM.init({ getLearner: PR.getLearner, updateLearner: PR.updateLearner, app, t, prog, save, lang: () => lang, home, active: () => area === 'roadmap', isSettings: () => inSettings, onSessionDone: () => { syncNow(false); } });
   AC.init({ app, t, sync: SY, lang: () => lang, inSettings: () => inSettings, redraw: () => { if (inSettings) settings(setPage); }, syncNow, openSettings: () => settings('account'), onProfileChange: () => { SC.forget(); CH.forget(); if (!inSettings && !area && !run) home(); } });
   SC.init({ app, t, sync: SY, lang: () => lang, redraw: () => { if (inTeacher) teacherView(); else if (inSettings) settings(setPage); } });
   // Unlike school.js's redraw, chat's unread count is also shown on the home page now (the messages

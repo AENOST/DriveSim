@@ -263,7 +263,7 @@
                 return { ok: false, error: put.status === 401 || put.status === 403 ? 'signed_out' : 'server' };
               }
             }
-            setLocal(learner.merge(getLocal(), merged));           // keep answers given while the request was in flight
+            await setLocal(learner.merge(getLocal(), merged));           // keep answers given while the request was in flight
             const at = clock(); write(SYNC_KEY, { at });
             return { ok: true, at, pushed: !same };
           }

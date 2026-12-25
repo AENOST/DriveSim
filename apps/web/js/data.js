@@ -470,6 +470,7 @@
    * 4. UI STRINGS
    * ------------------------------------------------------------------ */
   const UI = {
+    storageWarning: T('Webbläsaren kan inte spara dina framsteg. Om du laddar om eller stänger sidan kan du förlora dem.', 'Your browser cannot save progress. Reloading or closing this page may lose your changes.'),
     sub: T('Lär dig svenska trafikregler – genom att spela.', 'Learn Swedish traffic rules – by playing.'),
     tag: T('Korta rundor. Direkt feedback. Ett steg i taget.', 'Short rounds. Instant feedback. One step at a time.'),
     level: T('Nivå', 'Level'), xp: T('XP', 'XP'),

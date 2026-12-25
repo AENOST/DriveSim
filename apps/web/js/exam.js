@@ -24,10 +24,13 @@
   let pending = null;      // a saved, still-running exam offered on the intro screen
 
   /* ---------- persistence ---------- */
-  function persist() { try { if (exam && !exam.done) localStorage.setItem(KEY, JSON.stringify(exam)); else localStorage.removeItem(KEY); } catch (e) { /* storage unavailable */ } }
+  function persist() {
+    if (exam && !exam.done) ctx.storage.setItem(KEY, JSON.stringify(exam));
+    else ctx.storage.removeItem(KEY);
+  }
   function restore() {
     try {
-      const s = JSON.parse(localStorage.getItem(KEY));
+      const s = JSON.parse(ctx.storage.getItem(KEY));
       if (!s || typeof s.session !== 'string' || !Array.isArray(s.itemIds) || s.itemIds.length !== BP.total || !s.itemIds.every(id => byId.has(id))) return null;
       if (typeof s.startedAt !== 'number') return null;
       s.answers = s.answers || {}; s.unsent = s.unsent || {}; s.flags = s.flags || {}; s.i = Math.min(Math.max(0, s.i | 0), s.itemIds.length - 1); s.view = 'question';
@@ -100,7 +103,7 @@
   function intro() {
     stopTick(); screen = 'intro';
     const saved = restore();
-    try { localStorage.removeItem(OLD_KEY); } catch (e) { /* storage unavailable */ }
+    ctx.storage.removeItem(OLD_KEY);
     const hist = (ctx.prog.exams || []).filter(h => h.verified).slice(-5).reverse();   // only results the server computed
     const small = Bank.items.length < BP.total * 3;
     const resumable = saved && Core.secondsLeft(BP, saved.startedAt, Date.now()) > 0;

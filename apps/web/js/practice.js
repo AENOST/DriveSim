@@ -24,8 +24,16 @@
   let estimate;            // cached readiness for the screen being shown (null = not enough data)
 
   /* ---------- persistence ---------- */
-  function load() { try { return L.sanitize(JSON.parse(localStorage.getItem(KEY))); } catch (e) { return L.emptyLearner(); } }
-  function store() { try { localStorage.setItem(KEY, JSON.stringify(learner)); } catch (e) { /* storage unavailable */ } }
+  function load() { try { return L.sanitize(JSON.parse(ctx.storage.getItem(KEY))); } catch (e) { return L.emptyLearner(); } }
+  // Serialize the entire read/change/write across tabs. No network work inside the lock.
+  function updateLearner(change) {
+    function write() {
+      learner = change(load());
+      ctx.storage.setItem(KEY, JSON.stringify(learner));
+      return learner;
+    }
+    return ctx.storage.update(KEY, write);
+  }
 
   /* ---------- helpers ---------- */
   const tx = o => ctx.t(o);
@@ -117,13 +125,15 @@
       <div class="fbrow"><span></span><button class="primary" data-pr="next">${last ? P('seeResult') : P('next')} <span class="arrow-fwd" aria-hidden="true">→</span></button></div></div>`;
   }
 
-  function answer(optId) {
+  async function answer(optId) {
     if (!sess || sess.done || sess.view !== 'question') return;
     const item = q();
     if (sess.answers[item.id] !== undefined || !item.options.some(o => o.id === optId)) return;
     sess.answers[item.id] = optId;
-    learner = L.record(learner, item, optId === item.correct, Date.now()); store();
-    question();
+    const current = sess, now = Date.now();
+    await updateLearner(l => L.record(l, item, optId === item.correct, now));
+    if (sess !== current || sess.done || q() !== item) return;
+    if (!ctx.isSettings()) question();
     if (kind === 'blitz') advance = setTimeout(next, 900);
   }
 
@@ -232,7 +242,7 @@
 
   /** For sync: read the stored learner, or replace it with a merged one (also updates a session in progress). */
   function getLearner() { return load(); }
-  function setLearner(l) { learner = L.sanitize(l); store(); }
+  function setLearner(l) { return updateLearner(latest => L.merge(latest, l)); }
 
-  root.DSPractice = { init, open, render, leave, dueNow, getLearner, setLearner };
+  root.DSPractice = { init, open, render, leave, dueNow, getLearner, setLearner, updateLearner };
 })(typeof window !== 'undefined' ? window : globalThis);
