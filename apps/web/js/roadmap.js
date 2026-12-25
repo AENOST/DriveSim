@@ -6,8 +6,8 @@
  * Runs fully in the browser; the answer key is in the page, so this is practice, not a secure exam. */
 (function (root) {
   'use strict';
+  if (!root.DSCore || !root.DSBank || !root.DS) return;
   const Core = root.DSCore, Bank = root.DSBank, D = root.DS;
-  const KEY = 'drivesim.learner.v1';
   const L = Core.learner, RM = Core.roadmap;
   const byId = new Map(Bank.items.map(q => [q.id, q]));
   const topicLabel = {};
@@ -22,8 +22,7 @@
   let sess = null;           // { levelId, seed, itemIds, i, answers, startedAt, endedAt, done, view }
 
   /* ---------- persistence (same learner document every other mode reads and writes) ---------- */
-  function load() { try { return L.sanitize(JSON.parse(localStorage.getItem(KEY))); } catch (e) { return L.emptyLearner(); } }
-  function store() { try { localStorage.setItem(KEY, JSON.stringify(learner)); } catch (e) { /* storage unavailable */ } }
+  function load() { return ctx.getLearner(); }
 
   /* ---------- helpers ---------- */
   const tx = o => ctx.t(o);
@@ -253,7 +252,8 @@
     const item = q();
     if (sess.answers[item.id] !== undefined || !item.options.some(o => o.id === optId)) return;
     sess.answers[item.id] = optId;
-    learner = L.record(learner, item, optId === item.correct, Date.now()); store();
+    const now = Date.now();
+    ctx.updateLearner(l => L.record(l, item, optId === item.correct, now));
     question();
   }
 
@@ -264,13 +264,14 @@
     root.scrollTo && root.scrollTo(0, 0);
   }
 
-  function finish() {
+  async function finish() {
     sess.done = true; sess.endedAt = Date.now();
     const total = sess.itemIds.length, correct = correctCount();
     const pct = RM.percent(correct, total), pass = RM.isPass(pct);
-    learner = L.recordLevel(learner, sess.levelId, pct, pass); store();
+    const current = sess;
+    await ctx.updateLearner(l => L.recordLevel(l, current.levelId, pct, pass));
     if (ctx.onSessionDone) ctx.onSessionDone();
-    result();
+    if (sess === current && !ctx.isSettings()) result();
   }
 
   function result() {
@@ -360,9 +361,6 @@
   }
   /** Leave to the home menu. A level in progress is discarded; the learner model keeps every answer already given. */
   function leave() { introLevel = null; sess = null; driveId = null; }
-  /** For sync (app.js reads/writes through practice.js's copy; this keeps our in-memory copy fresh too). */
-  function getLearner() { return load(); }
-  function setLearner(l) { learner = L.sanitize(l); store(); }
 
-  root.DSRoadmap = { init, open, openAt, render, leave, getLearner, setLearner, homeStrip };
+  root.DSRoadmap = { init, open, openAt, render, leave, homeStrip };
 })(typeof window !== 'undefined' ? window : globalThis);

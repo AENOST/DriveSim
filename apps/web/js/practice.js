@@ -4,6 +4,7 @@
  * Runs fully in the browser; the answer key is in the page, so this is practice, not a secure exam. */
 (function (root) {
   'use strict';
+  if (!root.DSCore || !root.DSBank || !root.DS) return;
   const Core = root.DSCore, Bank = root.DSBank, D = root.DS;
   const KEY = 'drivesim.learner.v1';
   const L = Core.learner;
@@ -24,8 +25,17 @@
   let estimate;            // cached readiness for the screen being shown (null = not enough data)
 
   /* ---------- persistence ---------- */
-  function load() { try { return L.sanitize(JSON.parse(localStorage.getItem(KEY))); } catch (e) { return L.emptyLearner(); } }
-  function store() { try { localStorage.setItem(KEY, JSON.stringify(learner)); } catch (e) { /* storage unavailable */ } }
+  function load() { try { return L.sanitize(JSON.parse(ctx.storage.getItem(KEY))); } catch (e) { return L.emptyLearner(); } }
+  // Serialize the entire read/change/write across tabs. No network work inside the lock.
+  function updateLearner(change, fromSync) {
+    function write() {
+      learner = change(load());
+      ctx.storage.setItem(KEY, JSON.stringify(learner));
+      if (!fromSync) ctx.markDirty();
+      return learner;
+    }
+    return ctx.storage.update(KEY, write);
+  }
 
   /* ---------- helpers ---------- */
   const tx = o => ctx.t(o);
@@ -43,12 +53,12 @@
 
   function readinessBlock(est) {
     return `<section class="readiness"><h3>${P('readiness')}</h3>
-      ${est ? `<p class="bigscore"><b>${Math.round(est.probability * 100)}%</b></p>`
-            : `<p class="muted">${P('readinessLocked')} (${Math.min(learner.answered, L.MIN_ANSWERS_FOR_READINESS)}/${L.MIN_ANSWERS_FOR_READINESS})</p>`}
+      ${est ? `<p class="bigscore"><b>${root.DSStart.chance(est.probability)}</b></p>`
+            : `<p class="muted">${tx(D.UI.start.areaLocked)} · ${P('readinessLocked')} (${L.readinessCount(learner, Bank.items)}/${L.MIN_ANSWERS_FOR_READINESS})</p>`}
       ${est ? `<p class="muted">${P('readinessNote')}</p>` : ''}</section>`;
   }
   function weakBlock() {
-    const w = L.weakTopics(learner, 3);
+    const w = L.weakTopics(learner, 3).filter(x => topicLabel[x.topic]);
     return `<section class="weak"><h3>${P('weakNow')}</h3>${w.length
       ? `<ul>${w.map(x => `<li><span>${topicName(x.topic)}</span><b>${Math.round(x.p * 100)}%</b></li>`).join('')}</ul>`
       : `<p class="muted">${P('noData')}</p>`}</section>`;
@@ -117,13 +127,15 @@
       <div class="fbrow"><span></span><button class="primary" data-pr="next">${last ? P('seeResult') : P('next')} <span class="arrow-fwd" aria-hidden="true">→</span></button></div></div>`;
   }
 
-  function answer(optId) {
+  async function answer(optId) {
     if (!sess || sess.done || sess.view !== 'question') return;
     const item = q();
     if (sess.answers[item.id] !== undefined || !item.options.some(o => o.id === optId)) return;
     sess.answers[item.id] = optId;
-    learner = L.record(learner, item, optId === item.correct, Date.now()); store();
-    question();
+    const current = sess, now = Date.now();
+    await updateLearner(l => L.record(l, item, optId === item.correct, now));
+    if (sess !== current || sess.done || q() !== item) return;
+    if (!ctx.isSettings()) question();
     if (kind === 'blitz') advance = setTimeout(next, 900);
   }
 
@@ -131,16 +143,17 @@
     if (advance) { clearTimeout(advance); advance = null; }
     if (!sess || sess.done || sess.answers[q().id] === undefined) return;
     if (sess.i >= sess.itemIds.length - 1) { finish(false); return; }
-    sess.i++; question();
+    sess.i++;
+    if (ctx.isSettings()) return;
+    question();
     root.scrollTo && root.scrollTo(0, 0);
   }
 
   function finish(timeUp) {
     clearTimers();
     sess.done = true; sess.timeUp = !!timeUp; sess.endedAt = Math.min(Date.now(), sess.startedAt + (MODES[kind].minutes ? MODES[kind].minutes * 60000 : Infinity));
-    const best = ctx.prog.best = ctx.prog.best || {};
-    best[kind] = Math.max(best[kind] || 0, correctCount());
-    ctx.save();
+    const mode = kind, score = correctCount();
+    ctx.save(p => { p.best[mode] = Math.max(p.best[mode] || 0, score); });
     estimate = stats();
     if (ctx.onSessionDone) ctx.onSessionDone();
     if (!ctx.isSettings()) result();
@@ -232,7 +245,7 @@
 
   /** For sync: read the stored learner, or replace it with a merged one (also updates a session in progress). */
   function getLearner() { return load(); }
-  function setLearner(l) { learner = L.sanitize(l); store(); }
+  function setLearner(l) { return updateLearner(latest => L.merge(latest, l), true); }
 
-  root.DSPractice = { init, open, render, leave, dueNow, getLearner, setLearner };
+  root.DSPractice = { init, open, render, leave, dueNow, getLearner, setLearner, updateLearner };
 })(typeof window !== 'undefined' ? window : globalThis);

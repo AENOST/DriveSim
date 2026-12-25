@@ -2,6 +2,7 @@
  * Rendering only - the numbers come from packages/core (progress.js, learner.js), the account state from sync.js. */
 (function (root) {
   'use strict';
+  if (!root.DSCore || !root.DSBank || !root.DS) return;
   const D = root.DS, Core = root.DSCore, Bank = root.DSBank, L = root.DSCore.learner, PG = root.DSCore.progress, CH = root.DSChat;
   let ctx = null;
   let cache = { key: null, value: null };          // cheap now, but it still walks the whole bank
@@ -10,12 +11,12 @@
   const U = k => ctx.t(D.UI[k]);   // the few strings that live at the UI root, e.g. the level/XP labels
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pct = x => Math.round(x * 100);
-  /* 200 Monte-Carlo trials cannot tell 0 from 0.4%, so "<1%" is the honest reading of a tiny estimate. */
+  /* Keep positive probabilities distinct from zero, and near-certainty distinct from certainty. */
   const chance = x => (x > 0 && x < 0.01 ? '<1' : x >= 0.995 && x < 1 ? '>99' : String(pct(x))) + '%';
 
   /** Cached so re-rendering for the same answers does not walk the bank again. */
   function readiness(learner) {
-    const key = learner.answered + ':' + JSON.stringify(learner.thetas);
+    const key = L.readinessCount(learner, Bank.items) + ':' + JSON.stringify(learner.thetas);
     if (cache.key !== key) cache = { key, value: L.readinessOf(learner, { items: Bank.items, blueprint: Core.PROVLAGE }) };
     return cache.value;
   }
@@ -34,6 +35,11 @@
     return `<button class="ghost small" data-start="chat">${S('messages')}${unread ? ` (${unread})` : ''}</button>`;
   }
 
+  function syncLabel() {
+    const last = ctx.sync.lastSync();
+    return last ? S('syncedAt') + ' ' + new Date(last).toLocaleDateString(ctx.lang()) : S('notSynced');
+  }
+
   /** Top strip: the greeting, and whether progress is only in this browser. */
   function accountStrip() {
     const name = ctx.displayName();
@@ -43,8 +49,7 @@
     const signedIn = sync.configured() && sync.signedIn();
     let state;
     if (signedIn) {
-      const last = sync.lastSync();
-      state = `<span class="dot-ok" aria-hidden="true">●</span> ${esc(sync.session().user.email || '')} · ${last ? S('syncedAt') + ' ' + new Date(last).toLocaleDateString(ctx.lang()) : S('notSynced')}`;
+      state = `<span class="dot-ok" aria-hidden="true">●</span> ${esc(sync.session().user.email || '')} · <span data-sync-label>${syncLabel()}</span>`;
     } else {
       state = `${S('guest')}${sync.configured() ? ` <button class="linkbtn" data-start="account">${S('guestCta')}</button>` : ''}`;
     }
@@ -89,7 +94,7 @@
       : `<b class="flame">🔥 ${d.streak}</b> <span class="muted">${d.streak === 1 ? S('streakOne') : S('streakMany')}</span>`;
     const right = est
       ? `<span class="sb-ready">${ctx.t(D.UI.start.stages[stage.id])} <b>${chance(est.probability)}</b></span>`
-      : `<span class="sb-ready muted">${Math.max(0, L.MIN_ANSWERS_FOR_READINESS - learner.answered)} ${S('lockedLeft')}</span>`;
+      : `<span class="sb-ready muted">${Math.max(0, L.MIN_ANSWERS_FOR_READINESS - L.readinessCount(learner, Bank.items))} ${S('lockedLeft')}</span>`;
     return `<section class="statusbar">
       <div class="sb-top"><span>${streakText}</span>${right}</div>
       <div class="sb-goal">
@@ -132,10 +137,10 @@
         <span class="pip" aria-hidden="true"></span><span>${ctx.t(D.UI.start.stages[st.id])}</span></li>`;
     }).join('');
 
-    const left = Math.max(0, L.MIN_ANSWERS_FOR_READINESS - learner.answered);
+    const left = Math.max(0, L.MIN_ANSWERS_FOR_READINESS - L.readinessCount(learner, Bank.items));
     const head = est
       ? `<p class="bigscore"><b>${chance(est.probability)}</b></p><p class="hint">${S('chance')}</p>`
-      : `<p class="hint">${S('locked')} <b>${left} ${S('lockedLeft')}</b></p>`;
+      : `<p class="hint">${S('areaLocked')} · ${S('locked')} <b>${left} ${S('lockedLeft')}</b></p>`;
 
     const bd = PG.areaBreakdown(learner, Bank.items);
     const weakest = PG.weakestAreas(bd, 1)[0];
@@ -274,5 +279,5 @@
     return w ? { label: ctx.t(Bank.areas[w.area]) || w.area, pct: pct(w.p) } : null;
   }
 
-  root.DSStart = { init, top, bottom, weakestArea, aboutHtml: about, landing, navigation, simulator, sectionHead, settingsIcon, xpTotal };
+  root.DSStart = { init, syncLabel, chance, top, bottom, weakestArea, aboutHtml: about, landing, navigation, simulator, sectionHead, settingsIcon, xpTotal };
 })(typeof window !== 'undefined' ? window : globalThis);

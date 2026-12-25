@@ -12,6 +12,7 @@
  * Visual lane's to change. */
 (function (root) {
   'use strict';
+  if (!root.DSCore || !root.DSBank || !root.DS) return;
   const D = root.DS, B = root.Board, I = root.I18N, Core = root.DSCore;
   // The scenarios with the rule facts each shows (links.json, bundled as DSBank.scenarioFacts).
   const withFacts = D.SCENARIOS.map(s => Object.assign({}, s, { facts: (root.DSBank.scenarioFacts || {})[s.id] || [] }));

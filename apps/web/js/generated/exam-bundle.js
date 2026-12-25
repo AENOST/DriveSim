@@ -415,6 +415,7 @@
      * Each answered question updates (1) the Elo/1PL skill θ of its topic (rating.js) and (2) the spaced-repetition
      * state of every rule fact the question covers (srs.js), whichever mode it was answered in — Svagpunktsträning,
      * Blixtprov, Provläge or a roadmap level all feed the same model. */
+    const { isPass } = require('./roadmap.js');
     const rating = require('./rating.js');
     const srs = require('./srs.js');
     const practice = require('./practice.js');
@@ -453,7 +454,7 @@
       if (!raw || typeof raw !== 'object') return L;
       const num = x => typeof x === 'number' && Number.isFinite(x);
       for (const [k, v] of Object.entries(raw.thetas || {})) if (num(v)) L.thetas[k] = Math.max(-6, Math.min(6, v));
-      for (const [k, v] of Object.entries(raw.attempts || {})) if (num(v) && v >= 0) L.attempts[k] = Math.min(1e6, Math.floor(v));
+      for (const [k, v] of Object.entries(raw.attempts || {})) if (num(v) && v >= 0 && num(L.thetas[k])) L.attempts[k] = Math.min(1e6, Math.floor(v));
       for (const [k, v] of Object.entries(raw.srs || {})) {
         // clamped to the ranges the server accepts (backend validate_learner_state), so local data can never make a sync fail
         if (v && num(v.ease) && num(v.interval) && num(v.reps) && num(v.due)) L.srs[k] = {
@@ -470,8 +471,8 @@
       L.days = trimDays(days);
       const levels = {};
       for (const [k, v] of Object.entries(raw.levels || {})) {
-        if (v && LEVEL_ID_RE.test(k) && num(v.best) && num(v.attempts) && v.attempts >= 0) {
-          levels[k] = { best: Math.max(0, Math.min(100, Math.round(v.best))), passed: !!v.passed, attempts: Math.min(1e5, Math.floor(v.attempts)) };
+        if (v && LEVEL_ID_RE.test(k) && num(v.best) && num(v.attempts) && v.attempts >= 1) {
+          levels[k] = { best: Math.max(0, Math.min(100, Math.round(v.best))), passed: v.passed === true && isPass(v.best), attempts: Math.min(1e5, Math.floor(v.attempts)) };
         }
       }
       L.levels = levels;
@@ -525,9 +526,18 @@
     /** How many facts are due for review right now. */
     const dueCount = (learner, now) => Object.values(learner.srs).filter(s => srs.isDue(s, now)).length;
     
+    // A legacy total alone cannot supply a rating. Count each bank topic only once.
+    function readinessCount(learner, items) {
+      let n = 0;
+      for (const t of new Set(items.map(item => item.topic))) {
+        const attempts = (learner.attempts || {})[t];
+        if (Number.isFinite((learner.thetas || {})[t]) && Number.isInteger(attempts) && attempts > 0) n += attempts;
+      }
+      return Math.min(n, learner.answered || 0);
+    }
     /** Estimated chance of passing a Provläge-style exam, or null while there is too little data. */
     function readinessOf(learner, { items, blueprint }) {
-      if (learner.answered < MIN_ANSWERS_FOR_READINESS) return null;
+      if (readinessCount(learner, items) < MIN_ANSWERS_FOR_READINESS) return null;
       return readiness({ items, blueprint, thetas: learner.thetas });
     }
     
@@ -575,7 +585,7 @@
       return out;
     }
     
-    module.exports = { MIN_ANSWERS_FOR_READINESS, MIN_TOPIC_ANSWERS, MAX_DAYS, dayKey, emptyLearner, sanitize, merge, record, recordLevel, nextSession, weakTopics, dueCount, readinessOf };
+    module.exports = { MIN_ANSWERS_FOR_READINESS, MIN_TOPIC_ANSWERS, MAX_DAYS, dayKey, emptyLearner, sanitize, merge, record, recordLevel, nextSession, weakTopics, dueCount, readinessCount, readinessOf };
     
   };
   defs['./progress.js'] = function (module, exports, require) {

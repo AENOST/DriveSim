@@ -470,6 +470,8 @@
    * 4. UI STRINGS
    * ------------------------------------------------------------------ */
   const UI = {
+    storageWarning: T('Webbläsaren kan inte spara dina framsteg. Om du laddar om eller stänger sidan kan du förlora dem.', 'Your browser cannot save progress. Reloading or closing this page may lose your changes.'),
+    pageTitle: T('DriveSim – Svenska trafikregler', 'DriveSim – Swedish traffic rules'),
     sub: T('Lär dig svenska trafikregler – genom att spela.', 'Learn Swedish traffic rules – by playing.'),
     tag: T('Korta rundor. Direkt feedback. Ett steg i taget.', 'Short rounds. Instant feedback. One step at a time.'),
     level: T('Nivå', 'Level'), xp: T('XP', 'XP'),
@@ -540,6 +542,7 @@
       smallBank: T('Just nu finns det bara ett begränsat antal frågor, så du får ofta samma frågor i ny ordning.', 'There is currently a limited number of questions, so you will often see the same questions in a new order.'),
       start: T('Starta provet', 'Start the test'),
       resume: T('Fortsätt pågående prov', 'Resume test in progress'),
+      expired: T('Tiden är slut. Lämna in provet för att se resultatet.', 'Time is up. Hand in the test to see your result.'),
       resumeInfo: T('Du har ett prov som pågår.', 'You have a test in progress.'),
       startNew: T('Börja ett nytt prov', 'Start a new test'),
       history: T('Dina senaste prov', 'Your recent tests'),
@@ -578,7 +581,8 @@
       saveOk: T('Alla svar sparade', 'All answers saved'),
       savePending: T('Sparar svar …', 'Saving answers …'),
       saveFailed: T('Svaret kunde inte sparas – tiden är slut', 'The answer could not be saved – time is up'),
-      lostAnswers: T('svar hann inte sparas innan tiden tog slut och räknades som obesvarade.', 'answers did not reach the server before time ran out and counted as unanswered.'),
+      lostAnswers: T('Antal frågor utan sparat svar när tiden tog slut: {n}. De räknades som obesvarade.', 'Answers that could not be saved in time: {n}. These questions counted as unanswered.'),
+      previousAnswers: T('Antal svar där den senaste ändringen inte sparades: {n}. Det tidigare sparade svaret räknades.', 'Changes that could not be saved in time: {n}. The earlier saved choice counted instead.'),
       verified: T('Rättat av servern.', 'Marked by the server.'),
       disclaimerResult: T('Resultatet är en övning och ingen garanti för det riktiga provet.', 'This result is practice only and no guarantee for the real test.'),
       areas: {

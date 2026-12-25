@@ -3,12 +3,127 @@
   'use strict';
   const D = window.DS, B = window.Board, I = window.I18N, X = window.DSExam, PR = window.DSPractice, RM = window.DSRoadmap, AC = window.DSAccount, ST = window.DSStart, SC = window.DSSchool, CH = window.DSChat;
   const app = document.getElementById('app');
+  // Keep the shell's bilingual retry if a required script could not load.
+  if (!D || !B || !I || !X || !PR || !RM || !AC || !ST || !SC || !CH ||
+      !window.DSSyncLib || !window.DSTheme || !window.DSFigures) {
+    document.getElementById('settingsBtn').disabled = true;
+    document.getElementById('retry').addEventListener('click', e => { e.preventDefault(); location.reload(); });
+    return;
+  }
   const KEY = 'drivesim.v1';
 
+  // If a key becomes unwritable, keep its latest value for this visit. Never replace
+  // a newer disk copy from another tab with a stale in-memory fallback.
+  const memory = new Map();
+  let disk;
+  try { disk = window.localStorage; } catch (e) { disk = null; }
+  const warning = document.createElement('p');
+  warning.setAttribute('role', 'alert');
+  warning.dataset.storageWarning = '';
+  warning.hidden = !!disk;
+  app.before(warning);
+
+  // Chromium can grant the lock before another tab sees the previous write.
+  // Acknowledge actual storage events across tabs. No extra keys in the save.
+  const peers = new Set(), receipts = new Map();
+  try {
+    const channel = new BroadcastChannel('drivesim.progress');
+    const tab = Math.random().toString(36);
+    channel.onmessage = ({ data }) => {
+      if (!data || !data.tab) return;
+      if (data.left) { peers.delete(data.tab); return; }
+      peers.add(data.tab);
+      if (data.hello) channel.postMessage({ tab });
+      if (receipts.has(data.key)) receipts.get(data.key)(data);
+    };
+    window.addEventListener('pageshow', () => channel.postMessage({ tab, hello: true }));
+    window.addEventListener('pagehide', () => channel.postMessage({ tab, left: true }));
+    window.addEventListener('storage', e => {
+      if (e.key === KEY || e.key === 'drivesim.learner.v1') channel.postMessage({ tab, key: e.key, value: e.newValue });
+    });
+  } catch (e) { /* BroadcastChannel unavailable */ }
+
+  function waitForReaders(key, value) {
+    const waiting = new Set(peers);
+    return new Promise(resolve => {
+      function done() { clearTimeout(timer); receipts.delete(key); resolve(); }
+      // A suspended or closed tab must never block study.
+      const timer = setTimeout(() => { waiting.forEach(id => peers.delete(id)); done(); }, 200);
+      receipts.set(key, data => {
+        if (data.value === value) waiting.delete(data.tab);
+        if (!waiting.size) done();
+      });
+    });
+  }
+
+  const storage = {
+    async update(key, write) {
+      let entered = false;
+      try {
+        if (disk && navigator.locks && !memory.has(key)) return await navigator.locks.request(key, async () => {
+          entered = true;
+          const before = this.getItem(key);
+          const result = write();
+          const after = this.getItem(key);
+          if (peers.size && before !== after && !memory.has(key)) await waitForReaders(key, after);
+          return result;
+        });
+      } catch (e) { if (entered) throw e; } // Lock access denied. Never replay a mutation.
+      return write();
+    },
+    getItem(key) {
+      if (!memory.has(key) && disk) {
+        try { return disk.getItem(key); } catch (e) { warning.hidden = false; memory.set(key, null); }
+      }
+      return memory.get(key) || null;
+    },
+    setItem(key, value) {
+      if (!memory.has(key) && disk) {
+        try {
+          if (value === null) disk.removeItem(key); else disk.setItem(key, value);
+          return;
+        } catch (e) { warning.hidden = false; }
+      }
+      memory.set(key, value);
+    },
+    removeItem(key) { this.setItem(key, null); }
+  };
+
   /* ---------- state ---------- */
-  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
-  const prog = Object.assign({ xp: 0, bestStreak: 0, best: {}, topics: {} }, load());
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(prog)); } catch (e) { /* private mode etc. */ } }
+  function load() {
+    let saved;
+    try { saved = JSON.parse(storage.getItem(KEY)); } catch (e) { /* invalid JSON */ }
+    const p = Object.assign({ xp: 0, bestStreak: 0, best: {}, topics: {} }, saved);
+    const count = n => Number.isSafeInteger(n) && n >= 0;
+    const map = value => value && typeof value === 'object' && !Array.isArray(value);
+    if (!count(p.xp)) p.xp = 0;
+    if (!count(p.bestStreak)) p.bestStreak = 0;
+    if (!map(p.best)) p.best = {};
+    for (const k of Object.keys(p.best)) if (!count(p.best[k])) delete p.best[k];
+    if (!map(p.topics)) p.topics = {};
+    for (const [k, row] of Object.entries(p.topics)) {
+      if (!row || !count(row.t) || !count(row.c) || row.c > row.t) delete p.topics[k];
+    }
+    if (p.exams !== undefined) {
+      p.exams = Array.isArray(p.exams) ? p.exams.filter(h => h && count(h.at) && h.at <= 8640000000000000 &&
+        count(h.correct) && count(h.total) && h.total > 0 && h.correct <= h.total && typeof h.pass === 'boolean').slice(-20) : [];
+    }
+    // Migrate old browser-scored bests before the first paint. Only server-marked exams count.
+    if (!p.bestExamVerified) {
+      const scores = (p.exams || []).filter(h => h.verified === true).map(h => h.correct);
+      if (scores.length) p.best.exam = Math.max(...scores); else delete p.best.exam;
+      p.bestExamVerified = true;
+    }
+    return p;
+  }
+  let prog = load();
+  function save(change) {
+    return storage.update(KEY, () => {
+      prog = load();
+      change(prog);
+      storage.setItem(KEY, JSON.stringify(prog));
+    });
+  }
   let lang = I.detect(prog.lang, navigator.languages || [navigator.language]);   // saved choice → browser language → Swedish
   let inSettings = false;
   let inTeacher = false;      // the teacher view, reached from settings; a separate screen, not a card
@@ -39,6 +154,9 @@
     if (view === 'profile') { pushPage(null); settings(null); return; }
     if (!dashboardViews.includes(view)) return;
     dashboardView = view;
+    const url = new URL(location.href);
+    url.searchParams.set('view', view);
+    try { history.replaceState(history.state, '', url); } catch (e) { /* file:// may refuse */ }
     home();
     window.scrollTo(0, 0);
     // Focus the newly rendered view for keyboard and screen-reader navigation.
@@ -47,7 +165,7 @@
     heading.focus({ preventScroll: true });
   }
 
-  const SY = window.DSSyncLib.create({ config: window.DS_CONFIG, storage: localStorage, fetch: (u, i) => window.fetch(u, i), learner: window.DSCore.learner });
+  const SY = window.DSSyncLib.create({ config: window.DS_CONFIG, storage: disk || storage, fetch: (u, i) => window.fetch(u, i), learner: window.DSCore.learner });
   const t = o => I.pick(o, lang);
   const ui = k => t(D.UI[k]);
   const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -60,6 +178,8 @@
 
   /* ---------- header ---------- */
   function header() {
+    warning.textContent = ui('storageWarning');
+    document.title = ui('pageTitle');
     document.documentElement.lang = lang;
     document.documentElement.dir = I.dirOf(lang);          // 'rtl' languages flip the layout (the road board stays ltr)
     document.getElementById('sub').textContent = ui('sub');
@@ -207,19 +327,37 @@
   }
 
   /** Pull → merge → push the learner model. Never blocks the app; safe to call when signed out or offline. */
-  let syncing = null;
-  function syncNow(manual) {
+  let syncing = null, syncAgain = false;
+  function syncNow() {
     if (!SY.configured() || !SY.signedIn()) return Promise.resolve({ ok: false, error: SY.configured() ? 'signed_out' : 'not_configured' });
-    if (syncing) return syncing;
-    syncing = SY.sync(() => PR.getLearner(), l => PR.setLearner(l)).then(r => { syncing = null; if (manual || inSettings) { /* panel redraws itself */ } return r; }, e => { syncing = null; throw e; });
+    if (syncing) { syncAgain = true; return syncing; }
+    syncing = drainSync();
     return syncing;
+  }
+  async function drainSync() {
+    const before = JSON.stringify(PR.getLearner());
+    try {
+      let result;
+      do {
+        syncAgain = false;
+        result = await SY.sync(PR.getLearner, PR.setLearner);
+      } while (syncAgain && SY.signedIn());
+      if (!area && !run && !inSettings && !inTeacher) {
+        if (before !== JSON.stringify(PR.getLearner())) home();
+        else {
+          const label = app.querySelector('[data-sync-label]');
+          if (label) label.textContent = ST.syncLabel();
+        }
+      }
+      return result;
+    } finally { syncing = null; }
   }
   /** Back/forward arrow that mirrors in right-to-left languages. */
   const arrow = () => '<span class="arrow" aria-hidden="true">←</span>';
 
   function chooseLanguage(code) {
     if (!I.isAvailable(code) || code === lang) return;
-    lang = code; prog.lang = code; save(); header();
+    lang = code; save(p => { p.lang = code; }); header();
     settings('app', code);
   }
   document.getElementById('settingsBtn').addEventListener('click', () => { if (!inSettings) { pushPage(null); settings(null); } });
@@ -237,6 +375,7 @@
     if (board) { board.destroy(); board = null; }
     run = null;
     CH.refreshMenu();   // unread count for the messages button; same call settings(null) makes for its own badge
+    prog = load();
     const learner = PR.getLearner();
     setDashboardScreen(true);
     if (dashboardView === 'home') { app.innerHTML = ST.landing(learner); return; }
@@ -246,7 +385,7 @@
       return;
     }
     // The full study dashboard is kept intact under Theory, not deleted or crowded onto Home.
-    const weak = Object.entries(prog.topics).filter(([, v]) => v.t >= 3)
+    const weak = Object.entries(prog.topics).filter(([k, v]) => D.TOPICS[k] && v.t >= 3)
       .map(([k, v]) => [k, v.c / v.t]).filter(([, p]) => p < 0.8).sort((a, b) => a[1] - b[1]).slice(0, 3);
     app.innerHTML = `
       ${ST.sectionHead('theory')}
@@ -453,9 +592,10 @@
       run.streak++; run.bestStreak = Math.max(run.bestStreak, run.streak);
       run.score += 10 + Math.min(run.streak - 1, 5) * 2; run.correct++;
     } else { run.streak = 0; run.missed.push(topic); }
-    const tp = prog.topics[topic] || (prog.topics[topic] = { c: 0, t: 0 });
-    tp.t++; if (ok) tp.c++;
-    save();
+    save(p => {
+      const tp = p.topics[topic] || (p.topics[topic] = { c: 0, t: 0 });
+      tp.t++; if (ok) tp.c++;
+    });
     const st = app.querySelector('.stats');
     if (st) st.innerHTML = `<b>${run.score}</b> ${ui('pts')} · 🔥${run.streak}`;
   }
@@ -531,13 +671,15 @@
   }
 
   /* ---------- result ---------- */
-  function finish() {
-    run.done = true;
-    prog.xp += run.score;
-    prog.best[run.mode] = Math.max(prog.best[run.mode] || 0, run.score);
-    prog.bestStreak = Math.max(prog.bestStreak, run.bestStreak);
-    save();
-    result();
+  async function finish() {
+    const current = run;
+    current.done = true;
+    await save(p => {
+      p.xp += current.score;
+      p.best[current.mode] = Math.max(p.best[current.mode] || 0, current.score);
+      p.bestStreak = Math.max(p.bestStreak, current.bestStreak);
+    });
+    if (run === current && !inSettings && !inTeacher) result();
   }
   function result() {
     if (board) { board.destroy(); board = null; }
@@ -617,9 +759,9 @@
     }
   });
 
-  X.init({ app, t, ex: k => t(D.UI.ex[k]), prog, save, lang: () => lang, home, inExam: () => area === 'exam', isSettings: () => inSettings, sync: SY, openAccount: () => settings('account') });
-  PR.init({ app, t, prog, save, lang: () => lang, home, active: () => area === 'weak' || area === 'blitz', isSettings: () => inSettings, onSessionDone: () => { syncNow(false); } });
-  RM.init({ app, t, prog, save, lang: () => lang, home, active: () => area === 'roadmap', isSettings: () => inSettings, onSessionDone: () => { syncNow(false); } });
+  X.init({ storage, load, app, t, ex: k => t(D.UI.ex[k]), save, lang: () => lang, home, inExam: () => area === 'exam', isSettings: () => inSettings || inTeacher, sync: SY, openAccount: () => settings('account') });
+  PR.init({ storage, markDirty: SY.markDirty, app, t, save, lang: () => lang, home, active: () => area === 'weak' || area === 'blitz', isSettings: () => inSettings || inTeacher, onSessionDone: syncNow });
+  RM.init({ getLearner: PR.getLearner, updateLearner: PR.updateLearner, app, t, lang: () => lang, home, active: () => area === 'roadmap', isSettings: () => inSettings || inTeacher, onSessionDone: syncNow });
   AC.init({ app, t, sync: SY, lang: () => lang, inSettings: () => inSettings, redraw: () => { if (inSettings) settings(setPage); }, syncNow, openSettings: () => settings('account'), onProfileChange: () => { SC.forget(); CH.forget(); if (!inSettings && !area && !run) home(); } });
   SC.init({ app, t, sync: SY, lang: () => lang, redraw: () => { if (inTeacher) teacherView(); else if (inSettings) settings(setPage); } });
   // Unlike school.js's redraw, chat's unread count is also shown on the home page now (the messages
@@ -632,5 +774,5 @@
   if (/access_token=|error_code=/.test(returnHash)) history.replaceState(null, '', location.pathname + location.search);
   header();
   home();
-  if (/access_token=|error_code=/.test(returnHash)) AC.handleLink(returnHash); else syncNow(false);                                           // pick up progress from other devices (no-op when signed out)
+  if (/access_token=|error_code=/.test(returnHash)) AC.handleLink(returnHash); else syncNow();                                           // pick up progress from other devices (no-op when signed out)
 })();
