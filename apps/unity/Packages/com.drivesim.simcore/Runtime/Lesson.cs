@@ -429,7 +429,7 @@ namespace DriveSim.Sim
         static readonly string[] Names = { "follow_road", "turn_left", "turn_right", "roundabout_exit", "finish", "straight", "stop_here" };
         static readonly string[] OrdSv = { "första", "andra", "tredje", "fjärde", "femte", "sjätte" };
         static readonly string[] OrdEn = { "first", "second", "third", "fourth", "fifth", "sixth" };
-        static readonly string[] FaultTypes = { "max_speed", "must_yield", "min_following_time", "must_stop", "collision", "must_yield_pedestrian", "hit_pedestrian", "must_stop_at_signal", "keep_right", "instructor_brake", Simulation.InstructorSpeedFault, Simulation.InstructorCarFault, Simulation.InstructorSteerFault, Simulation.SightFault, Simulation.DarkCrossingFault };
+        static readonly string[] FaultTypes = { "max_speed", "must_yield", "min_following_time", "must_stop", "collision", "must_yield_pedestrian", "hit_pedestrian", "must_stop_at_signal", "keep_right", "instructor_brake", Simulation.InstructorSpeedFault, Simulation.InstructorCarFault, Simulation.InstructorSteerFault, Simulation.SightFault, Simulation.DarkCrossingFault, Simulation.SignalTurnFault, Simulation.SignalExitFault };
 
         public static string InstructionName(Instruction i) { return Names[(int)i]; }
 
@@ -647,6 +647,8 @@ namespace DriveSim.Sim
                 case Simulation.InstructorSpeedFault: return sv ? "Jag bromsar. Du kör för fort." : "I'm braking. You're going too fast.";
                 case Simulation.InstructorCarFault: return sv ? "Jag bromsade! Du var på väg in i ett annat fordon." : "I braked! You were about to hit another vehicle.";
                 case Simulation.InstructorSteerFault: return sv ? "Jag tar ratten och styr tillbaka bilen." : "I'm taking the wheel to steer us back.";
+                case Simulation.SignalTurnFault: return sv ? "Blinka åt det håll du ska svänga, innan du svänger." : "Signal the way you're going to turn, before you turn.";
+                case Simulation.SignalExitFault: return sv ? "Blinka höger innan du kör ut ur rondellen." : "Signal right before you leave the roundabout.";
                 case "keep_right": return sv ? "Håll till höger. Du körde på fel sida av vägen." : "Keep right. You were on the wrong side of the road.";
             }
             return sv ? "Där bröt du mot en trafikregel." : "That broke a traffic rule.";

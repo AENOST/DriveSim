@@ -1170,7 +1170,7 @@ namespace DriveSim.Sim
             if (Done) return;
             input = input.Clamped();
             Recorder.Record(Tick, input);
-            var before = Ego;
+            var before = Ego; var shown = input.Signal;
             input = Late(input);                               // an impaired drive: the car gets it late (ImpairedDrive.cs)
             if (HardCrash) { input = new VehicleInput(0, 1, 0); Braking = BrakeReason.None; Steering = false; }   // it is over: the instructor stops the car
             else if (InstructorOn || SteeringOn || PracticeAreaOn) input = WithInstructor(input);   // recorded above as the learner gave it
@@ -1180,7 +1180,7 @@ namespace DriveSim.Sim
             Tick++;
             UpdateSignals(); UpdatePedestrians(); UpdateNpcs();
             if (CrashesOn) HitCars(before);
-            if (!HardCrash) { EvaluateRules(); CheckContacts(); }
+            if (!HardCrash) { EvaluateRules(); WatchSignal(shown); CheckContacts(); }
             Metrics(input);
             EndOutside();
             Mix(Ego.Pos.X); Mix(Ego.Pos.Y); Mix(Ego.Heading); Mix(Ego.Speed); Mix(Ego.SteerAngle);
