@@ -116,6 +116,15 @@ namespace SimCore.Tests
                 Environment.Exit(failed == 0 ? 0 : 1);
             }
 
+            // Only the learner's indicator: dotnet SimCore.Tests.dll --only-signals
+            if (Array.IndexOf(args, "--only-signals") >= 0)
+            {
+                int w = Array.IndexOf(args, "--only-signals"), which = 0; if (w + 1 < args.Length) int.TryParse(args[w + 1], out which);
+                SignallingTests(root, which);   // one part of it: --only-signals 2 (1-5 a kind of driver each, 6 the rest)
+                Console.WriteLine(failed == 0 ? "✔ signalling OK – " + n + " assertions" : "✖ signalling: " + failed + " of " + n + " assertions failed");
+                Environment.Exit(failed == 0 ? 0 : 1);
+            }
+
             // Only the edge of the practice area: dotnet SimCore.Tests.dll --only-area
             int area = Array.IndexOf(args, "--only-area"), areaPart = 0;
             if (area >= 0)
@@ -946,6 +955,15 @@ namespace SimCore.Tests
                 Ok(b.State == Indicator.Left, "blinker: pressing again starts unarmed, an earlier turn does not cancel it");
                 b.Observe(double.NaN);
                 Ok(b.State == Indicator.Left, "blinker: NaN input is ignored");
+                b = new Blinker(); b.Press(Indicator.Right);
+                b.Observe(-1, 0); b.Observe(0, -0.05); b.Observe(-1, -0.05); b.Observe(0, -0.1);
+                Ok(b.State == Indicator.Right, "blinker: taps on the steering button to stay in the lane do not cancel it");
+                b.Observe(1, 0.4); b.Observe(-1, 0); b.Observe(-1, -0.2);
+                Ok(b.State == Indicator.Right, "blinker: on through the turn");
+                b.Observe(0, -0.4, 0.4); b.Observe(-1, -0.5, 0.1); b.Observe(0, -0.8, 0.5);
+                Ok(b.State == Indicator.Right, "blinker: letting go between two taps in the middle of the turn does not cancel it");
+                b.Observe(0, -1.5, 0.3);
+                Ok(b.State == Indicator.Off, "blinker: off when the car has turned and the wheel comes back, counted from where it pointed furthest away");
             }
             storgatan:
             // ---- Storgatan: a grid of two-way streets - lights, give way, a school street, oncoming and turning traffic
@@ -1269,7 +1287,7 @@ namespace SimCore.Tests
             EngineTests();
             CarSoundTests();
             InstructorSteeringTests(root);
-            if (!noTowns) { RerouteTests(root); PracticeAreaTests(root); CourseTests(root); LivelyLessons(root); PeopleRoundTheBlocks(root, "helastan", 1500); PeopleRoundTheBlocks(root, "storgatan", 200); }
+            if (!noTowns) { SignallingTests(root); RerouteTests(root); PracticeAreaTests(root); CourseTests(root); LivelyLessons(root); PeopleRoundTheBlocks(root, "helastan", 1500); PeopleRoundTheBlocks(root, "storgatan", 200); }
             ScenarioTests(root); if (!noTowns) { ImpairedDriveTests(root); DarkDrive(root); FogDrive(root); ThemeLessons(root); }
             if (!noTowns) { HelaStan(root); Turning(root); }
 

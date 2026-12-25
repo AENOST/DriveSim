@@ -141,6 +141,14 @@ namespace DriveSim.Sim
                       : "The car was leaving the road (at " + N0(f.SpeedKmh) + " km/h) and you did not steer back in time, so the instructor took the wheel.")
                 : (sv ? "Bilen var över på fel sida av vägen (i " + N0(f.SpeedKmh) + " km/h) och du styrde inte tillbaka i tid, så läraren tog ratten."
                       : "The car was over on the wrong side of the road (at " + N0(f.SpeedKmh) + " km/h) and you did not steer back in time, so the instructor took the wheel.") },
+            { Simulation.SignalTurnFault, (f, r, sv) => f.Measured == 2
+                ? (sv ? "Du blinkade först när du redan hade börjat svänga." : "You did not signal until you had already started to turn.")
+                : f.Measured == 1 ? (sv ? "Du blinkade åt fel håll innan du svängde." : "You signalled the wrong way before you turned.")
+                : (sv ? "Du svängde utan att blinka." : "You turned without signalling.") },
+            { Simulation.SignalExitFault, (f, r, sv) => f.Measured == 2
+                ? (sv ? "Du blinkade höger först när du redan var på väg ut ur rondellen." : "You did not signal right until you were already on your way out of the roundabout.")
+                : f.Measured == 1 ? (sv ? "Du blinkade vänster när du körde ut ur rondellen. Det ska vara höger." : "You signalled left when you left the roundabout. It should be right.")
+                : (sv ? "Du körde ut ur rondellen utan att blinka höger." : "You left the roundabout without signalling right.") },
             { "collision", (f, r, sv) => sv ? "Du krockade, i " + N0(f.SpeedKmh) + " km/h." : "You crashed, at " + N0(f.SpeedKmh) + " km/h." },
             { Simulation.HitPedestrian, (f, r, sv) => sv ? "Du körde på en gående, i " + N0(f.SpeedKmh) + " km/h." : "You hit a pedestrian, at " + N0(f.SpeedKmh) + " km/h." },
         };

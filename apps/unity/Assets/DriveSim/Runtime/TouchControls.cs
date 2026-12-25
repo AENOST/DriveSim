@@ -22,6 +22,8 @@ namespace DriveSim.Game
         /// <summary>This frame's input, already combined with the keyboard (the keyboard wins when pressed).</summary>
         public VehicleInput Current { get; private set; }
         public Indicator Indicator { get { return blinker.State; } }
+        /// <summary>Where the car points, in the sim's radians (TrackRunner sets it): the blinker switches itself off after a real turn.</summary>
+        [System.NonSerialized] public double Heading = double.NaN;
         /// <summary>Reverse gear selected (the D/R button, or R on a keyboard).</summary>
         public bool Reverse { get; private set; }
         /// <summary>Dipped beam and tail lights on (the lamp button, or L on a keyboard). Off means running lights, as in a real car.
@@ -117,7 +119,7 @@ namespace DriveSim.Game
 
             // Gas drives the way the gear points; the car itself refuses until it has stopped rolling the other way.
             Current = new VehicleInput(throttle, brk, steer, Reverse) { Signal = blinker.State };
-            blinker.Observe(steer);
+            blinker.Observe(steer, Heading, Time.deltaTime);
         }
 
         void Pointer(int id, Vector2 p, bool began, ref bool wheelSeen)

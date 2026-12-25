@@ -49,14 +49,19 @@ namespace DriveSim.Sim
             return null;
         }
 
-        bool On(string road, Vec2 p, double heading)
+        bool On(string road, Vec2 p, double heading) { double dir; return Along(road, p, heading, out dir); }
+
+        /// <summary>Is the car on this road, and which way does the road go there (radians)?</summary>
+        public bool Along(string road, Vec2 p, double heading, out double dir)
         {
+            dir = double.NaN;
             Lane l = t.Lanes[t.Network.Roads[road].Lane]; if (l.IsRing) return false;
             Vec2 s = span[road];
             double at = l.ProjectS(p);
             if (at < s.X || at > s.Y || Vec2.Distance(l.PointAt(at), p) > SideM) return false;
             Vec2 d = l.PointAt(Math.Min(l.Length, at + 1)) - l.PointAt(Math.Max(0, at - 1));
-            return Math.Abs(Math.IEEERemainder(heading - Math.Atan2(d.Y, d.X), 2 * Math.PI)) < TurnedDeg * Math.PI / 180;
+            dir = Math.Atan2(d.Y, d.X);
+            return Math.Abs(Math.IEEERemainder(heading - dir, 2 * Math.PI)) < TurnedDeg * Math.PI / 180;
         }
     }
 

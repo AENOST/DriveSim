@@ -6,7 +6,9 @@
     "instructor_brake": "rf.trafikregler.foretrade.omsorg",
     "instructor_brake_car": "rf.trafiksakerhet.avstand.anpassa",
     "instructor_steer": "rf.trafikregler.korfalt.hoger",
-    "instructor_brake_speed": "rf.trafikregler.vagmarken.c31-hastighetsbegransning"
+    "instructor_brake_speed": "rf.trafikregler.vagmarken.c31-hastighetsbegransning",
+    "signal_turn": "rf.trafikregler.signalering.blinkers",
+    "signal_exit": "rf.trafikregler.cirkulationsplats.tecken-ut"
   },
   "facts": [
     {
@@ -33,6 +35,20 @@
         "type": "TrF",
         "ref": "3 kap. 1 §",
         "url": "https://lagen.nu/1998:1276"
+      },
+      "confidence": "high",
+      "review": "pending"
+    },
+    {
+      "id": "rf.trafikregler.cirkulationsplats.tecken-ut",
+      "statement": {
+        "sv": "När du ska köra ut ur en cirkulationsplats ska du ge tecken till höger. Vid infarten finns inget krav på tecken.",
+        "en": "When you are about to leave a roundabout you must signal right. No signal is required when entering."
+      },
+      "source": {
+        "type": "Transportstyrelsen",
+        "ref": "Att köra i cirkulationsplats",
+        "url": "https://www.transportstyrelsen.se/globalassets/global/publikationer-och-rapporter/vag/trafikant/produkter/att-koera-i-cirkulationsplats-a5-webb.pdf"
       },
       "confidence": "high",
       "review": "pending"
@@ -144,6 +160,20 @@
       "source": {
         "type": "TrF",
         "ref": "3 kap. 61 §",
+        "url": "https://lagen.nu/1998:1276"
+      },
+      "confidence": "high",
+      "review": "pending"
+    },
+    {
+      "id": "rf.trafikregler.signalering.blinkers",
+      "statement": {
+        "sv": "Föraren ska i god tid visa sin avsikt med körriktningsvisare vid byte av körfält, start från vägkant och svängning.",
+        "en": "The driver must signal in good time with the indicator when changing lanes, pulling away and turning."
+      },
+      "source": {
+        "type": "TrF",
+        "ref": "3 kap. 65 §",
         "url": "https://lagen.nu/1998:1276"
       },
       "confidence": "high",
