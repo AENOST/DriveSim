@@ -192,8 +192,8 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Under vilken period får dubbdäck normalt användas?",
-      "en": "During which period may studded tyres normally be used?"
+      "sv": "Vilket alternativ visar hela perioden då du normalt får använda dubbdäck?",
+      "en": "What is the full period when you may normally use studded tyres?"
     },
     "options": [
       {
@@ -378,43 +378,43 @@
     "type": "mcq_single",
     "difficulty": 3,
     "stem": {
-      "sv": "Vilket mönsterdjup ska däcken på tunga lastbilar och bussar ha mellan 10 november och 10 april?",
-      "en": "What tread depth must the tyres of heavy lorries and buses have between 10 November and 10 April?"
+      "sv": "Vilket är minsta tillåtna mönsterdjup på tunga lastbilar och tunga bussar 10 november–10 april?",
+      "en": "What is the minimum tread depth for heavy lorries and heavy buses from 10 November to 10 April?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Minst 1,6 millimeter",
-          "en": "At least 1.6 mm"
+          "sv": "1,6 mm",
+          "en": "1.6 mm"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Minst 3 millimeter",
-          "en": "At least 3 mm"
+          "sv": "3 mm",
+          "en": "3 mm"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Minst 5 millimeter",
-          "en": "At least 5 mm"
+          "sv": "5 mm",
+          "en": "5 mm"
         }
       },
       {
         "id": "d",
         "text": {
-          "sv": "Minst 8 millimeter",
-          "en": "At least 8 mm"
+          "sv": "8 mm",
+          "en": "8 mm"
         }
       }
     ],
     "correct": "c",
     "explanation": {
       "sv": "Samtliga däck på tunga lastbilar och tunga bussar ska ha minst 5 mm mellan 10 november och 10 april.",
-      "en": "All tyres on heavy lorries and buses need at least 5 mm from 10 November to 10 April."
+      "en": "All tyres on heavy lorries and heavy buses must have at least 5 mm of tread from 10 November to 10 April."
     },
     "fact_ids": [
       "rf.fordon.dack.tunga-5mm"
@@ -865,15 +865,15 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Din bil är avställd. Behöver den trafikförsäkring?",
-      "en": "Your car is deregistered from traffic. Does it need traffic insurance?"
+      "sv": "Din bil är avställd. Behöver du teckna trafikförsäkring?",
+      "en": "Your car is declared off road. Do you need to take out traffic insurance?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Nej, om fordonet är avställt behöver man inte teckna trafikförsäkring.",
-          "en": "No, if the vehicle is deregistered you need not have traffic insurance."
+          "sv": "Nej, inte så länge den är avställd.",
+          "en": "No, not while it is declared off road."
         }
       },
       {
@@ -894,7 +894,7 @@
     "correct": "a",
     "explanation": {
       "sv": "Är fordonet avställt behöver man inte teckna trafikförsäkring.",
-      "en": "If the vehicle is deregistered, traffic insurance is not required."
+      "en": "You do not need traffic insurance for a vehicle declared off road."
     },
     "fact_ids": [
       "rf.fordon.forsakring.avstalld"
@@ -951,22 +951,22 @@
     "type": "mcq_single",
     "difficulty": 3,
     "stem": {
-      "sv": "Din bil har fått körförbud för missad besiktning. Är den då automatiskt avställd?",
-      "en": "Your car got a driving ban for a missed inspection. Is it then automatically deregistered?"
+      "sv": "Din bil har fått körförbud efter en missad besiktning. Blir bilen automatiskt avställd?",
+      "en": "Your car is banned from use after a missed inspection. Is it automatically declared off road?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Nej, du måste själv ställa av den.",
-          "en": "No, you must deregister it yourself."
+          "sv": "Nej, du ställer själv av bilen.",
+          "en": "No, you declare it off road yourself."
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Ja, körförbud leder till avställning.",
-          "en": "Yes, a driving ban leads to deregistration."
+          "sv": "Ja, så snart körförbudet börjar gälla.",
+          "en": "Yes, as soon as the ban takes effect."
         }
       },
       {
@@ -979,8 +979,8 @@
     ],
     "correct": "a",
     "explanation": {
-      "sv": "Ett fordon blir inte automatiskt avställt vid körförbud; ägaren måste själv ställa av det.",
-      "en": "A vehicle is not automatically deregistered on a driving ban; the owner must do it."
+      "sv": "Bilen blir inte avställd av körförbudet. Vill du ställa av den gör du det själv.",
+      "en": "A driving ban does not automatically declare the car off road. You do that yourself."
     },
     "fact_ids": [
       "rf.fordon.forsakring.ej-automatiskt"
@@ -995,7 +995,7 @@
     "difficulty": 3,
     "stem": {
       "sv": "Får ett avställt fordon bogseras på väg?",
-      "en": "May a deregistered vehicle be towed on the road?"
+      "en": "May you tow a vehicle on the road if it has been declared off road?"
     },
     "options": [
       {
@@ -1023,7 +1023,7 @@
     "correct": "b",
     "explanation": {
       "sv": "Ett avställt fordon får inte bogseras.",
-      "en": "A deregistered vehicle must not be towed."
+      "en": "You must not tow a vehicle that has been declared off road."
     },
     "fact_ids": [
       "rf.fordon.forsakring.avstalld-bogsera"
@@ -1346,7 +1346,7 @@
         "id": "a",
         "text": {
           "sv": "Det blir automatiskt avställt.",
-          "en": "It is automatically deregistered."
+          "en": "It is automatically declared off road."
         }
       },
       {
@@ -1367,7 +1367,7 @@
     "correct": "b",
     "explanation": {
       "sv": "Uteblir besiktningen i tid inträder körförbud automatiskt. Fordonet blir inte avställt av den anledningen.",
-      "en": "If the inspection is missed, a driving ban takes effect automatically. The vehicle is not deregistered because of it."
+      "en": "A missed inspection triggers a driving ban. The vehicle is not automatically declared off road."
     },
     "fact_ids": [
       "rf.fordon.besiktning.korforbud-inratt",
@@ -1439,8 +1439,8 @@
       {
         "id": "a",
         "text": {
-          "sv": "Fordonet kan få körförbud direkt och måste bärgas från platsen.",
-          "en": "The vehicle can get an immediate driving ban and must be towed away."
+          "sv": "Fordonet kan få körförbud direkt och måste då bärgas från platsen.",
+          "en": "The vehicle can be banned from use immediately. It must then be recovered from the scene."
         }
       },
       {
@@ -1461,7 +1461,7 @@
     "correct": "a",
     "explanation": {
       "sv": "Ett fordon i så dåligt skick att det är en fara för trafiksäkerheten kan få meddelat körförbud och måste då bärgas.",
-      "en": "A vehicle in such poor condition that it endangers road safety can receive an issued driving ban and must then be towed."
+      "en": "If the vehicle poses a danger to road safety, it can be banned from use immediately. It must then be recovered."
     },
     "fact_ids": [
       "rf.fordon.besiktning.korforbud-meddelat"
@@ -1483,7 +1483,7 @@
         "id": "a",
         "text": {
           "sv": "Fordonet måste genast ställas av.",
-          "en": "The vehicle must be deregistered immediately."
+          "en": "The vehicle must be declared off road immediately."
         }
       },
       {
@@ -1647,8 +1647,8 @@
     "type": "mcq_single",
     "difficulty": 3,
     "stem": {
-      "sv": "Du besiktar bilen långt före sista datum. Hur räknas tiden till nästa besiktning?",
-      "en": "You inspect the car long before the deadline. How is the time to the next inspection counted?"
+      "sv": "Du låter kontrollbesikta bilen långt före sista datum. När börjar tiden till nästa besiktning räknas?",
+      "en": "You have your car officially inspected well before the deadline. When does the next inspection period start?"
     },
     "options": [
       {
@@ -1877,7 +1877,7 @@
     "difficulty": 3,
     "stem": {
       "sv": "Vem får tillbaka fordonsskatten om bilen ställs av i samma anmälan som ägarbytet?",
-      "en": "Who gets the vehicle tax refunded if the car is deregistered in the same notification as the change of ownership?"
+      "en": "Who gets the vehicle tax refund if you declare the car off road in the same notification as the change of ownership?"
     },
     "options": [
       {
@@ -1904,8 +1904,8 @@
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Vid avställning i samband med ägarbyte återbetalas skatten till den nya ägaren.",
-      "en": "When the car is deregistered together with a change of ownership the tax is refunded to the new owner."
+      "sv": "Anmäler du avställning och ägarbyte i samma anmälan får den nya ägaren tillbaka skatten.",
+      "en": "The new owner gets the refund if the same notification covers both changes."
     },
     "fact_ids": [
       "rf.fordon.agarbyte.avstalld-skatt"
@@ -2006,7 +2006,7 @@
     "difficulty": 2,
     "stem": {
       "sv": "Vad gäller om fordonsskatten inte är bokförd som betald efter sista angivna bokföringsdag?",
-      "en": "What applies if vehicle tax is not booked as paid after the last stated booking day?"
+      "en": "What happens if your vehicle tax payment has not been recorded by the deadline?"
     },
     "options": [
       {
@@ -2034,7 +2034,7 @@
     "correct": "a",
     "explanation": {
       "sv": "Är skatten inte bokförd som betald får fordonet inte användas efter sista bokföringsdag.",
-      "en": "If the tax is not booked as paid, the vehicle may not be used after the last booking day."
+      "en": "You must not use the vehicle after the deadline if the tax payment has not been recorded."
     },
     "fact_ids": [
       "rf.fordon.skatt.ej-anvanda"
@@ -2091,36 +2091,36 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Vem är skattskyldig vid ordinarie debitering av fordonsskatt?",
-      "en": "Who is liable for tax at ordinary vehicle tax assessment?"
+      "sv": "Vad avgör vem som ska betala den ordinarie fordonsskatten?",
+      "en": "What determines who must pay the regular vehicle tax?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Den som körde bilen mest förra månaden.",
-          "en": "The person who drove the car most last month."
+          "sv": "Vem som körde mest förra månaden.",
+          "en": "Who drove the most last month."
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Den som tecknat trafikförsäkringen.",
-          "en": "The person who took out the traffic insurance."
+          "sv": "Vem som tecknade trafikförsäkringen.",
+          "en": "Who took out the traffic insurance."
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Den som är registrerad som ägare vid ingången av betalningsmånaden.",
-          "en": "The person registered as owner at the start of the payment month."
+          "sv": "Vem som var registrerad ägare när betalningsmånaden började.",
+          "en": "Who was the registered owner at the start of the payment month."
         }
       },
       {
         "id": "d",
         "text": {
-          "sv": "Den som sist besiktade bilen.",
-          "en": "The person who last had the car inspected."
+          "sv": "Vem som senast lät besikta bilen.",
+          "en": "Who last had the car inspected."
         }
       }
     ],
@@ -2141,8 +2141,8 @@
     "type": "mcq_single",
     "difficulty": 1,
     "stem": {
-      "sv": "Måste du betala fordonsskatt för ett fordon som är avställt?",
-      "en": "Must you pay vehicle tax for a vehicle that is deregistered?"
+      "sv": "Måste du betala fordonsskatt när bilen är avställd?",
+      "en": "Must you pay vehicle tax while your car is declared off road?"
     },
     "options": [
       {
@@ -2155,8 +2155,8 @@
       {
         "id": "b",
         "text": {
-          "sv": "Nej, när fordonet är avställt behöver man inte längre betala fordonsskatt.",
-          "en": "No, once the vehicle is deregistered vehicle tax no longer has to be paid."
+          "sv": "Nej, ingen skatt.",
+          "en": "No, no tax is due."
         }
       },
       {
@@ -2170,7 +2170,7 @@
     "correct": "b",
     "explanation": {
       "sv": "Fordonsskatt betalas inte för avställda fordon.",
-      "en": "Vehicle tax is not paid for deregistered vehicles."
+      "en": "You do not pay vehicle tax while the vehicle is declared off road."
     },
     "fact_ids": [
       "rf.fordon.skatt.avstalld"

@@ -156,8 +156,8 @@
       {
         "id": "b",
         "text": {
-          "sv": "Att alltid köra så fort lagen tillåter",
-          "en": "Always driving as fast as the law allows"
+          "sv": "Att överskrida hastighetsgränsen i nedförsbackar",
+          "en": "Exceeding the speed limit downhill"
         }
       },
       {
@@ -185,8 +185,8 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Hur kör du med framförhållning för att spara bränsle?",
-      "en": "How does driving with anticipation save fuel?"
+      "sv": "Hur kan du planera din körning för att spara bränsle?",
+      "en": "How can you plan ahead as you drive to save fuel?"
     },
     "options": [
       {
@@ -1080,8 +1080,8 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Vad står vägslitage från dubbdäck för i miljöer där partikelhalterna är som högst?",
-      "en": "What do road wear from studded tyres account for in environments where particle levels are highest?"
+      "sv": "På vägar och gator med högst partikelhalter, hur stor andel kommer från dubbdäckens slitage på vägen?",
+      "en": "On roads and streets with the highest particle levels, what share comes from road wear caused by studded tyres?"
     },
     "options": [
       {
@@ -1108,8 +1108,8 @@
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Dubbdäcksslitage står för en dominerande andel av partiklarna där halterna är högst.",
-      "en": "Studded-tyre wear accounts for a dominant share of particles where levels are highest."
+      "sv": "Där halterna är som högst står vägslitage från dubbdäck för en dominerande andel av partiklarna.",
+      "en": "Where levels are highest, road wear from studded tyres accounts for a dominant share of the particles."
     },
     "fact_ids": [
       "rf.miljo.luft.dubbdack-partiklar"
