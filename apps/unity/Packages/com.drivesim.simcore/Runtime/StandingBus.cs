@@ -46,8 +46,10 @@ namespace DriveSim.Sim
             double eye = laneM / 2 + AsideM + EyeLeftM;
             return GapM * (eye - SeenAtM) / (WidthM - SeenAtM) - EyeBackM;
         }
-        /// <summary>From setting off to being seen, in seconds.</summary>
-        public static double HiddenS { get { return (SeenAtM - WaitsM) / (WalkKmh / 3.6); } }
+        /// <summary>From setting off to being seen, in seconds, and LeadS more: a careful driver who needs a whole second to react
+        /// has to be able to brake before the instructor does. The line of sight meets them about that much earlier too.</summary>
+        public static double HiddenS { get { return (SeenAtM - WaitsM) / (WalkKmh / 3.6) + LeadS; } }
+        const double LeadS = 0.4;
         public const double LaneM = 4.5;
         public static double SafeKmh { get { return Sight.SafeKmh(SeenM(LaneM)); } }
 
@@ -165,7 +167,7 @@ namespace DriveSim.Sim
     {
         /// <summary>Fault id: too fast past a bus that has stopped for its passengers. Judged once each time.</summary>
         public const string BusFault = "standing_bus";
-        double[] toBus;
+        double[] toBus; bool[] stepsDecided;
 
         internal static double DistanceToSegment(Vec2 p, Vec2 a, Vec2 b) { return SegmentDistance(p, a, b); }
 
@@ -173,7 +175,7 @@ namespace DriveSim.Sim
         {
             var buses = Track.Buses; if (buses == null) return;
             ReadyToRun();
-            if (toBus == null) { toBus = new double[buses.Count]; for (int i = 0; i < toBus.Length; i++) toBus[i] = double.NaN; }
+            if (toBus == null) { toBus = new double[buses.Count]; for (int i = 0; i < toBus.Length; i++) toBus[i] = double.NaN; stepsDecided = new bool[toBus.Length]; }
             double seen = StandingBuses.SeenM(StandingBuses.LaneM);
             Vec2 h = new Vec2(Math.Cos(Ego.Heading), Math.Sin(Ego.Heading)), front = Ego.Pos + h * CarFrontM;
             for (int i = 0; i < toBus.Length; i++)
@@ -182,8 +184,12 @@ namespace DriveSim.Sim
                 double ahead = Dot(to, along), side = Math.Abs(to.X * along.Y - to.Y * along.X);
                 double d = ahead > 0 && ahead < 60 && side < 3 && Dot(h, along) > 0.9 ? ahead : double.NaN, was = toBus[i];
                 toBus[i] = d; if (double.IsNaN(d) || double.IsNaN(was)) continue;
-                // They set off so that they come into view just as the learner could see them. Nobody steps out in front of the others.
-                if (b.Runner >= 0 && double.IsNaN(ranAt[b.Runner]) && d > seen && d - seen <= Ego.Speed * StandingBuses.HiddenS && Ego.Speed > 5 / 3.6 && !TrafficNear(b.InLane)) ranAt[b.Runner] = Time;
+                // They set off so that they come into view about when the learner could see them. Then or not at all: with other traffic near,
+                // nobody steps out, because after it has passed there would be too little time left for the learner.
+                if (b.Runner >= 0 && !stepsDecided[i] && d > seen && d - seen <= Ego.Speed * StandingBuses.HiddenS && Ego.Speed > 5 / 3.6)
+                {
+                    stepsDecided[i] = true; if (!TrafficNear(b.InLane)) ranAt[b.Runner] = Time;
+                }
                 if (was <= seen || d > seen || Ego.Speed < 5 / 3.6) continue;
                 Exp(BusFault).Tested++;
                 double kmh = Ego.Speed * 3.6; bool fast = kmh > StandingBuses.SafeKmh + 2;
