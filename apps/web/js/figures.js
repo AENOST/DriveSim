@@ -119,20 +119,26 @@
   function police(g, pose) {
     g.setAttribute('data-figure', 'police');
     g.setAttribute('data-figure-kind', pose);
-    const navy = '#152c50';
-    el('path', { d: 'M-3 -4V-9M3 -4V-9', stroke: navy, 'stroke-width': 5, 'stroke-linecap': 'round' }, g);
-    el('rect', { x: -8, y: -8, width: 16, height: 13, rx: 4, fill: '#e5fa32', stroke: '#fff' }, g);
-    el('path', { d: 'M-6 -6V3M6 -6V3', stroke: '#fff', 'stroke-width': 1.5 }, g);
-    el('circle', { cx: 0, cy: 2, r: 4, fill: '#ffd8b0', class: 'fig-front' }, g);
-    el('ellipse', { cx: 0, cy: -1, rx: 4.5, ry: 4, fill: navy }, g);
-    el('path', { d: 'M-4 1Q0 3 4 1', stroke: '#ffdb4a', 'stroke-width': 1.5, fill: 'none' }, g);
+    const navy = '#1d3f78', skin = '#ffd8b0';
+    // Shoulders in a navy uniform, with the yellow reflective vest over them.
+    el('rect', { x: -10, y: -8.5, width: 20, height: 9.5, rx: 4.5, fill: navy, stroke: '#fff', 'stroke-width': 1.2 }, g);
+    el('rect', { x: -7, y: -9.5, width: 14, height: 11.5, rx: 2.5, fill: '#e5fa32' }, g);
     if (pose === 'beckon') {
-      const arm = { d: 'M-6 0L-9 5L-5 9', fill: 'none', 'stroke-linejoin': 'round' };
-      el('path', { ...arm, stroke: '#fff', 'stroke-width': 6 }, g);
-      el('path', { ...arm, stroke: navy, 'stroke-width': 4, class: 'fig-police-arm' }, g);
-      el('path', { d: 'M-6 8L-4 10L-2 9', fill: 'none', stroke: '#fff', 'stroke-width': 3,
-        'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
+      // One long arm out towards the driver, the hand bent back in: "come on".
+      const arm = { d: 'M8 -3V5.5', fill: 'none', 'stroke-linecap': 'round' };
+      el('path', { ...arm, stroke: '#fff', 'stroke-width': 6.4 }, g);
+      el('path', { ...arm, stroke: navy, 'stroke-width': 4.4, class: 'fig-police-arm' }, g);
+      el('path', { d: 'M8 7.5Q7 9.8 3.2 8.6', fill: 'none', stroke: '#fff', 'stroke-width': 4.2,
+        'stroke-linecap': 'round' }, g);
+      // The movement of the wave: from the driver, in towards the officer.
+      el('path', { d: 'M-7.5 11L-4.5 8.2L-1.5 11M-7.5 7.4L-4.5 4.6L-1.5 7.4', fill: 'none', stroke: '#e5fa32',
+        'stroke-width': 1.7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
     }
+    // Face, then the police cap: white-edged crown, gold badge, dark peak on the face side.
+    el('path', { d: 'M-4 -.4H4Q3.6 3.8 0 3.8Q-3.6 3.8 -4 -.4Z', fill: skin, class: 'fig-front' }, g);
+    el('circle', { cx: 0, cy: -3.2, r: 4.9, fill: navy, stroke: '#fff', 'stroke-width': 1.2 }, g);
+    el('path', { d: 'M-4.4 -.6Q0 3 4.4 -.6Q0 1 -4.4 -.6Z', fill: '#0c1626', stroke: '#0c1626', 'stroke-width': 1 }, g);
+    el('circle', { cx: 0, cy: -1.6, r: 1.2, fill: '#ffdb4a' }, g);
   }
 
   /* ---------- small sign at a junction arm: size box ±17. kind: yield | stop | main ---------- */
