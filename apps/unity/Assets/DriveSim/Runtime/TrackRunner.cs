@@ -74,7 +74,7 @@ namespace DriveSim.Game
         public float LineSeconds = 4f;
         [Tooltip("Seconds a remark (Bra., a fault, a new limit) stays before it fades.")]
         public float RemarkSeconds = 3f;
-        readonly List<Transform> npcViews = new List<Transform>();
+        readonly List<Transform> npcViews = new List<Transform>(), parkedVans = new List<Transform>();
         readonly List<CarBody> npcBodies = new List<CarBody>();
         CarBody egoBody;
         readonly List<Renderer[]> signalLamps = new List<Renderer[]>();   // per signal: red, yellow, green, for each of its heads
@@ -164,7 +164,8 @@ namespace DriveSim.Game
             if (Loading) return;
             SetPaused(false);
             foreach (var v in npcViews) if (v != null) Destroy(v.gameObject);
-            npcViews.Clear(); npcBodies.Clear(); if (people != null) people.Clear(); people = null; havePrev = false;
+            foreach (var v in parkedVans) if (v != null) Destroy(v.gameObject);
+            parkedVans.Clear(); npcViews.Clear(); npcBodies.Clear(); if (people != null) people.Clear(); people = null; havePrev = false;
             foreach (var lamps in signalLamps) for (int h = 0; h < lamps.Length; h += 3) if (lamps[h] != null) Destroy(lamps[h].transform.parent.gameObject); signalLamps.Clear(); direction = remarkText = null;
             BlurredSight.Set(0f);
             sim = null; lesson = null; laps = null; secondLap = null; Report = null; error = null; Waiting = false; JustOpened = null;
@@ -307,6 +308,18 @@ namespace DriveSim.Game
             if (Seed == 0) Debug.Log("Traffic seed " + simSeed + " (set TrackRunner.Seed to this to repeat the run)");
             // The trees, lamp posts and houses the town is dressed with are solid (Kirill, 2026-12-14).
             var solids = town != null && town.BuiltFor == track.Id && town.Solids.Count > 0 ? town.Solids : null;
+            if (track.HiddenFactId != null)   // a danger drive: vans that hide the crossings, solid and drawn like the town's own
+            {
+                HiddenPeople.Park(track, simSeed, solids); solids = HiddenPeople.Solids(track, solids);
+                foreach (var v in track.ParkedVans)
+                {
+                    var van = CarBody.BuildLarge(v.Id, "van", (float)HiddenPeople.VanLengthM, transform).transform.parent;
+                    // Its origin is 3.6 m behind its front, as for the traffic.
+                    double back = 3.6 - HiddenPeople.VanLengthM / 2, x = v.Mid.X - Math.Cos(v.Heading) * back, y = v.Mid.Y - Math.Sin(v.Heading) * back;
+                    van.position = new Vector3((float)x, 0f, (float)y); van.rotation = Quaternion.Euler(0f, 90f - (float)(v.Heading * 180 / Math.PI), 0f);
+                    parkedVans.Add(van);
+                }
+            }
             laps = Step != null && Step.Compares ? new TwoLaps(Step.Drive) : null;
             bool brakes = InstructorBrake;
             Func<Track, Simulation> makeOn = on =>

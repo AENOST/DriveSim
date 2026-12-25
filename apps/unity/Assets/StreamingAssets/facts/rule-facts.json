@@ -150,6 +150,20 @@
       "review": "pending"
     },
     {
+      "id": "rf.trafikregler.parkering.overgangsstalle-10m",
+      "statement": {
+        "sv": "Man får inte stanna eller parkera på ett övergångsställe eller inom tio meter före det, och detsamma gäller cykelpassage och cykelöverfart.",
+        "en": "You must not stop or park on a pedestrian crossing or within ten metres before it; the same applies to cycle crossings."
+      },
+      "source": {
+        "type": "TrF",
+        "ref": "3 kap. 53 § 1",
+        "url": "https://lagen.nu/1998:1276"
+      },
+      "confidence": "high",
+      "review": "pending"
+    },
+    {
       "id": "rf.trafikregler.svangning.forvissa",
       "statement": {
         "sv": "Den som ska svänga i en vägkorsning ska förvissa sig om att det kan ske utan hinder för mötande trafik och för trafikanterna på den väg man kör in på.",
@@ -224,6 +238,20 @@
       "statement": {
         "sv": "Föraren ska hålla en med hänsyn till omständigheterna tillräckligt låg hastighet vid halt väglag.",
         "en": "The driver must keep a speed low enough for the circumstances on slippery roads."
+      },
+      "source": {
+        "type": "TrF",
+        "ref": "3 kap. 15 §",
+        "url": "https://lagen.nu/1998:1276"
+      },
+      "confidence": "high",
+      "review": "pending"
+    },
+    {
+      "id": "rf.trafiksakerhet.anpassa-hastighet.overgangsstalle",
+      "statement": {
+        "sv": "Föraren ska hålla en med hänsyn till omständigheterna tillräckligt låg hastighet vid övergångsställen och andra platser där gående korsar vägen.",
+        "en": "The driver must keep a speed low enough for the circumstances at pedestrian crossings and other places where pedestrians cross the road."
       },
       "source": {
         "type": "TrF",

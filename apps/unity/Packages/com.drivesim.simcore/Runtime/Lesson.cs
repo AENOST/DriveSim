@@ -429,7 +429,7 @@ namespace DriveSim.Sim
         static readonly string[] Names = { "follow_road", "turn_left", "turn_right", "roundabout_exit", "finish", "straight", "stop_here" };
         static readonly string[] OrdSv = { "första", "andra", "tredje", "fjärde", "femte", "sjätte" };
         static readonly string[] OrdEn = { "first", "second", "third", "fourth", "fifth", "sixth" };
-        static readonly string[] FaultTypes = { "max_speed", "must_yield", "min_following_time", "must_stop", "collision", "must_yield_pedestrian", "hit_pedestrian", "must_stop_at_signal", "keep_right", "instructor_brake", Simulation.InstructorSpeedFault, Simulation.InstructorCarFault, Simulation.InstructorSteerFault, Simulation.SightFault, Simulation.DarkCrossingFault };
+        static readonly string[] FaultTypes = { "max_speed", "must_yield", "min_following_time", "must_stop", "collision", "must_yield_pedestrian", "hit_pedestrian", "must_stop_at_signal", "keep_right", "instructor_brake", Simulation.InstructorSpeedFault, Simulation.InstructorCarFault, Simulation.InstructorSteerFault, Simulation.SightFault, Simulation.DarkCrossingFault, Simulation.HiddenCrossingFault };
 
         public static string InstructionName(Instruction i) { return Names[(int)i]; }
 
@@ -636,6 +636,7 @@ namespace DriveSim.Sim
                 case "max_speed": return sv ? "För fort. Här gäller " + kmh + " km/h." : "Too fast. The limit here is " + kmh + " km/h.";
                 case Simulation.SightFault: return sv ? "Sänk farten. Du hinner inte stanna inom det du ser." : "Slow down. You can't stop within what you can see.";
                 case Simulation.DarkCrossingFault: return sv ? "Sakta in före övergångsstället. I mörker syns gående sent." : "Slow down before the crossing. In the dark you see people late.";
+                case Simulation.HiddenCrossingFault: return sv ? "Sakta in. Någon kan komma ut bakom skåpbilen." : "Slow down. Someone may step out from behind the van.";
                 case "must_yield": return sv ? "Du hade väjningsplikt där." : "You had to give way there.";
                 case "min_following_time": return sv ? "Håll längre avstånd till bilen framför." : "Keep a longer distance to the car in front.";
                 case "must_stop": return sv ? "Du har stopplikt här. Stanna helt vid linjen." : "There is a stop sign here. Come to a full stop at the line.";

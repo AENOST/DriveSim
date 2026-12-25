@@ -37,6 +37,8 @@ namespace DriveSim.Sim
 
         /// <summary>In the dark: from how far someone without a reflector is seen, and the rule it is judged by; 0 = not judged.</summary>
         public double DarkSeenM; public string DarkFactId; public int MinCrossings;
+        /// <summary>Vans hide the crossings (HiddenPeople.cs), judged by this rule; null = no vans.</summary>
+        public string HiddenFactId;
 
         /// <summary>A drive that compares two laps, the second with this delay and blur, or on a road this slippery
         /// (ImpairedDrive.cs). No route, no points, nothing recorded; null-like 0 on every other drive.</summary>
@@ -47,7 +49,7 @@ namespace DriveSim.Sim
         public void Prepare(Track t)
         {
             if (StartRoad != null) t.StartOn(StartRoad, StartAtM);
-            t.SightM = SightM; t.SightFactId = SightFactId; t.DarkSeenM = DarkSeenM; t.DarkFactId = DarkFactId;
+            t.SightM = SightM; t.SightFactId = SightFactId; t.DarkSeenM = DarkSeenM; t.DarkFactId = DarkFactId; t.HiddenFactId = HiddenFactId;
         }
 
         /// <summary>The same on a copy: the track itself is not touched, so the next lesson on it is an ordinary one.</summary>
@@ -111,6 +113,11 @@ namespace DriveSim.Sim
                 var si = Json.Obj(v, "sight");
                 SightM = Json.Num(Json.Get(si, "visibility_m", "sight"), "visibility_m"); SightFactId = Json.Str(Json.Get(si, "fact", "sight"), "fact");
                 if (SightM <= 0) throw new CourseFormatException(where + ": visibility_m must be above 0");
+            }
+            if (d.TryGetValue("hidden_crossings", out v))
+            {
+                HiddenFactId = Json.Str(Json.Get(Json.Obj(v, "hidden_crossings"), "fact", "hidden_crossings"), "fact");
+                if (MinCrossings < 1) throw new CourseFormatException(where + ": hidden_crossings needs min_crossings of at least 1");
             }
             if (d.TryGetValue("dark_crossings", out v))
             {

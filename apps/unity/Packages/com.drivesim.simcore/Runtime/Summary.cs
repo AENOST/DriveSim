@@ -104,6 +104,11 @@ namespace DriveSim.Sim
                                                                  : "Darkness: you came up to all " + e.Tested + " crossings at a speed at which you could stop."),
                 Practise = (e, sv) => sv ? "Mörker: för fort mot övergångsstället " + Times(e.Faults, true) + ". Släpp gasen redan när du ser skylten, inte när du ser någon."
                                          : "Darkness: too fast towards the crossing " + Times(e.Faults, false) + ". Ease off when you see the sign, not when you see someone." },
+            new Topic { RuleType = Simulation.HiddenCrossingFault, Weight = 75,
+                Strength = (e, sv) => e.Tested < 2 ? null : (sv ? "Dold fara: du kom fram till alla " + e.Tested + " skymda övergångsställen i en fart där du hann stanna."
+                                                                 : "Hidden danger: you came up to all " + e.Tested + " hidden crossings at a speed at which you could stop."),
+                Practise = (e, sv) => sv ? "Dold fara: för fort mot ett skymt övergångsställe " + Times(e.Faults, true) + ". Fråga dig vad som kan finnas bakom det som skymmer, och släpp gasen innan du är framme."
+                                         : "Hidden danger: too fast towards a hidden crossing " + Times(e.Faults, false) + ". Ask yourself what may be behind whatever blocks your view, and ease off before you get there." },
             new Topic { RuleType = "min_following_time", Weight = 40,
                 Strength = (e, sv) => e.Seconds < 30 ? null : (sv ? "Avstånd: du höll avståndet till bilen framför (" + Min(e.Seconds, true) + " bakom andra bilar)."
                                                                    : "Following distance: you kept your distance to the car in front (" + Min(e.Seconds, false) + " behind other cars)."),
@@ -136,7 +141,7 @@ namespace DriveSim.Sim
                 faults.TryGetValue(topic.RuleType, out e.Faults);
                 Simulation.Exposure x; if (sim.Tested.TryGetValue(topic.RuleType, out x)) { e.Tested = x.Tested; e.Seconds = x.Seconds; }
                 // A rule this track does not have is never a strength (a crash and hitting someone have no rule).
-                bool onTrack = e.Rule != null || (topic.RuleType == Simulation.SightFault && t.SightM > 0) || (topic.RuleType == Simulation.DarkCrossingFault && t.DarkSeenM > 0) || topic.RuleType == "collision" || topic.RuleType == Simulation.HitPedestrian;
+                bool onTrack = e.Rule != null || (topic.RuleType == Simulation.SightFault && t.SightM > 0) || (topic.RuleType == Simulation.DarkCrossingFault && t.DarkSeenM > 0) || (topic.RuleType == Simulation.HiddenCrossingFault && t.ParkedVans != null) || topic.RuleType == "collision" || topic.RuleType == Simulation.HitPedestrian;
                 if (e.Faults > 0) practise.Add(new KeyValuePair<int, string>(topic.Weight * 1000 + e.Faults, topic.Practise(e, sv)));
                 else if (onTrack && !(savedPeople > 0 && topic.RuleType == "must_yield_pedestrian") && !(savedCar > 0 && (topic.RuleType == "min_following_time" || topic.RuleType == "must_yield")) && !(savedSpeed > 0 && topic.RuleType == "max_speed") && !(savedLane > 0 && topic.RuleType == "keep_right")) { var line = topic.Strength(e, sv); if (line != null) s.Strengths.Add(line); }
             }

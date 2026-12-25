@@ -142,6 +142,14 @@ namespace SimCore.Tests
                 Environment.Exit(failed == 0 ? 0 : 1);
             }
 
+            // Only the danger drive with the hidden crossings: dotnet SimCore.Tests.dll --only-hidden
+            if (Array.IndexOf(args, "--only-hidden") >= 0)
+            {
+                HiddenDrive(root);
+                Console.WriteLine(failed == 0 ? "✔ hidden crossings OK – " + n + " assertions" : "✖ hidden crossings: " + failed + " of " + n + " assertions failed");
+                Environment.Exit(failed == 0 ? 0 : 1);
+            }
+
             // Only the themes after the course: dotnet SimCore.Tests.dll --only-themes
             if (Array.IndexOf(args, "--only-themes") >= 0)
             {
@@ -1279,7 +1287,7 @@ namespace SimCore.Tests
             GameFileTests(root);
             InstructorSteeringTests(root);
             if (!noTowns) { RerouteTests(root); PracticeAreaTests(root); CourseTests(root); LivelyLessons(root); PeopleRoundTheBlocks(root, "helastan", 1500); PeopleRoundTheBlocks(root, "storgatan", 200); }
-            ScenarioTests(root); if (!noTowns) { ImpairedDriveTests(root); DarkDrive(root); FogDrive(root); ThemeLessons(root); }
+            ScenarioTests(root); if (!noTowns) { ImpairedDriveTests(root); DarkDrive(root); FogDrive(root); HiddenDrive(root); ThemeLessons(root); }
             if (!noTowns) { HelaStan(root); Turning(root); }
 
             Console.WriteLine(failed == 0

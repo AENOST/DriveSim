@@ -55,13 +55,15 @@ namespace SimCore.Tests
                 for (uint sd = 1; sd <= 3; sd++)
                 {
                     var t = load(); var plan = RoutePlanner.Plan(t, sd * 2654435761u, st.Drive.Plan()); double timeout = t.TimeoutS;
-                    var sim = new Simulation(t, sd); sim.EnableInstructorBrake(); sim.EnableInstructorSteering(); sim.EnablePracticeArea(); var run = new LessonRun(plan, sim); run.Observe();
+                    if (t.HiddenFactId != null) HiddenPeople.Park(t, sd);
+                    var sim = new Simulation(t, sd); if (t.ParkedVans != null) sim.SetObstacles(HiddenPeople.Solids(t, null)); sim.EnableInstructorBrake(); sim.EnableInstructorSteering(); sim.EnablePracticeArea(); var run = new LessonRun(plan, sim); run.Observe();
                     var path = Bots.NetworkPath(t, plan);
                     for (int i = 0; i < path.Kmh.Count; i++)
                     {
                         if (st.Drive.SightM > 0) path.Kmh[i] = Math.Min(path.Kmh[i], Sight.SafeKmh(st.Drive.SightM) - 4);
                         if (st.Drive.DarkSeenM > 0 && t.Crossings.Exists(c => Vec2.Distance(path.Points[i], (c.A + c.B) * 0.5) < st.Drive.DarkSeenM + 12)) path.Kmh[i] = Math.Min(path.Kmh[i], Sight.SafeKmh(st.Drive.DarkSeenM) - 3);
                     }
+                    if (t.ParkedVans != null) EasesPastVans(t, path);
                     double doneAt = double.MaxValue;
                     Bots.Polite(sim, path, x => { if (!run.Done) { run.Observe(); if (run.Done) doneAt = x.Time; } }, 60000, plan.Steps[plan.Steps.Count - 1].TargetZone, path.LastLeg, x => run.Done && x.Time > doneAt + 1);
                     string who = " [" + st.Id + " seed " + sd + ": " + run.Score + " points, passed " + run.Passed + ", " + (plan.Steps.Count - 1) + " decisions, " + RoutePlanner.CrossingsOnWay(t, plan) + " crossings, " + RoutePlanner.FastMetres(t, plan, 70).ToString("0") + " m at 70, " + RoutePlanner.SlowMetres(t, plan, 70).ToString("0") + " m slower, " + sim.Time.ToString("0") + " of " + timeout.ToString("0") + " s, instructor braked " + sim.Interventions.Count;

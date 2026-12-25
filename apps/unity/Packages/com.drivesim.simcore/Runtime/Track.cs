@@ -236,6 +236,8 @@ namespace DriveSim.Sim
         public double SightM; public string SightFactId;
         /// <summary>In the dark: from how far someone without a reflector is seen, in metres; 0 = not judged (Sight.cs).</summary>
         public double DarkSeenM; public string DarkFactId;
+        /// <summary>Vans parked before zebra crossings (HiddenPeople.Park), and the rule the drive is judged by; null = none.</summary>
+        public List<ParkedVan> ParkedVans; public string HiddenFactId;
         public Dictionary<string, Lane> Lanes = new Dictionary<string, Lane>();
         public Dictionary<string, Zone> Zones = new Dictionary<string, Zone>();
         public Dictionary<string, Vec2> ConflictPoints = new Dictionary<string, Vec2>();
