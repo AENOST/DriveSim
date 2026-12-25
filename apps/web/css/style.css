@@ -2024,6 +2024,9 @@ html[data-theme="light"] #mobileNav .dash-nav-btn[aria-current="page"] {
 .chatlist .reportform select { min-height: 44px; font: inherit; }
 
 @media (max-width: 520px) {
+  /* Let saved chapter names wrap without widening the Statistics grid. */
+  .dash-stats-layout > .rm-home { min-width: 0; }
+
   .dash-home-grid .rm-home--dashboard .rm-home-count,
   .dash-home-grid .rm-home--dashboard .rm-home-scenario-note { font-size: .75rem; }
 
