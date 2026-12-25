@@ -46,9 +46,26 @@
   };
 
   /* ---------- state ---------- */
-  function load() { try { return JSON.parse(storage.getItem(KEY)) || {}; } catch (e) { return {}; } }
-  const prog = Object.assign({ xp: 0, bestStreak: 0, best: {}, topics: {} }, load());
-  function save() { try { storage.setItem(KEY, JSON.stringify(prog)); } catch (e) { /* private mode etc. */ } }
+  function load() {
+    let saved;
+    try { saved = JSON.parse(storage.getItem(KEY)); } catch (e) { /* invalid JSON */ }
+    const p = Object.assign({ xp: 0, bestStreak: 0, best: {}, topics: {} }, saved);
+    // Migrate old browser-scored bests before the first paint. Only server-marked exams count.
+    if (!p.bestExamVerified) {
+      const scores = (p.exams || []).filter(h => h.verified).map(h => h.correct);
+      if (scores.length) p.best.exam = Math.max(...scores); else delete p.best.exam;
+      p.bestExamVerified = true;
+    }
+    return p;
+  }
+  let prog = load();
+  function save(change) {
+    return storage.update(KEY, () => {
+      prog = load();
+      change(prog);
+      storage.setItem(KEY, JSON.stringify(prog));
+    });
+  }
   let lang = I.detect(prog.lang, navigator.languages || [navigator.language]);   // saved choice → browser language → Swedish
   let inSettings = false;
   let inTeacher = false;      // the teacher view, reached from settings; a separate screen, not a card
@@ -260,7 +277,7 @@
 
   function chooseLanguage(code) {
     if (!I.isAvailable(code) || code === lang) return;
-    lang = code; prog.lang = code; save(); header();
+    lang = code; save(p => { p.lang = code; }); header();
     settings('app', code);
   }
   document.getElementById('settingsBtn').addEventListener('click', () => { if (!inSettings) { pushPage(null); settings(null); } });
@@ -278,6 +295,7 @@
     if (board) { board.destroy(); board = null; }
     run = null;
     CH.refreshMenu();   // unread count for the messages button; same call settings(null) makes for its own badge
+    prog = load();
     const learner = PR.getLearner();
     setDashboardScreen(true);
     if (dashboardView === 'home') { app.innerHTML = ST.landing(learner); return; }
@@ -494,9 +512,10 @@
       run.streak++; run.bestStreak = Math.max(run.bestStreak, run.streak);
       run.score += 10 + Math.min(run.streak - 1, 5) * 2; run.correct++;
     } else { run.streak = 0; run.missed.push(topic); }
-    const tp = prog.topics[topic] || (prog.topics[topic] = { c: 0, t: 0 });
-    tp.t++; if (ok) tp.c++;
-    save();
+    save(p => {
+      const tp = p.topics[topic] || (p.topics[topic] = { c: 0, t: 0 });
+      tp.t++; if (ok) tp.c++;
+    });
     const st = app.querySelector('.stats');
     if (st) st.innerHTML = `<b>${run.score}</b> ${ui('pts')} · 🔥${run.streak}`;
   }
@@ -572,13 +591,15 @@
   }
 
   /* ---------- result ---------- */
-  function finish() {
-    run.done = true;
-    prog.xp += run.score;
-    prog.best[run.mode] = Math.max(prog.best[run.mode] || 0, run.score);
-    prog.bestStreak = Math.max(prog.bestStreak, run.bestStreak);
-    save();
-    result();
+  async function finish() {
+    const current = run;
+    current.done = true;
+    await save(p => {
+      p.xp += current.score;
+      p.best[current.mode] = Math.max(p.best[current.mode] || 0, current.score);
+      p.bestStreak = Math.max(p.bestStreak, current.bestStreak);
+    });
+    if (run === current && !inSettings && !inTeacher) result();
   }
   function result() {
     if (board) { board.destroy(); board = null; }
@@ -658,9 +679,9 @@
     }
   });
 
-  X.init({ storage, app, t, ex: k => t(D.UI.ex[k]), prog, save, lang: () => lang, home, inExam: () => area === 'exam', isSettings: () => inSettings, sync: SY, openAccount: () => settings('account') });
-  PR.init({ storage, app, t, prog, save, lang: () => lang, home, active: () => area === 'weak' || area === 'blitz', isSettings: () => inSettings, onSessionDone: () => { syncNow(false); } });
-  RM.init({ getLearner: PR.getLearner, updateLearner: PR.updateLearner, app, t, prog, save, lang: () => lang, home, active: () => area === 'roadmap', isSettings: () => inSettings, onSessionDone: () => { syncNow(false); } });
+  X.init({ storage, load, app, t, ex: k => t(D.UI.ex[k]), save, lang: () => lang, home, inExam: () => area === 'exam', isSettings: () => inSettings, sync: SY, openAccount: () => settings('account') });
+  PR.init({ storage, app, t, save, lang: () => lang, home, active: () => area === 'weak' || area === 'blitz', isSettings: () => inSettings, onSessionDone: () => { syncNow(false); } });
+  RM.init({ getLearner: PR.getLearner, updateLearner: PR.updateLearner, app, t, lang: () => lang, home, active: () => area === 'roadmap', isSettings: () => inSettings, onSessionDone: () => { syncNow(false); } });
   AC.init({ app, t, sync: SY, lang: () => lang, inSettings: () => inSettings, redraw: () => { if (inSettings) settings(setPage); }, syncNow, openSettings: () => settings('account'), onProfileChange: () => { SC.forget(); CH.forget(); if (!inSettings && !area && !run) home(); } });
   SC.init({ app, t, sync: SY, lang: () => lang, redraw: () => { if (inTeacher) teacherView(); else if (inSettings) settings(setPage); } });
   // Unlike school.js's redraw, chat's unread count is also shown on the home page now (the messages

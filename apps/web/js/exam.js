@@ -13,7 +13,7 @@
   const BP = Core.PROVLAGE;
   const byId = new Map(Bank.items.map(q => [q.id, q]));
 
-  let ctx = null;          // supplied by app.js: { app, t, ex, prog, save, home, isSettings, inExam, lang, sync, openAccount }
+  let ctx = null;          // supplied by app.js: { app, t, ex, load, save, home, isSettings, inExam, lang, sync, openAccount }
   let exam = null;         // { session, itemIds, optionOrder, answers, unsent, flags, i, startedAt, done, endedAt, result, view }
   let busy = null;         // 'starting' | 'finishing' while a request is out
   let message = null;      // an error to show on the intro or the overview
@@ -104,7 +104,7 @@
     stopTick(); screen = 'intro';
     const saved = restore();
     ctx.storage.removeItem(OLD_KEY);
-    const hist = (ctx.prog.exams || []).filter(h => h.verified).slice(-5).reverse();   // only results the server computed
+    const hist = (ctx.load().exams || []).filter(h => h.verified).slice(-5).reverse();   // only results the server computed
     const small = Bank.items.length < BP.total * 3;
     const resumable = saved && Core.secondsLeft(BP, saved.startedAt, Date.now()) > 0;
     ctx.app.innerHTML = `<section class="exintro">
@@ -205,10 +205,12 @@
       lost: Object.keys(exam.unsent).length
     };
     exam.done = true; exam.endedAt = Math.min(Date.now(), exam.startedAt + BP.minutes * 60000);
-    const p = ctx.prog;
-    p.exams = (p.exams || []).concat([{ at: exam.endedAt, correct: d.score, total: d.total, pass: d.passed === true, verified: true }]).slice(-20);
-    p.best = p.best || {}; p.best.exam = Math.max(p.best.exam || 0, d.score);
-    ctx.save(); persist();                         // persist() removes the in-progress copy
+    const row = { at: exam.endedAt, correct: d.score, total: d.total, pass: d.passed === true, verified: true };
+    await ctx.save(p => {
+      p.exams = (p.exams || []).concat([row]).slice(-20);
+      p.best.exam = Math.max(p.best.exam || 0, d.score);
+    });
+    persist();
     if (ctx.inExam() && !ctx.isSettings()) result();
   }
 
@@ -302,16 +304,6 @@
 
   function init(c) {
     ctx = c;
-    // "Bäst" on the home card counts only results the server marked. Before 19 Dec Provläge was scored in the
-    // browser; those results stay in the history file but no longer count. Done once per device, then only a
-    // server-marked finish (finish() below) can raise it. If no server-marked result exists, there is no best.
-    const p = ctx.prog;
-    if (!p.bestExamVerified) {
-      const v = (p.exams || []).filter(h => h.verified).map(h => h.correct);
-      p.best = p.best || {};
-      if (v.length) p.best.exam = Math.max.apply(null, v); else delete p.best.exam;
-      p.bestExamVerified = true; ctx.save();
-    }
     ctx.app.addEventListener('click', onClick);
     document.addEventListener('keydown', onKey);
     // an exam left running in another session / before a reload is resumed from the intro screen

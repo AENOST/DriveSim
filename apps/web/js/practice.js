@@ -148,9 +148,8 @@
   function finish(timeUp) {
     clearTimers();
     sess.done = true; sess.timeUp = !!timeUp; sess.endedAt = Math.min(Date.now(), sess.startedAt + (MODES[kind].minutes ? MODES[kind].minutes * 60000 : Infinity));
-    const best = ctx.prog.best = ctx.prog.best || {};
-    best[kind] = Math.max(best[kind] || 0, correctCount());
-    ctx.save();
+    const mode = kind, score = correctCount();
+    ctx.save(p => { p.best[mode] = Math.max(p.best[mode] || 0, score); });
     estimate = stats();
     if (ctx.onSessionDone) ctx.onSessionDone();
     if (!ctx.isSettings()) result();
