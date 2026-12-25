@@ -6,36 +6,36 @@
     "type": "mcq_single",
     "difficulty": 1,
     "stem": {
-      "sv": "Du är så trött att du har svårt att hålla ögonen öppna. Får du köra bil?",
-      "en": "You are so tired that you struggle to keep your eyes open. May you drive?"
+      "sv": "Du är så trött att du knappt kan hålla ögonen öppna. Vad måste du göra innan du kör?",
+      "en": "You’re so tired you can barely keep your eyes open. What must you do before driving?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Nej, fordon får inte föras av den som på grund av uttröttning inte kan köra betryggande.",
-          "en": "No, a vehicle may not be driven by someone who cannot drive safely because of tiredness."
+          "sv": "Vänta tills du är utvilad",
+          "en": "Wait until you’re rested"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Ja, om du öppnar fönstret.",
-          "en": "Yes, if you open the window."
+          "sv": "Släppa in frisk luft",
+          "en": "Let in some fresh air"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Ja, om du kör långsammare än tillåten hastighet.",
-          "en": "Yes, if you drive below the speed limit."
+          "sv": "Planera in fler pauser",
+          "en": "Plan more breaks"
         }
       }
     ],
     "correct": "a",
     "explanation": {
-      "sv": "Den som på grund av sjukdom, uttröttning, alkohol eller andra skäl inte kan föra fordonet betryggande får inte köra.",
-      "en": "Anyone who cannot drive safely because of illness, tiredness, alcohol or other reasons may not drive."
+      "sv": "Du får inte köra om du är så trött att du inte kan köra säkert.",
+      "en": "You must not drive if you’re too tired to drive safely."
     },
     "fact_ids": [
       "rf.personliga.trotthet.ej-fora"
@@ -49,36 +49,36 @@
     "type": "mcq_single",
     "difficulty": 1,
     "stem": {
-      "sv": "Får du hålla en mobiltelefon i handen medan du kör?",
-      "en": "May you hold a mobile phone in your hand while driving?"
+      "sv": "Du kör bil på en väg. När får du använda mobilen medan du håller den i handen?",
+      "en": "You’re driving a car on a road. When may you use your phone while holding it in your hand?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Ja, om du kör under 30 km/h.",
-          "en": "Yes, if you drive below 30 km/h."
+          "sv": "När du kör i låg fart",
+          "en": "When driving slowly"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Nej, föraren får inte använda telefonen så att den hålls i handen.",
-          "en": "No, the driver may not use the phone in a way that involves holding it."
+          "sv": "Aldrig under körning",
+          "en": "Never while driving"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Ja, vid korta samtal.",
-          "en": "Yes, for short calls."
+          "sv": "När samtalet är kort",
+          "en": "When the call is brief"
         }
       }
     ],
     "correct": "b",
     "explanation": {
-      "sv": "Föraren får inte använda mobiltelefon på ett sätt som innebär att den hålls i handen.",
-      "en": "The driver may not use a mobile phone in a way that involves holding it in the hand."
+      "sv": "Du får inte använda mobilen eller annan kommunikationsutrustning i handen när du kör bil på väg.",
+      "en": "When driving a car on a road, you must not use a phone or other communications device while holding it."
     },
     "fact_ids": [
       "rf.personliga.mobil.ej-halla"
@@ -92,43 +92,43 @@
     "type": "mcq_single",
     "difficulty": 3,
     "stem": {
-      "sv": "När får föraren använda mobiltelefon eller annan utrustning (utan att hålla den i handen)?",
-      "en": "When may the driver use a phone or other equipment (without holding it)?"
+      "sv": "Du kör bil på landsväg. Vad avgör om du får prata i mobilen med handsfree?",
+      "en": "You’re driving on a country road. What determines whether you may take a hands-free call?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Alltid, så länge man inte håller i den.",
-          "en": "Always, as long as it is not held."
+          "sv": "Hur länge du pratar",
+          "en": "How long the call lasts"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Endast när fordonet står stilla.",
-          "en": "Only when the vehicle is stationary."
+          "sv": "Vilken väg du kör på",
+          "en": "Which road you’re on"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Endast om det inte inverkar menligt på förandet av fordonet.",
-          "en": "Only if it does not adversely affect driving the vehicle."
+          "sv": "Om samtalet stör körningen",
+          "en": "Whether it distracts you"
         }
       },
       {
         "id": "d",
         "text": {
-          "sv": "Bara på motorväg.",
-          "en": "Only on a motorway."
+          "sv": "Vem som ringer dig",
+          "en": "Who’s calling you"
         }
       }
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Utrustning får användas endast om det inte inverkar menligt på förandet.",
-      "en": "Equipment may be used only if it does not adversely affect driving."
+      "sv": "Även med handsfree får du bara prata i mobilen om det inte påverkar körningen negativt.",
+      "en": "Even with a hands-free phone, you may only take a call if it doesn’t interfere with your driving."
     },
     "fact_ids": [
       "rf.personliga.mobil.ej-menligt"
@@ -235,36 +235,36 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Gäller förbudet mot att köra med narkotikaklassat ämne i blodet även dig som tar ett läkemedel precis som läkaren har ordinerat?",
-      "en": "Does the ban on driving with a narcotic-classified substance in the blood also apply to you if you take a medicine exactly as your doctor prescribed?"
+      "sv": "Du tar ett narkotikaklassat läkemedel enligt läkarens ordination. Vad gäller för just det ämnet i blodet när du kör?",
+      "en": "You take a narcotic medicine exactly as prescribed. What if it’s still in your blood when you drive?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Nej, förbudet gäller inte läkemedel som används av medicinska skäl enligt ordination.",
-          "en": "No, the ban does not apply to medicines used for medical reasons as prescribed."
+          "sv": "Nollgränsen gäller inte för ämnet",
+          "en": "It’s exempt from the zero limit"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Ja, förbudet gäller alltid, även ordinerade läkemedel.",
-          "en": "Yes, the ban always applies, even to prescribed medicines."
+          "sv": "Nollgränsen gäller även på recept",
+          "en": "The zero limit applies even with a prescription"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Ja, men bara om dosen är hög.",
-          "en": "Yes, but only if the dose is high."
+          "sv": "Undantaget gäller bara vid låg dos",
+          "en": "Only low doses are exempt from the limit"
         }
       }
     ],
     "correct": "a",
     "explanation": {
-      "sv": "Förbudet gäller inte om du använder narkotikaklassade läkemedel av medicinska skäl enligt läkarens ordination.",
-      "en": "The ban does not apply if you use narcotic-classified medicines for medical reasons as prescribed."
+      "sv": "Undantaget gäller bara nollgränsen för narkotika i blodet. Kör inte om medicinen gör att du inte kan köra säkert. Du kan då dömas för rattfylleri.",
+      "en": "The exemption covers only the zero limit for narcotics in your blood. Don’t drive if the medicine makes you unfit to drive. You could be convicted of impaired driving."
     },
     "fact_ids": [
       "rf.personliga.lakemedel.narkotikaklassat"
@@ -278,36 +278,36 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Ett läkemedel som inte är narkotikaklassat gör dig så påverkad att du kör trafikfarligt. Vad kan du dömas för?",
-      "en": "A medicine that is not narcotic-classified affects you so much that you drive dangerously. What can you be convicted of?"
+      "sv": "Du kör trafikfarligt på grund av ett läkemedel som inte är narkotikaklassat. Vad kan du dömas för?",
+      "en": "A medicine that isn’t classed as a narcotic makes you drive dangerously. What could you be convicted of?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Ingenting, eftersom läkemedlet är lagligt.",
-          "en": "Nothing, since the medicine is legal."
+          "sv": "Olovlig körning",
+          "en": "Driving without a valid licence"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Bara ordningsbot för för hög hastighet.",
-          "en": "Only a fine for speeding."
+          "sv": "Inget brott eftersom medicinen är laglig",
+          "en": "No offence because the medicine is legal"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Rattfylleri eller grovt rattfylleri.",
-          "en": "Drunk driving or aggravated drunk driving."
+          "sv": "Rattfylleri eller grovt rattfylleri",
+          "en": "Impaired or aggravated impaired driving"
         }
       }
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Den som är påverkad av läkemedel så att hen kör trafikfarligt kan dömas för rattfylleri eller grovt rattfylleri.",
-      "en": "A driver affected by medicine so that they drive dangerously can be convicted of drunk or aggravated drunk driving."
+      "sv": "Du kan dömas för rattfylleri eller grovt rattfylleri även om läkemedlet inte är narkotikaklassat.",
+      "en": "Even a non-narcotic medicine can lead to a conviction for impaired driving (rattfylleri) or aggravated impaired driving (grovt rattfylleri)."
     },
     "fact_ids": [
       "rf.personliga.lakemedel.trafikfarlig"
@@ -321,36 +321,36 @@
     "type": "mcq_single",
     "difficulty": 1,
     "stem": {
-      "sv": "En kompis erbjuder dig ett eget läkemedel mot huvudvärk innan du ska köra. Vad gäller?",
-      "en": "A friend offers you one of their own medicines for a headache before you drive. What applies?"
+      "sv": "Du ska snart köra. En vän erbjuder dig en tablett från sitt eget recept. Vad gör du?",
+      "en": "A friend offers you a tablet prescribed for them. You’re about to drive. What do you do?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Använd bara dina egna läkemedel och bara enligt din ordination.",
-          "en": "Use only your own medicines and only as prescribed to you."
+          "sv": "Tackar nej till tabletten",
+          "en": "Decline the tablet"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Det går bra om det är samma sort som du brukar ta.",
-          "en": "It is fine if it is the same kind you usually take."
+          "sv": "Tar en halv tablett",
+          "en": "Take half a tablet"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Det går bra om du tar en halv dos.",
-          "en": "It is fine if you take half a dose."
+          "sv": "Tar den om jag känner igen den",
+          "en": "Take it if you recognise it"
         }
       }
     ],
     "correct": "a",
     "explanation": {
-      "sv": "Använd bara dina egna läkemedel och bara enligt den ordination som läkaren givit.",
-      "en": "Use only your own medicines and only as prescribed by the doctor."
+      "sv": "Använd bara dina egna läkemedel och följ läkarens ordination.",
+      "en": "Use only your own medicines and follow your doctor’s instructions."
     },
     "fact_ids": [
       "rf.personliga.lakemedel.egna"
@@ -364,29 +364,29 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Dina vänner säger att du verkar påverkad av din medicin, men du själv känner dig bra. Ska du köra?",
-      "en": "Your friends say you seem affected by your medicine, but you feel fine. Should you drive?"
+      "sv": "Dina vänner säger att du verkar påverkad av din medicin. Du känner dig som vanligt. Vad bör du göra?",
+      "en": "Your friends say your medicine seems to be affecting you. You feel fine. What should you do?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Ja, du vet bäst själv hur du mår.",
-          "en": "Yes, you know best how you feel."
+          "sv": "Köra en kort sträcka",
+          "en": "Drive a short distance"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Nej, kör inte om andra anser att du är påverkad.",
-          "en": "No, do not drive if others think you are affected."
+          "sv": "Avstå från att köra",
+          "en": "Decide against driving"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Ja, men bara korta sträckor.",
-          "en": "Yes, but only short distances."
+          "sv": "Köra lite långsammare",
+          "en": "Drive a little slower"
         }
       }
     ],
@@ -407,29 +407,29 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Du tycker att din medicin gör dig trött. Vad bör du göra?",
-      "en": "You feel your medicine makes you tired. What should you do?"
+      "sv": "Din medicin gör dig trött och du funderar på att sluta ta den. Vad gör du först?",
+      "en": "Your medicine makes you tired and you’re thinking of stopping it. What do you do first?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Tala med din läkare innan du avbryter behandlingen.",
-          "en": "Talk to your doctor before stopping the treatment."
+          "sv": "Talar med läkaren",
+          "en": "Talk to your doctor"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Sluta ta medicinen direkt.",
-          "en": "Stop taking the medicine at once."
+          "sv": "Hoppar över en dos",
+          "en": "Skip the next dose"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Halvera dosen på egen hand.",
-          "en": "Halve the dose on your own."
+          "sv": "Halverar dosen",
+          "en": "Halve the dose"
         }
       }
     ],
@@ -450,8 +450,8 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Vilken synskärpa krävs som grundkrav för körkort när du ser med båda ögonen?",
-      "en": "What visual acuity is required as the basic requirement for a driving licence with both eyes?"
+      "sv": "Vilken är den lägsta synskärpa du normalt behöver för B-körkort med båda ögonen tillsammans?",
+      "en": "For a category B licence, what minimum visual acuity do you normally need with both eyes together?"
     },
     "options": [
       {
@@ -485,8 +485,8 @@
     ],
     "correct": "b",
     "explanation": {
-      "sv": "Det krävs minst 0,5 i synskärpa när du ser med båda ögonen.",
-      "en": "At least 0.5 visual acuity is required with both eyes."
+      "sv": "För B-körkort behöver du normalt minst 0,5 i synskärpa med båda ögonen tillsammans.",
+      "en": "For category B, you normally need visual acuity of at least 0.5 with both eyes together."
     },
     "fact_ids": [
       "rf.personliga.syn.binokulart"
@@ -500,43 +500,43 @@
     "type": "mcq_single",
     "difficulty": 3,
     "stem": {
-      "sv": "Vilken synskärpa krävs för körkort för lastbil eller buss?",
-      "en": "What visual acuity is required for a truck or bus licence?"
+      "sv": "Vilka är minimikraven på synskärpa för lastbil eller buss? Det bättre ögat anges först.",
+      "en": "What are the minimum visual acuity requirements for a lorry or bus licence? The better eye is listed first."
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Minst 0,8 i bästa ögat och 0,1 i det sämre",
-          "en": "At least 0.8 in the better eye and 0.1 in the worse"
+          "sv": "0,8 och 0,1",
+          "en": "0.8 and 0.1"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Minst 0,5 i båda ögonen",
-          "en": "At least 0.5 in both eyes"
+          "sv": "0,5 och 0,1",
+          "en": "0.5 and 0.1"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Minst 1,0 i båda ögonen",
-          "en": "At least 1.0 in both eyes"
+          "sv": "0,8 och 0,5",
+          "en": "0.8 and 0.5"
         }
       },
       {
         "id": "d",
         "text": {
-          "sv": "Minst 0,3 i bästa ögat",
-          "en": "At least 0.3 in the better eye"
+          "sv": "0,5 och 0,3",
+          "en": "0.5 and 0.3"
         }
       }
     ],
     "correct": "a",
     "explanation": {
-      "sv": "För lastbil eller buss krävs minst 0,8 i bästa ögat och 0,1 i det sämre ögat.",
-      "en": "For a truck or bus at least 0.8 in the better eye and 0.1 in the worse eye is required."
+      "sv": "För lastbil eller buss krävs minst 0,8 i det bättre ögat och 0,1 i det sämre.",
+      "en": "You need at least 0.8 in the better eye and 0.1 in the worse eye."
     },
     "fact_ids": [
       "rf.personliga.syn.lastbil-buss"
@@ -636,36 +636,36 @@
     "type": "mcq_single",
     "difficulty": 3,
     "stem": {
-      "sv": "Du har diabetes som behandlas enbart med kost. Behöver du skicka in läkarintyg?",
-      "en": "You have diabetes treated with diet only. Do you need to submit a medical certificate?"
+      "sv": "Du söker körkortstillstånd och har diabetes. När slipper du skicka in läkarintyg för just din diabetes?",
+      "en": "You have diabetes and are applying for a learner’s permit. When is a medical certificate unnecessary for the diabetes itself?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Nej.",
-          "en": "No."
+          "sv": "Vid enbart kostbehandling",
+          "en": "If you manage it by diet alone"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Ja, alltid.",
-          "en": "Yes, always."
+          "sv": "Vid behandling med tabletter",
+          "en": "If you take tablets for it"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Ja, vart tredje år.",
-          "en": "Yes, every three years."
+          "sv": "Vid behandling med insulin",
+          "en": "If you use insulin for it"
         }
       }
     ],
     "correct": "a",
     "explanation": {
-      "sv": "Den som med diabetes endast behandlas med kost behöver inget läkarintyg.",
-      "en": "A person with diabetes treated with diet only needs no medical certificate."
+      "sv": "Om du behandlas enbart med kost behövs inget intyg för din diabetes. Tar du läkemedel mot den krävs intyg.",
+      "en": "You don’t need a certificate for diabetes managed by diet alone. You do need one if you take medication for it."
     },
     "fact_ids": [
       "rf.personliga.sjukdom.diabetes-kost"
@@ -679,8 +679,8 @@
     "type": "mcq_single",
     "difficulty": 3,
     "stem": {
-      "sv": "Vid epilepsi: hur länge brukar man behöva ha varit anfallsfri?",
-      "en": "With epilepsy, how long must you usually have been seizure-free?"
+      "sv": "Du har epilepsi och vill ta B-körkort. Hur länge behöver du oftast ha varit anfallsfri?",
+      "en": "You have epilepsy and want a category B licence. How long do you usually need to have been seizure-free?"
     },
     "options": [
       {
@@ -714,8 +714,8 @@
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Vid epilepsi krävs oftast att man varit anfallsfri det senaste året.",
-      "en": "With epilepsy you usually must have been seizure-free for the past year."
+      "sv": "För B-körkort behöver du oftast ha varit anfallsfri det senaste året.",
+      "en": "For category B, you usually need to have been seizure-free for the past year."
     },
     "fact_ids": [
       "rf.personliga.sjukdom.epilepsi"
@@ -729,8 +729,8 @@
     "type": "mcq_single",
     "difficulty": 3,
     "stem": {
-      "sv": "Hur länge får man inte ha haft något epilepsianfall för körkort för lastbil eller buss?",
-      "en": "For how long must you have had no epilepsy seizure for a truck or bus licence?"
+      "sv": "Du har epilepsi och vill ta körkort för lastbil eller buss. Hur länge måste du normalt ha varit utan både anfall och epilepsimedicin?",
+      "en": "You have epilepsy and want a lorry or bus licence. How long must you normally be seizure-free and off epilepsy medication?"
     },
     "options": [
       {
@@ -764,8 +764,8 @@
     ],
     "correct": "b",
     "explanation": {
-      "sv": "För lastbil eller buss får man inte ha haft något anfall under de senaste tio åren.",
-      "en": "For a truck or bus licence you must have had no seizure in the past ten years."
+      "sv": "Normalt krävs tio år utan anfall och utan behandling med epilepsimedicin. Undantag kan göras i särskilda fall.",
+      "en": "You normally need ten years free of both seizures and epilepsy medication. Exceptions are possible in special cases."
     },
     "fact_ids": [
       "rf.personliga.sjukdom.epilepsi-tung"
@@ -779,8 +779,8 @@
     "type": "mcq_single",
     "difficulty": 1,
     "stem": {
-      "sv": "Hur lång är prövotiden för ett nytt B-körkort?",
-      "en": "How long is the probationary period for a new category B licence?"
+      "sv": "B är din första körkortsbehörighet. Hur lång är prövotiden?",
+      "en": "Category B is your first driving licence category. How long is the probationary period?"
     },
     "options": [
       {
@@ -814,8 +814,8 @@
     ],
     "correct": "a",
     "explanation": {
-      "sv": "Den som tar behörighet B får en prövotid på två år.",
-      "en": "Anyone taking category B gets a two-year probationary period."
+      "sv": "När du tar B som första behörighet är prövotiden två år från dagen för godkänt förarprov.",
+      "en": "If B is your first category, probation lasts two years from the day you pass your driving test."
     },
     "fact_ids": [
       "rf.personliga.provotid.tva-ar"
@@ -879,36 +879,36 @@
     "type": "mcq_single",
     "difficulty": 3,
     "stem": {
-      "sv": "Du har AM-körkort och tar nu B. Kan du räkna av prövotiden från AM?",
-      "en": "You hold an AM licence and are now taking B. Can you count the AM probationary period?"
+      "sv": "Du har AM-körkort och tar nu B-körkort. Hur mycket av prövotiden för AM får du räkna av?",
+      "en": "You hold an AM licence and are getting a category B licence. How much of your AM probation counts towards B?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Ja, helt och hållet.",
-          "en": "Yes, in full."
+          "sv": "Hela tiden",
+          "en": "All of it"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Ja, men bara halva tiden.",
-          "en": "Yes, but only half."
+          "sv": "Halva tiden",
+          "en": "Half of it"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Nej, prövotiden för AM kan inte tillgodoräknas.",
-          "en": "No, the AM probationary period cannot be credited."
+          "sv": "Ingen tid",
+          "en": "None of it"
         }
       }
     ],
     "correct": "c",
     "explanation": {
-      "sv": "När man tar körkort för en ny behörighet kan man inte tillgodoräkna prövotiden för AM.",
-      "en": "When taking a licence for a new category the AM probationary period cannot be credited."
+      "sv": "Prövotiden för AM får inte räknas av när du tar en ny behörighet.",
+      "en": "AM probation doesn’t count towards probation for a new category."
     },
     "fact_ids": [
       "rf.personliga.provotid.am-ej-tillgodo"
@@ -965,36 +965,36 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Hur länge måste handledaren ha haft körkort?",
-      "en": "For how long must the supervisor have held a driving licence?"
+      "sv": "Du vill bli handledare. Hur många av de senaste tio åren måste du sammanlagt ha haft behörighet för fordonet?",
+      "en": "You want to supervise a learner. For how many of the last ten years in total must you have held the relevant licence category?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Minst två år i sträck.",
-          "en": "At least two years in a row."
+          "sv": "Minst två år",
+          "en": "At least two years"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Minst fem av de senaste tio åren.",
-          "en": "At least five of the last ten years."
+          "sv": "Minst fem år",
+          "en": "At least five years"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Minst tre av de senaste tio åren.",
-          "en": "At least three of the last ten years."
+          "sv": "Minst tre år",
+          "en": "At least three years"
         }
       }
     ],
     "correct": "b",
     "explanation": {
-      "sv": "Handledaren ska ha haft körkortet i minst fem av de senaste tio åren.",
-      "en": "The supervisor must have held the licence for at least five of the last ten years."
+      "sv": "Du ska ha haft behörighet för det fordonsslag ni ska övningsköra med i sammanlagt minst fem av de senaste tio åren.",
+      "en": "You must have held the licence category for the type of vehicle you’ll use for at least five of the last ten years in total."
     },
     "fact_ids": [
       "rf.personliga.handledare.fem-av-tio"
@@ -1008,43 +1008,43 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Hur gammal måste eleven vara för att övningsköra privat med behörighet B?",
-      "en": "How old must the learner be to practise privately for category B?"
+      "sv": "Du har giltigt körkortstillstånd för B. Hur gammal måste du vara för att få övningsköra privat med personbil utan släp?",
+      "en": "You have a valid category B learner’s permit. What’s the minimum age to practise privately in a car without a trailer?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Minst 15 år.",
-          "en": "At least 15."
+          "sv": "15 år",
+          "en": "15 years"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Minst 18 år.",
-          "en": "At least 18."
+          "sv": "18 år",
+          "en": "18 years"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Minst 16 år, och ha ett giltigt körkortstillstånd.",
-          "en": "At least 16, and hold a valid driving-licence permit."
+          "sv": "16 år",
+          "en": "16 years"
         }
       },
       {
         "id": "d",
         "text": {
-          "sv": "Minst 17 år och 6 månader.",
-          "en": "At least 17 years and 6 months."
+          "sv": "17 år och 6 månader",
+          "en": "17 years and 6 months"
         }
       }
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Eleven ska ha fyllt 16 år och ha körkortstillstånd.",
-      "en": "The learner must be 16 and hold a permit."
+      "sv": "För att övningsköra med personbil utan släp behöver du ha fyllt 16 år och ha ett giltigt körkortstillstånd.",
+      "en": "To practise in a car without a trailer, you need to be at least 16 and have a valid learner’s permit."
     },
     "fact_ids": [
       "rf.personliga.handledare.elev"
@@ -1058,36 +1058,36 @@
     "type": "mcq_single",
     "difficulty": 3,
     "stem": {
-      "sv": "Vad gäller sedan 1 augusti 2026 för introduktionsutbildning vid privat övningskörning för behörighet B?",
-      "en": "What applies since 1 August 2026 to the introductory course for private practice driving for category B?"
+      "sv": "Du ska övningsköra privat för B-körkort. Vem måste gå introduktionsutbildningen enligt reglerna från 1 augusti 2026?",
+      "en": "You plan to practise privately for category B. Under the rules from 1 August 2026, who must take the introductory course?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Både handledare och elev måste ha utbildningen.",
-          "en": "Both supervisor and learner must have the course."
+          "sv": "Både du och handledaren",
+          "en": "Both you and your supervisor"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Kravet är slopat, men handledare och elev måste fortfarande uppfylla övriga krav.",
-          "en": "The requirement is abolished, but supervisor and learner must still meet the other requirements."
+          "sv": "Ingen av er",
+          "en": "Neither of you"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Bara eleven måste ha utbildningen.",
-          "en": "Only the learner must have the course."
+          "sv": "Bara handledaren",
+          "en": "Just your supervisor"
         }
       }
     ],
     "correct": "b",
     "explanation": {
-      "sv": "Kravet på introduktionsutbildning togs bort 1 augusti 2026; övriga krav gäller.",
-      "en": "The introductory-course requirement was abolished on 1 August 2026; other requirements still apply."
+      "sv": "Kravet på introduktionsutbildning togs bort den 1 augusti 2026. Övriga krav gäller fortfarande.",
+      "en": "The course requirement ended on 1 August 2026. The other requirements still apply."
     },
     "fact_ids": [
       "rf.personliga.handledare.introduktion-slopad"
@@ -1101,36 +1101,36 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Vem måste vara godkänd för att eleven ska få övningsköra privat?",
-      "en": "Who must be approved for the learner to practise privately?"
+      "sv": "Du har blivit godkänd som handledare vid privat övningskörning. Vad gäller godkännandet för?",
+      "en": "You’ve been approved to supervise private driving practice. What does the approval cover?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Bara eleven – handledaren behöver bara körkort.",
-          "en": "Only the learner – the supervisor only needs a licence."
+          "sv": "En viss bil",
+          "en": "A particular car"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Bilen, genom ett särskilt intyg.",
-          "en": "The car, through a special certificate."
+          "sv": "Alla elever i familjen",
+          "en": "All learners in the family"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Handledaren, som ska vara godkänd av Transportstyrelsen för just den eleven.",
-          "en": "The supervisor, who must be approved by Transportstyrelsen for that specific learner."
+          "sv": "En viss elev",
+          "en": "A particular learner"
         }
       }
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Privat övningskörning kräver en godkänd handledare för den specifika eleven.",
-      "en": "Private practice requires an approved supervisor for the specific learner."
+      "sv": "Transportstyrelsen måste godkänna dig som handledare för varje elev du ska övningsköra med.",
+      "en": "Transportstyrelsen must approve you as a supervisor for each learner you practise with."
     },
     "fact_ids": [
       "rf.personliga.handledare.godkand"
@@ -1144,36 +1144,36 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Vad räknas övningskörning med en handledare som inte är godkänd som?",
-      "en": "What does practice driving with a supervisor who is not approved count as?"
+      "sv": "Du övningskör privat med någon som inte är godkänd som din handledare. Vad räknas det som?",
+      "en": "You practise driving privately with someone who isn’t approved as your supervisor. What does this count as?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Olovlig körning.",
-          "en": "Unlicensed driving."
+          "sv": "Olovlig körning",
+          "en": "Unlicensed driving"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Ett lindrigt fel utan påföljd.",
-          "en": "A minor offence with no consequence."
+          "sv": "Tillåten privat övningskörning",
+          "en": "Permitted private practice"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Giltig körning om eleven har körkortstillstånd.",
-          "en": "Valid driving if the learner has a permit."
+          "sv": "Körning under prövotid",
+          "en": "Driving on probation"
         }
       }
     ],
     "correct": "a",
     "explanation": {
-      "sv": "Utan godkänd handledare är övningskörningen olovlig körning.",
-      "en": "Without an approved supervisor the practice counts as unlicensed driving."
+      "sv": "Vid privat övningskörning måste Transportstyrelsen ha godkänt handledaren för dig. Annars räknas det som olovlig körning.",
+      "en": "Transportstyrelsen must approve your supervisor specifically for you. Without that approval, private practice counts as unlicensed driving."
     },
     "fact_ids": [
       "rf.personliga.handledare.olovlig"
@@ -1187,36 +1187,36 @@
     "type": "mcq_single",
     "difficulty": 3,
     "stem": {
-      "sv": "Vad kan olovlig körning leda till för elevens möjlighet att ta körkort?",
-      "en": "What can unlicensed driving lead to for the learner chance of getting a licence?"
+      "sv": "Du har övningskört olovligt. Vad kan hända med ditt körkortstillstånd?",
+      "en": "You’ve been practising illegally. What can happen to your learner’s permit?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Inget – det påverkar bara handledaren.",
-          "en": "Nothing – it only affects the supervisor."
+          "sv": "Det gäller bara på trafikskola",
+          "en": "It becomes valid only at a driving school"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Eleven måste bara göra om kunskapsprovet.",
-          "en": "The learner just has to retake the theory test."
+          "sv": "Giltighetstiden halveras",
+          "en": "Its validity period is halved"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Förutom böter kan körkortstillståndet återkallas.",
-          "en": "Besides fines, the permit may be revoked."
+          "sv": "Det kan återkallas",
+          "en": "It can be revoked"
         }
       }
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Olovlig körning kan, utöver böter, leda till att körkortstillståndet återkallas.",
-      "en": "Unlicensed driving can, besides fines, lead to the permit being revoked."
+      "sv": "Förutom böter riskerar du att få körkortstillståndet återkallat vid olovlig körning.",
+      "en": "Unlicensed driving can lead to a fine and you could lose your learner’s permit."
     },
     "fact_ids": [
       "rf.personliga.handledare.olovlig-foljder"
@@ -1230,36 +1230,36 @@
     "type": "mcq_single",
     "difficulty": 3,
     "stem": {
-      "sv": "Vad kan gälla om en handledare tar betalt för privat övningskörning?",
-      "en": "What may apply if a supervisor charges for private practice driving?"
+      "sv": "Du tar betalt som handledare vid privat övningskörning. Vad kan det räknas som?",
+      "en": "You charge for supervising private driving practice. What could this count as?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Verksamheten kan betraktas som trafikskola, vilket kräver tillstånd från Transportstyrelsen.",
-          "en": "The activity may be regarded as a driving school, which requires a permit from Transportstyrelsen."
+          "sv": "Att driva trafikskola",
+          "en": "Running a driving school"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Det är tillåtet utan några krav.",
-          "en": "It is allowed without any requirements."
+          "sv": "Att hyra ut en bil",
+          "en": "Renting out a car"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Betalningen måste godkännas av Skatteverket i förväg.",
-          "en": "The payment must be approved by Skatteverket in advance."
+          "sv": "Att köra taxi",
+          "en": "Running a taxi service"
         }
       }
     ],
     "correct": "a",
     "explanation": {
-      "sv": "Tar handledaren betalt kan det räknas som trafikskola, som kräver tillstånd.",
-      "en": "If the supervisor charges, it can count as a driving school, which requires a permit."
+      "sv": "Tar du betalt kan verksamheten räknas som en trafikskola. Då krävs tillstånd från Transportstyrelsen.",
+      "en": "If you charge, you may be considered to be running a driving school. That requires a permit from Transportstyrelsen."
     },
     "fact_ids": [
       "rf.personliga.handledare.betalt"
@@ -1273,29 +1273,29 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Vem räknas som förare under privat övningskörning?",
-      "en": "Who counts as the driver during private practice driving?"
+      "sv": "Du övningskör privat. Vem räknas som förare?",
+      "en": "You’re practising privately. Who counts as the driver?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Eleven.",
-          "en": "The learner."
+          "sv": "Du som elev",
+          "en": "You as the learner"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Handledaren, som ansvarar för körningen.",
-          "en": "The supervisor, who is responsible for the driving."
+          "sv": "Handledaren",
+          "en": "The supervisor"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Båda delar ansvaret lika.",
-          "en": "Both share responsibility equally."
+          "sv": "Ni båda",
+          "en": "Both of you"
         }
       }
     ],
