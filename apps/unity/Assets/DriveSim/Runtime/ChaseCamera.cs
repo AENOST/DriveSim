@@ -10,6 +10,7 @@
 // a couple of seconds after you let go - the road ahead is what a learner should be looking at.
 //
 // Visual only: it reads the car's transform and the simulation, it never moves the car.
+using DriveSim.Sim;
 using UnityEngine;
 
 namespace DriveSim.Game
@@ -57,7 +58,32 @@ namespace DriveSim.Game
         void Start()
         {
             cam = GetComponent<Camera>();
+            if (Runner != null) { Runner.Crashed += Jolt; Runner.Restarted += Steady; }
             SetView(GameSettings.View, false);
+        }
+
+        void OnDestroy() { if (Runner != null) { Runner.Crashed -= Jolt; Runner.Restarted -= Steady; } }
+
+        // ---- the jolt of a crash: the head goes on when the car stops, and comes back. One movement, not a shaking picture.
+        Vector3 jolt, joltV, jolted;
+        const float JoltSpring = 120f, JoltDamp = 14f, JoltShare = 0.33f, JoltMost = 3f, NodPerMetre = 45f;
+
+        void Jolt(Crash c)
+        {
+            if (Target == null) return;
+            joltV += Vector3.ClampMagnitude(Target.InverseTransformDirection(new Vector3((float)-c.Push.X, 0f, (float)-c.Push.Y)) * JoltShare, JoltMost);
+        }
+
+        void Steady() { jolt = joltV = jolted = Vector3.zero; }
+
+        void AddJolt(float dt)
+        {
+            // Small steps, so a slow phone gets the same movement.
+            for (float left = Mathf.Min(dt, 0.1f); left > 0f; left -= 0.01f) { float h = Mathf.Min(left, 0.01f); joltV -= (jolt * JoltSpring + joltV * JoltDamp) * h; jolt += joltV * h; }
+            if (jolt.sqrMagnitude < 1e-7f && joltV.sqrMagnitude < 1e-6f) { jolted = Vector3.zero; return; }
+            jolted = Target.TransformDirection(jolt); transform.position += jolted;
+            float nod = View == CameraView.Driver ? NodPerMetre : NodPerMetre * 0.4f;
+            transform.rotation *= Quaternion.Euler(jolt.z * nod, 0f, -jolt.x * nod);
         }
 
         public void Toggle() { SetView(View == CameraView.Chase ? CameraView.Driver : CameraView.Chase, true); }
@@ -165,7 +191,9 @@ namespace DriveSim.Game
             if (Target == null) return;
             float dt = Mathf.Max(Time.deltaTime, 1e-4f);
             Recentre(dt);
+            transform.position -= jolted;   // where it was without the jolt
             if (View == CameraView.Driver) FromSeat(); else Behind(dt);
+            AddJolt(dt);
         }
 
         void FromSeat()
