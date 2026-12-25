@@ -78,6 +78,9 @@ dotnet apps/unity/SimCore.Tests/bin/Debug/net8.0/SimCore.Tests.dll
   - Slippery road and alcohol drive one stretch twice and compare the learner's own stopping distances (`TwoLaps`): no points,
     nothing recorded. How slippery, how late and how blurred (`BlurredSight`) are teaching choices, and the end screen says so.
     The slippery road has less grip but looks like any other: there is no ice to see. The teacher's steering stays on, also with late reactions.
+  - Hidden danger (`t7.skymt`, a prototype) parks vans too close to the zebra crossings (`HiddenPeople`). Each approach is judged once, as the
+    edge of the road comes into view past the van: can the car stop in what is left? The same whether somebody comes or not. How close
+    the vans stand (6 m) and how often (4 in 5) are teaching choices.
 - **A new lesson is one entry in the course file:** a track, then either an authored `lesson` file or
   `min_decisions`/`max_decisions` for a planned route, plus a title and a goal.
 - **The teacher's introduction** (`intro` in the course file, 2026-12-24): what today's lesson is about, a line at a time, before the car
