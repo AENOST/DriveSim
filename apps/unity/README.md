@@ -315,6 +315,8 @@ From the second check on Kirill's PC (commit fc354b5: 349 FPS, 11.1 M triangles,
 - **Slow in, gently out**: cars that come back (`respawn_s`) brake for bends at 1.7 m/s² and squeeze the throttle.
 - **Indicators at roundabouts**: right on the way in only for the first exit, nothing for straight on, right before leaving.
   Before, they followed the shape of the lane: left on the way in, right nearly all the way round.
+- **The learner's own blinkers** cost points since 2026-12-25 (`Signalling.cs`): before a turn at a junction, and to the right before
+  leaving a roundabout; never on the way in. Quick test: `--only-signals`. Not run in Unity yet.
 - **Hitting the learner**: a car now sees the nose of the learner's car, not only its rear axle, and does not set off across a
   learner who is already turning in front of it. Kvarteret, 400 seeds with the polite test driver: 1 still ends in a fault.
 - **Busy from the first second** (`start_s`): 811 road users (was 577), about 550 driving when a lesson starts (was 80).
