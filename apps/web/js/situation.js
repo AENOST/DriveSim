@@ -33,7 +33,7 @@
       <button class="ghost" data-situation-open>${esc(S('offer'))} <span class="arrow-fwd" aria-hidden="true">→</span></button></div>`;
   }
 
-  function label(id) { return id === 'YOU' ? t(D.UI.you) : id === 'P' ? t(D.UI.ped) : t(D.UI.car) + ' ' + id; }
+  function label(id, kind) { return id === 'YOU' ? t(D.UI.you) : D.UI.actorKind[kind] ? t(D.UI.actorKind[kind]) : t(D.UI.car) + ' ' + id; }
 
   function open(box, k) {
     stop(box);
@@ -67,7 +67,7 @@
     ['YOU'].concat(board.ids.filter(i => i !== 'YOU')).forEach(id => {
       const b = document.createElement('button');
       b.className = 'choice'; b.dataset.choice = id;
-      b.innerHTML = `<span class="dot" style="background:${root.DSFigures.PALETTE.actor[id]}"></span><span class="ctext">${esc(label(id))}</span>`;
+      b.innerHTML = `<span class="dot" style="background:${root.DSFigures.PALETTE.actor[id]}"></span><span class="ctext">${esc(label(id, board.kinds[id]))}</span>`;
       b.addEventListener('click', () => pick(id));
       list.appendChild(b);
     });

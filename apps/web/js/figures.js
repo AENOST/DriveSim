@@ -145,7 +145,7 @@
   function sign(g, kind) {
     g.setAttribute('data-figure', 'sign'); g.setAttribute('data-figure-kind', kind);
     if (kind === 'yield') {
-      el('polygon', { points: '-15,-12 15,-12 0,14', fill: '#fff', stroke: '#d6001c', 'stroke-width': 4, 'stroke-linejoin': 'round' }, g);
+      el('polygon', { points: '-15,-12 15,-12 0,14', fill: '#fecb00', stroke: '#d6001c', 'stroke-width': 4, 'stroke-linejoin': 'round' }, g);
     } else if (kind === 'stop') {
       const pts = []; for (let i = 0; i < 8; i++) { const a = (22.5 + i * 45) * Math.PI / 180; pts.push((15 * Math.cos(a)).toFixed(1) + ',' + (15 * Math.sin(a)).toFixed(1)); }
       el('polygon', { points: pts.join(' '), fill: '#d6001c', stroke: '#fff', 'stroke-width': 1.5 }, g);
@@ -178,7 +178,7 @@
     el('rect', { x: -4, y: 40, width: 8, height: 20, fill: '#8b97a3', transform: 'translate(0 0)' }, g);
     switch (id) {
       case 'yield':
-        el('polygon', { points: '-48,-38 48,-38 0,46', fill: '#fff', stroke: '#d6001c', 'stroke-width': 12, 'stroke-linejoin': 'round' }, g); break;
+        el('polygon', { points: '-48,-38 48,-38 0,46', fill: '#fecb00', stroke: '#d6001c', 'stroke-width': 12, 'stroke-linejoin': 'round' }, g); break;
       case 'stop': {
         const pts = []; for (let i = 0; i < 8; i++) { const a = (22.5 + i * 45) * Math.PI / 180; pts.push((48 * Math.cos(a)).toFixed(1) + ',' + (48 * Math.sin(a)).toFixed(1)); }
         el('polygon', { points: pts.join(' '), fill: '#d6001c', stroke: '#fff', 'stroke-width': 4 }, g);
@@ -187,7 +187,7 @@
         el('polygon', { points: '0,-52 52,0 0,52 -52,0', fill: '#fff', stroke: '#222', 'stroke-width': 2, 'stroke-linejoin': 'round' }, g);
         el('polygon', { points: '0,-44 44,0 0,44 -44,0', fill: '#fecb00', 'stroke-linejoin': 'round' }, g); break;
       case 'speed50':
-        el('circle', { r: 48, fill: '#fff', stroke: '#d6001c', 'stroke-width': 11 }, g);
+        el('circle', { r: 48, fill: '#fecb00', stroke: '#d6001c', 'stroke-width': 11 }, g);
         el('text', { x: 0, y: 14, 'text-anchor': 'middle', 'font-size': 38, 'font-weight': 800, fill: '#111', 'font-family': font }, g).textContent = '50'; break;
       case 'nostop':
         el('circle', { r: 48, fill: '#1d5fbf', stroke: '#d6001c', 'stroke-width': 9 }, g);
@@ -200,7 +200,7 @@
         el('circle', { r: 48, fill: '#d6001c', stroke: '#fff', 'stroke-width': 3 }, g);
         el('rect', { x: -32, y: -8, width: 64, height: 16, rx: 2, fill: '#fff' }, g); break;
       case 'novehicles':
-        el('circle', { r: 48, fill: '#fff', stroke: '#d6001c', 'stroke-width': 11 }, g); break;
+        el('circle', { r: 48, fill: '#fecb00', stroke: '#d6001c', 'stroke-width': 11 }, g); break;
       case 'roundabout':
         el('circle', { r: 48, fill: '#1d5fbf', stroke: '#fff', 'stroke-width': 3 }, g);
         // three arrows chasing each other counter-clockwise (screen angle decreases)

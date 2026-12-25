@@ -35,7 +35,7 @@ D.SCENARIOS.forEach(s => {
 // A car yields to the car on its right if both enter the junction (all straight here);
 // heading-based "right" arm: S->E, E->N, N->W, W->S.
 const RIGHT_OF = { S: 'E', E: 'N', N: 'W', W: 'S' };
-D.SCENARIOS.filter(s => !s.signs && !s.lights && !s.zebra && s.type !== 'round'
+D.SCENARIOS.filter(s => !s.signs && !s.lights && !s.zebra && !s.police && s.type !== 'round' && s.cars.every(c => !c.kind)
   && s.cars.every(c => c.dir === 'straight' || s.id === 'h6')).forEach(s => {
   if (s.id === 'h6') return;               // contains a left turn – covered by hand-checked rule text
   const arms = s.cars.map(c => c.from);

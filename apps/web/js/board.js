@@ -116,6 +116,39 @@
     });
   }
 
+  /* A cycle path (cykelbana) along the far road, crossing the arm you come out of. s.cyclePath = the y of its middle.
+   * It is one unbroken surface: here you cross the cyclists' path. A crossing FOR cyclists over a road (cykelpassage)
+   * is drawn by drawPassage instead - rows of white squares, and other rules (TrF 3 kap. 59 and 61 §§). */
+  function drawCyclePath(svg, s) {
+    if (s.cyclePath === undefined) return;
+    const y = s.cyclePath, g = el('g', { 'data-road': 'cyclepath' }, svg);
+    el('rect', { x: 0, y: y - 10, width: 360, height: 20, fill: '#8a4b42' }, g);
+    for (const e of [y - 10, y + 10]) el('line', { x1: 0, y1: e, x2: 360, y2: e, stroke: '#fff', 'stroke-width': 1.5, opacity: 0.8 }, g);
+    for (const x of [40, 320]) {                          // the painted bicycle
+      const b = el('g', { transform: `translate(${x} ${y})`, stroke: '#fff', 'stroke-width': 1.4, fill: 'none' }, g);
+      el('circle', { cx: -6, cy: 2.5, r: 3.8 }, b); el('circle', { cx: 6, cy: 2.5, r: 3.8 }, b);
+      el('path', { d: 'M-6 2.5L-3 -3.5H4L0 2.5H-6M4 -3.5L6 2.5M3 -6H6M-4.5 -5.5H-1.5' }, b);
+    }
+  }
+
+  /* An unsupervised cycle crossing (obevakad cykelpassage) over the east arm: two rows of white squares.
+   * s.passage = the x of its middle. */
+  function drawPassage(svg, s) {
+    if (s.passage === undefined) return;
+    const g = el('g', { 'data-road': 'passage' }, svg);
+    for (const x of [s.passage - 11, s.passage + 5]) for (let y = 143; y < 218; y += 12) el('rect', { x, y, width: 6, height: 6, fill: '#fff', opacity: 0.95 }, g);
+  }
+
+  /* A bus stop in a bay on your right. */
+  function drawBusStop(svg, s) {
+    if (!s.busStop) return;
+    const g = el('g', { 'data-road': 'busstop' }, svg);
+    el('path', { d: 'M219 82L254 112V232L219 262Z', fill: ASPHALT }, g);
+    el('path', { d: 'M220 82V262', stroke: '#fff', 'stroke-width': 2, 'stroke-dasharray': '5 5', opacity: 0.8 }, g);
+    el('rect', { x: 262, y: 146, width: 20, height: 58, rx: 3, fill: '#5e6c78', stroke: '#dfe7ee', 'stroke-width': 1.5 }, g);   // the shelter
+    el('text', { x: 272, y: 175, 'text-anchor': 'middle', 'dominant-baseline': 'middle', transform: 'rotate(90 272 175)', 'font-size': 13, 'font-weight': 800, fill: '#fff' }, g).textContent = 'BUSS';
+  }
+
   /* ---------- signs & lights: placed here, drawn by figures.js ---------- */
   function signNode(kind, x, y, svg) {
     const g = el('g', { transform: `translate(${x} ${y})` }, svg);
@@ -143,9 +176,17 @@
 
     drawRoad(svg, s);
     drawZebra(svg, s);
+    drawCyclePath(svg, s);
+    drawPassage(svg, s);
+    drawBusStop(svg, s);
     drawStopLines(svg, s);
     if (s.signs) for (const a in s.signs) signNode(s.signs[a], ...SIGPOS[a], svg);
     if (s.lights) for (const a in s.lights) lightNode(s.lights[a], ...LIGHTPOS[a], svg);
+    // One of the big road signs, small, at the roadside - for a rule that depends on it (the speed limit at a bus stop).
+    if (s.roadSign) {
+      const holder = el('g', { transform: `translate(${s.roadSign.x} ${s.roadSign.y}) scale(.36)`, 'data-fixture': 'roadsign' }, svg);
+      F.bigSign(el('g', {}, holder), s.roadSign.id);
+    }
     // A police officer directing traffic: a fixture, like a sign - not an actor to pick. pose: 'beckon' (waves the
     // driver it faces forward). rot 0 = facing down the board (towards the driver coming from S).
     if (s.police) {
@@ -163,7 +204,7 @@
       const g = el('g', { class: 'actor', tabindex: 0, role: 'button', 'data-id': a.id, 'aria-label': a.id }, svg);
       if (kind === 'ped') F.ped(g, color); else drawVehicle(g, kind, color, { blink: a.blink });
       const label = el('text', { 'text-anchor': 'middle', class: 'alabel', 'font-size': 11, 'font-weight': 800 }, svg);
-      label.textContent = a.id === 'YOU' ? (opts.youLabel || 'YOU') : (a.id === 'P' ? '' : a.id);
+      label.textContent = a.id === 'YOU' ? (opts.youLabel || 'YOU') : (kind === 'car' ? a.id : '');   // only cars are named by a letter
       const place = (x, y, rot) => {
         g.setAttribute('transform', `translate(${x} ${y})` + (kind !== 'ped' ? ` rotate(${rot})` : ''));
         label.setAttribute('x', x); label.setAttribute('y', y + 4);
@@ -247,6 +288,7 @@
     return {
       svg, reveal, play, reset,
       ids: Object.keys(actors),
+      kinds: Object.keys(actors).reduce((o, id) => { o[id] = actors[id].kind; return o; }, {}),
       destroy() { cancelled = true; }
     };
   }
