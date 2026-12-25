@@ -312,14 +312,12 @@ namespace DriveSim.Game
             if (track.HiddenFactId != null)   // a danger drive: vans that hide the crossings, solid and drawn like the town's own
             {
                 HiddenPeople.Park(track, simSeed, solids); solids = HiddenPeople.Solids(track, solids);
-                foreach (var v in track.ParkedVans)
-                {
-                    var van = CarBody.BuildLarge(v.Id, "van", (float)HiddenPeople.VanLengthM, transform).transform.parent;
-                    // Its origin is 3.6 m behind its front, as for the traffic.
-                    double back = 3.6 - HiddenPeople.VanLengthM / 2, x = v.Mid.X - Math.Cos(v.Heading) * back, y = v.Mid.Y - Math.Sin(v.Heading) * back;
-                    van.position = new Vector3((float)x, 0f, (float)y); van.rotation = Quaternion.Euler(0f, 90f - (float)(v.Heading * 180 / Math.PI), 0f);
-                    parkedVans.Add(van);
-                }
+                foreach (var v in track.ParkedVans) Stand(v.Id, "van", HiddenPeople.VanLengthM, v.Mid, v.Heading);
+            }
+            if (track.BusFactId != null)   // a danger drive: buses letting people on and off
+            {
+                StandingBuses.Place(track, simSeed, solids); solids = StandingBuses.Solids(track, solids);
+                foreach (var b in track.Buses) Stand(b.Id, "bus", StandingBuses.LengthM, b.Mid, b.Heading);
             }
             laps = Step != null && Step.Compares ? new TwoLaps(Step.Drive) : null;
             bool brakes = InstructorBrake;
@@ -656,6 +654,16 @@ namespace DriveSim.Game
             }
         }
 
+        /// <summary>A van or a bus that stands still for the whole drive.</summary>
+        void Stand(string id, string kind, double lengthM, Vec2 mid, double heading)
+        {
+            var body = CarBody.BuildLarge(id, kind, (float)lengthM, transform).transform.parent;
+            // Its origin is 3.6 m behind its front, as for the traffic.
+            double x = mid.X + Math.Cos(heading) * (lengthM / 2 - 3.6), y = mid.Y + Math.Sin(heading) * (lengthM / 2 - 3.6);
+            body.position = new Vector3((float)x, 0f, (float)y); body.rotation = Quaternion.Euler(0f, 90f - (float)(heading * 180 / Math.PI), 0f);
+            parkedVans.Add(body);
+        }
+
         void StartLesson()
         {
             if (laps != null) return;   // no route
@@ -663,10 +671,10 @@ namespace DriveSim.Game
             {
                 uint seed = RouteSeed != 0 ? RouteSeed : (uint)UnityEngine.Random.Range(1, int.MaxValue);
                 Lesson planned = track.Network != null ? RoutePlanner.Plan(track, seed, Step != null ? Step.Drive.Plan() : new PlanOptions { MinJunctions = MinDecisions, Junctions = Mathf.Max(MinDecisions, MaxDecisions), AvoidEarlyDeadEnds = true }) : null;
-                if (planned == null && track.Children != null)   // trees and houses left too few places for children: meet those there are
+                if (planned == null && (track.Children != null || track.Buses != null))   // trees and houses left too few places: meet those there are
                 {
                     var fewer = Step.Drive.Plan(); fewer.MinChildren = 0; planned = RoutePlanner.Plan(track, seed, fewer);
-                    Debug.LogWarning("Too few places with children for a whole route: " + track.Children.Count);
+                    Debug.LogWarning("Too few places with children or buses for a whole route");
                 }
                 if (planned == null) { error = "This track has no road network a route can be planned on."; Debug.LogError(error); return; }
                 Debug.Log("Planned route, seed " + seed + ": " + planned.Steps.Count + " steps");

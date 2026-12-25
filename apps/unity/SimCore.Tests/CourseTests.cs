@@ -62,7 +62,7 @@ namespace SimCore.Tests
                 try
                 {
                     var t = TrackLoader.Parse(File.ReadAllText(Path.Combine(sa, "tracks", st.TrackFile)));
-                    st.Drive.Prepare(t); if (t.ChildrenFactId != null) ChildrenNear.Place(t, 1);   // the route is planned past them
+                    st.Drive.Prepare(t); if (t.ChildrenFactId != null) ChildrenNear.Place(t, 1); if (t.BusFactId != null) StandingBuses.Place(t, 1);   // the route is planned past them
                     if (st.Compares) { if (ImpairedDrive.StretchM(t, st.Drive.Friction) < 500) broken += " " + st.Id + ":too short a stretch"; }
                     else if (!st.Planned)
                     {

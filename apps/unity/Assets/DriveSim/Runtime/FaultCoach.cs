@@ -176,11 +176,12 @@ namespace DriveSim.Game
         {
             y = Line(MissedDanger.Label(kmh, own, sv), GameUI.Small, own ? GameUI.BadInk : GameUI.OkInk, 0f, y, w, draw) + u * 0.05f;
             // The road's own half and the pavement below it is enough, and keeps it low on a phone.
-            float lane = RoadM / 2f * perM, walk = 1.6f * perM, high = lane + walk;
+            bool bus = d.Kind == DangerKind.Bus;   // and round a bus, a metre of the other half
+            float lane = (RoadM / 2f + (bus ? 1.1f : 0f)) * perM, middle = y + lane - RoadM / 2f * perM, walk = 1.6f * perM, high = lane + walk;
             if (!draw) return y + high;
             System.Func<float, float> X = m => (m - from) * perM;
             Fill(new Rect(0f, y, w, lane), Asphalt); Fill(new Rect(0f, y + lane, w, walk), Pavement);
-            for (float m = from; m < from + w / perM; m += 3f) Fill(new Rect(X(m), y, Mathf.Min(1.5f * perM, w - X(m)), Mathf.Max(1f, 0.12f * perM)), Color.white);
+            for (float m = from; m < from + w / perM; m += 3f) Fill(new Rect(X(m), middle, Mathf.Min(1.5f * perM, w - X(m)), Mathf.Max(1f, 0.12f * perM)), Color.white);
             if (d.Kind == DangerKind.HiddenCrossing)
             {
                 for (float m = 0.3f; m < RoadM / 2f; m += 1f) Fill(new Rect(X(0f), y + m * perM, 4f * perM, 0.5f * perM), Color.white);
@@ -188,12 +189,19 @@ namespace DriveSim.Game
                 Fill(new Rect(X(-(float)HiddenPeople.GapM - van), y + lane - 0.85f * perM, van * perM, (float)HiddenPeople.VanWidthM * perM), GameUI.Ink);
                 Person(X(2f), y + lane + 0.5f * perM, perM);
             }
+            else if (bus)
+            {
+                float longM = (float)StandingBuses.LengthM, wide = (float)StandingBuses.WidthM * perM;
+                Fill(new Rect(X(-(float)StandingBuses.GapM - longM), y + lane - wide, longM * perM, wide), GameUI.Ink);
+                Person(X(0f), y + lane - 2f * perM, perM);   // just as the learner can see them past its corner
+            }
             else { Person(X(-0.75f), y + lane + 0.7f * perM, perM); Person(X(0.75f), y + lane + 0.7f * perM, perM); }
             // Where it stops, there from the start: the eye can follow the car to it.
             float stop = (float)(MissedDanger.TravelledM(kmh, 1e6) - d.ToM), front = (float)(MissedDanger.TravelledM(kmh, t) - d.ToM);
             Fill(new Rect(X(stop), y, Mathf.Max(2f, 0.2f * perM), lane), own ? GameUI.Bad : GameUI.Ok);
-            Fill(new Rect(X(front - CarM), y + (lane - CarWideM * perM) / 2f, CarM * perM, CarWideM * perM), own ? GameUI.Bad : GameUI.Ok);
-            Fill(new Rect(X(front - 1.7f), y + (lane - 1.5f * perM) / 2f, 0.6f * perM, 1.5f * perM), Asphalt);   // the windscreen: which way it goes
+            float car = bus ? y + lane - (RoadM / 4f + (float)StandingBuses.AsideM) * perM : y + lane / 2f;   // the middle of it, across the road
+            Fill(new Rect(X(front - CarM), car - CarWideM * perM / 2f, CarM * perM, CarWideM * perM), own ? GameUI.Bad : GameUI.Ok);
+            Fill(new Rect(X(front - 1.7f), car - 0.75f * perM, 0.6f * perM, 1.5f * perM), Asphalt);   // the windscreen: which way it goes
             return y + high;
         }
 

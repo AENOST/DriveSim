@@ -265,6 +265,30 @@
           "Ease off as soon as you see them, and be ready to brake."
         ]
       }
+    },
+    {
+      "id": "t9.buss", "theme": true,
+      "track": "track.town.storgatan.001.json",
+      "min_decisions": 4, "max_decisions": 7,
+      "standing_buses": {
+        "fact": "rf.trafiksakerhet.anpassa-hastighet.stannad-buss", "min": 2,
+        "note": "Prototype. Teaching choices: where the buses stand, that people cross 3 m in front of them, that somebody steps out at two in five, and a speed that stops from where they are seen. Never shown as a limit."
+      },
+      "facts": ["rf.trafiksakerhet.anpassa-hastighet.stannad-buss"],
+      "title": { "sv": "Bussen vid hållplatsen", "en": "The bus at the stop" },
+      "goal": { "sv": "Bussar står och släpper av folk. Kör så sakta förbi att du hinner stanna om någon går ut framför.", "en": "Buses are letting people off. Pass so slowly that you can stop if someone steps out in front." },
+      "intro": {
+        "sv": [
+          "Idag står det bussar längs gatorna och släpper av folk.",
+          "Den som kliver av ser inte dig, och du ser inte den som går framför bussen.",
+          "Sakta in i tid, håll avstånd åt sidan och var beredd att stanna."
+        ],
+        "en": [
+          "Today buses are standing along the streets, letting people off.",
+          "People getting off can't see you, and you can't see who walks in front of the bus.",
+          "Slow down in time, keep your distance to the side and be ready to stop."
+        ]
+      }
     }
   ]
 }

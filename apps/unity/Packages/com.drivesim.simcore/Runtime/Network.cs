@@ -142,7 +142,7 @@ namespace DriveSim.Sim
         public double MinSlowM = 0;
         /// <summary>At least this many zebra crossings on the way (0 = does not matter).</summary>
         public int MinCrossings = 0;
-        /// <summary>At least this many places with children by the road, in the learner's own direction (Track.Children).</summary>
+        /// <summary>At least this many places with children by the road (or standing buses), in the learner's own direction (Track.Children).</summary>
         public int MinChildren = 0;
     }
 
@@ -200,16 +200,19 @@ namespace DriveSim.Sim
             return n;
         }
 
-        /// <summary>How many places with children the planned way comes up to, on their side of the road.</summary>
+        /// <summary>How many places with children, or standing buses, the planned way comes up to, on their side of the road.</summary>
         public static int ChildrenOnWay(Track t, Lesson plan)
         {
-            if (t.Children == null) return 0;
+            var places = new List<KeyValuePair<Vec2, double>>();
+            if (t.Children != null) foreach (var c in t.Children) places.Add(new KeyValuePair<Vec2, double>(c.InLane, c.Heading));
+            if (t.Buses != null) foreach (var b in t.Buses) places.Add(new KeyValuePair<Vec2, double>(b.InLane, b.Heading));
+            if (places.Count == 0) return 0;
             var way = RouteOutline.Of(t, plan, 2); int n = 0;
-            foreach (var c in t.Children)
+            foreach (var c in places)
                 for (int i = 1; i < way.Count; i++)
                 {
                     Vec2 d = way[i] - way[i - 1];
-                    if (Vec2.Distance(way[i], c.InLane) < 3 && d.X * Math.Cos(c.Heading) + d.Y * Math.Sin(c.Heading) > 0.9 * d.Length) { n++; break; }
+                    if (Vec2.Distance(way[i], c.Key) < 3 && d.X * Math.Cos(c.Value) + d.Y * Math.Sin(c.Value) > 0.9 * d.Length) { n++; break; }
                 }
             return n;
         }

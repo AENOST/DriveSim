@@ -276,6 +276,20 @@
       "review": "pending"
     },
     {
+      "id": "rf.trafiksakerhet.anpassa-hastighet.stannad-buss",
+      "statement": {
+        "sv": "Föraren ska hålla en tillräckligt låg hastighet när fordonet närmar sig en spårvagn, en buss eller en skolskjuts som stannats för passagerarnas på- eller avstigning.",
+        "en": "The driver must keep a sufficiently low speed when approaching a tram, bus or school transport that has stopped for passengers to board or alight."
+      },
+      "source": {
+        "type": "TrF",
+        "ref": "3 kap. 15 §",
+        "url": "https://lagen.nu/1998:1276"
+      },
+      "confidence": "high",
+      "review": "pending"
+    },
+    {
       "id": "rf.trafiksakerhet.avstand.anpassa",
       "statement": {
         "sv": "Avståndet till ett framförvarande fordon ska anpassas så att det inte finns risk för påkörning om det saktar in eller stannar.",

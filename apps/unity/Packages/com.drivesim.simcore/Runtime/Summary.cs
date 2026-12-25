@@ -114,6 +114,11 @@ namespace DriveSim.Sim
                                                                  : "Children by the road: you slowed down in time all " + e.Tested + " times."),
                 Practise = (e, sv) => sv ? "Barn vid vägen: för fort " + Times(e.Faults, true) + ". Släpp gasen redan när du ser barnen, inte när någon springer."
                                          : "Children by the road: too fast " + Times(e.Faults, false) + ". Ease off when you see the children, not when one of them runs." },
+            new Topic { RuleType = Simulation.BusFault, Weight = 78,
+                Strength = (e, sv) => e.Tested < 2 ? null : (sv ? "Stannad buss: du körde sakta förbi alla " + e.Tested + " gångerna."
+                                                                 : "Standing bus: you passed slowly all " + e.Tested + " times."),
+                Practise = (e, sv) => sv ? "Stannad buss: för fort förbi " + Times(e.Faults, true) + ". Tänk att någon alltid är på väg ut framför bussen."
+                                         : "Standing bus: too fast past it " + Times(e.Faults, false) + ". Always expect someone to step out in front of the bus." },
             new Topic { RuleType = "min_following_time", Weight = 40,
                 Strength = (e, sv) => e.Seconds < 30 ? null : (sv ? "Avstånd: du höll avståndet till bilen framför (" + Min(e.Seconds, true) + " bakom andra bilar)."
                                                                    : "Following distance: you kept your distance to the car in front (" + Min(e.Seconds, false) + " behind other cars)."),
@@ -146,7 +151,7 @@ namespace DriveSim.Sim
                 faults.TryGetValue(topic.RuleType, out e.Faults);
                 Simulation.Exposure x; if (sim.Tested.TryGetValue(topic.RuleType, out x)) { e.Tested = x.Tested; e.Seconds = x.Seconds; }
                 // A rule this track does not have is never a strength (a crash and hitting someone have no rule).
-                bool onTrack = e.Rule != null || (topic.RuleType == Simulation.SightFault && t.SightM > 0) || (topic.RuleType == Simulation.DarkCrossingFault && t.DarkSeenM > 0) || (topic.RuleType == Simulation.HiddenCrossingFault && t.ParkedVans != null) || (topic.RuleType == Simulation.ChildrenFault && t.Children != null) || topic.RuleType == "collision" || topic.RuleType == Simulation.HitPedestrian;
+                bool onTrack = e.Rule != null || (topic.RuleType == Simulation.SightFault && t.SightM > 0) || (topic.RuleType == Simulation.DarkCrossingFault && t.DarkSeenM > 0) || (topic.RuleType == Simulation.HiddenCrossingFault && t.ParkedVans != null) || (topic.RuleType == Simulation.ChildrenFault && t.Children != null) || (topic.RuleType == Simulation.BusFault && t.Buses != null) || topic.RuleType == "collision" || topic.RuleType == Simulation.HitPedestrian;
                 if (e.Faults > 0) practise.Add(new KeyValuePair<int, string>(topic.Weight * 1000 + e.Faults, topic.Practise(e, sv)));
                 else if (onTrack && !(savedPeople > 0 && topic.RuleType == "must_yield_pedestrian") && !(savedCar > 0 && (topic.RuleType == "min_following_time" || topic.RuleType == "must_yield")) && !(savedSpeed > 0 && topic.RuleType == "max_speed") && !(savedLane > 0 && topic.RuleType == "keep_right")) { var line = topic.Strength(e, sv); if (line != null) s.Strengths.Add(line); }
             }

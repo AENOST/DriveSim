@@ -361,7 +361,21 @@ namespace SimCore.Tests
         /// <summary>The path a planned lesson asks for on a grid of straight two-way streets (track.town.storgatan.001):
         /// along each road's lane, rounding each corner with a 5.5 m (right) or 7 m (left) arc, at a little under
         /// the street's limit, and on to the middle of the finish zone.</summary>
-        public static RoutePath NetworkPath(Track t, Lesson plan)
+        public static RoutePath NetworkPath(Track t, Lesson plan) { return RoundBuses(t, StraightPath(t, plan)); }
+
+        /// <summary>The same way, but round the buses that stand beside it, as the lanes go.</summary>
+        static RoutePath RoundBuses(Track t, RoutePath p)
+        {
+            if (t.Buses == null) return p;
+            for (int i = 0; i < p.Points.Count; i++)
+            {
+                Vec2 d = p.Points[Math.Min(i + 1, p.Points.Count - 1)] - p.Points[Math.Max(0, i - 1)]; if (d.Length < 1e-9) continue;
+                p.Points[i] = StandingBuses.Round(t, p.Points[i], d * (1 / d.Length));
+            }
+            return p;
+        }
+
+        static RoutePath StraightPath(Track t, Lesson plan)
         {
             var p = new RoutePath();
             string road = plan.StartRoad ?? t.Network.StartRoad;

@@ -84,7 +84,10 @@ dotnet apps/unity/SimCore.Tests/bin/Debug/net8.0/SimCore.Tests.dll
   - Children by the road (`t8.barn`, a prototype) puts two children beside the road between the crossings (`ChildrenNear`); at about one place
     in three one of them runs out. Judged once, 18 m before them, the same whether anybody runs or not. The route passes at least three
     (`"min"`), so they are placed before it is planned. All of it teaching choices.
-  - "What did you miss?" (`MissedDanger`, drawn by `FaultCoach`): after either of them, the approach that went worst from above, beside the same
+  - The bus at the stop (`t9.buss`, a prototype) has buses standing at the side of the road (`StandingBuses`); at two in five somebody steps out in
+    front. Judged once, as the road in front of the bus comes into view. The lanes themselves bend round each bus, on the drive's own copy of
+    the track: the other traffic follows them, nobody has to wait, and the instructor lets the car over the middle there. Teaching choices too.
+  - "What did you miss?" (`MissedDanger`, drawn by `FaultCoach`): after any of them, the approach that went worst from above, beside the same
     one at a speed that is enough. Only the measured speed and the stopping distances the verdict used; nothing when no approach was too fast.
 - **A new lesson is one entry in the course file:** a track, then either an authored `lesson` file or
   `min_decisions`/`max_decisions` for a planned route, plus a title and a goal.

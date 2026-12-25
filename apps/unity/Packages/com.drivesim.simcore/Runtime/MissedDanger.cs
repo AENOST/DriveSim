@@ -6,7 +6,7 @@ using System.Collections.Generic;
 
 namespace DriveSim.Sim
 {
-    public enum DangerKind { HiddenCrossing, Children }
+    public enum DangerKind { HiddenCrossing, Children, Bus }
 
     /// <summary>One time the learner came up to a danger, too fast or not.</summary>
     public sealed class DangerMoment
@@ -55,6 +55,10 @@ namespace DriveSim.Sim
             if (d.Kind == DangerKind.HiddenCrossing)
                 return sv ? "Först här syns den som är på väg ut bakom skåpbilen. I " + fast + " km/h hade du stannat ungefär " + over + " meter för sent."
                           : "Only here can you see someone coming out from behind the van. At " + fast + " km/h you would have stopped about " + over + " metres too late.";
+            if (d.Kind == DangerKind.Bus)
+                return (sv ? "Först här syns den som går ut framför bussen. I " + fast + " km/h hade du stannat ungefär " + over + " meter för sent."
+                           : "Only here can you see someone stepping out in front of the bus. At " + fast + " km/h you would have stopped about " + over + " metres too late.")
+                     + (d.Ran ? (sv ? " Den här gången gick någon ut." : " This time someone did step out.") : (sv ? " Den här gången gick ingen ut, men det kunde du inte veta." : " This time nobody stepped out, but you couldn't know that."));
             string ran = d.Ran ? (sv ? " Den här gången sprang ett barn ut." : " This time a child did run out.") : (sv ? " Den här gången sprang ingen ut, men det kunde du inte veta." : " This time nobody ran out, but you couldn't know that.");
             return (past ? (sv ? "Om ett barn springer ut här, stannar du ungefär " + over + " meter för sent i " + fast + " km/h." : "If a child runs out here, you stop about " + over + " metres too late at " + fast + " km/h.")
                          : (sv ? "Om ett barn springer ut här, stannar du alldeles för nära i " + fast + " km/h." : "If a child runs out here, you stop far too close at " + fast + " km/h.")) + ran;

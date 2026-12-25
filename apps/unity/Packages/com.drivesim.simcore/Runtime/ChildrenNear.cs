@@ -12,8 +12,9 @@ using System.Collections.Generic;
 
 namespace DriveSim.Sim
 {
-    /// <summary>What a child by the road does: faces a friend, and may run out as the learner comes.</summary>
-    public sealed class ChildSpec { public double Heading; public bool Runs; }
+    /// <summary>What a child by the road does: faces a friend, and may run out as the learner comes. Also the grown-up in front of a
+    /// standing bus (StandingBus.cs), who walks out and back the same way.</summary>
+    public sealed class ChildSpec { public double Heading; public bool Runs, Adult; }
 
     public sealed class ChildrenSpot
     {
@@ -119,11 +120,8 @@ namespace DriveSim.Sim
         void JudgeChildren()
         {
             var spots = Track.Children; if (spots == null) return;
-            if (toChildren == null)
-            {
-                toChildren = new double[spots.Count]; ranAt = new double[Pedestrians.Length];
-                for (int i = 0; i < toChildren.Length; i++) toChildren[i] = double.NaN; for (int i = 0; i < ranAt.Length; i++) ranAt[i] = double.NaN;
-            }
+            ReadyToRun();
+            if (toChildren == null) { toChildren = new double[spots.Count]; for (int i = 0; i < toChildren.Length; i++) toChildren[i] = double.NaN; }
             Vec2 h = new Vec2(Math.Cos(Ego.Heading), Math.Sin(Ego.Heading)), front = Ego.Pos + h * CarFrontM;
             for (int i = 0; i < toChildren.Length; i++)
             {
@@ -140,6 +138,12 @@ namespace DriveSim.Sim
                 if (c.Runner >= 0 && double.IsNaN(ranAt[c.Runner]) && !TrafficNear(c.InLane)) ranAt[c.Runner] = Time;
                 Dangers.Add(new DangerMoment { Kind = DangerKind.Children, T = Time, SpeedKmh = kmh, ToM = ChildrenNear.JudgedM, HaveM = ChildrenNear.JudgedM - ChildrenNear.ShortM, TooFast = fast, Ran = c.Runner >= 0 && ranAt[c.Runner] == Time });
             }
+        }
+
+        void ReadyToRun()
+        {
+            if (ranAt != null) return;
+            ranAt = new double[Pedestrians.Length]; for (int i = 0; i < ranAt.Length; i++) ranAt[i] = double.NaN;
         }
 
         bool TrafficNear(Vec2 p)

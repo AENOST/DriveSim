@@ -41,6 +41,8 @@ namespace DriveSim.Sim
         public string HiddenFactId;
         /// <summary>Children by the road (ChildrenNear.cs), judged by this rule; null = none.</summary>
         public string ChildrenFactId; public int MinChildren;
+        /// <summary>Buses standing at the side of the road (StandingBus.cs), judged by this rule; null = none.</summary>
+        public string BusFactId;
 
         /// <summary>A drive that compares two laps, the second with this delay and blur, or on a road this slippery
         /// (ImpairedDrive.cs). No route, no points, nothing recorded; null-like 0 on every other drive.</summary>
@@ -51,7 +53,7 @@ namespace DriveSim.Sim
         public void Prepare(Track t)
         {
             if (StartRoad != null) t.StartOn(StartRoad, StartAtM);
-            t.SightM = SightM; t.SightFactId = SightFactId; t.DarkSeenM = DarkSeenM; t.DarkFactId = DarkFactId; t.HiddenFactId = HiddenFactId; t.ChildrenFactId = ChildrenFactId;
+            t.SightM = SightM; t.SightFactId = SightFactId; t.DarkSeenM = DarkSeenM; t.DarkFactId = DarkFactId; t.HiddenFactId = HiddenFactId; t.ChildrenFactId = ChildrenFactId; t.BusFactId = BusFactId;
         }
 
         /// <summary>The same on a copy: the track itself is not touched, so the next lesson on it is an ordinary one.</summary>
@@ -126,6 +128,12 @@ namespace DriveSim.Sim
                 var cn = Json.Obj(v, "children_near"); ChildrenFactId = Json.Str(Json.Get(cn, "fact", "children_near"), "fact");
                 MinChildren = (int)Json.Num(Json.Get(cn, "min", "children_near"), "min");
                 if (MinChildren < 1) throw new CourseFormatException(where + ": children_near needs min of at least 1");
+            }
+            if (d.TryGetValue("standing_buses", out v))
+            {
+                var sb = Json.Obj(v, "standing_buses"); BusFactId = Json.Str(Json.Get(sb, "fact", "standing_buses"), "fact");
+                MinChildren = (int)Json.Num(Json.Get(sb, "min", "standing_buses"), "min");
+                if (MinChildren < 1 || ChildrenFactId != null) throw new CourseFormatException(where + ": standing_buses needs min of at least 1, and no children_near beside it");
             }
             if (d.TryGetValue("dark_crossings", out v))
             {

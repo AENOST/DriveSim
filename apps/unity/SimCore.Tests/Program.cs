@@ -158,6 +158,14 @@ namespace SimCore.Tests
                 Environment.Exit(failed == 0 ? 0 : 1);
             }
 
+            // Only the danger drive with the standing buses: dotnet SimCore.Tests.dll --only-bus
+            if (Array.IndexOf(args, "--only-bus") >= 0)
+            {
+                BusTraffic(root); BusDrive(root);
+                Console.WriteLine(failed == 0 ? "✔ standing buses OK – " + n + " assertions" : "✖ standing buses: " + failed + " of " + n + " assertions failed");
+                Environment.Exit(failed == 0 ? 0 : 1);
+            }
+
             // Only the themes after the course: dotnet SimCore.Tests.dll --only-themes
             if (Array.IndexOf(args, "--only-themes") >= 0)
             {
@@ -1295,7 +1303,7 @@ namespace SimCore.Tests
             GameFileTests(root);
             InstructorSteeringTests(root);
             if (!noTowns) { RerouteTests(root); PracticeAreaTests(root); CourseTests(root); LivelyLessons(root); PeopleRoundTheBlocks(root, "helastan", 1500); PeopleRoundTheBlocks(root, "storgatan", 200); }
-            ScenarioTests(root); if (!noTowns) { ImpairedDriveTests(root); DarkDrive(root); FogDrive(root); HiddenDrive(root); ChildrenDrive(root); ThemeLessons(root); }
+            ScenarioTests(root); if (!noTowns) { ImpairedDriveTests(root); DarkDrive(root); FogDrive(root); HiddenDrive(root); ChildrenDrive(root); BusTraffic(root); BusDrive(root); ThemeLessons(root); }
             if (!noTowns) { HelaStan(root); Turning(root); }
 
             Console.WriteLine(failed == 0

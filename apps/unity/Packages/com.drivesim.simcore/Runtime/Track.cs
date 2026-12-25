@@ -242,6 +242,8 @@ namespace DriveSim.Sim
         public List<ParkedVan> ParkedVans; public string HiddenFactId;
         /// <summary>Children by the road (ChildrenNear.Place), and the rule the drive is judged by; null = none.</summary>
         public List<ChildrenSpot> Children; public string ChildrenFactId;
+        /// <summary>Buses letting people on and off (StandingBuses.Place), and the rule the drive is judged by; null = none.</summary>
+        public List<StandingBus> Buses; public string BusFactId;
         public Dictionary<string, Lane> Lanes = new Dictionary<string, Lane>();
         public Dictionary<string, Zone> Zones = new Dictionary<string, Zone>();
         public Dictionary<string, Vec2> ConflictPoints = new Dictionary<string, Vec2>();

@@ -49,14 +49,14 @@ namespace SimCore.Tests
                 if (st.Compares) { TwoLapsDriven(root, st, load, ref log); continue; }
                 // The game draws a new seed every time: there has to be a way for all of them, and not the same one.
                 var ways = new HashSet<string>(); int none = 0; var any = load();
-                for (uint sd = 1; sd <= 200; sd++) { if (any.ChildrenFactId != null && sd % 10 == 1) { any = load(); ChildrenNear.Place(any, sd); } var pl = RoutePlanner.Plan(any, sd * 40503u, st.Drive.Plan()); if (pl == null) none++; else ways.Add(string.Join(">", pl.Steps.ConvertAll(x => x.TargetZone))); }
+                for (uint sd = 1; sd <= 200; sd++) { if (any.ChildrenFactId != null && sd % 10 == 1) { any = load(); ChildrenNear.Place(any, sd); } if (any.BusFactId != null && sd % 10 == 1) { any = load(); StandingBuses.Place(any, sd); } var pl = RoutePlanner.Plan(any, sd * 40503u, st.Drive.Plan()); if (pl == null) none++; else ways.Add(string.Join(">", pl.Steps.ConvertAll(x => x.TargetZone))); }
                 log += st.Id + ": " + ways.Count + " ways\n";
                 Ok(none == 0 && ways.Count >= 5, "themes: " + st.Id + " finds a way for each of 200 seeds, " + ways.Count + " different" + (none > 0 ? ", none for " + none : ""));
                 for (uint sd = 1; sd <= 3; sd++)
                 {
-                    var t = load(); if (t.ChildrenFactId != null) ChildrenNear.Place(t, sd); var plan = RoutePlanner.Plan(t, sd * 2654435761u, st.Drive.Plan()); double timeout = t.TimeoutS;
+                    var t = load(); if (t.ChildrenFactId != null) ChildrenNear.Place(t, sd); if (t.BusFactId != null) StandingBuses.Place(t, sd); var plan = RoutePlanner.Plan(t, sd * 2654435761u, st.Drive.Plan()); double timeout = t.TimeoutS;
                     if (t.HiddenFactId != null) HiddenPeople.Park(t, sd);
-                    var sim = new Simulation(t, sd); if (t.ParkedVans != null) sim.SetObstacles(HiddenPeople.Solids(t, null)); sim.EnableInstructorBrake(); sim.EnableInstructorSteering(); sim.EnablePracticeArea(); var run = new LessonRun(plan, sim); run.Observe();
+                    var sim = new Simulation(t, sd); if (t.ParkedVans != null) sim.SetObstacles(HiddenPeople.Solids(t, null)); if (t.Buses != null) sim.SetObstacles(StandingBuses.Solids(t, null)); sim.EnableInstructorBrake(); sim.EnableInstructorSteering(); sim.EnablePracticeArea(); var run = new LessonRun(plan, sim); run.Observe();
                     var path = Bots.NetworkPath(t, plan);
                     for (int i = 0; i < path.Kmh.Count; i++)
                     {
@@ -64,7 +64,7 @@ namespace SimCore.Tests
                         if (st.Drive.DarkSeenM > 0 && t.Crossings.Exists(c => Vec2.Distance(path.Points[i], (c.A + c.B) * 0.5) < st.Drive.DarkSeenM + 12)) path.Kmh[i] = Math.Min(path.Kmh[i], Sight.SafeKmh(st.Drive.DarkSeenM) - 3);
                     }
                     if (t.ParkedVans != null) EasesPastVans(t, path);
-                    Action<Simulation> minds = t.Children != null ? MindsChildren(t, path) : x => { };
+                    Action<Simulation> minds = t.Children != null ? MindsChildren(t, path) : t.Buses != null ? MindsBuses(t, path) : x => { };
                     double doneAt = double.MaxValue;
                     Bots.Polite(sim, path, x => { minds(x); if (!run.Done) { run.Observe(); if (run.Done) doneAt = x.Time; } }, 60000, plan.Steps[plan.Steps.Count - 1].TargetZone, path.LastLeg, x => run.Done && x.Time > doneAt + 1);
                     string who = " [" + st.Id + " seed " + sd + ": " + run.Score + " points, passed " + run.Passed + ", " + (plan.Steps.Count - 1) + " decisions, " + RoutePlanner.CrossingsOnWay(t, plan) + " crossings, " + RoutePlanner.FastMetres(t, plan, 70).ToString("0") + " m at 70, " + RoutePlanner.SlowMetres(t, plan, 70).ToString("0") + " m slower, " + sim.Time.ToString("0") + " of " + timeout.ToString("0") + " s, instructor braked " + sim.Interventions.Count;
