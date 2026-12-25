@@ -66,19 +66,26 @@ namespace DriveSim.Sim
 
         Vec2 Middle(VehicleState car) { return car.Pos + new Vec2(Math.Cos(car.Heading), Math.Sin(car.Heading)) * 1.35; }
 
-        static Fit FitOf(Way w, Vec2 p, double heading)
+        Fit FitOf(Way w, Vec2 p, double heading)
         {
             var line = w.Road.Line; double s = line.ProjectS(p); Vec2 c, tan; At(line, s, out c, out tan);
             Vec2 r = p - c, go = tan * w.Dir;
             return new Fit
             {
-                S = s, Dev = go.X * r.Y - go.Y * r.X + LaneRight(w), Past = line.IsRing ? 0 : Math.Abs(Dot(r, tan)),
+                S = s, Dev = go.X * r.Y - go.Y * r.X + LaneRight(w) - Aside(w, c, go), Past = line.IsRing ? 0 : Math.Abs(Dot(r, tan)),
                 Turn = Math.IEEERemainder(heading - Math.Atan2(go.Y, go.X), 2 * Math.PI)
             };
         }
 
         /// <summary>How far right of the road's middle the lane runs. A ring is one lane.</summary>
         static double LaneRight(Way w) { return w.Road.Line.IsRing ? 0 : w.Road.Width / 4; }
+
+        /// <summary>How far to the left the lane goes round a standing bus here (StandingBus.cs).</summary>
+        double Aside(Way w, Vec2 c, Vec2 go)
+        {
+            if (Track.Buses == null || w.Road.Line.IsRing) return 0;
+            Vec2 at = c + new Vec2(go.Y, -go.X) * LaneRight(w), to = StandingBuses.Round(Track, at, go) - at; return go.X * to.Y - go.Y * to.X;
+        }
 
         static void At(Lane line, double s, out Vec2 c, out Vec2 tan)
         {
@@ -176,6 +183,11 @@ namespace DriveSim.Sim
             if (edge) return;
             // Over the middle on purpose?
             var mine = new Way { Road = on, Dir = along >= 0 ? 1 : -1 };
+            if (Track.Buses != null)   // round a standing bus, as the lane goes
+            {
+                Vec2 c, t; At(on.Line, on.Line.ProjectS(mid), out c, out t);
+                if (Aside(mine, c, t * mine.Dir) > 0.05 && FitOf(mine, mid, Ego.Heading).Dev < 0.9) { outNow = false; return; }
+            }
             if (Blocked(mine, mid)) blockedAt = Time;   // and a moment past it, to get back in
             if ((learner.Signal == Indicator.Left || Time - blockedAt < 2) && excusedS < ExcuseS && !Soon(learner)) { excusedS += Dt; outNow = false; }
         }
@@ -322,7 +334,7 @@ namespace DriveSim.Sim
             var line = back.Road.Line; Vec2 c, tan; double s = line.ProjectS(car.Pos);
             var fit = FitOf(back, car.Pos, car.Heading);
             At(line, s + back.Dir * Math.Max(6, 1.1 * v) * AimAt[k], out c, out tan);
-            Vec2 aim = c + new Vec2(tan.Y, -tan.X) * (back.Dir * LaneRight(back)) - car.Pos;
+            Vec2 aim = c + new Vec2(tan.Y, -tan.X) * (back.Dir * (LaneRight(back) - Aside(back, c, tan * back.Dir))) - car.Pos;
             double a = Math.IEEERemainder(Math.Atan2(aim.Y, aim.X) - car.Heading, 2 * Math.PI);
             double bend = 2 * (Math.Abs(a) > Math.PI / 2 ? Math.Sign(a) : Math.Sin(a)) / Math.Max(1, aim.Length);
             double most = (Math.Abs(fit.Turn) > 0.35 ? 4.2 : 3.5) / Math.Max(1, v * v); bend = Math.Max(-most, Math.Min(most, bend));   // firm, not a jerk

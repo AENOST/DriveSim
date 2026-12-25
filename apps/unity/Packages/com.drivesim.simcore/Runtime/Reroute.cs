@@ -71,7 +71,7 @@ namespace DriveSim.Sim
         const double PaceMps = 6;         // town driving with its waiting, to judge whether there is time for a way
 
         /// <summary>What has been driven of the lesson so far, in the terms the plan was asked for.</summary>
-        public struct Driven { public int Followed; public double FastM, SlowM; public int Crossings; }
+        public struct Driven { public int Followed; public double FastM, SlowM; public int Crossings, Children; }
 
         sealed class Leg { public string Road; public Leg Before; public Junction Junction; public Move Move; public double M; }   // M: metres to the start of the road
 

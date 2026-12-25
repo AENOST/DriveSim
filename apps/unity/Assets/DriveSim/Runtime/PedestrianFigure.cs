@@ -62,6 +62,13 @@ namespace DriveSim.Game
             return 0;
         }
 
+        /// <summary>A child, in one of its sets of clothes: two next to each other are dressed differently.</summary>
+        public static int ChildLook(int n)
+        {
+            for (int i = 0; i < Bodies.Length; i++) if (Bodies[i].Child) return i * 4 + n % Bodies[i].Clothes;
+            return 0;
+        }
+
         /// <summary>A body with this look, for whoever needs it: see Become.</summary>
         public static PedestrianFigure Build(int look, Transform parent)
         {

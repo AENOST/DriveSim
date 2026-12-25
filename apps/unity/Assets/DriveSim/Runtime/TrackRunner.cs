@@ -74,7 +74,7 @@ namespace DriveSim.Game
         public float LineSeconds = 4f;
         [Tooltip("Seconds a remark (Bra., a fault, a new limit) stays before it fades.")]
         public float RemarkSeconds = 3f;
-        readonly List<Transform> npcViews = new List<Transform>();
+        readonly List<Transform> npcViews = new List<Transform>(), parkedVans = new List<Transform>();
         readonly List<CarBody> npcBodies = new List<CarBody>();
         CarBody egoBody;
         readonly List<Renderer[]> signalLamps = new List<Renderer[]>();   // per signal: red, yellow, green, for each of its heads
@@ -164,7 +164,8 @@ namespace DriveSim.Game
             if (Loading) return;
             SetPaused(false);
             foreach (var v in npcViews) if (v != null) Destroy(v.gameObject);
-            npcViews.Clear(); npcBodies.Clear(); if (people != null) people.Clear(); people = null; havePrev = false;
+            foreach (var v in parkedVans) if (v != null) Destroy(v.gameObject);
+            parkedVans.Clear(); npcViews.Clear(); npcBodies.Clear(); if (people != null) people.Clear(); people = null; havePrev = false;
             foreach (var lamps in signalLamps) for (int h = 0; h < lamps.Length; h += 3) if (lamps[h] != null) Destroy(lamps[h].transform.parent.gameObject); signalLamps.Clear(); direction = remarkText = null;
             BlurredSight.Set(0f);
             sim = null; lesson = null; laps = null; secondLap = null; Report = null; error = null; Waiting = false; JustOpened = null;
@@ -188,7 +189,7 @@ namespace DriveSim.Game
         {
             Progress = GameSettings.Course;
             string path = Path.Combine(Application.streamingAssetsPath, "course", "course.json"), drives = Path.Combine(Application.streamingAssetsPath, "scenarios", "scenarios.json");
-            try { Course = Course.Parse(File.ReadAllText(path), ScenarioList.Parse(File.ReadAllText(drives))); }   // Android: StreamingAssets needs UnityWebRequest - same open point as tracks
+            try { Course = Course.Parse(GameFile.ReadAllText(path), ScenarioList.Parse(GameFile.ReadAllText(drives))); }
             catch (Exception e) { Course = null; Debug.LogWarning("No course (" + e.Message + "): driving the scene's own track and lesson."); return; }
             // Carry on where the learner was, if that lesson is still open; else the first open one.
             var chosen = Course.Find(GameSettings.CurrentLesson);
@@ -307,6 +308,17 @@ namespace DriveSim.Game
             if (Seed == 0) Debug.Log("Traffic seed " + simSeed + " (set TrackRunner.Seed to this to repeat the run)");
             // The trees, lamp posts and houses the town is dressed with are solid (Kirill, 2026-12-14).
             var solids = town != null && town.BuiltFor == track.Id && town.Solids.Count > 0 ? town.Solids : null;
+            if (track.ChildrenFactId != null) ChildrenNear.Place(track, simSeed, solids);   // a danger drive: children by the road
+            if (track.HiddenFactId != null)   // a danger drive: vans that hide the crossings, solid and drawn like the town's own
+            {
+                HiddenPeople.Park(track, simSeed, solids); solids = HiddenPeople.Solids(track, solids);
+                foreach (var v in track.ParkedVans) Stand(v.Id, "van", HiddenPeople.VanLengthM, v.Mid, v.Heading);
+            }
+            if (track.BusFactId != null)   // a danger drive: buses letting people on and off
+            {
+                StandingBuses.Place(track, simSeed, solids); solids = StandingBuses.Solids(track, solids);
+                foreach (var b in track.Buses) Stand(b.Id, "bus", StandingBuses.LengthM, b.Mid, b.Heading);
+            }
             laps = Step != null && Step.Compares ? new TwoLaps(Step.Drive) : null;
             bool brakes = InstructorBrake;
             Func<Track, Simulation> makeOn = on =>
@@ -643,15 +655,26 @@ namespace DriveSim.Game
             }
         }
 
+        /// <summary>A van or a bus that stands still for the whole drive.</summary>
+        void Stand(string id, string kind, double lengthM, Vec2 mid, double heading)
+        {
+            var body = CarBody.BuildLarge(id, kind, (float)lengthM, transform).transform.parent;
+            // Its origin is 3.6 m behind its front, as for the traffic.
+            double x = mid.X + Math.Cos(heading) * (lengthM / 2 - 3.6), y = mid.Y + Math.Sin(heading) * (lengthM / 2 - 3.6);
+            body.position = new Vector3((float)x, 0f, (float)y); body.rotation = Quaternion.Euler(0f, 90f - (float)(heading * 180 / Math.PI), 0f);
+            parkedVans.Add(body);
+        }
+
         void StartLesson()
         {
             if (laps != null) return;   // no route
             if (PlanRoute)
             {
                 uint seed = RouteSeed != 0 ? RouteSeed : (uint)UnityEngine.Random.Range(1, int.MaxValue);
-                Lesson planned = track.Network != null ? RoutePlanner.Plan(track, seed, new PlanOptions { MinJunctions = MinDecisions, Junctions = Mathf.Max(MinDecisions, MaxDecisions), AvoidEarlyDeadEnds = true }) : null;
+                Lesson planned = track.Network != null ? RoutePlanner.PlanWithMost(track, seed, Step != null ? Step.Drive.Plan() : new PlanOptions { MinJunctions = MinDecisions, Junctions = Mathf.Max(MinDecisions, MaxDecisions), AvoidEarlyDeadEnds = true }) : null;
                 if (planned == null) { error = "This track has no road network a route can be planned on."; Debug.LogError(error); return; }
                 Debug.Log("Planned route, seed " + seed + ": " + planned.Steps.Count + " steps");
+                if (Step != null && planned.Options.MinChildren < Step.Drive.MinChildren) Debug.LogWarning("Few places for this danger drive: the route has at least " + planned.Options.MinChildren);
                 lesson = new LessonRun(planned, sim);   // first Observe (the intro) waits for StartDriving
                 return;
             }
@@ -659,7 +682,7 @@ namespace DriveSim.Game
             string path = Path.Combine(Application.streamingAssetsPath, "lessons", LessonFile);
             try
             {
-                lesson = new LessonRun(LessonLoader.Parse(File.ReadAllText(path), track), sim);
+                lesson = new LessonRun(LessonLoader.Parse(GameFile.ReadAllText(path), track), sim);
             }
             catch (LessonFormatException ex) { error = ex.Message; Debug.LogError(error); lesson = null; }
             catch (IOException ex) { error = "Could not read " + path + ": " + ex.Message; Debug.LogError(error); lesson = null; }

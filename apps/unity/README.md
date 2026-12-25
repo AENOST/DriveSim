@@ -40,7 +40,8 @@ dotnet apps/unity/SimCore.Tests/bin/Debug/net8.0/SimCore.Tests.dll
 ## Known gaps
 
 - No scene, no art, no URP settings, no input-system bindings (the runner still uses the legacy `Input` class).
-- `StreamingAssets` is read with `File.ReadAllText`, which **does not work on Android** – it needs `UnityWebRequest`.
+- `StreamingAssets` is read through SimCore's `GameFile`, which also reads them packed inside an Android app. Tested on a
+  zip file in SimCore.Tests, **never on a real phone**. A web build still cannot read them.
 - The track copies under `Assets/StreamingAssets/tracks` are duplicates; a build step should copy them instead.
 - Determinism holds within one runtime. `Math.Sin/Cos/Tan/Atan2` are not guaranteed bit-identical across
   platforms, so a replay recorded on a phone may not re-score identically on a server. Fixed-point or a bundled
@@ -77,6 +78,18 @@ dotnet apps/unity/SimCore.Tests/bin/Debug/net8.0/SimCore.Tests.dll
   - Slippery road and alcohol drive one stretch twice and compare the learner's own stopping distances (`TwoLaps`): no points,
     nothing recorded. How slippery, how late and how blurred (`BlurredSight`) are teaching choices, and the end screen says so.
     The slippery road has less grip but looks like any other: there is no ice to see. The teacher's steering stays on, also with late reactions.
+  - Hidden danger (`t7.skymt`, a prototype) parks vans too close to the zebra crossings (`HiddenPeople`). Each approach is judged once, as the
+    edge of the road comes into view past the van: can the car stop in what is left? The same whether somebody comes or not. How close
+    the vans stand (6 m) and how often (4 in 5) are teaching choices. The route passes at least three (`"min"`); where trees and houses
+    left too few places, as many as a route can (`RoutePlanner.PlanWithMost`, for all three danger drives).
+  - Children by the road (`t8.barn`, a prototype) puts two children beside the road between the crossings (`ChildrenNear`); at about one place
+    in three one of them runs out. Judged once, 18 m before them, the same whether anybody runs or not. The route passes at least three
+    (`"min"`), so they are placed before it is planned. All of it teaching choices.
+  - The bus at the stop (`t9.buss`, a prototype) has buses standing at the side of the road (`StandingBuses`); at two in five somebody steps out in
+    front. Judged once, as the road in front of the bus comes into view. The lanes themselves bend round each bus, on the drive's own copy of
+    the track: the other traffic follows them, nobody has to wait, and the instructor lets the car over the middle there. Teaching choices too.
+  - "What did you miss?" (`MissedDanger`, drawn by `FaultCoach`): after any of them, the approach that went worst from above, beside the same
+    one at a speed that is enough. Only the measured speed and the stopping distances the verdict used; nothing when no approach was too fast.
 - **A new lesson is one entry in the course file:** a track, then either an authored `lesson` file or
   `min_decisions`/`max_decisions` for a planned route, plus a title and a goal.
 - **The teacher's introduction** (`intro` in the course file, 2026-12-24): what today's lesson is about, a line at a time, before the car

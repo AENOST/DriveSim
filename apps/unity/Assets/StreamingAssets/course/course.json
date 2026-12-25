@@ -221,6 +221,78 @@
           "Drive at about 60. When I say stop, brake until the car stands still."
         ]
       }
+    },
+    {
+      "id": "t7.skymt", "theme": true,
+      "track": "track.town.storgatan.001.json",
+      "min_decisions": 4, "max_decisions": 7,
+      "hidden_crossings": {
+        "fact": "rf.trafiksakerhet.anpassa-hastighet.overgangsstalle", "min": 3,
+        "note": "Prototype. Teaching choice: a van 6 m before the stripes, nearer than the 10 m the law keeps free, and a speed that stops from where the road's edge comes into view. Never shown as a limit."
+      },
+      "facts": ["rf.trafiksakerhet.anpassa-hastighet.overgangsstalle", "rf.trafikregler.parkering.overgangsstalle-10m"],
+      "title": { "sv": "Dold fara", "en": "Hidden danger" },
+      "goal": { "sv": "Skåpbilar skymmer övergångsställena. Kör så att du hinner stanna om någon kommer ut.", "en": "Vans hide the crossings. Drive so that you can stop if someone steps out." },
+      "intro": {
+        "sv": [
+          "Idag ska du leta efter det du inte ser.",
+          "Skåpbilar står för nära övergångsställena. Tio meter före ska vara fritt.",
+          "Fråga dig vem som kan komma ut bakom dem, och sakta in i tid."
+        ],
+        "en": [
+          "Today you'll look for what you can't see.",
+          "Vans are parked too close to the crossings. Ten metres before should be clear.",
+          "Ask yourself who might step out from behind them, and slow down in time."
+        ]
+      }
+    },
+    {
+      "id": "t8.barn", "theme": true,
+      "track": "track.town.storgatan.001.json",
+      "min_decisions": 4, "max_decisions": 7,
+      "children_near": {
+        "fact": "rf.trafiksakerhet.anpassa-hastighet.barn", "min": 3,
+        "note": "Prototype. Teaching choices: where the children stand, that one in three places has a child who runs out, and that the car should be able to stop 3 m before them, judged 18 m away. Never shown as a limit."
+      },
+      "facts": ["rf.trafiksakerhet.anpassa-hastighet.barn"],
+      "title": { "sv": "Barn vid vägen", "en": "Children by the road" },
+      "goal": { "sv": "Barn leker vid vägen. Sänk farten i tid, så att du hinner stanna om någon springer ut.", "en": "Children play by the road. Slow down in time, so that you can stop if one of them runs out." },
+      "intro": {
+        "sv": [
+          "Idag leker det barn längs gatorna.",
+          "Barn som leker glömmer trafiken. En boll kan rulla ut, och någon springer efter.",
+          "Släpp gasen så fort du ser dem, och var beredd att bromsa."
+        ],
+        "en": [
+          "Today children are playing along the streets.",
+          "Children at play forget the traffic. A ball can roll out, and someone runs after it.",
+          "Ease off as soon as you see them, and be ready to brake."
+        ]
+      }
+    },
+    {
+      "id": "t9.buss", "theme": true,
+      "track": "track.town.storgatan.001.json",
+      "min_decisions": 4, "max_decisions": 7,
+      "standing_buses": {
+        "fact": "rf.trafiksakerhet.anpassa-hastighet.stannad-buss", "min": 2,
+        "note": "Prototype. Teaching choices: where the buses stand, that people cross 3 m in front of them, that somebody steps out at two in five, and a speed that stops from where they are seen. Never shown as a limit."
+      },
+      "facts": ["rf.trafiksakerhet.anpassa-hastighet.stannad-buss"],
+      "title": { "sv": "Bussen vid hållplatsen", "en": "The bus at the stop" },
+      "goal": { "sv": "Bussar står och släpper av folk. Kör så sakta förbi att du hinner stanna om någon går ut framför.", "en": "Buses are letting people off. Pass so slowly that you can stop if someone steps out in front." },
+      "intro": {
+        "sv": [
+          "Idag står det bussar längs gatorna och släpper av folk.",
+          "Den som kliver av ser inte dig, och du ser inte den som går framför bussen.",
+          "Sakta in i tid, håll avstånd åt sidan och var beredd att stanna."
+        ],
+        "en": [
+          "Today buses are standing along the streets, letting people off.",
+          "People getting off can't see you, and you can't see who walks in front of the bus.",
+          "Slow down in time, keep your distance to the side and be ready to stop."
+        ]
+      }
     }
   ]
 }

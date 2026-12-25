@@ -166,6 +166,20 @@
       "review": "pending"
     },
     {
+      "id": "rf.trafikregler.parkering.overgangsstalle-10m",
+      "statement": {
+        "sv": "Man får inte stanna eller parkera på ett övergångsställe eller inom tio meter före det, och detsamma gäller cykelpassage och cykelöverfart.",
+        "en": "You must not stop or park on a pedestrian crossing or within ten metres before it; the same applies to cycle crossings."
+      },
+      "source": {
+        "type": "TrF",
+        "ref": "3 kap. 53 § 1",
+        "url": "https://lagen.nu/1998:1276"
+      },
+      "confidence": "high",
+      "review": "pending"
+    },
+    {
       "id": "rf.trafikregler.signalering.blinkers",
       "statement": {
         "sv": "Föraren ska i god tid visa sin avsikt med körriktningsvisare vid byte av körfält, start från vägkant och svängning.",
@@ -250,10 +264,52 @@
       "review": "pending"
     },
     {
+      "id": "rf.trafiksakerhet.anpassa-hastighet.barn",
+      "statement": {
+        "sv": "Föraren ska hålla en tillräckligt låg hastighet när fordonet närmar sig barn som uppehåller sig på eller bredvid vägen.",
+        "en": "The driver must keep a sufficiently low speed when approaching children who are on or beside the road."
+      },
+      "source": {
+        "type": "TrF",
+        "ref": "3 kap. 15 §",
+        "url": "https://lagen.nu/1998:1276"
+      },
+      "confidence": "high",
+      "review": "pending"
+    },
+    {
       "id": "rf.trafiksakerhet.anpassa-hastighet.halka",
       "statement": {
         "sv": "Föraren ska hålla en med hänsyn till omständigheterna tillräckligt låg hastighet vid halt väglag.",
         "en": "The driver must keep a speed low enough for the circumstances on slippery roads."
+      },
+      "source": {
+        "type": "TrF",
+        "ref": "3 kap. 15 §",
+        "url": "https://lagen.nu/1998:1276"
+      },
+      "confidence": "high",
+      "review": "pending"
+    },
+    {
+      "id": "rf.trafiksakerhet.anpassa-hastighet.overgangsstalle",
+      "statement": {
+        "sv": "Föraren ska hålla en med hänsyn till omständigheterna tillräckligt låg hastighet vid övergångsställen och andra platser där gående korsar vägen.",
+        "en": "The driver must keep a speed low enough for the circumstances at pedestrian crossings and other places where pedestrians cross the road."
+      },
+      "source": {
+        "type": "TrF",
+        "ref": "3 kap. 15 §",
+        "url": "https://lagen.nu/1998:1276"
+      },
+      "confidence": "high",
+      "review": "pending"
+    },
+    {
+      "id": "rf.trafiksakerhet.anpassa-hastighet.stannad-buss",
+      "statement": {
+        "sv": "Föraren ska hålla en tillräckligt låg hastighet när fordonet närmar sig en spårvagn, en buss eller en skolskjuts som stannats för passagerarnas på- eller avstigning.",
+        "en": "The driver must keep a sufficiently low speed when approaching a tram, bus or school transport that has stopped for passengers to board or alight."
       },
       "source": {
         "type": "TrF",

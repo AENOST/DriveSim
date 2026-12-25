@@ -136,6 +136,7 @@ namespace DriveSim.Game
         int LookFor(Simulation sim, int i)
         {
             string id = track.Pedestrians[i].Id; Vec2 at = sim.Pedestrians[i].Pos; int best = 0; double furthest = -1;
+            if (track.Pedestrians[i].Child != null && !track.Pedestrians[i].Child.Adult) return PedestrianFigure.ChildLook(i);
             for (int n = 0; n < 12; n++)
             {
                 int look = PedestrianFigure.LookOf(n == 0 ? id : id + "/" + n); double nearest = TwinsM;
@@ -180,7 +181,7 @@ namespace DriveSim.Game
             float yaw = 90f - (float)(st.Heading * Mathf.Rad2Deg);
             p.Yaw = p.Fresh ? yaw : Mathf.MoveTowardsAngle(p.Yaw, yaw, TurnDegS * dt);
             // Kerbs are 12 cm: up on the pavement, down on the road.
-            float y = OnCrossing(st.Pos) ? 0f : 0.12f; p.Y = p.Fresh ? y : Mathf.MoveTowards(p.Y, y, 0.55f * dt);
+            float y = OnCrossing(st.Pos) || (spec.Child != null && Vec2.Distance(st.Pos, spec.A) > (spec.Child.Adult ? -StandingBuses.WaitsM : ChildrenNear.OutM)) ? 0f : 0.12f; p.Y = p.Fresh ? y : Mathf.MoveTowards(p.Y, y, 0.55f * dt);
             Vector3 was = p.Pos; p.Pos = new Vector3((float)at.X, p.Y, (float)at.Y);
             if (dt > 0f) p.Going = p.Fresh ? Vector2.zero : Vector2.ClampMagnitude(new Vector2(p.Pos.x - was.x, p.Pos.z - was.z) / dt, 2.5f);
             Vector2 ahead = new Vector2((float)System.Math.Cos(st.Heading), (float)System.Math.Sin(st.Heading));
@@ -195,7 +196,7 @@ namespace DriveSim.Game
             }
             p.Ahead = ahead;
             // Whoever crosses is where the simulation has them; on the way to the kerb people come back to their line.
-            p.Room = st.Active ? 0f : spec.Loop != null || !ByCrossing(st.Pos) ? MostAside
+            p.Room = st.Active || spec.Child != null ? 0f : spec.Loop != null || !ByCrossing(st.Pos) ? MostAside
                 : MostAside * Mathf.Clamp01(((float)System.Math.Min(Vec2.Distance(st.Pos, spec.A), Vec2.Distance(st.Pos, spec.B)) - 0.5f) / 1.5f);
             p.WallOn = spec.Loop != null ? WallOn(spec.Loop) : 0f;
         }

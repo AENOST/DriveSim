@@ -89,6 +89,14 @@ namespace SimCore.Tests
                 Environment.Exit(failed == 0 ? 0 : 1);
             }
 
+            // Only reading the game's files, also on Android: dotnet SimCore.Tests.dll --only-files
+            if (Array.IndexOf(args, "--only-files") >= 0)
+            {
+                GameFileTests(root);
+                Console.WriteLine(failed == 0 ? "✔ files OK – " + n + " assertions" : "✖ files: " + failed + " of " + n + " assertions failed");
+                Environment.Exit(failed == 0 ? 0 : 1);
+            }
+
             // Only how the car sounds: dotnet SimCore.Tests.dll --only-sound
             if (Array.IndexOf(args, "--only-sound") >= 0)
             {
@@ -140,6 +148,30 @@ namespace SimCore.Tests
             {
                 ScenarioTests(root); if (Array.IndexOf(args, "--only-dark") < 0) ImpairedDriveTests(root); DarkDrive(root); if (Array.IndexOf(args, "--only-dark") < 0 && Array.IndexOf(args, "--no-fog") < 0) FogDrive(root);
                 Console.WriteLine(failed == 0 ? "✔ drives OK – " + n + " assertions" : "✖ drives: " + failed + " of " + n + " assertions failed");
+                Environment.Exit(failed == 0 ? 0 : 1);
+            }
+
+            // Only the danger drive with the hidden crossings: dotnet SimCore.Tests.dll --only-hidden
+            if (Array.IndexOf(args, "--only-hidden") >= 0)
+            {
+                HiddenDrive(root);
+                Console.WriteLine(failed == 0 ? "✔ hidden crossings OK – " + n + " assertions" : "✖ hidden crossings: " + failed + " of " + n + " assertions failed");
+                Environment.Exit(failed == 0 ? 0 : 1);
+            }
+
+            // Only the danger drive with the children by the road: dotnet SimCore.Tests.dll --only-children
+            if (Array.IndexOf(args, "--only-children") >= 0)
+            {
+                ChildrenDrive(root);
+                Console.WriteLine(failed == 0 ? "✔ children by the road OK – " + n + " assertions" : "✖ children by the road: " + failed + " of " + n + " assertions failed");
+                Environment.Exit(failed == 0 ? 0 : 1);
+            }
+
+            // Only the danger drive with the standing buses: dotnet SimCore.Tests.dll --only-bus
+            if (Array.IndexOf(args, "--only-bus") >= 0)
+            {
+                BusTraffic(root); BusDrive(root);
+                Console.WriteLine(failed == 0 ? "✔ standing buses OK – " + n + " assertions" : "✖ standing buses: " + failed + " of " + n + " assertions failed");
                 Environment.Exit(failed == 0 ? 0 : 1);
             }
 
@@ -1286,9 +1318,10 @@ namespace SimCore.Tests
             InstructorCarBrakeTests(root);
             EngineTests();
             CarSoundTests();
+            GameFileTests(root);
             InstructorSteeringTests(root);
             if (!noTowns) { SignallingTests(root); RerouteTests(root); PracticeAreaTests(root); CourseTests(root); LivelyLessons(root); PeopleRoundTheBlocks(root, "helastan", 1500); PeopleRoundTheBlocks(root, "storgatan", 200); }
-            ScenarioTests(root); if (!noTowns) { ImpairedDriveTests(root); DarkDrive(root); FogDrive(root); ThemeLessons(root); }
+            ScenarioTests(root); if (!noTowns) { ImpairedDriveTests(root); DarkDrive(root); FogDrive(root); HiddenDrive(root); ChildrenDrive(root); BusTraffic(root); BusDrive(root); ThemeLessons(root); }
             if (!noTowns) { HelaStan(root); Turning(root); }
 
             Console.WriteLine(failed == 0
