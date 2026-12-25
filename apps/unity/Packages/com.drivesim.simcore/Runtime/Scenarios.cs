@@ -39,6 +39,8 @@ namespace DriveSim.Sim
         public double DarkSeenM; public string DarkFactId; public int MinCrossings;
         /// <summary>Vans hide the crossings (HiddenPeople.cs), judged by this rule; null = no vans.</summary>
         public string HiddenFactId;
+        /// <summary>Children by the road (ChildrenNear.cs), judged by this rule; null = none.</summary>
+        public string ChildrenFactId; public int MinChildren;
 
         /// <summary>A drive that compares two laps, the second with this delay and blur, or on a road this slippery
         /// (ImpairedDrive.cs). No route, no points, nothing recorded; null-like 0 on every other drive.</summary>
@@ -49,7 +51,7 @@ namespace DriveSim.Sim
         public void Prepare(Track t)
         {
             if (StartRoad != null) t.StartOn(StartRoad, StartAtM);
-            t.SightM = SightM; t.SightFactId = SightFactId; t.DarkSeenM = DarkSeenM; t.DarkFactId = DarkFactId; t.HiddenFactId = HiddenFactId;
+            t.SightM = SightM; t.SightFactId = SightFactId; t.DarkSeenM = DarkSeenM; t.DarkFactId = DarkFactId; t.HiddenFactId = HiddenFactId; t.ChildrenFactId = ChildrenFactId;
         }
 
         /// <summary>The same on a copy: the track itself is not touched, so the next lesson on it is an ordinary one.</summary>
@@ -57,7 +59,7 @@ namespace DriveSim.Sim
 
         public PlanOptions Plan()
         {
-            return new PlanOptions { MinJunctions = MinDecisions, Junctions = MaxDecisions, AvoidEarlyDeadEnds = true, FastKmh = FastKmh, MinFastM = MinFastM, MinSlowM = MinSlowM, MinCrossings = MinCrossings };
+            return new PlanOptions { MinJunctions = MinDecisions, Junctions = MaxDecisions, AvoidEarlyDeadEnds = true, FastKmh = FastKmh, MinFastM = MinFastM, MinSlowM = MinSlowM, MinCrossings = MinCrossings, MinChildren = MinChildren };
         }
         public readonly List<string> Facts = new List<string>();
 
@@ -118,6 +120,12 @@ namespace DriveSim.Sim
             {
                 HiddenFactId = Json.Str(Json.Get(Json.Obj(v, "hidden_crossings"), "fact", "hidden_crossings"), "fact");
                 if (MinCrossings < 1) throw new CourseFormatException(where + ": hidden_crossings needs min_crossings of at least 1");
+            }
+            if (d.TryGetValue("children_near", out v))
+            {
+                var cn = Json.Obj(v, "children_near"); ChildrenFactId = Json.Str(Json.Get(cn, "fact", "children_near"), "fact");
+                MinChildren = (int)Json.Num(Json.Get(cn, "min", "children_near"), "min");
+                if (MinChildren < 1) throw new CourseFormatException(where + ": children_near needs min of at least 1");
             }
             if (d.TryGetValue("dark_crossings", out v))
             {

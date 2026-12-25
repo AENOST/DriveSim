@@ -308,6 +308,7 @@ namespace DriveSim.Game
             if (Seed == 0) Debug.Log("Traffic seed " + simSeed + " (set TrackRunner.Seed to this to repeat the run)");
             // The trees, lamp posts and houses the town is dressed with are solid (Kirill, 2026-12-14).
             var solids = town != null && town.BuiltFor == track.Id && town.Solids.Count > 0 ? town.Solids : null;
+            if (track.ChildrenFactId != null) ChildrenNear.Place(track, simSeed, solids);   // a danger drive: children by the road
             if (track.HiddenFactId != null)   // a danger drive: vans that hide the crossings, solid and drawn like the town's own
             {
                 HiddenPeople.Park(track, simSeed, solids); solids = HiddenPeople.Solids(track, solids);
@@ -661,7 +662,12 @@ namespace DriveSim.Game
             if (PlanRoute)
             {
                 uint seed = RouteSeed != 0 ? RouteSeed : (uint)UnityEngine.Random.Range(1, int.MaxValue);
-                Lesson planned = track.Network != null ? RoutePlanner.Plan(track, seed, new PlanOptions { MinJunctions = MinDecisions, Junctions = Mathf.Max(MinDecisions, MaxDecisions), AvoidEarlyDeadEnds = true }) : null;
+                Lesson planned = track.Network != null ? RoutePlanner.Plan(track, seed, Step != null ? Step.Drive.Plan() : new PlanOptions { MinJunctions = MinDecisions, Junctions = Mathf.Max(MinDecisions, MaxDecisions), AvoidEarlyDeadEnds = true }) : null;
+                if (planned == null && track.Children != null)   // trees and houses left too few places for children: meet those there are
+                {
+                    var fewer = Step.Drive.Plan(); fewer.MinChildren = 0; planned = RoutePlanner.Plan(track, seed, fewer);
+                    Debug.LogWarning("Too few places with children for a whole route: " + track.Children.Count);
+                }
                 if (planned == null) { error = "This track has no road network a route can be planned on."; Debug.LogError(error); return; }
                 Debug.Log("Planned route, seed " + seed + ": " + planned.Steps.Count + " steps");
                 lesson = new LessonRun(planned, sim);   // first Observe (the intro) waits for StartDriving

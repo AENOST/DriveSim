@@ -159,6 +159,7 @@ namespace DriveSim.Sim
         public PedestrianState PedestrianAt(int i, double t)
         {
             var p = Track.Pedestrians[i];
+            if (p.Child != null) return ChildAt(i, t);
             if (p.Loop != null) return OnLoopAt(p, t + pedOffset[i]);
             return p.RoamOn.HasValue ? RoamingAt(p, t + pedOffset[i], pedSeed + (uint)i * 7919u) : PedestrianAt(p, t + pedOffset[i]);
         }

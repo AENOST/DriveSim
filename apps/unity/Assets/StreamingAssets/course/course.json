@@ -241,6 +241,30 @@
           "Ask yourself who might step out from behind them, and slow down in time."
         ]
       }
+    },
+    {
+      "id": "t8.barn", "theme": true,
+      "track": "track.town.storgatan.001.json",
+      "min_decisions": 4, "max_decisions": 7,
+      "children_near": {
+        "fact": "rf.trafiksakerhet.anpassa-hastighet.barn", "min": 3,
+        "note": "Prototype. Teaching choices: where the children stand, that one in three places has a child who runs out, and that the car should be able to stop 3 m before them, judged 18 m away. Never shown as a limit."
+      },
+      "facts": ["rf.trafiksakerhet.anpassa-hastighet.barn"],
+      "title": { "sv": "Barn vid vägen", "en": "Children by the road" },
+      "goal": { "sv": "Barn leker vid vägen. Sänk farten i tid, så att du hinner stanna om någon springer ut.", "en": "Children play by the road. Slow down in time, so that you can stop if one of them runs out." },
+      "intro": {
+        "sv": [
+          "Idag leker det barn längs gatorna.",
+          "Barn tänker inte på trafiken när de leker. En boll kan rulla ut, och någon springer efter.",
+          "Släpp gasen så fort du ser dem, och var beredd att bromsa."
+        ],
+        "en": [
+          "Today children are playing along the streets.",
+          "Children don't think about traffic when they play. A ball can roll out, and someone runs after it.",
+          "Ease off as soon as you see them, and be ready to brake."
+        ]
+      }
     }
   ]
 }

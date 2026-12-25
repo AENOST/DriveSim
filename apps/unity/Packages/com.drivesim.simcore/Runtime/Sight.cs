@@ -62,7 +62,7 @@ namespace DriveSim.Sim
 
         void JudgeSight()
         {
-            JudgeDarkCrossings(); JudgeHiddenCrossings();
+            JudgeDarkCrossings(); JudgeHiddenCrossings(); JudgeChildren();
             if (Track.SightM <= 0) return;
             double kmh = Math.Abs(Ego.Speed) * 3.6, safe = Sight.SafeKmh(Track.SightM), limit, tol;
             // A test only where the sign would let the driver go faster than they can see.

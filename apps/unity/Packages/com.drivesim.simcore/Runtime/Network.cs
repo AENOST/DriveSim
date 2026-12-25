@@ -142,6 +142,8 @@ namespace DriveSim.Sim
         public double MinSlowM = 0;
         /// <summary>At least this many zebra crossings on the way (0 = does not matter).</summary>
         public int MinCrossings = 0;
+        /// <summary>At least this many places with children by the road, in the learner's own direction (Track.Children).</summary>
+        public int MinChildren = 0;
     }
 
     public static class RoutePlanner
@@ -174,7 +176,8 @@ namespace DriveSim.Sim
         {
             return (opt.MinFastM <= 0 || driven.FastM + FastMetres(t, l, opt.FastKmh) >= opt.MinFastM)
                 && (opt.MinSlowM <= 0 || driven.SlowM + SlowMetres(t, l, opt.FastKmh) >= opt.MinSlowM)
-                && (opt.MinCrossings <= 0 || driven.Crossings + CrossingsOnWay(t, l) >= opt.MinCrossings);
+                && (opt.MinCrossings <= 0 || driven.Crossings + CrossingsOnWay(t, l) >= opt.MinCrossings)
+                && (opt.MinChildren <= 0 || driven.Children + ChildrenOnWay(t, l) >= opt.MinChildren);
         }
 
         /// <summary>How many metres of the planned way have this limit or a higher one.</summary>
@@ -194,6 +197,20 @@ namespace DriveSim.Sim
         {
             var way = RouteOutline.Of(t, plan, 2); int n = 0;
             foreach (var c in t.Crossings) { Vec2 m = (c.A + c.B) * 0.5; if (way.Exists(p => Vec2.Distance(p, m) < (c.B - c.A).Length / 2)) n++; }
+            return n;
+        }
+
+        /// <summary>How many places with children the planned way comes up to, on their side of the road.</summary>
+        public static int ChildrenOnWay(Track t, Lesson plan)
+        {
+            if (t.Children == null) return 0;
+            var way = RouteOutline.Of(t, plan, 2); int n = 0;
+            foreach (var c in t.Children)
+                for (int i = 1; i < way.Count; i++)
+                {
+                    Vec2 d = way[i] - way[i - 1];
+                    if (Vec2.Distance(way[i], c.InLane) < 3 && d.X * Math.Cos(c.Heading) + d.Y * Math.Sin(c.Heading) > 0.9 * d.Length) { n++; break; }
+                }
             return n;
         }
 

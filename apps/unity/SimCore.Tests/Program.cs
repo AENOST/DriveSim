@@ -150,6 +150,14 @@ namespace SimCore.Tests
                 Environment.Exit(failed == 0 ? 0 : 1);
             }
 
+            // Only the danger drive with the children by the road: dotnet SimCore.Tests.dll --only-children
+            if (Array.IndexOf(args, "--only-children") >= 0)
+            {
+                ChildrenDrive(root);
+                Console.WriteLine(failed == 0 ? "✔ children by the road OK – " + n + " assertions" : "✖ children by the road: " + failed + " of " + n + " assertions failed");
+                Environment.Exit(failed == 0 ? 0 : 1);
+            }
+
             // Only the themes after the course: dotnet SimCore.Tests.dll --only-themes
             if (Array.IndexOf(args, "--only-themes") >= 0)
             {
@@ -1287,7 +1295,7 @@ namespace SimCore.Tests
             GameFileTests(root);
             InstructorSteeringTests(root);
             if (!noTowns) { RerouteTests(root); PracticeAreaTests(root); CourseTests(root); LivelyLessons(root); PeopleRoundTheBlocks(root, "helastan", 1500); PeopleRoundTheBlocks(root, "storgatan", 200); }
-            ScenarioTests(root); if (!noTowns) { ImpairedDriveTests(root); DarkDrive(root); FogDrive(root); HiddenDrive(root); ThemeLessons(root); }
+            ScenarioTests(root); if (!noTowns) { ImpairedDriveTests(root); DarkDrive(root); FogDrive(root); HiddenDrive(root); ChildrenDrive(root); ThemeLessons(root); }
             if (!noTowns) { HelaStan(root); Turning(root); }
 
             Console.WriteLine(failed == 0

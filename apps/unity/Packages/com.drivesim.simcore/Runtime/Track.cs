@@ -61,6 +61,8 @@ namespace DriveSim.Sim
         public double PauseAtM, PauseS;
         /// <summary>With a loop: people with the same group walk together and share this run's offset. Empty: alone.</summary>
         public string Group;
+        /// <summary>A child playing by the road (ChildrenNear.cs), instead of a walk; null = everybody else.</summary>
+        public ChildSpec Child;
         public double WalkS { get { return Vec2.Distance(A, B) / (SpeedKmh / 3.6); } }
     }
 
@@ -238,6 +240,8 @@ namespace DriveSim.Sim
         public double DarkSeenM; public string DarkFactId;
         /// <summary>Vans parked before zebra crossings (HiddenPeople.Park), and the rule the drive is judged by; null = none.</summary>
         public List<ParkedVan> ParkedVans; public string HiddenFactId;
+        /// <summary>Children by the road (ChildrenNear.Place), and the rule the drive is judged by; null = none.</summary>
+        public List<ChildrenSpot> Children; public string ChildrenFactId;
         public Dictionary<string, Lane> Lanes = new Dictionary<string, Lane>();
         public Dictionary<string, Zone> Zones = new Dictionary<string, Zone>();
         public Dictionary<string, Vec2> ConflictPoints = new Dictionary<string, Vec2>();

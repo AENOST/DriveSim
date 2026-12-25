@@ -234,6 +234,20 @@
       "review": "pending"
     },
     {
+      "id": "rf.trafiksakerhet.anpassa-hastighet.barn",
+      "statement": {
+        "sv": "Föraren ska hålla en tillräckligt låg hastighet när fordonet närmar sig barn som uppehåller sig på eller bredvid vägen.",
+        "en": "The driver must keep a sufficiently low speed when approaching children who are on or beside the road."
+      },
+      "source": {
+        "type": "TrF",
+        "ref": "3 kap. 15 §",
+        "url": "https://lagen.nu/1998:1276"
+      },
+      "confidence": "high",
+      "review": "pending"
+    },
+    {
       "id": "rf.trafiksakerhet.anpassa-hastighet.halka",
       "statement": {
         "sv": "Föraren ska hålla en med hänsyn till omständigheterna tillräckligt låg hastighet vid halt väglag.",

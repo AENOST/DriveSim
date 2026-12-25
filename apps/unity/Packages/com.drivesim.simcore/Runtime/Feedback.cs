@@ -102,6 +102,9 @@ namespace DriveSim.Sim
             { Simulation.HiddenCrossingFault, (f, r, sv) => double.IsNaN(f.Measured) ? null : sv
                 ? "Du körde förbi skåpbilen mot övergångsstället i " + N0(f.SpeedKmh) + " km/h. Då behöver du ungefär " + N0(f.Measured) + " meter för att stanna, och den som är på väg ut bakom skåpbilen syns först på kortare håll än så."
                 : "You passed the van towards the crossing at " + N0(f.SpeedKmh) + " km/h. At that speed you need about " + N0(f.Measured) + " metres to stop, and someone coming out from behind the van is seen only closer than that." },
+            { Simulation.ChildrenFault, (f, r, sv) => double.IsNaN(f.Measured) ? null : sv
+                ? "Du närmade dig barnen vid vägen i " + N0(f.SpeedKmh) + " km/h. Då behöver du ungefär " + N0(f.Measured) + " meter för att stanna. Du hade inte hunnit om något av dem sprungit ut."
+                : "You came up to the children by the road at " + N0(f.SpeedKmh) + " km/h. At that speed you need about " + N0(f.Measured) + " metres to stop. You would not have made it if one of them had run out." },
             { "must_stop_at_signal", (f, r, sv) =>
                 {
                     if (double.IsNaN(f.Measured)) return null;
