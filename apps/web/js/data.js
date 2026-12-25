@@ -541,6 +541,7 @@
       smallBank: T('Just nu finns det bara ett begränsat antal frågor, så du får ofta samma frågor i ny ordning.', 'There is currently a limited number of questions, so you will often see the same questions in a new order.'),
       start: T('Starta provet', 'Start the test'),
       resume: T('Fortsätt pågående prov', 'Resume test in progress'),
+      expired: T('Tiden är slut. Lämna in provet för att se resultatet.', 'Time is up. Hand in the test to see your result.'),
       resumeInfo: T('Du har ett prov som pågår.', 'You have a test in progress.'),
       startNew: T('Börja ett nytt prov', 'Start a new test'),
       history: T('Dina senaste prov', 'Your recent tests'),

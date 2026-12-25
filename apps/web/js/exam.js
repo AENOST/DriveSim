@@ -17,7 +17,7 @@
   let exam = null;         // { session, itemIds, optionOrder, answers, unsent, flags, i, startedAt, done, endedAt, result, view }
   let busy = null;         // 'starting' | 'finishing' while a request is out
   let message = null;      // an error to show on the intro or the overview
-  let sendChain = Promise.resolve();   // answers go to the server one at a time, in order, so the last one wins
+  let sendChain = Promise.resolve();   // serialize flushes so edits to the same question arrive in order
   let tick = null;
   let lastAnnounced = null;
   let screen = 'none';     // 'intro' | 'question' | 'overview' | 'result'
@@ -46,6 +46,7 @@
   const E = k => tx(D.UI.ex[k]);
   const area = a => tx(D.UI.ex.areas[a]);
   const secondsLeft = () => Core.secondsLeft(BP, exam.startedAt, Date.now());
+  const expired = s => s.closed || s.timeUp || Core.secondsLeft(BP, s.startedAt, Date.now()) <= 0;
   const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   const q = () => byId.get(exam.itemIds[exam.i]);
   const answeredCount = () => exam.itemIds.filter(id => exam.answers[id]).length;
@@ -72,23 +73,29 @@
     if (ctx.inExam() && !ctx.isSettings()) question();
   }
 
-  /** Send every answer not yet confirmed, one at a time. Resolves to true when the server has them all. */
+  /** Try one answer first (the session may have closed), then drain distinct questions
+   * in small batches. Later edits wait for this flush and stay queued until acknowledged. */
   function flush() {
+    const current = exam;
     sendChain = sendChain.then(async () => {
-      for (const id of Object.keys((exam && exam.unsent) || {})) {
-        if (!exam || exam.closed) return;   // the server has said no more answers: do not keep asking
-        const opt = exam.unsent[id], sid = exam.session;
-        const r = await ctx.sync.rpc('exam_answer', { p_session: sid, p_item: id, p_option: opt });
-        if (!exam || exam.session !== sid) return;
-        if (r.ok) { if (exam.unsent[id] === opt) delete exam.unsent[id]; }
-        else { if (r.error === 'closed') exam.closed = true; break; }   // stop at the first failure; keep the rest queued
+      if (exam !== current || current.closed || current.done) return;
+      const ids = Object.keys(current.unsent);
+      for (let size = 1; ids.length; size = 4) {
+        const saved = await Promise.all(ids.splice(0, size).map(async id => {
+          const opt = current.unsent[id];
+          const r = await ctx.sync.rpc('exam_answer', { p_session: current.session, p_item: id, p_option: opt });
+          if (r.ok && current.unsent[id] === opt) delete current.unsent[id];
+          if (r.error === 'closed') current.closed = true;
+          return r.ok;
+        }));
+        if (exam !== current) return;
+        if (saved.includes(false)) break;
       }
-      if (exam) { persist(); showSaveState(); }
-      // The server's deadline is the one that counts. If it has closed the session while this device's clock still
-      // shows time left (a slow or changed clock), hand in now rather than let the learner answer into nothing.
-      if (exam && exam.closed && !exam.done && !busy) setTimeout(() => finish(true), 0);
+      persist(); showSaveState();
+      // The server can close the session before the device clock reaches zero.
+      if (current.closed && !busy) setTimeout(() => { if (exam === current && !current.timeUp) finish(true); }, 0);
     });
-    return sendChain.then(() => !!exam && Object.keys(exam.unsent).length === 0);
+    return sendChain.then(() => exam === current && Object.keys(current.unsent).length === 0);
   }
   function choose(opt) {
     const id = q().id; exam.answers[id] = opt; exam.unsent[id] = opt; question();
@@ -108,7 +115,7 @@
     ctx.storage.removeItem(OLD_KEY);
     const hist = (ctx.load().exams || []).filter(h => h.verified).slice(-5).reverse();   // only results the server computed
     const small = Bank.items.length < BP.total * 3;
-    const resumable = saved && Core.secondsLeft(BP, saved.startedAt, Date.now()) > 0;
+    const ended = saved && expired(saved);
     ctx.app.innerHTML = `<section class="exintro">
       <button class="ghost" data-ex="menu"><span class="arrow" aria-hidden="true">←</span> ${E('toMenu')}</button>
       <h2>🎓 ${E('title')}</h2>
@@ -120,13 +127,13 @@
         : `${root.navigator && root.navigator.onLine === false ? `<p class="note" data-exgate="offline">${E('offline')}</p>` : ''}
           ${message ? `<p class="note" role="alert" data-exerror>${message}</p>` : ''}
           ${busy === 'starting' ? `<p class="muted" data-exbusy>${E('starting')}</p>`
-          : resumable ? `<div class="resume"><p>${E('resumeInfo')} <b>${E('timeLeft')}: ${fmt(Core.secondsLeft(BP, saved.startedAt, Date.now()))}</b></p>
-            <button class="primary" data-ex="resume">${E('resume')}</button>
+          : saved ? `<div class="resume"><p>${ended ? E('expired') : E('resumeInfo') + ' ' + E('timeLeft') + ': ' + fmt(Core.secondsLeft(BP, saved.startedAt, Date.now()))}</p>
+            <button class="primary" data-ex="resume">${E(ended ? 'finish' : 'resume')}</button>
             <button class="ghost" data-ex="new">${E('startNew')}</button></div>`
           : `<button class="primary" data-ex="new">${E('start')}</button>`}`}
       ${hist.length ? `<section class="exhist"><h3>${E('history')}</h3><ul>${hist.map(h => `<li><span>${new Date(h.at).toLocaleDateString(L())}</span><b>${h.correct}/${h.total}</b><span class="${h.pass ? 'pass' : 'fail'}">${h.pass ? E('passedShort') : E('failedShort')}</span></li>`).join('')}</ul></section>` : ''}
     </section>`;
-    pending = resumable ? saved : null; exam = null;
+    pending = saved; exam = null;
   }
 
   function question() {
@@ -160,16 +167,20 @@
 
   function overview(confirm) {
     screen = 'overview'; exam.view = 'overview';
+    const ended = expired(exam);
     const un = exam.itemIds.length - answeredCount();
     ctx.app.innerHTML = `<section class="exam">
       <div class="exbar"><h2 class="exqn" id="overviewTitle">${E('overview')}</h2><span class="extimer" id="extimer" role="timer" aria-live="off" aria-label="${E('timeLeft')}">⏱ ${fmt(secondsLeft())}</span></div>
       <p class="exsum"><b>${answeredCount()}</b> ${E('answered')} · <b>${un}</b> ${E('unansweredN')} · <b>${flaggedCount()}</b> ${E('flaggedN')}</p>
       <div class="grid" role="group" aria-labelledby="overviewTitle">${exam.itemIds.map((id, n) => {
         const cls = ['cell', exam.answers[id] ? 'done' : '', exam.flags[id] ? 'flag' : '', n === exam.i ? 'cur' : ''].join(' ');
-        return `<button type="button" aria-current="${n === exam.i}" class="${cls}" data-goto="${n}" aria-label="${E('qOf')} ${n + 1}${exam.answers[id] ? ', ' + E('answered') : ', ' + E('noAnswer')}${exam.flags[id] ? ', ' + E('flaggedN') : ''}">${n + 1}</button>`;
+        return `<button type="button" aria-current="${n === exam.i}" class="${cls}" data-goto="${n}"${busy || ended ? ' disabled' : ''} aria-label="${E('qOf')} ${n + 1}${exam.answers[id] ? ', ' + E('answered') : ', ' + E('noAnswer')}${exam.flags[id] ? ', ' + E('flaggedN') : ''}">${n + 1}</button>`;
       }).join('')}</div>
       ${message ? `<p class="note" role="alert" data-exerror>${message}</p>` : ''}
-      ${busy === 'finishing' ? `<p class="muted" data-exbusy>${E('finishing')}</p>` : confirm ? `<div class="confirm" role="alertdialog" aria-labelledby="cft"><h3 id="cft">${E('confirmTitle')}</h3>
+      ${busy === 'finishing' ? `<p class="muted" data-exbusy>${E('finishing')}</p>`
+        : ended ? `<p>${E('expired')}</p><button class="primary" data-ex="finish-yes">${E('finish')}</button>
+          <button class="ghost" data-ex="menu">${E('toMenu')}</button>`
+        : confirm ? `<div class="confirm" role="alertdialog" aria-labelledby="cft"><h3 id="cft">${E('confirmTitle')}</h3>
          <p>${un} ${E('unansweredN')} · ${flaggedCount()} ${E('flaggedN')}. ${E('confirmBody')}</p>
          <button class="primary" data-ex="finish-yes">${E('confirmYes')}</button>
          <button class="ghost" data-ex="overview">${E('confirmNo')}</button></div>`
@@ -183,17 +194,26 @@
   async function finish(timeUp) {
     stopTick();
     if (!exam || exam.done || busy) return;
-    exam.timeUp = exam.timeUp || !!timeUp;
-    busy = 'finishing'; message = null; if (ctx.inExam() && !ctx.isSettings()) overview(true);
+    exam.timeUp = !!timeUp || !!expired(exam);
+    busy = 'finishing'; message = null; exam.view = 'overview'; persist();
+    if (ctx.inExam() && !ctx.isSettings()) overview(true);
     const saved = await flush();
     if (!exam) { busy = null; return; }
     // Past the deadline the server takes no more answers: hand in what it has, and say how many did not make it.
+    if (expired(exam)) exam.timeUp = true;
     if (!saved && !exam.closed) { busy = null; message = E('errUnsaved'); if (ctx.inExam() && !ctx.isSettings()) overview(true); return; }
     const r = await ctx.sync.rpc('exam_finish', { p_session: exam.session });
-    busy = null;
-    if (!exam) return;
-    if (!r.ok) { message = errText(r.error); if (ctx.inExam() && !ctx.isSettings()) overview(true); return; }
+    if (!exam) { busy = null; return; }
+    if (expired(exam)) exam.timeUp = true;
     const d = r.data || {}, review = Array.isArray(d.review) ? d.review : [];
+    if (!r.ok || d.session !== exam.session || d.total !== exam.itemIds.length ||
+        !Number.isInteger(d.score) || d.score < 0 || d.score > d.total ||
+        !Number.isInteger(d.pass_mark) || typeof d.passed !== 'boolean' ||
+        review.length !== d.total || !review.every((x, i) => x && x.item === exam.itemIds[i])) {
+      busy = null; message = errText(r.error);
+      if (ctx.inExam() && !ctx.isSettings()) overview(true);
+      return;
+    }
     const byArea = {};
     review.forEach(x => {
       const it = byId.get(x.item); if (!it) return;
@@ -202,7 +222,7 @@
     });
     exam.result = {
       correct: d.score, total: d.total, pass: d.passed === true, passMark: d.pass_mark,
-      percent: d.total ? Math.round((d.score / d.total) * 100) : 0, byArea,
+      percent: Math.round((d.score / d.total) * 100), byArea,
       review: review.map(x => ({ item: x.item, chosen: x.chosen == null ? null : x.chosen, correct: x.correct })),
       lost: Object.keys(exam.unsent).length
     };
@@ -212,7 +232,7 @@
       p.exams = (p.exams || []).concat([row]).slice(-20);
       p.best.exam = Math.max(p.best.exam || 0, d.score);
     });
-    persist();
+    busy = null; persist();
     if (ctx.inExam() && !ctx.isSettings()) result();
   }
 
@@ -252,6 +272,7 @@
   /* ---------- clock ---------- */
   function startTick() {
     stopTick();
+    if (busy || exam.closed || exam.timeUp) return;
     tick = setInterval(() => {
       if (!exam || exam.done) { stopTick(); return; }
       const s = secondsLeft();
@@ -270,12 +291,19 @@
   function render() {
     if (!exam) { if (screen === 'none') return; intro(); return; }
     if (exam.done) { result(); return; }
+    if (busy || exam.timeUp || exam.closed) { overview(true); return; }
     if (secondsLeft() <= 0) { finish(true); return; }
-    if (exam.view === 'overview') overview(); else question();
+    if (exam.view === 'overview') overview(!!message); else question();
   }
 
   function onClick(e) {
-    if (!ctx.inExam()) return;
+    if (!ctx.inExam() || ctx.isSettings() || busy) return;
+    if (exam && !exam.done && expired(exam)) {
+      const action = e.target.closest('[data-ex]');
+      if (action && action.dataset.ex === 'menu') ctx.home();
+      else if (!exam.timeUp || (action && action.dataset.ex === 'finish-yes')) finish(true);
+      return;
+    }
     const opt = e.target.closest('[data-opt]');
     if (opt && screen === 'question') { choose(opt.dataset.opt); return; }
     const g = e.target.closest('[data-goto]');
@@ -285,7 +313,11 @@
       case 'menu': ctx.home(); break;
       case 'new': startNew(); break;
       case 'signin': if (ctx.openAccount) ctx.openAccount(); break;
-      case 'resume': exam = pending; lastAnnounced = null; render(); if (exam && !exam.done) flush(); break;
+      case 'resume':
+        exam = pending; lastAnnounced = null; message = null;
+        if (expired(exam)) finish(true);
+        else { question(); flush(); }
+        break;
       case 'prev': go(exam.i - 1); break;
       case 'next': go(exam.i + 1); break;
       case 'flag': exam.flags[q().id] = !exam.flags[q().id]; if (!exam.flags[q().id]) delete exam.flags[q().id]; question(); break;
@@ -297,7 +329,7 @@
   }
 
   function onKey(e) {
-    if (!ctx.inExam() || ctx.isSettings() || screen !== 'question' || !exam || exam.done) return;
+    if (!ctx.inExam() || ctx.isSettings() || screen !== 'question' || !exam || exam.done || busy || expired(exam)) return;
     if (/^[1-4]$/.test(e.key)) { const order = exam.optionOrder[q().id]; const id = order[Number(e.key) - 1]; if (id) choose(id); }
     else if (e.key === 'ArrowRight') { e.preventDefault(); go(exam.i + 1); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); go(exam.i - 1); }
@@ -308,7 +340,9 @@
     ctx = c;
     ctx.app.addEventListener('click', onClick);
     document.addEventListener('keydown', onKey);
-    // an exam left running in another session / before a reload is resumed from the intro screen
+    root.addEventListener('online', () => {
+      if (exam && !exam.done && exam.timeUp && !busy && message) finish(true);
+    });
   }
   function open() { exam = null; message = null; intro(); }
   /** Leave the exam area (menu): stop the clock; an unfinished exam stays saved and can be resumed. */
