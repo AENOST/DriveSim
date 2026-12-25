@@ -75,7 +75,8 @@ namespace DriveSim.Game
 
         void Update()
         {
-            if (crew == null || Runner == null || Runner.Sim == null) return;
+            if (crew == null || Runner == null) return;
+            if (Runner.Sim == null) { if (shown) Sleep(); return; }   // between two lessons
             var ego = Runner.Sim.Ego;
             // Sim: positive steer is to the left. Seen from the seat, a left turn of the wheel is counter-clockwise.
             // Eased: the simulation turns the road wheels faster than any arms could turn this.

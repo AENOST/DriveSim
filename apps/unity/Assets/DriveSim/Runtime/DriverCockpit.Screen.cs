@@ -37,7 +37,7 @@ namespace DriveSim.Game
 
         void ScreenMap(bool reverse)
         {
-            screenOn = Mathf.Min(StartUpS, (float)Runner.Sim.Time);   // starts up with the car, not with the view
+            screenOn = Mathf.Clamp(Runner.EngineSeconds, 0f, StartUpS);   // starts up with the car, not with the view
             if (map == null) return;
             if (maps == null) maps = Runner.GetComponent<Minimap>();
             bool on = maps != null && GameSettings.Minimap && !reverse && maps.Map.Ensure(Runner, maps.ViewM);

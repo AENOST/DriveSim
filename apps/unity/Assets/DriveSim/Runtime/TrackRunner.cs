@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace DriveSim.Game
 {
-    public sealed class TrackRunner : MonoBehaviour
+    public sealed partial class TrackRunner : MonoBehaviour
     {
         [Tooltip("File name under Assets/StreamingAssets/tracks, e.g. track.roundabout.yield.001.json")]
         public string TrackFile = "track.roundabout.yield.001.json";
@@ -168,7 +168,7 @@ namespace DriveSim.Game
             BlurredSight.Set(0f);
             sim = null; lesson = null; laps = null; secondLap = null; Report = null; error = null; Waiting = false; JustOpened = null;
             eventsSeen = 0; crashesSeen = 0; accumulator = 0; clock = 0; Aborted = false;
-            intro = null;
+            intro = null; ParkCar();
             if (Restarted != null) Restarted();
             Begin();
         }
@@ -457,6 +457,7 @@ namespace DriveSim.Game
         /// <summary>The clock starts: at once, or after the teacher's introduction.</summary>
         void SetOff()
         {
+            if (AskToStart()) return;   // comes back here once the learner has started the car and chosen D
             if (lesson != null) lesson.Observe();
             Speak();
         }
@@ -609,6 +610,7 @@ namespace DriveSim.Game
                 if (intro.Done) SkipIntro();
                 return;
             }
+            if (StartingCar) { StepCarStart(); return; }
             // Fixed-step catch-up: the simulation must never see a variable dt, or replays stop matching.
             accumulator += Time.deltaTime;
             int guard = 0;
@@ -912,9 +914,11 @@ namespace DriveSim.Game
                 if (ShowInstructorText || laps != null) CardLabel(bottom, IntroLine(intro.Line, sv));
                 // Above the card, clear of the half as high again it may grow to.
                 float iw = Mathf.Min(bottom.width, u * 4.2f);
-                if (GUI.Button(new Rect(bottom.xMax - iw, bottom.yMax - bottom.height * 1.5f - u * 1.1f, iw, u * 0.95f), sv ? "Hoppa över och kör" : "Skip and drive", GameUI.Button)) SkipIntro();
+                if (GUI.Button(new Rect(bottom.xMax - iw, bottom.yMax - bottom.height * 1.5f - u * 1.1f, iw, u * 0.95f), sv ? "Hoppa över" : "Skip", GameUI.Button)) SkipIntro();
                 return;
             }
+            // Also with the instructor's words switched off: the lesson waits for this.
+            if (StartingCar) { if (carStart.Asking != null) CardLabel(bottom, CarStart.Line(carStart.Asking, sv)); return; }
 
             if (!ShowInstructorText && laps == null) return;
             Color keep = GUI.color;
