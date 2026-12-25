@@ -2009,3 +2009,34 @@ html[data-theme="light"] .rm-home {
   /* the junction opened under a wrong theory answer (js/situation.js) */
   .situation-open .board { width: min(100%, clamp(170px, 38svh, 340px)); }
 }
+
+/* Phone touch targets and small labels. dashboard.css loads after this sheet. */
+@media (max-width: 520px) {
+  .ghost, .primary, .linkbtn, .choice, .cell, .dash-streak, .segmented button { min-height: 44px; }
+  .choice kbd, .rtag, .rmmap[data-rmmap] .rm-best,
+  .chatlist .msgrow .mtime, .chatlist .msgrow .ghost.tiny,
+  .dashboard-bottom-nav .dash-nav-btn span,
+  .dash-home-grid .rm-home--dashboard .rm-home-count,
+  .dash-home-grid .rm-home--dashboard .rm-home-scenario-note { font-size: .75rem; }
+
+  .dash-home-grid .rm-home--dashboard .rm-home-micro-node {
+    font-size: .75rem;
+    flex-basis: 18px;
+    min-width: min-content;
+    height: 18px;
+  }
+
+  html[data-theme="light"] #mobileNav .dash-nav-btn[aria-current="page"] {
+    background: var(--card2);
+    color: var(--accentink);
+  }
+
+  .chatlist .reportform select { min-height: 44px; font: inherit; }
+  .chatlist .msgrow { gap: 0; }
+  .chatlist:has(.msgrow) { padding-block: 0; gap: .55rem; }
+
+  /* Keep Replay and Next inside the junction feedback card, even in Swedish. */
+  .run:has(#board) .panel { padding-inline: .8rem; }
+  .run:has(#board) .fb { margin-top: .55rem; padding-inline: .75rem; }
+  .run:has(#board) .fbrow button { padding-inline: .55rem; white-space: normal; }
+}
