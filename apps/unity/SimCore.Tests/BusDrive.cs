@@ -78,7 +78,7 @@ namespace SimCore.Tests
             var usual = path.Kmh.ToArray(); double since = double.NaN;
             return sim =>
             {
-                bool seen = t.Buses.Exists(b => b.Runner >= 0 && sim.Pedestrians[b.Runner].Active && Vec2.Distance(sim.Pedestrians[b.Runner].Pos, t.Pedestrians[b.Runner].A) > 2.6);
+                bool seen = t.Buses.Exists(b => b.Runner >= 0 && sim.Pedestrians[b.Runner].Active && Vec2.Distance(sim.Pedestrians[b.Runner].Pos, t.Pedestrians[b.Runner].A) > 2.7);
                 if (!seen) { if (!double.IsNaN(since)) for (int i = 0; i < usual.Length; i++) path.Kmh[i] = usual[i]; since = double.NaN; return; }
                 if (double.IsNaN(since)) since = sim.Time;
                 if (sim.Time - since >= 1.0) for (int i = 0; i < usual.Length; i++) path.Kmh[i] = 0;
@@ -94,7 +94,7 @@ namespace SimCore.Tests
             Ok(StandingBuses.SafeKmh > 15 && StandingBuses.SafeKmh < 30, "bus: seen from " + StandingBuses.SeenM(StandingBuses.LaneM).ToString("0.0") + " m, enough at " + StandingBuses.SafeKmh.ToString("0") + " km/h");
             string bad = "", hit = "", log = ""; int leastMet = 99, caught = 0, tooFast = 0, met = 0, ran = 0, ranFast = 0, strengths = 0, practise = 0; bool explained = false;
             var book = FactBook.Parse(File.ReadAllText(Path.Combine(sa, "facts/rule-facts.json")));
-            for (uint sd = 1; sd <= 6; sd++)
+            foreach (uint sd in new uint[] { 1, 2, 3, 4, 5, 6, 15 })   // 15: a car passed just as somebody should have set off (2026-12-25)
                 foreach (bool eases in new[] { true, false })
                 {
                     var tr = load(sd); var plan = RoutePlanner.Plan(tr, sd * 2654435761u, st.Drive.Plan());
@@ -123,8 +123,8 @@ namespace SimCore.Tests
             Ok(hit == "" && ran > 0 && ranFast > 0, "bus: nobody is hit and no bus is touched, though " + ran + " and " + ranFast + " stepped out" + hit);
             Ok(leastMet >= 2, "bus: every drive passes at least " + leastMet + " buses");
             Ok(bad == "", "bus: passing slowly, with a second to react, passes without a fault or the instructor's brake" + bad);
-            Ok(caught >= 5 && tooFast >= 8, "bus: keeping to the sign is caught (" + tooFast + " of " + met + " times, in " + caught + " of 6 drives)");
-            Ok(strengths == 6 && practise == caught && explained, "bus: the summary says which it was (" + strengths + ", " + practise + ")");
+            Ok(caught >= 5 && tooFast >= 8, "bus: keeping to the sign is caught (" + tooFast + " of " + met + " times, in " + caught + " of 7 drives)");
+            Ok(strengths == 7 && practise == caught && explained, "bus: the summary says which it was (" + strengths + ", " + practise + ")");
         }
     }
 }
