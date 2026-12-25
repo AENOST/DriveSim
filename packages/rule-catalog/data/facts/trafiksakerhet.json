@@ -254,8 +254,8 @@
     "area": "trafiksakerhet",
     "topic": "bilbalte",
     "statement": {
-      "sv": "Ett barn under tre år får inte färdas i ett fordon där det inte går att använda en särskild skyddsanordning för barn, med undantag för tillfällig färd i taxi.",
-      "en": "A child under three may not travel in a vehicle where a child restraint cannot be used, except for a short taxi journey."
+      "sv": "Ett barn under tre år får inte färdas i ett fordon där det inte går att använda en särskild skyddsanordning för barn, med undantag för tillfällig färd i taxi under korta sträckor. Då får barnet inte sitta i framsätet.",
+      "en": "A child under three may not travel in a vehicle where a child restraint cannot be used, except for an occasional short taxi journey. The child may then not sit in the front seat."
     },
     "source": {
       "type": "TrF",
@@ -264,8 +264,8 @@
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-02",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Primary text read via lagen.nu"
     },
     "review": "pending",
     "notes": "Even in the taxi exception the child may not sit in the front seat."
