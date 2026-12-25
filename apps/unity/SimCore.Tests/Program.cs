@@ -71,6 +71,16 @@ namespace SimCore.Tests
                 Environment.Exit(failed == 0 ? 0 : 1);
             }
 
+            // Only the instructor's brake for other vehicles: dotnet SimCore.Tests.dll --only-instructor-cars
+            int cars = Array.IndexOf(args, "--only-instructor-cars"), carsPart = 0;
+            if (cars >= 0)
+            {
+                if (cars + 1 < args.Length) int.TryParse(args[cars + 1], out carsPart);   // one part of it: 1 to 3
+                InstructorCarBrakeTests(root, carsPart);
+                Console.WriteLine(failed == 0 ? "✔ instructor brake for cars OK – " + n + " assertions" : "✖ instructor brake for cars: " + failed + " of " + n + " assertions failed");
+                Environment.Exit(failed == 0 ? 0 : 1);
+            }
+
             // Only the dashboard's engine: dotnet SimCore.Tests.dll --only-engine
             if (Array.IndexOf(args, "--only-engine") >= 0)
             {
@@ -1238,6 +1248,7 @@ namespace SimCore.Tests
             SummaryTests(root);
             HudSizeTests();
             InstructorBrakeTests(root);
+            InstructorCarBrakeTests(root);
             EngineTests();
             InstructorSteeringTests(root);
             PracticeAreaTests(root);

@@ -862,6 +862,7 @@ namespace DriveSim.Game
         {
             if (sim.Braking == BrakeReason.Pedestrian) return sv ? "Läraren bromsar: gående" : "Instructor braking: pedestrian";
             if (sim.Braking == BrakeReason.Area) return sim.Left == LeftArea.OffRoad ? (sv ? "Läraren stannar bilen: av vägen" : "Instructor stopping the car: off the road") : sv ? "Läraren stannar bilen: vägen slutar" : "Instructor stopping the car: the road ends";
+            if (sim.Braking == BrakeReason.Vehicle) return sv ? "Läraren bromsar: fordon framför" : "Instructor braking: vehicle ahead";
             if (sim.Braking != BrakeReason.Speed) return sv ? "Läraren bromsar" : "Instructor braking";
             string limit = sim.InstructorLimitKmh.ToString("0", System.Globalization.CultureInfo.InvariantCulture);
             return sv ? "Läraren bromsar: här gäller " + limit : "Instructor braking: the limit is " + limit;
