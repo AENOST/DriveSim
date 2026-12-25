@@ -142,6 +142,7 @@
   /* ---------- header ---------- */
   function header() {
     warning.textContent = ui('storageWarning');
+    document.title = ui('pageTitle');
     document.documentElement.lang = lang;
     document.documentElement.dir = I.dirOf(lang);          // 'rtl' languages flip the layout (the road board stays ltr)
     document.getElementById('sub').textContent = ui('sub');
