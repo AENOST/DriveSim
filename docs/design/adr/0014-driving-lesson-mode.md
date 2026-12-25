@@ -298,7 +298,7 @@ car until the crossing is empty. Saving someone is a critical fault, `instructor
 limit after a second at more than 10 km/h (or 20 %) over it - where the limit is
 30 or lower, half a second at more than 5 km/h - unless the learner is already braking; below that the
 ordinary speeding fault stands alone. The thresholds are design choices. Off by default in SimCore, on in the game.
-Weak spots: no brake for other cars, red lights or solid objects; people keep their timetable, so one can still walk
+Weak spots: no brake for red lights or solid objects (other cars: see below); people keep their timetable, so one can still walk
 into a car that is standing on a crossing (not counted as a hit).
 
 **The instructor braked for nothing, 2026-12-24.** Kirill: at 40 with nobody on the crossing the teacher stopped the car for
@@ -306,6 +306,16 @@ people on the pavement. The look ahead took a short full-lock tap on a key as he
 the road counts early, the wheel is averaged over about 0.4 s, and at the last moment the instructor may also straighten the
 wheel. After a sign with a lower limit the speed at which the instructor brakes comes down by 5.4 km/h per second instead of
 at once, and the game shows why the instructor brakes: a pedestrian, or the limit.
+
+**The instructor brakes for other vehicles, 2026-12-24.** Kirill: come up on a car very fast and the teacher hits the brakes so
+that you do not run into it, but if the speed is too high you crash anyway. So this one is no guarantee, unlike the brake for
+people. The instructor brakes fully when a crash is less than 1.6 s away and firm braking a moment later would not stop short.
+In the simulation that saves the car up to about 80 km/h towards a standing vehicle on a dry road, less on a slippery one;
+above that it only makes the crash softer. Others are forecast along their own way at their own speed, or slowing if they are.
+An oncoming car counts only if holding the wheel straight would not miss it, and at walking pace nothing counts that more lock
+would clear. **Points:** a major fault, `instructor_brake_car`, once per situation, and only when the brake is forecast to be
+enough: otherwise the crash is the fault. No fault for driving too close on top of it. Code: SimCore `InstructorCarBrake.cs`;
+the numbers are design choices. Weak spots: no brake while reversing, for red lights or for solid objects.
 
 **The instructor takes the wheel, 2026-12-23.** Kirill: drive out of your lane or off the road and the teacher says so, or takes the
 wheel and brings you back; and you lose points when the teacher has to step in. The car's body 0.2 m over a line is told

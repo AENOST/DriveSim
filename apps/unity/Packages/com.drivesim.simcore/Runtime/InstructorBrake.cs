@@ -1,5 +1,5 @@
 // The instructor's own brake pedal (Kirill, 2026-12-23): a Swedish driving-school car has a second set of pedals
-// (dubbelkommando), and the instructor brakes when the learner does not. Two reasons, and only these two:
+// (dubbelkommando), and the instructor brakes when the learner does not. Two reasons here (other vehicles: InstructorCarBrake.cs):
 //
 //   Speed       more than 10 km/h over the limit (20 % over on faster roads) for a second - by a school or anywhere
 //               else signed 30 or lower, 5 km/h for half a second - without the learner braking: the instructor brakes firmly down to the limit. Less than that stays the learner's own
@@ -28,8 +28,8 @@ using System.Collections.Generic;
 
 namespace DriveSim.Sim
 {
-    /// <summary>Lane: the instructor took the wheel (InstructorSteering.cs), braking or not.</summary>
-    public enum BrakeReason { None, Speed, Pedestrian, Lane, Area }   // Area: the car has left the practice area (PracticeArea.cs)
+    /// <summary>Lane: the instructor took the wheel (InstructorSteering.cs), braking or not. Vehicle: InstructorCarBrake.cs.</summary>
+    public enum BrakeReason { None, Speed, Pedestrian, Lane, Area, Vehicle }   // Area: the car has left the practice area (PracticeArea.cs)
 
     /// <summary>One time the instructor braked. Faulted: it cost points, as a fault of its own; not when the
     /// same mistake already had (Kirill, 2026-12-23: minus points when the teacher has to intervene, but once).</summary>
@@ -92,10 +92,10 @@ namespace DriveSim.Sim
         {
             var input = InstructorOn ? ForSpeed(learner) : learner;
             input = InArea(learner, ForLane(learner, input));
-            if (InstructorOn) input = ForPeople(input);
+            if (InstructorOn) { input = ForCars(input); input = ForPeople(input); }
             bool moving = Math.Abs(Ego.Speed) > StopSpeed;
             // Standing with no foot on the throttle there is nothing to brake: do not claim it.
-            Braking = Left != LeftArea.No || (holdBack && moving) ? BrakeReason.Area : pedBrake && (moving || learner.Throttle > 0) ? BrakeReason.Pedestrian : speedBrake ? BrakeReason.Speed : laneBrake && moving ? BrakeReason.Lane : BrakeReason.None;
+            Braking = Left != LeftArea.No || (holdBack && moving) ? BrakeReason.Area : pedBrake && (moving || learner.Throttle > 0) ? BrakeReason.Pedestrian : carBrake ? BrakeReason.Vehicle : speedBrake ? BrakeReason.Speed : laneBrake && moving ? BrakeReason.Lane : BrakeReason.None;
             return input;
         }
 
