@@ -2067,7 +2067,6 @@ html[data-theme="light"] .rmmap[data-rmmap] .rm-chapter[data-rmchapter-state="do
 }
 html[data-theme="dark"] .primary:hover:not(:disabled, .danger) { filter: none; }
 
-
 /* Tablets and computers. Keep the compact phone layout at 520px and below. */
 @media (min-width: 521px) {
   /* Bound the text, leaving cards, controls and progress bars at their existing widths. */
@@ -2151,6 +2150,12 @@ html[data-theme="dark"] .primary:hover:not(:disabled, .danger) { filter: none; }
   .run #board .board { max-width: min(100%, clamp(150px, 100svh - 10.5rem, 520px)); }
   .run:has(#board) .panel { padding: .8rem; }
   .situation-open .choice, .run:has(#board) .choice { padding: .55rem .65rem; gap: .55rem; }
+}
+
+/* Reserve space for the label between the actor dot, shortcut and feedback mark. */
+.run .choices { container-type: inline-size; }
+@container (max-width: 10rem) {
+  .run .choices .choice { padding-inline: 8px; gap: .3rem; }
 }
 
 /* Reflow compact rows when enlarged text leaves too little room for their columns. */
