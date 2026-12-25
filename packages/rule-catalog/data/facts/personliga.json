@@ -24,18 +24,18 @@
     "area": "personliga",
     "topic": "mobil",
     "statement": {
-      "sv": "Föraren får inte använda mobiltelefon eller annan kommunikationsutrustning på ett sådant sätt att hen håller den i handen.",
-      "en": "The driver may not use a mobile phone or other communication equipment in a way that involves holding it in the hand."
+      "sv": "När du kör ett motordrivet fordon på väg får du inte använda mobiltelefon eller annan kommunikationsutrustning som du håller i handen.",
+      "en": "When driving a motor-powered vehicle on a road, you must not use a mobile phone or other communications equipment while holding it in your hand."
     },
     "source": {
       "type": "TrF",
       "ref": "4 kap. 10 e §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K4P10e"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-02",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -44,18 +44,18 @@
     "area": "personliga",
     "topic": "mobil",
     "statement": {
-      "sv": "Föraren får använda mobiltelefon och annan utrustning endast om det inte inverkar menligt på förandet av fordonet.",
-      "en": "The driver may use a phone or other equipment only if it does not adversely affect driving."
+      "sv": "När du kör ett motordrivet fordon på väg får du bara ägna dig åt annat, som att prata i telefon, om det inte försämrar körningen. Du får aldrig använda telefonen i handen under körningen.",
+      "en": "When driving a motor-powered vehicle on a road, you may only do other things, such as make a call, if they do not impair your driving. Never use a phone in your hand while driving."
     },
     "source": {
       "type": "TrF",
       "ref": "4 kap. 10 e §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K4P10e"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-02",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -91,50 +91,48 @@
     "area": "personliga",
     "topic": "alkohol-droger",
     "statement": {
-      "sv": "Gränsen för grovt rattfylleri går vid 1,0 promille alkohol i blodet.",
-      "en": "The limit for aggravated drink-driving is 1.0 per mille alcohol in the blood."
+      "sv": "Vid bedömning av grovt rattfylleri väger en alkoholhalt på minst 1,0 promille i blodet eller 0,50 mg/l i utandningsluften särskilt tungt. Även avsevärd påverkan eller påtaglig fara för trafiksäkerheten kan göra brottet grovt.",
+      "en": "A blood alcohol level of at least 1.0 per mille or a breath level of at least 0.50 mg/l is a key factor in assessing aggravated impaired driving. Severe impairment or a clear road safety risk can also make the offence aggravated."
     },
     "source": {
       "type": "Lag",
-      "ref": "4 a §",
-      "url": "https://data.riksdagen.se/dokument/GH0344.html"
+      "ref": "Lag (1951:649) om straff för vissa trafikbrott, 4 a §",
+      "url": "https://lagen.nu/1951:649#P4a"
     },
-    "confidence": "medium",
+    "confidence": "high",
     "verified": {
-      "date": "2026-12-02",
-      "method": "Confirmed in Riksdag documents (limit lowered from 1.5 to 1.0); statute text itself not yet re-read"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
-    "review": "pending",
-    "notes": "Verify against current wording of 4 a § lag (1951:649)."
+    "review": "pending"
   },
   {
     "id": "rf.personliga.alkohol-droger.narkotika-nollgrans",
     "area": "personliga",
     "topic": "alkohol-droger",
     "statement": {
-      "sv": "Det finns en nollgräns för narkotika i trafiken: att köra med narkotika i kroppen är straffbart.",
-      "en": "There is a zero limit for narcotics in traffic: driving with narcotics in the body is a criminal offence."
+      "sv": "När du kör bil gäller nollgräns för narkotika i blodet under och efter färden, utom vid intag enligt behörig förskrivares ordination. Du kan ändå dömas för rattfylleri om du är för påverkad för att köra säkert.",
+      "en": "When you drive a car, the limit for narcotics in your blood is zero during and after the trip unless you took them as prescribed by an authorised prescriber. You can still be convicted of impaired driving if you are too affected to drive safely."
     },
     "source": {
       "type": "Lag",
-      "ref": "4 §; prop. 1998/99:43",
-      "url": "https://www.riksdagen.se/sv/dokument-och-lagar/dokument/proposition/drograttfylleri-och-sjofylleri_gm0343/html/"
+      "ref": "Lag (1951:649) om straff för vissa trafikbrott, 4 §",
+      "url": "https://lagen.nu/1951:649#P4"
     },
-    "confidence": "medium",
+    "confidence": "high",
     "verified": {
-      "date": "2026-12-02",
-      "method": "Proposition introducing the zero limit (prop. 1998/99:43); statute text not re-read"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
-    "review": "pending",
-    "notes": "Verify wording and exceptions (e.g. prescribed medicines) against current 4 § lag (1951:649)."
+    "review": "pending"
   },
   {
     "id": "rf.personliga.lakemedel.narkotikaklassat",
     "area": "personliga",
     "topic": "lakemedel",
     "statement": {
-      "sv": "Det är förbjudet att köra med ett narkotikaklassat ämne i blodet, men förbudet gäller inte läkemedel som används av medicinska skäl enligt läkarens ordination.",
-      "en": "It is prohibited to drive with a narcotic-classified substance in the blood, but not if it is a medicine used for medical reasons as prescribed by a doctor."
+      "sv": "Tar du ett narkotikaklassat läkemedel enligt läkarens ordination gäller inte nollgränsen för narkotika i blodet. Du kan ändå dömas för rattfylleri om läkemedlet gör att du kör trafikfarligt.",
+      "en": "Narcotic medicine taken as prescribed by your doctor is exempt from the zero limit for narcotics in blood. You can still be convicted of impaired driving if the medicine makes you drive dangerously."
     },
     "source": {
       "type": "Transportstyrelsen",
@@ -143,8 +141,8 @@
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page (Transportstyrelsen) read 2026-12-03"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on transportstyrelsen.se"
     },
     "review": "pending"
   },
@@ -154,7 +152,7 @@
     "topic": "lakemedel",
     "statement": {
       "sv": "Den som är påverkad av ett läkemedel, även ett som inte är narkotikaklassat, så att man kör trafikfarligt kan dömas för rattfylleri eller grovt rattfylleri.",
-      "en": "A driver who is so affected by a medicine, even one that is not narcotic-classified, that they drive dangerously can be convicted of drunk or aggravated drunk driving."
+      "en": "If a medicine makes you drive dangerously, you can be convicted of impaired or aggravated impaired driving even if the medicine is not classed as a narcotic."
     },
     "source": {
       "type": "Transportstyrelsen",
@@ -163,8 +161,8 @@
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page (Transportstyrelsen) read 2026-12-03"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on transportstyrelsen.se"
     },
     "review": "pending"
   },
@@ -334,8 +332,8 @@
     "area": "personliga",
     "topic": "sjukdom",
     "statement": {
-      "sv": "Vid diagnosen epilepsi krävs oftast att man har varit anfallsfri det senaste året.",
-      "en": "With a diagnosis of epilepsy, you usually must have been seizure-free for the past year."
+      "sv": "Vid epilepsi krävs oftast ett anfallsfritt år för körkort för moped klass I, motorcykel eller personbil.",
+      "en": "If you have epilepsy, you usually need a seizure-free year for a class I moped, motorcycle or car licence."
     },
     "source": {
       "type": "Transportstyrelsen",
@@ -344,8 +342,8 @@
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page (Transportstyrelsen) read 2026-12-03"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on transportstyrelsen.se"
     },
     "review": "pending",
     "notes": "\"oftast\" – the page gives the usual requirement, not an absolute rule."
@@ -355,8 +353,8 @@
     "area": "personliga",
     "topic": "sjukdom",
     "statement": {
-      "sv": "För körkort för lastbil eller buss får man inte ha haft något epilepsianfall under de senaste tio åren.",
-      "en": "For a truck or bus licence you must not have had any seizure in the past ten years."
+      "sv": "Vid epilepsi krävs normalt tio år utan anfall och utan epilepsiläkemedel för lastbils- eller busskörkort. Undantag kan medges i särskilda fall.",
+      "en": "If you have epilepsy, a lorry or bus licence normally requires ten years without seizures or epilepsy medication. Exemptions are possible in special cases."
     },
     "source": {
       "type": "Transportstyrelsen",
@@ -365,8 +363,8 @@
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page (Transportstyrelsen) read 2026-12-03"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on transportstyrelsen.se"
     },
     "review": "pending"
   },
@@ -375,18 +373,18 @@
     "area": "personliga",
     "topic": "provotid",
     "statement": {
-      "sv": "Den som tar körkortsbehörighet A1, A2, A, B eller BE får en prövotid på två år.",
-      "en": "Anyone who takes licence category A1, A2, A, B or BE gets a probationary period of two years."
+      "sv": "För A1, A2, A, B och BE är prövotiden normalt två år från förarprovet. Har du redan ett giltigt körkort med annan behörighet än AM gäller bara det som återstår av den tidigare prövotiden.",
+      "en": "For A1, A2, A, B and BE, probation normally lasts two years from the driving test. If you already hold a valid licence with a category other than AM, only the time left on your earlier probation applies."
     },
     "source": {
-      "type": "Transportstyrelsen",
-      "ref": "Nytt körkort efter återkallelse",
-      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/korkort/forlorat-korkort/nytt-korkort-efter-aterkallelse/"
+      "type": "Lag",
+      "ref": "Körkortslag (1998:488), 3 kap. 18 §",
+      "url": "https://lagen.nu/1998:488#K3P18"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page text read via web search 2026-12-03"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -475,18 +473,18 @@
     "area": "personliga",
     "topic": "handledare",
     "statement": {
-      "sv": "Handledaren ska ha haft körkortet i minst fem av de senaste tio åren.",
-      "en": "The supervisor must have held the licence for at least five of the last ten years."
+      "sv": "Handledaren ska ha haft behörighet för det aktuella fordonsslaget sammanlagt minst fem av de senaste tio åren.",
+      "en": "The supervisor must have held the relevant vehicle entitlement for at least five of the last ten years in total."
     },
     "source": {
       "type": "Transportstyrelsen",
-      "ref": "Introduktionsutbildningen tas bort – det här behöver du ha koll på (2026)",
-      "url": "https://www.transportstyrelsen.se/sv/om-oss/pressrum/nyhetsarkiv/2026/introduktionsutbildningen-tas-bort--det-har-behover-du-ha-koll-pa/"
+      "ref": "Handledare – krav på handledare",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/korkort/ta-korkort/handledarskap-och-ovningskorning/handledare/"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on transportstyrelsen.se"
     },
     "review": "pending"
   },
@@ -522,18 +520,18 @@
     "area": "personliga",
     "topic": "handledare",
     "statement": {
-      "sv": "Vid privat övningskörning för behörighet B ska eleven ha fyllt 16 år och ha ett giltigt körkortstillstånd.",
-      "en": "For private practice driving for category B the learner must be at least 16 and hold a valid driving-licence permit."
+      "sv": "För att övningsköra privat för ditt första B-körkort behöver du körkortstillstånd. Åldersgränsen är 16 år för personbil utan släp och 17 år och 6 månader för lätt lastbil.",
+      "en": "You need a learner’s permit to practise privately for your first B licence. The minimum age is 16 for a car without a trailer and 17 years and six months for a light lorry."
     },
     "source": {
-      "type": "Transportstyrelsen",
-      "ref": "Introduktionsutbildningen tas bort – det här behöver du ha koll på (2026)",
-      "url": "https://www.transportstyrelsen.se/sv/om-oss/pressrum/nyhetsarkiv/2026/introduktionsutbildningen-tas-bort--det-har-behover-du-ha-koll-pa/"
+      "type": "Lag",
+      "ref": "Körkortslag (1998:488), 4 kap. 1–2 §§",
+      "url": "https://lagen.nu/1998:488#K4P2"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -569,18 +567,18 @@
     "area": "personliga",
     "topic": "handledare",
     "statement": {
-      "sv": "Eleven får bara övningsköra privat om handledaren är godkänd av Transportstyrelsen; annars räknas det som olovlig körning.",
-      "en": "The learner may only practise privately if the supervisor is approved by Transportstyrelsen; otherwise it counts as unlicensed driving."
+      "sv": "Vid privat övningskörning måste handledaren vara godkänd av Transportstyrelsen. Annars räknas det som olovlig körning.",
+      "en": "For private driving practice, the supervisor must be approved by Transportstyrelsen. Otherwise it counts as unlicensed driving."
     },
     "source": {
       "type": "Transportstyrelsen",
-      "ref": "Måste handledare och elev gå utbildning vid samma tillfälle",
-      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/korkort/handledare/handledarskap/maste-handledare-och-elev-ga-utbildning-vid-samma-tillfalle"
+      "ref": "Handledare – olovlig körning",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/korkort/ta-korkort/handledarskap-och-ovningskorning/handledare/"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on transportstyrelsen.se"
     },
     "review": "pending"
   },
@@ -594,13 +592,13 @@
     },
     "source": {
       "type": "Transportstyrelsen",
-      "ref": "Måste handledare och elev gå utbildning vid samma tillfälle",
-      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/korkort/handledare/handledarskap/maste-handledare-och-elev-ga-utbildning-vid-samma-tillfalle"
+      "ref": "Handledare – olovlig körning",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/korkort/ta-korkort/handledarskap-och-ovningskorning/handledare/"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on transportstyrelsen.se"
     },
     "review": "pending"
   },
