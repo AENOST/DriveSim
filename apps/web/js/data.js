@@ -177,6 +177,59 @@
       exp: T('Du är redan i cirkulationen, så du har företräde. B ska in och måste väja för dig.',
              'You are already inside the roundabout, so you have priority. B is entering and must give way to you.'),
       src: 'Transportstyrelsen'
+    },
+    {
+      // Out from a property, across a cycle path (cykelbana) along the road: the cyclist on it goes first.
+      // NOT a cykelpassage, where the cyclist has a duty to give way too - see the note at drawCyclePath in board.js.
+      id: 'bike1', topic: 'overgang', arms: 'ESW', cyclePath: 244,
+      cars: [{ id: 'YOU', from: 'S', dir: 'right', x: 200, y: 300, rot: 0, path: 'M200,300 L200,234 Q200,200 234,200 L320,200' },
+             { id: 'A', kind: 'bike', from: 'W', dir: 'straight', x: 112, y: 244, rot: 90, path: 'M112,244 L300,244' }],
+      answer: 'A', order: ['A', 'YOU'],
+      exp: T('Du ska köra över en cykelbana. På cykelbanor ska andra fordonsförare lämna företräde åt cyklister. Vänta tills cyklisten har passerat och kör sedan.',
+             'You are about to drive across a cycle path. On cycle paths, other drivers must give way to cyclists. Wait until the cyclist has passed, then go.'),
+      src: 'Trafikförordningen 3 kap. 59 §'
+    },
+    {
+      // Leaving a roundabout over an unsupervised cycle crossing (obevakad cykelpassage).
+      id: 'bike2', topic: 'overgang', type: 'round', arms: 'NESW', passage: 300,
+      signs: { S: 'yield', N: 'yield', E: 'yield', W: 'yield' },
+      cars: [
+        { id: 'YOU', x: 125, y: 212, rot: 150, path: 'M125,212 A64 64 0 0 0 241,200 L335,200' },
+        { id: 'A', kind: 'bike', x: 300, y: 122, rot: 180, path: 'M300,122 L300,250' }
+      ],
+      answer: 'A', order: ['A', 'YOU'],
+      exp: T('Du ska ut ur cirkulationsplatsen, och där finns en obevakad cykelpassage. Den som kör ut ska köra med låg hastighet och ge cyklister tillfälle att passera. Släpp fram cyklisten.',
+             'You are leaving the roundabout, and there is an unsupervised cycle crossing at the exit. A driver leaving must go slowly and give cyclists the chance to pass. Let the cyclist go.'),
+      src: 'Trafikförordningen 3 kap. 61 §'
+    },
+    {
+      // A bus indicating to leave its stop. The duty only exists at 50 km/h or lower, so the limit is on the board.
+      id: 'bus1', topic: 'vajning', arms: 'NS', busStop: true, roadSign: { id: 'speed50', x: 244, y: 306 },
+      cars: [{ id: 'YOU', from: 'S', dir: 'straight', x: 200, y: 300, rot: 0, path: 'M200,300 L200,40' },
+             { id: 'A', kind: 'bus', blink: 'left', from: 'S', dir: 'straight', x: 238, y: 172, rot: 0, path: 'M238,172 L238,160 C238,120 200,130 200,90 L200,30' }],
+      answer: 'A', order: ['A', 'YOU'],
+      exp: T('Bussen blinkar vänster för att köra ut från hållplatsen, och högsta tillåtna hastighet är 50 km/h. Där gränsen är 50 km/h eller lägre ska du sakta ner och ge bussen möjlighet att lämna hållplatsen.',
+             'The bus is indicating left to leave its stop, and the speed limit is 50 km/h. Where the limit is 50 km/h or lower, you must slow down and let the bus pull out.'),
+      src: 'Trafikförordningen 3 kap. 45 §'
+    },
+    {
+      // An ambulance with blue lights from behind. You have already moved to the edge of the road.
+      id: 'emg1', topic: 'utryckning', arms: 'NS',
+      cars: [{ id: 'YOU', from: 'S', dir: 'straight', x: 207, y: 190, rot: 0, path: 'M207,190 C207,150 200,140 200,110 L200,40' },
+             { id: 'A', kind: 'emergency', from: 'S', dir: 'straight', x: 198, y: 312, rot: 0, path: 'M198,312 C198,270 172,275 172,235 L172,140 C172,100 198,110 198,70 L198,30' }],
+      answer: 'A', order: ['A', 'YOU'],
+      exp: T('En ambulans med blåljus kommer bakifrån. Du ska lämna fri väg och stanna om det är nödvändigt. Håll åt sidan, låt ambulansen passera och kör sedan vidare.',
+             'An ambulance with blue lights is coming from behind. You must make way, and stop if necessary. Keep to the side, let the ambulance pass, then drive on.'),
+      src: 'Trafikförordningen 2 kap. 5 §'
+    },
+    {
+      // A police officer waves you on although A comes from your right.
+      id: 'pol1', topic: 'signal', arms: 'NESW', police: { x: 173, y: 190, pose: 'beckon' },
+      cars: [{ id: 'YOU', from: 'S', dir: 'straight' }, { id: 'A', from: 'E', dir: 'straight' }],
+      answer: 'YOU', order: ['YOU', 'A'],
+      exp: T('Utan polisen hade bil A gått först enligt högerregeln. Men polismannen vinkar fram dig, och en polismans anvisning gäller framför trafikreglerna. Du kör först.',
+             'Without the officer, car A would go first under the right-hand rule. But the officer is waving you on, and a police officer\'s directions take precedence over the traffic rules. You go first.'),
+      src: 'Trafikförordningen 2 kap. 3 §'
     }
   ];
 
@@ -406,7 +459,7 @@
     { id: 'noentry', topic: 'vagmarken', meaning: T('Förbud mot infart med fordon', 'No entry for vehicles'),
       exp: T('Rött med vitt streck: du får inte köra in från den här sidan.', 'Red with a white bar: you may not drive in from this side.'), src: 'Transportstyrelsen' },
     { id: 'novehicles', topic: 'vagmarken', meaning: T('Förbud mot trafik med fordon (båda riktningarna)', 'No vehicles in either direction'),
-      exp: T('Röd ring med vit mitt: fordonstrafik är förbjuden åt båda håll.', 'Red ring with a white centre: no vehicle traffic either way.'), src: 'Transportstyrelsen' },
+      exp: T('Röd ring med gul mitt: fordonstrafik är förbjuden åt båda håll.', 'Red ring with a yellow centre: no vehicle traffic either way.'), src: 'Transportstyrelsen' },
     { id: 'roundabout', topic: 'vagmarken', meaning: T('Cirkulationsplats', 'Roundabout (cirkulationsplats)'),
       exp: T('Kör motsols och väj för fordon som redan är i cirkulationen.', 'Drive counter-clockwise and give way to vehicles already in the circulation.'), src: 'Transportstyrelsen' },
     { id: 'crossing', topic: 'vagmarken', meaning: T('Övergångsställe', 'Pedestrian crossing (övergångsställe)'),
@@ -438,6 +491,8 @@
     whoFirst: T('Vem får passera först?', 'Who may go first?'),
     signQ: T('Vad betyder den här skylten?', 'What does this sign mean?'),
     you: T('Du', 'You'), car: T('Bil', 'Car'), ped: T('Fotgängaren', 'The pedestrian'),
+    // What an answer button calls a road user that is not a car (cars are "Bil A", "Bil B").
+    actorKind: { ped: T('Fotgängaren', 'The pedestrian'), bike: T('Cyklisten', 'The cyclist'), bus: T('Bussen', 'The bus'), emergency: T('Ambulansen', 'The ambulance') },
     source: T('Källa', 'Source'),
     ok: [T('Rätt!', 'Correct!'), T('Bra jobbat!', 'Nice one!'), T('Exakt!', 'Exactly!')],
     bad: [T('Inte riktigt.', 'Not quite.'), T('Nära – läs regeln.', 'Close – read the rule.'), T('Klurig! Här är regeln.', 'Tricky! Here is the rule.')],

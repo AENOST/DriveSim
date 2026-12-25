@@ -310,9 +310,9 @@
   }
 
   /* ----- Intersection Challenge ----- */
-  function actorLabel(id) {
+  function actorLabel(id, kind) {
     if (id === 'YOU') return ui('you');
-    if (id === 'P') return ui('ped');
+    if (D.UI.actorKind[kind]) return t(D.UI.actorKind[kind]);
     return ui('car') + ' ' + id;
   }
   function legendFor(s) {
@@ -320,7 +320,9 @@
     const parts = [];
     ['main', 'yield', 'stop'].forEach(k => { if (kinds.has(k)) parts.push(t(D.UI.legend[k])); });
     if (s.lights) parts.push(t(D.UI.legend.light));
-    if (!parts.length && !s.zebra && s.type !== 'round') parts.push(t(D.UI.legend.none));
+    // "No signs: the right-hand rule" is only true where nothing else decides who goes first.
+    const other = s.zebra || s.police || s.type === 'round' || (s.cars || []).some(c => c.kind);
+    if (!parts.length && !other) parts.push(t(D.UI.legend.none));
     return parts.join(' · ');
   }
   function showScenario(s, keep) {
@@ -340,7 +342,7 @@
     ids.forEach((id, n) => {
       const b = document.createElement('button');
       b.className = 'choice'; b.dataset.choice = id;
-      b.innerHTML = `<span class="dot" style="background:${window.DSFigures.PALETTE.actor[id]}"></span><span class="ctext">${actorLabel(id)}</span><kbd>${n + 1}</kbd>`;
+      b.innerHTML = `<span class="dot" style="background:${window.DSFigures.PALETTE.actor[id]}"></span><span class="ctext">${actorLabel(id, board.kinds[id])}</span><kbd>${n + 1}</kbd>`;
       b.addEventListener('click', () => answerScenario(id));
       box.appendChild(b);
     });
