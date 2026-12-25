@@ -4,6 +4,7 @@
 //
 // The lean comes from the real lateral acceleration (speed x yaw rate, read from the sim each frame), through a
 // spring and a damper, so the body settles a moment after the car does instead of snapping.
+using DriveSim.Sim;
 using UnityEngine;
 
 namespace DriveSim.Game
@@ -28,8 +29,18 @@ namespace DriveSim.Game
         [Tooltip("How hard a speed bump kicks the body up, per km/h of speed over it.")]
         public float BumpKickPerKmh = 0.012f;
 
+        void OnDestroy() { if (Runner != null) Runner.Crashed -= Knock; }
+
+        /// <summary>A crash throws the body the other way on its springs: nose down when it is stopped, over when hit from the side.</summary>
+        void Knock(Crash c)
+        {
+            Vector3 push = Runner.EgoView != null ? Runner.EgoView.InverseTransformDirection(new Vector3((float)c.Push.X, 0f, (float)c.Push.Y)) : Vector3.zero;
+            pitchV += Mathf.Clamp(-push.z * 7f, -70f, 70f); rollV += Mathf.Clamp(push.x * 6f, -60f, 60f);
+        }
+
         void Start()
         {
+            if (Runner != null) Runner.Crashed += Knock;
             // Every part of every wheel turns around its hub's axle (the hub's local x).
             var list = new System.Collections.Generic.List<Spun>();
             foreach (var t in GetComponentsInChildren<Transform>(true))

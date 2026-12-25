@@ -39,6 +39,14 @@ namespace SimCore.Tests
                 Environment.Exit(failed == 0 ? 0 : 1);
             }
 
+            // Only crashes: dotnet SimCore.Tests.dll --only-crash
+            if (Array.IndexOf(args, "--only-crash") >= 0)
+            {
+                CrashTests(root);
+                Console.WriteLine(failed == 0 ? "✔ crashes OK – " + n + " assertions" : "✖ crashes: " + failed + " of " + n + " assertions failed");
+                Environment.Exit(failed == 0 ? 0 : 1);
+            }
+
             // Only how other road users turn, seconds: dotnet SimCore.Tests.dll --only-turning
             if (Array.IndexOf(args, "--only-turning") >= 0)
             {
@@ -1233,6 +1241,7 @@ namespace SimCore.Tests
             Ok(Enum.IsDefined(typeof(ControlScheme), 0) && (int)ControlScheme.Tilt == 2, "controls: saved scheme numbers are stable (append only)");
 
             Obstacles(root);
+            CrashTests(root);
             FeedbackTests(root);
             SummaryTests(root);
             HudSizeTests();

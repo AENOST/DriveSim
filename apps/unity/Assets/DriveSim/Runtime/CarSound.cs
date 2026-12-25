@@ -72,6 +72,10 @@ namespace DriveSim.Game
             ready = true;
         }
 
+        void Start() { if (Runner != null) Runner.Crashed += Hear; }
+        void OnDestroy() { if (Runner != null) Runner.Crashed -= Hear; }
+        void Hear(Crash c) { Crash(c.ImpactKmh, c.Hard); }
+
         EngineRow Row(string view, int[] rpm)
         {
             var row = new EngineRow();

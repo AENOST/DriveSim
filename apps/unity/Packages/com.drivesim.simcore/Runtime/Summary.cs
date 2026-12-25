@@ -153,13 +153,13 @@ namespace DriveSim.Sim
             // Following the instructor's directions.
             if (lesson != null)
             {
-                int missed = 0, steps = lesson.Lesson.Steps.Count;
-                foreach (var ev in lesson.Events) if (ev.Kind == LessonEventKind.StepMissed) missed++;
+                int missed = 0, followed = 0, steps = lesson.Lesson.Steps.Count;
+                foreach (var ev in lesson.Events) if (ev.Kind == LessonEventKind.StepMissed) missed++; else if (ev.Kind == LessonEventKind.StepDone) followed++;
                 if (missed > 0)
                     practise.Add(new KeyValuePair<int, string>(10 * 1000 + missed, sv
                         ? "Vägvisning: du missade " + missed + " av " + steps + " anvisningar. Lyssna efter avståndet (\"om 100 meter\") och välj körfält i god tid."
                         : "Directions: you missed " + missed + " of " + steps + " directions. Listen for the distance (\"in 100 metres\") and get into lane in good time."));
-                else if (lesson.Done && steps >= 3 && sim.Left == LeftArea.No)
+                else if (lesson.Done && steps >= 3 && followed == steps && sim.Left == LeftArea.No)   // a crash can end it long before the last one
                     s.Strengths.Add(sv ? "Vägvisning: du följde alla " + steps + " anvisningar." : "Directions: you followed all " + steps + " directions.");
             }
 
@@ -180,7 +180,7 @@ namespace DriveSim.Sim
             {
                 s.Passed = lesson.Done ? lesson.Passed : (bool?)null;
                 s.Title = !lesson.Done ? (sv ? "Lektionen avslutad" : "Lesson ended")
-                        : sim.Left != LeftArea.No ? (sv ? "Lektionen avbruten – inte godkänd" : "Lesson stopped - not passed")
+                        : sim.Left != LeftArea.No || sim.HardCrash ? (sv ? "Lektionen avbruten – inte godkänd" : "Lesson stopped - not passed")
                         : lesson.Passed ? (sv ? "Lektionen klar – godkänd" : "Lesson complete - passed")
                         : (sv ? "Lektionen klar – inte godkänd den här gången" : "Lesson complete - not passed this time");
             }
