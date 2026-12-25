@@ -4,18 +4,18 @@
     "area": "trafiksakerhet",
     "topic": "stoppstracka",
     "statement": {
-      "sv": "Avståndet till framförvarande fordon ska anpassas så att det inte finns risk för påkörning om det saktar in, och så att andras omkörning underlättas.",
-      "en": "The distance to the vehicle ahead must be adapted so there is no risk of a collision if it slows down, and so others can overtake easily."
+      "sv": "Håll avstånd så att du inte riskerar att köra på fordonet framför om det saktar in eller stannar och så att andra lättare kan köra om.",
+      "en": "Leave enough room to avoid hitting the vehicle ahead if it slows or stops and to make overtaking easier for others."
     },
     "source": {
       "type": "TrF",
       "ref": "3 kap. 2 §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K3P2"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-02",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -64,8 +64,8 @@
     "area": "trafiksakerhet",
     "topic": "stoppstracka",
     "statement": {
-      "sv": "Vid 30 km/h hinner man stanna för ett hinder som finns cirka 17 meter bort.",
-      "en": "At 30 km/h you can stop for an obstacle about 17 metres away."
+      "sv": "I Trafikverkets exempel är stoppsträckan vid 30 km/h cirka 17 meter med bra däck, bra väglag och bra väder.",
+      "en": "In Trafikverket’s example, the stopping distance at 30 km/h is about 17 metres with good tyres and good road and weather conditions."
     },
     "source": {
       "type": "Trafikverket",
@@ -74,11 +74,10 @@
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-02",
-      "method": "Authority web page (Transportstyrelsen/Trafikverket/Polisen) read 2026-12-02"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on trafikverket.se"
     },
-    "review": "pending",
-    "notes": "Trafikverket figure for good conditions."
+    "review": "pending"
   },
   {
     "id": "rf.trafiksakerhet.stoppstracka.broms-kvadrat",
@@ -187,13 +186,13 @@
     "area": "trafiksakerhet",
     "topic": "halka",
     "statement": {
-      "sv": "Vid halka ska man hålla extra avstånd och undvika häftiga inbromsningar, snabba accelerationer och plötsliga rattrörelser.",
-      "en": "On slippery roads keep extra distance and avoid harsh braking, rapid acceleration and sudden steering."
+      "sv": "Håll extra avstånd vid halka. Bromsa, gasa och sväng mjukt.",
+      "en": "Leave extra space in slippery conditions. Brake, accelerate and steer gently."
     },
     "source": {
-      "type": "Annat",
-      "ref": "Pressmeddelande: Nu kommer svarthalkan (TT)",
-      "url": "https://via.tt.se/pressmeddelande/4596671/nu-kommer-svarthalkan-forsta-halkan-ar-har?lang=sv"
+      "type": "Trafikverket",
+      "ref": "Risk för halt väglag i Dalarnas län – kör försiktigt",
+      "url": "https://www.trafikverket.se/om-oss/nyheter/lansnyheter/dalarna/2026/risk-for-halt-vaglag-i-dalarnas-lan--kor-forsiktigt/"
     },
     "also": [
       {
@@ -204,8 +203,8 @@
     ],
     "confidence": "high",
     "verified": {
-      "date": "2026-12-02",
-      "method": "Authority web page (Transportstyrelsen/Trafikverket/Polisen) read 2026-12-02"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on trafikverket.se"
     },
     "review": "pending"
   },
@@ -214,18 +213,18 @@
     "area": "trafiksakerhet",
     "topic": "bilbalte",
     "statement": {
-      "sv": "Alla som färdas i ett fordon med bilbälten ska använda en plats med bilbälte, om en sådan finns.",
-      "en": "Everyone travelling in a vehicle fitted with seat belts must use a seat with a belt, where one is available."
+      "sv": "I en personbil med bilbälten ska alla som färdas på väg använda en bältesplats om det finns en och spänna fast sig. Barn under 135 cm behöver normalt särskilt barnskydd.",
+      "en": "On the road in a car fitted with seat belts, everyone must take a belted seat if available and buckle up. Children under 135 cm normally need a child restraint."
     },
     "source": {
       "type": "TrF",
       "ref": "4 kap. 10 §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K4P10"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-02",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -234,18 +233,18 @@
     "area": "trafiksakerhet",
     "topic": "bilbalte",
     "statement": {
-      "sv": "Barn som är kortare än 135 centimeter ska använda bilbarnstol, bälteskudde eller annan särskild skyddsanordning för barn.",
-      "en": "Children shorter than 135 cm must use a child seat, booster cushion or other special child restraint."
+      "sv": "Barn under 135 cm ska normalt ha bilbarnstol, bälteskudde eller annat barnskydd. När skydd inte kan användas finns snäva undantag för korta tillfälliga resor, för barn under tre år bara i taxi.",
+      "en": "Children under 135 cm normally need a child seat, booster cushion or other child restraint. If one cannot be used, limited exceptions apply to occasional short trips, and only in taxis for children under three."
     },
     "source": {
       "type": "TrF",
       "ref": "4 kap. 10 §",
-      "url": "https://lagen.nu/1998:1276"
+      "url": "https://lagen.nu/1998:1276#K4P10"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-02",
-      "method": "Primary text read via lagen.nu (verbatim excerpts)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },
@@ -295,8 +294,8 @@
     "area": "trafiksakerhet",
     "topic": "bilbalte",
     "statement": {
-      "sv": "Barn som är tre år eller äldre och kortare än 135 cm får vid tillfälliga transporter under korta sträckor åka utan särskild skyddsanordning, men inte i framsätet.",
-      "en": "Children aged three or older and shorter than 135 cm may travel without a special restraint on short, occasional journeys, but not in the front seat."
+      "sv": "Om barnskydd inte kan användas får barn från tre år som är kortare än 135 cm bara åka korta sträckor tillfälligt. Barnet ska använda bälte om möjligt och får inte sitta fram i personbil eller lätt lastbil.",
+      "en": "If a child restraint cannot be used, children aged three or older under 135 cm may travel only on occasional short trips. They must wear a belt if possible and must not sit in front in a car or light lorry."
     },
     "source": {
       "type": "Transportstyrelsen",
@@ -305,8 +304,8 @@
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page (Transportstyrelsen) read 2026-12-03"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on transportstyrelsen.se"
     },
     "review": "pending"
   },
@@ -315,8 +314,8 @@
     "area": "trafiksakerhet",
     "topic": "bilbalte",
     "statement": {
-      "sv": "Alla busspassagerare som är äldre än tre år ska sitta på en plats med bilbälte om en sådan plats är tillgänglig, och använda bältet.",
-      "en": "All bus passengers older than three must sit in a seat with a belt, if available, and use it."
+      "sv": "Busspassagerare över tre år ska använda en bältesplats om den finns och spänna fast sig. Vid lokal trafik i tättbebyggt område får de använda en annan plats.",
+      "en": "Bus passengers over three must take a belted seat if available and buckle up. On local services in built-up areas they may use another place."
     },
     "source": {
       "type": "Transportstyrelsen",
@@ -332,8 +331,8 @@
     ],
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page (Transportstyrelsen) read 2026-12-03"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on transportstyrelsen.se"
     },
     "review": "pending"
   },
@@ -362,8 +361,8 @@
     "area": "trafiksakerhet",
     "topic": "bilbalte",
     "statement": {
-      "sv": "En tung buss får framföras i 100 km/h endast om alla passagerare äldre än tre år har tillgång till en plats med bilbälte, annars i högst 90 km/h.",
-      "en": "A heavy bus may be driven at 100 km/h only if all passengers over three have access to a belted seat; otherwise at most 90 km/h."
+      "sv": "En tung buss får köras i högst 100 km/h om alla passagerare över tre år har tillgång till en bältesplats, annars högst 90 km/h. Följ lägre hastighetsgränser på vägen.",
+      "en": "A heavy bus may travel at up to 100 km/h if all passengers over three have access to a belted seat, otherwise up to 90 km/h. Observe any lower road speed limit."
     },
     "source": {
       "type": "Transportstyrelsen",
@@ -372,8 +371,8 @@
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page (Transportstyrelsen) read 2026-12-03"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on transportstyrelsen.se"
     },
     "review": "pending"
   },
@@ -382,8 +381,8 @@
     "area": "trafiksakerhet",
     "topic": "bilbalte",
     "statement": {
-      "sv": "Den som åker sittande i rullstol ska sitta på rullstolsplats och använda bilbälte om det finns.",
-      "en": "A person travelling seated in a wheelchair must be in a wheelchair space and use the seat belt if there is one."
+      "sv": "Den som åker i rullstol ska sitta på rullstolsplats och använda bilbälte om det finns. Rullstolen ska vara fastsatt eller ha stöd av en anordning avsedd för det.",
+      "en": "A passenger travelling in a wheelchair must use a wheelchair space and wear a seat belt if fitted. Secure or support the wheelchair with the device provided for it."
     },
     "source": {
       "type": "Transportstyrelsen",
@@ -392,8 +391,8 @@
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page (Transportstyrelsen) read 2026-12-03"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on transportstyrelsen.se"
     },
     "review": "pending"
   },
@@ -802,8 +801,8 @@
     "area": "trafiksakerhet",
     "topic": "bilbalte",
     "statement": {
-      "sv": "Ett barn ska vara minst 140 centimeter långt för att placeras framför en aktiv krockkudde.",
-      "en": "A child should be at least 140 centimetres tall to sit in front of an active airbag."
+      "sv": "Trafikverket rekommenderar minst 140 cm framför en aktiv krockkudde om inte biltillverkaren anger annat. Placera aldrig ett bakåtvänt barnskydd där.",
+      "en": "Trafikverket recommends a minimum height of 140 cm in front of an active airbag unless the car maker advises otherwise. Never put a rear-facing child seat there."
     },
     "source": {
       "type": "Trafikverket",
@@ -819,8 +818,8 @@
     ],
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on trafikverket.se"
     },
     "review": "pending"
   },
@@ -829,8 +828,8 @@
     "area": "trafiksakerhet",
     "topic": "bilbalte",
     "statement": {
-      "sv": "Rekommendationen är att barn åker bakåtvända så länge som möjligt, till minst fyra års ålder.",
-      "en": "The recommendation is that children travel rear-facing for as long as possible, until at least four years of age."
+      "sv": "Trafikverket rekommenderar att barn åker bakåtvända till minst fyra–fem års ålder, gärna längre.",
+      "en": "Trafikverket recommends keeping children rear-facing until at least age four to five, preferably longer."
     },
     "source": {
       "type": "Trafikverket",
@@ -846,8 +845,8 @@
     ],
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on trafikverket.se"
     },
     "review": "pending",
     "notes": "Trafikverket anger fyra–fem år; en äldre rekommendation från Transportstyrelsen anger minst fyra år."
@@ -1017,8 +1016,8 @@
     "area": "trafiksakerhet",
     "topic": "halka",
     "statement": {
-      "sv": "Salt på vägbanan sänker fryspunkten så att frost eller is inte kan lägga sig.",
-      "en": "Salt on the road lowers the freezing point so that frost or ice cannot form."
+      "sv": "Salt sänker fryspunkten och kan förebygga halka, men effekten upphör vid stark kyla.",
+      "en": "Salt lowers the freezing point and can prevent ice, but stops working in severe cold."
     },
     "source": {
       "type": "Trafikverket",
@@ -1027,8 +1026,8 @@
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on trafikverket.se"
     },
     "review": "pending"
   },
@@ -1037,18 +1036,18 @@
     "area": "trafiksakerhet",
     "topic": "halka",
     "statement": {
-      "sv": "Trafikverket råder förare att låta bilen stå vid vinterväglag om den har sommardäck, eftersom risken för att förlora kontrollen över bilen är stor.",
-      "en": "The Swedish Transport Administration advises drivers to leave the car at home in winter conditions if it has summer tyres, as the risk of losing control is great."
+      "sv": "Trafikverket råder dig att låta bilen stå vid vinterväglag om den har sommardäck.",
+      "en": "Trafikverket advises leaving the car at home in winter road conditions if it has summer tyres."
     },
     "source": {
       "type": "Trafikverket",
-      "ref": "Nu kommer svarthalkan – första halkan är här (pressmeddelande 2026-10-21)",
-      "url": "https://via.tt.se/pressmeddelande/4596671/nu-kommer-svarthalkan-forsta-halkan-ar-har?lang=sv"
+      "ref": "Risk för halt väglag i Dalarnas län – kör försiktigt",
+      "url": "https://www.trafikverket.se/om-oss/nyheter/lansnyheter/dalarna/2026/risk-for-halt-vaglag-i-dalarnas-lan--kor-forsiktigt/"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on trafikverket.se"
     },
     "review": "pending"
   },
@@ -1177,18 +1176,18 @@
     "area": "trafiksakerhet",
     "topic": "morker",
     "statement": {
-      "sv": "Anpassa hastigheten efter sikten: kör så långsamt att du hinner stanna inom den sträcka du ser.",
-      "en": "Adapt your speed to visibility: drive slowly enough to stop within the distance you can see."
+      "sv": "Anpassa hastigheten så att du kan stanna inom den sträcka du ser.",
+      "en": "Adjust speed so you can stop within the distance you can see."
     },
     "source": {
       "type": "Transportstyrelsen",
-      "ref": "Vi syns i trafiken – kör lugnt och använd reflex (pressmeddelande 2026-11-05)",
-      "url": "https://via.tt.se/pressmeddelande/4628570/vi-syns-i-trafiken-kor-lugnt-och-anvand-reflex?publisherId=3235769"
+      "ref": "Vi syns i trafiken – kör lugnt och använd reflex",
+      "url": "https://www.transportstyrelsen.se/sv/om-oss/pressrum/nyhetsarkiv/2026/vi-syns-i-trafiken--kor-lugnt-och-anvand-reflex/"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on transportstyrelsen.se"
     },
     "review": "pending"
   },
@@ -1197,18 +1196,18 @@
     "area": "trafiksakerhet",
     "topic": "morker",
     "statement": {
-      "sv": "Hastigheten ska sänkas extra vid dimma, snöfall och bländande möten.",
-      "en": "Speed should be reduced further in fog, snowfall and dazzling oncoming traffic."
+      "sv": "Sänk hastigheten extra vid dimma, snöfall och bländande möten.",
+      "en": "Slow down further in fog, snowfall and when dazzled by oncoming traffic."
     },
     "source": {
       "type": "Transportstyrelsen",
-      "ref": "Vi syns i trafiken – kör lugnt och använd reflex (pressmeddelande 2026-11-05)",
-      "url": "https://via.tt.se/pressmeddelande/4628570/vi-syns-i-trafiken-kor-lugnt-och-anvand-reflex?publisherId=3235769"
+      "ref": "Vi syns i trafiken – kör lugnt och använd reflex",
+      "url": "https://www.transportstyrelsen.se/sv/om-oss/pressrum/nyhetsarkiv/2026/vi-syns-i-trafiken--kor-lugnt-och-anvand-reflex/"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+      "date": "2026-12-25",
+      "method": "Read the Swedish guidance in HTML on transportstyrelsen.se"
     },
     "review": "pending"
   },
@@ -1217,18 +1216,18 @@
     "area": "trafiksakerhet",
     "topic": "morker",
     "statement": {
-      "sv": "Använd helljus när det är möjligt utan att blända andra, och växla till halvljus i god tid.",
-      "en": "Use full beam when possible without dazzling others, and switch to dipped beam in good time."
+      "sv": "Använd helljus när du annars ser för kort för att köra säkert i din hastighet. Blända av på välbelyst väg, tätt bakom ett fordon eller om du riskerar att blända mötande, även spårtrafik eller fartyg längs vägen.",
+      "en": "Use full beam when you would otherwise see too little to drive safely at your speed. Dip on well-lit roads, close behind a vehicle or if you risk dazzling oncoming traffic, including trains, trams or vessels alongside the road."
     },
     "source": {
-      "type": "Transportstyrelsen",
-      "ref": "Vi syns i trafiken – kör lugnt och använd reflex (2026-11-05)",
-      "url": "https://www.transportstyrelsen.se/sv/om-oss/pressrum/nyhetsarkiv/2026/vi-syns-i-trafiken--kor-lugnt-och-anvand-reflex/"
+      "type": "TrF",
+      "ref": "3 kap. 70 §",
+      "url": "https://lagen.nu/1998:1276#K3P70"
     },
     "confidence": "high",
     "verified": {
-      "date": "2026-12-03",
-      "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
+      "date": "2026-12-25",
+      "method": "Read the cited Swedish legal text in HTML on lagen.nu"
     },
     "review": "pending"
   },

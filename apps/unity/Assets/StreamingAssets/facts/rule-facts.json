@@ -70,13 +70,13 @@
     {
       "id": "rf.trafikregler.foretrade.hogerregel",
       "statement": {
-        "sv": "När två fordons färdvägar korsar varandra ska föraren väja för det fordon som närmar sig från höger, om inte väjningsplikt, stopplikt eller något annat undantag gäller.",
-        "en": "When two vehicles' paths cross, the driver must give way to the vehicle approaching from the right, unless a yield sign, stop sign or another exception applies."
+        "sv": "När två fordons vägar korsas ska du normalt väja för fordonet från höger. Andra regler gäller bland annat vid utfart och infart i cirkulationsplats eller när en skylt eller signal anger annat.",
+        "en": "When two vehicles’ paths cross, normally give way to the vehicle from the right. Exceptions include pulling out of a driveway, entering a roundabout and situations where signs or signals direct otherwise."
       },
       "source": {
         "type": "TrF",
-        "ref": "3 kap. 18 §",
-        "url": "https://lagen.nu/1998:1276"
+        "ref": "3 kap. 18 och 21–23 §§ samt 2 kap. 2 §",
+        "url": "https://lagen.nu/1998:1276#K3P18"
       },
       "confidence": "high",
       "review": "pending"
@@ -98,13 +98,13 @@
     {
       "id": "rf.trafikregler.foretrade.stopplikt",
       "statement": {
-        "sv": "En förare med stopplikt ska stanna vid stopplinjen, eller om stopplinje saknas, omedelbart före den korsande vägen.",
-        "en": "A driver who must stop must stop at the stop line, or if there is none, immediately before the crossing road."
+        "sv": "Vid stopplikt eller stopp för trafiksignal ska du stanna vid stopplinjen. Saknas linjen, stanna omedelbart före signalen eller innan du kör in på korsande väg, led eller spårområde.",
+        "en": "When required to stop by a stop sign or traffic light, stop at the line. If there is no line, stop immediately before the signal or before entering the crossing road, route or track area."
       },
       "source": {
         "type": "TrF",
         "ref": "3 kap. 19 §",
-        "url": "https://lagen.nu/1998:1276"
+        "url": "https://lagen.nu/1998:1276#K3P19"
       },
       "confidence": "high",
       "review": "pending"
@@ -140,13 +140,13 @@
     {
       "id": "rf.trafikregler.korfalt.hoger",
       "statement": {
-        "sv": "Vid färd på väg ska fordon föras i det körfält som är längst till höger i färdriktningen och som är avsett för fordonet.",
-        "en": "On a road, vehicles must be driven in the rightmost lane in the direction of travel that is intended for the vehicle."
+        "sv": "Kör normalt längst till höger i ett körfält avsett för ditt fordon. Du får välja det körfält som passar din färd bäst om fälten är skyltade för olika mål eller om gränsen är högst 70 km/h och minst två körfält åt ditt håll är markerade.",
+        "en": "Normally use the rightmost lane for your vehicle. You may choose the lane best suited to your route if lanes are signed for different destinations or if the limit is 70 km/h or less and at least two lanes are marked in your direction."
       },
       "source": {
         "type": "TrF",
         "ref": "3 kap. 7 §",
-        "url": "https://lagen.nu/1998:1276"
+        "url": "https://lagen.nu/1998:1276#K3P7"
       },
       "confidence": "high",
       "review": "pending"
@@ -169,12 +169,12 @@
       "id": "rf.trafikregler.parkering.overgangsstalle-10m",
       "statement": {
         "sv": "Man får inte stanna eller parkera på ett övergångsställe eller inom tio meter före det, och detsamma gäller cykelpassage och cykelöverfart.",
-        "en": "You must not stop or park on a pedestrian crossing or within ten metres before it; the same applies to cycle crossings."
+        "en": "Do not stop or park on or within ten metres before a pedestrian crossing, a cycle passage (cykelpassage) or a cycle crossing (cykelöverfart)."
       },
       "source": {
         "type": "TrF",
         "ref": "3 kap. 53 § 1",
-        "url": "https://lagen.nu/1998:1276"
+        "url": "https://lagen.nu/1998:1276#K3P53"
       },
       "confidence": "high",
       "review": "pending"
@@ -182,13 +182,13 @@
     {
       "id": "rf.trafikregler.signalering.blinkers",
       "statement": {
-        "sv": "Föraren ska i god tid visa sin avsikt med körriktningsvisare vid byte av körfält, start från vägkant och svängning.",
-        "en": "The driver must signal in good time with the indicator when changing lanes, pulling away and turning."
+        "sv": "Ge tecken i god tid med blinkers vid körfältsbyte, start från vägkant och sväng. Saknas blinkers, sträck ut armen.",
+        "en": "Use your indicators in good time before changing lanes, pulling away from the kerb or turning. If there are no indicators, extend your arm."
       },
       "source": {
         "type": "TrF",
         "ref": "3 kap. 65 §",
-        "url": "https://lagen.nu/1998:1276"
+        "url": "https://lagen.nu/1998:1276#K3P65"
       },
       "confidence": "high",
       "review": "pending"
@@ -210,13 +210,13 @@
     {
       "id": "rf.trafikregler.trafiksignal.rott-gult",
       "statement": {
-        "sv": "Vid fast rött sken från en trafiksignal får fordon inte passera stopplinjen eller, om sådan saknas, signalen. Rött och gult samtidigt betyder detsamma. Fast gult sken betyder också stopp, utom för ett fordon som när signalen slår om från grönt är så nära att det inte kan stannas på ett trafiksäkert sätt.",
-        "en": "On a steady red signal, vehicles must not pass the stop line or, if there is none, the signal. Red and yellow together mean the same. A steady yellow also means stop, except for a vehicle that is so close when the signal changes from green that it cannot stop safely."
+        "sv": "Stanna vid linjen, eller före signalen om linje saknas, vid rött, rödgult och fast gult. Undantag: när grönt slår om till gult och fordonet inte kan stannas på ett trafiksäkert sätt. En konturpil gäller bara visade riktningar. En grön pil tillåter körning i pilens riktning även vid rött.",
+        "en": "Stop at the line, or before the signal if there is no line, on red, red with amber and steady amber. Exception: when green changes to amber and the vehicle cannot be stopped safely. An outline arrow applies only to the directions shown. A green arrow lets you go that way even alongside red."
       },
       "source": {
         "type": "VMF",
-        "ref": "3 kap. 5–6 §§ – fordonssignaler",
-        "url": "https://lagen.nu/2007:90"
+        "ref": "3 kap. 6 § – fordonssignaler",
+        "url": "https://lagen.nu/2007:90#K3P6"
       },
       "confidence": "high",
       "review": "pending"
@@ -238,8 +238,8 @@
     {
       "id": "rf.trafikregler.vagmarken.b1-vajningsplikt",
       "statement": {
-        "sv": "Vägmärket Väjningsplikt (B1) betyder att föraren har väjningsplikt mot fordon på den korsande vägen.",
-        "en": "The Give Way sign (B1) means the driver must give way to vehicles on the crossing road."
+        "sv": "B1 innebär väjningsplikt mot fordon på korsande väg eller led. Med tilläggstavla T2 förvarnar märket om väjningsplikt och med T3 om stopplikt.",
+        "en": "B1 means give way to vehicles on the crossing road or route. With panel T2 it warns of a give-way ahead and with T3 of a stop ahead."
       },
       "source": {
         "type": "Transportstyrelsen",
@@ -252,13 +252,13 @@
     {
       "id": "rf.trafikregler.vagmarken.c31-hastighetsbegransning",
       "statement": {
-        "sv": "Vägmärket Hastighetsbegränsning (C31) förbjuder att föra fordon med högre hastighet än den som anges på märket. Det gäller till nästa märke som anger en annan hastighetsbegränsning.",
-        "en": "The Speed limit sign (C31) prohibits driving faster than the speed shown on it. It applies until the next sign showing a different speed limit."
+        "sv": "Kör inte fortare än hastigheten på C31. Gränsen gäller tills en annan hastighet anges med C31 eller du passerar C32, E7 (gågata) eller E9 (gångfartsområde).",
+        "en": "Do not exceed the speed shown on C31. It applies until a different C31 limit or a C32, E7 (pedestrian street) or E9 (walking speed area) sign."
       },
       "source": {
         "type": "VMF",
         "ref": "2 kap. 8 § – märke C31 Hastighetsbegränsning",
-        "url": "https://lagen.nu/2007:90"
+        "url": "https://lagen.nu/2007:90#K2P8"
       },
       "confidence": "high",
       "review": "pending"
@@ -336,13 +336,13 @@
     {
       "id": "rf.trafiksakerhet.halka.kor-mjukt",
       "statement": {
-        "sv": "Vid halka ska man hålla extra avstånd och undvika häftiga inbromsningar, snabba accelerationer och plötsliga rattrörelser.",
-        "en": "On slippery roads keep extra distance and avoid harsh braking, rapid acceleration and sudden steering."
+        "sv": "Håll extra avstånd vid halka. Bromsa, gasa och sväng mjukt.",
+        "en": "Leave extra space in slippery conditions. Brake, accelerate and steer gently."
       },
       "source": {
-        "type": "Annat",
-        "ref": "Pressmeddelande: Nu kommer svarthalkan (TT)",
-        "url": "https://via.tt.se/pressmeddelande/4596671/nu-kommer-svarthalkan-forsta-halkan-ar-har?lang=sv"
+        "type": "Trafikverket",
+        "ref": "Risk för halt väglag i Dalarnas län – kör försiktigt",
+        "url": "https://www.trafikverket.se/om-oss/nyheter/lansnyheter/dalarna/2026/risk-for-halt-vaglag-i-dalarnas-lan--kor-forsiktigt/"
       },
       "confidence": "high",
       "review": "pending"
