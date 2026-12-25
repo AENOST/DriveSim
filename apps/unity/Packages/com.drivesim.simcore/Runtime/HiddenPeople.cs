@@ -52,7 +52,7 @@ namespace DriveSim.Sim
                         Mid = m - along * back - left * (half - OnRoadM + VanWidthM / 2), SeenM = SeenFrom(half, c.Width),
                         InLane = m - along * back - left * (half / 2),
                     };
-                    if (wanted && Room(t, van, m, along, left, half, solids)) t.ParkedVans.Add(van);
+                    if (wanted && !DangerPlaces.TooEarly(t, seed, DangerKind.HiddenCrossing, van.InLane) && Room(t, van, m, along, left, half, solids)) t.ParkedVans.Add(van);
                 }
         }
 

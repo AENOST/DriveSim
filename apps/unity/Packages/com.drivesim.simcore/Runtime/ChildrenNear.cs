@@ -58,7 +58,7 @@ namespace DriveSim.Sim
                         if (s - last < BetweenM) continue;
                         Vec2 along = c.Line.PointAt(s + 0.5) - c.Line.PointAt(s - 0.5); along = along * ((way == 0 ? 1 : -1) / along.Length);
                         Vec2 right = new Vec2(along.Y, -along.X), mid = c.Line.PointAt(s), kerb = mid + right * (c.Width / 2 + OutM);
-                        if (!Room(t, mid + right * (c.Width / 4), along, kerb, pavements, solids)) continue;
+                        if (DangerPlaces.TooEarly(t, seed, DangerKind.Children, mid + right * (c.Width / 4)) || !Room(t, mid + right * (c.Width / 4), along, kerb, pavements, solids)) continue;
                         last = s;
                         var spot = new ChildrenSpot { Id = "children_" + c.Id + "_" + way + "_" + s.ToString("0", System.Globalization.CultureInfo.InvariantCulture), InLane = mid + right * (c.Width / 4), Heading = Math.Atan2(along.Y, along.X) };
                         bool runs = rng.Next() < OneInRuns;

@@ -9,6 +9,8 @@ namespace DriveSim.Sim
     {
         /// <summary>Between two places of different kinds, in metres. A teaching choice.</summary>
         public const double ApartM = 60;
+        /// <summary>How far from the start only one kind stands, in metres.</summary>
+        const double StartM = 350;
 
         /// <summary>Places what the drive asks for, on its own track; before the route is planned and the Simulation is made. Returns
         /// the town's solid things with the vans and the buses, for Simulation.SetObstacles; the town's own when there are none.</summary>
@@ -19,6 +21,15 @@ namespace DriveSim.Sim
             if (t.HiddenFactId != null) { HiddenPeople.Park(t, seed, solids); solids = HiddenPeople.Solids(t, solids); }
             if (t.ChildrenFactId != null) ChildrenNear.Place(t, seed, solids);
             return solids;
+        }
+
+        /// <summary>In a drive with several kinds, only one of them, drawn for each drive, stands near the start. Otherwise the kind there
+        /// is most room for nearly always comes first, and the learner learns to expect it.</summary>
+        internal static bool TooEarly(Track t, uint seed, DangerKind kind, Vec2 inLane)
+        {
+            var kinds = new List<DangerKind>();
+            if (t.BusFactId != null) kinds.Add(DangerKind.Bus); if (t.HiddenFactId != null) kinds.Add(DangerKind.HiddenCrossing); if (t.ChildrenFactId != null) kinds.Add(DangerKind.Children);
+            return kinds.Count > 1 && Vec2.Distance(inLane, t.EgoPos) < StartM && kinds[(int)((seed * 2654435761u >> 16) % (uint)kinds.Count)] != kind;
         }
 
         /// <summary>Is there already a van or a bus near here, on either side of the road?</summary>

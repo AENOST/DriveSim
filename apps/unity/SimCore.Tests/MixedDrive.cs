@@ -46,7 +46,8 @@ namespace SimCore.Tests
             Console.WriteLine("  mixed: " + least + " to " + most + " places on the way, all three kinds in " + all3 + " of 40, met first: " + order + "; slowest plan " + slowest.ToString("0.00") + " s");
             Ok(near == "", "mixed: places of different kinds are at least " + DangerPlaces.ApartM + " m apart" + near);
             Ok(few == "" && least >= 3 && all3 >= 30, "mixed: every route has at least two kinds and " + least + " places, all three kinds in " + all3 + " of 40" + few);
-            Ok(firsts.Count == 3 && !firsts.ContainsKey("none"), "mixed: which kind comes first varies (" + order + ")");
+            bool even = firsts.Count == 3 && !firsts.ContainsKey("none"); foreach (var kv in firsts) if (kv.Value < 8 || kv.Value > 20) even = false;
+            Ok(even, "mixed: no kind comes first most of the time (" + order + ")");
 
             string bad = "", log = "", hitWho = ""; int caught = 0, kindsCaught = 0; var kindsFast = new HashSet<DangerKind>();
             // Not seed 2: its test driver turns left in front of a car that is just setting off, far from any of the dangers. The instructor
