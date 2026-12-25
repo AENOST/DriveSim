@@ -21,7 +21,7 @@ namespace SimCore.Tests
             var stalk = new Blinker(); double straight = 0; int at = 0; bool pressed = false, entered = false; double doneAt = double.MaxValue;
             Func<double, Indicator> signal = steer =>
             {
-                stalk.Observe(steer, s.Ego.Heading);
+                stalk.Observe(steer, s.Ego.Heading, Simulation.Dt);
                 while (at < way.Steps.Count && way.Steps[at].Move != null && t.Zones[way.Steps[at].Move.Zone].Contains(s.Ego.Pos))
                 { at++; pressed = entered = false; if (how != Signals.Right && stalk.State != Indicator.Off) stalk.Press(stalk.State); }
                 var m = at < way.Steps.Count ? way.Steps[at].Move : null; if (m == null || m.Turn == Turn.Straight || how == Signals.None) return stalk.State;
@@ -75,6 +75,14 @@ namespace SimCore.Tests
                         if (good ? turn.Count + exit.Count > 0 : turn.Count != turns || exit.Count != exits) { bad += who; continue; }
                         double want = how == Signals.None ? 0 : how == Signals.WrongSide ? 1 : 2;
                         if (!good && s.Faults.Exists(f => (f.RuleId == Simulation.SignalTurnFault || f.RuleId == Simulation.SignalExitFault) && f.Measured != want)) bad += who;
+                        // What stands on screen when a turn has just cost points is why, not "Bra." - and a clean turn still gets it.
+                        for (int k = 0; k < run.Events.Count; k++)
+                        {
+                            var e = run.Events[k]; if (e.Kind != LessonEventKind.StepDone) continue;
+                            bool after = run.Events.Exists(f => f.Kind == LessonEventKind.RuleFault && f.T <= e.T && f.T >= e.T - 4);
+                            if (after != (LessonText.Say(e, "sv") == "")) bad += who + " the wrong remark at " + e.T.ToString("0");
+                        }
+                        if (!good && !run.Events.Exists(e => e.Kind == LessonEventKind.StepDone && e.Quiet)) bad += who + " \"Bra.\" over the remark";
                         var sum = Summary.Of(s, run, true);
                         if (good && turns >= 2 && !sum.Strengths.Exists(x => x.StartsWith("Blinkers"))) bad += who + " no strength";
                         if (!good && turns > 0 && !sum.Practise.Exists(x => x.StartsWith("Blinkers"))) bad += who + " no advice";

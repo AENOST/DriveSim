@@ -119,7 +119,7 @@ namespace DriveSim.Game
 
             // Gas drives the way the gear points; the car itself refuses until it has stopped rolling the other way.
             Current = new VehicleInput(throttle, brk, steer, Reverse) { Signal = blinker.State };
-            blinker.Observe(steer, Heading);
+            blinker.Observe(steer, Heading, Time.deltaTime);
         }
 
         void Pointer(int id, Vector2 p, bool began, ref bool wheelSeen)

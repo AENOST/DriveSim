@@ -960,7 +960,9 @@ namespace SimCore.Tests
                 Ok(b.State == Indicator.Right, "blinker: taps on the steering button to stay in the lane do not cancel it");
                 b.Observe(1, 0.4); b.Observe(-1, 0); b.Observe(-1, -0.2);
                 Ok(b.State == Indicator.Right, "blinker: on through the turn");
-                b.Observe(0, -0.3);
+                b.Observe(0, -0.4, 0.4); b.Observe(-1, -0.5, 0.1); b.Observe(0, -0.8, 0.5);
+                Ok(b.State == Indicator.Right, "blinker: letting go between two taps in the middle of the turn does not cancel it");
+                b.Observe(0, -1.5, 0.3);
                 Ok(b.State == Indicator.Off, "blinker: off when the car has turned and the wheel comes back, counted from where it pointed furthest away");
             }
             storgatan:

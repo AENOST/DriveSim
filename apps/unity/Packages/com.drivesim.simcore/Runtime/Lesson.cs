@@ -159,6 +159,7 @@ namespace DriveSim.Sim
         public int Points;               // points lost by this event (0 when none)
         public BrakeReason Brake;        // InstructorBrake: why (a pedestrian saved at speed is a RuleFault instead)
         public bool OffRoad;             // LaneWarning: off the road, not over the middle
+        public bool Quiet;               // StepDone: the way was right, but "Bra." would cover the remark about a mistake just made
         public bool TimedOut;            // StepMissed because the run ran out of time
         public bool NotStopped;          // StepMissed because the car drove out of a stop_here zone without stopping
         public bool NewRoute;            // StepMissed, planned lesson: another way was taken, and there is a new route. Costs nothing
@@ -207,6 +208,11 @@ namespace DriveSim.Sim
 
         /// <summary>Points a mistake this severe costs in this lesson.</summary>
         public int Cost(Severity s) { return s == Severity.Critical ? Lesson.CriticalPoints : s == Severity.Major ? Lesson.MajorPoints : Lesson.MinorPoints; }
+
+        /// <summary>A mistake cost points in the last RemarkS seconds, about as long as its remark is on screen. Missing the blinker is
+        /// judged at the very moment the turn is made, so without this "Bra." took its place at once (seen in Unity, 2026-12-25).</summary>
+        bool JustFaulted { get { return Events.Exists(e => e.Kind == LessonEventKind.RuleFault && e.T >= Sim.Time - RemarkS); } }
+        const double RemarkS = 4;
 
         void Emit(LessonEvent e) { e.T = Sim.Time; Events.Add(e); }
 
@@ -323,7 +329,7 @@ namespace DriveSim.Sim
                 }
                 if (done)
                 {
-                    Emit(new LessonEvent { Kind = LessonEventKind.StepDone, StepId = step.Id });
+                    Emit(new LessonEvent { Kind = LessonEventKind.StepDone, StepId = step.Id, Quiet = JustFaulted });
                     if (step.Move != null) road = step.Move.To;
                     cur++; announced = false; inStopZone = false; continue;
                 }
@@ -336,7 +342,7 @@ namespace DriveSim.Sim
                     if (now == null) break;
                     if (step.Move != null && now == step.Move.To)   // the right road, but round the zone that proves it
                     {
-                        Emit(new LessonEvent { Kind = LessonEventKind.StepDone, StepId = step.Id });
+                        Emit(new LessonEvent { Kind = LessonEventKind.StepDone, StepId = step.Id, Quiet = JustFaulted });
                         road = now; cur++; announced = false; continue;
                     }
                     leaving = wrong; NewRoute(step, now);
@@ -436,6 +442,7 @@ namespace DriveSim.Sim
         /// <summary>The on-screen line. Same as the spoken one, plus the points a mistake cost and the score on the verdict.</summary>
         public static string Say(LessonEvent e, string lang)
         {
+            if (e.Quiet) return "";
             string s = Spoken(e, lang);
             if (e.Kind == LessonEventKind.Finished && !e.NoWayBack && e.Left == LeftArea.No) s += (lang != "en" ? " " + e.Score + " poäng." : " " + e.Score + " points.");
             if (e.Kind == LessonEventKind.RuleFault && e.Points > 0) s += (lang != "en" ? " −" + e.Points + " poäng." : " −" + e.Points + " points.");
