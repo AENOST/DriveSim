@@ -147,7 +147,7 @@ namespace DriveSim.Sim
     public enum LineChannel { Direction, Remark }
     public enum LineTone { Info, Good, Bad }
 
-    public enum LessonEventKind { Start, Instruction, StepDone, StepMissed, RuleFault, Finished, SpeedLimit, InstructorBrake, LaneWarning, Intro }   // append only. Intro: said before the lesson starts; StepId is its clip
+    public enum LessonEventKind { Start, Instruction, StepDone, StepMissed, RuleFault, Finished, SpeedLimit, InstructorBrake, LaneWarning, Intro, Drive }   // append only. Intro (said before the lesson starts) and Drive (TwoLaps): StepId is the clip
 
     public struct LessonEvent
     {
@@ -382,6 +382,7 @@ namespace DriveSim.Sim
             var behind = new Lesson { StartRoad = Lesson.StartRoad, StartPos = Lesson.StartPos };
             for (int i = 0; i <= cur && i < Lesson.Steps.Count; i++) if (Lesson.Steps[i].Move != null) { behind.Steps.Add(Lesson.Steps[i]); if (i < cur) driven.Followed++; }
             if (Lesson.Options.MinFastM > 0) driven.FastM += RoutePlanner.FastMetres(Sim.Track, behind, Lesson.Options.FastKmh);
+            if (Lesson.Options.MinSlowM > 0) driven.SlowM += RoutePlanner.SlowMetres(Sim.Track, behind, Lesson.Options.FastKmh);
             if (Lesson.Options.MinCrossings > 0) driven.Crossings += RoutePlanner.CrossingsOnWay(Sim.Track, behind);
 
             var plan = Rerouter.From(Sim.Track, roads, Lesson, cur, now, Sim.Ego.Pos, driven, Sim.Track.TimeoutS - Sim.Time);
@@ -481,7 +482,7 @@ namespace DriveSim.Sim
             switch (e.Kind)
             {
                 case LessonEventKind.Start: return "start";
-                case LessonEventKind.Intro: return e.StepId;
+                case LessonEventKind.Intro: case LessonEventKind.Drive: return e.StepId;
                 case LessonEventKind.Instruction:
                     return "ins-" + Names[(int)e.Instruction] + (e.Instruction == Instruction.RoundaboutExit ? "-" + e.Exit : "") + "-d" + e.DistanceM;
                 case LessonEventKind.StepDone: return "done";
@@ -534,7 +535,7 @@ namespace DriveSim.Sim
         {
             switch (e.Kind)
             {
-                case LessonEventKind.Instruction: case LessonEventKind.Finished: return 2;
+                case LessonEventKind.Instruction: case LessonEventKind.Finished: case LessonEventKind.Drive: return 2;
                 case LessonEventKind.RuleFault: case LessonEventKind.StepMissed: case LessonEventKind.SpeedLimit: case LessonEventKind.InstructorBrake: case LessonEventKind.LaneWarning: return 1;
                 default: return 0;   // Start, StepDone, Intro
             }
