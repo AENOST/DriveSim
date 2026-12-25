@@ -25,9 +25,9 @@ handles clicks. It calls these functions in `figures.js` to draw:
 | `bigSign(g, id)` | the big sign in the Vägmärken game, post included | ±52, post down to y 60 |
 | `PALETTE` | colours that carry meaning (below) | — |
 
-**New road users (asked for 15 Dec 2026, not drawn yet).** `board.js` already calls these when a junction
-needs them. Until they exist, no junction may use them; `tests/e2e/figures.py` reports them as WAIT. The
-full brief, with what each must show and why, is `docs/agents/briefs/web-new-road-users.md`.
+**New road users (drawn since 25 Dec 2026).** `board.js` calls these when a junction needs them: the
+junctions `bike1`, `bike2`, `bus1`, `emg1` and `pol1` in `data.js` do. The original brief, with what each
+must show and why, is `docs/agents/briefs/web-new-road-users.md`.
 
 | Function | Draws | Around (0,0), inside | Must carry |
 |---|---|---|---|
