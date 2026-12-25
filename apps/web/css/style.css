@@ -2024,9 +2024,6 @@ html[data-theme="light"] #mobileNav .dash-nav-btn[aria-current="page"] {
 .chatlist .reportform select { min-height: 44px; font: inherit; }
 
 @media (max-width: 520px) {
-  /* Let saved chapter names wrap without widening the Statistics grid. */
-  .dash-stats-layout > .rm-home { min-width: 0; }
-
   .dash-home-grid .rm-home--dashboard .rm-home-count,
   .dash-home-grid .rm-home--dashboard .rm-home-scenario-note { font-size: .75rem; }
 
@@ -2084,10 +2081,16 @@ html[data-theme="light"] #mobileNav .dash-nav-btn[aria-current="page"] {
   .dash-home-grid .rm-home--dashboard .rm-home-scenario-note { font-size: .75rem; }
 }
 
-/* In the Theory sidebar, five Swedish chapter names have less than 60px each. */
+/* Use the vertical path only in phone Statistics and the Theory sidebar. */
+@media (max-width: 520px) {
+  .dash-stats-layout > .rm-home { min-width: 0; container: vertical-path / inline-size; }
+}
 @media (min-width: 1000px) {
-  .dash-study-summary .rm-home-route { flex-direction: column; gap: .65rem; }
-  .dash-study-summary .rm-home-chapter {
+  .dash-study-summary > .rm-home { container: vertical-path / inline-size; }
+}
+@container vertical-path (min-width: 0px) {
+  .rm-home .rm-home-route { flex-direction: column; gap: .65rem; }
+  .rm-home .rm-home-chapter {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -2097,17 +2100,21 @@ html[data-theme="light"] #mobileNav .dash-nav-btn[aria-current="page"] {
     padding-inline-start: 1.8rem;
     min-height: 1.1rem;
   }
-  .dash-study-summary .rm-home-dot { inset-inline-start: .55rem; }
-  .dash-study-summary .rm-home-chapter::before {
+  .rm-home .rm-home-dot { inset-inline-start: .55rem; }
+  .rm-home .rm-home-chapter::before {
     inset-block: .55rem -.65rem;
     inset-inline: .45rem auto;
     width: 3px;
     height: auto;
   }
-  .dash-study-summary .rm-home-chapter[data-rmchapter-state="locked"]::before {
+  .rm-home .rm-home-chapter[data-rmchapter-state="locked"]::before {
     background: repeating-linear-gradient(var(--rm-locked) 0 6px, transparent 6px 10px);
   }
-  .dash-study-summary .rm-home-chapter:last-child::before { content: none; }
+  .rm-home .rm-home-chapter:last-child::before { content: none; }
+
+  /* On small phones, move the count down before wrapping the chapter name. */
+  .dash-stats-layout .rm-home-chapter { flex-wrap: wrap; row-gap: 0; }
+  .dash-stats-layout .rm-home-chapter small { margin-inline-start: auto; }
 }
 
 /* fitScreen can leave an inline pixel width after a tablet turns sideways. */
