@@ -16,7 +16,7 @@
 
   /** Cached so re-rendering for the same answers does not walk the bank again. */
   function readiness(learner) {
-    const key = learner.answered + ':' + JSON.stringify(learner.thetas);
+    const key = L.readinessCount(learner, Bank.items) + ':' + JSON.stringify(learner.thetas);
     if (cache.key !== key) cache = { key, value: L.readinessOf(learner, { items: Bank.items, blueprint: Core.PROVLAGE }) };
     return cache.value;
   }
@@ -94,7 +94,7 @@
       : `<b class="flame">🔥 ${d.streak}</b> <span class="muted">${d.streak === 1 ? S('streakOne') : S('streakMany')}</span>`;
     const right = est
       ? `<span class="sb-ready">${ctx.t(D.UI.start.stages[stage.id])} <b>${chance(est.probability)}</b></span>`
-      : `<span class="sb-ready muted">${Math.max(0, L.MIN_ANSWERS_FOR_READINESS - learner.answered)} ${S('lockedLeft')}</span>`;
+      : `<span class="sb-ready muted">${Math.max(0, L.MIN_ANSWERS_FOR_READINESS - L.readinessCount(learner, Bank.items))} ${S('lockedLeft')}</span>`;
     return `<section class="statusbar">
       <div class="sb-top"><span>${streakText}</span>${right}</div>
       <div class="sb-goal">
@@ -137,10 +137,10 @@
         <span class="pip" aria-hidden="true"></span><span>${ctx.t(D.UI.start.stages[st.id])}</span></li>`;
     }).join('');
 
-    const left = Math.max(0, L.MIN_ANSWERS_FOR_READINESS - learner.answered);
+    const left = Math.max(0, L.MIN_ANSWERS_FOR_READINESS - L.readinessCount(learner, Bank.items));
     const head = est
       ? `<p class="bigscore"><b>${chance(est.probability)}</b></p><p class="hint">${S('chance')}</p>`
-      : `<p class="hint">${S('locked')} <b>${left} ${S('lockedLeft')}</b></p>`;
+      : `<p class="hint">${S('areaLocked')} · ${S('locked')} <b>${left} ${S('lockedLeft')}</b></p>`;
 
     const bd = PG.areaBreakdown(learner, Bank.items);
     const weakest = PG.weakestAreas(bd, 1)[0];

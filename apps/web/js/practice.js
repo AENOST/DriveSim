@@ -54,11 +54,11 @@
   function readinessBlock(est) {
     return `<section class="readiness"><h3>${P('readiness')}</h3>
       ${est ? `<p class="bigscore"><b>${Math.round(est.probability * 100)}%</b></p>`
-            : `<p class="muted">${P('readinessLocked')} (${Math.min(learner.answered, L.MIN_ANSWERS_FOR_READINESS)}/${L.MIN_ANSWERS_FOR_READINESS})</p>`}
+            : `<p class="muted">${tx(D.UI.start.areaLocked)} · ${P('readinessLocked')} (${L.readinessCount(learner, Bank.items)}/${L.MIN_ANSWERS_FOR_READINESS})</p>`}
       ${est ? `<p class="muted">${P('readinessNote')}</p>` : ''}</section>`;
   }
   function weakBlock() {
-    const w = L.weakTopics(learner, 3);
+    const w = L.weakTopics(learner, 3).filter(x => topicLabel[x.topic]);
     return `<section class="weak"><h3>${P('weakNow')}</h3>${w.length
       ? `<ul>${w.map(x => `<li><span>${topicName(x.topic)}</span><b>${Math.round(x.p * 100)}%</b></li>`).join('')}</ul>`
       : `<p class="muted">${P('noData')}</p>`}</section>`;
