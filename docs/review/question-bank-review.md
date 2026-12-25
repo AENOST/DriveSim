@@ -1208,14 +1208,14 @@ Förklaring: Förbudet ska minska dubbdäckens negativa påverkan på luftkvalit
 
 ### q.trafiksakerhet.001 · nivå 2 · stoppstracka
 
-**Hur ska avståndet till fordonet framför anpassas?**
-*How must the distance to the vehicle ahead be adapted?*
+**Du kör bakom en bil på landsväg. Hur väljer du avståndet?**
+*You’re following a car on a country road. How do you choose the gap?*
 
-- ▫️ **a** Till exakt två bilängder / *To exactly two car lengths*
-- ▫️ **b** Det behöver inte anpassas om du kör lugnt / *It need not be adapted if you drive calmly*
-- ✅ **c** Så att det inte finns risk för påkörning om det saktar in / *So there is no risk of collision if it slows down*
+- ▫️ **a** Jag håller två billängder / *I leave two car lengths*
+- ▫️ **b** Jag håller samma lucka som bilen bakom / *I match the gap behind me*
+- ✅ **c** Jag lämnar utrymme att stanna / *I leave room to stop*
 
-Förklaring: Avståndet ska anpassas så att påkörning inte riskeras om framförvarande saktar in.
+Förklaring: Håll avstånd så att du inte kör på bilen om den saktar in eller stannar. Det ska också vara lätt för andra att köra om.
 
 - Källa: `rf.trafiksakerhet.stoppstracka.avstand` – TrF 3 kap. 2 § – https://lagen.nu/1998:1276 (fakta: pending)
 - [ ] granskad och godkänd
@@ -1250,55 +1250,55 @@ Förklaring: Ju högre hastighet, desto längre stoppsträcka.
 
 ### q.trafiksakerhet.004 · nivå 3 · stoppstracka
 
-**Du kör 30 km/h. Ungefär hur långt bort kan ett hinder vara för att du ska hinna stanna?**
-*You drive at 30 km/h. About how far away can an obstacle be for you to stop in time?*
+**Du kör i 30 km/h med bra däck, bra väglag och fint väder. Hur lång är stoppsträckan i Trafikverkets exempel?**
+*You’re driving at 30 km/h with good tyres in good road and weather conditions. What’s the stopping distance in Trafikverket’s example?*
 
-- ▫️ **a** Cirka 5 meter / *About 5 metres*
-- ▫️ **b** Cirka 40 meter / *About 40 metres*
-- ▫️ **c** Cirka 3 meter / *About 3 metres*
+- ▫️ **a** Cirka 8 meter / *About 8 metres*
+- ▫️ **b** Cirka 35 meter / *About 35 metres*
+- ▫️ **c** Cirka 12 meter / *About 12 metres*
 - ✅ **d** Cirka 17 meter / *About 17 metres*
 
-Förklaring: Vid 30 km/h hinner man stanna för ett hinder cirka 17 meter bort.
+Förklaring: I exemplet tar det cirka 17 meter från det att du upptäcker hindret tills bilen står stilla.
 
 - Källa: `rf.trafiksakerhet.stoppstracka.30kmh-17m` – Trafikverket Hastighet och stoppsträcka – https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/hastighetsgranser-pa-vag/stoppstracka/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.005 · nivå 1 · halka
 
-**Varför är blixthalka (svarthalka) särskilt farlig?**
-*Why is black ice especially dangerous?*
+**Vad gör svarthalka svår att upptäcka?**
+*Why is black ice hard to spot?*
 
-- ▫️ **a** Den förekommer bara på motorväg. / *It occurs only on motorways.*
-- ✅ **b** Den syns ofta inte. / *It is often invisible.*
-- ▫️ **c** Den finns bara vid kraftigt snöfall. / *It only occurs in heavy snowfall.*
+- ▫️ **a** Isen ser ofta ut som snö / *The ice often looks like snow*
+- ✅ **b** Vägen kan se ut att vara våt / *The road can look wet*
+- ▫️ **c** Vägbanan får en vit hinna / *A white film forms on the road*
 
-Förklaring: Blixthalka är extra farlig eftersom den ofta inte syns.
+Förklaring: Svarthalka syns ofta inte. Vägen kan se våt ut fast den är täckt av is.
 
 - Källa: `rf.trafiksakerhet.halka.svarthalka` – Trafikverket Risk för halt väglag – kör försiktigt (Dalarna 2026) – https://www.trafikverket.se/om-oss/nyheter/lansnyheter/dalarna/2026/risk-for-halt-vaglag-i-dalarnas-lan--kor-forsiktigt/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.006 · nivå 2 · halka
 
-**Termometern visar +2 grader. Kan vägen ändå vara hal?**
-*The thermometer shows +2 °C. Can the road still be slippery?*
+**Det är +2 °C i luften. Hur kan det ändå bli halt av is på vägen?**
+*The air temperature is +2 °C. How can the road still become icy?*
 
-- ✅ **a** Ja, till exempel när fukt på vägbanan fryser till is. / *Yes, for example when moisture on the road freezes to ice.*
-- ▫️ **b** Nej, halka kräver minusgrader i luften. / *No, ice needs sub-zero air temperature.*
-- ▫️ **c** Nej, om det inte regnar. / *No, unless it is raining.*
+- ✅ **a** Fukt fryser på en kallare vägbana / *Moisture freezes on a colder surface*
+- ▫️ **b** Regn fryser när det träffar varm asfalt / *Rain freezes as it hits warm asphalt*
+- ▫️ **c** Vatten fryser när däcken pressar på / *Tyre pressure makes water freeze*
 
-Förklaring: Det kan vara halt även vid plusgrader.
+Förklaring: Vägbanan kan vara kallare än luften. Då kan fukt på vägen frysa trots plusgrader i luften.
 
 - Källa: `rf.trafiksakerhet.halka.plusgrader` – Trafikverket På glid? Nej! Så jobbar vi mot halka (2025) – https://www.trafikverket.se/om-oss/nyheter/lansnyheter/stockholm/2025/2025-11/pa-glid-nej-sa-jobbar-vi-mot-halka-i-stockholmstrakten/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.007 · nivå 2 · halka
 
-**Vilka vägavsnitt är särskilt utsatta för halka?**
-*Which road sections are especially prone to ice?*
+**Två vägsträckor är lika fuktiga. Den ena ligger i sol och den andra i skugga. Var är risken för halka störst?**
+*Two stretches of road are equally damp. One is sunny and the other is shaded. Where is the risk of ice greater?*
 
-- ▫️ **a** Vägar som ligger i solen / *Roads in direct sunlight*
-- ✅ **b** Skuggiga partier och områden nära vattendrag / *Shaded sections and areas near watercourses*
-- ▫️ **c** Nyasfalterade motorvägar / *Newly paved motorways*
+- ▫️ **a** På sträckan i sol / *On the sunny stretch*
+- ✅ **b** På sträckan i skugga / *On the shaded stretch*
+- ▫️ **c** Risken är lika stor / *The risk is the same*
 
 Förklaring: Skuggiga vägpartier och områden nära vattendrag är extra utsatta.
 
@@ -1310,153 +1310,153 @@ Förklaring: Skuggiga vägpartier och områden nära vattendrag är extra utsatt
 **Hur bör du köra när det är halt?**
 *How should you drive when the road is slippery?*
 
-- ▫️ **a** Hålla kort avstånd för att se bättre / *Keep a short distance to see better*
-- ▫️ **b** Bromsa hårt för att kontrollera greppet / *Brake hard to test the grip*
-- ✅ **c** Hålla extra avstånd och undvika häftiga inbromsningar, snabba accelerationer och plötsliga rattrörelser / *Keep extra distance and avoid harsh braking, rapid acceleration and sudden steering*
+- ▫️ **a** Hålla avståndet och bromsa sent / *Keep the gap and brake late*
+- ▫️ **b** Köra närmare och bromsa mjukt / *Follow more closely and brake gently*
+- ✅ **c** Öka avståndet och köra mjukt / *Leave more space and drive smoothly*
 
-Förklaring: Vid halka: extra avstånd och mjuka rörelser.
+Förklaring: Håll extra avstånd när det är halt. Bromsa, gasa och sväng mjukt.
 
 - Källa: `rf.trafiksakerhet.halka.kor-mjukt` – Annat Pressmeddelande: Nu kommer svarthalkan (TT) – https://via.tt.se/pressmeddelande/4596671/nu-kommer-svarthalkan-forsta-halkan-ar-har?lang=sv (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.009 · nivå 1 · bilbalte
 
-**Vem ska använda bilbälte?**
-*Who must use a seat belt?*
+**Ni är fyra vuxna som åker i en personbil på landsväg. Det finns bältesplatser åt alla. Vilka måste sitta på en sådan plats och använda bältet?**
+*Four adults are travelling in a car on a country road. There are belted seats for everyone. Who must take a belted seat and buckle up?*
 
-- ▫️ **a** Bara föraren / *Only the driver*
-- ✅ **b** Alla som färdas på en plats med bälte, om en sådan finns / *Everyone travelling in a seat with a belt, where one is available*
-- ▫️ **c** Bara de som sitter fram / *Only front-seat occupants*
+- ▫️ **a** De två som sitter fram / *The two in the front*
+- ✅ **b** Alla fyra i bilen / *All four in the car*
+- ▫️ **c** De två som sitter bak / *The two in the back*
 
-Förklaring: Alla i ett fordon med bilbälten ska använda en plats med bälte om en sådan finns.
+Förklaring: När det finns en ledig plats med bälte ska du välja den och spänna fast dig.
 
 - Källa: `rf.trafiksakerhet.bilbalte.alla` – TrF 4 kap. 10 § – https://lagen.nu/1998:1276 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.010 · nivå 2 · bilbalte
 
-**Vilken längd ska ett barn ha för att få åka utan särskild skyddsanordning (barnstol/bälteskudde)?**
-*How tall must a child be to travel without a special child restraint?*
+**Hur långt måste ett barn som huvudregel vara för att få åka i personbil utan särskilt barnskydd?**
+*As a rule, how tall must a child be to travel in a car without a child restraint?*
 
 - ▫️ **a** Minst 110 centimeter / *At least 110 cm*
 - ▫️ **b** Minst 150 centimeter / *At least 150 cm*
 - ▫️ **c** Minst 120 centimeter / *At least 120 cm*
 - ✅ **d** Minst 135 centimeter / *At least 135 cm*
 
-Förklaring: Barn kortare än 135 cm ska använda barnstol, bälteskudde eller annan skyddsanordning.
+Förklaring: Barn under 135 cm ska normalt använda till exempel en bilbarnstol eller bälteskudde.
 
 - Källa: `rf.trafiksakerhet.bilbalte.barn-135` – TrF 4 kap. 10 § – https://lagen.nu/1998:1276 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.011 · nivå 3 · bilbalte
 
-**Får ett barn under tre år åka i ett fordon där en särskild skyddsanordning inte kan användas?**
-*May a child under three travel in a vehicle where a child restraint cannot be used?*
+**Du reser med en tvååring en kort sträcka vid ett enstaka tillfälle. Barnskydd kan inte användas. Var får barnet åka?**
+*You’re making a short, one-off trip with a two-year-old. No child restraint can be used. Where may the child ride?*
 
-- ✅ **a** Nej, med undantag för tillfällig färd i taxi / *No, except for a short taxi journey*
-- ▫️ **b** Ja, om barnet sitter i knät på en vuxen / *Yes, if the child sits on an adult's lap*
-- ▫️ **c** Ja, om färden är kortare än en mil / *Yes, if the trip is under ten kilometres*
+- ✅ **a** I baksätet i en taxi / *In the back of a taxi*
+- ▫️ **b** I framsätet i en taxi / *In the front of a taxi*
+- ▫️ **c** I baksätet i en privatbil / *In the back of a private car*
 
-Förklaring: Barn under tre år får inte färdas där skyddsanordning inte kan användas, utom tillfälligt i taxi.
+Förklaring: För barn under tre år gäller undantaget bara vid tillfälliga, korta taxiresor. Barnet får inte sitta fram.
 
 - Källa: `rf.trafiksakerhet.bilbalte.under-3` – TrF 4 kap. 10 § – https://lagen.nu/1998:1276 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.012 · nivå 2 · bilbalte
 
-**Vem ska se till att passagerare under 15 år använder bilbälte eller annan skyddsanordning?**
-*Who must make sure passengers under 15 use a seat belt or other restraint?*
+**Du kör med en tolvåring som enda passagerare. Vem ska se till att barnet använder bilbälte?**
+*You’re driving with a 12-year-old as your only passenger. Who must make sure the child wears a seat belt?*
 
-- ▫️ **a** Endast barnets föräldrar. / *Only the child's parents.*
-- ✅ **b** Föraren, tillsammans med annan ombordpersonal, ledsagare och gruppledare. / *The driver, together with other crew, escorts and group leaders.*
-- ▫️ **c** Passageraren själv, från tio års ålder. / *The passenger themself, from the age of ten.*
+- ▫️ **a** Tolvåringen / *The child*
+- ✅ **b** Du som förare / *You as the driver*
+- ▫️ **c** Barnets föräldrar / *The child’s guardian*
 
-Förklaring: Föraren, annan ombordpersonal, ledsagare och ledare för en grupp ska se till att passagerare under femton år använder bälte eller skyddsanordning.
+Förklaring: Som förare ska du se till att passagerare under 15 år använder bälte eller särskilt barnskydd.
 
 - Källa: `rf.trafiksakerhet.bilbalte.ansvar-under-15` – Transportstyrelsen Bältesregler – https://www.transportstyrelsen.se/sv/vagtrafik/trafikregler-och-vagmarken/trafikregler/i-fordonet/baltesregler/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.013 · nivå 3 · bilbalte
 
-**Ett 5-årigt barn, 110 cm långt, ska åka en kort tillfällig sträcka och ingen barnstol finns. Vad gäller?**
-*A 5-year-old, 110 cm tall, will travel a short occasional distance and no child seat is available. What applies?*
+**Du ska skjutsa en femåring en kort sträcka vid ett enstaka tillfälle. Barnet är 110 cm långt. Barnskydd kan inte användas i bilen. Var får barnet åka?**
+*You’re giving a five-year-old a short, one-off lift. The child is 110 cm tall. No child restraint can be used in the car. Where may the child ride?*
 
-- ✅ **a** Barnet får åka utan skyddsanordning, men inte i framsätet. / *The child may travel without a restraint, but not in the front seat.*
-- ▫️ **b** Barnet får sitta fram med vanligt bälte. / *The child may sit in front with the ordinary belt.*
-- ▫️ **c** Barnet får inte åka alls. / *The child may not travel at all.*
+- ✅ **a** I baksätet med bilbälte / *In the back with a seat belt*
+- ▫️ **b** I framsätet med bilbälte / *In the front with a seat belt*
+- ▫️ **c** I en vuxens knä i baksätet / *On an adult’s lap in the back*
 
-Förklaring: Barn som är tre år eller äldre och kortare än 135 cm får vid tillfälliga transporter på korta sträckor åka utan skyddsanordning, men inte i framsätet.
+Förklaring: Vid en tillfällig, kort resa utan möjlighet till barnskydd måste barn från tre år som är under 135 cm sitta bak i bilen och använda bältet om det går.
 
 - Källa: `rf.trafiksakerhet.bilbalte.tillfallig-transport` – Transportstyrelsen Bältesregler – https://www.transportstyrelsen.se/sv/vagtrafik/trafikregler-och-vagmarken/trafikregler/i-fordonet/baltesregler/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.014 · nivå 1 · bilbalte
 
-**Du är 10 år och åker i en buss där det finns bilbälten. Vad gäller för dig?**
-*You are 10 and travel in a bus fitted with seat belts. What applies to you?*
+**En tioåring åker långfärdsbuss. En plats med bälte är ledig. Vad måste barnet göra?**
+*A ten-year-old is on a long-distance coach. A seat with a belt is free. What must the child do?*
 
-- ▫️ **a** Bälte behövs bara på motorväg. / *A belt is only needed on motorways.*
-- ✅ **b** Du ska sitta på en plats med bälte om en sådan finns och använda bältet. / *You must sit in a belted seat if one is available and use the belt.*
-- ▫️ **c** Bälte behövs bara om du sitter längst fram. / *A belt is only needed if you sit at the front.*
+- ▫️ **a** Använda bälte på motorväg men inte på landsväg / *Wear a belt on motorways but not on country roads*
+- ✅ **b** Ta bältesplatsen och spänna fast sig / *Take the belted seat and buckle up*
+- ▫️ **c** Använda bälte på första raden men inte längre bak / *Wear a belt in the front row but not further back*
 
-Förklaring: Alla busspassagerare över tre år ska sitta på en plats med bilbälte om en sådan är tillgänglig och använda bältet.
+Förklaring: På långfärdsbuss ska passagerare över tre år välja en plats med bälte om det finns och använda bältet.
 
 - Källa: `rf.trafiksakerhet.bilbalte.buss-over-3` – Transportstyrelsen Bältesregler – https://www.transportstyrelsen.se/sv/vagtrafik/trafikregler-och-vagmarken/trafikregler/i-fordonet/baltesregler/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.015 · nivå 2 · bilbalte
 
-**Vad gäller för bältesplikt för passagerare på en lokalbuss i tättbebyggt område?**
-*What applies to seat-belt use for passengers on a local bus in a built-up area?*
+**Du åker lokalbuss i ett tättbebyggt område. En plats med bälte är ledig. Vad gäller?**
+*You’re on a local bus in a built-up area. A seat with a belt is free. What are the rules?*
 
-- ▫️ **a** Alla måste sitta med bälte. / *Everyone must sit with a belt.*
-- ▫️ **b** Endast barn får åka utan bälte. / *Only children may travel without a belt.*
-- ✅ **c** Passagerarna får använda en annan plats än en plats med bilbälte. / *Passengers may use a seat without a seat belt.*
+- ▫️ **a** Du måste välja bältesplatsen / *You must take the belted seat*
+- ▫️ **b** Föraren måste anvisa dig en plats / *The driver must assign you a place*
+- ✅ **c** Du får välja en annan plats / *You may choose another place*
 
-Förklaring: Vid lokala transporter i tättbebyggda områden får busspassagerare använda en plats utan bilbälte.
+Förklaring: Vid lokal trafik i tättbebyggt område får du använda en annan plats även om det finns en ledig bältesplats.
 
 - Källa: `rf.trafiksakerhet.bilbalte.buss-lokal` – TrF 4 kap. 10 a § – https://lagen.nu/1998:1276 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.016 · nivå 3 · bilbalte
 
-**En tung buss har inte bältesplats åt alla passagerare över tre år. Hur fort får den högst framföras?**
-*A heavy bus does not have belted seats for all passengers over three. What is its maximum speed?*
+**En tung buss kör på en väg där hastighetsgränsen är 110 km/h. Det finns inte bältesplatser åt alla över tre år. Vilken är bussens högsta tillåtna hastighet?**
+*A heavy bus is on a road with a 110 km/h limit. There aren’t enough belted seats for everyone over three. What’s the bus’s maximum legal speed?*
 
 - ▫️ **a** 100 km/h / *100 km/h*
 - ▫️ **b** 80 km/h / *80 km/h*
 - ✅ **c** 90 km/h / *90 km/h*
 - ▫️ **d** 70 km/h / *70 km/h*
 
-Förklaring: En tung buss får framföras i 100 km/h endast om alla passagerare över tre år har bältesplats, annars i högst 90 km/h.
+Förklaring: Gränsen är 90 km/h om inte alla över tre år har tillgång till en bältesplats. En lägre hastighetsgräns på vägen gäller även för bussen.
 
 - Källa: `rf.trafiksakerhet.bilbalte.tung-buss-hastighet` – Transportstyrelsen Bältesregler – https://www.transportstyrelsen.se/sv/vagtrafik/trafikregler-och-vagmarken/trafikregler/i-fordonet/baltesregler/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.017 · nivå 2 · bilbalte
 
-**Hur ska en person som åker sittande i rullstol färdas i bilen?**
-*How must a person who travels seated in a wheelchair ride in the vehicle?*
+**Din passagerare sitter kvar i sin rullstol. Stolen är säkrad på rullstolsplatsen. Vad gäller för bilbältet?**
+*Your passenger stays in their wheelchair. It’s secured in the wheelchair space. What’s the rule for the seat belt?*
 
-- ▫️ **a** Utan bälte, eftersom rullstolen är fastsatt. / *Without a belt, since the wheelchair is secured.*
-- ▫️ **b** På valfri plats, bältet är frivilligt. / *In any seat; the belt is optional.*
-- ✅ **c** På rullstolsplats och med bilbälte om sådant finns. / *In a wheelchair space and with a seat belt if there is one.*
+- ▫️ **a** Det räcker att stolen är säkrad / *Securing the chair is enough*
+- ▫️ **b** Passageraren får välja själv / *The passenger can choose*
+- ✅ **c** Bältet ska användas om det finns / *The belt must be worn if fitted*
 
-Förklaring: Den som åker sittande i rullstol ska sitta på rullstolsplats och använda bilbälte om det finns.
+Förklaring: Rullstolen ska vara fastsatt eller ha stöd av en särskild anordning. Passageraren ska också använda bilbälte om det finns.
 
 - Källa: `rf.trafiksakerhet.bilbalte.rullstol` – Transportstyrelsen Bältesregler – https://www.transportstyrelsen.se/sv/vagtrafik/trafikregler-och-vagmarken/trafikregler/i-fordonet/baltesregler/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.018 · nivå 1 · avstand
 
-**Hur ska avståndet till fordonet framför dig anpassas?**
-*How must the distance to the vehicle ahead of you be adapted?*
+**Bilen framför dig stannar plötsligt. Vad måste du ha lämnat plats för?**
+*The car ahead stops suddenly. What must your gap allow you to do?*
 
-- ▫️ **a** Alltid till minst 50 meter. / *Always to at least 50 metres.*
-- ✅ **b** Så att det inte finns risk för påkörning om det saktar in eller stannar. / *So there is no risk of a collision if it slows down or stops.*
-- ▫️ **c** Så att du kan se dess registreringsskylt. / *So that you can read its number plate.*
+- ▫️ **a** Att sakta in utan att stanna / *Slow down without stopping*
+- ✅ **b** Att stanna utan att krocka / *Stop without a collision*
+- ▫️ **c** Att byta till ett annat körfält / *Move into another lane*
 
-Förklaring: Avståndet ska anpassas så att det inte finns risk för påkörning om fordonet framför saktar in eller stannar.
+Förklaring: Du ska kunna undvika att köra på bilen framför även om den stannar.
 
 - Källa: `rf.trafiksakerhet.avstand.anpassa` – TrF 3 kap. 2 § – https://lagen.nu/1998:1276 (fakta: pending)
 - [ ] granskad och godkänd
@@ -1477,224 +1477,224 @@ Förklaring: Avståndet ska också anpassas så att andra trafikanters omkörnin
 
 ### q.trafiksakerhet.020 · nivå 1 · anpassa-hastighet
 
-**Vad ska hastigheten anpassas till?**
-*What must your speed be adapted to?*
+**Du väljer fart efter väglag, väder och sikt. Vad mer måste du ta hänsyn till?**
+*You’ve allowed for road conditions, weather and visibility when choosing your speed. What else must you consider?*
 
-- ▫️ **a** Bara den skyltade hastigheten. / *Only the posted speed limit.*
-- ✅ **b** Vad trafiksäkerheten kräver, med hänsyn till bland annat väg, väder, sikt och fordonets belastning. / *What traffic safety requires, considering road, weather, visibility and the vehicle's load.*
-- ▫️ **c** Bara vägens skick. / *Only the condition of the road.*
+- ▫️ **a** Hur långt du ska köra / *How far you’re going*
+- ✅ **b** Hur tungt bilen är lastad / *The load in your car*
+- ▫️ **c** Hur lång tid resan får ta / *How much time you have*
 
-Förklaring: Hastigheten ska anpassas till vad trafiksäkerheten kräver.
+Förklaring: Anpassa farten efter vad som är säkert. Även bilens skick och last påverkar ditt val.
 
 - Källa: `rf.trafiksakerhet.anpassa-hastighet.trafiksakerhet` – TrF 3 kap. 14 § – https://lagen.nu/1998:1276 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.021 · nivå 2 · anpassa-hastighet
 
-**Hur snabbt får du som mest köra i förhållande till vad du kan överblicka av vägen?**
-*How fast may you drive at most in relation to what you can see of the road?*
+**I dimma ser du 40 meter av vägen framför dig. Din stoppsträcka är 50 meter. Vad måste du ändra?**
+*In fog you can see 40 metres ahead. Your stopping distance is 50 metres. What must you do?*
 
-- ▫️ **a** Så fort som skylten tillåter, oavsett sikt. / *As fast as the sign allows, regardless of visibility.*
-- ▫️ **b** Det räcker att du kan stanna inom 20 meter. / *It is enough that you can stop within 20 metres.*
-- ✅ **c** Du måste kunna stanna på den del av vägen du kan överblicka och framför förutsebara hinder. / *You must be able to stop on the part of the road you can see and before any foreseeable obstacle.*
+- ▫️ **a** Byta till helljus / *Switch to full beam*
+- ▫️ **b** Öka avståndet till vägkanten / *Move further from the kerb*
+- ✅ **c** Sänka farten / *Slow down*
 
-Förklaring: Hastigheten får aldrig vara högre än att föraren kan stanna på den överblickbara delen av vägen och framför förutsebara hinder.
+Förklaring: Du måste kunna stanna på den del av vägen du ser och före hinder du kan förutse.
 
 - Källa: `rf.trafiksakerhet.anpassa-hastighet.overblick` – TrF 3 kap. 14 § – https://lagen.nu/1998:1276 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.022 · nivå 1 · anpassa-hastighet
 
-**Vilken hastighet ska du hålla vid ett övergångsställe?**
-*What speed must you keep at a pedestrian crossing?*
+**Du närmar dig ett övergångsställe. Vad avgör hur låg fart du behöver hålla?**
+*You’re approaching a pedestrian crossing. What determines how slowly you need to drive?*
 
-- ▫️ **a** Alltid den skyltade hastigheten. / *Always the posted speed.*
-- ✅ **b** En med hänsyn till omständigheterna tillräckligt låg hastighet. / *A speed low enough for the circumstances.*
-- ▫️ **c** Alltid 30 km/h. / *Always 30 km/h.*
+- ▫️ **a** Farten på bilen bakom / *The speed of the car behind*
+- ✅ **b** Läget vid övergångsstället / *Conditions at the crossing*
+- ▫️ **c** Farten i körfältet bredvid / *The speed in the next lane*
 
-Förklaring: Vid övergångsställen ska hastigheten vara tillräckligt låg med hänsyn till omständigheterna.
+Förklaring: Vid övergångsställen ska du hålla så låg fart som situationen kräver.
 
 - Källa: `rf.trafiksakerhet.anpassa-hastighet.overgangsstalle` – TrF 3 kap. 15 § – https://lagen.nu/1998:1276 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.023 · nivå 2 · anpassa-hastighet
 
-**Du närmar dig en skarp kurva. Vad gäller för hastigheten?**
-*You approach a sharp bend. What applies to your speed?*
+**Vägen är torr och sikten god. Var behöver du ändå vara särskilt noga med att hålla låg fart?**
+*The road is dry and visibility is good. Where must you still take particular care to keep your speed down?*
 
-- ▫️ **a** Du får hålla skyltad hastighet, den är redan anpassad för kurvan. / *You may keep the posted speed; it is already adapted to the bend.*
-- ▫️ **b** Du ska öka farten för att stabilisera bilen. / *You should speed up to stabilise the car.*
-- ✅ **c** Den ska vara tillräckligt låg med hänsyn till omständigheterna. / *It must be low enough for the circumstances.*
+- ▫️ **a** På en lång raksträcka / *On a long straight stretch*
+- ▫️ **b** Där vägen blir bredare / *Where the road widens*
+- ✅ **c** I en skarp kurva / *On a sharp bend*
 
-Förklaring: I skarpa kurvor ska föraren hålla en tillräckligt låg hastighet.
+Förklaring: I en skarp kurva ska du hålla så låg fart som förhållandena kräver.
 
 - Källa: `rf.trafiksakerhet.anpassa-hastighet.skarp-kurva` – TrF 3 kap. 15 § – https://lagen.nu/1998:1276 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.024 · nivå 2 · anpassa-hastighet
 
-**Lågt solljus gör att du blir bländad. Vad ska du göra?**
-*Low sun dazzles you. What should you do?*
+**Solen står lågt. När måste du anpassa farten till risken för bländning?**
+*The sun is low. When must you adjust your speed for glare?*
 
-- ✅ **a** Hålla en tillräckligt låg hastighet. / *Keep a sufficiently low speed.*
-- ▫️ **b** Köra som vanligt tills du ser bättre. / *Drive as normal until you can see better.*
-- ▫️ **c** Öka farten för att snabbt komma ur bländningen. / *Speed up to get out of the glare quickly.*
+- ✅ **a** Redan när du riskerar att bländas / *As soon as glare is a risk*
+- ▫️ **b** Först när du tappar sikten helt / *Once you can’t see at all*
+- ▫️ **c** När bilen framför börjar bromsa / *When the car ahead starts braking*
 
-Förklaring: Vid risk för bländning ska hastigheten vara tillräckligt låg.
+Förklaring: Håll låg fart redan när det finns risk för bländning.
 
 - Källa: `rf.trafiksakerhet.anpassa-hastighet.blandning` – TrF 3 kap. 15 § – https://lagen.nu/1998:1276 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.025 · nivå 1 · anpassa-hastighet
 
-**Vägen är hal och den skyltade hastigheten är 90 km/h. Vad gäller?**
-*The road is slippery and the posted speed is 90 km/h. What applies?*
+**Det är halt på en väg där du får köra högst 90 km/h. Vad avgör hur mycket du behöver sänka farten?**
+*The road is slippery and the speed limit is 90 km/h. What determines how much you need to slow down?*
 
-- ▫️ **a** Du får köra 90 eftersom det är tillåtet. / *You may drive 90 because it is allowed.*
-- ▫️ **b** Du ska alltid köra exakt 70 km/h. / *You must always drive exactly 70 km/h.*
-- ✅ **c** Du ska hålla en tillräckligt låg hastighet, även om det blir under 90. / *You must keep a sufficiently low speed, even if it is below 90.*
+- ▫️ **a** Hur fort bilen bakom kör / *How fast the car behind is going*
+- ▫️ **b** Hur fort mötande bilar kör / *How fast oncoming cars are going*
+- ✅ **c** Hur halt det är på vägen / *How slippery the road is*
 
-Förklaring: Vid halt väglag ska hastigheten vara tillräckligt låg med hänsyn till omständigheterna.
+Förklaring: När det är halt ska du hålla så låg fart som väglaget och övriga förhållanden kräver.
 
 - Källa: `rf.trafiksakerhet.anpassa-hastighet.halka` – TrF 3 kap. 15 § – https://lagen.nu/1998:1276 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.026 · nivå 2 · anpassa-hastighet
 
-**En skolbuss står stilla och barn stiger av. Hur ska du närma dig?**
-*A school bus is stopped and children are getting off. How should you approach?*
+**Barn stiger av en skolbuss. När måste du hålla låg fart?**
+*Children are getting off a school bus. When must you be driving slowly?*
 
-- ✅ **a** Med tillräckligt låg hastighet. / *At a sufficiently low speed.*
-- ▫️ **b** Med vanlig fart, bussen står ju stilla. / *At normal speed; the bus is stationary.*
-- ▫️ **c** Med ljudsignal så att barnen skyndar sig. / *Sounding the horn so the children hurry.*
+- ✅ **a** När du närmar dig bussen / *As you approach the bus*
+- ▫️ **b** Först när du är jämsides / *Only once you’re alongside*
+- ▫️ **c** När bussen blinkar ut / *When it signals to pull out*
 
-Förklaring: Föraren ska hålla en tillräckligt låg hastighet när fordonet närmar sig en buss som stannat för på- eller avstigning.
+Förklaring: Håll låg fart när du närmar dig en buss som har stannat för att släppa av eller ta upp passagerare.
 
 - Källa: `rf.trafiksakerhet.anpassa-hastighet.stannad-buss` – TrF 3 kap. 15 § – https://lagen.nu/1998:1276 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.027 · nivå 1 · anpassa-hastighet
 
-**Du ser barn som leker bredvid vägen. Vad gör du?**
-*You see children playing beside the road. What do you do?*
+**Barn leker vid vägkanten. När måste du hålla låg fart?**
+*Children are playing by the road. When must you be driving slowly?*
 
-- ▫️ **a** Håller samma hastighet men tutar. / *Keep your speed but sound the horn.*
-- ✅ **b** Sänker hastigheten till en tillräckligt låg nivå. / *Reduce your speed to a sufficiently low level.*
-- ▫️ **c** Ökar farten för att snabbt passera. / *Speed up to pass quickly.*
+- ▫️ **a** När ett barn kliver ut i vägen / *Once a child steps into the road*
+- ✅ **b** Redan när du närmar dig barnen / *As you approach the children*
+- ▫️ **c** När barnen visar att de vill gå över / *Once they signal they want to cross*
 
-Förklaring: När fordonet närmar sig barn på eller bredvid vägen ska hastigheten vara tillräckligt låg.
+Förklaring: Du ska hålla tillräckligt låg fart när du närmar dig barn på eller bredvid vägen.
 
 - Källa: `rf.trafiksakerhet.anpassa-hastighet.barn` – TrF 3 kap. 15 § – https://lagen.nu/1998:1276 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.028 · nivå 1 · anpassa-hastighet
 
-**Du kommer över en kulle och ser kor på vägen. Vad ska du göra?**
-*You come over a hill and see cows on the road. What should you do?*
+**Du ser kor på vägen längre fram. När måste du hålla låg fart?**
+*You see cows on the road ahead. When must you be driving slowly?*
 
-- ✅ **a** Hålla en tillräckligt låg hastighet. / *Keep a sufficiently low speed.*
-- ▫️ **b** Tuta och köra vidare i samma fart. / *Sound the horn and carry on at the same speed.*
-- ▫️ **c** Köra förbi så fort som möjligt. / *Drive past as fast as possible.*
+- ✅ **a** När du närmar dig korna / *As you approach the cows*
+- ▫️ **b** Först när de går över vägen / *Only once they start crossing*
+- ▫️ **c** Först när de är i ditt körfält / *Only once they’re in your lane*
 
-Förklaring: När fordonet närmar sig kreatur på vägen ska hastigheten vara tillräckligt låg.
+Förklaring: Håll låg fart när du närmar dig kreatur på vägen.
 
 - Källa: `rf.trafiksakerhet.anpassa-hastighet.kreatur` – TrF 3 kap. 15 § – https://lagen.nu/1998:1276 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.029 · nivå 1 · anpassa-hastighet
 
-**Vad gäller för hastigheten där vägarbete pågår?**
-*What applies to speed where road works are in progress?*
+**Det pågår vägarbete men du ser inga vägarbetare. Vad gäller för farten?**
+*Roadworks are in progress but you can’t see any workers. How do you choose your speed?*
 
-- ▫️ **a** Bara skyltad hastighet gäller. / *Only the posted speed applies.*
-- ✅ **b** Den ska vara tillräckligt låg med hänsyn till omständigheterna. / *It must be low enough for the circumstances.*
-- ▫️ **c** Du får köra som vanligt om inga arbetare syns. / *You may drive as usual if no workers are visible.*
+- ▫️ **a** Jag håller samma fart som bilen bakom / *I match the traffic behind me*
+- ✅ **b** Jag kör långsamt förbi arbetet / *I drive slowly past the works*
+- ▫️ **c** Jag väntar på en ny hastighetsskylt / *I wait for a new speed limit sign*
 
-Förklaring: Där vägarbete pågår ska föraren hålla en tillräckligt låg hastighet.
+Förklaring: Där vägarbete pågår ska du hålla låg fart även om du inte ser någon som arbetar.
 
 - Källa: `rf.trafiksakerhet.anpassa-hastighet.vagarbete` – TrF 3 kap. 15 § – https://lagen.nu/1998:1276 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.030 · nivå 2 · anpassa-hastighet
 
-**Hur ska du köra förbi en olycksplats?**
-*How should you drive past the scene of an accident?*
+**Du får passera en olycksplats i ett öppet körfält. Hur väljer du farten?**
+*You’re allowed to pass a crash site in an open lane. How do you choose your speed?*
 
-- ▫️ **a** Du ska alltid stanna och titta. / *You must always stop and look.*
-- ▫️ **b** Så fort som möjligt, för att inte hindra. / *As fast as possible, so as not to obstruct.*
-- ✅ **c** Med tillräckligt låg hastighet. / *At a sufficiently low speed.*
+- ▫️ **a** Jag håller samma fart som bilen bakom / *I match the car behind me*
+- ▫️ **b** Jag håller den skyltade maxfarten / *I keep to the posted maximum*
+- ✅ **c** Jag kör långsamt förbi olyckan / *I pass the crash slowly*
 
-Förklaring: Förbi en olycksplats ska föraren hålla en tillräckligt låg hastighet.
+Förklaring: När du passerar en olycksplats ska du hålla så låg fart som situationen kräver.
 
 - Källa: `rf.trafiksakerhet.anpassa-hastighet.olycksplats` – TrF 3 kap. 15 § – https://lagen.nu/1998:1276 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.031 · nivå 3 · anpassa-hastighet
 
-**Vägen är lerig och en cyklist färdas vid vägkanten. Vad ska du tänka på?**
-*The road is muddy and a cyclist is at the roadside. What should you think of?*
+**Du riskerar att stänka lera på en cyklist när du kör om. Vad krävs av dig?**
+*You risk splashing a cyclist with mud as you overtake. What must you do?*
 
-- ▫️ **a** Det är cyklistens ansvar att hålla undan. / *It is the cyclist's responsibility to keep clear.*
-- ✅ **b** Hålla så låg hastighet att ingen utsätts för smutsstänk. / *Keep a speed low enough that nobody is splashed with dirt.*
-- ▫️ **c** Inget särskilt, smutsstänk regleras inte. / *Nothing in particular; splashing is not regulated.*
+- ▫️ **a** Jag ska varna med signalhornet / *Sound the horn as a warning*
+- ✅ **b** Jag ska hålla tillräckligt låg fart / *Keep my speed low enough*
+- ▫️ **c** Jag ska vänta på tecken från cyklisten / *Wait for the cyclist to signal*
 
-Förklaring: Vid smutsigt väglag ska hastigheten vara så låg att ingen annan trafikant utsätts för smutsstänk.
+Förklaring: Om du riskerar att stänka lera på en annan trafikant ska du hålla tillräckligt låg fart.
 
 - Källa: `rf.trafiksakerhet.anpassa-hastighet.smutsstank` – TrF 3 kap. 15 § – https://lagen.nu/1998:1276 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.032 · nivå 2 · bilbalte
 
-**Behöver du använda bilbälte medan bilen står stilla?**
-*Do you need to use the seat belt while the car is stationary?*
+**Du står stilla vid vägkanten och ska köra framåt. När måste bältet senast vara på enligt lag?**
+*You’ve stopped at the roadside and are about to pull away. By law, when must your belt be on at the latest?*
 
-- ▫️ **a** Ja, alltid. / *Yes, always.*
-- ▫️ **b** Ja, men bara på motorväg. / *Yes, but only on motorways.*
-- ✅ **c** Nej, bältet behöver inte användas när fordonet inte är i rörelse. / *No, the belt need not be used when the vehicle is not moving.*
+- ▫️ **a** När du startar motorn / *When you start the engine*
+- ▫️ **b** När du lägger i växeln / *When you put the car in gear*
+- ✅ **c** När bilen börjar rulla / *When the car starts moving*
 
-Förklaring: Bilbältet behöver inte användas när fordonet inte är i rörelse.
+Förklaring: Lagen kräver inte att du använder bältet när bilen står stilla.
 
 - Källa: `rf.trafiksakerhet.bilbalte.undantag-stilla` – TrF 4 kap. 10 d § – https://lagen.nu/1998:1276 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.033 · nivå 3 · bilbalte
 
-**Behöver du använda bilbälte när du backar?**
-*Do you need to wear your seat belt when reversing?*
+**Vid vilken manöver behöver du enligt lag inte använda bilbälte på vägen?**
+*During which manoeuvre on the road does the law allow you to drive without a seat belt?*
 
-- ✅ **a** Nej, vid backning behöver bältet inte användas. / *No, the belt need not be used when reversing.*
-- ▫️ **b** Ja, alltid. / *Yes, always.*
-- ▫️ **c** Ja, om du backar längre än 20 meter. / *Yes, if you reverse more than 20 metres.*
+- ✅ **a** När du backar / *Reversing*
+- ▫️ **b** När du gör en U-sväng / *Making a U-turn*
+- ▫️ **c** När du kör fram i en kö / *Moving forward in a queue*
 
-Förklaring: Bilbältet behöver inte användas vid backning.
+Förklaring: Du behöver enligt lag inte använda bilbälte när du backar.
 
 - Källa: `rf.trafiksakerhet.bilbalte.undantag-backning` – TrF 4 kap. 10 d § – https://lagen.nu/1998:1276 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.034 · nivå 3 · bilbalte
 
-**Behöver du använda bilbälte när du kör inom en parkeringsplats eller ett bensinstationsområde?**
-*Do you need to wear a seat belt when driving within a car park or a petrol-station area?*
+**Du kör långsamt framåt. Var gäller ett undantag från bälteskravet?**
+*You’re driving forwards slowly. Where does a seat belt exemption apply?*
 
-- ▫️ **a** Ja, det gäller överallt. / *Yes, it applies everywhere.*
-- ▫️ **b** Ja, men bara om du kör fortare än 10 km/h. / *Yes, but only if you drive faster than 10 km/h.*
-- ✅ **c** Nej, vid färd inom sådana områden behöver bältet inte användas. / *No, the belt need not be used when driving within such areas.*
+- ▫️ **a** I en kö på landsväg / *In a queue on a country road*
+- ▫️ **b** På en villagata / *On a residential street*
+- ✅ **c** Inom en parkeringsplats / *Within a car park*
 
-Förklaring: Bältet behöver inte användas vid färd inom parkeringsplats, p-hus, bensinstations- eller verkstadsområde eller liknande.
+Förklaring: När du kör inom en parkeringsplats eller ett parkeringshus kräver lagen inte att du använder bälte.
 
 - Källa: `rf.trafiksakerhet.bilbalte.undantag-parkeringsplats` – TrF 4 kap. 10 d § – https://lagen.nu/1998:1276 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.035 · nivå 2 · bilbalte
 
-**Får ett barn färdas i en bakåtvänd barnstol på en plats med aktiv krockkudde framför?**
-*May a child travel in a rear-facing child seat on a seat with an active airbag in front?*
+**Du ska ha en bakåtvänd bilbarnstol i framsätet. Vad gäller för krockkudden framför barnet?**
+*You plan to use a rear-facing child seat in the front. What must you do about the airbag in front of the child?*
 
-- ▫️ **a** Ja, om barnet är fastspänt med bälte. / *Yes, if the child is belted in.*
-- ✅ **b** Nej, inte om inte krockkudden har satts ur funktion. / *No, not unless the airbag has been deactivated.*
-- ▫️ **c** Ja, om bilen står stilla. / *Yes, if the car is stationary.*
+- ▫️ **a** Den ska vara inkopplad / *Switch it on*
+- ✅ **b** Den ska vara urkopplad / *Switch it off*
+- ▫️ **c** Det beror på barnets längd / *Go by the child’s height*
 
-Förklaring: Bakåtvänd barnstol framför en aktiv krockkudde är förbjudet och livsfarligt.
+Förklaring: En aktiv krockkudde framför en bakåtvänd bilbarnstol är livsfarlig. Du måste koppla ur den om barnet ska åka där.
 
 - Källa: `rf.trafiksakerhet.bilbalte.krockkudde-lag` – TSFS TSFS 2014:52, 8 § – https://www.transportstyrelsen.se/TSFS/TSFS%202014_52.pdf (fakta: pending)
 - Källa: `rf.trafiksakerhet.bilbalte.bakat-livsfarlig` – Transportstyrelsen Så skyddar du barnen – regler och tips – https://www.transportstyrelsen.se/sv/vagtrafik/trafikregler-och-vagmarken/trafikregler/i-fordonet/sa-skyddar-du-barnen---regler-och-tips/ (fakta: pending)
@@ -1702,29 +1702,29 @@ Förklaring: Bakåtvänd barnstol framför en aktiv krockkudde är förbjudet oc
 
 ### q.trafiksakerhet.036 · nivå 3 · bilbalte
 
-**Hur långt bör ett barn vara för att sitta framför en aktiv krockkudde?**
-*How tall should a child be to sit in front of an active airbag?*
+**Vilken minimilängd rekommenderar Trafikverket för barn som sitter framåtvända framför en aktiv krockkudde?**
+*What minimum height does Trafikverket recommend for a child facing forwards in front of an active airbag?*
 
 - ▫️ **a** Minst 110 centimeter. / *At least 110 centimetres.*
 - ▫️ **b** Minst 120 centimeter. / *At least 120 centimetres.*
 - ▫️ **c** Minst 135 centimeter. / *At least 135 centimetres.*
 - ✅ **d** Minst 140 centimeter. / *At least 140 centimetres.*
 
-Förklaring: För placering framför en aktiv krockkudde ska barnet vara minst 140 cm. 135 cm är gränsen för kravet på skyddsanordning.
+Förklaring: Rådet är minst 140 cm om inte biltillverkaren anger annat. Ett barn får aldrig åka bakåtvänt framför en aktiv krockkudde.
 
 - Källa: `rf.trafiksakerhet.bilbalte.krockkudde-140` – Trafikverket Barn som färdas i bil – https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/sakerhet-i-bil/barn-i-bil/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.037 · nivå 1 · bilbalte
 
-**Vad är rekommendationen för hur länge barn ska sitta bakåtvänt?**
-*What is the recommendation for how long children should sit rear-facing?*
+**Till vilken ålder rekommenderar Trafikverket att barn åker bakåtvänt som minst?**
+*According to Trafikverket, until at least what age should children travel rear-facing?*
 
-- ✅ **a** Så länge som möjligt, till minst fyra års ålder. / *As long as possible, until at least four years of age.*
-- ▫️ **b** Till ungefär ett års ålder. / *Until about one year of age.*
-- ▫️ **c** Tills barnet är tre år. / *Until the child is three.*
+- ✅ **a** 4–5 år / *4–5 years*
+- ▫️ **b** 1–2 år / *1–2 years*
+- ▫️ **c** 2–3 år / *2–3 years*
 
-Förklaring: Rekommendationen är bakåtvänt så länge som möjligt, till minst fyra år.
+Förklaring: Låt barn åka bakåtvänt till minst fyra–fem års ålder, gärna längre.
 
 - Källa: `rf.trafiksakerhet.bilbalte.bakatvant-rek` – Trafikverket Barn som färdas i bil – https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/sakerhet-i-bil/barn-i-bil/ (fakta: pending)
 - [ ] granskad och godkänd
@@ -1736,10 +1736,10 @@ Förklaring: Rekommendationen är bakåtvänt så länge som möjligt, till mins
 
 - ▫️ **a** Dubbelt så hög. / *Twice as high.*
 - ▫️ **b** Ungefär 20 procent högre. / *About 20 percent higher.*
-- ✅ **c** Fem gånger högre. / *Five times higher.*
+- ✅ **c** Fem gånger så hög. / *Five times as high.*
 - ▫️ **d** Ingen skillnad. / *No difference.*
 
-Förklaring: Små barn i framåtvända stolar löper fem gånger högre risk än barn i bakåtvända.
+Förklaring: För små barn är risken att dödas eller skadas svårt fem gånger så hög i en framåtvänd stol som i en bakåtvänd.
 
 - Källa: `rf.trafiksakerhet.bilbalte.bakatvant-risk` – Transportstyrelsen Så skyddar du barnen – regler och tips – https://www.transportstyrelsen.se/sv/vagtrafik/trafikregler-och-vagmarken/trafikregler/i-fordonet/sa-skyddar-du-barnen---regler-och-tips/ (fakta: pending)
 - [ ] granskad och godkänd
@@ -1760,42 +1760,42 @@ Förklaring: Rekommendationen är bältesstol eller bälteskudde tills barnet ä
 
 ### q.trafiksakerhet.040 · nivå 3 · bilbalte
 
-**Vad menas med en passagerarplats i en bil?**
-*What is meant by a passenger seat in a car?*
+**Vilka platser i bilen räknas som passagerarplatser?**
+*Which seats in a car count as passenger seats?*
 
-- ▫️ **a** Bara platsen bredvid föraren. / *Only the seat next to the driver.*
-- ✅ **b** Alla platser utom förarplatsen, både i framsätet och baksätet. / *All seats except the driver seat, in both the front and the back.*
-- ▫️ **c** Bara platserna i baksätet. / *Only the seats in the back.*
+- ▫️ **a** Platsen bredvid föraren / *The seat beside the driver*
+- ✅ **b** Alla utom förarplatsen / *All except the driver’s seat*
+- ▫️ **c** Platserna i baksätet / *The seats in the back*
 
-Förklaring: Passagerarplats är alla platser i bilen förutom förarplatsen.
+Förklaring: Alla platser utom förarens räknas, både fram och bak.
 
 - Källa: `rf.trafiksakerhet.bilbalte.passagerarplats` – Transportstyrelsen Så skyddar du barnen – regler och tips – https://www.transportstyrelsen.se/sv/vagtrafik/trafikregler-och-vagmarken/trafikregler/i-fordonet/sa-skyddar-du-barnen---regler-och-tips/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.041 · nivå 1 · halka
 
-**När är frosthalka särskilt vanlig?**
-*When is frost slipperiness especially common?*
+**Efter vilken höstnatt är risken för frosthalka särskilt stor?**
+*After what kind of autumn night is frost especially likely to make roads slippery?*
 
-- ✅ **a** På hösten när nätterna är klara och kalla. / *In autumn on clear, cold nights.*
-- ▫️ **b** Mitt på dagen vid stark sol. / *At midday in strong sun.*
-- ▫️ **c** Bara när det har snöat. / *Only after snowfall.*
+- ✅ **a** En klar och kall natt / *A clear, cold night*
+- ▫️ **b** En klar och mild natt / *A clear, mild night*
+- ▫️ **c** En mulen och mild natt / *A cloudy, mild night*
 
-Förklaring: Frosthalka är vanlig på hösten vid klara, kalla nätter.
+Förklaring: Efter en klar, kall natt kan fukt frysa på en snöfri vägbana.
 
 - Källa: `rf.trafiksakerhet.halka.frost` – Trafikverket Mörker och halka – se upp i både plus- och minusgrader (2026) – https://www.trafikverket.se/om-oss/nyheter/lansnyheter/stockholm/20262/2026-11/halka-i-bade-plus-och-minusgrader/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.042 · nivå 2 · halka
 
-**Under vilka förhållanden uppstår svarthalka ofta?**
-*Under what conditions does black ice often form?*
+**Det är runt noll grader. På vilken vägyta bildas lätt svarthalka?**
+*It’s around freezing. On which road surface is black ice most likely to form?*
 
-- ▫️ **a** Bara vid kraftigt snöfall och minus femton grader. / *Only in heavy snow at minus fifteen degrees.*
-- ✅ **b** När vägytan är kall och fuktig vid temperaturer kring noll grader. / *When the road surface is cold and damp at temperatures around zero degrees.*
-- ▫️ **c** När vägytan är torr och varm. / *When the road surface is dry and warm.*
+- ▫️ **a** En kall och torr yta / *A cold, dry surface*
+- ✅ **b** En kall och fuktig yta / *A cold, damp surface*
+- ▫️ **c** En varm och fuktig yta / *A warm, damp surface*
 
-Förklaring: Svarthalka uppstår ofta på kall, fuktig vägyta kring noll grader.
+Förklaring: Svarthalka uppstår ofta när vägbanan är kall och fuktig och temperaturen ligger runt noll.
 
 - Källa: `rf.trafiksakerhet.halka.svarthalka-vagyta` – Trafikverket Risken för svarthalka närmar sig i Västsverige (2026) – https://www.trafikverket.se/om-oss/nyheter/lansnyheter/vastra-gotaland/2026/risken-for-svarthalka-narmar-sig-i-vastsverige--kor-forsiktigt/ (fakta: pending)
 - [ ] granskad och godkänd
@@ -1816,56 +1816,56 @@ Förklaring: Fuktiga höstlöv blir hala.
 
 ### q.trafiksakerhet.044 · nivå 2 · halka
 
-**Varför blir det ofta halt på broar före vanlig väg?**
-*Why do bridges often become slippery before ordinary road?*
+**Varför blir broar ofta hala före resten av vägen?**
+*Why do bridges often get icy before the rest of the road?*
 
-- ▫️ **a** Broar värms upp långsammare av marken men kyls lika snabbt som vanlig väg. / *Bridges are warmed more slowly by the ground but cool as fast as ordinary road.*
-- ✅ **b** Broar kyls ner snabbare eftersom kall luft kommer åt både ovanifrån och underifrån. / *Bridges cool faster because cold air reaches them from both above and below.*
-- ▫️ **c** Trafiken är tätare på broar. / *Traffic is denser on bridges.*
+- ▫️ **a** De får mindre värme från trafiken / *They get less heat from traffic*
+- ✅ **b** De kyls både uppifrån och nerifrån / *They cool from above and below*
+- ▫️ **c** De får mer nederbörd än vägen / *They get more rain than the road*
 
-Förklaring: Broar kyls snabbare eftersom kall luft kommer åt dem från båda hållen.
+Förklaring: Kall luft kommer åt bron både uppifrån och nerifrån. Därför kyls den snabbare än resten av vägen.
 
 - Källa: `rf.trafiksakerhet.halka.broar` – Trafikverket Mörker och halka – se upp i både plus- och minusgrader (2026) – https://www.trafikverket.se/om-oss/nyheter/lansnyheter/stockholm/20262/2026-11/halka-i-bade-plus-och-minusgrader/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.045 · nivå 2 · halka
 
-**Du startar resan vid plusgrader. Vad bör du vara beredd på?**
-*You start your journey at above-zero temperatures. What should you be prepared for?*
+**Det är plusgrader i luften och vägen är fuktig. Vad bör du vara beredd på om temperaturen sjunker snabbt?**
+*The air temperature is above freezing and the road is damp. What should you be prepared for if the temperature drops quickly?*
 
-- ▫️ **a** Att det aldrig kan bli halt när det börjar med plusgrader. / *That it can never get slippery if it starts above zero.*
-- ▫️ **b** Att vägen alltid är sandad hela sträckan. / *That the road is always sanded all the way.*
-- ✅ **c** Att temperaturen kan sjunka snabbt under resan så att det blir halt. / *That the temperature may drop quickly during the trip and make it slippery.*
+- ▫️ **a** Att vägen torkar snabbare / *The road drying faster*
+- ▫️ **b** Att väggreppet blir bättre / *Your tyres gaining grip*
+- ✅ **c** Att det plötsligt blir ishalt / *Suddenly losing grip on ice*
 
-Förklaring: Temperaturen kan falla snabbt under en resa och ge oväntad halka.
+Förklaring: När temperaturen sjunker snabbt kan vägen plötsligt bli hal.
 
 - Källa: `rf.trafiksakerhet.halka.fallande-temp` – Trafikverket På glid? Nej! Så jobbar vi mot halka (2025) – https://www.trafikverket.se/om-oss/nyheter/lansnyheter/stockholm/2025/2025-11/pa-glid-nej-sa-jobbar-vi-mot-halka-i-stockholmstrakten/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.046 · nivå 2 · halka
 
-**Vad gör salt på vägbanan?**
-*What does salt on the road do?*
+**Hur påverkar vägsalt vattnets fryspunkt?**
+*How does road salt affect the freezing point of water?*
 
-- ✅ **a** Det sänker fryspunkten så att frost eller is inte kan lägga sig. / *It lowers the freezing point so frost or ice cannot form.*
-- ▫️ **b** Det höjer vägbanans temperatur med flera grader. / *It raises the road temperature by several degrees.*
-- ▫️ **c** Det binder dammet så att sikten blir bättre. / *It binds dust so visibility improves.*
+- ✅ **a** Den sjunker / *It falls*
+- ▫️ **b** Den stiger / *It rises*
+- ▫️ **c** Den ändras inte / *It stays the same*
 
-Förklaring: Salt sänker fryspunkten så att frost och is inte kan bildas.
+Förklaring: Salt sänker fryspunkten och kan förebygga halka. Vid sträng kyla räcker saltet inte till.
 
 - Källa: `rf.trafiksakerhet.halka.salt` – Trafikverket På glid? Nej! Så jobbar vi mot halka (2025) – https://www.trafikverket.se/om-oss/nyheter/lansnyheter/stockholm/2025/2025-11/pa-glid-nej-sa-jobbar-vi-mot-halka-i-stockholmstrakten/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.047 · nivå 2 · halka
 
-**Vad råder Trafikverket förare med sommardäck att göra vid vinterväglag?**
-*What does the Swedish Transport Administration advise drivers with summer tyres to do in winter conditions?*
+**Du har sommardäck och det är vinterväglag. Vad råder Trafikverket dig att göra?**
+*Your car has summer tyres and there are winter road conditions. What does Trafikverket advise you to do?*
 
-- ▫️ **a** Köra som vanligt men lite långsammare. / *Drive as usual but a bit slower.*
-- ▫️ **b** Sänka lufttrycket i däcken. / *Lower the tyre pressure.*
-- ✅ **c** Låta bilen stå, eftersom risken för att förlora kontrollen är stor. / *Leave the car, since the risk of losing control is great.*
+- ▫️ **a** Köra med lägre fart / *Drive more slowly*
+- ▫️ **b** Sänka däcktrycket / *Lower the tyre pressure*
+- ✅ **c** Låta bilen stå / *Leave the car parked*
 
-Förklaring: Vid vinterväglag och sommardäck rekommenderas att bilen får stå.
+Förklaring: Trafikverket råder dig att låta bilen stå om du har sommardäck och det är vinterväglag.
 
 - Källa: `rf.trafiksakerhet.halka.sommardack` – Trafikverket Nu kommer svarthalkan – första halkan är här (pressmeddelande 2026-10-21) – https://via.tt.se/pressmeddelande/4596671/nu-kommer-svarthalkan-forsta-halkan-ar-har?lang=sv (fakta: pending)
 - [ ] granskad och godkänd
@@ -1901,29 +1901,29 @@ Förklaring: Vid 50 km/h är stoppsträckan cirka 35 meter under goda förhålla
 
 ### q.trafiksakerhet.050 · nivå 2 · stoppstracka
 
-**Hur lång är stoppsträckan ungefär vid 70 km/h under goda förhållanden?**
-*Roughly how long is the stopping distance at 70 km/h in good conditions?*
+**Hur lång är stoppsträckan vid 70 km/h i Trafikverkets exempel med bra däck, väglag och väder?**
+*What’s the stopping distance at 70 km/h in Trafikverket’s example with good tyres, road conditions and weather?*
 
 - ✅ **a** Cirka 56 meter. / *About 56 metres.*
-- ▫️ **b** Cirka 35 meter. / *About 35 metres.*
-- ▫️ **c** Cirka 100 meter. / *About 100 metres.*
+- ▫️ **b** Cirka 69 meter. / *About 69 metres.*
+- ▫️ **c** Cirka 97 meter. / *About 97 metres.*
 
-Förklaring: Vid 70 km/h är stoppsträckan cirka 56 meter.
+Förklaring: I exemplet är stoppsträckan cirka 56 meter vid 70 km/h.
 
 - Källa: `rf.trafiksakerhet.stoppstracka.70kmh-56m` – Trafikverket Hastighet och stoppsträcka – https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/hastighetsgranser-pa-vag/stoppstracka/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.051 · nivå 3 · stoppstracka
 
-**Hur lång är stoppsträckan ungefär vid 100 km/h under goda förhållanden?**
-*Roughly how long is the stopping distance at 100 km/h in good conditions?*
+**Hur lång är stoppsträckan vid 100 km/h i Trafikverkets exempel med bra däck, väglag och väder?**
+*What’s the stopping distance at 100 km/h in Trafikverket’s example with good tyres, road conditions and weather?*
 
-- ▫️ **a** Cirka 60 meter. / *About 60 metres.*
+- ▫️ **a** Cirka 82 meter. / *About 82 metres.*
 - ✅ **b** Cirka 97 meter. / *About 97 metres.*
-- ▫️ **c** Cirka 150 meter. / *About 150 metres.*
-- ▫️ **d** Cirka 200 meter. / *About 200 metres.*
+- ▫️ **c** Cirka 56 meter. / *About 56 metres.*
+- ▫️ **d** Cirka 69 meter. / *About 69 metres.*
 
-Förklaring: Vid 100 km/h är stoppsträckan cirka 97 meter.
+Förklaring: I exemplet är stoppsträckan cirka 97 meter vid 100 km/h.
 
 - Källa: `rf.trafiksakerhet.stoppstracka.100kmh-97m` – Trafikverket Hastighet och stoppsträcka – https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/hastighetsgranser-pa-vag/stoppstracka/ (fakta: pending)
 - [ ] granskad och godkänd
@@ -1944,14 +1944,14 @@ Förklaring: Slitna däck och is ger en betydligt längre stoppsträcka.
 
 ### q.trafiksakerhet.053 · nivå 2 · stoppstracka
 
-**Vad mer än hastigheten påverkar stoppsträckan?**
-*Besides speed, what else affects the stopping distance?*
+**Du kör lika fort och reagerar lika snabbt vid två inbromsningar. Hur påverkas stoppsträckan om du bromsar mindre kraftigt andra gången?**
+*Your speed and reaction time are the same in two stops. How does braking more gently the second time affect your stopping distance?*
 
-- ▫️ **a** Bilens färg. / *The colour of the car.*
-- ✅ **b** Hur kraftig inbromsningen är. / *How hard you brake.*
-- ▫️ **c** Radions volym. / *The volume of the radio.*
+- ▫️ **a** Den blir kortare / *It gets shorter*
+- ✅ **b** Den blir längre / *It gets longer*
+- ▫️ **c** Den blir lika lång / *It stays the same*
 
-Förklaring: Stoppsträckan påverkas också av inbromsningens kraft.
+Förklaring: Stoppsträckan är reaktionssträckan plus bromssträckan. Här är reaktionssträckan densamma.
 
 - Källa: `rf.trafiksakerhet.stoppstracka.inbromsning` – Trafikverket Hastighet och stoppsträcka – https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/hastighetsgranser-pa-vag/stoppstracka/ (fakta: pending)
 - [ ] granskad och godkänd
@@ -1972,28 +1972,28 @@ Förklaring: Hastigheten ska anpassas efter sikten så att du hinner stanna inom
 
 ### q.trafiksakerhet.055 · nivå 2 · morker
 
-**När bör du sänka hastigheten extra enligt Transportstyrelsen?**
-*When should you reduce speed further, according to Transportstyrelsen?*
+**Du kör i mörker och bländas av mötande trafik. Hur bör du anpassa farten?**
+*You’re driving in the dark and oncoming headlights dazzle you. How should you adjust your speed?*
 
-- ✅ **a** Vid dimma, snöfall och bländande möten. / *In fog, snowfall and dazzling meetings.*
-- ▫️ **b** Bara vid kraftig motvind. / *Only in strong headwind.*
-- ▫️ **c** Bara när du kör på motorväg. / *Only when driving on a motorway.*
+- ✅ **a** Sänka farten ytterligare / *Slow down further*
+- ▫️ **b** Hålla samma fart som före mötet / *Keep your previous speed*
+- ▫️ **c** Följa den mötande bilens fart / *Match the oncoming car’s speed*
 
-Förklaring: Sänk hastigheten extra vid dimma, snöfall och bländande möten.
+Förklaring: Sänk farten extra när du bländas av mötande trafik, vid dimma och vid snöfall.
 
 - Källa: `rf.trafiksakerhet.morker.extra-sanka` – Transportstyrelsen Vi syns i trafiken – kör lugnt och använd reflex (pressmeddelande 2026-11-05) – https://via.tt.se/pressmeddelande/4628570/vi-syns-i-trafiken-kor-lugnt-och-anvand-reflex?publisherId=3235769 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.056 · nivå 2 · morker
 
-**När bör du använda helljus enligt Transportstyrelsens råd?**
-*When should you use full beam, according to Transportstyrelsen?*
+**Du kör med helljus på en mörk landsväg och möter en bil. När ska du blända av?**
+*You’re using full beam on a dark country road. A car is coming towards you. When must you dip your headlights?*
 
-- ▫️ **a** Alltid i mörker, även vid möte. / *Always in the dark, even when meeting traffic.*
-- ▫️ **b** Bara på motorväg. / *Only on motorways.*
-- ✅ **c** När det går utan att blända andra – och växla till halvljus i god tid. / *When possible without dazzling others – and switch to dipped beam in good time.*
+- ▫️ **a** När den andra föraren blinkar / *When the other driver flashes*
+- ▫️ **b** När bilarna är jämsides / *When the cars are side by side*
+- ✅ **c** Innan du riskerar att blända / *Before you risk dazzling the driver*
 
-Förklaring: Helljus används när det är möjligt utan att blända, med halvljus i god tid.
+Förklaring: Växla till halvljus i god tid så att du inte bländar den mötande föraren.
 
 - Källa: `rf.trafiksakerhet.morker.helljus` – Transportstyrelsen Vi syns i trafiken – kör lugnt och använd reflex (2026-11-05) – https://www.transportstyrelsen.se/sv/om-oss/pressrum/nyhetsarkiv/2026/vi-syns-i-trafiken--kor-lugnt-och-anvand-reflex/ (fakta: pending)
 - [ ] granskad och godkänd
@@ -2014,42 +2014,42 @@ Förklaring: I mörker minskar både sikten och reaktionsförmågan kraftigt.
 
 ### q.trafiksakerhet.058 · nivå 2 · morker
 
-**Vad blir svårare i mörker?**
-*What becomes harder in the dark?*
+**Hur påverkar mörker din förmåga att bedöma avstånd?**
+*How does darkness affect your ability to judge distances?*
 
-- ▫️ **a** Att upptäcka stora, upplysta byggnader. / *Spotting large, lit buildings.*
-- ✅ **b** Att uppskatta avstånd, och fotgängare och cyklister syns sämre. / *Judging distances, and pedestrians and cyclists are harder to see.*
-- ▫️ **c** Ingenting – avstånd bedöms lika lätt som i dagsljus. / *Nothing – distances are judged as easily as in daylight.*
+- ▫️ **a** Det blir lättare / *It gets easier*
+- ✅ **b** Det blir svårare / *It gets harder*
+- ▫️ **c** Det gör ingen skillnad / *It makes no difference*
 
-Förklaring: I mörker är avstånd svårare att bedöma och oskyddade trafikanter syns sämre.
+Förklaring: I mörker är det svårare att bedöma avstånd. Du ser också fotgängare och cyklister sämre.
 
 - Källa: `rf.trafiksakerhet.morker.avstand-gaende` – Trafikverket Mörker och halka – se upp i både plus- och minusgrader (2026) – https://www.trafikverket.se/om-oss/nyheter/lansnyheter/stockholm/20262/2026-11/halka-i-bade-plus-och-minusgrader/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.059 · nivå 2 · morker
 
-**Varför ska du vara extra uppmärksam på vilt i skymningen på hösten?**
-*Why should you be extra alert for wildlife at dusk in autumn?*
+**Du kör på hösten. När bör du vara särskilt uppmärksam på vilt på vägen?**
+*You’re driving in autumn. When should you be especially alert for wildlife on the road?*
 
-- ✅ **a** Vilt rör sig då på vägarna och är betydligt svårare att upptäcka i tid. / *Wildlife then moves onto roads and is much harder to spot in time.*
-- ▫️ **b** Vilt är då alltid försett med reflex. / *Wildlife then always has reflectors.*
-- ▫️ **c** Vilt går bara över vägen vid rastplatser. / *Wildlife only crosses roads at rest areas.*
+- ✅ **a** I skymningen / *At dusk*
+- ▫️ **b** Mitt på dagen / *At midday*
+- ▫️ **c** Sent på förmiddagen / *Late in the morning*
 
-Förklaring: Vilt rör sig på vägarna i skymningen under hösten och syns dåligt.
+Förklaring: På hösten rör sig vilt på vägarna i skymningen. I mörker är djuren svårare att upptäcka i tid.
 
 - Källa: `rf.trafiksakerhet.morker.vilt` – Trafikverket Mörker och halka – se upp i både plus- och minusgrader (2026) – https://www.trafikverket.se/om-oss/nyheter/lansnyheter/stockholm/20262/2026-11/halka-i-bade-plus-och-minusgrader/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.trafiksakerhet.060 · nivå 2 · morker
 
-**Vad kan göra att mötande trafik bländar dig?**
-*What can make oncoming traffic dazzle you?*
+**Vilket fel på din bil kan göra att du bländar mötande förare med halvljuset?**
+*Which fault could cause your dipped headlights to dazzle oncoming drivers?*
 
-- ▫️ **a** Rena strålkastare. / *Clean headlights.*
-- ✅ **b** Felinställda eller starka strålkastare. / *Misaligned or very bright headlights.*
-- ▫️ **c** Rätt inställt halvljus. / *Correctly aligned dipped beam.*
+- ▫️ **a** Halvljuset är för lågt ställt / *The beams point too low*
+- ✅ **b** Halvljuset är för högt ställt / *The beams point too high*
+- ▫️ **c** En halvljuslampa är trasig / *One of the bulbs has blown*
 
-Förklaring: Felinställda eller starka strålkastare kan blända mötande trafik.
+Förklaring: Felinställda strålkastare kan blända mötande förare även när du kör med halvljus.
 
 - Källa: `rf.trafiksakerhet.morker.blandning` – Trafikverket Mörker och halka – se upp i både plus- och minusgrader (2026) – https://www.trafikverket.se/om-oss/nyheter/lansnyheter/stockholm/20262/2026-11/halka-i-bade-plus-och-minusgrader/ (fakta: pending)
 - [ ] granskad och godkänd
@@ -2071,14 +2071,14 @@ Förklaring: Utan reflex syns man på cirka 20 m, med reflex på drygt 100 m.
 
 ### q.trafiksakerhet.062 · nivå 1 · morker
 
-**Vad bör du undvika att använda medan du kör i mörker enligt Transportstyrelsen?**
-*What should you avoid using while driving in the dark, according to Transportstyrelsen?*
+**Du närmar dig ett övergångsställe i mörker. Vad bör du vänta med tills du stannat?**
+*You’re approaching a pedestrian crossing in the dark. What should you put off until you’ve stopped?*
 
-- ▫️ **a** Bilens blinkers. / *The car turn signals.*
-- ✅ **b** Mobilen, bilens pekskärm och radion. / *The phone, the car touchscreen and the radio.*
-- ▫️ **c** Bilens vindrutetorkare. / *The car windscreen wipers.*
+- ▫️ **a** Titta i backspegeln / *Checking your mirror*
+- ✅ **b** Byta radiokanal / *Changing radio stations*
+- ▫️ **c** Kontrollera farten / *Checking your speed*
 
-Förklaring: Undvik mobil, pekskärm och radio – i mörker är fotgängare svårare att upptäcka.
+Förklaring: Undvik att använda mobilen, pekskärmen eller radion när du kör. I mörker kan det vara svårt att se gående.
 
 - Källa: `rf.trafiksakerhet.morker.mobil` – Transportstyrelsen Vi syns i trafiken – kör lugnt och använd reflex (2026-11-05) – https://www.transportstyrelsen.se/sv/om-oss/pressrum/nyhetsarkiv/2026/vi-syns-i-trafiken--kor-lugnt-och-anvand-reflex/ (fakta: pending)
 - [ ] granskad och godkänd
@@ -2583,14 +2583,14 @@ Förklaring: Har någon skadats och skadan inte är obetydlig ska polisen underr
 
 ### q.trafikregler.035 · nivå 2 · olycka
 
-**Efter en olycka står din bil så att den kan vara farlig eller hindra trafiken. Vad gör du?**
-*After an accident your car stands where it may endanger or obstruct traffic. What do you do?*
+**Efter en olycka utan svåra skador står din bil så att den hindrar trafiken. Vad gör du?**
+*After an accident without serious injuries, your car is obstructing traffic. What do you do?*
 
 - ▫️ **a** Jag låter den stå tills polisen kommer. / *I leave it until the police arrive.*
 - ✅ **b** Jag flyttar den omedelbart till en lämplig plats. / *I move it immediately to a suitable place.*
 - ▫️ **c** Jag lämnar bilen och går. / *I leave the car and walk away.*
 
-Förklaring: Ett fordon som kan vara till fara eller hinder ska omedelbart flyttas till lämplig plats.
+Förklaring: Ett fordon som kan vara till fara eller hinder ska omedelbart flyttas till lämplig plats. Har någon dött eller skadats svårt får det bara flyttas om det är en fara för annan trafik.
 
 - Källa: `rf.trafikregler.olycka.flytta-fordon` – TrF 2 kap. 8 § – https://lagen.nu/1998:1276 (fakta: pending)
 - [ ] granskad och godkänd
@@ -2703,7 +2703,7 @@ Förklaring: Man får inte parkera inom trettio meter från en plankorsning.
 - ▫️ **b** När du kör långsammare än 30 km/h. / *When you drive slower than 30 km/h.*
 - ✅ **c** När korsningen har bommar. / *When the crossing has barriers.*
 
-Förklaring: Omkörning strax före eller i en plankorsning är tillåten bara om korsningen har bommar eller regleras av trafiksignaler.
+Förklaring: Du får köra om en bil strax före eller i en plankorsning bara om korsningen har bommar eller sådana trafiksignaler som används i vägkorsningar.
 
 - Källa: `rf.trafikregler.jarnvag.omkorning` – TrF 3 kap. 39 § – https://lagen.nu/1998:1276 (fakta: pending)
 - [ ] granskad och godkänd
@@ -4043,43 +4043,43 @@ Förklaring: Förfölj eller spåra inte ett skadat djur själv.
 
 ### q.personliga.001 · nivå 1 · trotthet
 
-**Du är så trött att du har svårt att hålla ögonen öppna. Får du köra bil?**
-*You are so tired that you struggle to keep your eyes open. May you drive?*
+**Du är så trött att du knappt kan hålla ögonen öppna. Vad måste du göra innan du kör?**
+*You’re so tired you can barely keep your eyes open. What must you do before driving?*
 
-- ✅ **a** Nej, fordon får inte föras av den som på grund av uttröttning inte kan köra betryggande. / *No, a vehicle may not be driven by someone who cannot drive safely because of tiredness.*
-- ▫️ **b** Ja, om du öppnar fönstret. / *Yes, if you open the window.*
-- ▫️ **c** Ja, om du kör långsammare än tillåten hastighet. / *Yes, if you drive below the speed limit.*
+- ✅ **a** Vänta tills du är utvilad / *Wait until you’re rested*
+- ▫️ **b** Släppa in frisk luft / *Let in some fresh air*
+- ▫️ **c** Planera in fler pauser / *Plan more breaks*
 
-Förklaring: Den som på grund av sjukdom, uttröttning, alkohol eller andra skäl inte kan föra fordonet betryggande får inte köra.
+Förklaring: Du får inte köra om du är så trött att du inte kan köra säkert.
 
 - Källa: `rf.personliga.trotthet.ej-fora` – TrF 3 kap. 1 § – https://lagen.nu/1998:1276 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.personliga.002 · nivå 1 · mobil
 
-**Får du hålla en mobiltelefon i handen medan du kör?**
-*May you hold a mobile phone in your hand while driving?*
+**Du kör bil på en väg. När får du använda mobilen medan du håller den i handen?**
+*You’re driving a car on a road. When may you use your phone while holding it in your hand?*
 
-- ▫️ **a** Ja, om du kör under 30 km/h. / *Yes, if you drive below 30 km/h.*
-- ✅ **b** Nej, föraren får inte använda telefonen så att den hålls i handen. / *No, the driver may not use the phone in a way that involves holding it.*
-- ▫️ **c** Ja, vid korta samtal. / *Yes, for short calls.*
+- ▫️ **a** När du kör i låg fart / *When driving slowly*
+- ✅ **b** Aldrig under körning / *Never while driving*
+- ▫️ **c** När samtalet är kort / *When the call is brief*
 
-Förklaring: Föraren får inte använda mobiltelefon på ett sätt som innebär att den hålls i handen.
+Förklaring: Du får inte använda mobilen eller annan kommunikationsutrustning i handen när du kör bil på väg.
 
 - Källa: `rf.personliga.mobil.ej-halla` – TrF 4 kap. 10 e § – https://lagen.nu/1998:1276 (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.personliga.003 · nivå 3 · mobil
 
-**När får föraren använda mobiltelefon eller annan utrustning (utan att hålla den i handen)?**
-*When may the driver use a phone or other equipment (without holding it)?*
+**Du kör bil på landsväg. Vad avgör om du får prata i mobilen med handsfree?**
+*You’re driving on a country road. What determines whether you may take a hands-free call?*
 
-- ▫️ **a** Alltid, så länge man inte håller i den. / *Always, as long as it is not held.*
-- ▫️ **b** Endast när fordonet står stilla. / *Only when the vehicle is stationary.*
-- ✅ **c** Endast om det inte inverkar menligt på förandet av fordonet. / *Only if it does not adversely affect driving the vehicle.*
-- ▫️ **d** Bara på motorväg. / *Only on a motorway.*
+- ▫️ **a** Hur länge du pratar / *How long the call lasts*
+- ▫️ **b** Vilken väg du kör på / *Which road you’re on*
+- ✅ **c** Om samtalet stör körningen / *Whether it distracts you*
+- ▫️ **d** Vem som ringer dig / *Who’s calling you*
 
-Förklaring: Utrustning får användas endast om det inte inverkar menligt på förandet.
+Förklaring: Även med handsfree får du bara prata i mobilen om det inte påverkar körningen negativt.
 
 - Källa: `rf.personliga.mobil.ej-menligt` – TrF 4 kap. 10 e § – https://lagen.nu/1998:1276 (fakta: pending)
 - [ ] granskad och godkänd
@@ -4115,54 +4115,54 @@ Förklaring: Gränsen är 0,10 mg alkohol per liter utandningsluft.
 
 ### q.personliga.006 · nivå 2 · lakemedel
 
-**Gäller förbudet mot att köra med narkotikaklassat ämne i blodet även dig som tar ett läkemedel precis som läkaren har ordinerat?**
-*Does the ban on driving with a narcotic-classified substance in the blood also apply to you if you take a medicine exactly as your doctor prescribed?*
+**Du tar ett narkotikaklassat läkemedel enligt läkarens ordination. Vad gäller för just det ämnet i blodet när du kör?**
+*You take a narcotic medicine exactly as prescribed. What if it’s still in your blood when you drive?*
 
-- ✅ **a** Nej, förbudet gäller inte läkemedel som används av medicinska skäl enligt ordination. / *No, the ban does not apply to medicines used for medical reasons as prescribed.*
-- ▫️ **b** Ja, förbudet gäller alltid, även ordinerade läkemedel. / *Yes, the ban always applies, even to prescribed medicines.*
-- ▫️ **c** Ja, men bara om dosen är hög. / *Yes, but only if the dose is high.*
+- ✅ **a** Nollgränsen gäller inte för ämnet / *It’s exempt from the zero limit*
+- ▫️ **b** Nollgränsen gäller även på recept / *The zero limit applies even with a prescription*
+- ▫️ **c** Undantaget gäller bara vid låg dos / *Only low doses are exempt from the limit*
 
-Förklaring: Förbudet gäller inte om du använder narkotikaklassade läkemedel av medicinska skäl enligt läkarens ordination.
+Förklaring: Undantaget gäller bara nollgränsen för narkotika i blodet. Kör inte om medicinen gör att du inte kan köra säkert. Du kan då dömas för rattfylleri.
 
 - Källa: `rf.personliga.lakemedel.narkotikaklassat` – Transportstyrelsen Trafikfarliga läkemedel – https://www.transportstyrelsen.se/sv/vagtrafik/korkort/har-korkort/villkor-och-medicinska-krav/trafikfarliga-lakemedel/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.personliga.007 · nivå 2 · lakemedel
 
-**Ett läkemedel som inte är narkotikaklassat gör dig så påverkad att du kör trafikfarligt. Vad kan du dömas för?**
-*A medicine that is not narcotic-classified affects you so much that you drive dangerously. What can you be convicted of?*
+**Du kör trafikfarligt på grund av ett läkemedel som inte är narkotikaklassat. Vad kan du dömas för?**
+*A medicine that isn’t classed as a narcotic makes you drive dangerously. What could you be convicted of?*
 
-- ▫️ **a** Ingenting, eftersom läkemedlet är lagligt. / *Nothing, since the medicine is legal.*
-- ▫️ **b** Bara ordningsbot för för hög hastighet. / *Only a fine for speeding.*
-- ✅ **c** Rattfylleri eller grovt rattfylleri. / *Drunk driving or aggravated drunk driving.*
+- ▫️ **a** Olovlig körning / *Driving without a valid licence*
+- ▫️ **b** Inget brott eftersom medicinen är laglig / *No offence because the medicine is legal*
+- ✅ **c** Rattfylleri eller grovt rattfylleri / *Impaired or aggravated impaired driving*
 
-Förklaring: Den som är påverkad av läkemedel så att hen kör trafikfarligt kan dömas för rattfylleri eller grovt rattfylleri.
+Förklaring: Du kan dömas för rattfylleri eller grovt rattfylleri även om läkemedlet inte är narkotikaklassat.
 
 - Källa: `rf.personliga.lakemedel.trafikfarlig` – Transportstyrelsen Trafikfarliga läkemedel – https://www.transportstyrelsen.se/sv/vagtrafik/korkort/har-korkort/villkor-och-medicinska-krav/trafikfarliga-lakemedel/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.personliga.008 · nivå 1 · lakemedel
 
-**En kompis erbjuder dig ett eget läkemedel mot huvudvärk innan du ska köra. Vad gäller?**
-*A friend offers you one of their own medicines for a headache before you drive. What applies?*
+**Du ska snart köra. En vän erbjuder dig en tablett från sitt eget recept. Vad gör du?**
+*A friend offers you a tablet prescribed for them. You’re about to drive. What do you do?*
 
-- ✅ **a** Använd bara dina egna läkemedel och bara enligt din ordination. / *Use only your own medicines and only as prescribed to you.*
-- ▫️ **b** Det går bra om det är samma sort som du brukar ta. / *It is fine if it is the same kind you usually take.*
-- ▫️ **c** Det går bra om du tar en halv dos. / *It is fine if you take half a dose.*
+- ✅ **a** Tackar nej till tabletten / *Decline the tablet*
+- ▫️ **b** Tar en halv tablett / *Take half a tablet*
+- ▫️ **c** Tar den om jag känner igen den / *Take it if you recognise it*
 
-Förklaring: Använd bara dina egna läkemedel och bara enligt den ordination som läkaren givit.
+Förklaring: Använd bara dina egna läkemedel och följ läkarens ordination.
 
 - Källa: `rf.personliga.lakemedel.egna` – Transportstyrelsen Trafikfarliga läkemedel – https://www.transportstyrelsen.se/sv/vagtrafik/korkort/har-korkort/villkor-och-medicinska-krav/trafikfarliga-lakemedel/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.personliga.009 · nivå 2 · lakemedel
 
-**Dina vänner säger att du verkar påverkad av din medicin, men du själv känner dig bra. Ska du köra?**
-*Your friends say you seem affected by your medicine, but you feel fine. Should you drive?*
+**Dina vänner säger att du verkar påverkad av din medicin. Du känner dig som vanligt. Vad bör du göra?**
+*Your friends say your medicine seems to be affecting you. You feel fine. What should you do?*
 
-- ▫️ **a** Ja, du vet bäst själv hur du mår. / *Yes, you know best how you feel.*
-- ✅ **b** Nej, kör inte om andra anser att du är påverkad. / *No, do not drive if others think you are affected.*
-- ▫️ **c** Ja, men bara korta sträckor. / *Yes, but only short distances.*
+- ▫️ **a** Köra en kort sträcka / *Drive a short distance*
+- ✅ **b** Avstå från att köra / *Decide against driving*
+- ▫️ **c** Köra lite långsammare / *Drive a little slower*
 
 Förklaring: Kör inte om du känner dig påverkad av läkemedel eller om andra anser att du är påverkad.
 
@@ -4171,12 +4171,12 @@ Förklaring: Kör inte om du känner dig påverkad av läkemedel eller om andra 
 
 ### q.personliga.010 · nivå 2 · lakemedel
 
-**Du tycker att din medicin gör dig trött. Vad bör du göra?**
-*You feel your medicine makes you tired. What should you do?*
+**Din medicin gör dig trött och du funderar på att sluta ta den. Vad gör du först?**
+*Your medicine makes you tired and you’re thinking of stopping it. What do you do first?*
 
-- ✅ **a** Tala med din läkare innan du avbryter behandlingen. / *Talk to your doctor before stopping the treatment.*
-- ▫️ **b** Sluta ta medicinen direkt. / *Stop taking the medicine at once.*
-- ▫️ **c** Halvera dosen på egen hand. / *Halve the dose on your own.*
+- ✅ **a** Talar med läkaren / *Talk to your doctor*
+- ▫️ **b** Hoppar över en dos / *Skip the next dose*
+- ▫️ **c** Halverar dosen / *Halve the dose*
 
 Förklaring: Avbryt inte en läkemedelsbehandling utan att först tala med din läkare.
 
@@ -4185,30 +4185,30 @@ Förklaring: Avbryt inte en läkemedelsbehandling utan att först tala med din l
 
 ### q.personliga.011 · nivå 2 · syn
 
-**Vilken synskärpa krävs som grundkrav för körkort när du ser med båda ögonen?**
-*What visual acuity is required as the basic requirement for a driving licence with both eyes?*
+**Vilken är den lägsta synskärpa du normalt behöver för B-körkort med båda ögonen tillsammans?**
+*For a category B licence, what minimum visual acuity do you normally need with both eyes together?*
 
 - ▫️ **a** Minst 0,1 / *At least 0.1*
 - ✅ **b** Minst 0,5 / *At least 0.5*
 - ▫️ **c** Minst 0,8 / *At least 0.8*
 - ▫️ **d** Minst 1,0 / *At least 1.0*
 
-Förklaring: Det krävs minst 0,5 i synskärpa när du ser med båda ögonen.
+Förklaring: För B-körkort behöver du normalt minst 0,5 i synskärpa med båda ögonen tillsammans.
 
 - Källa: `rf.personliga.syn.binokulart` – Transportstyrelsen Medicinska krav för körkort – https://www.transportstyrelsen.se/sv/vagtrafik/korkort/ta-korkort/medicinska-krav/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.personliga.012 · nivå 3 · syn
 
-**Vilken synskärpa krävs för körkort för lastbil eller buss?**
-*What visual acuity is required for a truck or bus licence?*
+**Vilka är minimikraven på synskärpa för lastbil eller buss? Det bättre ögat anges först.**
+*What are the minimum visual acuity requirements for a lorry or bus licence? The better eye is listed first.*
 
-- ✅ **a** Minst 0,8 i bästa ögat och 0,1 i det sämre / *At least 0.8 in the better eye and 0.1 in the worse*
-- ▫️ **b** Minst 0,5 i båda ögonen / *At least 0.5 in both eyes*
-- ▫️ **c** Minst 1,0 i båda ögonen / *At least 1.0 in both eyes*
-- ▫️ **d** Minst 0,3 i bästa ögat / *At least 0.3 in the better eye*
+- ✅ **a** 0,8 och 0,1 / *0.8 and 0.1*
+- ▫️ **b** 0,5 och 0,1 / *0.5 and 0.1*
+- ▫️ **c** 0,8 och 0,5 / *0.8 and 0.5*
+- ▫️ **d** 0,5 och 0,3 / *0.5 and 0.3*
 
-Förklaring: För lastbil eller buss krävs minst 0,8 i bästa ögat och 0,1 i det sämre ögat.
+Förklaring: För lastbil eller buss krävs minst 0,8 i det bättre ögat och 0,1 i det sämre.
 
 - Källa: `rf.personliga.syn.lastbil-buss` – Transportstyrelsen Medicinska krav för körkort – https://www.transportstyrelsen.se/sv/vagtrafik/korkort/ta-korkort/medicinska-krav/ (fakta: pending)
 - [ ] granskad och godkänd
@@ -4243,59 +4243,59 @@ Förklaring: Den som har diabetes och använder läkemedel för det behöver ski
 
 ### q.personliga.015 · nivå 3 · sjukdom
 
-**Du har diabetes som behandlas enbart med kost. Behöver du skicka in läkarintyg?**
-*You have diabetes treated with diet only. Do you need to submit a medical certificate?*
+**Du söker körkortstillstånd och har diabetes. När slipper du skicka in läkarintyg för just din diabetes?**
+*You have diabetes and are applying for a learner’s permit. When is a medical certificate unnecessary for the diabetes itself?*
 
-- ✅ **a** Nej. / *No.*
-- ▫️ **b** Ja, alltid. / *Yes, always.*
-- ▫️ **c** Ja, vart tredje år. / *Yes, every three years.*
+- ✅ **a** Vid enbart kostbehandling / *If you manage it by diet alone*
+- ▫️ **b** Vid behandling med tabletter / *If you take tablets for it*
+- ▫️ **c** Vid behandling med insulin / *If you use insulin for it*
 
-Förklaring: Den som med diabetes endast behandlas med kost behöver inget läkarintyg.
+Förklaring: Om du behandlas enbart med kost behövs inget intyg för din diabetes. Tar du läkemedel mot den krävs intyg.
 
 - Källa: `rf.personliga.sjukdom.diabetes-kost` – Transportstyrelsen Medicinska krav för körkort – https://www.transportstyrelsen.se/sv/vagtrafik/korkort/ta-korkort/medicinska-krav/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.personliga.016 · nivå 3 · sjukdom
 
-**Vid epilepsi: hur länge brukar man behöva ha varit anfallsfri?**
-*With epilepsy, how long must you usually have been seizure-free?*
+**Du har epilepsi och vill ta B-körkort. Hur länge behöver du oftast ha varit anfallsfri?**
+*You have epilepsy and want a category B licence. How long do you usually need to have been seizure-free?*
 
 - ▫️ **a** Det senaste halvåret / *The past six months*
 - ▫️ **b** De senaste fem åren / *The past five years*
 - ✅ **c** Det senaste året / *The past year*
 - ▫️ **d** De senaste tio åren / *The past ten years*
 
-Förklaring: Vid epilepsi krävs oftast att man varit anfallsfri det senaste året.
+Förklaring: För B-körkort behöver du oftast ha varit anfallsfri det senaste året.
 
 - Källa: `rf.personliga.sjukdom.epilepsi` – Transportstyrelsen Medicinska krav för körkort – https://www.transportstyrelsen.se/sv/vagtrafik/korkort/ta-korkort/medicinska-krav/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.personliga.017 · nivå 3 · sjukdom
 
-**Hur länge får man inte ha haft något epilepsianfall för körkort för lastbil eller buss?**
-*For how long must you have had no epilepsy seizure for a truck or bus licence?*
+**Du har epilepsi och vill ta körkort för lastbil eller buss. Hur länge måste du normalt ha varit utan både anfall och epilepsimedicin?**
+*You have epilepsy and want a lorry or bus licence. How long must you normally be seizure-free and off epilepsy medication?*
 
 - ▫️ **a** Det senaste året / *The past year*
 - ✅ **b** De senaste tio åren / *The past ten years*
 - ▫️ **c** De senaste två åren / *The past two years*
 - ▫️ **d** De senaste fem åren / *The past five years*
 
-Förklaring: För lastbil eller buss får man inte ha haft något anfall under de senaste tio åren.
+Förklaring: Normalt krävs tio år utan anfall och utan behandling med epilepsimedicin. Undantag kan göras i särskilda fall.
 
 - Källa: `rf.personliga.sjukdom.epilepsi-tung` – Transportstyrelsen Medicinska krav för körkort – https://www.transportstyrelsen.se/sv/vagtrafik/korkort/ta-korkort/medicinska-krav/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.personliga.018 · nivå 1 · provotid
 
-**Hur lång är prövotiden för ett nytt B-körkort?**
-*How long is the probationary period for a new category B licence?*
+**B är din första körkortsbehörighet. Hur lång är prövotiden?**
+*Category B is your first driving licence category. How long is the probationary period?*
 
 - ✅ **a** Två år / *Two years*
 - ▫️ **b** Ett år / *One year*
 - ▫️ **c** Tre år / *Three years*
 - ▫️ **d** Fem år / *Five years*
 
-Förklaring: Den som tar behörighet B får en prövotid på två år.
+Förklaring: När du tar B som första behörighet är prövotiden två år från dagen för godkänt förarprov.
 
 - Källa: `rf.personliga.provotid.tva-ar` – Transportstyrelsen Nytt körkort efter återkallelse – https://www.transportstyrelsen.se/sv/vagtrafik/korkort/forlorat-korkort/nytt-korkort-efter-aterkallelse/ (fakta: pending)
 - [ ] granskad och godkänd
@@ -4317,14 +4317,14 @@ Förklaring: Sedan 1 juni 2024 gäller en prövotid på ett år för behörighet
 
 ### q.personliga.020 · nivå 3 · provotid
 
-**Du har AM-körkort och tar nu B. Kan du räkna av prövotiden från AM?**
-*You hold an AM licence and are now taking B. Can you count the AM probationary period?*
+**Du har AM-körkort och tar nu B-körkort. Hur mycket av prövotiden för AM får du räkna av?**
+*You hold an AM licence and are getting a category B licence. How much of your AM probation counts towards B?*
 
-- ▫️ **a** Ja, helt och hållet. / *Yes, in full.*
-- ▫️ **b** Ja, men bara halva tiden. / *Yes, but only half.*
-- ✅ **c** Nej, prövotiden för AM kan inte tillgodoräknas. / *No, the AM probationary period cannot be credited.*
+- ▫️ **a** Hela tiden / *All of it*
+- ▫️ **b** Halva tiden / *Half of it*
+- ✅ **c** Ingen tid / *None of it*
 
-Förklaring: När man tar körkort för en ny behörighet kan man inte tillgodoräkna prövotiden för AM.
+Förklaring: Prövotiden för AM får inte räknas av när du tar en ny behörighet.
 
 - Källa: `rf.personliga.provotid.am-ej-tillgodo` – Transportstyrelsen Prövotid för AM-körkort – https://www.transportstyrelsen.se/sv/vagtrafik/korkort/ta-korkort/valj-behorighet/am-korkort-for-moped-klass-i/provotid-for-am-korkort/ (fakta: pending)
 - [ ] granskad och godkänd
@@ -4345,111 +4345,111 @@ Förklaring: Handledaren ska ha fyllt 24 år.
 
 ### q.personliga.022 · nivå 2 · handledare
 
-**Hur länge måste handledaren ha haft körkort?**
-*For how long must the supervisor have held a driving licence?*
+**Du vill bli handledare. Hur många av de senaste tio åren måste du sammanlagt ha haft behörighet för fordonet?**
+*You want to supervise a learner. For how many of the last ten years in total must you have held the relevant licence category?*
 
-- ▫️ **a** Minst två år i sträck. / *At least two years in a row.*
-- ✅ **b** Minst fem av de senaste tio åren. / *At least five of the last ten years.*
-- ▫️ **c** Minst tre av de senaste tio åren. / *At least three of the last ten years.*
+- ▫️ **a** Minst två år / *At least two years*
+- ✅ **b** Minst fem år / *At least five years*
+- ▫️ **c** Minst tre år / *At least three years*
 
-Förklaring: Handledaren ska ha haft körkortet i minst fem av de senaste tio åren.
+Förklaring: Du ska ha haft behörighet för det fordonsslag ni ska övningsköra med i sammanlagt minst fem av de senaste tio åren.
 
 - Källa: `rf.personliga.handledare.fem-av-tio` – Transportstyrelsen Introduktionsutbildningen tas bort – det här behöver du ha koll på (2026) – https://www.transportstyrelsen.se/sv/om-oss/pressrum/nyhetsarkiv/2026/introduktionsutbildningen-tas-bort--det-har-behover-du-ha-koll-pa/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.personliga.023 · nivå 2 · handledare
 
-**Hur gammal måste eleven vara för att övningsköra privat med behörighet B?**
-*How old must the learner be to practise privately for category B?*
+**Du har giltigt körkortstillstånd för B. Hur gammal måste du vara för att få övningsköra privat med personbil utan släp?**
+*You have a valid category B learner’s permit. What’s the minimum age to practise privately in a car without a trailer?*
 
-- ▫️ **a** Minst 15 år. / *At least 15.*
-- ▫️ **b** Minst 18 år. / *At least 18.*
-- ✅ **c** Minst 16 år, och ha ett giltigt körkortstillstånd. / *At least 16, and hold a valid driving-licence permit.*
-- ▫️ **d** Minst 17 år och 6 månader. / *At least 17 years and 6 months.*
+- ▫️ **a** 15 år / *15 years*
+- ▫️ **b** 18 år / *18 years*
+- ✅ **c** 16 år / *16 years*
+- ▫️ **d** 17 år och 6 månader / *17 years and 6 months*
 
-Förklaring: Eleven ska ha fyllt 16 år och ha körkortstillstånd.
+Förklaring: För att övningsköra med personbil utan släp behöver du ha fyllt 16 år och ha ett giltigt körkortstillstånd.
 
 - Källa: `rf.personliga.handledare.elev` – Transportstyrelsen Introduktionsutbildningen tas bort – det här behöver du ha koll på (2026) – https://www.transportstyrelsen.se/sv/om-oss/pressrum/nyhetsarkiv/2026/introduktionsutbildningen-tas-bort--det-har-behover-du-ha-koll-pa/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.personliga.024 · nivå 3 · handledare
 
-**Vad gäller sedan 1 augusti 2026 för introduktionsutbildning vid privat övningskörning för behörighet B?**
-*What applies since 1 August 2026 to the introductory course for private practice driving for category B?*
+**Du ska övningsköra privat för B-körkort. Vem måste gå introduktionsutbildningen enligt reglerna från 1 augusti 2026?**
+*You plan to practise privately for category B. Under the rules from 1 August 2026, who must take the introductory course?*
 
-- ▫️ **a** Både handledare och elev måste ha utbildningen. / *Both supervisor and learner must have the course.*
-- ✅ **b** Kravet är slopat, men handledare och elev måste fortfarande uppfylla övriga krav. / *The requirement is abolished, but supervisor and learner must still meet the other requirements.*
-- ▫️ **c** Bara eleven måste ha utbildningen. / *Only the learner must have the course.*
+- ▫️ **a** Både du och handledaren / *Both you and your supervisor*
+- ✅ **b** Ingen av er / *Neither of you*
+- ▫️ **c** Bara handledaren / *Just your supervisor*
 
-Förklaring: Kravet på introduktionsutbildning togs bort 1 augusti 2026; övriga krav gäller.
+Förklaring: Kravet på introduktionsutbildning togs bort den 1 augusti 2026. Övriga krav gäller fortfarande.
 
 - Källa: `rf.personliga.handledare.introduktion-slopad` – Transportstyrelsen Introduktionsutbildningen tas bort – det här behöver du ha koll på (2026) – https://www.transportstyrelsen.se/sv/om-oss/pressrum/nyhetsarkiv/2026/introduktionsutbildningen-tas-bort--det-har-behover-du-ha-koll-pa/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.personliga.025 · nivå 2 · handledare
 
-**Vem måste vara godkänd för att eleven ska få övningsköra privat?**
-*Who must be approved for the learner to practise privately?*
+**Du har blivit godkänd som handledare vid privat övningskörning. Vad gäller godkännandet för?**
+*You’ve been approved to supervise private driving practice. What does the approval cover?*
 
-- ▫️ **a** Bara eleven – handledaren behöver bara körkort. / *Only the learner – the supervisor only needs a licence.*
-- ▫️ **b** Bilen, genom ett särskilt intyg. / *The car, through a special certificate.*
-- ✅ **c** Handledaren, som ska vara godkänd av Transportstyrelsen för just den eleven. / *The supervisor, who must be approved by Transportstyrelsen for that specific learner.*
+- ▫️ **a** En viss bil / *A particular car*
+- ▫️ **b** Alla elever i familjen / *All learners in the family*
+- ✅ **c** En viss elev / *A particular learner*
 
-Förklaring: Privat övningskörning kräver en godkänd handledare för den specifika eleven.
+Förklaring: Transportstyrelsen måste godkänna dig som handledare för varje elev du ska övningsköra med.
 
 - Källa: `rf.personliga.handledare.godkand` – Transportstyrelsen Introduktionsutbildningen tas bort – det här behöver du ha koll på (2026) – https://www.transportstyrelsen.se/sv/om-oss/pressrum/nyhetsarkiv/2026/introduktionsutbildningen-tas-bort--det-har-behover-du-ha-koll-pa/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.personliga.026 · nivå 2 · handledare
 
-**Vad räknas övningskörning med en handledare som inte är godkänd som?**
-*What does practice driving with a supervisor who is not approved count as?*
+**Du övningskör privat med någon som inte är godkänd som din handledare. Vad räknas det som?**
+*You practise driving privately with someone who isn’t approved as your supervisor. What does this count as?*
 
-- ✅ **a** Olovlig körning. / *Unlicensed driving.*
-- ▫️ **b** Ett lindrigt fel utan påföljd. / *A minor offence with no consequence.*
-- ▫️ **c** Giltig körning om eleven har körkortstillstånd. / *Valid driving if the learner has a permit.*
+- ✅ **a** Olovlig körning / *Unlicensed driving*
+- ▫️ **b** Tillåten privat övningskörning / *Permitted private practice*
+- ▫️ **c** Körning under prövotid / *Driving on probation*
 
-Förklaring: Utan godkänd handledare är övningskörningen olovlig körning.
+Förklaring: Vid privat övningskörning måste Transportstyrelsen ha godkänt handledaren för dig. Annars räknas det som olovlig körning.
 
 - Källa: `rf.personliga.handledare.olovlig` – Transportstyrelsen Måste handledare och elev gå utbildning vid samma tillfälle – https://www.transportstyrelsen.se/sv/vagtrafik/korkort/handledare/handledarskap/maste-handledare-och-elev-ga-utbildning-vid-samma-tillfalle (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.personliga.027 · nivå 3 · handledare
 
-**Vad kan olovlig körning leda till för elevens möjlighet att ta körkort?**
-*What can unlicensed driving lead to for the learner chance of getting a licence?*
+**Du har övningskört olovligt. Vad kan hända med ditt körkortstillstånd?**
+*You’ve been practising illegally. What can happen to your learner’s permit?*
 
-- ▫️ **a** Inget – det påverkar bara handledaren. / *Nothing – it only affects the supervisor.*
-- ▫️ **b** Eleven måste bara göra om kunskapsprovet. / *The learner just has to retake the theory test.*
-- ✅ **c** Förutom böter kan körkortstillståndet återkallas. / *Besides fines, the permit may be revoked.*
+- ▫️ **a** Det gäller bara på trafikskola / *It becomes valid only at a driving school*
+- ▫️ **b** Giltighetstiden halveras / *Its validity period is halved*
+- ✅ **c** Det kan återkallas / *It can be revoked*
 
-Förklaring: Olovlig körning kan, utöver böter, leda till att körkortstillståndet återkallas.
+Förklaring: Förutom böter riskerar du att få körkortstillståndet återkallat vid olovlig körning.
 
 - Källa: `rf.personliga.handledare.olovlig-foljder` – Transportstyrelsen Måste handledare och elev gå utbildning vid samma tillfälle – https://www.transportstyrelsen.se/sv/vagtrafik/korkort/handledare/handledarskap/maste-handledare-och-elev-ga-utbildning-vid-samma-tillfalle (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.personliga.028 · nivå 3 · handledare
 
-**Vad kan gälla om en handledare tar betalt för privat övningskörning?**
-*What may apply if a supervisor charges for private practice driving?*
+**Du tar betalt som handledare vid privat övningskörning. Vad kan det räknas som?**
+*You charge for supervising private driving practice. What could this count as?*
 
-- ✅ **a** Verksamheten kan betraktas som trafikskola, vilket kräver tillstånd från Transportstyrelsen. / *The activity may be regarded as a driving school, which requires a permit from Transportstyrelsen.*
-- ▫️ **b** Det är tillåtet utan några krav. / *It is allowed without any requirements.*
-- ▫️ **c** Betalningen måste godkännas av Skatteverket i förväg. / *The payment must be approved by Skatteverket in advance.*
+- ✅ **a** Att driva trafikskola / *Running a driving school*
+- ▫️ **b** Att hyra ut en bil / *Renting out a car*
+- ▫️ **c** Att köra taxi / *Running a taxi service*
 
-Förklaring: Tar handledaren betalt kan det räknas som trafikskola, som kräver tillstånd.
+Förklaring: Tar du betalt kan verksamheten räknas som en trafikskola. Då krävs tillstånd från Transportstyrelsen.
 
 - Källa: `rf.personliga.handledare.betalt` – Transportstyrelsen Handledare – https://transportstyrelsen.se/sv/vagtrafik/korkort/handledare/ (fakta: pending)
 - [ ] granskad och godkänd
 
 ### q.personliga.029 · nivå 2 · handledare
 
-**Vem räknas som förare under privat övningskörning?**
-*Who counts as the driver during private practice driving?*
+**Du övningskör privat. Vem räknas som förare?**
+*You’re practising privately. Who counts as the driver?*
 
-- ▫️ **a** Eleven. / *The learner.*
-- ✅ **b** Handledaren, som ansvarar för körningen. / *The supervisor, who is responsible for the driving.*
-- ▫️ **c** Båda delar ansvaret lika. / *Both share responsibility equally.*
+- ▫️ **a** Du som elev / *You as the learner*
+- ✅ **b** Handledaren / *The supervisor*
+- ▫️ **c** Ni båda / *Both of you*
 
 Förklaring: Handledaren räknas som förare och ansvarar för körningen.
 

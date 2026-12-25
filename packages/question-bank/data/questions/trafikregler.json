@@ -1510,8 +1510,8 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Efter en olycka står din bil så att den kan vara farlig eller hindra trafiken. Vad gör du?",
-      "en": "After an accident your car stands where it may endanger or obstruct traffic. What do you do?"
+      "sv": "Efter en olycka utan svåra skador står din bil så att den hindrar trafiken. Vad gör du?",
+      "en": "After an accident without serious injuries, your car is obstructing traffic. What do you do?"
     },
     "options": [
       {
@@ -1538,8 +1538,8 @@
     ],
     "correct": "b",
     "explanation": {
-      "sv": "Ett fordon som kan vara till fara eller hinder ska omedelbart flyttas till lämplig plats.",
-      "en": "A vehicle that may endanger or obstruct traffic must be moved immediately to a suitable place."
+      "sv": "Ett fordon som kan vara till fara eller hinder ska omedelbart flyttas till lämplig plats. Har någon dött eller skadats svårt får det bara flyttas om det är en fara för annan trafik.",
+      "en": "A vehicle that may endanger or obstruct traffic must be moved immediately to a suitable place. If someone has died or been seriously injured, it may only be moved if it is a danger to other traffic."
     },
     "fact_ids": [
       "rf.trafikregler.olycka.flytta-fordon"
@@ -1889,8 +1889,8 @@
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Omkörning strax före eller i en plankorsning är tillåten bara om korsningen har bommar eller regleras av trafiksignaler.",
-      "en": "Overtaking just before or in a level crossing is allowed only if it has barriers or is controlled by traffic signals."
+      "sv": "Du får köra om en bil strax före eller i en plankorsning bara om korsningen har bommar eller sådana trafiksignaler som används i vägkorsningar.",
+      "en": "You may overtake a car just before or in a level crossing only if it has barriers or the kind of traffic signals used at road junctions."
     },
     "fact_ids": [
       "rf.trafikregler.jarnvag.omkorning"
