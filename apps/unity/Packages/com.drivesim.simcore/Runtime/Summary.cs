@@ -206,7 +206,7 @@ namespace DriveSim.Sim
                 s.Title = !lesson.Done ? (sv ? "Lektionen avslutad" : "Lesson ended")
                         : sim.Left != LeftArea.No || sim.HardCrash ? (sv ? "Lektionen avbruten – inte godkänd" : "Lesson stopped - not passed")
                         : lesson.Passed ? (sv ? "Lektionen klar – godkänd" : "Lesson complete - passed")
-                        : (sv ? "Lektionen klar – inte godkänd den här gången" : "Lesson complete - not passed this time");
+                        : (sv ? "Inte godkänd den här gången" : "Not passed this time");
             }
             else s.Title = sim.Left != LeftArea.No ? (sv ? "Körningen avbruten" : "Drive stopped") : sv ? "Körningen klar" : "Drive complete";
 
