@@ -131,21 +131,21 @@
     ctx.app.innerHTML = `<section class="exam">
       <div class="exbar">
         <span class="exqn">${E('qOf')} ${exam.i + 1} ${E('of')} ${exam.itemIds.length}</span>
-        <span class="extimer" id="extimer" aria-label="${E('timeLeft')}">⏱ ${fmt(secondsLeft())}</span>
+        <span class="extimer" id="extimer" role="timer" aria-live="off" aria-label="${E('timeLeft')}">⏱ ${fmt(secondsLeft())}</span>
       </div>
       <p class="exsave muted" id="exsave" data-exsave="${saveState()}" aria-live="polite">${E(saveState() === 'ok' ? 'saveOk' : saveState() === 'pending' ? 'savePending' : 'saveFailed')}</p>
-      <div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${exam.itemIds.length}" aria-valuenow="${answeredCount()}"><i style="width:${(answeredCount() / exam.itemIds.length) * 100}%"></i></div>
-      <h2 class="exstem">${tx(item.stem)}</h2>
-      <div class="choices" role="radiogroup" aria-label="${tx(item.stem).replace(/"/g, '&quot;')}">
-        ${order.map((id, n) => `<button type="button" class="choice${chosen === id ? ' picked' : ''}" role="radio" aria-checked="${chosen === id}" data-opt="${id}"><span class="ctext">${tx(optText(id))}</span><kbd>${n + 1}</kbd></button>`).join('')}
+      <div class="prog" role="progressbar" aria-label="${E('answered')}" aria-valuemin="0" aria-valuemax="${exam.itemIds.length}" aria-valuenow="${answeredCount()}"><i style="width:${(answeredCount() / exam.itemIds.length) * 100}%"></i></div>
+      <h2 class="exstem" id="questionStem">${tx(item.stem)}</h2>
+      <div class="choices" role="group" aria-labelledby="questionStem">
+        ${order.map((id, n) => `<button type="button" class="choice${chosen === id ? ' picked' : ''}" aria-pressed="${chosen === id}" data-opt="${id}"><span class="ctext">${tx(optText(id))}</span><kbd aria-hidden="true">${n + 1}</kbd></button>`).join('')}
       </div>
       <div class="exnav">
         <button class="ghost" data-ex="prev"${exam.i === 0 ? ' disabled' : ''}><span class="arrow" aria-hidden="true">←</span> ${E('prev')}</button>
-        <button class="ghost flagbtn${flagged ? ' on' : ''}" data-ex="flag" aria-pressed="${flagged}">⚑ ${flagged ? E('unflag') : E('flag')}</button>
+        <button class="ghost flagbtn${flagged ? ' on' : ''}" data-ex="flag" aria-pressed="${flagged}"><span aria-hidden="true">⚑</span> ${flagged ? E('unflag') : E('flag')}</button>
         <button class="ghost" data-ex="next"${exam.i === exam.itemIds.length - 1 ? ' disabled' : ''}>${E('next')} <span class="arrow-fwd" aria-hidden="true">→</span></button>
       </div>
       <div class="exfoot">
-        <button class="ghost" data-ex="overview">▦ ${E('overview')}</button>
+        <button class="ghost" data-ex="overview"><span aria-hidden="true">▦</span> ${E('overview')}</button>
         <button class="primary small" data-ex="finish">${E('finish')}</button>
       </div>
       <p id="exlive" class="sr" aria-live="polite"></p>
@@ -157,11 +157,11 @@
     screen = 'overview'; exam.view = 'overview';
     const un = exam.itemIds.length - answeredCount();
     ctx.app.innerHTML = `<section class="exam">
-      <div class="exbar"><span class="exqn">${E('overview')}</span><span class="extimer" id="extimer">⏱ ${fmt(secondsLeft())}</span></div>
+      <div class="exbar"><h2 class="exqn" id="overviewTitle">${E('overview')}</h2><span class="extimer" id="extimer" role="timer" aria-live="off" aria-label="${E('timeLeft')}">⏱ ${fmt(secondsLeft())}</span></div>
       <p class="exsum"><b>${answeredCount()}</b> ${E('answered')} · <b>${un}</b> ${E('unansweredN')} · <b>${flaggedCount()}</b> ${E('flaggedN')}</p>
-      <div class="grid" role="list">${exam.itemIds.map((id, n) => {
+      <div class="grid" role="group" aria-labelledby="overviewTitle">${exam.itemIds.map((id, n) => {
         const cls = ['cell', exam.answers[id] ? 'done' : '', exam.flags[id] ? 'flag' : '', n === exam.i ? 'cur' : ''].join(' ');
-        return `<button type="button" role="listitem" class="${cls}" data-goto="${n}" aria-label="${E('qOf')} ${n + 1}${exam.answers[id] ? '' : ', ' + E('noAnswer')}${exam.flags[id] ? ', ⚑' : ''}">${n + 1}</button>`;
+        return `<button type="button" aria-current="${n === exam.i}" class="${cls}" data-goto="${n}" aria-label="${E('qOf')} ${n + 1}${exam.answers[id] ? ', ' + E('answered') : ', ' + E('noAnswer')}${exam.flags[id] ? ', ' + E('flaggedN') : ''}">${n + 1}</button>`;
       }).join('')}</div>
       ${message ? `<p class="note" role="alert" data-exerror>${message}</p>` : ''}
       ${busy === 'finishing' ? `<p class="muted" data-exbusy>${E('finishing')}</p>` : confirm ? `<div class="confirm" role="alertdialog" aria-labelledby="cft"><h3 id="cft">${E('confirmTitle')}</h3>

@@ -66,11 +66,11 @@
     return `<div class="namebox">
       <form data-acct-form="name" class="acctform">
         <label for="acctName">${ac('nameAsk')}</label>
-        <input id="acctName" name="name" type="text" autocomplete="nickname" maxlength="60" value="${esc(name || '')}">
+        <input id="acctName" aria-describedby="nameHint" name="name" type="text" autocomplete="nickname" maxlength="60" value="${esc(name || '')}">
         <button class="primary small" type="submit"${st.busy ? ' disabled' : ''}>${ac('nameSave')}</button>
         ${st.editName ? `<button class="ghost small" type="button" data-acct="name-cancel">${ac('nameSkip')}</button>` : ''}
       </form>
-      <p class="hint">${ac('nameHint')}</p>${msg}</div>`;
+      <p class="hint" id="nameHint">${ac('nameHint')}</p>${msg}</div>`;
   }
 
   function html() {
