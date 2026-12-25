@@ -185,29 +185,29 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Ett utryckningsfordon med blåljus kommer bakifrån och du måste lämna fri väg. Vad gör du?",
-      "en": "An emergency vehicle with blue lights approaches from behind and you must make way. What do you do?"
+      "sv": "Du måste lämna fri väg för en ambulans. När ska du stanna?",
+      "en": "You must make way for an ambulance. When must you stop?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Jag lämnar fri väg och stannar om det är nödvändigt.",
-          "en": "I make way and stop if necessary."
+          "sv": "När det behövs för att släppa fram den.",
+          "en": "When needed to let it through."
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Jag ökar hastigheten för att komma undan.",
-          "en": "I speed up to get out of the way."
+          "sv": "Varje gång du ser blåljus.",
+          "en": "Whenever you see blue lights."
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Jag fortsätter som vanligt.",
-          "en": "I carry on as usual."
+          "sv": "Bara om polisen ger tecken.",
+          "en": "Only if the police signal you to stop."
         }
       }
     ],
@@ -772,8 +772,8 @@
     "type": "mcq_single",
     "difficulty": 1,
     "stem": {
-      "sv": "Du kör fel på motorväg. Får du vända eller backa?",
-      "en": "You are going the wrong way on a motorway. May you turn around or reverse?"
+      "sv": "Du har missat avfarten på motorvägen. Får du vända eller backa?",
+      "en": "You missed your motorway exit. May you turn round or reverse?"
     },
     "options": [
       {
@@ -1116,36 +1116,36 @@
     "type": "mcq_single",
     "difficulty": 1,
     "stem": {
-      "sv": "Hur nära före ett övergångsställe får du inte stanna eller parkera?",
-      "en": "How close before a pedestrian crossing may you not stop or park?"
+      "sv": "Hur långt före ett övergångsställe gäller förbudet att stanna och parkera?",
+      "en": "How far before a pedestrian crossing does the ban on stopping and parking extend?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Närmare än 10 meter",
-          "en": "Closer than 10 metres"
+          "sv": "10 meter",
+          "en": "10 metres"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Närmare än 3 meter",
-          "en": "Closer than 3 metres"
+          "sv": "3 meter",
+          "en": "3 metres"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Närmare än 5 meter",
-          "en": "Closer than 5 metres"
+          "sv": "5 meter",
+          "en": "5 metres"
         }
       },
       {
         "id": "d",
         "text": {
-          "sv": "Närmare än 20 meter",
-          "en": "Closer than 20 metres"
+          "sv": "20 meter",
+          "en": "20 metres"
         }
       }
     ],
@@ -1166,36 +1166,36 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Hur nära en korsande körbanas ytterkant får du inte stanna eller parkera i en korsning?",
-      "en": "How close to the nearest edge of the crossing carriageway may you not stop or park at a junction?"
+      "sv": "Hur långt från den korsande körbanans närmaste ytterkant gäller förbudet att stanna och parkera?",
+      "en": "How far from the nearest edge of the crossing carriageway does the ban on stopping and parking extend?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Närmare än 2 meter",
-          "en": "Closer than 2 metres"
+          "sv": "2 meter",
+          "en": "2 metres"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Närmare än 5 meter",
-          "en": "Closer than 5 metres"
+          "sv": "5 meter",
+          "en": "5 metres"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Närmare än 10 meter",
-          "en": "Closer than 10 metres"
+          "sv": "10 meter",
+          "en": "10 metres"
         }
       }
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Stopp och parkering är förbjudet i korsning och inom tio meter från korsande körbanas närmaste ytterkant.",
-      "en": "Stopping and parking is prohibited in a junction and within ten metres of the crossing carriageway."
+      "sv": "Du får inte stanna eller parkera i en korsning eller inom tio meter från den korsande körbanans närmaste ytterkant.",
+      "en": "You must not stop or park in a junction or within ten metres of the nearest edge of the crossing carriageway."
     },
     "fact_ids": [
       "rf.trafikregler.parkering.korsning-10m"
@@ -1338,29 +1338,29 @@
     "type": "mcq_single",
     "difficulty": 3,
     "stem": {
-      "sv": "Du vill parkera längs en heldragen linje mellan körfält. Vad gäller?",
-      "en": "You want to park alongside a solid line between lanes. What applies?"
+      "sv": "Du parkerar längs en heldragen linje mellan körfält. Hur stort avstånd måste du minst lämna till linjen?",
+      "en": "You park alongside a solid line between lanes. What is the minimum gap you must leave between your car and the line?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Det är alltid tillåtet.",
-          "en": "It is always allowed."
+          "sv": "2 meter",
+          "en": "2 metres"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Det är förbjudet om avståndet mellan fordonet och linjen är mindre än tre meter.",
-          "en": "It is prohibited if the distance between vehicle and line is less than three metres."
+          "sv": "3 meter",
+          "en": "3 metres"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Det är förbjudet om avståndet är mindre än en meter.",
-          "en": "It is prohibited if the distance is less than one metre."
+          "sv": "5 meter",
+          "en": "5 metres"
         }
       }
     ],
@@ -1467,29 +1467,29 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Vid en olycka där någon skadats mer än obetydligt ska:",
-      "en": "After an accident where someone has been injured more than slightly:"
+      "sv": "Någon har skadats mer än obetydligt i en trafikolycka. När måste polisen underrättas?",
+      "en": "Someone has more than a minor injury after a crash. When must the police be notified?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "ingen behöver underrättas.",
-          "en": "nobody needs to be notified."
+          "sv": "Polisen behöver inte underrättas.",
+          "en": "The police need not be notified."
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "polisen underrättas först efter en vecka.",
-          "en": "the police be notified after a week."
+          "sv": "Först efter en vecka.",
+          "en": "Only after a week."
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "polisen underrättas snarast möjligt.",
-          "en": "the police be notified as soon as possible."
+          "sv": "Snarast möjligt.",
+          "en": "As soon as possible."
         }
       }
     ],
@@ -1811,36 +1811,36 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Hur nära en plankorsning får du inte parkera?",
-      "en": "How close to a level crossing must you not park?"
+      "sv": "Hur långt från en plankorsning gäller parkeringsförbudet?",
+      "en": "How far from a level crossing does the parking ban extend?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Inom 10 meter",
-          "en": "Within 10 metres"
+          "sv": "10 meter",
+          "en": "10 metres"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Inom 20 meter",
-          "en": "Within 20 metres"
+          "sv": "20 meter",
+          "en": "20 metres"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Inom 30 meter",
-          "en": "Within 30 metres"
+          "sv": "30 meter",
+          "en": "30 metres"
         }
       },
       {
         "id": "d",
         "text": {
-          "sv": "Inom 50 meter",
-          "en": "Within 50 metres"
+          "sv": "50 meter",
+          "en": "50 metres"
         }
       }
     ],
@@ -2907,8 +2907,8 @@
       {
         "id": "b",
         "text": {
-          "sv": "Nej, inte om föraren visar att hen ska köra om eller svänga åt vänster.",
-          "en": "No, not if the driver shows an intention to overtake or move left."
+          "sv": "Nej, föraren ger tecken åt vänster.",
+          "en": "No, the driver is signalling left."
         }
       },
       {
@@ -3008,7 +3008,7 @@
     "correct": "b",
     "explanation": {
       "sv": "Efter omkörning till vänster ska man hålla till höger så snart det kan ske utan fara eller olägenhet.",
-      "en": "After overtaking on the left, move back right as soon as it is safe."
+      "en": "After overtaking on the left, move back to the right as soon as you can do so without danger or inconvenience."
     },
     "fact_ids": [
       "rf.trafikregler.omkorning.tillbaka-hoger"
@@ -3409,29 +3409,29 @@
     "type": "mcq_single",
     "difficulty": 3,
     "stem": {
-      "sv": "Under vilken hastighetsgräns gäller skyldigheten att släppa ut en buss från en hållplats?",
-      "en": "At which speed limit does the duty to let a bus pull out from a stop apply?"
+      "sv": "En buss blinkar ut från hållplatsen. Du ska sakta ner och släppa ut den. Vilken är den högsta hastighetsgräns där regeln gäller?",
+      "en": "A bus signals to leave its stop. What is the highest speed limit at which you must slow down and let it out?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Bara där hastigheten är 30 km/h eller lägre.",
-          "en": "Only where the limit is 30 km/h or lower."
+          "sv": "30 km/h",
+          "en": "30 km/h"
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "På alla vägar oavsett hastighet.",
-          "en": "On all roads regardless of speed."
+          "sv": "70 km/h",
+          "en": "70 km/h"
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Där högsta tillåtna hastighet är 50 km/h eller lägre.",
-          "en": "Where the speed limit is 50 km/h or lower."
+          "sv": "50 km/h",
+          "en": "50 km/h"
         }
       }
     ],
@@ -3796,8 +3796,8 @@
     "type": "mcq_single",
     "difficulty": 1,
     "stem": {
-      "sv": "Får du parkera på en gräsyta på allmän plats inom tättbebyggt område?",
-      "en": "May you park on a grass area on public land inside a built-up area?"
+      "sv": "En gräsyta i ett tättbebyggt område är allmän plats och räknas som terräng. Får du parkera där?",
+      "en": "In a built-up area, a public grassy space is classed as off-road terrain. May you park there?"
     },
     "options": [
       {
@@ -3817,15 +3817,15 @@
       {
         "id": "c",
         "text": {
-          "sv": "Nej, inte på allmän plats som är terräng.",
-          "en": "No, not on public land that is terrain."
+          "sv": "Nej, det är terräng på allmän plats.",
+          "en": "No, it is off-road terrain in a public place."
         }
       }
     ],
     "correct": "c",
     "explanation": {
       "sv": "Inom tättbebyggt område får fordon inte stannas eller parkeras på allmän plats som är terräng.",
-      "en": "Within a built-up area vehicles must not stop or park on public land that is terrain."
+      "en": "In a built-up area, you must not stop or park in a public place classed as off-road terrain."
     },
     "fact_ids": [
       "rf.trafikregler.parkering.terrang"
@@ -3846,8 +3846,8 @@
       {
         "id": "a",
         "text": {
-          "sv": "Nej, bara tvåhjuliga cyklar och mopeder klass II får stannas eller parkeras där.",
-          "en": "No, only two-wheeled bicycles and class II mopeds may stop or park there."
+          "sv": "Nej, du får inte parkera bilen där.",
+          "en": "No, you may not park your car there."
         }
       },
       {
@@ -3867,8 +3867,8 @@
     ],
     "correct": "a",
     "explanation": {
-      "sv": "På en gång- eller cykelbana får andra fordon än tvåhjuliga cyklar och mopeder klass II inte stannas eller parkeras.",
-      "en": "On a footway or cycle path only two-wheeled bicycles and class II mopeds may stop or park."
+      "sv": "Du får inte stanna eller parkera bilen på en gång- eller cykelbana.",
+      "en": "You must not stop or park your car on a footway or cycle path."
     },
     "fact_ids": [
       "rf.trafikregler.parkering.gang-cykelbana"
@@ -3896,8 +3896,8 @@
       {
         "id": "b",
         "text": {
-          "sv": "Ja, om du står kort.",
-          "en": "Yes, if you will be short."
+          "sv": "Ja, om du bara parkerar en kort stund.",
+          "en": "Yes, if you only park briefly."
         }
       },
       {
@@ -3910,8 +3910,8 @@
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Ett fordon får inte parkeras så att andra fordon hindras komma åt eller föras från platsen.",
-      "en": "A vehicle must not be parked so that other vehicles are blocked in or cannot leave."
+      "sv": "Du får inte parkera så att andra inte kan komma åt sina fordon eller köra därifrån.",
+      "en": "You must not park so that others cannot reach their vehicles or drive away."
     },
     "fact_ids": [
       "rf.trafikregler.parkering.blockera-fordon"
@@ -4277,7 +4277,7 @@
     "difficulty": 2,
     "stem": {
       "sv": "Din bil får motorstopp och blir stående på körbanan på en väg med 90 km/h där man inte får stanna. Vad ska du göra enligt trafikförordningen?",
-      "en": "Your car breaks down and stays on the carriageway on a 90 km/h road where stopping is not allowed. What must you do?"
+      "en": "Your car breaks down on the carriageway of a 90 km/h road where stopping is prohibited. What does the Traffic Ordinance require you to do?"
     },
     "options": [
       {
@@ -4462,8 +4462,8 @@
       {
         "id": "b",
         "text": {
-          "sv": "De får inte användas så att den andra föraren kan blända.",
-          "en": "They must not be used so that the other driver can be dazzled."
+          "sv": "Dina strålkastare får inte blända den mötande föraren.",
+          "en": "Your headlights must not dazzle the oncoming driver."
         }
       },
       {
@@ -4749,36 +4749,36 @@
     "type": "mcq_single",
     "difficulty": 3,
     "stem": {
-      "sv": "Du cyklar och ska svänga vänster i en korsning. Hur får du göra?",
-      "en": "You are cycling and want to turn left at a junction. What may you do?"
+      "sv": "Du cyklar och håller till höger inför en vänstersväng i en korsning. När får du svänga?",
+      "en": "You keep right as you cycle up to a junction to turn left. When may you turn?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Stanna mitt i korsningen och vänta på lucka.",
-          "en": "Stop in the middle of the junction and wait for a gap."
+          "sv": "När du är mitt i korsningen.",
+          "en": "When you reach the middle of the junction."
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "Hålla till höger, fortsätta genom korsningen och svänga först när det kan ske utan fara.",
-          "en": "Keep right, continue through the junction and turn only when it is safe."
+          "sv": "När du har passerat korsningen och det är säkert.",
+          "en": "Once you are through the junction and it is safe."
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "Svänga vänster direkt från högerkanten.",
-          "en": "Turn left directly from the right edge."
+          "sv": "Direkt när du kommer fram till korsningen.",
+          "en": "As soon as you reach the junction."
         }
       }
     ],
     "correct": "b",
     "explanation": {
-      "sv": "Cyklande får hålla till höger före korsningen även vid vänstersväng och svänga först när det kan ske utan fara.",
-      "en": "Cyclists may keep right before the junction even for a left turn and turn only when it is safe."
+      "sv": "Håller du till höger ska du fortsätta genom korsningen och svänga först när det är säkert.",
+      "en": "If you keep right, ride through the junction and turn only when it is safe."
     },
     "fact_ids": [
       "rf.trafikregler.cykel.vanstersvang"
@@ -5064,8 +5064,8 @@
       {
         "id": "b",
         "text": {
-          "sv": "Du ska köra med låg hastighet och väja för gående som är på eller ska gå ut på övergångsstället.",
-          "en": "You must drive slowly and give way to pedestrians on or about to step onto the crossing."
+          "sv": "Kör långsamt och väj för gående som är på eller just ska gå ut på övergångsstället.",
+          "en": "Drive slowly and give way to pedestrians on or about to step onto the crossing."
         }
       },
       {
@@ -5078,8 +5078,8 @@
     ],
     "correct": "b",
     "explanation": {
-      "sv": "Efter en sväng ska föraren köra med låg hastighet förbi ett bevakat övergångsställe och väja för gående.",
-      "en": "After a turn the driver must pass a supervised crossing slowly and give way to pedestrians."
+      "sv": "Efter svängen ska du köra långsamt och väja för den som är på eller just ska gå ut på övergångsstället.",
+      "en": "After turning, drive slowly and give way to pedestrians on or about to step onto the crossing."
     },
     "fact_ids": [
       "rf.trafikregler.overgangsstalle.bevakat-efter-svang"
@@ -5208,7 +5208,7 @@
     "correct": "c",
     "explanation": {
       "sv": "Föraren ska ge tecken med körriktningsvisaren vid start från vägkant, byte av körfält och svängning.",
-      "en": "The driver must indicate when pulling away, changing lane and turning."
+      "en": "You must indicate when pulling away from the roadside, changing lanes or turning."
     },
     "fact_ids": [
       "rf.trafikregler.signalering.blinkers"
@@ -5824,29 +5824,29 @@
     "type": "mcq_single",
     "difficulty": 2,
     "stem": {
-      "sv": "Var ska du hänga viltolycksremsan efter en viltolycka?",
-      "en": "Where should you hang the wildlife marking strip after a wildlife accident?"
+      "sv": "Efter en viltolycka försvinner rådjuret in i skogen till höger. Var sätter du viltolycksremsan?",
+      "en": "After a collision, the roe deer disappears into the woods on your right. Where do you put the wildlife marking strip?"
     },
     "options": [
       {
         "id": "a",
         "text": {
-          "sv": "Mitt på vägen.",
-          "en": "In the middle of the road."
+          "sv": "På vänster sida av vägen.",
+          "en": "On the left side of the road."
         }
       },
       {
         "id": "b",
         "text": {
-          "sv": "På den sida av vägen där djuret försvann.",
-          "en": "On the side of the road where the animal disappeared."
+          "sv": "På höger sida av vägen.",
+          "en": "On the right side of the road."
         }
       },
       {
         "id": "c",
         "text": {
-          "sv": "På den sida du kom ifrån.",
-          "en": "On the side you came from."
+          "sv": "Mitt på vägen.",
+          "en": "In the middle of the road."
         }
       }
     ],
