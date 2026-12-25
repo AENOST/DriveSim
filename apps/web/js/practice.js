@@ -27,10 +27,11 @@
   /* ---------- persistence ---------- */
   function load() { try { return L.sanitize(JSON.parse(ctx.storage.getItem(KEY))); } catch (e) { return L.emptyLearner(); } }
   // Serialize the entire read/change/write across tabs. No network work inside the lock.
-  function updateLearner(change) {
+  function updateLearner(change, fromSync) {
     function write() {
       learner = change(load());
       ctx.storage.setItem(KEY, JSON.stringify(learner));
+      if (!fromSync) ctx.markDirty();
       return learner;
     }
     return ctx.storage.update(KEY, write);
@@ -242,7 +243,7 @@
 
   /** For sync: read the stored learner, or replace it with a merged one (also updates a session in progress). */
   function getLearner() { return load(); }
-  function setLearner(l) { return updateLearner(latest => L.merge(latest, l)); }
+  function setLearner(l) { return updateLearner(latest => L.merge(latest, l), true); }
 
   root.DSPractice = { init, open, render, leave, dueNow, getLearner, setLearner, updateLearner };
 })(typeof window !== 'undefined' ? window : globalThis);

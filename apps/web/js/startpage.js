@@ -35,6 +35,11 @@
     return `<button class="ghost small" data-start="chat">${S('messages')}${unread ? ` (${unread})` : ''}</button>`;
   }
 
+  function syncLabel() {
+    const last = ctx.sync.lastSync();
+    return last ? S('syncedAt') + ' ' + new Date(last).toLocaleDateString(ctx.lang()) : S('notSynced');
+  }
+
   /** Top strip: the greeting, and whether progress is only in this browser. */
   function accountStrip() {
     const name = ctx.displayName();
@@ -44,8 +49,7 @@
     const signedIn = sync.configured() && sync.signedIn();
     let state;
     if (signedIn) {
-      const last = sync.lastSync();
-      state = `<span class="dot-ok" aria-hidden="true">●</span> ${esc(sync.session().user.email || '')} · ${last ? S('syncedAt') + ' ' + new Date(last).toLocaleDateString(ctx.lang()) : S('notSynced')}`;
+      state = `<span class="dot-ok" aria-hidden="true">●</span> ${esc(sync.session().user.email || '')} · <span data-sync-label>${syncLabel()}</span>`;
     } else {
       state = `${S('guest')}${sync.configured() ? ` <button class="linkbtn" data-start="account">${S('guestCta')}</button>` : ''}`;
     }
@@ -275,5 +279,5 @@
     return w ? { label: ctx.t(Bank.areas[w.area]) || w.area, pct: pct(w.p) } : null;
   }
 
-  root.DSStart = { init, top, bottom, weakestArea, aboutHtml: about, landing, navigation, simulator, sectionHead, settingsIcon, xpTotal };
+  root.DSStart = { init, syncLabel, top, bottom, weakestArea, aboutHtml: about, landing, navigation, simulator, sectionHead, settingsIcon, xpTotal };
 })(typeof window !== 'undefined' ? window : globalThis);

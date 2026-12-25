@@ -272,12 +272,30 @@
   }
 
   /** Pull → merge → push the learner model. Never blocks the app; safe to call when signed out or offline. */
-  let syncing = null;
-  function syncNow(manual) {
+  let syncing = null, syncAgain = false;
+  function syncNow() {
     if (!SY.configured() || !SY.signedIn()) return Promise.resolve({ ok: false, error: SY.configured() ? 'signed_out' : 'not_configured' });
-    if (syncing) return syncing;
-    syncing = SY.sync(() => PR.getLearner(), l => PR.setLearner(l)).then(r => { syncing = null; if (manual || inSettings) { /* panel redraws itself */ } return r; }, e => { syncing = null; throw e; });
+    if (syncing) { syncAgain = true; return syncing; }
+    syncing = drainSync();
     return syncing;
+  }
+  async function drainSync() {
+    const before = JSON.stringify(PR.getLearner());
+    try {
+      let result;
+      do {
+        syncAgain = false;
+        result = await SY.sync(PR.getLearner, PR.setLearner);
+      } while (syncAgain && SY.signedIn());
+      if (!area && !run && !inSettings && !inTeacher) {
+        if (before !== JSON.stringify(PR.getLearner())) home();
+        else {
+          const label = app.querySelector('[data-sync-label]');
+          if (label) label.textContent = ST.syncLabel();
+        }
+      }
+      return result;
+    } finally { syncing = null; }
   }
   /** Back/forward arrow that mirrors in right-to-left languages. */
   const arrow = () => '<span class="arrow" aria-hidden="true">←</span>';
@@ -687,8 +705,8 @@
   });
 
   X.init({ storage, load, app, t, ex: k => t(D.UI.ex[k]), save, lang: () => lang, home, inExam: () => area === 'exam', isSettings: () => inSettings, sync: SY, openAccount: () => settings('account') });
-  PR.init({ storage, app, t, save, lang: () => lang, home, active: () => area === 'weak' || area === 'blitz', isSettings: () => inSettings, onSessionDone: () => { syncNow(false); } });
-  RM.init({ getLearner: PR.getLearner, updateLearner: PR.updateLearner, app, t, lang: () => lang, home, active: () => area === 'roadmap', isSettings: () => inSettings, onSessionDone: () => { syncNow(false); } });
+  PR.init({ storage, markDirty: SY.markDirty, app, t, save, lang: () => lang, home, active: () => area === 'weak' || area === 'blitz', isSettings: () => inSettings, onSessionDone: syncNow });
+  RM.init({ getLearner: PR.getLearner, updateLearner: PR.updateLearner, app, t, lang: () => lang, home, active: () => area === 'roadmap', isSettings: () => inSettings, onSessionDone: syncNow });
   AC.init({ app, t, sync: SY, lang: () => lang, inSettings: () => inSettings, redraw: () => { if (inSettings) settings(setPage); }, syncNow, openSettings: () => settings('account'), onProfileChange: () => { SC.forget(); CH.forget(); if (!inSettings && !area && !run) home(); } });
   SC.init({ app, t, sync: SY, lang: () => lang, redraw: () => { if (inTeacher) teacherView(); else if (inSettings) settings(setPage); } });
   // Unlike school.js's redraw, chat's unread count is also shown on the home page now (the messages
@@ -701,5 +719,5 @@
   if (/access_token=|error_code=/.test(returnHash)) history.replaceState(null, '', location.pathname + location.search);
   header();
   home();
-  if (/access_token=|error_code=/.test(returnHash)) AC.handleLink(returnHash); else syncNow(false);                                           // pick up progress from other devices (no-op when signed out)
+  if (/access_token=|error_code=/.test(returnHash)) AC.handleLink(returnHash); else syncNow();                                           // pick up progress from other devices (no-op when signed out)
 })();

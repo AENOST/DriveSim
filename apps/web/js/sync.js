@@ -106,6 +106,7 @@
       configured: () => ok,
       session,
       signedIn: () => !!session(),
+      markDirty: () => drop(SYNC_KEY),
       lastSync: () => { const s = read(SYNC_KEY); return s && typeof s.at === 'number' ? s.at : null; },
 
       /** Step 1: e-mail a sign-in link (or code, depending on the project's template). `redirectTo` = where the link returns to. */
@@ -264,7 +265,10 @@
               }
             }
             await setLocal(learner.merge(getLocal(), merged));           // keep answers given while the request was in flight
-            const at = clock(); write(SYNC_KEY, { at });
+            // A successful POST for an earlier snapshot does not confirm later local answers.
+            const current = canon(getLocal()) === canon(merged);
+            const at = current ? clock() : null;
+            if (current) write(SYNC_KEY, { at }); else drop(SYNC_KEY);
             return { ok: true, at, pushed: !same };
           }
           return { ok: false, error: 'conflict' };
