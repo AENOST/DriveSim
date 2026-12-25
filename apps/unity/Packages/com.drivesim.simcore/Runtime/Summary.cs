@@ -57,6 +57,10 @@ namespace DriveSim.Sim
                 Strength = (e, sv) => null,
                 Practise = (e, sv) => sv ? "Läraren bromsade för en gående " + Times(e.Faults, true) + ". Titta efter människor vid vägen och börja bromsa så fort någon är på väg ut."
                                          : "The instructor braked for a pedestrian " + Times(e.Faults, false) + ". Watch for people by the road and start braking as soon as someone is heading out." },
+            new Topic { RuleType = Simulation.InstructorCarFault, Weight = 88,
+                Strength = (e, sv) => null,
+                Practise = (e, sv) => sv ? "Läraren bromsade för ett annat fordon " + Times(e.Faults, true) + ". Håll avstånd, titta längre fram och börja bromsa tidigare."
+                                         : "The instructor braked for another vehicle " + Times(e.Faults, false) + ". Keep your distance, look further ahead and start braking earlier." },
             new Topic { RuleType = Simulation.InstructorSteerFault, Weight = 85,
                 Strength = (e, sv) => null,
                 Practise = (e, sv) => sv ? "Läraren tog ratten " + Times(e.Faults, true) + ". Titta långt fram i ditt eget körfält och rätta med små rörelser, så håller bilen sig där."
@@ -122,8 +126,8 @@ namespace DriveSim.Sim
             foreach (var f in sim.Faults) { RuleSpec _; string type = Feedback.RuleTypeOf(f, t, out _); int n; faults.TryGetValue(type, out n); faults[type] = n + 1; }
 
             // What the instructor's brake saved is not the learner's strength.
-            int savedPeople = 0, savedSpeed = 0, savedLane = 0;
-            foreach (var iv in sim.Interventions) if (iv.Reason == BrakeReason.Pedestrian) savedPeople++; else if (iv.Reason == BrakeReason.Speed) savedSpeed++; else savedLane++;
+            int savedPeople = 0, savedSpeed = 0, savedLane = 0, savedCar = 0;
+            foreach (var iv in sim.Interventions) if (iv.Reason == BrakeReason.Pedestrian) savedPeople++; else if (iv.Reason == BrakeReason.Speed) savedSpeed++; else if (iv.Reason == BrakeReason.Vehicle) savedCar++; else savedLane++;
 
             var practise = new List<KeyValuePair<int, string>>();
             foreach (var topic in Topics)
@@ -134,7 +138,7 @@ namespace DriveSim.Sim
                 // A rule this track does not have is never a strength (a crash and hitting someone have no rule).
                 bool onTrack = e.Rule != null || (topic.RuleType == Simulation.SightFault && t.SightM > 0) || (topic.RuleType == Simulation.DarkCrossingFault && t.DarkSeenM > 0) || topic.RuleType == "collision" || topic.RuleType == Simulation.HitPedestrian;
                 if (e.Faults > 0) practise.Add(new KeyValuePair<int, string>(topic.Weight * 1000 + e.Faults, topic.Practise(e, sv)));
-                else if (onTrack && !(savedPeople > 0 && topic.RuleType == "must_yield_pedestrian") && !(savedSpeed > 0 && topic.RuleType == "max_speed") && !(savedLane > 0 && topic.RuleType == "keep_right")) { var line = topic.Strength(e, sv); if (line != null) s.Strengths.Add(line); }
+                else if (onTrack && !(savedPeople > 0 && topic.RuleType == "must_yield_pedestrian") && !(savedCar > 0 && (topic.RuleType == "min_following_time" || topic.RuleType == "must_yield")) && !(savedSpeed > 0 && topic.RuleType == "max_speed") && !(savedLane > 0 && topic.RuleType == "keep_right")) { var line = topic.Strength(e, sv); if (line != null) s.Strengths.Add(line); }
             }
 
             if (savedSpeed > 0)
