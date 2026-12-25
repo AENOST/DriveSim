@@ -134,6 +134,7 @@ namespace DriveSim.Game
             if (GetComponent<Minimap>() == null) gameObject.AddComponent<Minimap>().Runner = this;
             if (GetComponent<FaultCoach>() == null) gameObject.AddComponent<FaultCoach>().Runner = this;
             if (UnityEngine.Object.FindAnyObjectByType<SceneLook>() == null) gameObject.AddComponent<SceneLook>();
+            if (GetComponent<CarSound>() == null) gameObject.AddComponent<CarSound>().Runner = this;
             ApplySettings();
             GameSettings.Changed += ApplySettings;
             LoadCourse();

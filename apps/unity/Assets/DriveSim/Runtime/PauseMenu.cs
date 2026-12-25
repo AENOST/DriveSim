@@ -27,6 +27,13 @@ namespace DriveSim.Game
         void OnGUI()
         {
             if (Runner == null) return;
+            bool released = Event.current.type == EventType.MouseUp;   // asked first: a button uses the event up
+            Menus();
+            if (released && GUI.changed) CarSound.MenuClick();
+        }
+
+        void Menus()
+        {
             unit = GameUI.Unit;
             float x0 = GameUI.Safe.x + GameUI.Edge, y0 = GameUI.Safe.y + GameUI.Edge;
             bool sv = GameSettings.Language != "en";
@@ -220,12 +227,19 @@ namespace DriveSim.Game
                 if (Choice(sv ? "På" : "On", v)) GameSettings.Voice = true;
                 if (Choice(sv ? "Av" : "Off", !v)) GameSettings.Voice = false;
             });
-            Row(sv ? "Volym" : "Volume", () =>
+            Row(sv ? "Röstvolym" : "Voice level", () =>
             {
                 float vol = GameSettings.Volume;
                 if (GUILayout.Button("−", GameUI.Button, GUILayout.Width(unit))) GameSettings.Volume = vol - 0.1f;
                 GUILayout.Label(Mathf.RoundToInt(vol * 100f) + " %", Centred, GUILayout.Width(unit * 1.4f), GUILayout.Height(unit * 0.95f));
                 if (GUILayout.Button("+", GameUI.Button, GUILayout.Width(unit))) GameSettings.Volume = vol + 0.1f;
+            });
+            Row(sv ? "Bilens ljud" : "Car sounds", () =>
+            {
+                float car = GameSettings.CarVolume;
+                if (GUILayout.Button("−", GameUI.Button, GUILayout.Width(unit))) GameSettings.CarVolume = car - 0.1f;
+                GUILayout.Label(car < 0.05f ? (sv ? "Av" : "Off") : Mathf.RoundToInt(car * 100f) + " %", Centred, GUILayout.Width(unit * 1.4f), GUILayout.Height(unit * 0.95f));
+                if (GUILayout.Button("+", GameUI.Button, GUILayout.Width(unit))) GameSettings.CarVolume = car + 0.1f;
             });
             Row(sv ? "Text" : "Text", () =>
             {

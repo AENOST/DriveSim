@@ -75,3 +75,5 @@ pedestrians also move out of the left column in decision 2. They are CC0 models 
 and buses. The originals stand still; the skeleton was fitted by us, and `PedestrianFigure` moves the joints in code, so
 walking speed, waiting and looking left and right still follow the simulation. Textures keep the 1024 px limit. If a model
 is missing, the old shape-built person is drawn instead and a warning is logged.
+- **Sounds (2026-12-24)** follow the same rule: CC0 only, under `ThirdParty/`, listed in `ASSETS.md`. A sound made by us
+  lies in `Assets/DriveSim/Sounds` and needs no row.

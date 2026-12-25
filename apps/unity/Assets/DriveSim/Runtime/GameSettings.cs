@@ -11,7 +11,7 @@ namespace DriveSim.Game
     public static class GameSettings
     {
         const string KLang = "drivesim.lang", KVoice = "drivesim.voice", KText = "drivesim.text",
-                     KVolume = "drivesim.volume", KScheme = "drivesim.controls.scheme", KView = "drivesim.camera.view", KMap = "drivesim.minimap",
+                     KVolume = "drivesim.volume", KCar = "drivesim.volume.car", KScheme = "drivesim.controls.scheme", KView = "drivesim.camera.view", KMap = "drivesim.minimap",
                      KGraphics = "drivesim.look.graphics",
                      KSee = "drivesim.buttons.seethrough", KButtons = "drivesim.buttons.size",
                      KCourse = "drivesim.course.v1", KLesson = "drivesim.course.current", KSteer = "drivesim.instructor.steers";
@@ -33,6 +33,13 @@ namespace DriveSim.Game
         {
             get { float v = PlayerPrefs.GetFloat(KVolume, 0.8f); return float.IsNaN(v) ? 0.8f : Mathf.Clamp01(v); }
             set { PlayerPrefs.SetFloat(KVolume, Mathf.Round(Mathf.Clamp01(value) * 10f) / 10f); Save(); }
+        }
+
+        /// <summary>The car's own sounds and the menu clicks (CarSound), 0..1 in steps of 10 %. 0 is off.</summary>
+        public static float CarVolume
+        {
+            get { float v = PlayerPrefs.GetFloat(KCar, 0.7f); return float.IsNaN(v) ? 0.7f : Mathf.Clamp01(v); }
+            set { PlayerPrefs.SetFloat(KCar, Mathf.Round(Mathf.Clamp01(value) * 10f) / 10f); Save(); }
         }
 
         public static ControlScheme Scheme

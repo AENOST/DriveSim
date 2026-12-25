@@ -89,6 +89,14 @@ namespace SimCore.Tests
                 Environment.Exit(failed == 0 ? 0 : 1);
             }
 
+            // Only how the car sounds: dotnet SimCore.Tests.dll --only-sound
+            if (Array.IndexOf(args, "--only-sound") >= 0)
+            {
+                CarSoundTests();
+                Console.WriteLine(failed == 0 ? "✔ car sound OK – " + n + " assertions" : "✖ car sound: " + failed + " of " + n + " assertions failed");
+                Environment.Exit(failed == 0 ? 0 : 1);
+            }
+
             // Only the instructor's steering: dotnet SimCore.Tests.dll --only-steering
             int only = Array.IndexOf(args, "--only-steering"), part = 0;
             if (only >= 0)
@@ -1259,6 +1267,7 @@ namespace SimCore.Tests
             InstructorBrakeTests(root);
             InstructorCarBrakeTests(root);
             EngineTests();
+            CarSoundTests();
             InstructorSteeringTests(root);
             if (!noTowns) { RerouteTests(root); PracticeAreaTests(root); CourseTests(root); LivelyLessons(root); PeopleRoundTheBlocks(root, "helastan", 1500); PeopleRoundTheBlocks(root, "storgatan", 200); }
             ScenarioTests(root); if (!noTowns) { ImpairedDriveTests(root); DarkDrive(root); FogDrive(root); ThemeLessons(root); }

@@ -34,14 +34,13 @@ namespace DriveSim.Game
         const float DialR = 0.070f, DialX = 0.098f, SmallR = 0.0165f, LampCheckS = 2.4f, MaxRpm = 7000f;
         static readonly Vector3 ClusterAt = new Vector3(-0.37f, 0.951f, 1.80f); static readonly Quaternion ClusterTip = Quaternion.Euler(14f, 0f, 0f);   // tipped back towards the driver's eyes
 
-        // One engine as long as the game runs: started again for the next lesson it is still warm.
-        static readonly Engine engine = new Engine();
+        static Engine engine { get { return CarEngine.Engine; } }   // the same one that is heard (CarSound)
         Transform speedNeedle, revNeedle, tempNeedle, fuelNeedle, limitMark, figures;
         Renderer blinkL, blinkR; readonly List<Renderer> figureInks = new List<Renderer>(); Renderer speedInk, revInk; Mesh sweep; int[] sweepAll; int sweepShown = -1;
         MeshFilter[] digits; MeshFilter gearNo; GameObject gearP, gearD, gearR, headlamp, asleep;
         readonly List<GameObject> checkLamps = new List<GameObject>(), engineLamps = new List<GameObject>();
         static Mesh[] digitMesh;
-        int shownKmh = -1; double lastTime = -1; float shownRpm, rpmSpeed;
+        int shownKmh = -1; float shownRpm, rpmSpeed;
 
         /// <summary>The engine is off, or the next lesson is being made: black dials and a black screen, whatever they showed last.</summary>
         void Sleep()
@@ -54,15 +53,7 @@ namespace DriveSim.Game
         {
             var sim = Runner.Sim; var ego = sim.Ego; double t = Runner.EngineSeconds;
             bool lit = t >= 0, drive = Runner.CarStep == CarStartStep.Drive;   // lit: the start button has been pressed
-            double gas = Runner.Controls == null || sim.Braking != BrakeReason.None ? 0 : Runner.Controls.Current.Throttle;
-            if (!lit) { engine.Start(); lastTime = -1; shownRpm = rpmSpeed = 0f; }
-            else
-            {
-                if (lastTime < 0 || t < lastTime) { lastTime = 0; engine.Start(); }        // the start button is pressed
-                if (t - lastTime > 1.5) { engine.Settle(ego.Speed, gas, reverse, t - lastTime); shownRpm = (float)engine.Rpm; }   // nobody was looking for a while
-                else engine.Step(ego.Speed, gas, reverse, t - lastTime);
-                lastTime = t;
-            }
+            if (CarEngine.Follow(Runner)) { shownRpm = (float)engine.Rpm; rpmSpeed = 0f; }   // off, or nobody was looking for a while
 
             if (lit) On(asleep, false); else Sleep();
 

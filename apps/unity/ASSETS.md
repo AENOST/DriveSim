@@ -1,6 +1,6 @@
-# Third-party 3D assets
+# Third-party assets: 3D models and sounds
 
-Every model, texture or material under `Assets/ThirdParty/` must be covered by a row below.
+Every model, texture, material or sound under `Assets/ThirdParty/` must be covered by a row below.
 The rules are in `docs/design/adr/0015-third-party-3d-models.md`. In short: **CC0-1.0 only**.
 
 `scripts/check-unity-assets.js` reads this table in CI. Keep the format exactly:
@@ -45,6 +45,41 @@ The rules are in `docs/design/adr/0015-third-party-3d-models.md`. In short: **CC
 | `Mint/Resources/DriveSim/CC0/People/woman-c/` | Woman in casual clothes (downloaded 2026-12-23) | Mint (made with its text-to-3D tool) | CC0-1.0 | https://mint.gg/free-3d-models/woman-in-casual-clothes |
 | `Mint/Resources/DriveSim/CC0/People/woman-e/` | Woman wearing glasses (downloaded 2026-12-23) | Mint (made with its text-to-3D tool) | CC0-1.0 | https://mint.gg/free-3d-models/woman-wearing-glasses |
 | `Mint/Resources/DriveSim/CC0/People/woman-f/` | Realistic woman (downloaded 2026-12-23) | Mint (made with its text-to-3D tool) | CC0-1.0 | https://mint.gg/free-3d-models/realistic-woman |
+| `Recordings/Resources/DriveSim/CC0/Sounds/engine_in_750.wav` | Ford Edge Sport with a sports exhaust, idling (Freesound sound 186554, from the FSD50K collection; downloaded 2026-12-24) | mainswor | CC0-1.0 | https://huggingface.co/datasets/Fhrozen/FSD50k |
+| `Recordings/Resources/DriveSim/CC0/Sounds/start.wav` | Chevrolet Lacetti 1.4, starting, from inside (Freesound sound 362943, from the FSD50K collection; downloaded 2026-12-24) | AlexanderChe | CC0-1.0 | https://huggingface.co/datasets/Fhrozen/FSD50k |
+| `Recordings/Resources/DriveSim/CC0/Sounds/engine_in_1340_on.wav` | Aston Martin V8, revved, at the exhaust (Freesound sound 113180, from the FSD50K collection; downloaded 2026-12-24) | victormalloy | CC0-1.0 | https://huggingface.co/datasets/Fhrozen/FSD50k |
+| `Recordings/Resources/DriveSim/CC0/Sounds/engine_in_1340_off.wav` | Aston Martin V8, revved, at the exhaust (Freesound sound 113180, from the FSD50K collection; downloaded 2026-12-24) | victormalloy | CC0-1.0 | https://huggingface.co/datasets/Fhrozen/FSD50k |
+| `Recordings/Resources/DriveSim/CC0/Sounds/engine_in_2050_on.wav` | Aston Martin V8, revved, at the exhaust (Freesound sound 113180, from the FSD50K collection; downloaded 2026-12-24) | victormalloy | CC0-1.0 | https://huggingface.co/datasets/Fhrozen/FSD50k |
+| `Recordings/Resources/DriveSim/CC0/Sounds/engine_in_2050_off.wav` | Aston Martin V8, revved, at the exhaust (Freesound sound 113180, from the FSD50K collection; downloaded 2026-12-24) | victormalloy | CC0-1.0 | https://huggingface.co/datasets/Fhrozen/FSD50k |
+| `Recordings/Resources/DriveSim/CC0/Sounds/engine_in_2700_on.wav` | Aston Martin V8, revved, at the exhaust (Freesound sound 113180, from the FSD50K collection; downloaded 2026-12-24) | victormalloy | CC0-1.0 | https://huggingface.co/datasets/Fhrozen/FSD50k |
+| `Recordings/Resources/DriveSim/CC0/Sounds/engine_in_2700_off.wav` | Aston Martin V8, revved, at the exhaust (Freesound sound 113180, from the FSD50K collection; downloaded 2026-12-24) | victormalloy | CC0-1.0 | https://huggingface.co/datasets/Fhrozen/FSD50k |
+| `Recordings/Resources/DriveSim/CC0/Sounds/engine_in_3450_on.wav` | Aston Martin V8, revved, at the exhaust (Freesound sound 113180, from the FSD50K collection; downloaded 2026-12-24) | victormalloy | CC0-1.0 | https://huggingface.co/datasets/Fhrozen/FSD50k |
+| `Recordings/Resources/DriveSim/CC0/Sounds/engine_in_3450_off.wav` | Aston Martin V8, revved, at the exhaust (Freesound sound 113180, from the FSD50K collection; downloaded 2026-12-24) | victormalloy | CC0-1.0 | https://huggingface.co/datasets/Fhrozen/FSD50k |
+| `Recordings/Resources/DriveSim/CC0/Sounds/engine_in_4150_on.wav` | Aston Martin V8, revved, at the exhaust (Freesound sound 113180, from the FSD50K collection; downloaded 2026-12-24) | victormalloy | CC0-1.0 | https://huggingface.co/datasets/Fhrozen/FSD50k |
+| `Recordings/Resources/DriveSim/CC0/Sounds/engine_in_4150_off.wav` | Aston Martin V8, revved, at the exhaust (Freesound sound 113180, from the FSD50K collection; downloaded 2026-12-24) | victormalloy | CC0-1.0 | https://huggingface.co/datasets/Fhrozen/FSD50k |
+| `Recordings/Resources/DriveSim/CC0/Sounds/engine_out_880.wav` | Ford Edge Sport with a sports exhaust, idling (Freesound sound 186554, from the FSD50K collection; downloaded 2026-12-24) | mainswor | CC0-1.0 | https://huggingface.co/datasets/Fhrozen/FSD50k |
+| `Recordings/Resources/DriveSim/CC0/Sounds/engine_out_1200_on.wav` | Aston Martin V8, revved, at the exhaust (Freesound sound 113180, from the FSD50K collection; downloaded 2026-12-24) | victormalloy | CC0-1.0 | https://huggingface.co/datasets/Fhrozen/FSD50k |
+| `Recordings/Resources/DriveSim/CC0/Sounds/engine_out_1200_off.wav` | Aston Martin V8, revved, at the exhaust (Freesound sound 113180, from the FSD50K collection; downloaded 2026-12-24) | victormalloy | CC0-1.0 | https://huggingface.co/datasets/Fhrozen/FSD50k |
+| `Recordings/Resources/DriveSim/CC0/Sounds/engine_out_1850_on.wav` | Aston Martin V8, revved, at the exhaust (Freesound sound 113180, from the FSD50K collection; downloaded 2026-12-24) | victormalloy | CC0-1.0 | https://huggingface.co/datasets/Fhrozen/FSD50k |
+| `Recordings/Resources/DriveSim/CC0/Sounds/engine_out_1850_off.wav` | Aston Martin V8, revved, at the exhaust (Freesound sound 113180, from the FSD50K collection; downloaded 2026-12-24) | victormalloy | CC0-1.0 | https://huggingface.co/datasets/Fhrozen/FSD50k |
+| `Recordings/Resources/DriveSim/CC0/Sounds/engine_out_2600_on.wav` | Aston Martin V8, revved, at the exhaust (Freesound sound 113180, from the FSD50K collection; downloaded 2026-12-24) | victormalloy | CC0-1.0 | https://huggingface.co/datasets/Fhrozen/FSD50k |
+| `Recordings/Resources/DriveSim/CC0/Sounds/engine_out_2600_off.wav` | Aston Martin V8, revved, at the exhaust (Freesound sound 113180, from the FSD50K collection; downloaded 2026-12-24) | victormalloy | CC0-1.0 | https://huggingface.co/datasets/Fhrozen/FSD50k |
+| `Recordings/Resources/DriveSim/CC0/Sounds/engine_out_3500_on.wav` | Aston Martin V8, revved, at the exhaust (Freesound sound 113180, from the FSD50K collection; downloaded 2026-12-24) | victormalloy | CC0-1.0 | https://huggingface.co/datasets/Fhrozen/FSD50k |
+| `Recordings/Resources/DriveSim/CC0/Sounds/engine_out_3500_off.wav` | Aston Martin V8, revved, at the exhaust (Freesound sound 113180, from the FSD50K collection; downloaded 2026-12-24) | victormalloy | CC0-1.0 | https://huggingface.co/datasets/Fhrozen/FSD50k |
+| `Recordings/Resources/DriveSim/CC0/Sounds/engine_out_4600_on.wav` | Aston Martin V8, revved, at the exhaust (Freesound sound 113180, from the FSD50K collection; downloaded 2026-12-24) | victormalloy | CC0-1.0 | https://huggingface.co/datasets/Fhrozen/FSD50k |
+| `Recordings/Resources/DriveSim/CC0/Sounds/engine_out_4600_off.wav` | Aston Martin V8, revved, at the exhaust (Freesound sound 113180, from the FSD50K collection; downloaded 2026-12-24) | victormalloy | CC0-1.0 | https://huggingface.co/datasets/Fhrozen/FSD50k |
+| `Recordings/Resources/DriveSim/CC0/Sounds/road_in.wav` | Chevrolet Lacetti 1.4, driving, from inside (Freesound sound 362938, from the FSD50K collection; downloaded 2026-12-24) | AlexanderChe | CC0-1.0 | https://huggingface.co/datasets/Fhrozen/FSD50k |
+| `Recordings/Resources/DriveSim/CC0/Sounds/rain.wav` | Rain against window (Freesound sound 243774, from the FSD50K collection; downloaded 2026-12-24) | bastipictures | CC0-1.0 | https://huggingface.co/datasets/Fhrozen/FSD50k |
+| `Recordings/Resources/DriveSim/CC0/Sounds/squeal.wav` | Car park skidding corner (Freesound sound 178889, from the FSD50K collection; downloaded 2026-12-24) | martian | CC0-1.0 | https://huggingface.co/datasets/Fhrozen/FSD50k |
+| `Recordings/Resources/DriveSim/CC0/Sounds/crash_out.wav` | Car crash, from outside (Freesound sound 346299, from the FSD50K collection; downloaded 2026-12-24) | PauliusI | CC0-1.0 | https://huggingface.co/datasets/Fhrozen/FSD50k |
+| `Recordings/Resources/DriveSim/CC0/Sounds/crash_in.wav` | Car crash, from inside (Freesound sound 346300, from the FSD50K collection; downloaded 2026-12-24) | PauliusI | CC0-1.0 | https://huggingface.co/datasets/Fhrozen/FSD50k |
+| `Recordings/Resources/DriveSim/CC0/Sounds/thud.wav` | Car crash, from inside (Freesound sound 346300, from the FSD50K collection; downloaded 2026-12-24) | PauliusI | CC0-1.0 | https://huggingface.co/datasets/Fhrozen/FSD50k |
+| `Recordings/Resources/DriveSim/CC0/Sounds/tick.wav` | Click & car blinker (downloaded 2026-12-24) | miastodzwiekow | CC0-1.0 | https://opengameart.org/content/click-car-blinker |
+| `Recordings/Resources/DriveSim/CC0/Sounds/tock.wav` | Click & car blinker (downloaded 2026-12-24) | miastodzwiekow | CC0-1.0 | https://opengameart.org/content/click-car-blinker |
+| `Recordings/Resources/DriveSim/CC0/Sounds/stalk.wav` | 10 Clicks and Switches (downloaded 2026-12-24) | StarNinjas | CC0-1.0 | https://opengameart.org/content/10-clicks-and-switches |
+| `Recordings/Resources/DriveSim/CC0/Sounds/switch.wav` | 10 Clicks and Switches (downloaded 2026-12-24) | StarNinjas | CC0-1.0 | https://opengameart.org/content/10-clicks-and-switches |
+| `Recordings/Resources/DriveSim/CC0/Sounds/menu.wav` | 10 Clicks and Switches (downloaded 2026-12-24) | StarNinjas | CC0-1.0 | https://opengameart.org/content/10-clicks-and-switches |
+| `Recordings/Resources/DriveSim/CC0/Sounds/gear.wav` | Some sounds (downloaded 2026-12-24) | Ziph | CC0-1.0 | https://opengameart.org/content/some-sounds-0 |
 
 The three vehicles from Mint are changed from the originals: real sizes (the lorry and the bus were lengthened), lighter
 versions for a distance, repainted texture (number plate, lamps, doors, windows, a destination sign, no maker's mark, no
@@ -57,3 +92,10 @@ colours. They are drawings of nobody in particular: made by a tool from words, n
 
 The instructor and the learner in the car are seen from an arm's length, so each is a body and a more detailed head from two
 CC0 models joined together: 33,118 and 37,437 triangles, one texture, no lighter versions, hands from our own code.
+
+The sounds are changed from the originals: cut out, made to loop, evened in loudness and tone, and the engine recordings held
+at one engine speed each (a speed nobody recorded is made from the nearest one, and the ones inside are the recording from
+outside, dulled the way a closed cabin does it). FSD50K as a collection is CC BY 4.0, but every clip in it keeps the licence its maker gave it on
+Freesound; only clips whose licence there is CC0 were taken, and each one's Freesound number is in the table
+(`https://freesound.org/s/<number>/`). The road seen from outside, wet road, wind and brake pads are not recordings: they are
+made here (`Assets/DriveSim/Sounds`).
