@@ -56,7 +56,7 @@ namespace DriveSim.Sim
         public static void Place(Track t, uint seed, IList<Obstacle> solids = null)
         {
             t.Buses = new List<StandingBus>(); t.Pedestrians = new List<PedestrianSpec>(t.Pedestrians);
-            var rng = new Rng(seed ^ 0x6b43a9b5u);
+            var rng = new Rng(seed ^ 0x6b43a9b5u); bool mixed = t.ChildrenFactId != null || t.HiddenFactId != null;   // among other dangers: fewer, so that the others get room too
             foreach (var c in t.Carriageways)
             {
                 if (c.Rural || c.Line.IsRing || Math.Abs(c.Width / 2 - LaneM) > 0.01) continue;
@@ -70,7 +70,8 @@ namespace DriveSim.Sim
                         var bus = new StandingBus { Id = "bus_" + c.Id + "_" + way + "_" + s.ToString("0", System.Globalization.CultureInfo.InvariantCulture), Mid = edge - right * (WidthM / 2), Heading = Math.Atan2(along.Y, along.X) };
                         Vec2 line = edge + along * (LengthM / 2 + GapM); bus.InLane = line - right * (LaneM / 2 + AsideM);
                         Vec2 waits = line - right * WaitsM;
-                        if (!Room(t, bus, along, edge - right * (LaneM / 2), waits, solids)) continue;
+                        if (DangerPlaces.TooEarly(t, seed, DangerKind.Bus, bus.InLane) || !Room(t, bus, along, edge - right * (LaneM / 2), waits, solids)) continue;
+                        if (mixed && rng.Next() < 0.3) { s += BetweenM; continue; }
                         bool steps = rng.Next() < OneInSteps; if (steps) bus.Runner = t.Pedestrians.Count;
                         t.Pedestrians.Add(new PedestrianSpec
                         {

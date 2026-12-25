@@ -41,6 +41,8 @@ namespace DriveSim.Sim
         public string HiddenFactId;
         /// <summary>Children by the road (ChildrenNear.cs), judged by this rule; null = none.</summary>
         public string ChildrenFactId; public int MinChildren;
+        /// <summary>How many kinds of danger the drive has. With more than one, MinChildren is all of theirs together.</summary>
+        public int Kinds;
         /// <summary>Buses standing at the side of the road (StandingBus.cs), judged by this rule; null = none.</summary>
         public string BusFactId;
 
@@ -59,9 +61,16 @@ namespace DriveSim.Sim
         /// <summary>The same on a copy: the track itself is not touched, so the next lesson on it is an ordinary one.</summary>
         public Track On(Track shared) { var t = shared.ForDrive(); Prepare(t); return t; }
 
+        void AddDanger(Dictionary<string, object> d, string kind, string where)
+        {
+            int min = (int)Json.Num(Json.Get(d, "min", kind), "min");
+            if (min < 1) throw new CourseFormatException(where + ": " + kind + " needs min of at least 1");
+            MinChildren += min; Kinds++;
+        }
+
         public PlanOptions Plan()
         {
-            return new PlanOptions { MinJunctions = MinDecisions, Junctions = MaxDecisions, AvoidEarlyDeadEnds = true, FastKmh = FastKmh, MinFastM = MinFastM, MinSlowM = MinSlowM, MinCrossings = MinCrossings, MinChildren = MinChildren };
+            return new PlanOptions { MinJunctions = MinDecisions, Junctions = MaxDecisions, AvoidEarlyDeadEnds = true, FastKmh = FastKmh, MinFastM = MinFastM, MinSlowM = MinSlowM, MinCrossings = MinCrossings, MinChildren = MinChildren, MinKinds = Kinds };
         }
         public readonly List<string> Facts = new List<string>();
 
@@ -121,20 +130,17 @@ namespace DriveSim.Sim
             if (d.TryGetValue("hidden_crossings", out v))
             {
                 var hc = Json.Obj(v, "hidden_crossings"); HiddenFactId = Json.Str(Json.Get(hc, "fact", "hidden_crossings"), "fact");
-                MinChildren = (int)Json.Num(Json.Get(hc, "min", "hidden_crossings"), "min");
-                if (MinChildren < 1) throw new CourseFormatException(where + ": hidden_crossings needs min of at least 1");
+                AddDanger(hc, "hidden_crossings", where);
             }
             if (d.TryGetValue("children_near", out v))
             {
                 var cn = Json.Obj(v, "children_near"); ChildrenFactId = Json.Str(Json.Get(cn, "fact", "children_near"), "fact");
-                MinChildren = (int)Json.Num(Json.Get(cn, "min", "children_near"), "min");
-                if (MinChildren < 1 || HiddenFactId != null) throw new CourseFormatException(where + ": children_near needs min of at least 1, and no hidden_crossings beside it");
+                AddDanger(cn, "children_near", where);
             }
             if (d.TryGetValue("standing_buses", out v))
             {
                 var sb = Json.Obj(v, "standing_buses"); BusFactId = Json.Str(Json.Get(sb, "fact", "standing_buses"), "fact");
-                MinChildren = (int)Json.Num(Json.Get(sb, "min", "standing_buses"), "min");
-                if (MinChildren < 1 || ChildrenFactId != null || HiddenFactId != null) throw new CourseFormatException(where + ": standing_buses needs min of at least 1, and no children_near or hidden_crossings beside it");
+                AddDanger(sb, "standing_buses", where);
             }
             if (d.TryGetValue("dark_crossings", out v))
             {

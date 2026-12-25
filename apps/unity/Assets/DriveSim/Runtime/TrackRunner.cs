@@ -307,18 +307,11 @@ namespace DriveSim.Game
             uint simSeed = Seed != 0 ? Seed : (uint)UnityEngine.Random.Range(1, int.MaxValue);
             if (Seed == 0) Debug.Log("Traffic seed " + simSeed + " (set TrackRunner.Seed to this to repeat the run)");
             // The trees, lamp posts and houses the town is dressed with are solid (Kirill, 2026-12-14).
-            var solids = town != null && town.BuiltFor == track.Id && town.Solids.Count > 0 ? town.Solids : null;
-            if (track.ChildrenFactId != null) ChildrenNear.Place(track, simSeed, solids);   // a danger drive: children by the road
-            if (track.HiddenFactId != null)   // a danger drive: vans that hide the crossings, solid and drawn like the town's own
-            {
-                HiddenPeople.Park(track, simSeed, solids); solids = HiddenPeople.Solids(track, solids);
-                foreach (var v in track.ParkedVans) Stand(v.Id, "van", HiddenPeople.VanLengthM, v.Mid, v.Heading);
-            }
-            if (track.BusFactId != null)   // a danger drive: buses letting people on and off
-            {
-                StandingBuses.Place(track, simSeed, solids); solids = StandingBuses.Solids(track, solids);
-                foreach (var b in track.Buses) Stand(b.Id, "bus", StandingBuses.LengthM, b.Mid, b.Heading);
-            }
+            IList<Obstacle> solids = town != null && town.BuiltFor == track.Id && town.Solids.Count > 0 ? town.Solids : null;
+            // A danger drive: children, vans before the crossings, buses letting people on and off.
+            solids = DangerPlaces.Place(track, simSeed, solids);
+            if (track.ParkedVans != null) foreach (var v in track.ParkedVans) Stand(v.Id, "van", HiddenPeople.VanLengthM, v.Mid, v.Heading);
+            if (track.Buses != null) foreach (var b in track.Buses) Stand(b.Id, "bus", StandingBuses.LengthM, b.Mid, b.Heading);
             laps = Step != null && Step.Compares ? new TwoLaps(Step.Drive) : null;
             bool brakes = InstructorBrake;
             Func<Track, Simulation> makeOn = on =>

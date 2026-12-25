@@ -144,6 +144,8 @@ namespace DriveSim.Sim
         public int MinCrossings = 0;
         /// <summary>At least this many places with children by the road (or standing buses, or vans before a crossing), in the learner's own direction.</summary>
         public int MinChildren = 0;
+        /// <summary>And of at least this many kinds, on the first plan. A new route after a wrong turn asks only for the number.</summary>
+        public int MinKinds = 0;
     }
 
     public static class RoutePlanner
@@ -165,6 +167,7 @@ namespace DriveSim.Sim
             {
                 var l = Walk(t, rng, opt, seed);
                 if (l == null || !Fits(t, l, opt)) continue;
+                if (opt.MinKinds > 1) { int kinds; ChildrenOnWay(t, l, out kinds); if (kinds < opt.MinKinds) continue; }
                 if (best == null || l.Steps.Count > best.Steps.Count) best = l;
                 if (l.Steps.Count - 1 >= opt.MinJunctions) return l;
             }
@@ -175,7 +178,11 @@ namespace DriveSim.Sim
         /// have. The plan keeps the number it got, so a new route after a wrong turn asks for no more either.</summary>
         public static Lesson PlanWithMost(Track t, uint seed, PlanOptions opt)
         {
-            for (; ; opt.MinChildren--) { var l = Plan(t, seed, opt); if (l != null || opt.MinChildren <= 0) return l; }
+            for (; ; )
+            {
+                var l = Plan(t, seed, opt); if (l != null || opt.MinChildren <= 0) return l;
+                if (opt.MinKinds > 1) opt.MinKinds--; else opt.MinChildren--;
+            }
         }
 
         /// <summary>Does the way have what the lesson is about? With what has been driven of it already, on a new route.</summary>
@@ -208,21 +215,28 @@ namespace DriveSim.Sim
         }
 
         /// <summary>How many places with children, standing buses, or vans before a crossing, the planned way comes up to, on their side of the road.</summary>
-        public static int ChildrenOnWay(Track t, Lesson plan)
+        public static int ChildrenOnWay(Track t, Lesson plan) { int kinds; return ChildrenOnWay(t, plan, out kinds); }
+
+        /// <summary>And of how many kinds they are.</summary>
+        public static int ChildrenOnWay(Track t, Lesson plan, out int kinds)
         {
-            var places = new List<KeyValuePair<Vec2, double>>();
-            if (t.Children != null) foreach (var c in t.Children) places.Add(new KeyValuePair<Vec2, double>(c.InLane, c.Heading));
-            if (t.Buses != null) foreach (var b in t.Buses) places.Add(new KeyValuePair<Vec2, double>(b.InLane, b.Heading));
-            if (t.ParkedVans != null) foreach (var v in t.ParkedVans) places.Add(new KeyValuePair<Vec2, double>(v.InLane, v.Heading));
-            if (places.Count == 0) return 0;
-            var way = RouteOutline.Of(t, plan, 2); int n = 0;
-            foreach (var c in places)
-                for (int i = 1; i < way.Count; i++)
-                {
-                    Vec2 d = way[i] - way[i - 1];
-                    if (Vec2.Distance(way[i], c.Key) < 3 && d.X * Math.Cos(c.Value) + d.Y * Math.Sin(c.Value) > 0.9 * d.Length) { n++; break; }
-                }
-            return n;
+            kinds = 0; if (t.Children == null && t.Buses == null && t.ParkedVans == null) return 0;
+            var way = RouteOutline.Of(t, plan, 2); int children = 0, buses = 0, vans = 0;
+            if (t.Children != null) foreach (var c in t.Children) if (Passes(way, c.InLane, c.Heading)) children++;
+            if (t.Buses != null) foreach (var b in t.Buses) if (Passes(way, b.InLane, b.Heading)) buses++;
+            if (t.ParkedVans != null) foreach (var v in t.ParkedVans) if (Passes(way, v.InLane, v.Heading)) vans++;
+            kinds = Math.Min(1, children) + Math.Min(1, buses) + Math.Min(1, vans);
+            return children + buses + vans;
+        }
+
+        static bool Passes(List<Vec2> way, Vec2 at, double heading)
+        {
+            for (int i = 1; i < way.Count; i++)
+            {
+                Vec2 d = way[i] - way[i - 1];
+                if (Vec2.Distance(way[i], at) < 3 && d.X * Math.Cos(heading) + d.Y * Math.Sin(heading) > 0.9 * d.Length) return true;
+            }
+            return false;
         }
 
         static Lesson Walk(Track t, Rng rng, PlanOptions opt, uint seed)

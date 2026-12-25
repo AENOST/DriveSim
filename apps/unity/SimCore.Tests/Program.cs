@@ -167,6 +167,14 @@ namespace SimCore.Tests
                 Environment.Exit(failed == 0 ? 0 : 1);
             }
 
+            // Only the danger drive that mixes them: dotnet SimCore.Tests.dll --only-mixed
+            if (Array.IndexOf(args, "--only-mixed") >= 0)
+            {
+                MixedDrive(root);
+                Console.WriteLine(failed == 0 ? "✔ mixed dangers OK – " + n + " assertions" : "✖ mixed dangers: " + failed + " of " + n + " assertions failed");
+                Environment.Exit(failed == 0 ? 0 : 1);
+            }
+
             // Only the danger drive with the standing buses: dotnet SimCore.Tests.dll --only-bus
             if (Array.IndexOf(args, "--only-bus") >= 0)
             {
@@ -1321,7 +1329,7 @@ namespace SimCore.Tests
             GameFileTests(root);
             InstructorSteeringTests(root);
             if (!noTowns) { SignallingTests(root); RerouteTests(root); PracticeAreaTests(root); CourseTests(root); LivelyLessons(root); PeopleRoundTheBlocks(root, "helastan", 1500); PeopleRoundTheBlocks(root, "storgatan", 200); }
-            ScenarioTests(root); if (!noTowns) { ImpairedDriveTests(root); DarkDrive(root); FogDrive(root); HiddenDrive(root); ChildrenDrive(root); BusTraffic(root); BusDrive(root); ThemeLessons(root); }
+            ScenarioTests(root); if (!noTowns) { ImpairedDriveTests(root); DarkDrive(root); FogDrive(root); HiddenDrive(root); ChildrenDrive(root); BusTraffic(root); BusDrive(root); MixedDrive(root); ThemeLessons(root); }
             if (!noTowns) { HelaStan(root); Turning(root); }
 
             Console.WriteLine(failed == 0

@@ -52,7 +52,7 @@ namespace DriveSim.Sim
                         Mid = m - along * back - left * (half - OnRoadM + VanWidthM / 2), SeenM = SeenFrom(half, c.Width),
                         InLane = m - along * back - left * (half / 2),
                     };
-                    if (wanted && Room(t, van, m, along, left, half, solids)) t.ParkedVans.Add(van);
+                    if (wanted && !DangerPlaces.TooEarly(t, seed, DangerKind.HiddenCrossing, van.InLane) && Room(t, van, m, along, left, half, solids)) t.ParkedVans.Add(van);
                 }
         }
 
@@ -66,6 +66,7 @@ namespace DriveSim.Sim
 
         static bool Room(Track t, ParkedVan van, Vec2 m, Vec2 along, Vec2 left, double half, IList<Obstacle> solids)
         {
+            if (t.Buses != null && t.Buses.Exists(b => Vec2.Distance(b.InLane, van.InLane) < DangerPlaces.ApartM)) return false;
             // The learner's lane has to run straight past it, and nothing else may cross there: no van in a junction or by a drive.
             Vec2 inLane = van.Mid + left * ((half - OnRoadM + VanWidthM / 2) - half / 2); bool straight = false;
             foreach (var l in t.Lanes.Values)
