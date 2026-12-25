@@ -249,7 +249,9 @@ namespace SimCore.Tests
                 {
                     // Go only if the light will be green from arrival until the car is through; otherwise stop at the line.
                     if (passed.Contains(r.Id)) continue;
+                    // The light of another way into this junction, on a route that comes through it twice: not mine now.
                     var z = sim.Track.Zones[r.Zone];
+                    if (!double.IsNaN(r.HeadingDeg) && z.DistanceTo(sim.Ego.Pos) < 45 && !Applies(z, r, Ahead(path, at, 60))) continue;
                     Vec2 front = sim.Ego.Pos + new Vec2(Math.Cos(sim.Ego.Heading), Math.Sin(sim.Ego.Heading)) * 3.6;
                     if (z.Contains(front)) { passed.Add(r.Id); continue; }
                     double d = z.DistanceTo(front);
@@ -266,6 +268,14 @@ namespace SimCore.Tests
                 sim.Step(new VehicleInput(c.Throttle, c.Brake, steer));
                 if (onTick != null) onTick(sim);
             }
+        }
+
+        /// <summary>The path from here on, this many metres of it.</summary>
+        static List<Vec2> Ahead(RoutePath path, int at, double metres)
+        {
+            var pts = new List<Vec2>();
+            for (int j = Math.Max(0, at - 1); j < path.Points.Count && metres > 0; j++) { pts.Add(path.Points[j]); if (j > 0) metres -= Vec2.Distance(path.Points[j - 1], path.Points[j]); }
+            return pts;
         }
 
         /// <summary>Does the path run through the rule's zone - and, for a rule with a heading, while pointing that
@@ -354,10 +364,10 @@ namespace SimCore.Tests
         public static RoutePath NetworkPath(Track t, Lesson plan)
         {
             var p = new RoutePath();
-            string road = t.Network.StartRoad;
+            string road = plan.StartRoad ?? t.Network.StartRoad;
             Func<string, Lane> laneOf = r => t.Lanes[t.Network.Roads[r].Lane];
             Func<Lane, double> kmh = l => (l.SpeedLimitKmh > 0 ? l.SpeedLimitKmh : 40) - 4;
-            Vec2 at = t.EgoPos; p.To(at, kmh(laneOf(road)));
+            Vec2 at = plan.StartPos ?? t.EgoPos; p.To(at, kmh(laneOf(road)));
             foreach (var st in plan.Steps)
             {
                 if (st.Id == "finish") break;

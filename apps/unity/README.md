@@ -125,6 +125,21 @@ This is `Summary.Of` in SimCore, drawn by `FaultCoach`.
 - **A new topic** is one entry in `Summary.Topics`. A test fails if a rule type in a track has no topic, or if
   a topic could call something a strength without evidence.
 
+## A new route after a missed turn (2026-12-24)
+
+Take another way than the instructor asked for, and the route is worked out again from the road the car is on
+(`Reroute.cs`). The map, the directions and the finish all follow the new plan.
+
+- **No points are lost for it.** On a Swedish driving test the examiner may simply ask you to turn round and go on to the
+  destination ([Trafikverket](https://www.trafikverket.se/korkort/korkortsprov/personbil-och-latt-lastbil/sa-gar-korprovet-till/)).
+  Traffic rules count as always. The summary mentions the wrong turn.
+- **The lesson is not cut short.** The new route is the shortest legal one that keeps as many junctions as planned, and the
+  fast road or the crossings the lesson asked for (`PlanOptions`). A new such requirement belongs in `RoutePlanner.Fits`.
+- **No way back** (the small roundabouts, the edges of the town): the instructor says so and the learner stops at the
+  roadside. The lesson is passed only if enough of it was driven.
+- It also works after a U-turn. An authored lesson file has no new route: a wrong turn there still costs what the file says.
+- Voice clips missing: `route-new`, `route-no_way_back`.
+
 ## Crashes (2026-12-24)
 
 Cars are solid bodies with a weight (`SimCore/Crash.cs`). When the learner's car meets another car, a house, a tree or a
