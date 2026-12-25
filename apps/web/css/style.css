@@ -2010,12 +2010,20 @@ html[data-theme="light"] .rm-home {
   .situation-open .board { width: min(100%, clamp(170px, 38svh, 340px)); }
 }
 
-/* Phone touch targets and small labels. dashboard.css loads after this sheet. */
+/* Shared touch targets and small labels. dashboard.css loads after this sheet. */
+.ghost, .primary, .linkbtn, .choice, .cell, .dash-streak, .segmented button { min-height: 44px; }
+.choice kbd, .rtag, .rmmap[data-rmmap] .rm-best,
+.chatlist .msgrow .mtime, .chatlist .msgrow .ghost.tiny,
+.dashboard-bottom-nav .dash-nav-btn span { font-size: .75rem; }
+
+html[data-theme="light"] #mobileNav .dash-nav-btn[aria-current="page"] {
+  background: var(--card2);
+  color: var(--accentink);
+}
+
+.chatlist .reportform select { min-height: 44px; font: inherit; }
+
 @media (max-width: 520px) {
-  .ghost, .primary, .linkbtn, .choice, .cell, .dash-streak, .segmented button { min-height: 44px; }
-  .choice kbd, .rtag, .rmmap[data-rmmap] .rm-best,
-  .chatlist .msgrow .mtime, .chatlist .msgrow .ghost.tiny,
-  .dashboard-bottom-nav .dash-nav-btn span,
   .dash-home-grid .rm-home--dashboard .rm-home-count,
   .dash-home-grid .rm-home--dashboard .rm-home-scenario-note { font-size: .75rem; }
 
@@ -2026,12 +2034,6 @@ html[data-theme="light"] .rm-home {
     height: 18px;
   }
 
-  html[data-theme="light"] #mobileNav .dash-nav-btn[aria-current="page"] {
-    background: var(--card2);
-    color: var(--accentink);
-  }
-
-  .chatlist .reportform select { min-height: 44px; font: inherit; }
   .chatlist .msgrow { gap: 0; }
   .chatlist:has(.msgrow) { padding-block: 0; gap: .55rem; }
 
@@ -2039,4 +2041,112 @@ html[data-theme="light"] .rm-home {
   .run:has(#board) .panel { padding-inline: .8rem; }
   .run:has(#board) .fb { margin-top: .55rem; padding-inline: .75rem; }
   .run:has(#board) .fbrow button { padding-inline: .55rem; white-space: normal; }
+}
+
+/* Tablets and computers. Keep the compact phone layout at 520px and below. */
+@media (min-width: 521px) {
+  /* Leave room for keyboard focus behind the sticky header and tablet navigation. */
+  html { scroll-padding-top: 5rem; }
+  .cell.cur:focus-visible { outline-style: double; outline-width: 5px; }
+  .actor:focus-visible { outline-color: var(--white); }
+  body[data-dashboard-view="home"] :is(.top, .dash-hero) :focus-visible,
+  .dash-sim-page :focus-visible { outline-color: var(--white); }
+
+  body[data-dashboard-view="inner"] .top #settingsBtn,
+  .dash-level, .account summary { min-height: 44px; }
+  .fb small a, .rv .src a { line-height: 2; padding-block: .25rem; }
+  .about a { display: inline-flex; align-items: center; min-height: 44px; }
+
+  /* Keep the same blue on photographs, with a darker ink on pale surfaces. */
+  html[data-theme="light"] body[data-dashboard-view]:not([data-dashboard-view="home"]) .brand-accent,
+  html[data-theme="light"] .dash-progress button:hover strong { color: var(--accentink); }
+  .dash-hero h2 span, .dash-hero p { text-shadow: 0 1px 4px var(--dash-bg), 0 0 8px var(--dash-bg); }
+  html[data-theme="light"] .rmmap[data-rmmap] .rm-chapter[data-rmchapter-state="done"] .rm-chapter-head small {
+    background: var(--rm-done-lip);
+  }
+  html[data-theme="dark"] .primary:hover:not(:disabled, .danger) { filter: none; }
+
+  /* Bound the text, leaving cards, controls and progress bars at their existing widths. */
+  .settings .hint, .licence .hint, .note, .rules li, .fb p, .rv p, .rv h4,
+  .readiness .muted, .rm-home-scenario-note, .rmintro > p { max-width: 62ch; }
+  .rm-home:not(.rm-home--dashboard) .rm-home-chapter,
+  .rm-home:not(.rm-home--dashboard) .rm-home-chapter small,
+  .licence .stagepath li, .dash-study-summary .licence .stagepath li { font-size: .75rem; }
+  .dash-home-grid .rm-home--dashboard .rm-home-micro-node { font-size: .75rem; min-width: min-content; }
+}
+
+@media (min-width: 521px) and (max-width: 820px) {
+  html:has(#mobileNav:not([hidden])) { scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); }
+  .dash-home-grid .rm-home--dashboard .rm-home-count,
+  .dash-home-grid .rm-home--dashboard .rm-home-scenario-note { font-size: .75rem; }
+}
+
+/* Use the vertical path only in phone Statistics and the Theory sidebar. */
+@media (max-width: 520px) {
+  .dash-stats-layout > .rm-home { min-width: 0; container: vertical-path / inline-size; }
+}
+@media (min-width: 1000px) {
+  .dash-study-summary > .rm-home { container: vertical-path / inline-size; }
+}
+@container vertical-path (min-width: 0px) {
+  .rm-home .rm-home-route { flex-direction: column; gap: .65rem; }
+  .rm-home .rm-home-chapter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    text-align: start;
+    padding: 0;
+    padding-inline-start: 1.8rem;
+    min-height: 1.1rem;
+  }
+  .rm-home .rm-home-dot { inset-inline-start: .55rem; }
+  .rm-home .rm-home-chapter::before {
+    inset-block: .55rem -.65rem;
+    inset-inline: .45rem auto;
+    width: 3px;
+    height: auto;
+  }
+  .rm-home .rm-home-chapter[data-rmchapter-state="locked"]::before {
+    background: repeating-linear-gradient(var(--rm-locked) 0 6px, transparent 6px 10px);
+  }
+  .rm-home .rm-home-chapter:last-child::before { content: none; }
+
+  /* On small phones, move the count down before wrapping the chapter name. */
+  .dash-stats-layout .rm-home-chapter { flex-wrap: wrap; row-gap: 0; }
+  .dash-stats-layout .rm-home-chapter small { margin-inline-start: auto; }
+}
+
+/* fitScreen can leave an inline pixel width after a tablet turns sideways. */
+@media (min-width: 521px) {
+  .run .board { max-width: min(100%, 520px); }
+}
+@media (min-width: 521px) and (max-width: 819px) {
+  .run .board, .situation-open .board { width: 100%; }
+}
+
+/* The embedded junction also needs room for up to three answers below it. */
+@media (min-width: 521px) and (min-height: 701px) {
+  .situation-open .board { max-width: min(520px, 100svh - 22rem); }
+}
+
+/* Short windows, including 200% zoom. Put the answers beside the picture. */
+@media (min-width: 521px) and (max-height: 700px) {
+  body:has(.run #board) .top { position: static; }
+  .situation-open {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+    gap: 0 .75rem;
+    align-items: start;
+  }
+  .situation-open .board-wrap { grid-column: 1; grid-row: 1 / 4; padding: .35rem; }
+  .situation-open [data-situation-fb] { grid-column: 1 / -1; }
+
+  .run:has(#board) .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: .55rem; }
+  .run #board .board { max-width: min(100%, clamp(150px, 100svh - 10.5rem, 520px)); }
+  .run:has(#board) .panel { padding: .8rem; }
+  .situation-open .choice, .run:has(#board) .choice { padding: .55rem .65rem; gap: .55rem; }
+  .run:has(#board) .fbrow { flex-wrap: wrap; }
+  .run:has(#board) .fbrow button { white-space: normal; }
 }
