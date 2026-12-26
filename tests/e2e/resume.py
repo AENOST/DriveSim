@@ -1,0 +1,67 @@
+"""Browser test: a round in progress survives a reload, and no answer is lost or counted twice (Kirill's phone, 2026-12-26).
+Usage: python3 -m http.server 8123 --directory apps/web &  python3 tests/e2e/resume.py [url]"""
+import sys
+from playwright.sync_api import sync_playwright
+url = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8123/'
+url += ('&' if '?' in url else '?') + 'view=theory'
+errs, fails = [], []
+def check(name, cond):
+    print(('PASS ' if cond else 'FAIL ') + name)
+    if not cond: fails.append(name)
+
+SCREEN = """() => { const x = s => { const e = document.querySelector(s); return e ? e.textContent.trim() : null; };
+    return { no: x('.qnum') || x('.exqn'), head: x('.panel h2') || x('.exstem'), points: x('.stats b'),
+             choices: [...document.querySelectorAll('.choice')].map(c => [c.querySelector('.ctext').textContent, c.className, c.disabled]) }; }"""
+SAVED = """() => { const l = JSON.parse(localStorage['drivesim.learner.v1'] || '{}'), p = JSON.parse(localStorage['drivesim.v1'] || '{}');
+    return [l.answered || 0, Object.values(p.topics || {}).reduce((n, t) => n + t.t, 0)]; }"""
+
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    def fresh():
+        pg = b.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, locale='sv-SE', reduced_motion='reduce').new_page()
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.goto(url); pg.wait_for_selector('.modes [data-mode=cross]')
+        return pg
+    def reload(pg): pg.reload(); pg.wait_for_selector('.choice, .dash-study-summary')
+
+    for mode, k, total in (('cross', 'act', 10), ('quiz', 'act', 10), ('signs', 'act', 8), ('weak', 'pr', 10), ('roadmap', 'rm', 0)):
+        pg = fresh(); pg.click(f'.modes [data-mode={mode}]')
+        if mode == 'roadmap': pg.click('[data-rmlevel]:not([disabled])')
+        if k != 'act': pg.click(f'[data-{k}=start]')
+        nxt = '[data-act=next]' if k == 'act' else f'[data-{k}=next]'
+        def answer(): pg.locator('.choice').first.click(); pg.wait_for_selector(nxt)
+        answer(); pg.click(nxt); answer(); pg.click(nxt); pg.wait_for_timeout(50)
+        before = pg.evaluate(SCREEN); reload(pg)
+        check(f'{mode}: an unanswered question comes back as it was', before['head'] and pg.evaluate(SCREEN) == before)
+        answer(); before = pg.evaluate(SCREEN); reload(pg)      # at once: the save may still be waiting its turn
+        check(f'{mode}: so does an answered one, with its explanation', pg.evaluate(SCREEN) == before and pg.locator(nxt).count() == 1)
+        check(f'{mode}: and all three answers are counted, once each', sum(pg.evaluate(SAVED)) == 3)
+        pg.click(nxt); n = 3
+        while pg.locator('.choice').count(): answer(); n += 1; pg.click(nxt); pg.wait_for_timeout(60)
+        check(f'{mode}: the round can be finished, with every answer counted once ({n})', sum(pg.evaluate(SAVED)) == n and (n == total or not total))
+        reload(pg)
+        check(f'{mode}: a finished round does not come back', pg.locator('.choice').count() == 0)
+        pg.context.close()
+
+    pg = fresh(); pg.click('.modes [data-mode=blitz]'); pg.click('[data-pr=start]')
+    pg.locator('.choice').first.click(); pg.wait_for_selector('.fb'); no = pg.inner_text('.exqn'); reload(pg)
+    pg.wait_for_function('no => document.querySelector(".exqn").innerText !== no', arg=no)
+    check('the short timed test goes on by itself after a reload', pg.locator('.choice:not([disabled])').count() > 0)
+    pg.evaluate("() => { const now = Date.now; Date.now = () => now() - 3600e3; }")     # as if it had started an hour ago
+    pg.evaluate("() => { dispatchEvent(new Event('pagehide')); const k = 'drivesim.round.v1', r = JSON.parse(sessionStorage[k]); r.round.startedAt -= 3600e3; window.kept = JSON.stringify(r); }")
+    kept = pg.evaluate('kept'); pg.add_init_script('if (!sessionStorage.once) { sessionStorage.once = 1; sessionStorage["drivesim.round.v1"] = %r; }' % kept)
+    pg.reload(); pg.wait_for_timeout(300)
+    check('and its clock did not stop while the page was gone', pg.locator('.choice').count() == 0 and pg.locator('[data-pr=start]').count() == 1)
+    pg.context.close()
+
+    pg = fresh(); pg.click('.modes [data-mode=quiz]'); pg.locator('.choice').first.click(); pg.click('#settingsBtn'); pg.reload(); pg.wait_for_timeout(300)
+    check('a reload in Settings goes back to the round', pg.locator('.choice').count() == 4)
+    pg.click('[data-act=home]'); pg.reload(); pg.wait_for_timeout(300)
+    check('a round left for the menu does not come back', pg.locator('.choice').count() == 0)
+    pg.add_init_script('if (!sessionStorage.once) { sessionStorage.once = 1; sessionStorage["drivesim.round.v1"] = JSON.stringify({ area: null, round: { mode: "quiz", i: 0, items: [{ id: "gone" }] } }); }')
+    pg.reload(); pg.wait_for_timeout(300)
+    check('a round whose questions no longer exist is dropped quietly', pg.locator('.modes').count() == 1)
+    check('no page errors', not errs)
+    b.close()
+if errs: print(errs)
+sys.exit(1 if fails else 0)

@@ -50,8 +50,11 @@ with sync_playwright() as p:
     seen_first = pg.inner_text('.exstem')
     pg.keyboard.press('Enter'); pg.wait_for_timeout(100)
     check('Enter moves to question 2', '2' in pg.inner_text('.exqn') and pg.inner_text('.exstem') != seen_first)
-    # reload mid-session: back to the intro, answers stay in the learner model
+    # reload mid-session: the same question again (tests/e2e/resume.py has the details), answers stay in the learner model
+    second = pg.inner_text('.exstem')
     pg.reload(); pg.wait_for_timeout(300)
+    check('a reload goes back to the same question', pg.inner_text('.exstem') == second)
+    pg.click('[data-pr=menu]')
     saved = json.loads(pg.evaluate("localStorage.getItem('drivesim.learner.v1')"))
     check('answers survive a reload', saved['answered'] == 1)
     pg.locator('.modes [data-mode=weak]').click(); pg.wait_for_timeout(100)

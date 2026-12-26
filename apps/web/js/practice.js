@@ -289,6 +289,15 @@
   function open(k) { kind = k; sess = null; intro(); }
   /** Leave to the menu: stop clocks. A session in progress is discarded; the learner model keeps every answer. */
   function leave() { clearTimers(); kind = null; sess = null; }
+  /** The round in progress, for a page that is about to go away (app.js), and back again. */
+  function snapshot() { return sess && !sess.done ? sess : null; }
+  function restore(s) {
+    if (!s || !Array.isArray(s.itemIds) || !s.itemIds.length || !s.itemIds.every(id => byId.has(id)) || !s.itemIds[s.i] ||
+        !Object.entries(s.answers || {}).every(([id, opt]) => byId.has(id) && byId.get(id).options.some(o => o.id === opt)) || !MODES[s.kind]) return false;
+    kind = s.kind; sess = s; learner = load();
+    if (kind === 'blitz' && s.answers[q().id] !== undefined) advance = setTimeout(next, 900);   // it moves on by itself
+    return true;
+  }
   /** Facts due for review right now (for the badge on the home screen). */
   function dueNow() { return L.dueCount(load(), Date.now()); }
 
@@ -296,5 +305,5 @@
   function getLearner() { return load(); }
   function setLearner(l) { return updateLearner([], latest => L.merge(latest, l)); }
 
-  root.DSPractice = { init, open, render, leave, dueNow, getLearner, setLearner, recordAnswer, recover };
+  root.DSPractice = { init, open, render, leave, dueNow, getLearner, setLearner, recordAnswer, recover, snapshot, restore };
 })(typeof window !== 'undefined' ? window : globalThis);
