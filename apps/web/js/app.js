@@ -823,6 +823,10 @@
   // Returning from an e-mail sign-in link: the session sits in the URL fragment. Remove it from the address bar first.
   const returnHash = location.hash;
   if (/access_token=|error_code=/.test(returnHash)) history.replaceState(null, '', location.pathname + location.search);
+  // Reload restores the dashboard. Its history entry must describe that screen.
+  if (history.state?.ds === 'set') {
+    try { history.replaceState(null, ''); } catch (e) { /* file:// may refuse */ }
+  }
   header();
   PR.recover().then(() => {
     home();
