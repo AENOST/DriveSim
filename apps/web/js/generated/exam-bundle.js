@@ -546,7 +546,7 @@
      *  - Skill θ is NOT additively mergeable, so per topic the side with MORE answers wins (θ and its attempt count together);
      *    on a tie the lower θ wins (the cautious choice). The other side's evidence for that topic is dropped – a known limit.
      *  - Spaced-repetition state per fact: the side that reviewed the fact LATER wins (ties: more reps, then earlier due).
-     *  - Seen items: union.  Answered: the larger count (the two histories overlap, so summing would double-count).
+     *  - Seen items: union.  Answered: keep both lifetime totals as floors, and count at least the retained days.
      *  - Day counts: the larger count per day. Summing would double-count a day synced twice; max keeps merge
      *    idempotent, which matters more here than an exact tally. */
     function merge(a, b) {
@@ -566,10 +566,11 @@
         out.srs[f] = pickA ? sa : sb; out.last[f] = pickA ? la : lb;
       }
       out.seen = Array.from(new Set([...a.seen, ...b.seen])).sort();
-      out.answered = Math.max(a.answered, b.answered);
       const days = {};
       for (const k of new Set([...Object.keys(a.days), ...Object.keys(b.days)])) days[k] = Math.max(a.days[k] || 0, b.days[k] || 0);
       out.days = trimDays(days);
+      const retained = Object.values(out.days).reduce((sum, n) => sum + n, 0);
+      out.answered = Math.max(a.answered, b.answered, retained);
       // Levels: the best score and the pass flag only ever grow (same reasoning as days above — max keeps a
       // repeated sync idempotent), so merging twice, or in either order, can never cost a learner a pass.
       const levels = {};
