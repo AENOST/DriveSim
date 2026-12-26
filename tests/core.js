@@ -232,6 +232,10 @@ eq(assemble({ items, blueprint: BLIXT, seed: 'b' }).itemIds.length, 10, 'Blixtpr
     // seen = union, answered = max
     eq(learner.merge(phone, laptop).seen, Array.from(new Set([...phone.seen, ...laptop.seen])).sort(), 'seen is the union');
     eq(learner.merge(phone, laptop).answered, Math.max(phone.answered, laptop.answered), 'answered is the larger count, not the sum');
+    // two devices, same day, different questions: the day keeps the larger count, but no seen question goes uncounted
+    const one = learner.record(learner.emptyLearner(), items[0], true, now), two = learner.record(learner.record(learner.emptyLearner(), items[1], true, now), items[2], true, now);
+    eq(learner.merge(one, two).answered, 3, 'three different questions on two devices count as three');
+    eq(learner.merge(learner.merge(one, two), two).answered, 3, '… and stay three when merged again');
     // result is always a valid learner
     eq(learner.sanitize(m), m, 'merge output is canonical');
     eq(learner.merge(null, phone), learner.sanitize(phone), 'garbage on one side is ignored');

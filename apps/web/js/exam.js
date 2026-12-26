@@ -53,33 +53,52 @@
     } catch (e) { return null; }
   }
 
-  // The only writer. Compare the session even for a replacement (another start
-  // may have won while its RPC was in flight). Never save a rendered snapshot.
-  function commit(session, action, change) {
+  // Drain choices inside the exam lock, including ones left by a discarded tab.
+  function applyChoices(saved, pending) {
+    const seen = Array.isArray(saved.applied) ? saved.applied : [];
+    for (const { id, op } of pending) {
+      if (seen.includes(id) || saved.itemIds[op.i] !== op.item || !saved.optionOrder[op.item]?.includes(op.option)) continue;
+      saved.answers[op.item] = saved.unsent[op.item] = op.option;
+      saved.i = op.i;
+    }
+    saved.applied = pending.map(entry => entry.id);
+  }
+
+  // Compare the session even for a replacement. Never save a rendered snapshot.
+  function commit(session, action, change, journalled) {
     const saved = restore();
     if ((saved && saved.session) !== session) return null;
     if (action === 'remove') {
       ctx.storage.removeItem(KEY, raw => restore(raw)?.session === session);
       return saved;
     }
-    if (action === 'resume' || (action === 'edit' && (saved.submitting || expired(saved)))) return saved;
-    // Handed in but not marked yet: keep it. Once the time is up it may go, or a server that never answers
-    // would keep the learner from every new test.
-    if (action === 'replace' && saved?.submitting && !expired(saved)) return null;
-    const next = action === 'replace' ? change : saved;
-    if (action !== 'replace') change(next);
-    ctx.storage.setItem(KEY, JSON.stringify(next));
-    return next;
+    // A submitted exam owns the slot until its deadline, even when the server is unreachable.
+    if (action === 'replace') {
+      if (saved?.submitting && !expired(saved)) return null;
+      ctx.storage.setItem(KEY, JSON.stringify(change));
+      return change;
+    }
+    const pending = journalled && !saved.submitting ? ctx.storage.pending(KEY + '.' + session) : [];
+    if (pending.length) applyChoices(saved, pending);
+    if (action !== 'resume' && !(action === 'edit' && (saved.submitting || expired(saved)))) change(saved);
+    else if (!pending.length) return saved;
+    ctx.storage.commit(KEY, saved, pending);
+    return saved;
   }
-  const transaction = (session, action, change) => ctx.storage.update(KEY, () => commit(session, action, change));
 
+  function transaction(session, action, change, journalled = action === 'resume' || action === 'submit' || action === 'ack') {
+    return ctx.storage.update(KEY, () => commit(session, action, change, journalled), journalled);
+  }
 
   async function edit(change, picked) {
     const current = exam, i = current.i;
+    const kept = picked && ctx.storage.journal(KEY + '.' + current.session, picked);
     const saved = await transaction(current.session, 'edit', s => {
+      if (kept) return;
       s.i = i;
+      if (picked) applyChoices(s, [{ op: picked }]);
       if (change) change(s);
-    });
+    }, !!kept);
     if (exam !== current || busy || current.done) return;
     if (!saved) { exam = null; stopTick(); if (!ctx.isSettings()) intro(); return; }
     Object.assign(current, saved, { i: current.i, view: current.view });
@@ -152,19 +171,18 @@
     else if (ctx.inExam() && !ctx.isSettings()) openQuestion();
   }
 
-  /** Try one answer first (the session may have closed), then drain distinct questions
-   * in small batches. Later edits wait for this flush and stay queued until acknowledged. */
+  // Keep the send lock through the acknowledgement. Other tabs can still queue edits meanwhile.
   function flush() {
     const current = exam;
-    sendChain = sendChain.then(async () => {
+    sendChain = sendChain.then(() => ctx.storage.lock(KEY + '.send.' + current.session, async () => {
       if (exam !== current || current.closed || current.done) return;
       const latestBeforeSend = await transaction(current.session, 'resume');
       if (exam !== current || (!current.submitting && (!latestBeforeSend || latestBeforeSend.submitting))) return;
       const queue = Object.entries((latestBeforeSend || current).unsent);
-      if (!queue.length) return;
       const sent = {};
-      let closed = false;
-      for (let size = 1; queue.length; size = 4) {
+      let closed = !!latestBeforeSend?.closed;
+      // One answer first (the session may have closed), then a few at a time: they are all different questions.
+      for (let size = 1; queue.length && !closed && exam === current; size = 4) {
         const saved = await Promise.all(queue.splice(0, size).map(async ([id, opt]) => {
           const r = await ctx.sync.rpc('exam_answer', { p_session: current.session, p_item: id, p_option: opt });
           if (r.ok) sent[id] = opt;
@@ -178,7 +196,7 @@
         for (const [id, opt] of Object.entries(sent)) if (s.unsent[id] === opt) delete s.unsent[id];
         if (closed) s.closed = true;
       }
-      const latest = await transaction(current.session, 'ack', acknowledge);
+      const latest = closed || Object.keys(sent).length ? await transaction(current.session, 'ack', acknowledge) : latestBeforeSend;
       if (exam !== current) return;
       if (latest) {
         current.answers = latest.answers; current.unsent = latest.unsent; current.closed = latest.closed;
@@ -186,13 +204,13 @@
       showSaveState();
       // The server can close the session before the device clock reaches zero.
       if (current.closed && !busy) setTimeout(() => { if (exam === current && !current.timeUp) finish(true); }, 0);
-    });
+    }));
     return sendChain.then(() => exam === current && Object.keys(current.unsent).length === 0);
   }
   function choose(opt) {
     const id = q().id;
     showSaveState('pending');
-    edit(s => { s.answers[id] = opt; s.unsent[id] = opt; }, true);
+    edit(null, { i: exam.i, item: id, option: opt, at: performance.timeOrigin + performance.now() });
   }
   function saveState() { if (!exam) return 'ok'; const n = Object.keys(exam.unsent).length; return n === 0 ? 'ok' : exam.closed ? 'failed' : 'pending'; }
   function saveText(st) {

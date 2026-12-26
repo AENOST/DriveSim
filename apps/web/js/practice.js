@@ -37,45 +37,32 @@
     return L.recordLevel(next, op.level, op.percent, Core.roadmap.isPass(op.percent));
   }
 
-  // Read pending keys again *inside* the learner lock. Commit their receipts in
-  // the same write as the counts, so closing before cleanup cannot count twice.
-  // sanitize() strips the local receipts before sync. Retire them once the
-  // corresponding pending keys are gone, including on a later sync write.
-  function updateLearner(keys, change) {
-    return ctx.storage.update(KEY, () => {
+  function updateLearner(op) {
+    return ctx.storage.updateCredits(KEY, op, pending => {
       const raw = read(KEY);
       learner = L.sanitize(raw);
-      const applied = new Set(Array.isArray(raw?.applied) ? raw.applied.filter(k =>
-        typeof k === 'string' && k.startsWith(PENDING) && ctx.storage.getItem(k)) : []);
-      const pending = keys.map(key => ({ key, op: read(key) })).filter(x => x.op)
-        .sort((a, b) => a.op.at - b.op.at);
-      if (!pending.length && !change) return learner;
-      for (const { key, op } of pending) {
-        if (!applied.has(key)) learner = applyAnswer(learner, op);
-        applied.add(key);
+      const rounds = ctx.storage.rounds(raw);
+      // Older pending answers used the journal key itself as their receipt.
+      const applied = Array.isArray(raw?.applied) ? raw.applied : [];
+      for (const { id, op } of pending) {
+        if (op.roundId ? ctx.storage.credit(rounds, op) : !applied.includes(id)) learner = applyAnswer(learner, op);
       }
-      if (change) learner = change(learner);
-      const local = applied.size ? { ...learner, applied: [...applied] } : learner;
-      if (ctx.storage.setItem(KEY, JSON.stringify(local))) {
-        for (const { key } of pending) ctx.storage.writeDisk(key, null);
-      }
-      if (pending.length) ctx.markDirty();
-      return learner;
-    }, !change);
+      const local = { ...learner, rounds };
+      const legacy = pending.filter(entry => !entry.op.roundId).map(entry => entry.id);
+      if (legacy.length) local.applied = legacy;
+      ctx.markDirty();
+      return local;
+    });
   }
 
   function recover() {
-    const keys = ctx.storage.keys(PENDING);
-    return keys.length ? updateLearner(keys) : Promise.resolve();
+    return ctx.storage.keys(PENDING).length ? updateLearner() : Promise.resolve();
   }
 
-  function recordAnswer(item, option, level, percent) {
-    const op = { item: item.id, option, at: Date.now(), level, percent };
-    const key = PENDING + (root.crypto?.randomUUID?.() || op.at + '-' + Math.random());
-    // Write synchronously before waiting for a lock owned by another tab.
-    if (ctx.storage.writeDisk(key, JSON.stringify(op))) return updateLearner([key]);
-    ctx.markDirty();
-    return updateLearner([], l => applyAnswer(l, op));
+  function recordAnswer(round, item, option, level, percent) {
+    const saving = updateLearner({ roundId: round.roundId, i: round.i, item: item.id, option, at: Date.now(), level, percent });
+    ctx.keepRound();
+    return saving;
   }
 
   /* ---------- helpers ---------- */
@@ -128,7 +115,8 @@
     const itemIds = kind === 'weak'
       ? L.nextSession(learner, Bank.items, { n: MODES.weak.n, seed, now })
       : Core.assemble({ items: Bank.items, blueprint: Core.BLIXT, seed }).itemIds;
-    sess = { kind, seed, itemIds, i: 0, answers: {}, startedAt: now, done: false, timeUp: false, view: 'question' };
+    sess = { roundId: ctx.storage.id(), kind, seed, itemIds, i: 0, answers: {}, startedAt: now, done: false, timeUp: false, view: 'question' };
+    ctx.keepRound(true);
     openQuestion();
   }
 
@@ -183,7 +171,7 @@
     const current = sess;
     const status = ctx.app.querySelector('#exlive');
     status.classList.remove('sr'); status.textContent = tx(D.UI.savingProgress);
-    await recordAnswer(item, optId);
+    await recordAnswer(sess, item, optId);
     if (sess !== current || sess.done || q() !== item) return;
     if (!ctx.isSettings()) question();
     if (kind === 'blitz') advance = setTimeout(next, 900);
@@ -201,6 +189,7 @@
   function finish(timeUp) {
     clearTimers();
     sess.done = true; sess.timeUp = !!timeUp; sess.endedAt = Math.min(Date.now(), sess.startedAt + (MODES[kind].minutes ? MODES[kind].minutes * 60000 : Infinity));
+    ctx.keepRound();
     const mode = kind, score = correctCount();
     ctx.save(p => { p.best[mode] = Math.max(p.best[mode] || 0, score); });
     estimate = stats();
@@ -291,9 +280,21 @@
   function leave() { clearTimers(); kind = null; sess = null; }
   /** The round in progress, for a page that is about to go away (app.js), and back again. */
   function snapshot() { return sess && !sess.done ? sess : null; }
+  function validRound(s, n) {
+    const ids = s.itemIds, answers = s.answers;
+    if (!Array.isArray(ids) || ids.length !== n || new Set(ids).size !== n ||
+        s.view !== 'question' || !ids[s.i] || typeof s.seed !== 'string' || !s.seed ||
+        !Number.isSafeInteger(s.startedAt) || s.startedAt <= 0 || s.startedAt > Date.now() ||
+        !answers || typeof answers !== 'object' || Array.isArray(answers)) return false;
+    const count = s.i + (answers[ids[s.i]] !== undefined ? 1 : 0);
+    const choices = ctx.storage.rounds(read(KEY)).find(r => r.id === s.roundId)?.choices || [];
+    if (Object.keys(answers).length !== count || choices.length !== count) return false;
+    return ids.every((id, i) => byId.has(id) && (i >= count ||
+      (choices[i]?.item === id && choices[i].option === answers[id] && byId.get(id).options.some(o => o.id === answers[id]))));
+  }
+
   function restore(s) {
-    if (!s || !Array.isArray(s.itemIds) || !s.itemIds.length || !s.itemIds.every(id => byId.has(id)) || !s.itemIds[s.i] ||
-        !Object.entries(s.answers || {}).every(([id, opt]) => byId.has(id) && byId.get(id).options.some(o => o.id === opt)) || !MODES[s.kind]) return false;
+    if (!validRound(s, MODES[s.kind].n) || s.timeUp !== false) return false;
     kind = s.kind; sess = s; learner = load();
     if (kind === 'blitz' && s.answers[q().id] !== undefined) advance = setTimeout(next, 900);   // it moves on by itself
     return true;
@@ -303,7 +304,13 @@
 
   /** For sync: read the stored learner, or replace it with a merged one (also updates a session in progress). */
   function getLearner() { return load(); }
-  function setLearner(l) { return updateLearner([], latest => L.merge(latest, l)); }
+  function setLearner(l) {
+    return ctx.storage.update(KEY, () => {
+      const raw = read(KEY);
+      learner = L.merge(L.sanitize(raw), l);
+      ctx.storage.setItem(KEY, JSON.stringify({ ...learner, rounds: ctx.storage.rounds(raw), applied: raw?.applied }));
+    });
+  }
 
-  root.DSPractice = { init, open, render, leave, dueNow, getLearner, setLearner, recordAnswer, recover, snapshot, restore };
+  root.DSPractice = { init, open, render, leave, dueNow, getLearner, setLearner, recordAnswer, validRound, recover, snapshot, restore };
 })(typeof window !== 'undefined' ? window : globalThis);
