@@ -101,7 +101,7 @@
     if (!saved) { if (!ctx.isSettings()) intro(); return; }
     exam = saved; lastAnnounced = null; message = null;
     if (expired(exam) || exam.submitting) finish(expired(exam));
-    else { if (!ctx.isSettings()) question(); flush(); }
+    else { if (!ctx.isSettings()) openQuestion(); flush(); }
   }
 
   /* ---------- helpers ---------- */
@@ -143,7 +143,7 @@
     busy = null; lastAnnounced = null;
     if (!exam) { if (ctx.inExam() && !ctx.isSettings()) intro(); return; }
     if (expired(exam)) finish(true);
-    else if (ctx.inExam() && !ctx.isSettings()) question();
+    else if (ctx.inExam() && !ctx.isSettings()) openQuestion();
   }
 
   /** Try one answer first (the session may have closed), then drain distinct questions
@@ -223,6 +223,12 @@
       ${hist.length ? `<section class="exhist"><h3>${E('history')}</h3><ul>${hist.map(h => `<li><span>${new Date(h.at).toLocaleDateString(L())}</span><b>${h.correct}/${h.total}</b><span class="${h.pass ? 'pass' : 'fail'}">${h.pass ? E('passedShort') : E('failedShort')}</span></li>`).join('')}</ul></section>` : ''}
     </section>`;
     pending = saved; exam = null;
+  }
+
+  function openQuestion() {
+    question();
+    root.scrollTo(0, 0);
+    root.Board.focusOn(ctx.app.querySelector('#questionStem'));
   }
 
   function question() {
@@ -391,7 +397,7 @@
   /* ---------- actions ---------- */
   function go(n) {
     exam.i = Math.max(0, Math.min(exam.itemIds.length - 1, n));
-    question();
+    openQuestion();
     edit();
   }
   function render() {
@@ -424,7 +430,7 @@
       case 'next': go(exam.i + 1); break;
       case 'flag': flag(); break;
       case 'overview': overview(); break;
-      case 'back': question(); break;
+      case 'back': openQuestion(); break;
       case 'finish': overview(true); break;
       case 'finish-yes': finish(exam.timeUp); break;
     }
