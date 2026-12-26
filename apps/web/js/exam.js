@@ -47,6 +47,8 @@
           s[key][id] = value;
         }
       }
+      // Counts the choices, so the server can ignore one that arrives late. None in a test begun before it existed.
+      s.rev = Number.isSafeInteger(s.rev) && s.rev >= 0 ? s.rev : null;
       s.i = Math.min(Math.max(0, s.i | 0), s.itemIds.length - 1);
       s.view = 'question';
       return s;
@@ -59,6 +61,7 @@
     for (const { id, op } of pending) {
       if (seen.includes(id) || saved.itemIds[op.i] !== op.item || !saved.optionOrder[op.item]?.includes(op.option)) continue;
       saved.answers[op.item] = saved.unsent[op.item] = op.option;
+      if (saved.rev !== null) saved.rev++;
       saved.i = op.i;
     }
     saved.applied = pending.map(entry => entry.id);
@@ -162,7 +165,7 @@
     // Creation must fall within this RPC. If the clocks disagree, count the
     // whole request on this clock rather than grant extra time on delivery.
     const startedAt = start >= requestedAt && start <= Date.now() ? start : requestedAt;
-    const fresh = { session: d.session, itemIds: ids, optionOrder: orderFor(d.session, ids), answers: {}, unsent: {}, flags: {}, i: 0,
+    const fresh = { session: d.session, itemIds: ids, optionOrder: orderFor(d.session, ids), answers: {}, unsent: {}, flags: {}, i: 0, rev: 0,
              startedAt, done: false, view: 'question' };
     exam = await transaction(previous, 'replace', fresh);
     busy = null; lastAnnounced = null;
@@ -178,13 +181,14 @@
       if (exam !== current || current.closed || current.done) return;
       const latestBeforeSend = await transaction(current.session, 'resume');
       if (exam !== current || (!current.submitting && (!latestBeforeSend || latestBeforeSend.submitting))) return;
-      const queue = Object.entries((latestBeforeSend || current).unsent);
+      const { unsent, rev } = latestBeforeSend || current;
+      const queue = Object.entries(unsent);
       const sent = {};
       let closed = !!latestBeforeSend?.closed;
       // One answer first (the session may have closed), then a few at a time: they are all different questions.
       for (let size = 1; queue.length && !closed && exam === current; size = 4) {
         const saved = await Promise.all(queue.splice(0, size).map(async ([id, opt]) => {
-          const r = await ctx.sync.rpc('exam_answer', { p_session: current.session, p_item: id, p_option: opt });
+          const r = await ctx.sync.rpc('exam_answer', { p_session: current.session, p_item: id, p_option: opt, ...(rev !== null && { p_rev: rev }) });
           if (r.ok) sent[id] = opt;
           if (r.error === 'closed') closed = true;
           return r.ok;
@@ -199,7 +203,7 @@
       const latest = closed || Object.keys(sent).length ? await transaction(current.session, 'ack', acknowledge) : latestBeforeSend;
       if (exam !== current) return;
       if (latest) {
-        current.answers = latest.answers; current.unsent = latest.unsent; current.closed = latest.closed;
+        current.answers = latest.answers; current.unsent = latest.unsent; current.rev = latest.rev; current.closed = latest.closed;
       } else acknowledge(current);
       showSaveState();
       // The server can close the session before the device clock reaches zero.

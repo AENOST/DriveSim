@@ -53,6 +53,7 @@ project. On 18 Dec the live project was three migrations behind, and the client 
 | `sim_progress` (18 Dec, ADR-0016) | ☐ going live with `account_gdpr` | Same: the chain no longer needs `messages` |
 | `exam_session` (18 Dec, S4 / ADR-0013) | ☑ **applied 19 Dec** | Kirill's go-ahead. `blueprint_meta.minutes` = 50 set directly (live `item_meta`/`exam_cell` were hash-identical to the repo, so that was `bank.sql`'s only change); `seed/keys.sql` loaded, 314 keys, hash-identical to the bank. Dry run reached the insert; advisor showed nothing new in kind. The client (#129) was merged after |
 | `exam_sharing` (19 Dec) | ☑ **applied 19 Dec** | Kirill's go-ahead; then the school view (#132) was merged |
+| `exam_answer_order` (26 Dec) | ☑ **applied 26 Dec** | Kirill's go-ahead. A late exam answer no longer replaces a newer one. Applied before its client was merged; older pages keep working |
 | `account_cover_exam` (18 Dec) | ☐ going live with `account_gdpr` | |
 | `account_gdpr` (19 Dec) | ☐ going live | Account deletion and export with or without the chat tables (GDPR). Order on live: `account_delete_export`, `sim_progress`, `account_cover_exam`, `account_gdpr`. `messages` can follow later, out of order (tested) |
 
