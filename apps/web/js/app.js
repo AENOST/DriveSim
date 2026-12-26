@@ -72,9 +72,18 @@
     });
   }
 
+  // Changes still waiting for a lock. The wait dies with the page, so a page that closes makes them itself, in order.
+  const queued = new Set();
+  window.addEventListener('pagehide', () => { for (const make of queued) make(); });
+
   const storage = {
-    async update(key, write) {
-      let entered = false;
+    async update(key, change) {
+      let entered = false, made = false, result;
+      const write = () => {
+        if (!made) { made = true; queued.delete(write); result = change(); }
+        return result;
+      };
+      queued.add(write);
       try {
         if (disk && navigator.locks) return await navigator.locks.request(key, async () => {
           entered = true;
@@ -399,6 +408,44 @@
   function leaveArea() {
     if (area === 'exam') X.leave(); else if (area === 'roadmap') RM.leave(); else if (area) PR.leave();
     area = null;
+  }
+
+  /* ---------- a round survives a reload ---------- */
+  /* Phones reload a page by themselves when they need the memory. The answers are already saved then; this keeps the
+   * round. Written when the page is hidden or closed, for this tab only, and used once. Provläge keeps its own copy. */
+  const ROUND = 'drivesim.round.v1';
+  const roundPools = () => ({ cross: D.SCENARIOS, quiz: D.QUESTIONS, signs: D.SIGNS });
+  function keepRound() {
+    let round = null;
+    if (area === 'weak' || area === 'blitz') round = PR.snapshot();
+    else if (area === 'roadmap') round = RM.snapshot();
+    else if (run && !run.done) round = { ...run, items: run.items.map(x => ({ id: x.id, order: x._order, opts: x._opts })) };
+    try {
+      if (round) sessionStorage.setItem(ROUND, JSON.stringify({ area, round })); else sessionStorage.removeItem(ROUND);
+    } catch (e) { /* storage refused: the round is lost on reload, as before */ }
+  }
+  window.addEventListener('pagehide', keepRound);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) keepRound(); });
+
+  /** Put a round back. False if there is none, or if the questions have changed since. */
+  function resumeRound() {
+    let kept;
+    try { kept = JSON.parse(sessionStorage.getItem(ROUND)); sessionStorage.removeItem(ROUND); } catch (e) { return false; }
+    if (!kept || !kept.round) return false;
+    if (kept.area) {
+      const mod = kept.area === 'roadmap' ? RM : PR;
+      if (!mod.restore(kept.round)) return false;
+      area = kept.area;
+    } else {
+      const pool = roundPools()[kept.round.mode], byId = new Map((pool || []).map(x => [x.id, x]));
+      const kepts = kept.round.items;
+      if (!Array.isArray(kepts) || !kepts.length || !kepts.every(k => byId.has(k.id)) || !kepts[kept.round.i]) return false;
+      const items = kepts.map(k => Object.assign(byId.get(k.id), { _order: k.order, _opts: k.opts }));
+      run = { ...kept.round, items };
+    }
+    setDashboardScreen(false);
+    rerender();
+    return true;
   }
 
   /* ---------- home ---------- */
@@ -830,6 +877,7 @@
   header();
   PR.recover().then(() => {
     home();
+    resumeRound();
     if (/access_token=|error_code=/.test(returnHash)) AC.handleLink(returnHash); else syncNow();
   });
 })();

@@ -372,8 +372,17 @@
     const next = r && r.status !== 'locked' && RM.nextUp(roadmap, learner.levels);
     if (next) intro(next.id); else map();
   }
+  /** The level in progress, for a page that is about to go away (app.js), and back again. */
+  function snapshot() { return sess && !sess.done ? { ...sess, saving: null } : null; }
+  function restore(s) {
+    ensureRoadmap();
+    if (!s || !Array.isArray(s.itemIds) || !s.itemIds.length || !s.itemIds.every(id => byId.has(id)) || !s.itemIds[s.i] ||
+        !Object.entries(s.answers || {}).every(([id, opt]) => byId.has(id) && byId.get(id).options.some(o => o.id === opt)) || !levelById.has(s.levelId)) return false;
+    sess = s; learner = load();
+    return true;
+  }
   /** Leave to the home menu. A level in progress is discarded; the learner model keeps every answer already given. */
   function leave() { introLevel = null; sess = null; driveId = null; }
 
-  root.DSRoadmap = { init, open, openAt, render, leave, homeStrip };
+  root.DSRoadmap = { init, open, openAt, render, leave, homeStrip, snapshot, restore };
 })(typeof window !== 'undefined' ? window : globalThis);

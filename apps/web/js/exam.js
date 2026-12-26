@@ -73,19 +73,13 @@
   }
   const transaction = (session, action, change) => ctx.storage.update(KEY, () => commit(session, action, change));
 
-  // Edits still waiting for the lock. The wait dies with the page, so a page that closes writes them itself.
-  const waiting = new Set();
-  function saveWaiting() {
-    for (const w of waiting) commit(w.session, 'edit', w.apply);
-    waiting.clear();
-  }
 
   async function edit(change, picked) {
     const current = exam, i = current.i;
-    const mine = { session: current.session, apply(s) { s.i = i; if (change) change(s); } };
-    waiting.add(mine);
-    const saved = await transaction(mine.session, 'edit', mine.apply);
-    waiting.delete(mine);
+    const saved = await transaction(current.session, 'edit', s => {
+      s.i = i;
+      if (change) change(s);
+    });
     if (exam !== current || busy || current.done) return;
     if (!saved) { exam = null; stopTick(); if (!ctx.isSettings()) intro(); return; }
     Object.assign(current, saved, { i: current.i, view: current.view });
@@ -461,7 +455,6 @@
     ctx = c;
     ctx.app.addEventListener('click', onClick);
     document.addEventListener('keydown', onKey);
-    root.addEventListener('pagehide', saveWaiting);
     root.addEventListener('online', () => {
       if (exam && !exam.done && exam.timeUp && !busy && message) finish(true);
     });
