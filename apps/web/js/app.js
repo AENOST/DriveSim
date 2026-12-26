@@ -408,6 +408,17 @@
     if (board) { board.destroy(); board = null; }
     run = null;
     CH.refreshMenu();   // unread count for the messages button; same call settings(null) makes for its own badge
+    paintDashboard();
+  }
+
+  // A storage event must not end a round or start another unread request.
+  window.addEventListener('storage', e => {
+    if ((e.key === 'drivesim.learner.v1' || e.key === KEY) && !area && !run && !inSettings && !inTeacher) {
+      paintDashboard();
+    }
+  });
+
+  function paintDashboard() {
     prog = load();
     const learner = PR.getLearner();
     setDashboardScreen(true);

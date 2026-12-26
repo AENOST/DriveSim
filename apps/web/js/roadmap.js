@@ -369,7 +369,8 @@
   function openAt(levelId) {
     ensureRoadmap(); sess = null; learner = load();
     const r = rows().find(x => x.level.id === levelId);
-    if (r && r.status !== 'locked') intro(levelId); else map();
+    const next = r && r.status !== 'locked' && RM.nextUp(roadmap, learner.levels);
+    if (next) intro(next.id); else map();
   }
   /** Leave to the home menu. A level in progress is discarded; the learner model keeps every answer already given. */
   function leave() { introLevel = null; sess = null; driveId = null; }
