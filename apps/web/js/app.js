@@ -425,7 +425,6 @@
     const items = shuffle(m.pool()).slice(0, m.n);
     items.forEach(it => { delete it._order; delete it._opts; });   // fresh answer order every round
     run = { mode, items, i: 0, score: 0, correct: 0, streak: 0, bestStreak: 0, answered: false, missed: [], done: false, chosen: null };
-    show();
     openQuestion();
   }
 
@@ -663,9 +662,11 @@
     }
   }
 
-  /** A new question starts at the top of the page, with the keyboard on its heading. */
+  /** A new question starts at the top of the page, with the keyboard on its heading.
+   *  Scroll first: fitScreen() measures against the window, so a scrolled page would leave the picture too big. */
   function openQuestion() {
     window.scrollTo(0, 0);
+    show();
     B.focusOn(app.querySelector('.panel h2'));
   }
 
@@ -673,7 +674,6 @@
     if (!run || !run.answered) return;
     run.i++; run.answered = false; run.chosen = null;
     if (run.i >= run.items.length) { finish(); return; }
-    show();
     openQuestion();
   }
 

@@ -61,6 +61,19 @@ with sync_playwright() as p:
             check(f'{size} {mode}: "Nästa" has the keyboard and is on screen after every answer', all(nexts))
             pg.context.close()
 
+        # A round opened from far down the page: at the top, with the picture sized for this window (phones).
+        pg = fresh()
+        fit = pg.evaluate("""() => { scrollTo(0, 99999); const from = scrollY;
+            document.querySelector('.modes [data-mode=signs]').click(); const sign = scrollY === 0;
+            document.querySelector('[data-act=home]').click(); scrollTo(0, 99999);
+            document.querySelector('.modes [data-mode=cross]').click();
+            const end = document.getElementById('choices').getBoundingClientRect().bottom;
+            const pic = document.querySelector('#board svg').getBoundingClientRect().width;
+            return { from, top: sign && scrollY === 0, fits: innerWidth >= 820 || end <= innerHeight || pic <= 150 }; }""")
+        check(f'{size} a round opened from a scrolled page starts at the top', fit['from'] > 0 and fit['top'])
+        check(f'{size} and its picture leaves room for the answers', fit['fits'])
+        pg.context.close()
+
         # The same junction offered under a wrong theory answer.
         pg = fresh()
         pg.evaluate("""() => { const d = document.createElement('div');
