@@ -39,7 +39,7 @@
     window.addEventListener('pageshow', () => channel.postMessage({ tab, hello: true }));
     window.addEventListener('pagehide', () => channel.postMessage({ tab, left: true }));
     window.addEventListener('storage', e => {
-      if (e.key === KEY || e.key === 'drivesim.learner.v1') channel.postMessage({ tab, key: e.key, value: e.newValue });
+      if (e.key === KEY || e.key === 'drivesim.learner.v1' || e.key === 'drivesim.exam.v2') channel.postMessage({ tab, key: e.key, value: e.newValue });
     });
   } catch (e) { /* BroadcastChannel unavailable */ }
 
@@ -60,7 +60,7 @@
     async update(key, write) {
       let entered = false;
       try {
-        if (disk && navigator.locks && !memory.has(key)) return await navigator.locks.request(key, async () => {
+        if (disk && navigator.locks) return await navigator.locks.request(key, async () => {
           entered = true;
           const before = this.getItem(key);
           const result = write();
@@ -86,7 +86,15 @@
       }
       memory.set(key, value);
     },
-    removeItem(key) { this.setItem(key, null); }
+    removeItem(key, ownsDisk) {
+      // A quota failure may leave both a visit-only copy and an older disk copy.
+      if (ownsDisk && memory.has(key) && disk) {
+        try {
+          if (ownsDisk(disk.getItem(key))) disk.removeItem(key);
+          memory.delete(key);
+        } catch (e) { warning.hidden = false; memory.set(key, null); }
+      } else this.setItem(key, null);
+    }
   };
 
   /* ---------- state ---------- */
