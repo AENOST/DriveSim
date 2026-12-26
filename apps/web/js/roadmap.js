@@ -211,7 +211,8 @@
     const level = levelById.get(levelId);
     const now = Date.now(), seed = levelId + '|' + now + '|' + Math.floor(Math.random() * 1e9);
     const itemIds = Core.shuffle(level.itemIds, Core.rng(seed));
-    sess = { levelId, seed, itemIds, i: 0, answers: {}, startedAt: now, done: false, view: 'question' };
+    sess = { roundId: ctx.storage.id(), levelId, seed, itemIds, i: 0, answers: {}, startedAt: now, done: false, view: 'question' };
+    ctx.keepRound(true);
     openQuestion();
   }
 
@@ -260,7 +261,7 @@
     if (sess.answers[item.id] !== undefined || !item.options.some(o => o.id === optId)) return;
     sess.answers[item.id] = optId;
     const current = sess, last = sess.i === sess.itemIds.length - 1;
-    const saving = ctx.recordAnswer(item, optId, last ? sess.levelId : undefined,
+    const saving = ctx.recordAnswer(sess, item, optId, last ? sess.levelId : undefined,
       last ? RM.percent(correctCount(), sess.itemIds.length) : undefined);
     current.saving = saving;
     question();
@@ -281,6 +282,7 @@
   async function finish() {
     sess.done = true; sess.endedAt = Date.now();
     const current = sess;
+    ctx.keepRound();
     await current.saving;
     if (ctx.onSessionDone) ctx.onSessionDone();
     if (sess === current && !ctx.isSettings()) result();
@@ -376,8 +378,8 @@
   function snapshot() { return sess && !sess.done ? { ...sess, saving: null } : null; }
   function restore(s) {
     ensureRoadmap();
-    if (!s || !Array.isArray(s.itemIds) || !s.itemIds.length || !s.itemIds.every(id => byId.has(id)) || !s.itemIds[s.i] ||
-        !Object.entries(s.answers || {}).every(([id, opt]) => byId.has(id) && byId.get(id).options.some(o => o.id === opt)) || !levelById.has(s.levelId)) return false;
+    const level = levelById.get(s.levelId);
+    if (!level || !ctx.validRound(s, level.itemIds.length) || !s.itemIds.every(id => level.itemIds.includes(id))) return false;
     sess = s; learner = load();
     return true;
   }
