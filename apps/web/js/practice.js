@@ -61,7 +61,7 @@
       }
       if (pending.length) ctx.markDirty();
       return learner;
-    });
+    }, !change);
   }
 
   function recover() {
