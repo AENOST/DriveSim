@@ -15,6 +15,17 @@ def check(name, cond):
 SEEN = """sel => { const e = document.querySelector(sel); if (!e || document.activeElement !== e) return false;
     const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }"""
 
+def choose(pg, option):
+    """Click an answer with the mouse coming from the corner. Left where the last click was, it can rest on the edge
+    of the next answer, which lifts 1 px on hover: off the mouse, back under it, and never still enough to click."""
+    pg.mouse.move(0, 0)
+    try: option.click(timeout=10000)
+    except Exception:
+        print('the answer never stood still:', option.evaluate("""e => new Promise(done => { const seen = [];
+            (function look() { const r = e.getBoundingClientRect(); seen.push([r.top, r.height, scrollY, e.matches(':hover')]);
+                seen.length < 10 ? requestAnimationFrame(look) : done(seen); })(); })"""))
+        raise
+
 with sync_playwright() as p:
     b = p.chromium.launch()
     for w, h in ((960, 540), (390, 600)):
@@ -36,7 +47,7 @@ with sync_playwright() as p:
                           sorted(names) == sorted(pg.locator('.choice .ctext').all_inner_texts()))
                     pg.locator('.actor').first.focus(); pg.keyboard.press('Enter')
                 else:
-                    pg.locator('.choice').first.click()
+                    choose(pg, pg.locator('.choice').first)
                 pg.wait_for_timeout(900)          # phones: the picture shrinks first
                 nexts.append(pg.evaluate(SEEN, '[data-act=next]'))
                 if mode == 'cross' and len(nexts) == 1:
@@ -53,7 +64,7 @@ with sync_playwright() as p:
             heads, nexts = [], []
             for _ in range(6):
                 heads.append(pg.evaluate(SEEN, '#questionStem'))
-                pg.locator('[data-opt]').last.click()
+                choose(pg, pg.locator('[data-opt]').last)
                 pg.wait_for_selector(f'[data-{k}=next]')
                 nexts.append(pg.evaluate(SEEN, f'[data-{k}=next]'))
                 pg.keyboard.press('Enter'); pg.wait_for_timeout(50)
