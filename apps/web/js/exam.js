@@ -55,29 +55,37 @@
 
   // The only writer. Compare the session even for a replacement (another start
   // may have won while its RPC was in flight). Never save a rendered snapshot.
-  function transaction(session, action, change) {
-    return ctx.storage.update(KEY, () => {
-      const saved = restore();
-      if ((saved && saved.session) !== session) return null;
-      if (action === 'remove') {
-        ctx.storage.removeItem(KEY, raw => restore(raw)?.session === session);
-        return saved;
-      }
-      if (action === 'resume' || (action === 'edit' && (saved.submitting || expired(saved)))) return saved;
-      if (action === 'replace' && saved?.submitting) return null;
-      const next = action === 'replace' ? change : saved;
-      if (action !== 'replace') change(next);
-      ctx.storage.setItem(KEY, JSON.stringify(next));
-      return next;
-    });
+  function commit(session, action, change) {
+    const saved = restore();
+    if ((saved && saved.session) !== session) return null;
+    if (action === 'remove') {
+      ctx.storage.removeItem(KEY, raw => restore(raw)?.session === session);
+      return saved;
+    }
+    if (action === 'resume' || (action === 'edit' && (saved.submitting || expired(saved)))) return saved;
+    // Handed in but not marked yet: keep it. Once the time is up it may go, or a server that never answers
+    // would keep the learner from every new test.
+    if (action === 'replace' && saved?.submitting && !expired(saved)) return null;
+    const next = action === 'replace' ? change : saved;
+    if (action !== 'replace') change(next);
+    ctx.storage.setItem(KEY, JSON.stringify(next));
+    return next;
+  }
+  const transaction = (session, action, change) => ctx.storage.update(KEY, () => commit(session, action, change));
+
+  // Edits still waiting for the lock. The wait dies with the page, so a page that closes writes them itself.
+  const waiting = new Set();
+  function saveWaiting() {
+    for (const w of waiting) commit(w.session, 'edit', w.apply);
+    waiting.clear();
   }
 
   async function edit(change, picked) {
     const current = exam, i = current.i;
-    const saved = await transaction(current.session, 'edit', s => {
-      s.i = i;
-      if (change) change(s);
-    });
+    const mine = { session: current.session, apply(s) { s.i = i; if (change) change(s); } };
+    waiting.add(mine);
+    const saved = await transaction(mine.session, 'edit', mine.apply);
+    waiting.delete(mine);
     if (exam !== current || busy || current.done) return;
     if (!saved) { exam = null; stopTick(); if (!ctx.isSettings()) intro(); return; }
     Object.assign(current, saved, { i: current.i, view: current.view });
@@ -223,7 +231,7 @@
           ${busy === 'starting' ? `<p class="muted" data-exbusy>${E('starting')}</p>`
           : saved ? `<div class="resume"><p>${ended ? E(saved.submitting && !expired(saved) ? 'submitted' : 'expired') : E('resumeInfo') + ' ' + E('timeLeft') + ': ' + fmt(Core.secondsLeft(BP, saved.startedAt, Date.now()))}</p>
             <button class="primary" data-ex="resume">${E(ended ? 'finish' : 'resume')}</button>
-            ${saved.submitting ? '' : `<button class="ghost" data-ex="new">${E('startNew')}</button>`}</div>`
+            ${saved.submitting && !expired(saved) ? '' : `<button class="ghost" data-ex="new">${E('startNew')}</button>`}</div>`
           : `<button class="primary" data-ex="new">${E('start')}</button>`}`}
       ${hist.length ? `<section class="exhist"><h3>${E('history')}</h3><ul>${hist.map(h => `<li><span>${new Date(h.at).toLocaleDateString(L())}</span><b>${h.correct}/${h.total}</b><span class="${h.pass ? 'pass' : 'fail'}">${h.pass ? E('passedShort') : E('failedShort')}</span></li>`).join('')}</ul></section>` : ''}
     </section>`;
@@ -453,6 +461,7 @@
     ctx = c;
     ctx.app.addEventListener('click', onClick);
     document.addEventListener('keydown', onKey);
+    root.addEventListener('pagehide', saveWaiting);
     root.addEventListener('online', () => {
       if (exam && !exam.done && exam.timeUp && !busy && message) finish(true);
     });

@@ -580,7 +580,7 @@
       errBank: T('Appen behöver uppdateras för att visa det här provet. Ladda om sidan och försök igen.', 'The app needs updating to show this test. Reload the page and try again.'),
       errUnsaved: T('Alla svar har inte sparats på servern än, så provet lämnades inte in. Kontrollera internet och försök igen.', 'Not every answer has reached the server yet, so the test was not handed in. Check your connection and try again.'),
       damaged: T('Vissa sparade val eller markeringar kunde inte läsas. Kontrollera dina svar.', 'Some saved choices or flags could not be recovered. Check your answers.'),
-      submitted: T('Provet har lämnats in. Försök igen för att hämta resultatet.', 'Hand-in requested. Retry to get the result.'),
+      submitted: T('Du har valt att lämna in provet. Försök igen för att få resultatet.', 'Hand-in requested. Retry to get the result.'),
       saveOk: T('Alla svar sparade', 'All answers saved'),
       savePending: T('Sparar svar …', 'Saving answers …'),
       saveFailed: T('Svaret kunde inte sparas – tiden är slut', 'The answer could not be saved – time is up'),
