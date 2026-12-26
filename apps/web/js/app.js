@@ -24,24 +24,40 @@
   app.before(warning);
 
   // Chromium can grant the lock before another tab sees the previous write.
-  // Acknowledge actual storage events across tabs. No extra keys in the save.
+  // Acknowledge actual storage events across tabs. Where BroadcastChannel
+  // is unavailable, use transient storage events for the same receipts.
   const peers = new Set(), receipts = new Map();
-  try {
-    const channel = new BroadcastChannel('drivesim.progress');
-    const tab = Math.random().toString(36);
-    channel.onmessage = ({ data }) => {
-      if (!data || !data.tab) return;
-      if (data.left) { peers.delete(data.tab); return; }
-      peers.add(data.tab);
-      if (data.hello) channel.postMessage({ tab });
-      if (receipts.has(data.key)) receipts.get(data.key)(data);
-    };
-    window.addEventListener('pageshow', () => channel.postMessage({ tab, hello: true }));
-    window.addEventListener('pagehide', () => channel.postMessage({ tab, left: true }));
-    window.addEventListener('storage', e => {
-      if (e.key === KEY || e.key === 'drivesim.learner.v1' || e.key === 'drivesim.exam.v2') channel.postMessage({ tab, key: e.key, value: e.newValue });
-    });
-  } catch (e) { /* BroadcastChannel unavailable */ }
+  const tab = Math.random().toString(36);
+  const channelKey = 'drivesim.progress';
+  let channel;
+  try { channel = new BroadcastChannel(channelKey); } catch (e) { /* use storage */ }
+
+  function post(data) {
+    if (channel) { channel.postMessage(data); return; }
+    if (!disk) return;
+    try {
+      disk.setItem(channelKey, JSON.stringify(data));
+      disk.removeItem(channelKey);
+    } catch (e) { /* a missing receipt times out */ }
+  }
+  function receive(data) {
+    if (!data || !data.tab || data.tab === tab) return;
+    if (data.left) { peers.delete(data.tab); return; }
+    peers.add(data.tab);
+    if (data.hello) post({ tab });
+    if (receipts.has(data.key)) receipts.get(data.key)(data);
+  }
+  if (channel) channel.onmessage = e => receive(e.data);
+  window.addEventListener('pageshow', () => post({ tab, hello: true }));
+  window.addEventListener('pagehide', () => post({ tab, left: true }));
+  window.addEventListener('storage', e => {
+    if (!channel && e.key === channelKey && e.newValue) {
+      try { receive(JSON.parse(e.newValue)); } catch (err) { /* invalid receipt */ }
+    }
+    if (e.key === KEY || e.key === 'drivesim.learner.v1' || e.key === 'drivesim.exam.v2') {
+      post({ tab, key: e.key, value: e.newValue });
+    }
+  });
 
   function waitForReaders(key, value) {
     const waiting = new Set(peers);
