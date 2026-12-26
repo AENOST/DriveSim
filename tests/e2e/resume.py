@@ -54,6 +54,20 @@ with sync_playwright() as p:
     check('and its clock did not stop while the page was gone', pg.locator('.choice').count() == 0 and pg.locator('[data-pr=start]').count() == 1)
     pg.context.close()
 
+    # Two tabs that close while a third is saving must not write over each other's answers.
+    pg = fresh(); tabs = [pg, pg.context.new_page()]; holder = pg.context.new_page()
+    tabs[1].goto(url); holder.goto(url)
+    LEFT = "() => Object.keys(localStorage).filter(k => k.startsWith('drivesim.learner.v1.pending.')).length"
+    for t in tabs: t.click('.modes [data-mode=weak]'); t.click('[data-pr=start]')
+    holder.evaluate("() => new Promise(on => { navigator.locks.request('drivesim.learner.v1', () => new Promise(r => { window.release = r; on(); })); })")
+    for t in tabs: t.locator('.choice').first.click(); t.wait_for_timeout(50)
+    for t in tabs: t.reload()      # the app itself starts once it gets its turn to save
+    check('two tabs closing at once leave both answers waiting', holder.evaluate(LEFT) == 2 and holder.evaluate(SAVED)[0] == 0)
+    holder.evaluate('() => release()')
+    for t in tabs: t.wait_for_selector('.fb')
+    check('and both are counted, once each', holder.evaluate(LEFT) == 0 and holder.evaluate(SAVED)[0] == 2)
+    pg.context.close()
+
     pg = fresh(); pg.click('.modes [data-mode=quiz]'); pg.locator('.choice').first.click(); pg.click('#settingsBtn'); pg.reload(); pg.wait_for_timeout(300)
     check('a reload in Settings goes back to the round', pg.locator('.choice').count() == 4)
     pg.click('[data-act=home]'); pg.reload(); pg.wait_for_timeout(300)

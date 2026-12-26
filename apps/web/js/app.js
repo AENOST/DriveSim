@@ -77,13 +77,14 @@
   window.addEventListener('pagehide', () => { for (const make of queued) make(); });
 
   const storage = {
-    async update(key, change) {
+    // `kept`: the change is already saved on its own and is made at the next start, so a closing page must leave it alone.
+    async update(key, change, kept) {
       let entered = false, made = false, result;
       const write = () => {
         if (!made) { made = true; queued.delete(write); result = change(); }
         return result;
       };
-      queued.add(write);
+      if (!kept) queued.add(write);
       try {
         if (disk && navigator.locks) return await navigator.locks.request(key, async () => {
           entered = true;
