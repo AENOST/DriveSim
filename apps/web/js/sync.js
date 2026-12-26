@@ -255,7 +255,9 @@
             if (got.status !== 200 || !Array.isArray(got.body)) return { ok: false, error: 'server' };
             const remote = got.body[0] || null;
             const merged = learner.merge(getLocal(), remote ? remote.state : null);
-            const same = remote && canon(learner.merge(remote.state, null)) === canon(merged);
+            // Normalising an older row can repair an undercount. Upload that repair too.
+            const same = remote && remote.state && remote.state.answered === merged.answered &&
+              canon(learner.merge(remote.state, null)) === canon(merged);
             if (!same) {
               const put = await call('POST', '/rest/v1/rpc/put_learner', { p_state: merged, p_expected_rev: remote ? remote.rev : 0 }, tk);
               if (put.status < 200 || put.status >= 300) {

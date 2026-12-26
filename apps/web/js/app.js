@@ -24,24 +24,40 @@
   app.before(warning);
 
   // Chromium can grant the lock before another tab sees the previous write.
-  // Acknowledge actual storage events across tabs. No extra keys in the save.
+  // Acknowledge actual storage events across tabs. Where BroadcastChannel
+  // is unavailable, use transient storage events for the same receipts.
   const peers = new Set(), receipts = new Map();
-  try {
-    const channel = new BroadcastChannel('drivesim.progress');
-    const tab = Math.random().toString(36);
-    channel.onmessage = ({ data }) => {
-      if (!data || !data.tab) return;
-      if (data.left) { peers.delete(data.tab); return; }
-      peers.add(data.tab);
-      if (data.hello) channel.postMessage({ tab });
-      if (receipts.has(data.key)) receipts.get(data.key)(data);
-    };
-    window.addEventListener('pageshow', () => channel.postMessage({ tab, hello: true }));
-    window.addEventListener('pagehide', () => channel.postMessage({ tab, left: true }));
-    window.addEventListener('storage', e => {
-      if (e.key === KEY || e.key === 'drivesim.learner.v1') channel.postMessage({ tab, key: e.key, value: e.newValue });
-    });
-  } catch (e) { /* BroadcastChannel unavailable */ }
+  const tab = Math.random().toString(36);
+  const channelKey = 'drivesim.progress';
+  let channel;
+  try { channel = new BroadcastChannel(channelKey); } catch (e) { /* use storage */ }
+
+  function post(data) {
+    if (channel) { channel.postMessage(data); return; }
+    if (!disk) return;
+    try {
+      disk.setItem(channelKey, JSON.stringify(data));
+      disk.removeItem(channelKey);
+    } catch (e) { /* a missing receipt times out */ }
+  }
+  function receive(data) {
+    if (!data || !data.tab || data.tab === tab) return;
+    if (data.left) { peers.delete(data.tab); return; }
+    peers.add(data.tab);
+    if (data.hello) post({ tab });
+    if (receipts.has(data.key)) receipts.get(data.key)(data);
+  }
+  if (channel) channel.onmessage = e => receive(e.data);
+  window.addEventListener('pageshow', () => post({ tab, hello: true }));
+  window.addEventListener('pagehide', () => post({ tab, left: true }));
+  window.addEventListener('storage', e => {
+    if (!channel && e.key === channelKey && e.newValue) {
+      try { receive(JSON.parse(e.newValue)); } catch (err) { /* invalid receipt */ }
+    }
+    if (e.key === KEY || e.key === 'drivesim.learner.v1' || e.key === 'drivesim.exam.v2') {
+      post({ tab, key: e.key, value: e.newValue });
+    }
+  });
 
   function waitForReaders(key, value) {
     const waiting = new Set(peers);
@@ -60,7 +76,7 @@
     async update(key, write) {
       let entered = false;
       try {
-        if (disk && navigator.locks && !memory.has(key)) return await navigator.locks.request(key, async () => {
+        if (disk && navigator.locks) return await navigator.locks.request(key, async () => {
           entered = true;
           const before = this.getItem(key);
           const result = write();
@@ -71,22 +87,39 @@
       } catch (e) { if (entered) throw e; } // Lock access denied. Never replay a mutation.
       return write();
     },
+    keys(prefix) {
+      try { return disk ? Object.keys(disk).filter(k => k.startsWith(prefix)) : []; }
+      catch (e) { warning.hidden = false; return []; }
+    },
     getItem(key) {
       if (!memory.has(key) && disk) {
         try { return disk.getItem(key); } catch (e) { warning.hidden = false; memory.set(key, null); }
       }
       return memory.get(key) || null;
     },
-    setItem(key, value) {
-      if (!memory.has(key) && disk) {
+    writeDisk(key, value) {
+      if (disk) {
         try {
           if (value === null) disk.removeItem(key); else disk.setItem(key, value);
-          return;
+          return true;
         } catch (e) { warning.hidden = false; }
       }
-      memory.set(key, value);
+      return false;
     },
-    removeItem(key) { this.setItem(key, null); }
+    setItem(key, value) {
+      if (!memory.has(key) && this.writeDisk(key, value)) return true;
+      memory.set(key, value);
+      return false;
+    },
+    removeItem(key, ownsDisk) {
+      // A quota failure may leave both a visit-only copy and an older disk copy.
+      if (ownsDisk && memory.has(key) && disk) {
+        try {
+          if (ownsDisk(disk.getItem(key))) disk.removeItem(key);
+          memory.delete(key);
+        } catch (e) { warning.hidden = false; memory.set(key, null); }
+      } else this.setItem(key, null);
+    }
   };
 
   /* ---------- state ---------- */
@@ -375,6 +408,17 @@
     if (board) { board.destroy(); board = null; }
     run = null;
     CH.refreshMenu();   // unread count for the messages button; same call settings(null) makes for its own badge
+    paintDashboard();
+  }
+
+  // A storage event must not end a round or start another unread request.
+  window.addEventListener('storage', e => {
+    if ((e.key === 'drivesim.learner.v1' || e.key === KEY) && !area && !run && !inSettings && !inTeacher) {
+      paintDashboard();
+    }
+  });
+
+  function paintDashboard() {
     prog = load();
     const learner = PR.getLearner();
     setDashboardScreen(true);
@@ -768,7 +812,7 @@
 
   X.init({ storage, load, app, t, ex: k => t(D.UI.ex[k]), save, lang: () => lang, home, inExam: () => area === 'exam', isSettings: () => inSettings || inTeacher, sync: SY, openAccount: () => settings('account') });
   PR.init({ storage, markDirty: SY.markDirty, app, t, save, lang: () => lang, home, active: () => area === 'weak' || area === 'blitz', isSettings: () => inSettings || inTeacher, onSessionDone: syncNow });
-  RM.init({ getLearner: PR.getLearner, updateLearner: PR.updateLearner, app, t, lang: () => lang, home, active: () => area === 'roadmap', isSettings: () => inSettings || inTeacher, onSessionDone: syncNow });
+  RM.init({ getLearner: PR.getLearner, recordAnswer: PR.recordAnswer, app, t, lang: () => lang, home, active: () => area === 'roadmap', isSettings: () => inSettings || inTeacher, onSessionDone: syncNow });
   AC.init({ app, t, sync: SY, lang: () => lang, inSettings: () => inSettings, redraw: () => { if (inSettings) settings(setPage); }, syncNow, openSettings: () => settings('account'), onProfileChange: () => { SC.forget(); CH.forget(); if (!inSettings && !area && !run) home(); } });
   SC.init({ app, t, sync: SY, lang: () => lang, redraw: () => { if (inTeacher) teacherView(); else if (inSettings) settings(setPage); } });
   // Unlike school.js's redraw, chat's unread count is also shown on the home page now (the messages
@@ -779,7 +823,13 @@
   // Returning from an e-mail sign-in link: the session sits in the URL fragment. Remove it from the address bar first.
   const returnHash = location.hash;
   if (/access_token=|error_code=/.test(returnHash)) history.replaceState(null, '', location.pathname + location.search);
+  // Reload restores the dashboard. Its history entry must describe that screen.
+  if (history.state?.ds === 'set') {
+    try { history.replaceState(null, ''); } catch (e) { /* file:// may refuse */ }
+  }
   header();
-  home();
-  if (/access_token=|error_code=/.test(returnHash)) AC.handleLink(returnHash); else syncNow();                                           // pick up progress from other devices (no-op when signed out)
+  PR.recover().then(() => {
+    home();
+    if (/access_token=|error_code=/.test(returnHash)) AC.handleLink(returnHash); else syncNow();
+  });
 })();

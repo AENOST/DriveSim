@@ -198,6 +198,8 @@ with sync_playwright() as p:
     check('next moves to question 2', '2' in pg.inner_text('.exqn') and pg.inner_text('.exstem') != stem1)
     pg.keyboard.press('ArrowLeft'); pg.wait_for_timeout(80)
     check('arrow-left returns and the answer was kept', pg.inner_text('.exstem') == stem1 and pg.locator('.choice.picked').count() == 1)
+    # Saving waits its turn behind other tabs. Closing the page in that wait must not lose the flag (hold the turn here).
+    pg.evaluate("() => new Promise(got => { navigator.locks.request('drivesim.exam.v2', () => { got(); return new Promise(() => {}); }); })")
     pg.click('[data-ex=flag]'); check('flag toggles on', pg.locator('.flagbtn.on').count() == 1)
 
     # reload mid-exam: resumes the same server session
@@ -236,7 +238,14 @@ with sync_playwright() as p:
     pg.click('[data-ex=finish]'); pg.click('[data-ex=finish-yes]'); wait_for(pg, '[data-exerror]')
     check('a failed hand-in says so and shows no result', pg.locator('[data-exerror]').count() == 1 and pg.locator('.exresult').count() == 0)
     S['drop_finish'] = False
-    pg.click('[data-ex=finish-yes]'); wait_for(pg, '.exresult')
+    # ... in a fresh page too. No new test before time is up; after that a server that never answers must not block one.
+    pg.click('[data-ex=menu]'); pg.locator('.modes [data-mode=exam]').click(); pg.wait_for_selector('[data-ex=resume]')
+    check('a handed-in test without a result can only be retried', pg.locator('[data-ex=new]').count() == 0)
+    begun = pg.evaluate("() => { const s = JSON.parse(localStorage['drivesim.exam.v2']), t = s.startedAt; s.startedAt -= 3600e3; localStorage['drivesim.exam.v2'] = JSON.stringify(s); return t; }")
+    pg.click('[data-ex=menu]'); pg.locator('.modes [data-mode=exam]').click(); pg.wait_for_selector('[data-ex=resume]')
+    check('after the time is up a new test can be started again', pg.locator('[data-ex=new]').count() == 1)
+    pg.evaluate("t => { const s = JSON.parse(localStorage['drivesim.exam.v2']); s.startedAt = t; localStorage['drivesim.exam.v2'] = JSON.stringify(s); }", begun)
+    pg.click('[data-ex=menu]'); pg.locator('.modes [data-mode=exam]').click(); pg.click('[data-ex=resume]'); wait_for(pg, '.exresult')
     r = pg.inner_text('#app')
     check('the result is the server\'s: 50, not the 51 the bundle\'s keys would give', '50 correct out of 65' in r)
     check('50/65 is not passed', 'Not passed' in r)

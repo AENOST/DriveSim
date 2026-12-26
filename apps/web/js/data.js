@@ -470,6 +470,7 @@
    * 4. UI STRINGS
    * ------------------------------------------------------------------ */
   const UI = {
+    savingProgress: T('Sparar framsteg …', 'Saving progress …'),
     storageWarning: T('Webbläsaren kan inte spara dina framsteg. Om du laddar om eller stänger sidan kan du förlora dem.', 'Your browser cannot save progress. Reloading or closing this page may lose your changes.'),
     pageTitle: T('DriveSim – Svenska trafikregler', 'DriveSim – Swedish traffic rules'),
     sub: T('Lär dig svenska trafikregler – genom att spela.', 'Learn Swedish traffic rules – by playing.'),
@@ -578,6 +579,8 @@
       errServer: T('Något gick fel på servern. Försök igen om en stund.', 'Something went wrong on the server. Try again in a moment.'),
       errBank: T('Appen behöver uppdateras för att visa det här provet. Ladda om sidan och försök igen.', 'The app needs updating to show this test. Reload the page and try again.'),
       errUnsaved: T('Alla svar har inte sparats på servern än, så provet lämnades inte in. Kontrollera internet och försök igen.', 'Not every answer has reached the server yet, so the test was not handed in. Check your connection and try again.'),
+      damaged: T('Vissa sparade val eller markeringar kunde inte läsas. Kontrollera dina svar.', 'Some saved choices or flags could not be recovered. Check your answers.'),
+      submitted: T('Du har valt att lämna in provet. Försök igen för att få resultatet.', 'Hand-in requested. Retry to get the result.'),
       saveOk: T('Alla svar sparade', 'All answers saved'),
       savePending: T('Sparar svar …', 'Saving answers …'),
       saveFailed: T('Svaret kunde inte sparas – tiden är slut', 'The answer could not be saved – time is up'),

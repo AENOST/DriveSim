@@ -239,7 +239,7 @@
       </div>
       ${answered ? feedback(item) : ''}
       <div class="exfoot"><button class="ghost" data-rm="map">${R('toMap')}</button></div>
-      <p id="rmlive" class="sr" aria-live="polite"></p>
+      <p id="rmlive" aria-live="polite">${sess.saving ? tx(D.UI.savingProgress) : ''}</p>
     </section>`;
     const nb = ctx.app.querySelector('[data-rm="next"]'); if (nb) root.Board.focusOn(nb, nb.closest('.fb'));
   }
@@ -259,9 +259,17 @@
     const item = q();
     if (sess.answers[item.id] !== undefined || !item.options.some(o => o.id === optId)) return;
     sess.answers[item.id] = optId;
-    const now = Date.now();
-    ctx.updateLearner(l => L.record(l, item, optId === item.correct, now));
+    const current = sess, last = sess.i === sess.itemIds.length - 1;
+    const saving = ctx.recordAnswer(item, optId, last ? sess.levelId : undefined,
+      last ? RM.percent(correctCount(), sess.itemIds.length) : undefined);
+    current.saving = saving;
     question();
+    saving.then(() => {
+      if (current.saving !== saving) return;
+      current.saving = null;
+      const status = ctx.app.querySelector('#rmlive');
+      if (current === sess && status) status.textContent = '';
+    });
   }
 
   function next() {
@@ -272,10 +280,8 @@
 
   async function finish() {
     sess.done = true; sess.endedAt = Date.now();
-    const total = sess.itemIds.length, correct = correctCount();
-    const pct = RM.percent(correct, total), pass = RM.isPass(pct);
     const current = sess;
-    await ctx.updateLearner(l => L.recordLevel(l, current.levelId, pct, pass));
+    await current.saving;
     if (ctx.onSessionDone) ctx.onSessionDone();
     if (sess === current && !ctx.isSettings()) result();
   }
@@ -346,7 +352,7 @@
     const item = q(), answered = sess.answers[item.id] !== undefined;
     if (!answered && /^[1-4]$/.test(e.key)) { const id = orderOf(item.id)[Number(e.key) - 1]; if (id) answer(id); }
     else if (answered && (e.key === 'Enter' || e.key === ' ')) {
-      if (e.target.tagName === 'BUTTON') return;
+      if (e.defaultPrevented || e.target.closest?.('button, a, [data-situation]')) return;
       e.preventDefault(); next();
     }
   }
@@ -363,7 +369,8 @@
   function openAt(levelId) {
     ensureRoadmap(); sess = null; learner = load();
     const r = rows().find(x => x.level.id === levelId);
-    if (r && r.status !== 'locked') intro(levelId); else map();
+    const next = r && r.status !== 'locked' && RM.nextUp(roadmap, learner.levels);
+    if (next) intro(next.id); else map();
   }
   /** Leave to the home menu. A level in progress is discarded; the learner model keeps every answer already given. */
   function leave() { introLevel = null; sess = null; driveId = null; }

@@ -25,20 +25,95 @@
   let pending = null;      // a saved, still-running exam offered on the intro screen
 
   /* ---------- persistence ---------- */
-  function persist() {
-    if (exam && !exam.done) ctx.storage.setItem(KEY, JSON.stringify(exam));
-    else ctx.storage.removeItem(KEY);
-  }
-  function restore() {
+  function restore(raw = ctx.storage.getItem(KEY)) {
     try {
-      const s = JSON.parse(ctx.storage.getItem(KEY));
-      if (!s || typeof s.session !== 'string' || !Array.isArray(s.itemIds) || s.itemIds.length !== BP.total || !s.itemIds.every(id => byId.has(id))) return null;
-      if (!Number.isFinite(s.startedAt)) return null;
-      // The order is deterministic for this server draw, even if the cached map is damaged.
+      const s = JSON.parse(raw);
+      if (!s || typeof s.session !== 'string' || !s.session || !Array.isArray(s.itemIds) ||
+          s.itemIds.length !== BP.total || new Set(s.itemIds).size !== BP.total ||
+          !s.itemIds.every(id => byId.has(id)) || !Number.isFinite(s.startedAt)) return null;
       s.optionOrder = orderFor(s.session, s.itemIds);
-      s.answers = s.answers || {}; s.unsent = s.unsent || {}; s.flags = s.flags || {}; s.i = Math.min(Math.max(0, s.i | 0), s.itemIds.length - 1); s.view = 'question';
+      for (const key of ['answers', 'unsent', 'flags']) {
+        const map = s[key];
+        s[key] = {};
+        if (!map || typeof map !== 'object' || Array.isArray(map)) { s.damaged = true; continue; }
+        for (const [id, value] of Object.entries(map)) {
+          if (!s.itemIds.includes(id) || !(key === 'flags' ? value === true : s.optionOrder[id].includes(value))) {
+            s.damaged = true; continue;
+          }
+          if (key === 'unsent') {
+            if (s.answers[id] !== value) s.damaged = true;
+            s.answers[id] = value;
+          }
+          s[key][id] = value;
+        }
+      }
+      s.i = Math.min(Math.max(0, s.i | 0), s.itemIds.length - 1);
+      s.view = 'question';
       return s;
     } catch (e) { return null; }
+  }
+
+  // The only writer. Compare the session even for a replacement (another start
+  // may have won while its RPC was in flight). Never save a rendered snapshot.
+  function commit(session, action, change) {
+    const saved = restore();
+    if ((saved && saved.session) !== session) return null;
+    if (action === 'remove') {
+      ctx.storage.removeItem(KEY, raw => restore(raw)?.session === session);
+      return saved;
+    }
+    if (action === 'resume' || (action === 'edit' && (saved.submitting || expired(saved)))) return saved;
+    // Handed in but not marked yet: keep it. Once the time is up it may go, or a server that never answers
+    // would keep the learner from every new test.
+    if (action === 'replace' && saved?.submitting && !expired(saved)) return null;
+    const next = action === 'replace' ? change : saved;
+    if (action !== 'replace') change(next);
+    ctx.storage.setItem(KEY, JSON.stringify(next));
+    return next;
+  }
+  const transaction = (session, action, change) => ctx.storage.update(KEY, () => commit(session, action, change));
+
+  // Edits still waiting for the lock. The wait dies with the page, so a page that closes writes them itself.
+  const waiting = new Set();
+  function saveWaiting() {
+    for (const w of waiting) commit(w.session, 'edit', w.apply);
+    waiting.clear();
+  }
+
+  async function edit(change, picked) {
+    const current = exam, i = current.i;
+    const mine = { session: current.session, apply(s) { s.i = i; if (change) change(s); } };
+    waiting.add(mine);
+    const saved = await transaction(mine.session, 'edit', mine.apply);
+    waiting.delete(mine);
+    if (exam !== current || busy || current.done) return;
+    if (!saved) { exam = null; stopTick(); if (!ctx.isSettings()) intro(); return; }
+    Object.assign(current, saved, { i: current.i, view: current.view });
+    if (current.submitting || expired(current)) { if (!ctx.isSettings()) render(); return; }
+    if (picked && screen === 'question' && !ctx.isSettings()) {
+      question();
+      if (i === current.i) ctx.app.querySelector('.choice.picked')?.focus();
+    }
+    if (picked) flush();
+  }
+
+  function flag() {
+    const id = q().id, flagged = !exam.flags[id];
+    function apply(s) { if (flagged) s.flags[id] = true; else delete s.flags[id]; }
+    // Give immediate feedback even while another tab holds the lock.
+    apply(exam);
+    question();
+    edit(apply);
+  }
+
+  async function resume() {
+    const offer = pending;
+    const saved = await transaction(offer.session, 'resume');
+    if (!ctx.inExam() || pending !== offer || busy || exam) return;
+    if (!saved) { if (!ctx.isSettings()) intro(); return; }
+    exam = saved; lastAnnounced = null; message = null;
+    if (expired(exam) || exam.submitting) finish(expired(exam));
+    else { if (!ctx.isSettings()) openQuestion(); flush(); }
   }
 
   /* ---------- helpers ---------- */
@@ -61,17 +136,26 @@
   /** Ask the server for a new exam: it draws the items. Nothing is drawn or scored here. */
   async function startNew() {
     if (busy || !signedIn()) { intro(); return; }
+    const previous = exam?.done ? null : pending && pending.session;
     busy = 'starting'; message = null; intro();
+    const requestedAt = Date.now();
     const r = await ctx.sync.rpc('exam_start', { p_blueprint: BP.id });
-    busy = null;
-    if (!r.ok) { message = errorKey(r.error); if (ctx.inExam() && !ctx.isSettings()) intro(); return; }
+    if (!r.ok) { busy = null; message = errorKey(r.error); if (ctx.inExam() && !ctx.isSettings()) intro(); return; }
     const d = r.data || {}, ids = Array.isArray(d.items) ? d.items : [];
     // the server drew from its copy of the bank; if this page's bundle is older it cannot show every item
-    if (!d.session || typeof d.session !== 'string' || new Set(ids).size !== BP.total || ids.length !== BP.total || !ids.every(id => byId.has(id))) { message = 'errBank'; if (ctx.inExam() && !ctx.isSettings()) intro(); return; }
-    exam = { session: d.session, itemIds: ids, optionOrder: orderFor(d.session, ids), answers: {}, unsent: {}, flags: {}, i: 0,
-             startedAt: Date.now(), done: false, view: 'question' };
-    persist(); lastAnnounced = null;
-    if (ctx.inExam() && !ctx.isSettings()) question();
+    if (!d.session || typeof d.session !== 'string' || new Set(ids).size !== BP.total || ids.length !== BP.total || !ids.every(id => byId.has(id))) { busy = null; message = 'errBank'; if (ctx.inExam() && !ctx.isSettings()) intro(); return; }
+    const start = typeof d.started_at === 'string' ? Date.parse(d.started_at) : NaN;
+    if (!Number.isFinite(start)) { busy = null; message = 'errServer'; if (ctx.inExam() && !ctx.isSettings()) intro(); return; }
+    // Creation must fall within this RPC. If the clocks disagree, count the
+    // whole request on this clock rather than grant extra time on delivery.
+    const startedAt = start >= requestedAt && start <= Date.now() ? start : requestedAt;
+    const fresh = { session: d.session, itemIds: ids, optionOrder: orderFor(d.session, ids), answers: {}, unsent: {}, flags: {}, i: 0,
+             startedAt, done: false, view: 'question' };
+    exam = await transaction(previous, 'replace', fresh);
+    busy = null; lastAnnounced = null;
+    if (!exam) { if (ctx.inExam() && !ctx.isSettings()) intro(); return; }
+    if (expired(exam)) finish(true);
+    else if (ctx.inExam() && !ctx.isSettings()) openQuestion();
   }
 
   /** Try one answer first (the session may have closed), then drain distinct questions
@@ -80,33 +164,50 @@
     const current = exam;
     sendChain = sendChain.then(async () => {
       if (exam !== current || current.closed || current.done) return;
-      const ids = Object.keys(current.unsent);
-      for (let size = 1; ids.length; size = 4) {
-        const saved = await Promise.all(ids.splice(0, size).map(async id => {
-          const opt = current.unsent[id];
+      const latestBeforeSend = await transaction(current.session, 'resume');
+      if (exam !== current || (!current.submitting && (!latestBeforeSend || latestBeforeSend.submitting))) return;
+      const queue = Object.entries((latestBeforeSend || current).unsent);
+      if (!queue.length) return;
+      const sent = {};
+      let closed = false;
+      for (let size = 1; queue.length; size = 4) {
+        const saved = await Promise.all(queue.splice(0, size).map(async ([id, opt]) => {
           const r = await ctx.sync.rpc('exam_answer', { p_session: current.session, p_item: id, p_option: opt });
-          if (r.ok && current.unsent[id] === opt) delete current.unsent[id];
-          if (r.error === 'closed') current.closed = true;
+          if (r.ok) sent[id] = opt;
+          if (r.error === 'closed') closed = true;
           return r.ok;
         }));
-        if (exam !== current) return;
         if (saved.includes(false)) break;
       }
-      persist(); showSaveState();
+      // An acknowledgement must not erase a later edit, even from another tab.
+      function acknowledge(s) {
+        for (const [id, opt] of Object.entries(sent)) if (s.unsent[id] === opt) delete s.unsent[id];
+        if (closed) s.closed = true;
+      }
+      const latest = await transaction(current.session, 'ack', acknowledge);
+      if (exam !== current) return;
+      if (latest) {
+        current.answers = latest.answers; current.unsent = latest.unsent; current.closed = latest.closed;
+      } else acknowledge(current);
+      showSaveState();
       // The server can close the session before the device clock reaches zero.
       if (current.closed && !busy) setTimeout(() => { if (exam === current && !current.timeUp) finish(true); }, 0);
     });
     return sendChain.then(() => exam === current && Object.keys(current.unsent).length === 0);
   }
   function choose(opt) {
-    const id = q().id; exam.answers[id] = opt; exam.unsent[id] = opt; question();
-    const b = ctx.app.querySelector('.choice.picked'); if (b) b.focus();
-    flush();
+    const id = q().id;
+    showSaveState('pending');
+    edit(s => { s.answers[id] = opt; s.unsent[id] = opt; }, true);
   }
   function saveState() { if (!exam) return 'ok'; const n = Object.keys(exam.unsent).length; return n === 0 ? 'ok' : exam.closed ? 'failed' : 'pending'; }
-  function showSaveState() {
+  function saveText(st) {
+    if (st === 'ok' && exam.damaged) return E('damaged');
+    return E(st === 'ok' ? 'saveOk' : st === 'pending' ? 'savePending' : 'saveFailed');
+  }
+  function showSaveState(st = saveState()) {
     const el = document.getElementById('exsave'); if (!el) return;
-    const st = saveState(); el.dataset.exsave = st; el.textContent = E(st === 'ok' ? 'saveOk' : st === 'pending' ? 'savePending' : 'saveFailed');
+    el.dataset.exsave = st; el.textContent = saveText(st);
   }
 
   /* ---------- screens ---------- */
@@ -116,7 +217,7 @@
     ctx.storage.removeItem(OLD_KEY);
     const hist = (ctx.load().exams || []).filter(h => h.verified === true).slice(-5).reverse();   // only results the server computed
     const small = Bank.items.length < BP.total * 3;
-    const ended = saved && expired(saved);
+    const ended = saved && (expired(saved) || saved.submitting);
     ctx.app.innerHTML = `<section class="exintro">
       <button class="ghost" data-ex="menu"><span class="arrow" aria-hidden="true">←</span> ${E('toMenu')}</button>
       <h2>🎓 ${E('title')}</h2>
@@ -128,13 +229,19 @@
         : `${root.navigator && root.navigator.onLine === false ? `<p class="note" data-exgate="offline">${E('offline')}</p>` : ''}
           ${message ? `<p class="note" role="alert" data-exerror>${E(message)}</p>` : ''}
           ${busy === 'starting' ? `<p class="muted" data-exbusy>${E('starting')}</p>`
-          : saved ? `<div class="resume"><p>${ended ? E('expired') : E('resumeInfo') + ' ' + E('timeLeft') + ': ' + fmt(Core.secondsLeft(BP, saved.startedAt, Date.now()))}</p>
+          : saved ? `<div class="resume"><p>${ended ? E(saved.submitting && !expired(saved) ? 'submitted' : 'expired') : E('resumeInfo') + ' ' + E('timeLeft') + ': ' + fmt(Core.secondsLeft(BP, saved.startedAt, Date.now()))}</p>
             <button class="primary" data-ex="resume">${E(ended ? 'finish' : 'resume')}</button>
-            <button class="ghost" data-ex="new">${E('startNew')}</button></div>`
+            ${saved.submitting && !expired(saved) ? '' : `<button class="ghost" data-ex="new">${E('startNew')}</button>`}</div>`
           : `<button class="primary" data-ex="new">${E('start')}</button>`}`}
       ${hist.length ? `<section class="exhist"><h3>${E('history')}</h3><ul>${hist.map(h => `<li><span>${new Date(h.at).toLocaleDateString(L())}</span><b>${h.correct}/${h.total}</b><span class="${h.pass ? 'pass' : 'fail'}">${h.pass ? E('passedShort') : E('failedShort')}</span></li>`).join('')}</ul></section>` : ''}
     </section>`;
     pending = saved; exam = null;
+  }
+
+  function openQuestion() {
+    question();
+    root.scrollTo(0, 0);
+    root.Board.focusOn(ctx.app.querySelector('#questionStem'));
   }
 
   function question() {
@@ -146,8 +253,8 @@
         <span class="exqn">${E('qOf')} ${exam.i + 1} ${E('of')} ${exam.itemIds.length}</span>
         <span class="extimer" id="extimer" role="timer" aria-live="off" aria-label="${E('timeLeft')}">⏱ ${fmt(secondsLeft())}</span>
       </div>
-      <p class="exsave muted" id="exsave" data-exsave="${saveState()}" aria-live="polite">${E(saveState() === 'ok' ? 'saveOk' : saveState() === 'pending' ? 'savePending' : 'saveFailed')}</p>
-      <div class="prog" role="progressbar" aria-label="${E('answered')}" aria-valuemin="0" aria-valuemax="${exam.itemIds.length}" aria-valuenow="${answeredCount()}"><i style="width:${(answeredCount() / exam.itemIds.length) * 100}%"></i></div>
+      <p class="exsave muted" id="exsave" data-exsave="${saveState()}" aria-live="polite">${saveText(saveState())}</p>
+      ${exam.damaged ? '' : `<div class="prog" role="progressbar" aria-label="${E('answered')}" aria-valuemin="0" aria-valuemax="${exam.itemIds.length}" aria-valuenow="${answeredCount()}"><i style="width:${(answeredCount() / exam.itemIds.length) * 100}%"></i></div>`}
       <h2 class="exstem" id="questionStem">${tx(item.stem)}</h2>
       <div class="choices" role="group" aria-labelledby="questionStem">
         ${order.map((id, n) => `<button type="button" class="choice${chosen === id ? ' picked' : ''}" aria-pressed="${chosen === id}" data-opt="${id}"><span class="ctext">${tx(optText(id))}</span><kbd aria-hidden="true">${n + 1}</kbd></button>`).join('')}
@@ -163,31 +270,32 @@
       </div>
       <p id="exlive" class="sr" aria-live="polite"></p>
     </section>`;
-    persist(); startTick();
+    startTick();
   }
 
   function overview(confirm) {
     screen = 'overview'; exam.view = 'overview';
-    const ended = expired(exam);
+    const ended = expired(exam) || exam.submitting;
     const un = exam.itemIds.length - answeredCount();
     ctx.app.innerHTML = `<section class="exam">
       <div class="exbar"><h2 class="exqn" id="overviewTitle">${E('overview')}</h2><span class="extimer" id="extimer" role="timer" aria-live="off" aria-label="${E('timeLeft')}">⏱ ${fmt(secondsLeft())}</span></div>
-      <p class="exsum"><b>${answeredCount()}</b> ${E('answered')} · <b>${un}</b> ${E('unansweredN')} · <b>${flaggedCount()}</b> ${E('flaggedN')}</p>
+      ${exam.damaged ? `<p class="note" role="alert">${E('damaged')}</p>` : ''}
+      ${exam.damaged ? '' : `<p class="exsum"><b>${answeredCount()}</b> ${E('answered')} · <b>${un}</b> ${E('unansweredN')} · <b>${flaggedCount()}</b> ${E('flaggedN')}</p>`}
       <div class="grid" role="group" aria-labelledby="overviewTitle">${exam.itemIds.map((id, n) => {
         const cls = ['cell', exam.answers[id] ? 'done' : '', exam.flags[id] ? 'flag' : '', n === exam.i ? 'cur' : ''].join(' ');
-        return `<button type="button" aria-current="${n === exam.i}" class="${cls}" data-goto="${n}"${busy || ended ? ' disabled' : ''} aria-label="${E('qOf')} ${n + 1}${exam.answers[id] ? ', ' + E('answered') : ', ' + E('noAnswer')}${exam.flags[id] ? ', ' + E('flaggedN') : ''}">${n + 1}</button>`;
+        return `<button type="button" aria-current="${n === exam.i}" class="${cls}" data-goto="${n}"${busy || ended ? ' disabled' : ''} aria-label="${E('qOf')} ${n + 1}${exam.answers[id] ? ', ' + E('answered') : exam.damaged ? '' : ', ' + E('noAnswer')}${exam.flags[id] ? ', ' + E('flaggedN') : ''}">${n + 1}</button>`;
       }).join('')}</div>
       ${message ? `<p class="note" role="alert" data-exerror>${E(message)}</p>` : ''}
       ${busy === 'finishing' ? `<p class="muted" data-exbusy>${E('finishing')}</p>`
-        : ended ? `<p>${E('expired')}</p><button class="primary" data-ex="finish-yes">${E('finish')}</button>
+        : ended ? `<p>${E(expired(exam) ? 'expired' : 'submitted')}</p><button class="primary" data-ex="finish-yes">${E('finish')}</button>
           <button class="ghost" data-ex="menu">${E('toMenu')}</button>`
         : confirm ? `<div class="confirm" role="alertdialog" aria-labelledby="cft"><h3 id="cft">${E('confirmTitle')}</h3>
-         <p>${un} ${E('unansweredN')} · ${flaggedCount()} ${E('flaggedN')}. ${E('confirmBody')}</p>
+         <p>${exam.damaged ? '' : `${un} ${E('unansweredN')} · ${flaggedCount()} ${E('flaggedN')}. `}${E('confirmBody')}</p>
          <button class="primary" data-ex="finish-yes">${E('confirmYes')}</button>
          <button class="ghost" data-ex="overview">${E('confirmNo')}</button></div>`
         : `<div class="exfoot"><button class="ghost" data-ex="back">${E('backToQuestion')}</button><button class="primary small" data-ex="finish">${E('finish')}</button></div>`}
     </section>`;
-    persist(); startTick();
+    startTick();
     const f = ctx.app.querySelector('.confirm button'); if (f) f.focus();
   }
 
@@ -196,7 +304,15 @@
     stopTick();
     if (!exam || exam.done || busy) return;
     exam.timeUp = !!timeUp || !!expired(exam);
-    busy = 'finishing'; message = null; exam.view = 'overview'; persist();
+    busy = 'finishing'; message = null;
+    const current = exam;
+    const frozen = await transaction(current.session, 'submit', s => {
+      s.submitting = true; s.timeUp = current.timeUp || !!expired(s);
+    });
+    if (exam !== current) { busy = null; return; }
+    // A replaced test can still be marked, but no longer owns the resume slot.
+    if (frozen) Object.assign(current, frozen);
+    current.submitting = true;
     if (ctx.inExam() && !ctx.isSettings()) overview(true);
     const saved = await flush();
     if (!exam) { busy = null; return; }
@@ -229,12 +345,14 @@
       previous: review.filter(x => exam.unsent[x.item] && x.chosen != null && x.chosen !== exam.unsent[x.item]).length
     };
     exam.done = true; exam.endedAt = Math.min(Date.now(), exam.startedAt + BP.minutes * 60000);
-    const row = { at: exam.endedAt, correct: d.score, total: d.total, pass: d.passed === true, verified: true };
+    const row = { session: d.session, at: exam.endedAt, correct: d.score, total: d.total, pass: d.passed === true, verified: true };
     await ctx.save(p => {
+      if ((p.exams || []).some(h => h.session === row.session)) return;
       p.exams = (p.exams || []).concat([row]).slice(-20);
       p.best.exam = Math.max(p.best.exam || 0, d.score);
     });
-    busy = null; persist();
+    await transaction(current.session, 'remove');
+    busy = null;
     if (ctx.inExam() && !ctx.isSettings()) result();
   }
 
@@ -275,7 +393,7 @@
   /* ---------- clock ---------- */
   function startTick() {
     stopTick();
-    if (busy || exam.closed || exam.timeUp) return;
+    if (busy || exam.submitting || exam.closed || exam.timeUp) return;
     tick = setInterval(() => {
       if (!exam || exam.done) { stopTick(); return; }
       const s = secondsLeft();
@@ -290,21 +408,25 @@
   function stopTick() { if (tick) { clearInterval(tick); tick = null; } }
 
   /* ---------- actions ---------- */
-  function go(n) { exam.i = Math.max(0, Math.min(exam.itemIds.length - 1, n)); question(); }
+  function go(n) {
+    exam.i = Math.max(0, Math.min(exam.itemIds.length - 1, n));
+    openQuestion();
+    edit();
+  }
   function render() {
     if (!exam) { if (screen === 'none') return; intro(); return; }
     if (exam.done) { result(); return; }
-    if (busy || exam.timeUp || exam.closed) { overview(true); return; }
+    if (busy || exam.submitting || exam.timeUp || exam.closed) { overview(true); return; }
     if (secondsLeft() <= 0) { finish(true); return; }
     if (exam.view === 'overview') overview(!!message); else question();
   }
 
   function onClick(e) {
     if (!ctx.inExam() || ctx.isSettings() || busy) return;
-    if (exam && !exam.done && expired(exam)) {
+    if (exam && !exam.done && (exam.submitting || expired(exam))) {
       const action = e.target.closest('[data-ex]');
       if (action && action.dataset.ex === 'menu') ctx.home();
-      else if (!exam.timeUp || (action && action.dataset.ex === 'finish-yes')) finish(true);
+      else if ((!exam.submitting && !exam.timeUp) || action?.dataset.ex === 'finish-yes') finish(expired(exam));
       return;
     }
     const opt = e.target.closest('[data-opt]');
@@ -316,33 +438,30 @@
       case 'menu': ctx.home(); break;
       case 'new': startNew(); break;
       case 'signin': if (ctx.openAccount) ctx.openAccount(); break;
-      case 'resume':
-        exam = pending; lastAnnounced = null; message = null;
-        if (expired(exam)) finish(true);
-        else { question(); flush(); }
-        break;
+      case 'resume': resume(); break;
       case 'prev': go(exam.i - 1); break;
       case 'next': go(exam.i + 1); break;
-      case 'flag': exam.flags[q().id] = !exam.flags[q().id]; if (!exam.flags[q().id]) delete exam.flags[q().id]; question(); break;
+      case 'flag': flag(); break;
       case 'overview': overview(); break;
-      case 'back': question(); break;
+      case 'back': openQuestion(); break;
       case 'finish': overview(true); break;
       case 'finish-yes': finish(exam.timeUp); break;
     }
   }
 
   function onKey(e) {
-    if (!ctx.inExam() || ctx.isSettings() || screen !== 'question' || !exam || exam.done || busy || expired(exam)) return;
+    if (!ctx.inExam() || ctx.isSettings() || screen !== 'question' || !exam || exam.done || busy || exam.submitting || expired(exam)) return;
     if (/^[1-4]$/.test(e.key)) { const order = exam.optionOrder[q().id]; const id = order[Number(e.key) - 1]; if (id) choose(id); }
     else if (e.key === 'ArrowRight') { e.preventDefault(); go(exam.i + 1); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); go(exam.i - 1); }
-    else if (e.key === 'f' || e.key === 'F') { exam.flags[q().id] = !exam.flags[q().id]; if (!exam.flags[q().id]) delete exam.flags[q().id]; question(); }
+    else if (e.key === 'f' || e.key === 'F') { flag(); }
   }
 
   function init(c) {
     ctx = c;
     ctx.app.addEventListener('click', onClick);
     document.addEventListener('keydown', onKey);
+    root.addEventListener('pagehide', saveWaiting);
     root.addEventListener('online', () => {
       if (exam && !exam.done && exam.timeUp && !busy && message) finish(true);
     });
