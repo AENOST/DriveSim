@@ -21,6 +21,7 @@
   warning.setAttribute('role', 'alert');
   warning.dataset.storageWarning = '';
   warning.hidden = !!disk;
+  warning.style.cssText = 'width:fit-content;max-width:100%;margin:12px auto 0;padding:0 16px';
   app.before(warning);
 
   // Chromium can grant the lock before another tab sees the previous write.
@@ -483,6 +484,7 @@
   const backup = BACKUP + storage.id();
   const roundWarning = document.createElement('p');
   roundWarning.setAttribute('role', 'alert');
+  roundWarning.style.cssText = warning.style.cssText;
   roundWarning.hidden = true;
   app.before(roundWarning);
 

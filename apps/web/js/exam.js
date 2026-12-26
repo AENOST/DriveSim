@@ -181,18 +181,22 @@
       const queue = Object.entries((latestBeforeSend || current).unsent);
       const sent = {};
       let closed = !!latestBeforeSend?.closed;
-      for (const [id, opt] of queue) {
-        if (closed || exam !== current) break;
-        const r = await ctx.sync.rpc('exam_answer', { p_session: current.session, p_item: id, p_option: opt });
-        if (!r.ok) { closed = r.error === 'closed'; break; }
-        sent[id] = opt;
+      // One answer first (the session may have closed), then a few at a time: they are all different questions.
+      for (let size = 1; queue.length && !closed && exam === current; size = 4) {
+        const saved = await Promise.all(queue.splice(0, size).map(async ([id, opt]) => {
+          const r = await ctx.sync.rpc('exam_answer', { p_session: current.session, p_item: id, p_option: opt });
+          if (r.ok) sent[id] = opt;
+          if (r.error === 'closed') closed = true;
+          return r.ok;
+        }));
+        if (saved.includes(false)) break;
       }
       // An acknowledgement must not erase a later edit, even from another tab.
       function acknowledge(s) {
         for (const [id, opt] of Object.entries(sent)) if (s.unsent[id] === opt) delete s.unsent[id];
         if (closed) s.closed = true;
       }
-      const latest = queue.length ? await transaction(current.session, 'ack', acknowledge) : latestBeforeSend;
+      const latest = closed || Object.keys(sent).length ? await transaction(current.session, 'ack', acknowledge) : latestBeforeSend;
       if (exam !== current) return;
       if (latest) {
         current.answers = latest.answers; current.unsent = latest.unsent; current.closed = latest.closed;

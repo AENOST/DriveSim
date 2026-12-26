@@ -75,6 +75,31 @@ with sync_playwright() as p:
     pg.add_init_script('if (!sessionStorage.once) { sessionStorage.once = 1; sessionStorage["drivesim.round.v1"] = JSON.stringify({ area: null, round: { mode: "quiz", i: 0, items: [{ id: "gone" }] } }); }')
     pg.reload(); pg.wait_for_timeout(300)
     check('a round whose questions no longer exist is dropped quietly', pg.locator('.modes').count() == 1)
+    pg.context.close()
+
+    # A damaged copy is dropped, and never gives a pass or a point.
+    HURT = 'if (sessionStorage.hurt) { delete sessionStorage.hurt; const k = "drivesim.round.v1", o = JSON.parse(sessionStorage[k]), r = o.round; %s; sessionStorage[k] = JSON.stringify(o); }'
+    for name, mode, start, hurt in (('a level cut down to one question', 'roadmap', '[data-rmlevel]:not([disabled])', 'r.itemIds.length = 1'),
+                                    ('a short timed test without its start time', 'blitz', '[data-pr=start]', 'delete r.startedAt'),
+                                    ('a sign question with an option that is gone', 'signs', None, 'r.items[0].opts[r.items[0].opts[0] === r.items[0].id ? 1 : 0] = "gone"')):
+        pg = fresh(); pg.click(f'.modes [data-mode={mode}]')
+        if start: pg.click(start)
+        if mode == 'roadmap': pg.click('[data-rm=start]')
+        pg.wait_for_selector('.choice'); pg.evaluate('() => { sessionStorage.hurt = 1; }')
+        pg.add_init_script(HURT % hurt); pg.reload(); pg.wait_for_selector('.modes')
+        check(f'{name} is dropped, and nothing is counted', pg.locator('.choice').count() == 0 and sum(pg.evaluate(SAVED)) == 0)
+        pg.context.close()
+
+    # The same finished quiz in two tabs gives its points once.
+    pg = fresh(); pg.click('.modes [data-mode=quiz]')
+    for i in range(10):
+        pg.locator('.choice').first.click(); pg.wait_for_selector('[data-act=next]')
+        if i < 9: pg.click('[data-act=next]')
+    pg.evaluate("() => { dispatchEvent(new Event('pagehide')); }"); XP = "() => JSON.parse(localStorage['drivesim.v1']).xp"
+    with pg.expect_popup() as copy: pg.evaluate('() => { window.open(location.href); }')
+    copy = copy.value; copy.click('[data-act=next]'); copy.wait_for_timeout(500); once = copy.evaluate(XP)
+    pg.click('[data-act=next]'); pg.wait_for_timeout(500)
+    check(f'a copied tab gives the points of a quiz once ({once})', once > 0 and pg.evaluate(XP) == once)
     check('no page errors', not errs)
     b.close()
 if errs: print(errs)

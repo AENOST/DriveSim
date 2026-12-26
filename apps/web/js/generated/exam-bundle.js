@@ -570,7 +570,8 @@
       for (const k of new Set([...Object.keys(a.days), ...Object.keys(b.days)])) days[k] = Math.max(a.days[k] || 0, b.days[k] || 0);
       out.days = trimDays(days);
       const retained = Object.values(out.days).reduce((sum, n) => sum + n, 0);
-      out.answered = Math.max(a.answered, b.answered, retained);
+      // Every seen question was answered at least once, so two devices used on the same day count at least that many.
+      out.answered = Math.max(a.answered, b.answered, retained, out.seen.length);
       // Levels: the best score and the pass flag only ever grow (same reasoning as days above — max keeps a
       // repeated sync idempotent), so merging twice, or in either order, can never cost a learner a pass.
       const levels = {};
