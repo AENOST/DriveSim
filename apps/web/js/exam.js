@@ -82,16 +82,20 @@
     if (!saved) { exam = null; stopTick(); if (!ctx.isSettings()) intro(); return; }
     Object.assign(current, saved, { i: current.i, view: current.view });
     if (current.submitting || expired(current)) { if (!ctx.isSettings()) render(); return; }
-    if (change && screen === 'question' && !ctx.isSettings()) {
+    if (picked && screen === 'question' && !ctx.isSettings()) {
       question();
-      if (picked && i === current.i) ctx.app.querySelector('.choice.picked')?.focus();
+      if (i === current.i) ctx.app.querySelector('.choice.picked')?.focus();
     }
     if (picked) flush();
   }
 
   function flag() {
-    const id = q().id;
-    edit(s => { if (s.flags[id]) delete s.flags[id]; else s.flags[id] = true; });
+    const id = q().id, flagged = !exam.flags[id];
+    function apply(s) { if (flagged) s.flags[id] = true; else delete s.flags[id]; }
+    // Give immediate feedback even while another tab holds the lock.
+    apply(exam);
+    question();
+    edit(apply);
   }
 
   async function resume() {
@@ -185,6 +189,7 @@
   }
   function choose(opt) {
     const id = q().id;
+    showSaveState('pending');
     edit(s => { s.answers[id] = opt; s.unsent[id] = opt; }, true);
   }
   function saveState() { if (!exam) return 'ok'; const n = Object.keys(exam.unsent).length; return n === 0 ? 'ok' : exam.closed ? 'failed' : 'pending'; }
@@ -192,9 +197,9 @@
     if (st === 'ok' && exam.damaged) return E('damaged');
     return E(st === 'ok' ? 'saveOk' : st === 'pending' ? 'savePending' : 'saveFailed');
   }
-  function showSaveState() {
+  function showSaveState(st = saveState()) {
     const el = document.getElementById('exsave'); if (!el) return;
-    const st = saveState(); el.dataset.exsave = st; el.textContent = saveText(st);
+    el.dataset.exsave = st; el.textContent = saveText(st);
   }
 
   /* ---------- screens ---------- */
@@ -241,7 +246,7 @@
         <span class="extimer" id="extimer" role="timer" aria-live="off" aria-label="${E('timeLeft')}">⏱ ${fmt(secondsLeft())}</span>
       </div>
       <p class="exsave muted" id="exsave" data-exsave="${saveState()}" aria-live="polite">${saveText(saveState())}</p>
-      <div class="prog" role="progressbar" aria-label="${E('answered')}" aria-valuemin="0" aria-valuemax="${exam.itemIds.length}" aria-valuenow="${answeredCount()}"><i style="width:${(answeredCount() / exam.itemIds.length) * 100}%"></i></div>
+      ${exam.damaged ? '' : `<div class="prog" role="progressbar" aria-label="${E('answered')}" aria-valuemin="0" aria-valuemax="${exam.itemIds.length}" aria-valuenow="${answeredCount()}"><i style="width:${(answeredCount() / exam.itemIds.length) * 100}%"></i></div>`}
       <h2 class="exstem" id="questionStem">${tx(item.stem)}</h2>
       <div class="choices" role="group" aria-labelledby="questionStem">
         ${order.map((id, n) => `<button type="button" class="choice${chosen === id ? ' picked' : ''}" aria-pressed="${chosen === id}" data-opt="${id}"><span class="ctext">${tx(optText(id))}</span><kbd aria-hidden="true">${n + 1}</kbd></button>`).join('')}
@@ -267,17 +272,17 @@
     ctx.app.innerHTML = `<section class="exam">
       <div class="exbar"><h2 class="exqn" id="overviewTitle">${E('overview')}</h2><span class="extimer" id="extimer" role="timer" aria-live="off" aria-label="${E('timeLeft')}">⏱ ${fmt(secondsLeft())}</span></div>
       ${exam.damaged ? `<p class="note" role="alert">${E('damaged')}</p>` : ''}
-      <p class="exsum"><b>${answeredCount()}</b> ${E('answered')} · <b>${un}</b> ${E('unansweredN')} · <b>${flaggedCount()}</b> ${E('flaggedN')}</p>
+      ${exam.damaged ? '' : `<p class="exsum"><b>${answeredCount()}</b> ${E('answered')} · <b>${un}</b> ${E('unansweredN')} · <b>${flaggedCount()}</b> ${E('flaggedN')}</p>`}
       <div class="grid" role="group" aria-labelledby="overviewTitle">${exam.itemIds.map((id, n) => {
         const cls = ['cell', exam.answers[id] ? 'done' : '', exam.flags[id] ? 'flag' : '', n === exam.i ? 'cur' : ''].join(' ');
-        return `<button type="button" aria-current="${n === exam.i}" class="${cls}" data-goto="${n}"${busy || ended ? ' disabled' : ''} aria-label="${E('qOf')} ${n + 1}${exam.answers[id] ? ', ' + E('answered') : ', ' + E('noAnswer')}${exam.flags[id] ? ', ' + E('flaggedN') : ''}">${n + 1}</button>`;
+        return `<button type="button" aria-current="${n === exam.i}" class="${cls}" data-goto="${n}"${busy || ended ? ' disabled' : ''} aria-label="${E('qOf')} ${n + 1}${exam.answers[id] ? ', ' + E('answered') : exam.damaged ? '' : ', ' + E('noAnswer')}${exam.flags[id] ? ', ' + E('flaggedN') : ''}">${n + 1}</button>`;
       }).join('')}</div>
       ${message ? `<p class="note" role="alert" data-exerror>${E(message)}</p>` : ''}
       ${busy === 'finishing' ? `<p class="muted" data-exbusy>${E('finishing')}</p>`
         : ended ? `<p>${E(expired(exam) ? 'expired' : 'submitted')}</p><button class="primary" data-ex="finish-yes">${E('finish')}</button>
           <button class="ghost" data-ex="menu">${E('toMenu')}</button>`
         : confirm ? `<div class="confirm" role="alertdialog" aria-labelledby="cft"><h3 id="cft">${E('confirmTitle')}</h3>
-         <p>${un} ${E('unansweredN')} · ${flaggedCount()} ${E('flaggedN')}. ${E('confirmBody')}</p>
+         <p>${exam.damaged ? '' : `${un} ${E('unansweredN')} · ${flaggedCount()} ${E('flaggedN')}. `}${E('confirmBody')}</p>
          <button class="primary" data-ex="finish-yes">${E('confirmYes')}</button>
          <button class="ghost" data-ex="overview">${E('confirmNo')}</button></div>`
         : `<div class="exfoot"><button class="ghost" data-ex="back">${E('backToQuestion')}</button><button class="primary small" data-ex="finish">${E('finish')}</button></div>`}
