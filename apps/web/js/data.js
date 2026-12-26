@@ -470,6 +470,7 @@
    * 4. UI STRINGS
    * ------------------------------------------------------------------ */
   const UI = {
+    savingProgress: T('Sparar framsteg …', 'Saving progress …'),
     storageWarning: T('Webbläsaren kan inte spara dina framsteg. Om du laddar om eller stänger sidan kan du förlora dem.', 'Your browser cannot save progress. Reloading or closing this page may lose your changes.'),
     pageTitle: T('DriveSim – Svenska trafikregler', 'DriveSim – Swedish traffic rules'),
     sub: T('Lär dig svenska trafikregler – genom att spela.', 'Learn Swedish traffic rules – by playing.'),

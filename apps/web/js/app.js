@@ -71,20 +71,29 @@
       } catch (e) { if (entered) throw e; } // Lock access denied. Never replay a mutation.
       return write();
     },
+    keys(prefix) {
+      try { return disk ? Object.keys(disk).filter(k => k.startsWith(prefix)) : []; }
+      catch (e) { warning.hidden = false; return []; }
+    },
     getItem(key) {
       if (!memory.has(key) && disk) {
         try { return disk.getItem(key); } catch (e) { warning.hidden = false; memory.set(key, null); }
       }
       return memory.get(key) || null;
     },
-    setItem(key, value) {
-      if (!memory.has(key) && disk) {
+    writeDisk(key, value) {
+      if (disk) {
         try {
           if (value === null) disk.removeItem(key); else disk.setItem(key, value);
-          return;
+          return true;
         } catch (e) { warning.hidden = false; }
       }
+      return false;
+    },
+    setItem(key, value) {
+      if (!memory.has(key) && this.writeDisk(key, value)) return true;
       memory.set(key, value);
+      return false;
     },
     removeItem(key, ownsDisk) {
       // A quota failure may leave both a visit-only copy and an older disk copy.
@@ -776,7 +785,7 @@
 
   X.init({ storage, load, app, t, ex: k => t(D.UI.ex[k]), save, lang: () => lang, home, inExam: () => area === 'exam', isSettings: () => inSettings || inTeacher, sync: SY, openAccount: () => settings('account') });
   PR.init({ storage, markDirty: SY.markDirty, app, t, save, lang: () => lang, home, active: () => area === 'weak' || area === 'blitz', isSettings: () => inSettings || inTeacher, onSessionDone: syncNow });
-  RM.init({ getLearner: PR.getLearner, updateLearner: PR.updateLearner, app, t, lang: () => lang, home, active: () => area === 'roadmap', isSettings: () => inSettings || inTeacher, onSessionDone: syncNow });
+  RM.init({ getLearner: PR.getLearner, recordAnswer: PR.recordAnswer, app, t, lang: () => lang, home, active: () => area === 'roadmap', isSettings: () => inSettings || inTeacher, onSessionDone: syncNow });
   AC.init({ app, t, sync: SY, lang: () => lang, inSettings: () => inSettings, redraw: () => { if (inSettings) settings(setPage); }, syncNow, openSettings: () => settings('account'), onProfileChange: () => { SC.forget(); CH.forget(); if (!inSettings && !area && !run) home(); } });
   SC.init({ app, t, sync: SY, lang: () => lang, redraw: () => { if (inTeacher) teacherView(); else if (inSettings) settings(setPage); } });
   // Unlike school.js's redraw, chat's unread count is also shown on the home page now (the messages
@@ -788,6 +797,8 @@
   const returnHash = location.hash;
   if (/access_token=|error_code=/.test(returnHash)) history.replaceState(null, '', location.pathname + location.search);
   header();
-  home();
-  if (/access_token=|error_code=/.test(returnHash)) AC.handleLink(returnHash); else syncNow();                                           // pick up progress from other devices (no-op when signed out)
+  PR.recover().then(() => {
+    home();
+    if (/access_token=|error_code=/.test(returnHash)) AC.handleLink(returnHash); else syncNow();
+  });
 })();

@@ -25,16 +25,57 @@
   let estimate;            // cached readiness for the screen being shown (null = not enough data)
 
   /* ---------- persistence ---------- */
-  function load() { try { return L.sanitize(JSON.parse(ctx.storage.getItem(KEY))); } catch (e) { return L.emptyLearner(); } }
-  // Serialize the entire read/change/write across tabs. No network work inside the lock.
-  function updateLearner(change, fromSync) {
-    function write() {
-      learner = change(load());
-      ctx.storage.setItem(KEY, JSON.stringify(learner));
-      if (!fromSync) ctx.markDirty();
+  const PENDING = KEY + '.pending.';
+  function read(key) { try { return JSON.parse(ctx.storage.getItem(key)); } catch (e) { return null; } }
+  function load() { return L.sanitize(read(KEY)); }
+
+  function applyAnswer(l, op) {
+    const item = byId.get(op.item);
+    if (!item || !item.options.some(o => o.id === op.option) || !Number.isSafeInteger(op.at)) return l;
+    const next = L.record(l, item, op.option === item.correct, op.at);
+    if (!op.level || !Number.isInteger(op.percent) || op.percent < 0 || op.percent > 100) return next;
+    return L.recordLevel(next, op.level, op.percent, Core.roadmap.isPass(op.percent));
+  }
+
+  // Read pending keys again *inside* the learner lock. Commit their receipts in
+  // the same write as the counts, so closing before cleanup cannot count twice.
+  // sanitize() strips the local receipts before sync. Retire them once the
+  // corresponding pending keys are gone, including on a later sync write.
+  function updateLearner(keys, change) {
+    return ctx.storage.update(KEY, () => {
+      const raw = read(KEY);
+      learner = L.sanitize(raw);
+      const applied = new Set(Array.isArray(raw?.applied) ? raw.applied.filter(k =>
+        typeof k === 'string' && k.startsWith(PENDING) && ctx.storage.getItem(k)) : []);
+      const pending = keys.map(key => ({ key, op: read(key) })).filter(x => x.op)
+        .sort((a, b) => a.op.at - b.op.at);
+      if (!pending.length && !change) return learner;
+      for (const { key, op } of pending) {
+        if (!applied.has(key)) learner = applyAnswer(learner, op);
+        applied.add(key);
+      }
+      if (change) learner = change(learner);
+      const local = applied.size ? { ...learner, applied: [...applied] } : learner;
+      if (ctx.storage.setItem(KEY, JSON.stringify(local))) {
+        for (const { key } of pending) ctx.storage.writeDisk(key, null);
+      }
+      if (pending.length) ctx.markDirty();
       return learner;
-    }
-    return ctx.storage.update(KEY, write);
+    });
+  }
+
+  function recover() {
+    const keys = ctx.storage.keys(PENDING);
+    return keys.length ? updateLearner(keys) : Promise.resolve();
+  }
+
+  function recordAnswer(item, option, level, percent) {
+    const op = { item: item.id, option, at: Date.now(), level, percent };
+    const key = PENDING + (root.crypto?.randomUUID?.() || op.at + '-' + Math.random());
+    // Write synchronously before waiting for a lock owned by another tab.
+    if (ctx.storage.writeDisk(key, JSON.stringify(op))) return updateLearner([key]);
+    ctx.markDirty();
+    return updateLearner([], l => applyAnswer(l, op));
   }
 
   /* ---------- helpers ---------- */
@@ -139,8 +180,10 @@
     const item = q();
     if (sess.answers[item.id] !== undefined || !item.options.some(o => o.id === optId)) return;
     sess.answers[item.id] = optId;
-    const current = sess, now = Date.now();
-    await updateLearner(l => L.record(l, item, optId === item.correct, now));
+    const current = sess;
+    const status = ctx.app.querySelector('#exlive');
+    status.classList.remove('sr'); status.textContent = tx(D.UI.savingProgress);
+    await recordAnswer(item, optId);
     if (sess !== current || sess.done || q() !== item) return;
     if (!ctx.isSettings()) question();
     if (kind === 'blitz') advance = setTimeout(next, 900);
@@ -251,7 +294,7 @@
 
   /** For sync: read the stored learner, or replace it with a merged one (also updates a session in progress). */
   function getLearner() { return load(); }
-  function setLearner(l) { return updateLearner(latest => L.merge(latest, l), true); }
+  function setLearner(l) { return updateLearner([], latest => L.merge(latest, l)); }
 
-  root.DSPractice = { init, open, render, leave, dueNow, getLearner, setLearner, updateLearner };
+  root.DSPractice = { init, open, render, leave, dueNow, getLearner, setLearner, recordAnswer, recover };
 })(typeof window !== 'undefined' ? window : globalThis);
