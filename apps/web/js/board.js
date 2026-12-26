@@ -167,6 +167,8 @@
     opts = opts || {};
     container.innerHTML = '';
     const svg = el('svg', { viewBox: '0 0 360 360', class: 'board', role: 'group', 'aria-label': opts.alt || '' }, container);
+    // Scroll anchoring may pick a road user to hold on to; the page then creeps along with the car as it drives.
+    svg.style.overflowAnchor = 'none';
     const defs = el('defs', {}, svg);
     // one arrow marker per colour
     Object.keys(COLORS).forEach(k => {
