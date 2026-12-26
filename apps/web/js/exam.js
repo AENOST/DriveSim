@@ -126,17 +126,24 @@
     if (busy || !signedIn()) { intro(); return; }
     const previous = exam?.done ? null : pending && pending.session;
     busy = 'starting'; message = null; intro();
+    const requestedAt = Date.now();
     const r = await ctx.sync.rpc('exam_start', { p_blueprint: BP.id });
     if (!r.ok) { busy = null; message = errorKey(r.error); if (ctx.inExam() && !ctx.isSettings()) intro(); return; }
     const d = r.data || {}, ids = Array.isArray(d.items) ? d.items : [];
     // the server drew from its copy of the bank; if this page's bundle is older it cannot show every item
     if (!d.session || typeof d.session !== 'string' || new Set(ids).size !== BP.total || ids.length !== BP.total || !ids.every(id => byId.has(id))) { busy = null; message = 'errBank'; if (ctx.inExam() && !ctx.isSettings()) intro(); return; }
+    const start = typeof d.started_at === 'string' ? Date.parse(d.started_at) : NaN;
+    if (!Number.isFinite(start)) { busy = null; message = 'errServer'; if (ctx.inExam() && !ctx.isSettings()) intro(); return; }
+    // Creation must fall within this RPC. If the clocks disagree, count the
+    // whole request on this clock rather than grant extra time on delivery.
+    const startedAt = start >= requestedAt && start <= Date.now() ? start : requestedAt;
     const fresh = { session: d.session, itemIds: ids, optionOrder: orderFor(d.session, ids), answers: {}, unsent: {}, flags: {}, i: 0,
-             startedAt: Date.now(), done: false, view: 'question' };
+             startedAt, done: false, view: 'question' };
     exam = await transaction(previous, 'replace', fresh);
     busy = null; lastAnnounced = null;
     if (!exam) { if (ctx.inExam() && !ctx.isSettings()) intro(); return; }
-    if (ctx.inExam() && !ctx.isSettings()) question();
+    if (expired(exam)) finish(true);
+    else if (ctx.inExam() && !ctx.isSettings()) question();
   }
 
   /** Try one answer first (the session may have closed), then drain distinct questions
