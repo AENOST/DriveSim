@@ -166,7 +166,7 @@
   function render(container, s, opts) {
     opts = opts || {};
     container.innerHTML = '';
-    const svg = el('svg', { viewBox: '0 0 360 360', class: 'board', role: 'img', 'aria-label': opts.alt || '' }, container);
+    const svg = el('svg', { viewBox: '0 0 360 360', class: 'board', role: 'group', 'aria-label': opts.alt || '' }, container);
     const defs = el('defs', {}, svg);
     // one arrow marker per colour
     Object.keys(COLORS).forEach(k => {
@@ -201,7 +201,7 @@
       const x0 = a.x, y0 = a.y, rot0 = a.rot;
       const pathLayer = el('path', { d: a.path, fill: 'none', stroke: color, 'stroke-width': 2.6, 'stroke-dasharray': '6 5',
         'stroke-linecap': 'round', opacity: 0.9, 'marker-end': `url(#arr-${COLORS[a.id] ? a.id : 'A'})` }, svg);
-      const g = el('g', { class: 'actor', tabindex: 0, role: 'button', 'data-id': a.id, 'aria-label': a.id }, svg);
+      const g = el('g', { class: 'actor', tabindex: 0, role: 'button', 'data-id': a.id, 'aria-label': opts.actorLabel ? opts.actorLabel(a.id, kind) : a.id }, svg);
       if (kind === 'ped') F.ped(g, color); else drawVehicle(g, kind, color, { blink: a.blink });
       const label = el('text', { 'text-anchor': 'middle', class: 'alabel', 'font-size': 11, 'font-weight': 800 }, svg);
       label.textContent = a.id === 'YOU' ? (opts.youLabel || 'YOU') : (kind === 'car' ? a.id : '');   // only cars are named by a letter
@@ -231,7 +231,12 @@
     function reveal(answerId, chosenId, order) {
       lastReveal = { answerId, chosenId, order };
       clearOverlay();
-      Object.values(actors).forEach(a => a.g.classList.add('locked'));
+      // Answered: the road users are a picture now, not buttons, so they leave the tab order.
+      Object.values(actors).forEach(a => {
+        a.g.classList.add('locked');
+        a.g.removeAttribute('tabindex');
+        a.g.setAttribute('role', 'img');
+      });
       const ring = (id, color) => {
         const a = actors[id]; if (!a) return;
         el('circle', { cx: a.x0, cy: a.y0, r: a.kind === 'ped' ? 17 : (VEHICLE[a.kind] || VEHICLE.car).ring, fill: 'none', stroke: color, 'stroke-width': 3.5, opacity: 0.95, class: 'ring', 'data-ring': id }, overlay);
@@ -300,5 +305,14 @@
     F.bigSign(el('g', { transform: 'translate(60 60)' }, svg), id);
   }
 
-  root.Board = { render, drawSign, pathFor };
+  /** Move the keyboard to `target`, and scroll only as far as needed to see it - with all of `around` if that fits. */
+  function focusOn(target, around) {
+    if (!target) return;
+    if (!target.matches('button, a, input')) target.tabIndex = -1;   // a heading takes focus, but is no tab stop
+    if (around) around.scrollIntoView({ block: 'nearest' });
+    target.scrollIntoView({ block: 'nearest' });
+    target.focus({ preventScroll: true });
+  }
+
+  root.Board = { render, drawSign, pathFor, focusOn };
 })(typeof window !== 'undefined' ? window : globalThis);

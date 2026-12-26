@@ -426,6 +426,7 @@
     items.forEach(it => { delete it._order; delete it._opts; });   // fresh answer order every round
     run = { mode, items, i: 0, score: 0, correct: 0, streak: 0, bestStreak: 0, answered: false, missed: [], done: false, chosen: null };
     show();
+    openQuestion();
   }
 
   function frame(inner) {
@@ -475,7 +476,7 @@
           <div id="fb"></div>
         </div>
       </div>`);
-    board = B.render(document.getElementById('board'), s, { youLabel: t(D.UI.youShort), alt: ui('boardAlt'), onPick: id => answerScenario(id) });
+    board = B.render(document.getElementById('board'), s, { youLabel: t(D.UI.youShort), alt: ui('boardAlt'), actorLabel, onPick: id => answerScenario(id) });
     const ids = ['YOU'].concat(board.ids.filter(i => i !== 'YOU'));
     const box = document.getElementById('choices');
     ids.forEach((id, n) => {
@@ -614,8 +615,8 @@
         </div>
       </div>`;
     const nb = document.querySelector('[data-act="next"]');
-    if (nb) nb.focus({ preventScroll: true });
-    fitScreen();
+    if (window.innerWidth < 820) { nb.focus({ preventScroll: true }); fitScreen(); }   // fitScreen() does the scrolling
+    else B.focusOn(nb, nb.closest('.fb'));
   }
 
   /* Phones: the picture is as big as the screen allows, and after answering the picture, the answers,
@@ -662,12 +663,18 @@
     }
   }
 
+  /** A new question starts at the top of the page, with the keyboard on its heading. */
+  function openQuestion() {
+    window.scrollTo(0, 0);
+    B.focusOn(app.querySelector('.panel h2'));
+  }
+
   function next() {
     if (!run || !run.answered) return;
     run.i++; run.answered = false; run.chosen = null;
     if (run.i >= run.items.length) { finish(); return; }
     show();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    openQuestion();
   }
 
   /* ---------- result ---------- */

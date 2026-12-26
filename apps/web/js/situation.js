@@ -61,8 +61,9 @@
       box.querySelector('[data-situation-fb]').innerHTML = `<div class="fb ${ok ? 'ok' : 'bad'}" role="status">
         <h3>${esc(S(ok ? 'right' : 'wrong'))}</h3><p>${esc(t(s.exp))}</p>
         <div class="fbrow">${more}<button class="ghost" data-situation-close>${esc(S('close'))}</button></div></div>`;
+      B.focusOn(box.querySelector('[data-situation-fb] button'), box.querySelector('[data-situation-fb]'));
     };
-    const board = B.render(box.querySelector('[data-situation-board]'), s, { youLabel: t(D.UI.youShort), alt: t(D.UI.boardAlt), onPick: pick });
+    const board = B.render(box.querySelector('[data-situation-board]'), s, { youLabel: t(D.UI.youShort), alt: t(D.UI.boardAlt), actorLabel: label, onPick: pick });
     boards.set(box, board);
     const list = box.querySelector('[data-situation-choices]');
     ['YOU'].concat(board.ids.filter(i => i !== 'YOU')).forEach(id => {
@@ -72,6 +73,7 @@
       b.addEventListener('click', () => pick(id));
       list.appendChild(b);
     });
+    B.focusOn(box.querySelector('h3'), box);
   }
 
   function stop(box) { const b = boards.get(box); if (b) { b.destroy(); boards.delete(box); } }
@@ -79,6 +81,7 @@
   function close(box) {
     stop(box);
     box.innerHTML = `<button class="ghost" data-situation-open>${esc(S('offer'))} <span class="arrow-fwd" aria-hidden="true">→</span></button>`;
+    B.focusOn(box.querySelector('button'));
   }
 
   // One listener for every screen: the offer can appear in practice, the roadmap and the exam review.

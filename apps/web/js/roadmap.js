@@ -212,7 +212,14 @@
     const now = Date.now(), seed = levelId + '|' + now + '|' + Math.floor(Math.random() * 1e9);
     const itemIds = Core.shuffle(level.itemIds, Core.rng(seed));
     sess = { levelId, seed, itemIds, i: 0, answers: {}, startedAt: now, done: false, view: 'question' };
+    openQuestion();
+  }
+
+  /** A new question starts at the top of the page, with the keyboard on its text. */
+  function openQuestion() {
     question();
+    root.scrollTo(0, 0);
+    root.Board.focusOn(ctx.app.querySelector('#questionStem'));
   }
 
   function question() {
@@ -234,7 +241,7 @@
       <div class="exfoot"><button class="ghost" data-rm="map">${R('toMap')}</button></div>
       <p id="rmlive" class="sr" aria-live="polite"></p>
     </section>`;
-    const nb = ctx.app.querySelector('[data-rm="next"]'); if (nb) nb.focus({ preventScroll: true });
+    const nb = ctx.app.querySelector('[data-rm="next"]'); if (nb) root.Board.focusOn(nb, nb.closest('.fb'));
   }
 
   function feedback(item) {
@@ -260,8 +267,7 @@
   function next() {
     if (!sess || sess.done || sess.answers[q().id] === undefined) return;
     if (sess.i >= sess.itemIds.length - 1) { finish(); return; }
-    sess.i++; question();
-    root.scrollTo && root.scrollTo(0, 0);
+    sess.i++; openQuestion();
   }
 
   async function finish() {
