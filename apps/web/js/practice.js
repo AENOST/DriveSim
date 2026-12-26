@@ -88,7 +88,14 @@
       ? L.nextSession(learner, Bank.items, { n: MODES.weak.n, seed, now })
       : Core.assemble({ items: Bank.items, blueprint: Core.BLIXT, seed }).itemIds;
     sess = { kind, seed, itemIds, i: 0, answers: {}, startedAt: now, done: false, timeUp: false, view: 'question' };
+    openQuestion();
+  }
+
+  /** A new question starts at the top of the page, with the keyboard on its text. */
+  function openQuestion() {
     question();
+    root.scrollTo(0, 0);
+    root.Board.focusOn(ctx.app.querySelector('#questionStem'));
   }
 
   function question() {
@@ -113,7 +120,7 @@
       <p id="exlive" class="sr" aria-live="polite"></p>
     </section>`;
     if (blitz) startTick();
-    const nb = ctx.app.querySelector('[data-pr="next"]'); if (nb) nb.focus({ preventScroll: true });
+    const nb = ctx.app.querySelector('[data-pr="next"]'); if (nb) root.Board.focusOn(nb, nb.closest('.fb'));
   }
 
   function feedback(item, ok) {
@@ -145,8 +152,7 @@
     if (sess.i >= sess.itemIds.length - 1) { finish(false); return; }
     sess.i++;
     if (ctx.isSettings()) return;
-    question();
-    root.scrollTo && root.scrollTo(0, 0);
+    openQuestion();
   }
 
   function finish(timeUp) {
