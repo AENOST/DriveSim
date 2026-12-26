@@ -275,7 +275,7 @@
     const item = q(), answered = sess.answers[item.id] !== undefined;
     if (!answered && /^[1-4]$/.test(e.key)) { const id = orderOf(item.id)[Number(e.key) - 1]; if (id) answer(id); }
     else if (answered && kind === 'weak' && (e.key === 'Enter' || e.key === ' ')) {
-      if (e.target.tagName === 'BUTTON') return;      // a focused button handles its own activation
+      if (e.defaultPrevented || e.target.closest?.('button, a, [data-situation]')) return;
       e.preventDefault(); next();
     }
   }

@@ -352,7 +352,7 @@
     const item = q(), answered = sess.answers[item.id] !== undefined;
     if (!answered && /^[1-4]$/.test(e.key)) { const id = orderOf(item.id)[Number(e.key) - 1]; if (id) answer(id); }
     else if (answered && (e.key === 'Enter' || e.key === ' ')) {
-      if (e.target.tagName === 'BUTTON') return;
+      if (e.defaultPrevented || e.target.closest?.('button, a, [data-situation]')) return;
       e.preventDefault(); next();
     }
   }
