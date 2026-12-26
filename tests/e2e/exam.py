@@ -76,6 +76,11 @@ def rpc_exam(name, body):
         it, opt = body.get('p_item'), body.get('p_option')
         if it not in s['items']: return err('22023', 'item not in this session')
         if opt not in S['options'].get(it, []): return err('22023', 'unknown option')
+        rev = body.get('p_rev')                 # migration 20261226000001: a lower number than the last is ignored
+        if set(body) - {'p_session', 'p_item', 'p_option', 'p_rev'}: return 404, {'code': 'PGRST202', 'message': 'no such function'}
+        if rev is not None and rev < 0: return err('22023', 'bad revision')
+        if rev is not None and rev < s.setdefault('revs', {}).get(it, 0): return 200, None
+        if rev is not None: s['revs'][it] = rev
         s['answers'][it] = opt
         return 200, None
     if name == 'exam_finish':
@@ -115,6 +120,7 @@ def handler(route, request):
     if u == '/rest/v1/rpc/message_unread': return j(200, [])
     if u.startswith('/rest/v1/rpc/exam_'):
         if u == '/rest/v1/rpc/exam_finish' and S['drop_finish']: return route.abort()
+        if u == '/rest/v1/rpc/exam_answer' and S.get('hold'): S['hold'] = False; S['held'], S['route'] = body, route; return   # still on its way
         out = rpc_exam(u[len('/rest/v1/rpc/'):], body or {})
         if out is not None: return j(out[0], out[1])
     return j(404, {'message': 'no route ' + u})
@@ -265,6 +271,19 @@ with sync_playwright() as p:
     check('best exam score shown on the home card', 'Best 52' in pg.inner_text('.modes [data-mode=exam]') or 'Bäst 52' in pg.inner_text('.modes [data-mode=exam]'))
     pg.locator('.modes [data-mode=exam]').click(); pg.wait_for_timeout(100)
     check('history lists both server-marked results', pg.locator('.exhist li').count() == 2)
+
+    # an answer is still on its way when the page closes, and arrives after the learner has changed it
+    pg.click('[data-ex=new]'); wait_for(pg, '.exqn')
+    sid = [k for k in S['sessions']][-1]; first = S['sessions'][sid]['items'][0]; S['hold'] = True
+    pg.locator('.choice').nth(0).click(); pg.wait_for_timeout(300)
+    pg.reload(); pg.wait_for_timeout(300); pg.locator('.modes [data-mode=exam]').click(); pg.click('[data-ex=resume]'); wait_for(pg, '.choice')
+    pg.wait_for_timeout(300); pg.locator('.choice').nth(1).click(); pg.wait_for_timeout(500)
+    newer = S['sessions'][sid]['answers'].get(first)
+    rpc_exam('exam_answer', S['held'])
+    try: S['route'].abort()
+    except Exception: pass                      # its page is gone
+    check('an answer that arrives late does not replace the newer one', newer not in (None, S['held']['p_option']) and S['sessions'][sid]['answers'][first] == newer)
+    pg.evaluate("localStorage.removeItem('drivesim.exam.v2')"); pg.reload(); pg.wait_for_timeout(300); pg.locator('.modes [data-mode=exam]').click(); pg.wait_for_timeout(100)
 
     # this device's clock runs out (the server has not closed yet): it hands in by itself, unanswered = wrong
     pg.click('[data-ex=new]'); wait_for(pg, '.exqn')

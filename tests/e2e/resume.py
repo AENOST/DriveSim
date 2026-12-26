@@ -92,14 +92,16 @@ with sync_playwright() as p:
 
     # The same finished quiz in two tabs gives its points once.
     pg = fresh(); pg.click('.modes [data-mode=quiz]')
+    RIGHT = """() => { const c = [...document.querySelectorAll('.choice .ctext')].map(e => e.textContent.trim());
+        return c.findIndex(x => DS.QUESTIONS.some(q => q.q.sv === document.querySelector('.panel h2').textContent.trim() && q.opts[q.correct].sv === x)); }"""
     for i in range(10):
-        pg.locator('.choice').first.click(); pg.wait_for_selector('[data-act=next]')
+        pg.locator('.choice').nth(max(0, pg.evaluate(RIGHT))).click(); pg.wait_for_selector('[data-act=next]')
         if i < 9: pg.click('[data-act=next]')
     pg.evaluate("() => { dispatchEvent(new Event('pagehide')); }"); XP = "() => JSON.parse(localStorage['drivesim.v1']).xp"
     with pg.expect_popup() as copy: pg.evaluate('() => { window.open(location.href); }')
     copy = copy.value; copy.click('[data-act=next]'); copy.wait_for_timeout(500); once = copy.evaluate(XP)
     pg.click('[data-act=next]'); pg.wait_for_timeout(500)
-    check(f'a copied tab gives the points of a quiz once ({once})', once > 0 and pg.evaluate(XP) == once)
+    check(f'a copied tab gives the points of a quiz once ({once})', once == 170 and pg.evaluate(XP) == once)
     check('no page errors', not errs)
     b.close()
 if errs: print(errs)

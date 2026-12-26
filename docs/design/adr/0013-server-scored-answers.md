@@ -151,6 +151,8 @@ Changes to the shape above, found while building it:
 2. **Answers live in their own table, `exam_session_answer (session_id, item_id, option)`**, one row per item,
    replaceable until the session is finished (a real test lets you change an answer). Clients cannot read it;
    the review after `exam_finish` is returned by that function.
+   Since `20261226000001_exam_answer_order` the app numbers the choices of a session, and an answer with a lower
+   number than the stored one is ignored, so a request that arrives late cannot replace a newer answer.
 3. **A deadline.** `exam_session.deadline = started_at + blueprint minutes + 1 minute of grace`;
    `exam_answer` refuses after it. `blueprint_meta` gains `minutes`.
 4. **A rate limit.** At most 30 sessions started per user per rolling hour, so the table cannot be flooded.

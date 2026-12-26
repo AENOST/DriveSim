@@ -41,7 +41,7 @@ begin
     perform test.ok(not has_table_privilege(r, 'private.answer_key', 'select'), r || ' cannot read the answer keys');
     perform test.ok(not has_function_privilege(r, 'public.exam_start(text)', 'execute') = (r = 'anon'), r || (case when r = 'anon' then ' cannot' else ' can' end) || ' execute exam_start');
   end loop;
-  foreach r in array array['public.exam_start(text)', 'public.exam_answer(uuid,text,text)', 'public.exam_finish(uuid)'] loop
+  foreach r in array array['public.exam_start(text)', 'public.exam_answer(uuid,text,text,int)', 'public.exam_finish(uuid)'] loop
     perform test.ok(not has_function_privilege('anon', r, 'execute'), 'anon cannot execute ' || r);
     perform test.ok(exists (select 1 from pg_proc p, unnest(p.proconfig) c where p.oid = r::regprocedure and c = 'search_path=""'), r || ' pins an empty search_path');
   end loop;
@@ -85,6 +85,28 @@ end $$;
 -- A test helper: start a session and return its items (as the client would receive them).
 create function test.start() returns jsonb language sql as $$ select public.exam_start('bp.provlage.v1') $$;
 grant execute on function test.start() to authenticated;
+
+-- ---------------------------------------------------------------- a late answer never replaces a newer one
+do $$
+declare d text[]; sid uuid; r jsonb;
+begin
+  set local role authenticated;
+  perform test.be('ab000000-0000-0000-0000-000000000002');
+  r := test.start(); sid := (r ->> 'session')::uuid;
+  d := array(select jsonb_array_elements_text(r -> 'items'));
+  perform public.exam_answer(sid, d[1], test.key_of(d[1]), 7);
+  perform public.exam_answer(sid, d[1], test.wrong_of(d[1]), 3);     -- arrives late: ignored
+  perform public.exam_answer(sid, d[2], test.wrong_of(d[2]), 3);
+  perform public.exam_answer(sid, d[2], test.key_of(d[2]), 7);       -- newer: counts
+  perform public.exam_answer(sid, d[3], test.wrong_of(d[3]), 7);
+  perform public.exam_answer(sid, d[3], test.key_of(d[3]));          -- a page from before the change: as before
+  perform public.exam_answer(sid, d[3], test.wrong_of(d[3]), 6);     -- ... and it does not reset the order
+  perform public.exam_answer(p_session => sid, p_item => d[4], p_option => test.key_of(d[4]));
+  perform test.denied(format('select public.exam_answer(%L, %L, %L, -1)', sid, d[5], test.key_of(d[5])), '22023', 'refuses: a negative revision');
+  perform test.ok((public.exam_finish(sid) ->> 'score')::int = 4, 'a late answer is ignored, a newer one and one without a number count');
+  set local role postgres;
+  delete from public.exam_session where user_id = 'ab000000-0000-0000-0000-000000000002';
+end $$;
 
 -- ---------------------------------------------------------------- one exam, answered 52 right: a pass
 do $$
