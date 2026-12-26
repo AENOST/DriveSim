@@ -72,30 +72,77 @@
     });
   }
 
-  // Changes still waiting for a lock. The wait dies with the page, so a page that closes makes them itself, in order.
+  // Only changes without a journal need a last attempt as the page closes.
   const queued = new Set();
   window.addEventListener('pagehide', () => { for (const make of queued) make(); });
 
   const storage = {
+    async lock(key, work) {
+      let entered = false;
+      try {
+        if (disk && navigator.locks) return await navigator.locks.request(key, () => {
+          entered = true;
+          return work();
+        });
+      } catch (e) { if (entered) throw e; } // Lock access denied. Never replay a mutation.
+      return work();
+    },
     // `kept`: the change is already saved on its own and is made at the next start, so a closing page must leave it alone.
     async update(key, change, kept) {
-      let entered = false, made = false, result;
+      let made = false, result;
       const write = () => {
         if (!made) { made = true; queued.delete(write); result = change(); }
         return result;
       };
       if (!kept) queued.add(write);
-      try {
-        if (disk && navigator.locks) return await navigator.locks.request(key, async () => {
-          entered = true;
-          const before = this.getItem(key);
-          const result = write();
-          const after = this.getItem(key);
-          if (peers.size && before !== after && !memory.has(key)) await waitForReaders(key, after);
-          return result;
-        });
-      } catch (e) { if (entered) throw e; } // Lock access denied. Never replay a mutation.
-      return write();
+      return this.lock(key, async () => {
+        const before = this.getItem(key);
+        const result = write();
+        const after = this.getItem(key);
+        if (peers.size && before !== after && !memory.has(key)) await waitForReaders(key, after);
+        return result;
+      });
+    },
+    id() { return window.crypto?.randomUUID?.() || Date.now() + '-' + Math.random(); },
+    journal(key, op) {
+      const id = key + '.pending.' + this.id();
+      return this.writeDisk(id, JSON.stringify(op)) ? id : null;
+    },
+    updateCredits(key, op, apply) {
+      const kept = !op || !!this.journal(key, op);
+      return this.update(key, () => {
+        const pending = kept ? this.pending(key) : [{ op }];
+        if (pending.length) this.commit(key, apply(pending), pending);
+      }, kept);
+    },
+    pending(key) {
+      return this.keys(key + '.pending.').map(id => {
+        try { return { id, op: JSON.parse(this.getItem(id)) }; } catch (e) { return null; }
+      }).filter(entry => entry?.op).sort((a, b) => a.op.at - b.op.at);
+    },
+    commit(key, record, pending) {
+      if (this.setItem(key, JSON.stringify(record))) {
+        for (const entry of pending) if (entry.id) this.writeDisk(entry.id, null);
+      }
+    },
+    // One receipt per round, including its choices in order. Keep them local across learner syncs.
+    rounds(record) {
+      return Array.isArray(record?.rounds) ? record.rounds.filter(r => r && Array.isArray(r.choices)).slice(-32) : [];
+    },
+    credit(rounds, op) {
+      let row = rounds.find(r => r.id === op.roundId);
+      if (!row) {
+        if (op.finish) return false;
+        row = { id: op.roundId, choices: [] };
+        rounds.push(row);
+        if (rounds.length > 32) rounds.shift();
+      }
+      if (row.done || row.choices[op.i]) return false;
+      if (op.finish) {
+        if (row.choices.length !== op.i) return false;
+        row.done = true;
+      } else row.choices[op.i] = { item: op.item, option: op.option };
+      return true;
     },
     keys(prefix) {
       try { return disk ? Object.keys(disk).filter(k => k.startsWith(prefix)) : []; }
@@ -167,6 +214,24 @@
       storage.setItem(KEY, JSON.stringify(prog));
     });
   }
+  function saveCredit(op) {
+    return storage.updateCredits(KEY, op, pending => {
+      prog = load();
+      prog.rounds = storage.rounds(prog);
+      for (const { op } of pending) {
+        if (!storage.credit(prog.rounds, op)) continue;
+        if (op.finish) {
+          prog.xp += op.score;
+          prog.best[op.mode] = Math.max(prog.best[op.mode] || 0, op.score);
+          prog.bestStreak = Math.max(prog.bestStreak, op.bestStreak);
+        } else {
+          const tp = prog.topics[op.topic] || (prog.topics[op.topic] = { c: 0, t: 0 });
+          tp.t++; if (op.ok) tp.c++;
+        }
+      }
+      return prog;
+    });
+  }
   let lang = I.detect(prog.lang, navigator.languages || [navigator.language]);   // saved choice → browser language → Swedish
   let inSettings = false;
   let inTeacher = false;      // the teacher view, reached from settings; a separate screen, not a card
@@ -222,6 +287,7 @@
   /* ---------- header ---------- */
   function header() {
     warning.textContent = ui('storageWarning');
+    roundWarning.textContent = t({ sv: 'Om du laddar om sidan kan du inte fortsätta rundan.', en: 'You can’t continue this round if you reload the page.' });
     document.title = ui('pageTitle');
     document.documentElement.lang = lang;
     document.documentElement.dir = I.dirOf(lang);          // 'rtl' languages flip the layout (the road board stays ltr)
@@ -409,40 +475,100 @@
   function leaveArea() {
     if (area === 'exam') X.leave(); else if (area === 'roadmap') RM.leave(); else if (area) PR.leave();
     area = null;
+    roundWarning.hidden = true;
   }
 
   /* ---------- a round survives a reload ---------- */
-  /* Phones reload a page by themselves when they need the memory. The answers are already saved then; this keeps the
-   * round. Written when the page is hidden or closed, for this tab only, and used once. Provläge keeps its own copy. */
-  const ROUND = 'drivesim.round.v1';
-  const roundPools = () => ({ cross: D.SCENARIOS, quiz: D.QUESTIONS, signs: D.SIGNS });
-  function keepRound() {
+  const ROUND = 'drivesim.round.v1', BACKUP = ROUND + '.backup.';
+  const backup = BACKUP + storage.id();
+  const roundWarning = document.createElement('p');
+  roundWarning.setAttribute('role', 'alert');
+  roundWarning.hidden = true;
+  app.before(roundWarning);
+
+  function keepRound(probe) {
     let round = null;
     if (area === 'weak' || area === 'blitz') round = PR.snapshot();
     else if (area === 'roadmap') round = RM.snapshot();
     else if (run && !run.done) round = { ...run, items: run.items.map(x => ({ id: x.id, order: x._order, opts: x._opts })) };
+    const raw = JSON.stringify({ area, round });
+    roundWarning.hidden = true;
     try {
-      if (round) sessionStorage.setItem(ROUND, JSON.stringify({ area, round })); else sessionStorage.removeItem(ROUND);
-    } catch (e) { /* storage refused: the round is lost on reload, as before */ }
+      if (round) sessionStorage.setItem(ROUND, raw);
+      if (!round || probe === true) sessionStorage.removeItem(ROUND);
+      if (storage.getItem(backup)) storage.writeDisk(backup, null);
+    } catch (e) {
+      if (!round) return;
+      // Never leave an earlier, unanswered question behind. Only this tab knows the backup key.
+      try {
+        sessionStorage.removeItem(ROUND);
+        sessionStorage.setItem(ROUND, JSON.stringify(backup));
+        if ((storage.getItem(backup) || storage.keys(BACKUP).length < 16) && storage.writeDisk(backup, raw)) return;
+        sessionStorage.removeItem(ROUND);
+      } catch (err) { /* not even room for a pointer */ }
+      roundWarning.hidden = false;
+    }
   }
-  window.addEventListener('pagehide', keepRound);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) keepRound(); });
 
-  /** Put a round back. False if there is none, or if the questions have changed since. */
+  function validOptions(mode, k, item, byId, shown) {
+    if (mode === 'cross') return k.order === undefined && k.opts === undefined;
+    const quiz = mode === 'quiz', list = quiz ? k.order : k.opts;
+    if ((quiz ? k.opts : k.order) !== undefined) return false;
+    if (!shown && list === undefined) return true;
+    if (!Array.isArray(list) || new Set(list).size !== list.length) return false;
+    if (quiz) return list.length === item.opts.length && list.every(n => Number.isInteger(n) && n >= 0 && n < list.length);
+    return list.length === 4 && list.includes(item.id) && list.every(id => byId.has(id));
+  }
+
+  function restoreRun(s) {
+    if (!Object.keys(MODES).includes(s.mode) || !Array.isArray(s.items) || !s.items[s.i] ||
+        typeof s.answered !== 'boolean' || (!s.answered && s.chosen !== null)) return false;
+    const m = MODES[s.mode];
+    if (s.items.length !== m.n || new Set(s.items.map(x => x?.id)).size !== m.n) return false;
+    const byId = new Map(m.pool().map(x => [x.id, x]));
+    const row = storage.rounds(load()).find(r => r.id === s.roundId);
+    const choices = row?.choices || [];
+    if (row?.done || choices.length !== s.i + Number(s.answered)) return false;
+    const restored = newRun(s.mode, [], s.roundId);
+    for (const [i, k] of s.items.entries()) {
+      const item = byId.get(k?.id);
+      if (!item || !validOptions(s.mode, k, item, byId, i <= s.i)) return false;
+      if (i < choices.length) {
+        const pick = choices[i]?.option;
+        const options = s.mode === 'cross' ? item.cars.concat(item.peds || []).map(x => x.id) : k.order || k.opts;
+        if (choices[i]?.item !== item.id || !options.includes(pick) || (i === s.i && pick !== s.chosen)) return false;
+        const correct = s.mode === 'quiz' ? item.correct : s.mode === 'signs' ? item.id : item.answer;
+        score(restored, pick === correct, item.topic);
+      }
+      restored.items.push({ ...item, _order: k.order, _opts: k.opts });
+    }
+    if (['score', 'correct', 'streak', 'bestStreak'].some(key => restored[key] !== s[key]) ||
+        JSON.stringify(restored.missed) !== JSON.stringify(s.missed)) return false;
+    run = { ...restored, i: s.i, answered: s.answered, chosen: s.chosen };
+    return true;
+  }
+
   function resumeRound() {
     let kept;
-    try { kept = JSON.parse(sessionStorage.getItem(ROUND)); sessionStorage.removeItem(ROUND); } catch (e) { return false; }
-    if (!kept || !kept.round) return false;
-    if (kept.area) {
-      const mod = kept.area === 'roadmap' ? RM : PR;
-      if (!mod.restore(kept.round)) return false;
-      area = kept.area;
+    try {
+      const raw = sessionStorage.getItem(ROUND);
+      sessionStorage.removeItem(ROUND);
+      kept = JSON.parse(raw);
+      if (typeof kept === 'string' && kept.startsWith(BACKUP)) {
+        const backup = storage.getItem(kept);
+        storage.writeDisk(kept, null);
+        kept = JSON.parse(backup);
+      }
+    } catch (e) { return false; }
+    const s = kept?.round;
+    if (!s || s.done !== false || !Number.isInteger(s.i) || s.i < 0 || typeof s.roundId !== 'string' || !s.roundId) return false;
+    if (kept.area === null) {
+      if (!restoreRun(s)) return false;
     } else {
-      const pool = roundPools()[kept.round.mode], byId = new Map((pool || []).map(x => [x.id, x]));
-      const kepts = kept.round.items;
-      if (!Array.isArray(kepts) || !kepts.length || !kepts.every(k => byId.has(k.id)) || !kepts[kept.round.i]) return false;
-      const items = kepts.map(k => Object.assign(byId.get(k.id), { _order: k.order, _opts: k.opts }));
-      run = { ...kept.round, items };
+      if (kept.area === 'roadmap') {
+        if (!RM.restore(s)) return false;
+      } else if (!['weak', 'blitz'].includes(kept.area) || kept.area !== s.kind || !PR.restore(s)) return false;
+      area = kept.area;
     }
     setDashboardScreen(false);
     rerender();
@@ -509,14 +635,18 @@
   }
 
   /* ---------- run flow ---------- */
+  function newRun(mode, items, roundId) {
+    return { roundId, mode, items, i: 0, score: 0, correct: 0, streak: 0, bestStreak: 0, answered: false, missed: [], done: false, chosen: null };
+  }
+
   function start(mode) {
     inSettings = false;
     setDashboardScreen(false);
     leaveArea();
     const m = MODES[mode];
-    const items = shuffle(m.pool()).slice(0, m.n);
-    items.forEach(it => { delete it._order; delete it._opts; });   // fresh answer order every round
-    run = { mode, items, i: 0, score: 0, correct: 0, streak: 0, bestStreak: 0, answered: false, missed: [], done: false, chosen: null };
+    const items = shuffle(m.pool()).slice(0, m.n).map(item => ({ ...item }));
+    run = newRun(mode, items, storage.id());
+    keepRound(true);
     openQuestion();
   }
 
@@ -679,15 +809,16 @@
   }
 
   /* ---------- shared: grading + feedback ---------- */
-  function grade(ok, topic) {
+  function score(round, ok, topic) {
     if (ok) {
-      run.streak++; run.bestStreak = Math.max(run.bestStreak, run.streak);
-      run.score += 10 + Math.min(run.streak - 1, 5) * 2; run.correct++;
-    } else { run.streak = 0; run.missed.push(topic); }
-    save(p => {
-      const tp = p.topics[topic] || (p.topics[topic] = { c: 0, t: 0 });
-      tp.t++; if (ok) tp.c++;
-    });
+      round.streak++; round.bestStreak = Math.max(round.bestStreak, round.streak);
+      round.score += 10 + Math.min(round.streak - 1, 5) * 2; round.correct++;
+    } else { round.streak = 0; round.missed.push(topic); }
+  }
+  function grade(ok, topic) {
+    score(run, ok, topic);
+    saveCredit({ roundId: run.roundId, i: run.i, item: run.items[run.i].id, option: run.chosen, topic, ok, at: Date.now() });
+    keepRound();
     const st = app.querySelector('.stats');
     if (st) st.innerHTML = `<b>${run.score}</b> ${ui('pts')} · 🔥${run.streak}`;
   }
@@ -773,11 +904,9 @@
   async function finish() {
     const current = run;
     current.done = true;
-    await save(p => {
-      p.xp += current.score;
-      p.best[current.mode] = Math.max(p.best[current.mode] || 0, current.score);
-      p.bestStreak = Math.max(p.bestStreak, current.bestStreak);
-    });
+    keepRound();
+    await saveCredit({ roundId: current.roundId, i: current.i, finish: true, mode: current.mode,
+      score: current.score, bestStreak: current.bestStreak, at: Date.now() });
     if (run === current && !inSettings && !inTeacher) result();
   }
   function result() {
@@ -859,8 +988,8 @@
   });
 
   X.init({ storage, load, app, t, ex: k => t(D.UI.ex[k]), save, lang: () => lang, home, inExam: () => area === 'exam', isSettings: () => inSettings || inTeacher, sync: SY, openAccount: () => settings('account') });
-  PR.init({ storage, markDirty: SY.markDirty, app, t, save, lang: () => lang, home, active: () => area === 'weak' || area === 'blitz', isSettings: () => inSettings || inTeacher, onSessionDone: syncNow });
-  RM.init({ getLearner: PR.getLearner, recordAnswer: PR.recordAnswer, app, t, lang: () => lang, home, active: () => area === 'roadmap', isSettings: () => inSettings || inTeacher, onSessionDone: syncNow });
+  PR.init({ storage, keepRound, markDirty: SY.markDirty, app, t, save, lang: () => lang, home, active: () => area === 'weak' || area === 'blitz', isSettings: () => inSettings || inTeacher, onSessionDone: syncNow });
+  RM.init({ storage, keepRound, validRound: PR.validRound, getLearner: PR.getLearner, recordAnswer: PR.recordAnswer, app, t, lang: () => lang, home, active: () => area === 'roadmap', isSettings: () => inSettings || inTeacher, onSessionDone: syncNow });
   AC.init({ app, t, sync: SY, lang: () => lang, inSettings: () => inSettings, redraw: () => { if (inSettings) settings(setPage); }, syncNow, openSettings: () => settings('account'), onProfileChange: () => { SC.forget(); CH.forget(); if (!inSettings && !area && !run) home(); } });
   SC.init({ app, t, sync: SY, lang: () => lang, redraw: () => { if (inTeacher) teacherView(); else if (inSettings) settings(setPage); } });
   // Unlike school.js's redraw, chat's unread count is also shown on the home page now (the messages
@@ -876,9 +1005,11 @@
     try { history.replaceState(null, ''); } catch (e) { /* file:// may refuse */ }
   }
   header();
-  PR.recover().then(() => {
+  Promise.all([PR.recover(), storage.keys(KEY + '.pending.').length && saveCredit()]).then(() => {
     home();
     resumeRound();
+    window.addEventListener('pagehide', () => keepRound());
+    document.addEventListener('visibilitychange', () => { if (document.hidden) keepRound(); });
     if (/access_token=|error_code=/.test(returnHash)) AC.handleLink(returnHash); else syncNow();
   });
 })();
