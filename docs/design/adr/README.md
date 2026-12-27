@@ -16,3 +16,4 @@ Status of all ADRs: **Proposed** until Kirill approves the design spec.
 - [0015 – Third-party 3D models: CC0 only, and only where code is not better](0015-third-party-3d-models.md) *(Accepted 2026-12-18)*
 - [0016 – A passed chapter test unlocks a guided driving scenario](0016-theory-unlocks-driving-scenarios.md) *(Accepted 2026-12-18)*
 - [0017 – Where the answer keys live](0017-where-answer-keys-live.md) *(Accepted 2026-12-19: keep keys in the browser for now)*
+- [0018 – Learners under 18: who consents, and does chat reach them](0018-learners-under-18.md) *(Proposed: options for Kirill)*
