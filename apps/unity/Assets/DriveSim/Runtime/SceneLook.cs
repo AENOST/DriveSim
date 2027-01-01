@@ -102,6 +102,7 @@ namespace DriveSim.Game
                 VisualLook.Matte(gm);
                 gm.mainTextureScale = new Vector2(metres / GrassTileM, metres / GrassTileM);
                 LookMat.Detail(gm, 0f, 1.2f, 900f, 0f, true, false);
+                if (gm.HasProperty("_Meadow")) gm.SetFloat("_Meadow", 1f);
                 Ground.sharedMaterial = gm;
             }
             // Weather, evening, reflections and the finished picture start from this clear day.

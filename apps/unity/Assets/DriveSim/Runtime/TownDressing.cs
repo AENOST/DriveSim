@@ -132,6 +132,7 @@ namespace DriveSim.Game
             foreach (var r in roads) if (r.Key.IsRing) IslandTrees(r.Key, r.Value);
             for (int q = 0; q < roads.Count; q++) { if (roadRural[q]) Countryside(roads[q].Key, roads[q].Value); else StreetFurniture(roads[q].Key, roads[q].Value); yield return 0.3f + 0.05f * q / roads.Count; }
             foreach (float f in Houses(roads, track)) yield return 0.35f + 0.35f * f;
+            for (int q = 0; q < roads.Count; q++) if (roadRural[q]) Forest(roads[q].Key, roads[q].Value, 1000 + q);   // after the farms: they keep their clearings
             foreach (float f in StreetLife(roads, track)) yield return 0.7f + 0.02f * f;
             yield return 0.72f;
             GravelBoxes(roads); yield return 0.73f;
@@ -456,6 +457,35 @@ namespace DriveSim.Game
                 }
             }
         }
+
+        /// <summary>Forest in long stretches along the country road, open fields between them. It stands well back from the road and
+        /// keeps clear of junctions, so it hides nobody. Its own dice: everything else in town stays where it was. Nothing to drive
+        /// into (Solids): the lesson has ended long before a car gets that far out (PracticeArea).</summary>
+        void Forest(Lane lane, float hw, int seed)
+        {
+            if (lane.IsRing || lane.Length < 200 || !RealTrees) return;
+            var dice = new System.Random(seed);
+            System.Func<float> r = () => (float)dice.NextDouble();
+            for (int side = -1; side <= 1; side += 2)
+                for (float s = 70f + r() * 120f; s < lane.Length - 70f; s += 110f + r() * 190f)
+                {
+                    float end = Mathf.Min(s + 90f + r() * 200f, (float)lane.Length - 70f); bool spruce = r() < 0.6f;
+                    for (; s < end; s += 4.2f + r() * 2.6f)
+                    {
+                        Vector2 a = P(lane.PointAt(s)), d = (P(lane.PointAt(System.Math.Min(s + 1, lane.Length))) - a).normalized, left = new Vector2(-d.y, d.x) * side;
+                        for (int row = 0; row < ForestRows; row++)
+                        {
+                            Vector2 p = a + left * (hw + 19f + row * 6.5f + r() * 5f) + d * (r() * 4f - 2f); float k = r(), h = r(); int look = dice.Next();
+                            if (RoadEdge(p) < 16f || !Free(p, 2f) || LotAt(p, -1) >= 0) continue;
+                            // Birches at the edge, where the light is; tall dark trees behind them.
+                            Green g = k < (row == 0 ? 0.30f : 0.10f) ? Green.Birch : (k < 0.80f) == spruce ? Green.Spruce : Green.Pine;
+                            SquareAt(p).Extras.Add(new Lot { Extra = 4, Green = g, P = p, W = (g == Green.Birch ? 8f : 10.5f) * (0.75f + 0.55f * h) + row * 1.2f, Seed = look });
+                            modelTrees++;
+                        }
+                    }
+                }
+        }
+        const int ForestRows = 3;
 
         // ---- authored details (drivesim.details/1)
         // The contract is enforced in CI by packages/sim-contracts (validateDetails): off the road, away from signs,

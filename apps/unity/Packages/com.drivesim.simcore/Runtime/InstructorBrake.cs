@@ -84,6 +84,18 @@ namespace DriveSim.Sim
             InstructorOn = true; Mix(0.77);
         }
 
+        /// <summary>m/s^2 the engine holds the car back with in the game, on top of the rolling and the air: from 50 to 30 km/h in about
+        /// 11 s instead of 28. Claude's estimate of a calm automatic in D, not a measured car.</summary>
+        public const double EngineBrakingDecel = 0.35;
+
+        /// <summary>Lifting off the gas slows the car as in a real one. Call before the first step; without it every run is what it was.</summary>
+        public void EnableEngineBraking()
+        {
+            if (Tick != 0) throw new InvalidOperationException("EnableEngineBraking must be called before the first step");
+            if (Params.EngineDecel > 0) return;
+            Params.EngineDecel = EngineBrakingDecel; Mix(0.35);
+        }
+
         /// <summary>The speed above which the instructor brakes, for a limit in km/h.</summary>
         public static double SpeedCeiling(double limit) { return limit + (limit <= SlowZoneKmh ? SlowZoneMarginKmh : Math.Max(SpeedMarginKmh, limit * SpeedMarginShare)); }
 
