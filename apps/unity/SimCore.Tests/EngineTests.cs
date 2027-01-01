@@ -7,8 +7,40 @@ namespace SimCore.Tests
 {
     static partial class Program
     {
+        /// <summary>Half gas (2027-01-02): a finger held still must give a speed held still.</summary>
+        static void GasPedalTests()
+        {
+            const double dt = 1.0 / 60; string bad = ""; double before = 0;
+            foreach (double height in new[] { 0.0, 0.2, 0.4, 0.462, 0.6, 0.75, 0.9 })
+                foreach (double from in new[] { 0.0, 90 })
+                {
+                    var p = new VehicleParams { EngineDecel = Simulation.EngineBrakingDecel }; var g = new GasPedal(); var c = new VehicleState { Speed = from / 3.6 };
+                    double want = GasPedal.SettlesKmh(Math.Max(0.02, height)), lo = 999, hi = 0, most = 0;
+                    for (int k = 0; k < 60 * 120; k++)
+                    {
+                        double t = g.Step(height, 0, c.Speed, false, dt); most = Math.Max(most, t); c = VehicleModel.Step(c, new VehicleInput(t, 0, 0), 0.8, dt, p);
+                        if (k > 60 * 90) { lo = Math.Min(lo, c.Speed * 3.6); hi = Math.Max(hi, c.Speed * 3.6); }
+                    }
+                    if (Math.Abs(lo - want) > 1.5 || Math.Abs(hi - want) > 1.5) bad += " " + height + " from " + from + ": " + lo.ToString("0.0") + "-" + hi.ToString("0.0") + ", not " + want.ToString("0.0");
+                    if (from == 0) { if (want <= before) bad += " " + height + " is no faster"; before = want; }
+                }
+            Ok(bad == "", "gas pedal: a finger held still settles at one speed, higher up is faster" + bad);
+            Ok(Math.Abs(GasPedal.SettlesKmh(0.462) - 50) < 0.5, "gas pedal: 50 km/h is near the middle");
+            var full = new GasPedal(); double last = 0; for (int k = 0; k < 60; k++) last = full.Step(1, 0, 20, false, dt);
+            Ok(last == 1, "gas pedal: the top is all the gas there is");
+            Ok(full.Step(-1, 0, 20, false, dt) == 0, "gas pedal: finger off, no gas at once");
+            var tap = new GasPedal(); double push = 0; for (int k = 0; k < 9; k++) push += tap.Step(-1, 1, 14, false, dt) * 3 * dt * 3.6;
+            Ok(push > 0.05 && push < 0.5, "gas pedal: a short tap on a key is a small push (" + push.ToString("0.00") + " km/h)");
+            for (int k = 0; k < 60; k++) last = tap.Step(-1, 1, 14, false, dt);
+            Ok(last == 1, "gas pedal: a key held down is full gas, as before");
+            var back = new GasPedal(); for (int k = 0; k < 60; k++) last = back.Step(0.5, 0, -2, true, dt);
+            Ok(last == 0.5, "gas pedal: in reverse the height is the gas");
+            Ok(new GasPedal().Step(double.NaN, double.NaN, 5, false, dt) == 0, "gas pedal: nonsense in, no gas out");
+        }
+
         static void EngineTests()
         {
+            GasPedalTests();
             const double dt = 0.02; var vp = new VehicleParams();
 
             // Lifting off the gas (2027-01-01): off unless asked for, calm when on, and never more than a light brake.

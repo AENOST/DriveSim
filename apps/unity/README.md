@@ -518,6 +518,8 @@ when you look straight ahead, as in a real car.
   20 degrees to the right while the right blinker is on. You can also drag.
 - **One of each**: while the driver's view is on, `DriverCockpit.ShowsSpeed` and `ShowsMap` are set again every frame, so the flat
   speedometer and map cannot come back beside the car's own after a change of view or a restart.
+- **Gas by finger height (2027-01-02, SimCore `GasPedal`)**: low on the pedal is gentle, the middle settles at about 50 km/h, the top is full
+  gas. A white bar shows where it is. On a keyboard the gas builds up over 0.7 s, so a tap is a small push. Not tried in Unity.
 - **Pedals**: metal pads with rubber studs, in the car and on the screen (`GameUI.Pedal`).
 
 ## Sky, fields and forest (2027-01-02)

@@ -639,7 +639,7 @@ namespace DriveSim.Game
                 if (laps != null) SayDrive(laps.Observe(hands));
                 accumulator -= Simulation.Dt;
             }
-            if (Controls != null) { Controls.InstructorBraking = sim.Braking != BrakeReason.None; Controls.Heading = sim.Ego.Heading; }
+            if (Controls != null) { Controls.InstructorBraking = sim.Braking != BrakeReason.None; Controls.Heading = sim.Ego.Heading; Controls.Speed = sim.Ego.Speed; }
             Speak();
             Draw();
             for (; crashesSeen < sim.Crashes.Count; crashesSeen++) if (Crashed != null) Crashed(sim.Crashes[crashesSeen]);

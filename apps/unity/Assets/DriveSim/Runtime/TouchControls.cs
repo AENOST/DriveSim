@@ -53,8 +53,11 @@ namespace DriveSim.Game
         public const int NoLook = NoFinger;
         Vector2 wheelLast;
         float wheelDeg;
-        bool gas, brake, left, right;
+        bool gas, brake, left, right; float gasHeight;   // where the finger is on the pedal, 0 bottom to 1 top
         readonly BrakePedal pedal = new BrakePedal();
+        readonly GasPedal foot = new GasPedal();
+        /// <summary>The car's speed in m/s (TrackRunner sets it): what a half-pressed gas pedal gives depends on it.</summary>
+        public double Speed { get; set; }
         /// <summary>The instructor's foot is on their own brake (TrackRunner sets it): the brake lights come on for that too.</summary>
         public bool InstructorBraking { get; set; }
 
@@ -102,8 +105,7 @@ namespace DriveSim.Game
             // Keyboard for the editor. Arrow keys or WASD; Q and E are the blinkers.
             float kh = Input.GetAxisRaw("Horizontal"), kv = Input.GetAxisRaw("Vertical");
             if (kh != 0f) steer = -kh;                       // sim: positive steer = left
-            double throttle = gas ? 1 : 0, brk = brake ? 1 : 0;
-            if (kv > 0f) throttle = kv;
+            double brk = brake ? 1 : 0, throttle = foot.Step(gas && !Suspended && kv <= 0f ? gasHeight : -1, Suspended ? 0 : Mathf.Max(0f, kv), Speed, Reverse, Time.deltaTime);
             if (kv < 0f) brk = -kv;
             if (!AskingToStart) footOnBrake = false;
             else if (!Suspended && (brk > 0.01 || Input.GetKey(KeyCode.Space))) footOnBrake = true;
@@ -148,7 +150,7 @@ namespace DriveSim.Game
             }
 
             float pad = unit * 0.15f;   // half the gap between two buttons: the blinkers are low, a thumb is not
-            if (Hit(gasR, p, pad)) gas = true;
+            if (Hit(gasR, p, pad)) { gas = true; gasHeight = Mathf.Clamp01((gasR.yMax - p.y) / gasR.height); }
             if (Hit(brakeR, p, pad)) brake = true;
             if (Scheme == ControlScheme.Buttons)
             {
@@ -259,6 +261,11 @@ namespace DriveSim.Game
             labelStyle.normal.textColor = brake ? GameUI.ActionInk : GameUI.Ink;   // stays readable on blue
             GUI.Label(new Rect(brakeR.x, brakeR.y, brakeR.width, brakeR.height - unit * 0.08f), pedal.Emergency ? (sv ? "NÖDBROMS" : "EMERGENCY") : (sv ? "BROMS" : "BRAKE"), labelStyle);
             Plate(gasR, GameUI.Pedal(gas, false), gas);
+            if (gas)   // a bar where the finger has the pedal: slide up for more, down for less
+            {
+                GUI.color = GameUI.Alpha(Color.white, 0.9f);
+                GUI.DrawTexture(new Rect(gasR.x + unit * 0.08f, Mathf.Clamp(gasR.yMax - gasR.height * (float)foot.Down, gasR.y + unit * 0.06f, gasR.yMax - unit * 0.1f), gasR.width - unit * 0.16f, Mathf.Max(3f, unit * 0.05f)), Texture2D.whiteTexture);
+            }
             GUI.color = GameUI.Alpha(keep, ink);
             labelStyle.normal.textColor = gas ? GameUI.ActionInk : GameUI.Ink;
             GUI.Label(new Rect(gasR.x, gasR.y, gasR.width, gasR.height - unit * 0.08f), "GAS", labelStyle);
