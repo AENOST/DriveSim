@@ -6,8 +6,8 @@
  *   node scripts/language-pack.js --check         (in npm test) the written packs match their sources
  *
  * packages/translations/<code>.json is a list of { sv, en, text } - the exact Swedish and English the translation was
- * made from. A text that the app no longer has is left out of the pack. So is one whose numbers, {placeholders} or
- * markup differ from the source: a wrong number is a wrong rule, and these texts are put in the page as HTML.
+ * made from. A text that the app no longer has is left out of the pack. So is one whose numbers or {placeholders}
+ * differ from the source (a wrong number is a wrong rule), or that has markup: these texts are put in the page as HTML.
  * A number that is right although it looks different ("two" for 2) can be passed by hand with "numbersChecked": true. */
 const fs = require('fs');
 const path = require('path');
@@ -41,8 +41,7 @@ const all = (s, re) => (s.match(re) || []).sort().join(' ');
 function problem(text, tr, numbersChecked) {
   if (typeof tr !== 'string' || !tr.trim()) return 'empty';
   if (all(tr, /\{\w+\}/g) !== all(text.sv, /\{\w+\}/g)) return 'placeholders';
-  if (/[<>]/.test(tr.replace(/<[^<>]*>/g, '')) && !/[<>]/.test(text.sv.replace(/<[^<>]*>/g, ''))) return 'markup';
-  if (all(tr, /<[^<>]*>?|&#?\w+;/g) !== all(text.sv, /<[^<>]*>?|&#?\w+;/g)) return 'markup';
+  if (/[<>]|&#?\w+;/.test(tr)) return 'markup';       // no text in the app has any
   if (!numbersChecked && numbers(tr) !== numbers(text.sv) && numbers(tr) !== numbers(text.en)) return 'numbers';
   return null;
 }
