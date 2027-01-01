@@ -520,6 +520,14 @@ when you look straight ahead, as in a real car.
   speedometer and map cannot come back beside the car's own after a change of view or a restart.
 - **Pedals**: metal pads with rubber studs, in the car and on the screen (`GameUI.Pedal`).
 
+## Sky, fields and forest (2027-01-02)
+
+- **Sky** (`Sky.shader`): white clouds on clear days, orange in the evening, and a forest edge at the horizon. Rain and fog are as before.
+- **Grass** (`Surface.shader`, `_Meadow`): patches of lush and dry grass, flowers close by.
+- **Forest** (`TownDressing.Forest`): stretches along the country road, 19 m or more from it and 70 m from its ends. Nothing to drive into.
+  About 4,500 trees more in Hela stan; on a phone up to 30 % more triangles in view out there, no more draw calls. No change in town.
+- Seen in the preview tool only, not in Unity.
+
 ## Sizes that follow the screen (2026-12-23)
 
 - **One place decides:** SimCore `HudSize` (tested on ten screens in `SimCore.Tests`). Speedometer, pedals, steering, blinkers, menus and

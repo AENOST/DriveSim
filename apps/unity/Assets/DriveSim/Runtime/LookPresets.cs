@@ -10,7 +10,7 @@ namespace DriveSim.Game
         public Vector3 SunAngles; public Color Sun; public float SunPower, Shadow;
         public Color AmbientSky, AmbientHorizon, AmbientGround;
         public Color Haze; public float HazeStart, HazeEnd;            // Unity's own fog: the haze far away
-        public Color SkyTop, SkyMiddle, Dusk; public float Cloud;
+        public Color SkyTop, SkyMiddle, Dusk; public float Cloud, Fair;   // Cloud: a grey ceiling. Fair: white clouds and the forest at the horizon
         public float Wet, Rain;                                        // the ground, and what falls
         public float FogPerMetre, FogHeight, FogPatchy, FogSun; public float NearHazeStart, NearHazeEnd;   // volumetric; and instead of it below full quality
         public float Exposure, Bloom;
@@ -28,7 +28,7 @@ namespace DriveSim.Game
         public static LookPreset Of(LookPreset clearDay, Weather weather, bool evening)
         {
             var p = clearDay;
-            p.Exposure = 1.9f; p.Bloom = 0.16f; p.FogSun = evening ? 0.22f : 0.55f;
+            p.Fair = weather == Weather.Clear ? 1f : 0f; p.Exposure = 1.9f; p.Bloom = 0.16f; p.FogSun = evening ? 0.22f : 0.55f;
             if (evening)
             {
                 // Half an hour after sunset in October: a deep blue sky, the last orange in the west.
