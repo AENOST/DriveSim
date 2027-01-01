@@ -10,7 +10,8 @@
   // learner side
   const st = { code: '', pending: null, busy: false, msg: '', msgKind: '', links: null, share: null, log: null, messages: null, showLog: false };
   // teacher side
-  const tv = { orgs: null, org: null, roster: null, picked: null, detail: null, exams: null, code: '', busy: false, msg: '', note: '' };
+  const TV = { orgs: null, org: null, roster: null, rosterErr: '', picked: null, detail: null, detailErr: '', exams: null, code: '', busy: false, msg: '', note: '' };
+  const tv = Object.assign({}, TV);
 
   const sc = k => ctx.t(D.UI.school[k]);
   const tc = k => ctx.t(D.UI.teacher[k]);
@@ -56,12 +57,13 @@
   /** What the learner is agreeing to, in plain words, before anything is shared. */
   function consentCard(p) {
     return `<div class="consent" role="alertdialog" aria-labelledby="cshead">
-      <h4 id="cshead">${sc('consentTitle')} ${esc(p.org_name)}?</h4>
+      <h4 id="cshead">${sc('consentTitle')}</h4>
       <p class="hint">${sc('consentShows')}</p>
       <ul class="cyes"><li>${sc('cShow1')}</li><li>${sc('cShow2')}</li><li>${sc('cShow3')}</li></ul>
       <p class="hint">${sc('consentNot')}</p>
       <ul class="cno"><li>${sc('cHide1')}</li><li>${sc('cHide2')}</li><li>${sc('cHide3')}</li></ul>
       <p class="hint tiny">${sc('consentWarn')}</p>
+      <p class="hint tiny">${sc('consentStaff')}</p>
       <div class="acctrow">
         <button class="primary small" data-school="consent-yes"${st.busy ? ' disabled' : ''}>${sc('consentYes')}</button>
         <button class="ghost small" data-school="consent-no">${sc('consentNo')}</button>
@@ -108,7 +110,7 @@
       ${messages}
       <form data-school-form="join" class="acctform">
         <label for="joinCode">${sc('haveCode')}</label>
-        <input id="joinCode" name="code" maxlength="12" autocomplete="off" spellcheck="false" placeholder="XXXXX-XXXXX">
+        <input id="joinCode" name="code" maxlength="12" autocomplete="off" spellcheck="false" placeholder="XXXXX-XXXXX" required value="${esc(st.code)}">
         <button class="primary small" type="submit"${st.busy ? ' disabled' : ''}>${sc('connect')}</button>
       </form>
       <button class="ghost small" data-school="log">${sc('whoLooked')}</button>
@@ -116,17 +118,27 @@
     </section>`;
   }
 
+  /** Typing a code shares nothing. It opens the consent panel; only "yes" there redeems the code, and redeeming is
+   *  what connects the school. */
+  function askConsent(code) {
+    st.code = String(code || '').trim(); st.msg = '';
+    if (!st.code) return;
+    st.pending = { code: st.code }; ctx.redraw();
+    const b = ctx.app.querySelector('[data-school=consent-no]'); if (b) b.focus();
+  }
+
   async function joinWithCode(code) {
     st.busy = true; st.msg = ''; ctx.redraw();
     const r = await ctx.sync.rpc('learner_redeem_invite', { p_code: code });
     st.busy = false;
     const row = r.ok && Array.isArray(r.data) ? r.data[0] : null;
-    if (!r.ok) { st.msg = errText(r.error); st.msgKind = 'bad'; ctx.redraw(); return; }
+    if (!r.ok) { st.msg = errText(r.error); st.msgKind = 'bad'; ctx.redraw(); return; }   // the panel stays, to try again
+    st.pending = null;
     if (!row || !row.ok) {
       st.msg = row && row.reason === 'rate_limited' ? sc('errMany') : sc('errBad');
       st.msgKind = 'bad'; ctx.redraw(); return;
     }
-    // The database already linked us; show what was agreed and refresh the list.
+    st.code = '';
     await Promise.all([loadLinks(), st.showLog ? loadLog() : Promise.resolve()]);
     st.msg = ''; ctx.redraw();
   }
@@ -144,17 +156,19 @@
     if (!tv.org) { tv.roster = []; return; }
     const r = await ctx.sync.rpc('org_roster', { p_org: tv.org });
     tv.roster = r.ok && Array.isArray(r.data) ? r.data : [];
+    tv.rosterErr = r.ok ? '' : errText(r.error);      // "could not read" must never look like "nobody here"
   }
 
   async function loadDetail(learner) {
     tv.picked = learner;
-    tv.detail = null; tv.exams = null; ctx.redraw();
+    tv.detail = null; tv.detailErr = ''; tv.exams = null; ctx.redraw();
     const [r, ex] = await Promise.all([
       ctx.sync.rpc('org_learner_detail', { p_org: tv.org, p_learner: learner }),
       ctx.sync.rpc('org_learner_exams', { p_org: tv.org, p_learner: learner })
     ]);
     if (tv.picked !== learner) return;   // the teacher picked someone else meanwhile
     tv.detail = r.ok && Array.isArray(r.data) ? r.data[0] : null;
+    tv.detailErr = r.ok ? '' : errText(r.error);
     // null = could not be read (then the section is left out); otherwise { shared, results } from the server
     tv.exams = ex.ok && ex.data && typeof ex.data.shared === 'boolean' && Array.isArray(ex.data.results) ? ex.data : null;
     ctx.redraw();
@@ -168,6 +182,7 @@
   };
 
   function kpis() {
+    if (tv.rosterErr) return '';
     const r = tv.roster || [];
     const withFigure = r.filter(x => x.readiness !== null && x.answered);
     const avg = withFigure.length ? Math.round(withFigure.reduce((s, x) => s + Number(x.readiness), 0) / withFigure.length * 100) : null;
@@ -181,6 +196,7 @@
 
   function rosterList() {
     const r = tv.roster || [];
+    if (tv.rosterErr) return `<p class="acctmsg bad" role="alert" data-school-error>${esc(tv.rosterErr)}</p>`;
     if (!r.length) return `<p class="hint">${tc('noStudents')}</p>`;
     return `<ul class="roster">${r.map(x => {
       const p = pct(x.readiness);
@@ -212,6 +228,7 @@
   function detailPanel() {
     if (!tv.picked) return `<p class="hint">${tc('leaveNote')}</p>`;
     const d = tv.detail;
+    if (tv.detailErr) return `<p class="acctmsg bad" role="alert" data-school-error>${esc(tv.detailErr)}</p>`;
     if (!d) return `<p class="hint">…</p>`;
     const s = d.summary || {};
     const areas = s.areas || {}, att = s.area_attempts || {};
@@ -296,7 +313,8 @@
       if (st.showLog) { await loadLog(); }
       ctx.redraw(); return;
     }
-    if (act === 'consent-no') { st.pending = null; ctx.redraw(); return; }
+    if (act === 'consent-no') { st.pending = null; st.code = ''; st.msg = ''; ctx.redraw(); return; }
+    if (act === 'consent-yes') { if (st.pending) await joinWithCode(st.pending.code); return; }
     if (act === 'revoke') {
       const r = await ctx.sync.rpc('learner_revoke', { p_org: b.dataset.org });
       if (!r.ok) { st.msg = errText(r.error); st.msgKind = 'bad'; }
@@ -329,7 +347,7 @@
 
   async function onSubmit(form) {
     const data = new FormData(form);
-    if (form.dataset.schoolForm === 'join') { await joinWithCode(String(data.get('code') || '')); return; }
+    if (form.dataset.schoolForm === 'join') { askConsent(data.get('code')); return; }
     if (form.dataset.schoolForm === 'create') {
       tv.busy = true; ctx.redraw();
       const r = await ctx.sync.rpc('org_create', { p_name: String(data.get('name') || '') });
@@ -370,7 +388,10 @@
   }
 
   /** Signing out must not leave the next person looking at someone else's schools. */
-  function forget() { st.links = null; st.share = null; st.log = null; st.messages = null; st.showLog = false; st.msg = ''; }
+  function forget() {
+    Object.assign(tv, TV);
+    st.pending = null; st.code = ''; st.links = null; st.share = null; st.log = null; st.messages = null; st.showLog = false; st.msg = '';
+  }
 
   async function openTeacher() {
     tv.orgs = null; tv.msg = ''; tv.code = '';
