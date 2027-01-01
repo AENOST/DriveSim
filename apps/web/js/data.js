@@ -528,6 +528,9 @@
     language: T('Språk', 'Language'),
     languageHint: T('Hela appen byter språk: menyer, frågor, svar och förklaringar.', 'The whole app changes language: menus, questions, answers and explanations.'),
     comingSoon: T('Kommer snart', 'Coming soon'),
+    draftLanguage: T('Maskinöversatt, inte granskad', 'Machine-translated, not reviewed'),
+    languageFailed: T('Språket kunde inte laddas. Försök igen när du har internet.', 'The language could not be loaded. Try again when you are online.'),
+    roundWarning: T('Om du laddar om sidan kan du inte fortsätta rundan.', 'You can’t continue this round if you reload the page.'),
     selected: T('Vald', 'Selected'),
     back_settings: T('Tillbaka', 'Back'),
     ex: {

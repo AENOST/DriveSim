@@ -16,7 +16,7 @@ I.LANGUAGES.forEach(l => {
   ok(/^[a-z]{2,3}(-[A-Za-z0-9]+)*$/.test(l.code), `${l.code}: bad BCP-47 code`);
   ok(l.name && l.english, `${l.code}: needs a native name and an English name`);
   ok(['ltr', 'rtl'].includes(l.dir), `${l.code}: dir must be ltr|rtl`);
-  ok(['complete', 'planned'].includes(l.status), `${l.code}: status must be complete|planned`);
+  ok(['complete', 'draft', 'planned'].includes(l.status), `${l.code}: status must be complete|draft|planned`);
 });
 ok(I.isAvailable('sv') && I.isAvailable('en'), 'sv and en are available');
 eq(I.find('ar').dir, 'rtl', 'Arabic is right-to-left');
@@ -50,10 +50,49 @@ const coverage = {};
 I.LANGUAGES.forEach(l => {
   const missing = all.filter(x => typeof x.text[l.code] !== 'string' || !x.text[l.code].trim());
   coverage[l.code] = Math.round(100 * (all.length - missing.length) / all.length);
-  if (l.status === 'complete') {
+  if (l.status === 'complete' && !I.needsPack(l.code)) {
     eq(missing.slice(0, 5).map(m => m.path), [], `${l.code} is marked complete but ${missing.length} text(s) are missing`);
   }
 });
+// ---- language packs: an outdated translation never shows, and a question is never in two languages at once
+const P = require('../scripts/language-pack.js');
+{
+  const q = { id: 'q1', stem: { sv: 'Får du köra?', en: 'May you drive?' }, options: [{ text: { sv: 'Ja', en: 'Yes' } }, { text: { sv: 'Nej', en: 'No' } }] };
+  const fresh = () => ({ data: { QUESTIONS: [JSON.parse(JSON.stringify(q))], SCENARIOS: [], SIGNS: [], UI: { a: { sv: 'Ja', en: 'Yes' } }, TOPICS: [], RANKS: [] }, bank: { items: [], areas: {}, topics: {}, driveScenarios: [] } });
+  const pack = { [I.key(q.stem)]: 'Можна їхати?', [I.key(q.options[0].text)]: 'Так', [I.key(q.options[1].text)]: 'Ні' };
+  let a = fresh();
+  eq(I.install('uk', pack, I.groups(a.data, a.bank)), { total: 4, done: 4 }, 'a full pack covers every text');
+  eq(I.pick(a.data.QUESTIONS[0].stem, 'uk'), 'Можна їхати?', 'the translation shows');
+  eq(I.pick(a.data.QUESTIONS[0].stem, 'sv'), q.stem.sv, 'Swedish is untouched');
+  a = fresh(); a.data.QUESTIONS[0].stem.sv = 'Måste du stanna?';
+  eq(I.install('uk', pack, I.groups(a.data, a.bank)), { total: 4, done: 1 }, 'a reworded question drops its old translation');
+  eq(I.pick(a.data.QUESTIONS[0].options[0].text, 'uk'), 'Yes', 'and its answers follow it back to English');
+  eq(I.pick(a.data.UI.a, 'uk'), 'Так', 'the same word in a menu stays translated');
+  ok(I.key({ sv: 'a', en: 'b' }) !== I.key({ sv: 'a', en: 'c' }), 'a changed English text is a new text too');
+}
+// ---- a translation is refused when its numbers, {placeholders} or markup differ from the source
+const src = { sv: 'Högst 1,6 mm vid 50 km/h', en: 'At most 1.6 mm at 50 km/h' };
+eq(P.problem(src, 'Не більше 1,6 мм за 50 км/год'), null, 'same numbers pass');
+eq(P.problem(src, 'ما لا يزيد عن ١٫٦ مم عند ٥٠ كم/س'), null, 'Arabic digits count as the same numbers');
+eq(P.problem(src, 'Не більше 1,6 мм за 60 км/год'), 'numbers', 'a changed number is refused');
+eq(P.problem(src, 'Не більше 16 мм за 50 км/год'), 'numbers', 'a lost decimal is refused');
+eq(P.problem({ sv: '{n} frågor', en: '{n} questions' }, 'питань'), 'placeholders', 'a lost placeholder is refused');
+eq(P.problem({ sv: 'Hej', en: 'Hello' }, 'Привіт<img src=x onerror=alert(1)>'), 'markup', 'markup cannot come in with a translation');
+eq(P.problem({ sv: 'Hej', en: 'Hello' }, ' '), 'empty', 'an empty text is refused');
+// ---- every selectable language has its pack, and only 'draft' may have gaps
+const everyKey = new Set(P.texts().map(I.key));
+eq(everyKey.size, P.texts().length, 'no two different texts share a key');
+I.LANGUAGES.filter(l => I.isAvailable(l.code) && I.needsPack(l.code)).forEach(l => {
+  const c = P.coverage(l.code);
+  ok(c.done > 0, `${l.code} is selectable but has no language pack`);
+  if (l.status === 'complete') eq(c.done, c.total, `${l.code} is marked complete but ${c.total - c.done} text(s) are missing or out of date`);
+  coverage[l.code] = Math.round(100 * c.done / c.total);
+});
+// drafts are offered, but never chosen for anyone
+const ukr = I.find('uk'), was = ukr.status; ukr.status = 'draft';
+eq(I.detect(undefined, ['uk-UA']), 'sv', 'a draft is not picked from the browser language');
+eq(I.detect('uk', []), 'uk', 'a draft the learner chose is kept');
+ukr.status = was;
 // no stray language keys inside the data (typos like "se" or "eng")
 all.forEach(x => Object.keys(x.text).forEach(k => ok(I.find(k), `${x.path}: unknown language key "${k}"`)));
 

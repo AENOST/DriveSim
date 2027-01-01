@@ -30,6 +30,9 @@ function stampIndex(bundle) {
     h.update(rel);
     h.update(rel.endsWith('generated/exam-bundle.js') ? bundle : fs.readFileSync(path.join(WEB, rel)));
   }
+  // Language packs are loaded by app.js with the same tag, so a new translation must change it too.
+  const packs = path.join(WEB, 'js', 'lang');
+  if (fs.existsSync(packs)) fs.readdirSync(packs).sort().forEach(f => { h.update(f); h.update(fs.readFileSync(path.join(packs, f))); });
   const v = h.digest('hex').slice(0, 10);
   return html.replace(/((?:src|href)="(?:js|css)\/[^"?]+)(\?v=[0-9a-f]+)?"/g, `$1?v=${v}"`);
 }
