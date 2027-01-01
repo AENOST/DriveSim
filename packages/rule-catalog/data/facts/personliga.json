@@ -661,5 +661,375 @@
       "method": "Authority web page text read via WebFetch/WebSearch 2026-12-03 (sentences taken from the page text)"
     },
     "review": "pending"
+  },
+  {
+    "id": "rf.personliga.alkohol-droger.reaktionstid",
+    "area": "personliga",
+    "topic": "alkohol-droger",
+    "statement": {
+      "sv": "Reaktionstiden blir längre redan vid låga promillehalter.",
+      "en": "Reaction time gets longer even at low blood alcohol levels."
+    },
+    "source": {
+      "type": "Trafikverket",
+      "ref": "Alkohol – så påverkar den",
+      "url": "https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/alkohol-och-narkotika-i-vagtrafiken/alkohol---sa-paverkar-den"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2027-01-01",
+      "method": "Cited page read via WebFetch 2027-01-01, key sentences quoted in Swedish"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.personliga.alkohol-droger.morkerseende",
+    "area": "personliga",
+    "topic": "alkohol-droger",
+    "statement": {
+      "sv": "Redan vid mycket låga promillehalter blir mörkerseendet sämre och ögonen känsligare för bländning.",
+      "en": "Even at very low blood alcohol levels, night vision gets worse and the eyes become more sensitive to glare."
+    },
+    "source": {
+      "type": "Trafikverket",
+      "ref": "Alkohol – så påverkar den",
+      "url": "https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/alkohol-och-narkotika-i-vagtrafiken/alkohol---sa-paverkar-den"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2027-01-01",
+      "method": "Cited page read via WebFetch 2027-01-01, key sentences quoted in Swedish"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.personliga.alkohol-droger.forbranning",
+    "area": "personliga",
+    "topic": "alkohol-droger",
+    "statement": {
+      "sv": "Kroppen förbränner i genomsnitt 0,15 promille alkohol i timmen, men takten varierar mellan personer. Inget påskyndar förbränningen, bara tiden hjälper.",
+      "en": "The body burns off 0.15 per mille of alcohol an hour on average, but the rate varies between people. Nothing speeds it up. Only time helps."
+    },
+    "source": {
+      "type": "Trafikverket",
+      "ref": "Alkohol – så påverkar den",
+      "url": "https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/alkohol-och-narkotika-i-vagtrafiken/alkohol---sa-paverkar-den"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2027-01-01",
+      "method": "Cited page read via WebFetch 2027-01-01, key sentences quoted in Swedish"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.personliga.alkohol-droger.dagen-efter",
+    "area": "personliga",
+    "topic": "alkohol-droger",
+    "statement": {
+      "sv": "Förmågan att köra kan vara påtagligt nedsatt dagen efter, trots att promillehalten är noll.",
+      "en": "The ability to drive can be clearly reduced the day after, even when the blood alcohol level is zero."
+    },
+    "source": {
+      "type": "Trafikverket",
+      "ref": "Alkohol – så påverkar den",
+      "url": "https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/alkohol-och-narkotika-i-vagtrafiken/alkohol---sa-paverkar-den"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2027-01-01",
+      "method": "Cited page read via WebFetch 2027-01-01, key sentences quoted in Swedish"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.personliga.alkohol-droger.trotthet-smyger",
+    "area": "personliga",
+    "topic": "alkohol-droger",
+    "statement": {
+      "sv": "Alkohol dämpar kroppen, så att du inte märker att tröttheten smyger sig på.",
+      "en": "Alcohol dampens the body, so you do not notice tiredness creeping up on you."
+    },
+    "source": {
+      "type": "Trafikverket",
+      "ref": "Alkohol – så påverkar den",
+      "url": "https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/alkohol-och-narkotika-i-vagtrafiken/alkohol---sa-paverkar-den"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2027-01-01",
+      "method": "Cited page read via WebFetch 2027-01-01, key sentences quoted in Swedish"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.personliga.alkohol-droger.ring-112",
+    "area": "personliga",
+    "topic": "alkohol-droger",
+    "statement": {
+      "sv": "Den som vill tipsa polisen om ett pågående brott, till exempel att någon kör påverkad, ska ringa 112. Är det inte akut gäller 114 14.",
+      "en": "To tip off the police about a crime in progress, such as someone driving under the influence, call 112. If it is not urgent, call 114 14."
+    },
+    "source": {
+      "type": "Polisen",
+      "ref": "Trafikbrott: Kör någon påverkad? Tipsa polisen",
+      "url": "https://polisen.se/om-polisen/polisens-arbete/trafikbrott/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2027-01-01",
+      "method": "Cited page read via WebFetch 2027-01-01, key sentences quoted in Swedish"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.personliga.alkohol-droger.paverkad-oavsett-promille",
+    "area": "personliga",
+    "topic": "alkohol-droger",
+    "statement": {
+      "sv": "En förare kan dömas för rattfylleri även utan att ha nått 0,2 promille, om alkoholen påverkar så mycket att föraren inte kan antas köra på ett betryggande sätt.",
+      "en": "A driver can be convicted of drink-driving even without reaching 0.2 per mille, if the alcohol affects them so much that they cannot be assumed to drive safely."
+    },
+    "source": {
+      "type": "Lag",
+      "ref": "Lag (1951:649) om straff för vissa trafikbrott, 4 §",
+      "url": "https://lagen.nu/1951:649#P4"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2027-01-01",
+      "method": "Cited page read via WebFetch 2027-01-01, key sentences quoted in Swedish"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.personliga.alkohol-droger.korkort-12-manader",
+    "area": "personliga",
+    "topic": "alkohol-droger",
+    "statement": {
+      "sv": "Vid rattfylleri kan Transportstyrelsen återkalla körkortet. Spärrtiden är då minst 12 månader, och minst 24 månader vid grovt eller upprepat rattfylleri.",
+      "en": "For drink-driving, Transportstyrelsen can revoke the licence. The ban is then at least 12 months, and at least 24 months for aggravated or repeated drink-driving."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Körkort och alkohol",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/korkort/har-korkort/villkor-och-medicinska-krav/korkort-och-alkohol/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2027-01-01",
+      "method": "Cited page read via WebFetch 2027-01-01, key sentences quoted in Swedish"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.personliga.trotthet.utvilad-och-pauser",
+    "area": "personliga",
+    "topic": "trotthet",
+    "statement": {
+      "sv": "Starta resan utvilad och ta regelbundna pauser. Trötthet hos förare bidrar varje år till trafikolyckor.",
+      "en": "Start the trip well rested and take regular breaks. Driver tiredness contributes to traffic accidents every year."
+    },
+    "source": {
+      "type": "Trafikverket",
+      "ref": "Ta en paus och kör säkrare i sommar (2026)",
+      "url": "https://www.trafikverket.se/om-oss/nyheter/nationella-nyheter/2026/juli/ta-en-paus-och-kor-sakrare-i-sommar/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2027-01-01",
+      "method": "Cited page read via WebFetch 2027-01-01, key sentences quoted in Swedish"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.personliga.trotthet.stanna-genast",
+    "area": "personliga",
+    "topic": "trotthet",
+    "statement": {
+      "sv": "Den som känner sig trött under körningen bör genast stanna, enligt VTI.",
+      "en": "Anyone who feels tired while driving should stop at once, according to VTI."
+    },
+    "source": {
+      "type": "Annat",
+      "ref": "VTI: Uttröttning – vad säger lagen? (2013)",
+      "url": "https://fudinfo.trafikverket.se/fudinfoexternwebb/Publikationer/Publikationer_001701_001800/Publikation_001723/Uttr%C3%B6ttning%20-%20VTI.PDF"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2027-01-01",
+      "method": "Cited page read via WebFetch 2027-01-01, key sentences quoted in Swedish"
+    },
+    "review": "pending",
+    "notes": "Recommendation from VTI, the Swedish National Road and Transport Research Institute. Not a legal limit."
+  },
+  {
+    "id": "rf.personliga.trotthet.natt-03-06",
+    "area": "personliga",
+    "topic": "trotthet",
+    "statement": {
+      "sv": "Undvik att köra sent på natten, mellan klockan 03 och 06, enligt VTI. De flesta är då i botten av sin dygnsrytm.",
+      "en": "Avoid driving late at night, between 3 and 6 a.m., according to VTI. Most people are then at the lowest point of their daily rhythm."
+    },
+    "source": {
+      "type": "Annat",
+      "ref": "VTI: Uttröttning – vad säger lagen? (2013)",
+      "url": "https://fudinfo.trafikverket.se/fudinfoexternwebb/Publikationer/Publikationer_001701_001800/Publikation_001723/Uttr%C3%B6ttning%20-%20VTI.PDF"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2027-01-01",
+      "method": "Cited page read via WebFetch 2027-01-01, key sentences quoted in Swedish"
+    },
+    "review": "pending",
+    "notes": "Recommendation from VTI, the Swedish National Road and Transport Research Institute. Not a legal limit."
+  },
+  {
+    "id": "rf.personliga.trotthet.somn-5-timmar",
+    "area": "personliga",
+    "topic": "trotthet",
+    "statement": {
+      "sv": "Avstå från att köra om du sov mindre än fem timmar när du senast sov, enligt VTI.",
+      "en": "Do not drive if you slept less than five hours the last time you slept, according to VTI."
+    },
+    "source": {
+      "type": "Annat",
+      "ref": "VTI: Uttröttning – vad säger lagen? (2013)",
+      "url": "https://fudinfo.trafikverket.se/fudinfoexternwebb/Publikationer/Publikationer_001701_001800/Publikation_001723/Uttr%C3%B6ttning%20-%20VTI.PDF"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2027-01-01",
+      "method": "Cited page read via WebFetch 2027-01-01, key sentences quoted in Swedish"
+    },
+    "review": "pending",
+    "notes": "Recommendation from VTI, the Swedish National Road and Transport Research Institute. Not a legal limit."
+  },
+  {
+    "id": "rf.personliga.mobil.planera-fore",
+    "area": "personliga",
+    "topic": "mobil",
+    "statement": {
+      "sv": "Planera rutten och gör i ordning musiken innan du börjar köra. Att knappa på GPS:en eller leta musik under körningen är riskabelt.",
+      "en": "Plan the route and prepare your music before you start driving. Tapping the GPS or searching for music while driving is risky."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Frågor och svar om mobilanvändning i fordon",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/trafikregler-och-vagmarken/trafikregler/i-fordonet/regler-for-mobilanvandning-och-kommunikationsutrustning/sluta-rattsurfa/fragor-och-svar-om-mobilanvandning-i-fordon/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2027-01-01",
+      "method": "Cited page read via WebFetch 2027-01-01, key sentences quoted in Swedish"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.personliga.mobil.passagerare-svarar",
+    "area": "personliga",
+    "topic": "mobil",
+    "statement": {
+      "sv": "Låt gärna en medpassagerare ta dina samtal medan du kör.",
+      "en": "Let a passenger take your calls while you drive."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Frågor och svar om mobilanvändning i fordon",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/trafikregler-och-vagmarken/trafikregler/i-fordonet/regler-for-mobilanvandning-och-kommunikationsutrustning/sluta-rattsurfa/fragor-och-svar-om-mobilanvandning-i-fordon/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2027-01-01",
+      "method": "Cited page read via WebFetch 2027-01-01, key sentences quoted in Swedish"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.personliga.mobil.avsluta-samtal",
+    "area": "personliga",
+    "topic": "mobil",
+    "statement": {
+      "sv": "Avsluta samtalet om det stör körningen, och vänta med att prata när trafiken är komplicerad.",
+      "en": "End the call if it distracts you from driving, and wait to talk when traffic is complicated."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Frågor och svar om mobilanvändning i fordon",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/trafikregler-och-vagmarken/trafikregler/i-fordonet/regler-for-mobilanvandning-och-kommunikationsutrustning/sluta-rattsurfa/fragor-och-svar-om-mobilanvandning-i-fordon/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2027-01-01",
+      "method": "Cited page read via WebFetch 2027-01-01, key sentences quoted in Swedish"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.personliga.mobil.pafoljd",
+    "area": "personliga",
+    "topic": "mobil",
+    "statement": {
+      "sv": "Den som använder mobilen i handen under körning kan få böter och bli av med körkortet. Den som nyligen tagit körkort kan behöva göra om uppkörningen.",
+      "en": "Anyone who uses a hand-held phone while driving can be fined and lose their licence. Someone who recently got their licence may have to retake the driving test."
+    },
+    "source": {
+      "type": "Transportstyrelsen",
+      "ref": "Förbjudet att rattsurfa – vad säger regeln?",
+      "url": "https://www.transportstyrelsen.se/sv/vagtrafik/trafikregler-och-vagmarken/trafikregler/i-fordonet/regler-for-mobilanvandning-och-kommunikationsutrustning/sluta-rattsurfa/vad-sager-regeln/"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2027-01-01",
+      "method": "Cited page read via WebFetch 2027-01-01, key sentences quoted in Swedish"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.personliga.grupptryck.paverkar-foraren",
+    "area": "personliga",
+    "topic": "grupptryck",
+    "statement": {
+      "sv": "Grupptryck kan påverka hur en förare beter sig och därmed trafiksäkerheten.",
+      "en": "Peer pressure can affect how a driver behaves and therefore road safety."
+    },
+    "source": {
+      "type": "TSFS",
+      "ref": "TSFS 2011:20 kursplan B, 5 kap. 2 §",
+      "url": "https://www.transportstyrelsen.se/tsfs/TSFS%202011_20.pdf"
+    },
+    "confidence": "high",
+    "verified": {
+      "date": "2027-01-01",
+      "method": "Cited page read via WebFetch 2027-01-01, key sentences quoted in Swedish"
+    },
+    "review": "pending"
+  },
+  {
+    "id": "rf.personliga.grupptryck.saga-nej",
+    "area": "personliga",
+    "topic": "grupptryck",
+    "statement": {
+      "sv": "Stå emot grupptryck och säg nej till alkohol och narkotika i trafiken. Ingrip om någon annan tänker köra onykter.",
+      "en": "Resist peer pressure and say no to alcohol and drugs in traffic. Step in if someone else is about to drive after drinking."
+    },
+    "source": {
+      "type": "Trafikverket",
+      "ref": "Alkohol och narkotika i vägtrafiken",
+      "url": "https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/alkohol-och-narkotika-i-vagtrafiken/"
+    },
+    "also": [
+      {
+        "type": "Annat",
+        "ref": "NTF: 11 tips inför jul- och nyårstrafiken (2024)",
+        "url": "https://ntf.se/nyheter/2024/11-tips-infor-jul-och-nyarstrafiken/"
+      }
+    ],
+    "confidence": "high",
+    "verified": {
+      "date": "2027-01-01",
+      "method": "Cited page read via WebFetch 2027-01-01, key sentences quoted in Swedish"
+    },
+    "review": "pending"
   }
 ]

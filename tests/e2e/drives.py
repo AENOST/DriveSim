@@ -84,7 +84,7 @@ with sync_playwright() as p:
     want = {'sc.miljo.sparsam-korning': 'rm.miljo.exam', 'sc.trafiksakerhet.anpassa-farten': 'rm.trafiksakerhet.l04',
             'sc.trafiksakerhet.halka': 'rm.trafiksakerhet.l05', 'sc.trafiksakerhet.morker': 'rm.trafiksakerhet.l07',
             'sc.trafikregler.dimma': 'rm.trafikregler.l07', 'sc.trafikregler.korsningar': 'rm.trafikregler.exam',
-            'sc.personliga.paverkad': 'rm.personliga.l02'}
+            'sc.personliga.paverkad': 'rm.personliga.l06'}
     s = stops()
     check('the map has every drive right after its level', {i: l for i, l, _ in s} == want)
     check('a new learner: four locked, the rest planned', sorted(x[2] for x in s) == ['locked'] * 4 + ['planned'] * 3)

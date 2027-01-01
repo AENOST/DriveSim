@@ -218,6 +218,10 @@
       "handledare": {
         "sv": "Handledare och övningskörning",
         "en": "Supervisors and practice driving"
+      },
+      "grupptryck": {
+        "sv": "Grupptryck",
+        "en": "Peer pressure"
       }
     }
   }

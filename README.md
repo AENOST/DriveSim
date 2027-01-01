@@ -1,7 +1,7 @@
 # DriveSim
 
-**Klara teoriprovet. Bemästra körningen.**  
-*Pass your theory test. Master driving.*
+**Öva på teorin. Förstå reglerna.**  
+*Practise the theory. Understand the rules.*
 
 DriveSim is a Swedish driving-education platform for learners preparing for a category B driving licence. It combines theory practice, interactive traffic situations, personalised learning and progress tracking, with a separate 3D driving simulator under development.
 
@@ -59,7 +59,7 @@ The web app is available in **Swedish and English**, works on desktop and mobile
 | **Regelquiz / Rule Quiz** | Short questions on everyday traffic rules, such as parking, speed, tyres and driver responsibilities. |
 | **Vägmärken / Road Signs** | Identify Swedish road signs and learn their meanings through explanations. |
 
-The dedicated theory bank currently contains **314 original questions**, backed by a versioned rule catalog containing **344 rule facts**. The question and answer order can vary between attempts; questions are selected from a finite bank rather than generated live. Repetition is intentional in adaptive practice, and repeated questions across different exams remain possible.
+The dedicated theory bank currently contains **334 original questions**, backed by a versioned rule catalog containing **365 rule facts**. The question and answer order can vary between attempts; questions are selected from a finite bank rather than generated live. Repetition is intentional in adaptive practice, and repeated questions across different exams remain possible.
 
 The mock exam covers five knowledge areas:
 

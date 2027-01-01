@@ -213,8 +213,8 @@
     ],
     "correct": "a",
     "explanation": {
-      "sv": "Den som ska lämna fri väg ska stanna om det är nödvändigt.",
-      "en": "Whoever must make way must stop if necessary."
+      "sv": "Ofta räcker det att sakta ner och hålla åt sidan. Kan ambulansen ändå inte komma förbi måste du stanna.",
+      "en": "Slowing down and moving aside is often enough. If the ambulance still can’t get past, you must stop."
     },
     "fact_ids": [
       "rf.trafikregler.foretrade.fri-vag"
@@ -299,8 +299,8 @@
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Fordon ska köras motsols runt rondellen.",
-      "en": "Vehicles are driven counter-clockwise."
+      "sv": "I högertrafik svänger du in åt höger och kör motsols. Då möter ingen dig i cirkulationen.",
+      "en": "Where traffic drives on the right, you turn in to the right and go anticlockwise. That way nobody meets you head-on."
     },
     "fact_ids": [
       "rf.trafikregler.cirkulationsplats.motsols"
@@ -342,8 +342,8 @@
     ],
     "correct": "b",
     "explanation": {
-      "sv": "Man får inte stanna eller parkera i en cirkulationsplats.",
-      "en": "You must not stop or park in a roundabout."
+      "sv": "En stillastående bil skymmer sikten och stoppar flödet där andra svänger in och ut. Därför är det förbjudet.",
+      "en": "A stationary car blocks the view and the flow where others turn in and out. So it’s prohibited."
     },
     "fact_ids": [
       "rf.trafikregler.cirkulationsplats.ej-parkera"
@@ -800,8 +800,8 @@
     ],
     "correct": "c",
     "explanation": {
-      "sv": "På motorväg får fordon inte vändas eller backas.",
-      "en": "Vehicles may not be turned around or reversed on a motorway."
+      "sv": "På motorväg kommer trafiken snabbt och ingen räknar med en bil åt fel håll. Kör vidare till nästa avfart.",
+      "en": "Motorway traffic is fast and nobody expects a car going the wrong way. Carry on to the next exit."
     },
     "fact_ids": [
       "rf.trafikregler.motorvag.ej-vanda"
@@ -929,8 +929,8 @@
     ],
     "correct": "a",
     "explanation": {
-      "sv": "Omkörning ska som huvudregel ske till vänster.",
-      "en": "Overtaking is as a rule done on the left."
+      "sv": "I högertrafik sitter du till vänster och ser bäst framåt från den sidan. Andra väntar sig också att bli omkörda där.",
+      "en": "Where traffic drives on the right, you sit on the left and see ahead best from that side. Others also expect to be overtaken there."
     },
     "fact_ids": [
       "rf.trafikregler.omkorning.vanster"
@@ -1280,8 +1280,8 @@
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Man får inte stanna eller parkera i en vägport eller tunnel.",
-      "en": "You must not stop or park in an underpass or tunnel."
+      "sv": "I en tunnel är det trångt och svårt att väja. En stillastående bil kan bli påkörd bakifrån, så du får inte stanna eller parkera där.",
+      "en": "A tunnel is narrow, with little room to swerve. A stationary car can be hit from behind, so you may not stop or park there."
     },
     "fact_ids": [
       "rf.trafikregler.parkering.tunnel"
@@ -1409,8 +1409,8 @@
     ],
     "correct": "a",
     "explanation": {
-      "sv": "Man får inte stanna eller parkera i ett cykelfält.",
-      "en": "You must not stop or park in a cycle lane."
+      "sv": "Står du i cykelfältet måste cyklisten svänga ut bland bilarna. Därför får du varken stanna eller parkera där.",
+      "en": "If you’re in the cycle lane, cyclists have to swerve out among the cars. So you may neither stop nor park there."
     },
     "fact_ids": [
       "rf.trafikregler.parkering.cykelfalt"
@@ -1581,8 +1581,8 @@
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Polisens anvisningar gäller framför trafikreglerna.",
-      "en": "A police officer's directions take precedence over the traffic rules."
+      "sv": "Polisen ser hela korsningen och kan behöva styra trafiken på ett annat sätt. Därför går polisens tecken före högerregeln.",
+      "en": "The police officer sees the whole junction and may need to direct traffic differently. So the officer’s signals override the right-hand rule."
     },
     "fact_ids": [
       "rf.trafikregler.polis.anvisning"
@@ -1753,8 +1753,8 @@
     ],
     "correct": "b",
     "explanation": {
-      "sv": "Hastigheten ska anpassas så att fordonet kan stannas före korsningen.",
-      "en": "Speed must be adapted so the vehicle can be stopped before the crossing."
+      "sv": "Ett tåg kan inte väja och har mycket lång bromssträcka. Därför måste du alltid hinna stanna före spåret.",
+      "en": "A train can’t swerve and takes a very long distance to stop. So you must always be able to stop before the track."
     },
     "fact_ids": [
       "rf.trafikregler.jarnvag.anpassa-hastighet"
@@ -1846,8 +1846,8 @@
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Man får inte parkera inom trettio meter från en plankorsning.",
-      "en": "You must not park within thirty metres of a level crossing."
+      "sv": "En parkerad bil nära spåret skymmer sikten, så att andra ser tåget för sent. Därför gäller förbudet inom 30 meter.",
+      "en": "A car parked near the track blocks the view, so others see the train too late. So the ban applies within 30 metres."
     },
     "fact_ids": [
       "rf.trafikregler.jarnvag.30m"
@@ -2147,8 +2147,8 @@
     ],
     "correct": "b",
     "explanation": {
-      "sv": "Andra fordon får föras i ett anvisat körfält endast för att korsa det.",
-      "en": "Other vehicles may use a reserved lane only to cross it."
+      "sv": "Körfältet hålls fritt för att bussarna ska komma fram. Andra får bara korsa det, till exempel för att svänga.",
+      "en": "The lane is kept clear so buses can get through. Others may only cross it, for example to turn."
     },
     "fact_ids": [
       "rf.trafikregler.korfalt.anvisat"
@@ -2835,8 +2835,8 @@
     ],
     "correct": "b",
     "explanation": {
-      "sv": "En förare får köra om endast om det kan ske utan fara.",
-      "en": "A driver may overtake only if it can be done without danger."
+      "sv": "Vid en omkörning kan du hamna på mötande sida i hög fart. Är du minsta osäker på att det går utan fara ska du vänta.",
+      "en": "When overtaking you can end up on the oncoming side at high speed. If you’re in any doubt that it’s safe, wait."
     },
     "fact_ids": [
       "rf.trafikregler.omkorning.endast-utan-fara"
@@ -2964,8 +2964,8 @@
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Den som kör om ska lämna ett betryggande avstånd i sidled.",
-      "en": "The overtaking driver must leave a safe lateral distance."
+      "sv": "Den du kör om kan vingla eller väja för ett hål. Avståndet i sidled ska räcka även då, särskilt när du passerar en cyklist.",
+      "en": "The one you overtake may wobble or swerve around a hole. Your side gap must be enough even then, especially when passing a cyclist."
     },
     "fact_ids": [
       "rf.trafikregler.omkorning.avstand-sidled"
@@ -3523,8 +3523,8 @@
     ],
     "correct": "c",
     "explanation": {
-      "sv": "På cykelbanor ska cyklande lämnas företräde av andra fordonsförare.",
-      "en": "On cycle paths, cyclists must be given way to by other vehicle drivers."
+      "sv": "På cykelbanan är det du som korsar cyklistens väg. Därför ska du lämna företräde, och du måste titta åt båda hållen.",
+      "en": "On the cycle path, you’re the one crossing the cyclist’s way. So you must give way, and you need to look both ways."
     },
     "fact_ids": [
       "rf.trafikregler.foretrade.cykelbana"
@@ -3867,8 +3867,8 @@
     ],
     "correct": "a",
     "explanation": {
-      "sv": "Du får inte stanna eller parkera bilen på en gång- eller cykelbana.",
-      "en": "You must not stop or park your car on a footway or cycle path."
+      "sv": "En bil på cykelbanan tvingar ut cyklister bland bilarna. Därför får du varken stanna eller parkera på en gång- eller cykelbana.",
+      "en": "A car on the cycle path forces cyclists out among the cars. So you may neither stop nor park on a footpath or cycle path."
     },
     "fact_ids": [
       "rf.trafikregler.parkering.gang-cykelbana"
@@ -4218,8 +4218,8 @@
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Ett fordon får inte parkeras framför infarten till en fastighet.",
-      "en": "A vehicle must not be parked in front of a property entrance."
+      "sv": "Din bil skulle stänga in eller stänga ute dem som bor eller arbetar där. Därför får du inte parkera framför infarten.",
+      "en": "Your car would block in or shut out the people who live or work there. So you may not park in front of the entrance."
     },
     "fact_ids": [
       "rf.trafikregler.parkering.infart"
@@ -4433,8 +4433,8 @@
     ],
     "correct": "a",
     "explanation": {
-      "sv": "Signaler får inte ges längre än nödvändigt.",
-      "en": "Signals must not be given longer than necessary."
+      "sv": "Signalen ska varna, inte skälla ut. En lång tuta kan skrämma cyklisten så att hen vinglar.",
+      "en": "The signal is meant to warn, not to scold. A long blast can startle the cyclist and make them wobble."
     },
     "fact_ids": [
       "rf.trafikregler.signalering.ej-langre"
@@ -4519,8 +4519,8 @@
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Den som kör om ska lämna ett betryggande avstånd i sidled.",
-      "en": "The overtaking driver must leave a safe lateral distance."
+      "sv": "Är det för trångt att passera säkert får du inte pressa dig förbi. Vänta tills du kan hålla ett betryggande avstånd i sidled.",
+      "en": "If there isn’t room to pass safely, don’t squeeze by. Wait until you can keep a safe distance to the side."
     },
     "fact_ids": [
       "rf.trafikregler.omkorning.avstand-sidled"
@@ -5293,8 +5293,8 @@
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Teckengivningen ska upphöra så snart manövern är avslutad.",
-      "en": "Signalling must stop as soon as the manoeuvre is completed."
+      "sv": "Blinkar du längre tror andra att du ska svänga igen. De kan då köra ut framför dig.",
+      "en": "If you keep signalling, others think you’re going to turn again. They may then pull out in front of you."
     },
     "fact_ids": [
       "rf.trafikregler.signalering.tecken-upphor"
@@ -5465,8 +5465,8 @@
     ],
     "correct": "b",
     "explanation": {
-      "sv": "Helljus får inte användas där vägen är tillfredsställande belyst.",
-      "en": "High beam must not be used where the road is satisfactorily lit."
+      "sv": "Gatljuset räcker för att du ska se. Helljuset skulle bara blända andra.",
+      "en": "The street lighting is enough for you to see. High beam would only dazzle others."
     },
     "fact_ids": [
       "rf.trafikregler.belysning.helljus-belyst"
@@ -5551,8 +5551,8 @@
     ],
     "correct": "b",
     "explanation": {
-      "sv": "Helljus får inte användas på ringa avstånd bakom ett annat fordon.",
-      "en": "High beam must not be used a short distance behind another vehicle."
+      "sv": "Ljuset träffar backspeglarna och bländar föraren framför dig. Byt därför till halvljus i god tid.",
+      "en": "The light hits the mirrors and dazzles the driver ahead. So switch to dipped beam in good time."
     },
     "fact_ids": [
       "rf.trafikregler.belysning.helljus-bakom"
@@ -5852,8 +5852,8 @@
     ],
     "correct": "b",
     "explanation": {
-      "sv": "Remsan ska hängas på den sida där viltet försvann.",
-      "en": "The strip should be hung on the side where the animal vanished."
+      "sv": "Jägaren som spårar djuret börjar leta vid remsan. Den ska därför sitta på den sida där djuret försvann.",
+      "en": "The hunter who tracks the animal starts searching at the marker. So it must be on the side where the animal disappeared."
     },
     "fact_ids": [
       "rf.trafikregler.olycka.vilt-markera"
@@ -5981,8 +5981,8 @@
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Förfölj eller spåra inte ett skadat djur själv.",
-      "en": "Do not chase or track an injured animal yourself."
+      "sv": "Ett skadat djur kan vara farligt och fly längre bort om det blir jagat. En jägare med rätt utrustning hittar det snabbare.",
+      "en": "An injured animal can be dangerous and flees further if chased. A hunter with the right equipment finds it faster."
     },
     "fact_ids": [
       "rf.trafikregler.olycka.vilt-ej-forfolja"
