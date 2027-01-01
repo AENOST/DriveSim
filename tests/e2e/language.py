@@ -67,7 +67,7 @@ with sync_playwright() as p:
     check('the choice is still remembered afterwards', html(pg)[0] == 'ar')
 
     pg, st = open_app('missing'); pg.wait_for_selector('#app h2'); picker(pg)
-    pg.click('.langopt[data-lang=uk]'); pg.wait_for_function("document.querySelector('[data-lang-status]').textContent !== ''")
+    pg.click('.langopt[data-lang=uk]'); pg.wait_for_selector('[data-lang-status]:not(:empty)')
     check('a failed download says so and keeps the language', html(pg)[0] == 'sv')
     st['mode'] = 'ok'; pg.click('.langopt[data-lang=uk]'); pg.wait_for_selector('.langopt[data-lang=uk][aria-checked=true]')
     check('and a second try works', html(pg)[0] == 'uk')
