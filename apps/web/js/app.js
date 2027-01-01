@@ -462,6 +462,18 @@
       return result;
     } finally { syncing = null; }
   }
+  /** Remove the previous person's practice from this browser, then start over as the signed-in account (the start-up
+   *  sync fetches its own progress). Keeps the session, whose progress this now is, and the choice of theme. */
+  function clearProgress() {
+    const keep = ['drivesim.auth.v1', 'drivesim.owner.v1', 'drivesim.theme.v1', 'drivesim.profile.v1'];
+    const wipe = () => [window.localStorage, window.sessionStorage].forEach(s => {
+      Object.keys(s).filter(k => k.startsWith('drivesim.') && !keep.includes(k)).forEach(k => s.removeItem(k));
+    }) || window.localStorage.setItem(KEY, JSON.stringify({ lang }));
+    try { wipe(); } catch (e) { return; }              // storage blocked: there was nothing stored to clear
+    window.addEventListener('pagehide', wipe);         // after the save-on-close handlers, which were added earlier
+    location.reload();
+  }
+
   /** Back/forward arrow that mirrors in right-to-left languages. */
   const arrow = () => '<span class="arrow" aria-hidden="true">←</span>';
 
@@ -992,7 +1004,8 @@
   X.init({ storage, load, app, t, ex: k => t(D.UI.ex[k]), save, lang: () => lang, home, inExam: () => area === 'exam', isSettings: () => inSettings || inTeacher, sync: SY, openAccount: () => settings('account') });
   PR.init({ storage, keepRound, markDirty: SY.markDirty, app, t, save, lang: () => lang, home, active: () => area === 'weak' || area === 'blitz', isSettings: () => inSettings || inTeacher, onSessionDone: syncNow });
   RM.init({ storage, keepRound, validRound: PR.validRound, getLearner: PR.getLearner, recordAnswer: PR.recordAnswer, app, t, lang: () => lang, home, active: () => area === 'roadmap', isSettings: () => inSettings || inTeacher, onSessionDone: syncNow });
-  AC.init({ app, t, sync: SY, lang: () => lang, inSettings: () => inSettings, redraw: () => { if (inSettings) settings(setPage); }, syncNow, openSettings: () => settings('account'), onProfileChange: () => { SC.forget(); CH.forget(); if (!inSettings && !area && !run) home(); } });
+  AC.init({ app, t, sync: SY, lang: () => lang, inSettings: () => inSettings, redraw: () => { if (inSettings) settings(setPage); }, syncNow, openSettings: () => settings('account'), forget: () => { SC.forget(); CH.forget(); }, clearProgress,
+    onProfileChange: () => { SC.forget(); CH.forget(); if (!inSettings && !area && !run) home(); } });
   SC.init({ app, t, sync: SY, lang: () => lang, redraw: () => { if (inTeacher) teacherView(); else if (inSettings) settings(setPage); } });
   // Unlike school.js's redraw, chat's unread count is also shown on the home page now (the messages
   // button in ST.accountStrip), so a background refresh there needs to redraw home too, not just settings.
