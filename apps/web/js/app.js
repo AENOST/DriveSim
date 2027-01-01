@@ -233,7 +233,8 @@
       return prog;
     });
   }
-  let lang = I.detect(prog.lang, navigator.languages || [navigator.language]);   // saved choice → browser language → Swedish
+  const startLang = I.detect(prog.lang, navigator.languages || [navigator.language]);   // saved choice → browser language → Swedish
+  let lang = I.needsPack(startLang) ? 'en' : startLang;   // English until the language pack is here (or for good, if it never comes)
   let inSettings = false;
   let inTeacher = false;      // the teacher view, reached from settings; a separate screen, not a card
   let area = null;               // 'exam' (js/exam.js) | 'weak' | 'blitz' (js/practice.js) while one of those areas is showing
@@ -288,7 +289,7 @@
   /* ---------- header ---------- */
   function header() {
     warning.textContent = ui('storageWarning');
-    roundWarning.textContent = t({ sv: 'Om du laddar om sidan kan du inte fortsätta rundan.', en: 'You can’t continue this round if you reload the page.' });
+    roundWarning.textContent = ui('roundWarning');
     document.title = ui('pageTitle');
     document.documentElement.lang = lang;
     document.documentElement.dir = I.dirOf(lang);          // 'rtl' languages flip the layout (the road board stays ltr)
@@ -372,9 +373,11 @@
             return `<button type="button" class="langopt" role="radio" aria-checked="${on}" data-lang="${l.code}"${can ? '' : ' disabled'}>
               <span><span lang="${l.code}" dir="${l.dir}">${l.name}</span>${l.code !== 'en' && l.code !== lang ? ` <small lang="en">· ${l.english}</small>` : ''}</span>
               ${on ? `<span class="tick">✓ ${ui('selected')}</span>` : (can ? '' : `<small>${ui('comingSoon')}</small>`)}
+              ${I.isDraft(l.code) ? `<small data-draft>${ui('draftLanguage')}</small>` : ''}
             </button>`;
           }).join('')}
         </div>
+        <p class="hint" role="status" data-lang-status></p>
       </section>`;
     }
 
@@ -468,7 +471,7 @@
     const keep = ['drivesim.auth.v1', 'drivesim.owner.v1', 'drivesim.theme.v1', 'drivesim.profile.v1'];
     const wipe = () => [window.localStorage, window.sessionStorage].forEach(s => {
       Object.keys(s).filter(k => k.startsWith('drivesim.') && !keep.includes(k)).forEach(k => s.removeItem(k));
-    }) || window.localStorage.setItem(KEY, JSON.stringify({ lang }));
+    }) || window.localStorage.setItem(KEY, JSON.stringify({ lang: load().lang || lang }));
     try { wipe(); } catch (e) { return; }              // storage blocked: there was nothing stored to clear
     window.addEventListener('pagehide', wipe);         // after the save-on-close handlers, which were added earlier
     location.reload();
@@ -478,9 +481,37 @@
   const arrow = () => '<span class="arrow" aria-hidden="true">←</span>';
 
   function chooseLanguage(code) {
-    if (!I.isAvailable(code) || code === lang) return;
-    lang = code; save(p => { p.lang = code; }); header();
-    settings('app', code);
+    if (!I.isAvailable(code)) return;
+    wantedLang = code;
+    if (code === lang) return;
+    loadLanguage(code).then(() => {
+      if (wantedLang !== code) return;               // another language was chosen while this one was loading
+      lang = code; save(p => { p.lang = code; }); header();
+      if (inSettings && setPage === 'app') settings('app', code); else if (inSettings) settings(setPage); else if (!area && !run && !inTeacher) home();
+    }, () => {
+      const note = app.querySelector('[data-lang-status]');
+      if (note && wantedLang === code) note.textContent = ui('languageFailed');
+    });
+  }
+  let wantedLang = startLang;
+  const packs = {};
+  /** Fetch a language pack once, as a plain script (works from file:// and under the page's CSP). Swedish and English
+   *  are built in, so they resolve at once. The ?v= tag is index.html's own, which covers the packs too. */
+  function loadLanguage(code) {
+    if (!I.needsPack(code)) return { then: done => done() };
+    return packs[code] || (packs[code] = new Promise((done, fail) => {
+      const s = document.createElement('script');
+      const v = (document.querySelector('script[src*="js/app.js"]').getAttribute('src').split('?')[1]);
+      s.src = `js/lang/${code}.js${v ? '?' + v : ''}`;
+      s.onload = () => {
+        const pack = (window.DSLang || {})[code];
+        if (!pack) { delete packs[code]; fail(new Error('empty language pack')); return; }
+        I.install(code, pack, I.groups(D, window.DSBank));
+        done();
+      };
+      s.onerror = () => { delete packs[code]; s.remove(); fail(new Error('language pack did not load')); };
+      document.head.appendChild(s);
+    }));
   }
   document.getElementById('settingsBtn').addEventListener('click', () => { if (!inSettings) { pushPage(null); settings(null); } });
 
@@ -1020,7 +1051,11 @@
     try { history.replaceState(null, ''); } catch (e) { /* file:// may refuse */ }
   }
   header();
-  Promise.all([PR.recover(), storage.keys(KEY + '.pending.').length && saveCredit()]).then(() => {
+  // A slow or missing language pack must not keep anyone out: after four seconds the app opens in English.
+  const startPack = !I.needsPack(startLang) ? null : Promise.race([
+    loadLanguage(startLang).then(() => true, () => false), new Promise(done => setTimeout(done, 4000, false))
+  ]).then(ok => { if (ok) { lang = startLang; header(); } });
+  Promise.all([startPack, PR.recover(), storage.keys(KEY + '.pending.').length && saveCredit()]).then(() => {
     home();
     resumeRound();
     window.addEventListener('pagehide', () => keepRound());
