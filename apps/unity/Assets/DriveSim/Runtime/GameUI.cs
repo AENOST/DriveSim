@@ -63,6 +63,20 @@ namespace DriveSim.Game
             GUI.color = keep;
             return pressed;
         }
+        // A finger anywhere on a list drags it: the scroll bar alone is too thin for a thumb. The press then no longer
+        // counts as a press on the button it began on. A mouse has its wheel and the bar. Call it before the list begins.
+        static float dragged;
+        public static void FingerScroll(ref Vector2 scroll)
+        {
+            var e = Event.current;
+            if (e.type == EventType.MouseDown) dragged = 0f;
+            if (e.type != EventType.MouseDrag || Input.touchCount == 0) return;
+            dragged += Mathf.Abs(e.delta.y);
+            if (dragged < Unit * 0.25f) return;
+            GUIUtility.hotControl = 0;
+            scroll.y = Mathf.Max(0f, scroll.y - e.delta.y);
+        }
+
         /// <summary>The same plate for the blinkers and the gear, which read fingers themselves.</summary>
         public static GUIStyle Plate { get { Ensure(); return plate; } }
 

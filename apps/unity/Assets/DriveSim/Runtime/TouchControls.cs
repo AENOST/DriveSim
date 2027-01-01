@@ -1,5 +1,5 @@
 // On-screen controls for the driving lesson (ADR-0014): two pedals bottom right, steering bottom left as
-// buttons, a wheel or phone tilt, and two blinker stalks. All the maths (wheel angle, tilt, blinker self-cancel)
+// buttons, a wheel or phone tilt, and a blinker above each thumb. All the maths (wheel angle, tilt, blinker self-cancel)
 // is in SimCore's Controls.cs and tested headless; this file only reads fingers and draws.
 //
 // Look: GameUI, the web app's dark palette. The size follows the screen (SimCore HudSize), and how see-through they
@@ -215,9 +215,13 @@ namespace DriveSim.Game
             wheelC = new Vector2(x0 + m + wheelRadius, h - m - wheelRadius);
             float leftEdge = Scheme == ControlScheme.Wheel ? m + wheelRadius * 2f : Scheme == ControlScheme.Buttons ? rightR.xMax - x0 : 0f;
             sideReserve = Mathf.Max(leftEdge, w - brakeR.x) + m;
-            blinkLR = new Rect(safe.center.x - m / 2f - unit, safe.y + m, unit, unit * 0.6f);
-            blinkRR = new Rect(safe.center.x + m / 2f, safe.y + m, unit, unit * 0.6f);
-            lightR = new Rect(blinkRR.xMax + m, blinkRR.y, unit * 0.8f, unit * 0.6f);
+            // The blinkers where the thumbs already are, left above the steering and right above the accelerator: at the top of the
+            // screen they were 7 to 8 cm away on a phone (2027-01-01). With tilt there is no steering to be above.
+            float low = unit * 0.6f, over = Scheme == ControlScheme.Wheel ? wheelC.y - wheelRadius : Scheme == ControlScheme.Buttons ? leftR.y : h;
+            blinkLR = new Rect(x0 + m, over - m - low, unit, low);
+            // Never up under the map, which on a phone ends at 47 % of the screen (Minimap).
+            blinkRR = new Rect(w - m - unit, Mathf.Max(gasR.y - m - low, Mathf.Min(Screen.height * 0.47f + m * 0.3f, gasR.y - low)), unit, low);
+            lightR = new Rect(safe.center.x - unit * 0.4f, safe.y + m, unit * 0.8f, low);
             // The gear selector sits above the brake, where a thumb finds it between stops.
             gearR = new Rect(brakeR.x + (brakeR.width - unit * 0.9f) / 2f, brakeR.y - m - unit * 0.6f, unit * 0.9f, unit * 0.6f);
             // The start button beside it, clear of the map above and the instructor's card below. From the driver's seat there is no
