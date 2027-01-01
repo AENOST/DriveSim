@@ -12,6 +12,7 @@
 
   const AUTH_KEY = 'drivesim.auth.v1';
   const SYNC_KEY = 'drivesim.sync.v1';
+  const OWNER_KEY = 'drivesim.owner.v1';              // whose account the progress in this browser was last synced with
   const PENDING_KEY = 'drivesim.pending.v1';          // which e-mail this browser asked a link for (login-CSRF guard)
   const PENDING_MAX_MS = 60 * 60 * 1000;
   const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,255}\.[^\s@]{2,}$/;
@@ -102,8 +103,14 @@
       return null;
     }
 
+    /** The progress in this browser belongs to another account than the one signed in. Nothing may be merged until
+     *  the person has chosen (adopt(), or clearing the browser's copy): on a shared computer it is someone else's. */
+    const foreign = () => { const s = session(), o = read(OWNER_KEY); return !!(s && typeof o === 'string' && o !== s.user.id); };
+
     return {
       configured: () => ok,
+      foreign,
+      adopt: () => { const s = session(); if (s) write(OWNER_KEY, s.user.id); },
       session,
       signedIn: () => !!session(),
       markDirty: () => drop(SYNC_KEY),
@@ -235,7 +242,8 @@
 
       /** Sign out. Local progress is kept; only the tokens are removed (and revoked on the server, best effort). */
       async signOut() {
-        const s = session(); drop(AUTH_KEY); drop(SYNC_KEY);
+        const s = session(); if (s && !foreign()) write(OWNER_KEY, s.user.id);
+        drop(AUTH_KEY); drop(SYNC_KEY);
         if (ok && s) { try { await call('POST', '/auth/v1/logout', undefined, s.access_token); } catch (e) { /* offline: the token expires on its own */ } }
         return { ok: true };
       },
@@ -246,6 +254,7 @@
        */
       async sync(getLocal, setLocal) {
         if (!ok) return { ok: false, error: 'not_configured' };
+        if (foreign()) return { ok: false, error: 'other_owner' };
         try {
           for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
             const tk = await token();
@@ -266,6 +275,7 @@
                 return { ok: false, error: put.status === 401 || put.status === 403 ? 'signed_out' : 'server' };
               }
             }
+            write(OWNER_KEY, session() ? session().user.id : null);
             await setLocal(learner.merge(getLocal(), merged));           // keep answers given while the request was in flight
             // A successful POST for an earlier snapshot does not confirm later local answers.
             const current = canon(getLocal()) === canon(merged);
@@ -309,7 +319,7 @@
         try {
           const tk = await token(); if (!tk) return { ok: false, error: 'signed_out' };
           const r = await call('POST', '/rest/v1/rpc/account_delete', {}, tk);
-          if (r.status >= 200 && r.status < 300) { drop(AUTH_KEY); drop(SYNC_KEY); return { ok: true }; }
+          if (r.status >= 200 && r.status < 300) { drop(AUTH_KEY); drop(SYNC_KEY); drop(OWNER_KEY); return { ok: true }; }
           if (r.status === 401 || r.status === 403) return { ok: false, error: 'signed_out' };
           const code = String((r.body && r.body.code) || '');
           if (code === '55000') return { ok: false, error: 'owns_school' };

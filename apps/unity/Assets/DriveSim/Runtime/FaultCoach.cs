@@ -29,6 +29,8 @@ namespace DriveSim.Game
         int acknowledged;             // explanations up to here have been seen at the roadside (or dismissed)
         float stillSince = -1f; bool cardShowing; float cardSince;
         Vector2 scroll;
+        /// <summary>The end review on the screen, or nothing: a finger there reads on, and does not turn the camera.</summary>
+        public static Rect Area { get; private set; }
         LessonSummary summary; Simulation summaryFor; string summaryLang;
 
         void LoadFacts()
@@ -72,6 +74,7 @@ namespace DriveSim.Game
 
         void OnGUI()
         {
+            Area = default(Rect);
             if (Runner == null || Runner.Sim == null) return;
             bool sv = Runner.Language != "en";
             float u = GameUI.Unit;
@@ -100,12 +103,15 @@ namespace DriveSim.Game
             bool touch = side > 0f;
             if (touch) side = Mathf.Max(side, GameUI.Edge + u * 4.7f);   // beside the end buttons and the score, so it can start higher
             float w = Mathf.Min(GameUI.Safe.width - Mathf.Max(40f, 2f * side), u * 17f), pad = u * 0.35f, inner = w - 2 * pad - u * 0.4f;
-            // Under the end buttons (PauseMenu: three rows), or on a phone only under the blinkers; above the instructor's words.
+            // Under the end buttons (PauseMenu: three rows), or on a phone only under the lamp button; above the instructor's words.
             float top = GameUI.Safe.y + GameUI.Edge + u * (touch ? 1.2f : 2.6f), bottom = GameUI.Safe.yMax - u * 1.9f - GameUI.Edge * 2f;
             float total = Summarise(sv, u, inner, false);
             Rect panel = new Rect(GameUI.Safe.x + (GameUI.Safe.width - w) / 2f, top, w, Mathf.Min(Mathf.Max(u * 3f, bottom - top), total + 2f * pad));
+            Area = panel;
             GUI.Box(panel, GUIContent.none, GameUI.CardStyle);
             Rect view = new Rect(panel.x + pad, panel.y + pad, panel.width - 2 * pad, panel.height - 2 * pad);
+            if (panel.Contains(Event.current.mousePosition)) GameUI.FingerScroll(ref scroll);
+            scroll.y = Mathf.Clamp(scroll.y, 0f, Mathf.Max(0f, total - view.height));
             scroll = GUI.BeginScrollView(view, scroll, new Rect(0, 0, inner, total));
             Summarise(sv, u, inner, true);
             GUI.EndScrollView();

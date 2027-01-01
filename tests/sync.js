@@ -96,7 +96,16 @@ const signIn = async d => { const a = await d.api.start('u@example.test'); const
   A.set(answered(topics[0], 6, 1e12));
   const before = JSON.stringify(A.get());
   let r = await A.sync();
-  ok(r.ok && r.pushed, 'first sync pushes'); eq(B.rows['user-1'].rev, 1, 'server has revision 1'); eq(B.rows['user-1'].state.answered, 6, 'with the local answers');
+  ok(r.ok && r.pushed, 'first sync pushes');
+  {
+    const store = mem(); store.setItem('drivesim.owner.v1', JSON.stringify('someone-else'));
+    const S = device(B, store); S.set(answered(topics[7], 9, 1e12)); await signIn(S);
+    const row = JSON.stringify(B.rows['user-1']);
+    ok(S.api.foreign(), 'progress synced by another account is recognised');
+    eq((await S.sync()).error, 'other_owner', 'and is not merged without asking'); eq(JSON.stringify(B.rows['user-1']), row, '… nothing reached the server');
+    await S.api.signOut(); eq(JSON.parse(store.getItem('drivesim.owner.v1')), 'someone-else', 'signing out again does not claim it');
+    ok(!A.api.foreign(), 'one\'s own progress never asks');
+  } eq(B.rows['user-1'].rev, 1, 'server has revision 1'); eq(B.rows['user-1'].state.answered, 6, 'with the local answers');
   eq(A.get().answered, 6, 'local data unchanged by a first sync'); ok(A.api.lastSync() !== null, 'last sync time recorded');
   const putsBefore = B.log.filter(x => x.url.endsWith('put_learner')).length;
   r = await A.sync(); ok(r.ok && !r.pushed, 'second sync with nothing new does not write'); eq(B.log.filter(x => x.url.endsWith('put_learner')).length, putsBefore, '… no put_learner call');

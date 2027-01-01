@@ -78,6 +78,13 @@
     let body;
     if (!S.configured()) {
       body = `<p class="hint">${ac('off')}</p>`;
+    } else if (S.signedIn() && S.foreign()) {
+      body = `<p>${ac('signedInAs')} <b>${esc(S.session().user.email || '')}</b></p>
+        <div class="confirm" role="alertdialog" aria-labelledby="ownt" data-acct-foreign><h3 id="ownt">${ac('foreignTitle')}</h3>
+          <p>${ac('foreignText')}</p>
+          <button class="primary" data-acct="foreign-clear">${ac('foreignClear')}</button>
+          <button class="ghost" data-acct="foreign-merge">${ac('foreignMerge')}</button>
+          <button class="ghost" data-acct="signout">${ac('signOut')}</button></div>`;
     } else if (S.signedIn()) {
       const s = S.session(), last = S.lastSync();
       body = `<p>${ac('signedInAs')} <b>${esc(s.user.email || '')}</b></p>
@@ -151,7 +158,14 @@
     if (act === 'name-clear') { await saveName(null); return; }
     if (act === 'link-no') { st.link = null; st.step = 'email'; say(''); ctx.redraw(); return; }
     if (act === 'link-yes') { const l = st.link; st.link = null; st.step = 'email'; if (l) await finishLink(l); return; }
-    if (act === 'signout') { await S.signOut(); st.step = 'email'; st.confirmDelete = false; st.editName = false; st.nameMsg = ''; say(''); ctx.redraw(); return; }
+    if (act === 'foreign-merge') {
+      S.adopt();
+      const s = await ctx.syncNow(true);
+      if (s.ok) say(ac('synced'), 'ok'); else say(errText(s.error), 'bad');
+      ctx.redraw(); return;
+    }
+    if (act === 'foreign-clear') { S.adopt(); ctx.clearProgress(); return; }
+    if (act === 'signout') { await S.signOut(); storeName(null); ctx.forget(); st.email = ''; st.step = 'email'; st.confirmDelete = false; st.editName = false; st.nameMsg = ''; say(''); ctx.redraw(); return; }
     if (act === 'delete') { st.confirmDelete = true; say(''); ctx.redraw(); return; }
     if (act === 'delete-no') { st.confirmDelete = false; ctx.redraw(); return; }
     if (act === 'delete-yes') {
@@ -214,7 +228,8 @@
   /** Store the session from a sign-in link, then do the first sync (guest → account: a merge, nothing is replaced). */
   async function finishLink(l) {
     l.accept(); say('');
-    await pullProfile();
+    await arrive();
+    if (ctx.sync.foreign()) { ctx.openSettings(); return; }
     const s = await ctx.syncNow(true);
     if (s.ok) say(ac('synced'), 'ok'); else say(errText(s.error), 'bad');
     ctx.openSettings();
@@ -259,6 +274,13 @@
     return true;
   }
 
+  /** Just signed in. If someone else used this browser last, their name and school data must not follow along. */
+  async function arrive() {
+    ctx.forget();
+    if (ctx.sync.foreign()) storeName(null);
+    await pullProfile();
+  }
+
   /** After signing in: the account's name wins; if it has none, offer this browser's name to it. */
   async function pullProfile() {
     const S = ctx.sync;
@@ -289,7 +311,8 @@
       const r = await run('verify', () => S.verify(st.email, String(data.get('code') || '')));
       if (!r.ok) { say(errText(r.error), 'bad'); ctx.redraw(); const f = document.getElementById('acctCode'); if (f) f.focus(); return; }
       st.step = 'email'; say('');
-      await pullProfile();
+      await arrive();
+      if (S.foreign()) { ctx.redraw(); return; }
       const s = await ctx.syncNow(true);                         // first sync = guest → account migration (a merge, nothing is replaced)
       if (s.ok) say(ac('synced'), 'ok'); else say(errText(s.error), 'bad');
       ctx.redraw();

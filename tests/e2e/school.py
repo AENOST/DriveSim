@@ -73,17 +73,21 @@ def handler(route, request):
     if u.startswith('/auth/v1/otp'): return j(200, {})
     if u == '/auth/v1/verify':
         return j(200, {'access_token': 'at', 'refresh_token': 'rt', 'expires_in': 3600,
-                       'user': {'id': 'user-1', 'email': body['email']}})
+                       'user': {'id': srv.get('uid', 'user-1'), 'email': body['email']}})
     if u == '/auth/v1/logout': return route.fulfill(status=204, headers={'access-control-allow-origin': '*'})
     if request.headers.get('authorization') != 'Bearer at': return j(401, {'message': 'JWT invalid'})
     if u == '/auth/v1/user': return j(200, {'id': 'user-1', 'email': 'kirill@example.test'})
     if u.startswith('/rest/v1/learner_state'): return j(200, [])
-    if u.startswith('/rest/v1/profile') and m == 'GET': return j(200, [{'display_name': 'Kirill'}])
-    if u == '/rest/v1/rpc/put_learner': return j(200, 1)
+    if u.startswith('/rest/v1/profile') and m == 'PATCH':
+        srv['patched'] = body; return route.fulfill(status=204, headers={'access-control-allow-origin': '*'})
+    if u.startswith('/rest/v1/profile') and m == 'GET': return j(200, [{'display_name': srv.get('name', 'Kirill')}])
+    if u == '/rest/v1/rpc/put_learner':
+        srv.setdefault('puts', []).append(body); return j(200, 1)
 
     # --- learner side
     if u == '/rest/v1/rpc/learner_links': return j(200, srv['links'])
     if u == '/rest/v1/rpc/learner_redeem_invite':
+        srv['redeems'] = srv.get('redeems', 0) + 1
         if srv['rate_limited']:
             return j(200, [{'ok': False, 'reason': 'rate_limited', 'joined_org': None,
                             'org_name': None, 'invite_kind': None}])
@@ -127,6 +131,7 @@ def handler(route, request):
         return j(200, ORG)
     if u == '/rest/v1/rpc/org_roster':
         if not srv['orgs']: return j(403, {'code': '42501', 'message': 'not your school'})
+        if srv.get('roster_down'): return j(500, {'message': 'boom'})
         return j(200, srv['roster'])
     if u == '/rest/v1/rpc/org_learner_detail':
         srv['detail_reads'] += 1
@@ -163,7 +168,7 @@ with sync_playwright() as p:
     ctx = b.new_context(viewport={'width': 1100, 'height': 900}, locale='sv-SE')
     ctx.route('**/js/config.js*', lambda r, req: r.fulfill(status=200, content_type='application/javascript', body=CONFIG_JS))
     ctx.route(BASE + '/**', handler)
-    pg = ctx.new_page()
+    pg = ctx.new_page(); pg.clock.install()
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(url); pg.wait_for_timeout(300)
@@ -191,7 +196,8 @@ with sync_playwright() as p:
 
     # ---------- 3) a wrong code fails without leaking whether the school exists
     pg.fill('#joinCode', 'WRONG-CODE1')
-    pg.click('[data-school-form=join] button[type=submit]'); pg.wait_for_timeout(400)
+    pg.click('[data-school-form=join] button[type=submit]'); pg.wait_for_timeout(150)
+    pg.click('[data-school=consent-yes]'); pg.wait_for_timeout(400)
     t = pg.inner_text('#app')
     check('a wrong code says only that it does not work', 'fungerar inte' in t)
     check('and nothing was connected', 'Malmö Trafikskola' not in t)
@@ -199,13 +205,26 @@ with sync_playwright() as p:
     # ---------- 4) too many tries
     srv['rate_limited'] = True
     pg.fill('#joinCode', 'WRONG-CODE2')
-    pg.click('[data-school-form=join] button[type=submit]'); pg.wait_for_timeout(400)
+    pg.click('[data-school-form=join] button[type=submit]'); pg.wait_for_timeout(150)
+    pg.click('[data-school=consent-yes]'); pg.wait_for_timeout(400)
     check('after too many tries it says to wait', 'För många försök' in pg.inner_text('#app'))
     srv['rate_limited'] = False
 
     # ---------- 5) a good code: the link appears, with the disclaimer
-    pg.fill('#joinCode', 'GOOD1-GOOD2')
-    pg.click('[data-school-form=join] button[type=submit]'); pg.wait_for_timeout(500)
+    # Nothing is shared before the learner has read what will be, and said yes.
+    srv['redeems'] = 0
+    def ask():
+        pg.fill('#joinCode', 'GOOD1-GOOD2')
+        pg.click('[data-school-form=join] button[type=submit]'); pg.wait_for_timeout(300)
+    ask()
+    t = pg.inner_text('#app')
+    check('a code opens the consent panel first', pg.locator('.consent').count() == 1)
+    check('which says what the school will see, and what it will not', 'Skolan kommer att se' in t and 'Namnet du valt' in t and 'Skolan ser inte' in t and 'Din e-postadress' in t)
+    check('and nothing has been connected or even sent yet', srv['redeems'] == 0 and srv['links'] == [])
+    pg.click('[data-school=consent-no]'); pg.wait_for_timeout(300)
+    check('saying no connects nothing', srv['redeems'] == 0 and srv['links'] == [] and pg.locator('.consent').count() == 0 and 'Ingen trafikskola ser din övning' in pg.inner_text('#app'))
+    ask(); pg.click('[data-school=consent-yes]'); pg.wait_for_timeout(500)
+    check('saying yes redeems the code once', srv['redeems'] == 1)
     t = pg.inner_text('#app')
     check('a good code connects the school', 'Malmö Trafikskola' in t)
     check('and the card says the figures are the learner\'s own practice, not a test',
@@ -287,9 +306,52 @@ with sync_playwright() as p:
     check('back from the teacher view lands on the settings menu',
           pg.locator('[data-setpage=account]').count() == 1 and pg.locator('[data-setpage=school]').count() == 1)
 
+    # a class list that cannot be read is an error, never "nobody has joined"
+    srv['roster_down'] = True
+    pg.click('[data-act=teacher]'); pg.wait_for_timeout(500)
+    check('a failed class list says so', pg.locator('[data-school-error]').count() == 1 and 'Ingen elev har anslutit' not in pg.inner_text('#app'))
+    srv['roster_down'] = False
+    pg.click('[data-act=back-settings]'); pg.wait_for_timeout(300)
+    pg.click('[data-act=teacher]'); pg.wait_for_timeout(500)
+    pg.click('[data-school=pick][data-learner="%s"]' % LEARNER_A); pg.wait_for_timeout(500)
+    pg.click('[data-act=back-settings]'); pg.wait_for_timeout(300)
+
+    # ---------- 13) the next person at the same computer, same tab, no reload
+    srv['links'] = [{'org_id': ORG, 'name': 'Malmö Trafikskola', 'consented_at': '2026-12-04T09:00:00Z', 'revoked_at': None}]
+    srv['notes'] = [{'body': 'BARA FÖR KIRILL', 'created_at': '2026-12-04T09:00:00Z'}]
+    pg.reload(); pg.wait_for_timeout(400)
+    setpage(pg, 'school'); pg.wait_for_timeout(300)
+    check('(the first learner has a note from the school)', 'BARA FÖR KIRILL' in pg.inner_text('#app'))
+    pg.click('[data-act=back-menu]'); pg.click('[data-act=teacher]'); pg.wait_for_timeout(500)
+    pg.click('[data-school=pick][data-learner="%s"]' % LEARNER_A); pg.wait_for_timeout(500)
+    pg.click('[data-act=back-settings]'); pg.wait_for_timeout(300)
+    pg.evaluate("localStorage.setItem('drivesim.learner.v1', JSON.stringify({v:4,thetas:{vajning:1},attempts:{vajning:7},srs:{},last:{},seen:[],answered:7,days:{},levels:{}}))")
+    def switch():
+        pg.click('[data-setpage=account]'); pg.wait_for_timeout(200)
+        pg.click('[data-acct=signout]'); pg.wait_for_timeout(300)
+        check('signing out empties the e-mail field and the name', pg.input_value('#acctEmail') == '' and pg.evaluate("localStorage.getItem('drivesim.profile.v1')") is None)
+        srv.update({'uid': 'user-2', 'name': None, 'links': [], 'notes': [], 'roster': [], 'puts': [], 'patched': None})
+        pg.clock.run_for(61000); pg.wait_for_timeout(100)
+        pg.fill('#acctEmail', 'second@example.test'); pg.click('[data-acct-form=start] button[type=submit]'); pg.wait_for_timeout(200)
+        pg.click('details summary'); pg.fill('#acctCode', '123456'); pg.click('[data-acct-form=verify] button[type=submit]'); pg.wait_for_timeout(500)
+    switch()
+    check('another account is asked before the progress here is touched', pg.locator('[data-acct-foreign]').count() == 1 and srv['puts'] == [])
+    check('and the first person\'s name was not sent to it', srv['patched'] is None)
+    pg.click('[data-act=back-menu]'); pg.click('[data-setpage=school]'); pg.wait_for_timeout(400)
+    t = pg.inner_text('#app')
+    check('the next learner sees no school or note of the first', 'BARA FÖR KIRILL' not in t and 'Malmö' not in t)
+    pg.click('[data-act=back-menu]'); pg.click('[data-act=teacher]'); pg.wait_for_timeout(500)
+    check('the next teacher does not see the learner the first one had open', 'Asta' not in pg.inner_text('#app'))
+    pg.click('[data-act=back-settings]'); pg.wait_for_timeout(200); pg.click('[data-setpage=account]'); pg.wait_for_timeout(200)
+    pg.click('[data-acct=foreign-clear]'); pg.wait_for_timeout(900)
+    left = pg.evaluate("JSON.parse(localStorage.getItem('drivesim.learner.v1') || '{}').answered || 0")
+    check('choosing their own progress removes the first person\'s from this browser', left == 0 and all(x['p_state']['answered'] == 0 for x in srv['puts']))
+    check('and they are still signed in, with nothing left to ask', 'user-2' in pg.evaluate("localStorage.getItem('drivesim.auth.v1')") and pg.evaluate("JSON.parse(localStorage.getItem('drivesim.owner.v1'))") == 'user-2')
+
     pg.close(); ctx.close(); b.close()
 
-real = [e for e in errs if 'favicon' not in e and 'net::ERR' not in e]
+# 'status of 500' is the class list this suite breaks on purpose
+real = [e for e in errs if 'favicon' not in e and 'net::ERR' not in e and 'status of 500' not in e]
 if real:
     print('CONSOLE ERRORS:'); [print('  ' + e) for e in real]
 print(('FAILED %d check(s)' % len(fails)) if fails or real else 'school e2e OK')
