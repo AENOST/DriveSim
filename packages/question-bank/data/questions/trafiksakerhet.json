@@ -77,8 +77,8 @@
     ],
     "correct": "a",
     "explanation": {
-      "sv": "Stoppsträckan är reaktionssträckan plus bromssträckan.",
-      "en": "Stopping distance is reaction distance plus braking distance."
+      "sv": "Bilen rullar vidare medan du reagerar, och sedan medan du bromsar. Båda delarna räknas in i stoppsträckan.",
+      "en": "The car keeps rolling while you react, and then while you brake. Both parts count towards the stopping distance."
     },
     "fact_ids": [
       "rf.trafiksakerhet.stoppstracka.sammansatt"
@@ -120,8 +120,8 @@
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Ju högre hastighet, desto längre stoppsträcka.",
-      "en": "The higher the speed, the longer the stopping distance."
+      "sv": "I högre fart hinner bilen längre medan du reagerar. Den behöver också mycket längre sträcka för att bromsa.",
+      "en": "At higher speed the car travels further while you react. It also needs a much longer distance to brake."
     },
     "fact_ids": [
       "rf.trafiksakerhet.stoppstracka.hogre-hastighet"
@@ -299,8 +299,8 @@
     ],
     "correct": "b",
     "explanation": {
-      "sv": "Skuggiga vägpartier och områden nära vattendrag är extra utsatta.",
-      "en": "Shaded stretches and areas near water are especially prone to ice."
+      "sv": "I skuggan når solen inte fram och kan inte värma vägen. Fukten kan därför frysa där fast resten av vägen är bar.",
+      "en": "In the shade, the sun can’t reach and warm the road. Moisture can freeze there even when the rest of the road is clear."
     },
     "fact_ids": [
       "rf.trafiksakerhet.halka.skugga-vatten"
@@ -342,8 +342,8 @@
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Håll extra avstånd när det är halt. Bromsa, gasa och sväng mjukt.",
-      "en": "Leave extra space when it’s slippery. Brake, accelerate and steer gently."
+      "sv": "På halt underlag har däcken lite grepp. Hårda inbromsningar och snabba rörelser kan få bilen att glida, och du behöver längre sträcka för att stanna.",
+      "en": "On a slippery surface the tyres have little grip. Hard braking and sudden movements can make the car slide, and you need more distance to stop."
     },
     "fact_ids": [
       "rf.trafiksakerhet.halka.kor-mjukt"
@@ -786,8 +786,8 @@
     ],
     "correct": "b",
     "explanation": {
-      "sv": "Du ska kunna undvika att köra på bilen framför även om den stannar.",
-      "en": "You must be able to avoid hitting the car ahead even if it stops."
+      "sv": "Du hinner inte börja bromsa i samma ögonblick som bilen framför. Avståndet ska räcka både för din reaktion och för inbromsningen.",
+      "en": "You can’t start braking at the same instant as the car ahead. The gap must cover both your reaction and your braking."
     },
     "fact_ids": [
       "rf.trafiksakerhet.avstand.anpassa"
@@ -958,8 +958,8 @@
     ],
     "correct": "b",
     "explanation": {
-      "sv": "Vid övergångsställen ska du hålla så låg fart som situationen kräver.",
-      "en": "At a pedestrian crossing, keep your speed low enough for the situation."
+      "sv": "Någon kan kliva ut snabbt eller skymmas av en bil. Ju sämre du ser och ju fler som är nära, desto långsammare ska du köra.",
+      "en": "Someone may step out quickly or be hidden by a car. The less you can see and the more people are near, the slower you should go."
     },
     "fact_ids": [
       "rf.trafiksakerhet.anpassa-hastighet.overgangsstalle"
@@ -1001,8 +1001,8 @@
     ],
     "correct": "c",
     "explanation": {
-      "sv": "I en skarp kurva ska du hålla så låg fart som förhållandena kräver.",
-      "en": "On a sharp bend, keep your speed low enough for the conditions."
+      "sv": "I en skarp kurva behöver däcken greppet för att svänga. Kör du för fort glider bilen utåt, och du ser inte heller vad som finns längre fram.",
+      "en": "In a sharp bend the tyres need their grip to turn. Too fast and the car slides outwards, and you can’t see what’s further ahead either."
     },
     "fact_ids": [
       "rf.trafiksakerhet.anpassa-hastighet.skarp-kurva"
@@ -1044,8 +1044,8 @@
     ],
     "correct": "a",
     "explanation": {
-      "sv": "Håll låg fart redan när det finns risk för bländning.",
-      "en": "Keep your speed down as soon as there’s a risk of glare."
+      "sv": "När du väl är bländad ser du nästan ingenting. Sänk därför farten innan det händer.",
+      "en": "Once you’re dazzled you can see almost nothing. So slow down before it happens."
     },
     "fact_ids": [
       "rf.trafiksakerhet.anpassa-hastighet.blandning"
@@ -1216,8 +1216,8 @@
     ],
     "correct": "a",
     "explanation": {
-      "sv": "Håll låg fart när du närmar dig kreatur på vägen.",
-      "en": "Keep your speed down as you approach livestock on the road."
+      "sv": "Djur kan plötsligt röra sig åt vilket håll som helst. Med låg fart hinner du stanna och skrämmer dem mindre.",
+      "en": "Animals can suddenly move in any direction. At low speed you have time to stop and you scare them less."
     },
     "fact_ids": [
       "rf.trafiksakerhet.anpassa-hastighet.kreatur"
@@ -1388,8 +1388,8 @@
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Lagen kräver inte att du använder bältet när bilen står stilla.",
-      "en": "The law doesn’t require you to wear a belt while the car is stationary."
+      "sv": "Lagen kräver inte bälte när bilen står stilla. Men även i låg fart kan en krock kasta dig framåt, så spänn fast dig innan du rullar.",
+      "en": "The law doesn’t require a belt while the car is stationary. But a crash even at low speed can throw you forward, so buckle up before you move."
     },
     "fact_ids": [
       "rf.trafiksakerhet.bilbalte.undantag-stilla"
@@ -1611,8 +1611,8 @@
     ],
     "correct": "a",
     "explanation": {
-      "sv": "Låt barn åka bakåtvänt till minst fyra–fem års ålder, gärna längre.",
-      "en": "Keep children rear-facing until at least age four to five, preferably longer."
+      "sv": "Små barn har tungt huvud och svag nacke. Bakåtvänt fångar stolen upp hela ryggen och huvudet vid en krock. Minst 4–5 år gäller, gärna längre.",
+      "en": "Small children have a heavy head and a weak neck. Facing backwards, the seat supports the whole back and head in a crash. At least age 4–5, preferably longer."
     },
     "fact_ids": [
       "rf.trafiksakerhet.bilbalte.bakatvant-rek"
@@ -1790,8 +1790,8 @@
     ],
     "correct": "a",
     "explanation": {
-      "sv": "Efter en klar, kall natt kan fukt frysa på en snöfri vägbana.",
-      "en": "After a clear, cold night, moisture can freeze on a road even when there’s no snow."
+      "sv": "En klar natt blir vägen kallare än luften. Fukt kan då frysa till frost på en väg som ser bar ut.",
+      "en": "On a clear night the road gets colder than the air. Moisture can then freeze into frost on a road that looks clear."
     },
     "fact_ids": [
       "rf.trafiksakerhet.halka.frost"
@@ -1876,8 +1876,8 @@
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Fuktiga höstlöv blir hala.",
-      "en": "Damp autumn leaves become slippery."
+      "sv": "Blöta löv klibbar ihop till ett halt lager mellan däcken och vägen. Då tar det längre tid att stanna.",
+      "en": "Wet leaves stick together in a slippery layer between tyres and road. Stopping then takes longer."
     },
     "fact_ids": [
       "rf.trafiksakerhet.halka.lov"
@@ -1962,8 +1962,8 @@
     ],
     "correct": "c",
     "explanation": {
-      "sv": "När temperaturen sjunker snabbt kan vägen plötsligt bli hal.",
-      "en": "A sudden drop in temperature can make the road slippery without warning."
+      "sv": "Fukten på vägen fryser när temperaturen sjunker. Isen kan vara svår att se, så sänk farten i tid.",
+      "en": "Moisture on the road freezes when the temperature drops. The ice can be hard to see, so slow down in time."
     },
     "fact_ids": [
       "rf.trafiksakerhet.halka.fallande-temp"
@@ -2091,8 +2091,8 @@
     ],
     "correct": "a",
     "explanation": {
-      "sv": "Oavsett däck måste föraren vara vaksam och anpassa körsättet.",
-      "en": "Whatever the tyres, the driver must stay alert and adapt."
+      "sv": "Vinterdäck ger bättre grepp men tar inte bort halkan. Du behöver fortfarande längre avstånd och lägre fart.",
+      "en": "Winter tyres give better grip but don’t remove the slipperiness. You still need more distance and lower speed."
     },
     "fact_ids": [
       "rf.trafiksakerhet.halka.vaksam-dack"
@@ -2277,8 +2277,8 @@
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Slitna däck och is ger en betydligt längre stoppsträcka.",
-      "en": "Worn tyres and ice give a considerably longer stopping distance."
+      "sv": "Slitna däck och is ger mindre grepp mot vägen. Bromsarna kan då inte stoppa bilen lika snabbt.",
+      "en": "Worn tyres and ice mean less grip on the road. The brakes then can’t stop the car as quickly."
     },
     "fact_ids": [
       "rf.trafiksakerhet.stoppstracka.slitna-dack-is"
@@ -2492,8 +2492,8 @@
     ],
     "correct": "a",
     "explanation": {
-      "sv": "I mörker minskar både sikten och reaktionsförmågan kraftigt.",
-      "en": "In the dark both visibility and reaction ability decrease sharply."
+      "sv": "Du ser kortare sträcka och behöver längre tid för att uppfatta faror. Därför måste du köra långsammare i mörker.",
+      "en": "You see a shorter distance and take longer to notice dangers. So you have to drive more slowly in the dark."
     },
     "fact_ids": [
       "rf.trafiksakerhet.morker.reaktion"
@@ -2671,8 +2671,8 @@
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Utan reflex syns man på cirka 20 m, med reflex på drygt 100 m.",
-      "en": "Without reflective gear you are seen at about 20 m, with it at just over 100 m."
+      "sv": "Reflexen kastar tillbaka ljuset från lyktorna. Utan reflex syns personen först på cirka 20 meter, och det är för nära för att hinna stanna ens i 50 km/h.",
+      "en": "The reflector throws the headlight beam back. Without one the person is only visible at about 20 metres, which is too close to stop even at 50 km/h."
     },
     "fact_ids": [
       "rf.trafiksakerhet.morker.reflex"

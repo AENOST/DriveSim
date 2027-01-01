@@ -113,7 +113,7 @@
     {
       "id": "sc.personliga.paverkad",
       "area": "personliga",
-      "after": "rm.personliga.l02",
+      "after": "rm.personliga.l06",
       "status": "ready",
       "track": "track.town.helastan.001.json",
       "start": { "road": "landsvag_n_e1", "at_m": 200 },

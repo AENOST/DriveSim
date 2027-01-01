@@ -34,8 +34,8 @@
     ],
     "correct": "a",
     "explanation": {
-      "sv": "Du får inte köra om du är så trött att du inte kan köra säkert.",
-      "en": "You must not drive if you’re too tired to drive safely."
+      "sv": "En trött förare reagerar sämre och kan somna. Frisk luft och pauser ersätter inte sömn, så du får inte köra förrän du kan göra det säkert.",
+      "en": "A tired driver reacts less well and may fall asleep. Fresh air and breaks don’t replace sleep, so you must not drive until you can do so safely."
     },
     "fact_ids": [
       "rf.personliga.trotthet.ej-fora"
@@ -77,8 +77,8 @@
     ],
     "correct": "b",
     "explanation": {
-      "sv": "Du får inte använda mobilen eller annan kommunikationsutrustning i handen när du kör bil på väg.",
-      "en": "When driving a car on a road, you must not use a phone or other communications device while holding it."
+      "sv": "Med mobilen i handen styr du sämre och tittar lätt bort från vägen. Förbudet gäller därför även i låg fart och vid korta samtal.",
+      "en": "With a phone in your hand you steer less well and easily look away from the road. So the ban applies at low speed and for brief calls too."
     },
     "fact_ids": [
       "rf.personliga.mobil.ej-halla"
@@ -127,8 +127,8 @@
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Även med handsfree får du bara prata i mobilen om det inte påverkar körningen negativt.",
-      "en": "Even with a hands-free phone, you may only take a call if it doesn’t interfere with your driving."
+      "sv": "Handsfree frigör händerna men inte tankarna. Märker du att samtalet stör körningen får du inte fortsätta prata.",
+      "en": "Hands-free frees your hands but not your mind. If the call interferes with your driving, you may not carry on talking."
     },
     "fact_ids": [
       "rf.personliga.mobil.ej-menligt"
@@ -177,8 +177,8 @@
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Rattfylleri föreligger vid minst 0,2 promille i blodet under eller efter färden.",
-      "en": "Drink-driving applies from 0.2 per mille in the blood during or after the journey."
+      "sv": "Gränsen är 0,2 promille, och den gäller även efter färden. Den är låg eftersom alkohol påverkar syn och reaktionstid redan vid små mängder.",
+      "en": "The limit is 0.2 per mille, and it applies after the journey too. Even small amounts of alcohol affect vision and reaction time."
     },
     "fact_ids": [
       "rf.personliga.alkohol-droger.rattfylleri-0-2"
@@ -220,8 +220,8 @@
     ],
     "correct": "c",
     "explanation": {
-      "sv": "Gränsen är 0,10 mg alkohol per liter utandningsluft.",
-      "en": "The limit is 0.10 mg alcohol per litre of exhaled air."
+      "sv": "0,10 mg per liter i utandningsluften motsvarar 0,2 promille i blodet. 0,50 mg motsvarar 1,0 promille och väger tungt när domstolen avgör om brottet är grovt.",
+      "en": "0.10 mg per litre in exhaled air corresponds to 0.2 per mille in the blood. 0.50 mg corresponds to 1.0 per mille and weighs heavily when deciding if the offence is aggravated."
     },
     "fact_ids": [
       "rf.personliga.alkohol-droger.rattfylleri-0-2"
@@ -349,8 +349,8 @@
     ],
     "correct": "a",
     "explanation": {
-      "sv": "Använd bara dina egna läkemedel och följ läkarens ordination.",
-      "en": "Use only your own medicines and follow your doctor’s instructions."
+      "sv": "Dosen är anpassad för din vän, inte för dig. Medicinen kan göra dig trött eller långsam, så använd bara dina egna läkemedel.",
+      "en": "The dose is meant for your friend, not for you. The medicine may make you tired or slow, so use only your own medication."
     },
     "fact_ids": [
       "rf.personliga.lakemedel.egna"
@@ -1301,11 +1301,909 @@
     ],
     "correct": "b",
     "explanation": {
-      "sv": "Handledaren räknas som förare och ansvarar för körningen.",
-      "en": "The supervisor counts as the driver and is responsible for the driving."
+      "sv": "Eleven har inget körkort och kan inte ta ansvaret ännu. Därför räknas handledaren som förare och måste kunna ingripa.",
+      "en": "The learner has no licence and can’t take responsibility yet. So the supervisor counts as the driver and must be able to step in."
     },
     "fact_ids": [
       "rf.personliga.handledare.forare"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.030",
+    "area": "personliga",
+    "topic": "alkohol-droger",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Du har druckit lite och har en låg promillehalt. Vad händer med din reaktionstid?",
+      "en": "You’ve had a little to drink and have a low blood alcohol level. What happens to your reaction time?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Den blir längre.",
+          "en": "It gets longer."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Den blir kortare.",
+          "en": "It gets shorter."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Den är oförändrad.",
+          "en": "It stays the same."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Du reagerar senare redan vid låga promillehalter. Bilen hinner då längre innan du börjar bromsa, och stoppsträckan ökar.",
+      "en": "You react later even at low blood alcohol levels. The car travels further before you start braking, so the stopping distance grows."
+    },
+    "fact_ids": [
+      "rf.personliga.alkohol-droger.reaktionstid"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.031",
+    "area": "personliga",
+    "topic": "alkohol-droger",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Det är mörkt och en förare har druckit mycket lite alkohol. Hur kan synen påverkas?",
+      "en": "It’s dark and a driver has drunk very little alcohol. How can their vision be affected?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Synen påverkas först över 0,2 promille.",
+          "en": "Vision is only affected above 0.2 per mille."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Mörkerseendet blir bättre eftersom pupillerna vidgas.",
+          "en": "Night vision improves because the pupils widen."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Mörkerseendet blir sämre och föraren bländas lättare.",
+          "en": "Night vision gets worse and the driver is dazzled more easily."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Ögonen påverkas redan vid mycket låga promillehalter. I mörker är det därför svårare att upptäcka gående, särskilt när du möter andra bilars ljus.",
+      "en": "The eyes are affected even at very low levels. In the dark, that makes it harder to spot pedestrians, especially when you meet other cars’ lights."
+    },
+    "fact_ids": [
+      "rf.personliga.alkohol-droger.morkerseende"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.032",
+    "area": "personliga",
+    "topic": "alkohol-droger",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Du har druckit alkohol på en fest. Vad gör att kroppen blir av med alkoholen snabbare?",
+      "en": "You’ve been drinking at a party. What makes your body get rid of the alcohol faster?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Starkt kaffe",
+          "en": "Strong coffee"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Ingenting, bara tiden hjälper",
+          "en": "Nothing, only time helps"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "En kall dusch",
+          "en": "A cold shower"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "En rask promenad",
+          "en": "A brisk walk"
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Kroppen förbränner alkoholen i sin egen takt. Kaffe eller en dusch kan få dig att känna dig piggare, men promillehalten är densamma.",
+      "en": "Your body burns off alcohol at its own pace. Coffee or a shower may make you feel more alert, but your blood alcohol level is the same."
+    },
+    "fact_ids": [
+      "rf.personliga.alkohol-droger.forbranning"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.033",
+    "area": "personliga",
+    "topic": "alkohol-droger",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "En person har 0,9 promille klockan 02. Ungefär hur mycket är kvar klockan 06, räknat med genomsnittlig förbränning?",
+      "en": "Someone has 0.9 per mille at 2 a.m. Roughly how much is left at 6 a.m., assuming an average burn-off rate?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "0 promille",
+          "en": "0 per mille"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "0,1 promille",
+          "en": "0.1 per mille"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "0,3 promille",
+          "en": "0.3 per mille"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "0,6 promille",
+          "en": "0.6 per mille"
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "I snitt försvinner 0,15 promille i timmen. Fyra timmar ger 0,6, så 0,3 är kvar. Det är över gränsen på 0,2. Takten varierar, så räkna aldrig ut när du själv kan köra.",
+      "en": "On average 0.15 per mille disappears each hour. Four hours makes 0.6, leaving 0.3. That is above the 0.2 limit. The rate varies, so never use this to work out when you can drive."
+    },
+    "fact_ids": [
+      "rf.personliga.alkohol-droger.forbranning",
+      "rf.personliga.alkohol-droger.rattfylleri-0-2"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.034",
+    "area": "personliga",
+    "topic": "alkohol-droger",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Du drack mycket alkohol i går. I dag har du noll promille. Vad gäller för din körförmåga?",
+      "en": "You drank a lot of alcohol yesterday. Today your blood alcohol level is zero. What applies to your ability to drive?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Den kan fortfarande vara tydligt nedsatt.",
+          "en": "It can still be clearly reduced."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Den är alltid helt återställd vid noll promille.",
+          "en": "It’s always fully restored at zero per mille."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Den är bara nedsatt om du mår illa.",
+          "en": "It’s only reduced if you feel sick."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Kroppen är inte återställd bara för att alkoholen är borta. Du kan vara trött och okoncentrerad. Låt därför bilen stå dagen efter.",
+      "en": "Your body hasn’t recovered just because the alcohol is gone. You may be tired and unfocused. So leave the car at home the day after."
+    },
+    "fact_ids": [
+      "rf.personliga.alkohol-droger.dagen-efter"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.035",
+    "area": "personliga",
+    "topic": "alkohol-droger",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Varför är alkohol extra farligt när du redan är lite trött?",
+      "en": "Why is alcohol extra dangerous when you’re already a little tired?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Du blir för pigg och kör för fort.",
+          "en": "You become too alert and drive too fast."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Alkoholen försvinner långsammare när du är trött.",
+          "en": "Alcohol leaves the body more slowly when you’re tired."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Du märker inte att du blir tröttare.",
+          "en": "You don’t notice that you’re getting more tired."
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Alkohol dämpar kroppen och döljer varningstecknen. Då är risken stor att du fortsätter köra fast du borde ha stannat.",
+      "en": "Alcohol dampens the body and hides the warning signs. You may then keep driving when you should have stopped."
+    },
+    "fact_ids": [
+      "rf.personliga.alkohol-droger.trotthet-smyger"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.036",
+    "area": "personliga",
+    "topic": "alkohol-droger",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Bilen framför dig vinglar och du misstänker att föraren är berusad just nu. Vart ringer du, när du kan göra det säkert?",
+      "en": "The car ahead is swerving and you suspect the driver is drunk right now. Who do you call, once it’s safe to do so?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "114 14",
+          "en": "114 14"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "112",
+          "en": "112"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "1177",
+          "en": "1177"
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Ett pågående brott är akut, så ring 112. Då har polisen en chans att stoppa föraren innan någon skadas. Håll avstånd och använd inte mobilen i handen.",
+      "en": "A crime in progress is urgent, so call 112. That gives the police a chance to stop the driver before anyone is hurt. Keep your distance and don’t use a hand-held phone."
+    },
+    "fact_ids": [
+      "rf.personliga.alkohol-droger.ring-112"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.037",
+    "area": "personliga",
+    "topic": "alkohol-droger",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "En förare har 0,1 promille men är så påverkad att körningen inte är säker. Kan föraren dömas för rattfylleri?",
+      "en": "A driver has 0.1 per mille but is so affected that their driving isn’t safe. Can they be convicted of drink-driving?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Nej, aldrig under 0,2 promille.",
+          "en": "No, never below 0.2 per mille."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Bara om det har skett en olycka.",
+          "en": "Only if there has been an accident."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Bara om föraren har prövotid.",
+          "en": "Only if the driver is on probation."
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "Ja, påverkan räcker.",
+          "en": "Yes, being impaired is enough."
+        }
+      }
+    ],
+    "correct": "d",
+    "explanation": {
+      "sv": "Lagen har två vägar: gränsen 0,2 promille, eller att du är för påverkad för att köra säkert. Alkohol påverkar olika personer olika mycket.",
+      "en": "The law has two routes: the 0.2 per mille limit, or being too affected to drive safely. Alcohol affects different people to different degrees."
+    },
+    "fact_ids": [
+      "rf.personliga.alkohol-droger.paverkad-oavsett-promille"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.038",
+    "area": "personliga",
+    "topic": "alkohol-droger",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Ditt körkort återkallas för rattfylleri. Hur lång är spärrtiden minst, enligt Transportstyrelsen?",
+      "en": "Your licence is revoked for drink-driving. What is the minimum ban, according to Transportstyrelsen?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "1 månad",
+          "en": "1 month"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "3 månader",
+          "en": "3 months"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "12 månader",
+          "en": "12 months"
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Spärrtiden är minst 12 månader, och minst 24 om brottet är grovt eller upprepat. Vissa kan ansöka om att få köra med alkolås i stället.",
+      "en": "The ban is at least 12 months, and at least 24 if the offence is aggravated or repeated. Some people can apply to drive with an alcohol interlock instead."
+    },
+    "fact_ids": [
+      "rf.personliga.alkohol-droger.korkort-12-manader"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.039",
+    "area": "personliga",
+    "topic": "trotthet",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Du ska köra en lång sträcka. Hur minskar du bäst risken att bli trött bakom ratten?",
+      "en": "You’re going to drive a long way. What’s the best way to reduce the risk of getting tired at the wheel?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Köra utan stopp för att komma fram fortare",
+          "en": "Drive without stopping to get there sooner"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Vara utvilad vid start och ta regelbundna pauser",
+          "en": "Be well rested at the start and take regular breaks"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Ta en paus först när det är svårt att hålla ögonen öppna",
+          "en": "Take a break only once it’s hard to keep your eyes open"
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "En trött förare reagerar sämre och kan i värsta fall somna. Pauserna ska komma innan du är trött, inte efter.",
+      "en": "A tired driver reacts less well and may even fall asleep. Take the breaks before you get tired, not after."
+    },
+    "fact_ids": [
+      "rf.personliga.trotthet.utvilad-och-pauser"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.040",
+    "area": "personliga",
+    "topic": "trotthet",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Du kör på en landsväg och märker att du börjar bli trött. Det är 20 minuter kvar. Vad gör du?",
+      "en": "You’re driving on a country road and notice you’re getting tired. There are 20 minutes left. What do you do?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Öppnar fönstret och kör klart",
+          "en": "Open the window and finish the drive"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Höjer musiken och kör klart",
+          "en": "Turn up the music and finish the drive"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Kör fortare så att resan tar slut",
+          "en": "Drive faster so the trip is over"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "Stannar på närmaste säkra plats",
+          "en": "Stop at the nearest safe place"
+        }
+      }
+    ],
+    "correct": "d",
+    "explanation": {
+      "sv": "Stanna så snart det går säkert, även nära målet. Musik och frisk luft gör dig inte utvilad. Det räcker att du somnar i några sekunder för att bilen ska hamna i fel körfält.",
+      "en": "Stop as soon as it’s safe, even near your destination. Music and fresh air don’t make you rested. Falling asleep for a few seconds is enough for the car to end up in the wrong lane."
+    },
+    "fact_ids": [
+      "rf.personliga.trotthet.stanna-genast",
+      "rf.personliga.trotthet.ej-fora"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.041",
+    "area": "personliga",
+    "topic": "trotthet",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Vilken tid på dygnet bör du helst undvika att köra på grund av trötthet, enligt VTI?",
+      "en": "What time of day should you preferably avoid driving because of tiredness, according to VTI?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Klockan 03–06",
+          "en": "3–6 a.m."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Klockan 09–12",
+          "en": "9 a.m.–noon"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Klockan 18–21",
+          "en": "6–9 p.m."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Sent på natten är de flesta i botten av sin dygnsrytm. Kroppen vill då sova, även om du känner dig pigg när du startar.",
+      "en": "Late at night most people are at the lowest point of their daily rhythm. The body wants to sleep, even if you feel alert when you set off."
+    },
+    "fact_ids": [
+      "rf.personliga.trotthet.natt-03-06"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.042",
+    "area": "personliga",
+    "topic": "trotthet",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Du sov fyra timmar i natt och ska köra på morgonen. Vad rekommenderar VTI?",
+      "en": "You slept four hours last night and are due to drive in the morning. What does VTI recommend?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Att du dricker kaffe innan du kör",
+          "en": "That you drink coffee before driving"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Att du låter bli att köra",
+          "en": "That you don’t drive"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Att du bara kör korta sträckor",
+          "en": "That you only drive short distances"
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Rådet är att inte köra om du har sovit mindre än fem timmar. Sömnbrist gör att du reagerar sämre, och du kan somna utan förvarning.",
+      "en": "The advice is not to drive if you’ve slept less than five hours. Lack of sleep makes you react less well, and you may fall asleep without warning."
+    },
+    "fact_ids": [
+      "rf.personliga.trotthet.somn-5-timmar"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.043",
+    "area": "personliga",
+    "topic": "mobil",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Du ska använda mobilen som GPS. När skriver du in adressen?",
+      "en": "You’re going to use your phone as a GPS. When do you enter the address?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "När du har kommit ut på en rak väg",
+          "en": "Once you’re on a straight road"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "När du kör långsamt i en kö",
+          "en": "While you’re moving slowly in a queue"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Innan du börjar köra",
+          "en": "Before you start driving"
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "När du skriver tittar du på skärmen och inte på vägen. I 50 km/h rullar bilen nästan 14 meter varje sekund.",
+      "en": "While typing, you look at the screen and not at the road. At 50 km/h the car travels almost 14 metres every second."
+    },
+    "fact_ids": [
+      "rf.personliga.mobil.planera-fore"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.044",
+    "area": "personliga",
+    "topic": "mobil",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Mobilen ringer medan du kör. Du har en kompis i passagerarsätet. Vad är säkrast?",
+      "en": "Your phone rings while you’re driving. A friend is in the passenger seat. What’s safest?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Låta kompisen svara",
+          "en": "Let your friend answer"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Svara snabbt och säga att du ringer senare",
+          "en": "Answer quickly and say you’ll call later"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Titta vem det är och sedan bestämma dig",
+          "en": "Look who it is and then decide"
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Då kan du ha blicken på vägen och händerna på ratten. Även ett kort samtal eller en blick på skärmen tar uppmärksamhet från trafiken.",
+      "en": "That way you keep your eyes on the road and your hands on the wheel. Even a brief call or a glance at the screen takes attention away from traffic."
+    },
+    "fact_ids": [
+      "rf.personliga.mobil.passagerare-svarar"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.045",
+    "area": "personliga",
+    "topic": "mobil",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Du pratar i mobilen med handsfree och trafiken blir rörig. Samtalet stör dig. Vad gör du?",
+      "en": "You’re on a hands-free call and the traffic gets complicated. The call is distracting you. What do you do?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Fortsätter, handsfree är alltid tillåtet",
+          "en": "Carry on, hands-free is always allowed"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Avslutar samtalet",
+          "en": "End the call"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Pratar tystare",
+          "en": "Speak more quietly"
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Det är inte bara händerna som behövs. Samtalet tar tankekraft som du behöver för att upptäcka faror. Ring upp igen när du har stannat.",
+      "en": "It’s not only your hands that are needed. The call takes up attention you need to spot dangers. Call back once you’ve stopped."
+    },
+    "fact_ids": [
+      "rf.personliga.mobil.avsluta-samtal",
+      "rf.personliga.mobil.ej-menligt"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.046",
+    "area": "personliga",
+    "topic": "mobil",
+    "type": "mcq_single",
+    "difficulty": 3,
+    "stem": {
+      "sv": "Du fick B-körkort för några månader sedan. Polisen ser att du kör med mobilen i handen. Vad kan det leda till?",
+      "en": "You got your B licence a few months ago. The police see you driving with your phone in your hand. What can it lead to?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Bara en muntlig varning",
+          "en": "Only a verbal warning"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Böter, men aldrig något mer",
+          "en": "A fine, but never anything more"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Böter, och du kan bli av med körkortet",
+          "en": "A fine, and you can lose your licence"
+        }
+      }
+    ],
+    "correct": "c",
+    "explanation": {
+      "sv": "Du riskerar både böter och körkortet. Som ny förare kan du dessutom behöva göra om uppkörningen.",
+      "en": "You risk both a fine and your licence. As a new driver, you may also have to retake the driving test."
+    },
+    "fact_ids": [
+      "rf.personliga.mobil.pafoljd"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.047",
+    "area": "personliga",
+    "topic": "grupptryck",
+    "type": "mcq_single",
+    "difficulty": 1,
+    "stem": {
+      "sv": "Du har tre kompisar i bilen. De vill att du kör fortare än hastighetsgränsen. Vad gör du?",
+      "en": "You have three friends in the car. They want you to drive faster than the speed limit. What do you do?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Kör lite fortare en kort stund",
+          "en": "Drive a little faster for a short while"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Håller hastighetsgränsen och säger nej",
+          "en": "Keep to the speed limit and say no"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Låter kompisarna rösta om farten",
+          "en": "Let your friends vote on the speed"
+        }
+      }
+    ],
+    "correct": "b",
+    "explanation": {
+      "sv": "Det är du som kör och har ansvaret, även när andra tjatar. Högre fart ger längre stoppsträcka, och fler i bilen kan skadas.",
+      "en": "You’re the one driving and you’re responsible, even when others nag. Higher speed means a longer stopping distance, and more people in the car can get hurt."
+    },
+    "fact_ids": [
+      "rf.personliga.grupptryck.paverkar-foraren"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.048",
+    "area": "personliga",
+    "topic": "grupptryck",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "En kompis har druckit och vill köra hem er. De andra sätter sig i bilen. Vad gör du?",
+      "en": "A friend has been drinking and wants to drive you all home. The others get into the car. What do you do?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Åker med eftersom de andra gör det",
+          "en": "Go along because the others do"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Åker med och håller koll på kompisens körning",
+          "en": "Go along and keep an eye on your friend’s driving"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Tackar nej men låter kompisen köra",
+          "en": "Say no but let your friend drive"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "sv": "Tackar nej och försöker stoppa körningen",
+          "en": "Say no and try to stop the drive"
+        }
+      }
+    ],
+    "correct": "d",
+    "explanation": {
+      "sv": "Alla i bilen och alla ni möter är i fara. Säger en person nej blir det lättare för andra att göra detsamma. Föreslå taxi, buss eller att någon hämtar er.",
+      "en": "Everyone in the car and everyone you meet is in danger. When one person says no, it’s easier for others to do the same. Suggest a taxi, a bus or a lift."
+    },
+    "fact_ids": [
+      "rf.personliga.grupptryck.saga-nej"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "q.personliga.049",
+    "area": "personliga",
+    "topic": "grupptryck",
+    "type": "mcq_single",
+    "difficulty": 2,
+    "stem": {
+      "sv": "Hur kan grupptryck påverka en förare?",
+      "en": "How can peer pressure affect a driver?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "sv": "Föraren kan ta risker för att passa in.",
+          "en": "The driver may take risks to fit in."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "sv": "Föraren blir alltid mer försiktig.",
+          "en": "The driver always becomes more careful."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "sv": "Det påverkar bara passagerarna.",
+          "en": "It only affects the passengers."
+        }
+      }
+    ],
+    "correct": "a",
+    "explanation": {
+      "sv": "Viljan att imponera eller slippa bli retad kan göra att du kör på ett sätt du annars inte skulle. Bestäm i förväg vad du säger nej till.",
+      "en": "Wanting to impress or avoid being teased can make you drive in a way you otherwise wouldn’t. Decide in advance what you’ll say no to."
+    },
+    "fact_ids": [
+      "rf.personliga.grupptryck.paverkar-foraren"
     ],
     "review": "pending"
   }

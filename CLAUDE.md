@@ -18,8 +18,8 @@ is the point of a security student's portfolio project.
 apps/web            the app: index.html, css/style.css, js/*.js
 apps/unity          Unity skeleton; never opened in the editor yet
 packages/core       exam assembly, scoring, Elo/1PL rating, SRS, readiness, learner model
-packages/rule-catalog     sourced RuleFacts (347) — the answer keys' evidence
-packages/question-bank    the live bank (314 items)
+packages/rule-catalog     sourced RuleFacts (365) — the answer keys' evidence
+packages/question-bank    the live bank (334 items)
 packages/sim-contracts    track + run-report schemas shared with Unity
 backend/supabase    migrations/, seed/, tests/  (SQL, RLS, 284 assertions)
 tests/              Node unit suites + tests/e2e/*.py Playwright suites
@@ -148,5 +148,7 @@ one deterministic trailing chapter-test level (`sampleExam`, `EXAM_SIZE = 15`, s
 apportionment as PROVLÄGE). `PASS_PERCENT = 80`. Levels unlock in one continuous path (not per-chapter):
 level N+1 is `available` iff level N's recorded `passed` is true; `status` is always derived live from
 `levels` via `roadmap.statuses()` — no separate unlock flag is ever stored, per the never-invent-data rule.
-Live bank: 314 items, checksum `e8ba4cb54a74466d63456e9089160078`, identical in the test DB and the
-live project. None human-reviewed yet — that is the honest state, say so.
+Bank: 334 items, checksum `6e2caabe68b01a848c95cee2a00ea29e` in the repo and the test DB (md5 of the rows' id, area,
+topic and difficulty run together, comma between rows). The live project gets them only when `seed/bank.sql` and
+`seed/keys.sql` are loaded there; until then it holds the 314 of `e8ba4cb54a74466d63456e9089160078` and Provläge draws
+only from those. Deploy the client first, then load the seeds. None human-reviewed yet — that is the honest state, say so.

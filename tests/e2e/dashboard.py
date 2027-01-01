@@ -17,7 +17,7 @@ with sync_playwright() as p:
         page.goto(url)
         page.wait_for_selector('.dash-hero')
         assert page.locator('html').get_attribute('data-theme') == 'dark'
-        assert 'Klara teoriprovet.' in page.locator('#dash-headline').inner_text()
+        assert 'Öva på teorin.' in page.locator('#dash-headline').inner_text()
         assert page.locator('.dash-primary').is_visible()
         assert page.locator('.dash-tile--theory').is_visible()
         assert page.locator('.dash-tile--simulator').is_visible()
@@ -68,7 +68,7 @@ with sync_playwright() as p:
         page.locator('[data-act=back-menu]').click()
         page.locator('[data-act=back-settings]').click()
         page.locator(f'{nav} [data-dashboard=home]').click()
-        assert 'Pass your theory test.' in page.locator('#dash-headline').inner_text()
+        assert 'Practise the theory.' in page.locator('#dash-headline').inner_text()
         assert not errors, errors
         print(f'PASS landing, navigation, responsive width and existing exercises: {width}x{height}')
         page.close()

@@ -84,8 +84,8 @@
     ],
     "correct": "a",
     "explanation": {
-      "sv": "Rätt lufttryck i däcken är ett av råden för sparsam körning.",
-      "en": "Using the correct tyre pressure is one of the tips for economical driving."
+      "sv": "För lite luft gör att däcket rullar trögare. Motorn får då arbeta mer och bilen drar mer bränsle.",
+      "en": "With too little air, the tyre rolls less easily. The engine then has to work harder and the car uses more fuel."
     },
     "fact_ids": [
       "rf.miljo.sparsam-korning.lufttryck"
@@ -170,8 +170,8 @@
     ],
     "correct": "a",
     "explanation": {
-      "sv": "Att hålla hastighetsgränserna är en del av sparsam körning.",
-      "en": "Keeping to the speed limits is part of eco-driving."
+      "sv": "Luftmotståndet växer snabbt med farten. Håller du hastighetsgränsen drar bilen mindre, och du kör säkrare.",
+      "en": "Air resistance grows quickly with speed. If you keep to the limit, the car uses less fuel and you drive more safely."
     },
     "fact_ids": [
       "rf.miljo.sparsam-korning.hastighetsgranser"
@@ -664,8 +664,8 @@
     ],
     "correct": "a",
     "explanation": {
-      "sv": "Varje 10 km/h över 70–75 km/h ger 0,5–1,0 dl mer per mil.",
-      "en": "Each 10 km/h above 70–75 km/h adds 0.5–1.0 dl per 10 km."
+      "sv": "Luftmotståndet ökar snabbt i högre fart, och motorn måste arbeta hårdare. Därför kostar varje extra 10 km/h 0,5–1,0 dl per mil.",
+      "en": "Air resistance rises quickly at higher speeds, so the engine has to work harder. Each extra 10 km/h therefore costs 0.5–1.0 dl per 10 km."
     },
     "fact_ids": [
       "rf.miljo.sparsam-korning.hastighet-dl"
@@ -886,8 +886,8 @@
     ],
     "correct": "b",
     "explanation": {
-      "sv": "Att hoppa över en växel kan spara energi.",
-      "en": "Skipping a gear can save energy."
+      "sv": "Du kommer snabbare upp på en hög växel. Där går motorn på lägre varvtal och drar mindre bränsle.",
+      "en": "You reach a high gear sooner. There the engine runs at lower revs and uses less fuel."
     },
     "fact_ids": [
       "rf.miljo.sparsam-korning.hoppa-vaxel"
@@ -1065,8 +1065,8 @@
     ],
     "correct": "a",
     "explanation": {
-      "sv": "Dieselbilar är mer klimatvänliga men sämre för luftkvaliteten.",
-      "en": "Diesel cars are better for the climate but worse for air quality."
+      "sv": "Dieselmotorn drar mindre bränsle och släpper därför ut mindre koldioxid. Däremot bildar den mer kväveoxider, som försämrar luften där folk bor.",
+      "en": "A diesel engine uses less fuel and so emits less carbon dioxide. But it forms more nitrogen oxides, which make the air worse where people live."
     },
     "fact_ids": [
       "rf.miljo.luft.diesel"
@@ -1151,8 +1151,8 @@
     ],
     "correct": "a",
     "explanation": {
-      "sv": "PM10 är tillräckligt litet för att nå lungorna.",
-      "en": "PM10 is small enough to reach the lungs."
+      "sv": "Partiklarna är så små att de följer med luften ner i lungorna när du andas. Större korn fastnar lättare i näsa och svalg.",
+      "en": "The particles are so small that they follow the air into your lungs when you breathe. Larger grains are more easily caught in the nose and throat."
     },
     "fact_ids": [
       "rf.miljo.luft.pm10-lungor"

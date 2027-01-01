@@ -703,9 +703,9 @@
     dashboard: {
       home: T('Hem', 'Home'), theory: T('Teori', 'Theory'), simulator: T('Simulator', 'Simulator'),
       stats: T('Statistik', 'Statistics'), profile: T('Profil', 'Profile'), nav: T('Huvudmeny', 'Main navigation'),
-      headline: T('Klara teoriprovet.', 'Pass your theory test.'),
-      headlineAccent: T('Bemästra körningen.', 'Master driving.'),
-      intro: T('Träna teori och spela körscenarier för att ta ditt körkort.', 'Practise theory and play driving scenarios to earn your licence.'),
+      headline: T('Öva på teorin.', 'Practise the theory.'),
+      headlineAccent: T('Förstå reglerna.', 'Understand the rules.'),
+      intro: T('Träna teori och spela körscenarier på väg mot ditt körkort.', 'Practise theory and play driving scenarios on your way to a licence.'),
       begin: T('Börja öva', 'Start practising'), playSim: T('Spela simulator', 'Play simulator'),
       theoryCard: T('Teoriprov', 'Theory test'), theoryDesc: T('Träna med övningsfrågor', 'Practise with study questions'),
       simDesc: T('Upplev trafiksituationer', 'Explore traffic situations'),

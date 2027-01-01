@@ -34,8 +34,8 @@
     ],
     "correct": "b",
     "explanation": {
-      "sv": "Vid sommarväglag ska däcken ha ett mönsterdjup på minst 1,6 mm.",
-      "en": "In summer conditions tyres must have a tread depth of at least 1.6 mm."
+      "sv": "Mönstret leder bort vatten under däcket. Är det grundare än 1,6 mm blir greppet sämre på våt väg, och däcket är inte tillåtet.",
+      "en": "The tread channels water away from under the tyre. Below 1.6 mm, grip on a wet road gets worse and the tyre isn’t legal."
     },
     "fact_ids": [
       "rf.fordon.dack.sommar-1-6"
@@ -592,8 +592,8 @@
     ],
     "correct": "b",
     "explanation": {
-      "sv": "När ett fordon är i rörelse får på- eller avstigning inte ske.",
-      "en": "Boarding or alighting is not allowed while a vehicle is moving."
+      "sv": "Den som kliver av en bil i rörelse kan ramla och hamna under hjulen. Därför får på- och avstigning bara ske när fordonet står stilla.",
+      "en": "Anyone stepping out of a moving car can fall and end up under the wheels. So getting in or out is only allowed when the vehicle is stationary."
     },
     "fact_ids": [
       "rf.fordon.lastning.pa-avstigning"
@@ -635,8 +635,8 @@
     ],
     "correct": "c",
     "explanation": {
-      "sv": "I en bil får inte fler passagerare tas med än den är registrerad för.",
-      "en": "A car must not carry more passengers than it is registered for."
+      "sv": "Den sjätte personen saknar en egen plats och ett eget bälte. Därför får du aldrig ta med fler än bilen är registrerad för.",
+      "en": "The sixth person has no seat or belt of their own. So you may never carry more people than the car is registered for."
     },
     "fact_ids": [
       "rf.fordon.lastning.antal-passagerare"
@@ -678,8 +678,8 @@
     ],
     "correct": "a",
     "explanation": {
-      "sv": "Passagerare ska färdas på en plats som är avsedd för passagerare.",
-      "en": "Passengers must travel in a place intended for passengers."
+      "sv": "Bagageutrymmet saknar säte och bälte, så där finns inget som skyddar vid en krock. Passagerare ska sitta på en plats som är avsedd för dem.",
+      "en": "The boot has no seat or belt, so nothing protects you in a crash. Passengers must sit in a place meant for them."
     },
     "fact_ids": [
       "rf.fordon.lastning.passagerarplats"
