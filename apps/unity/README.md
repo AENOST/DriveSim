@@ -529,4 +529,6 @@ when you look straight ahead, as in a real car.
 - **Settings, two rows:** how see-through the buttons are (0-80 %, never invisible) and smaller / normal / larger. The real buttons show
   behind the settings card while you choose. Lists in the menus can be dragged with a finger.
 - **The game stays in landscape on a phone.** Upright, the steering and the pedals would overlap.
+- **Pictures a second (2027-01-01, `PhoneScreen.cs`):** a phone aims for 60 (Unity's own choice is 30) and does not go dark while driving.
+  Settings show what the last ten seconds of driving really gave. Not measured on a phone yet.
 - **Not tried on a real phone.** Sizes there come from the dpi the phone reports. `scripts/unity/HudCheck.cs` takes pictures at other sizes.

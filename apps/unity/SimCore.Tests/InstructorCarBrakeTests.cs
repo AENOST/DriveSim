@@ -11,18 +11,18 @@ namespace SimCore.Tests
     {
         /// <summary>Straight at one vehicle in the same lane. Gives the smallest gap between the bumpers in m (below 0: into it), and
         /// the difference in speed at the moment they met.</summary>
-        static double AtVehicle(string root, double kmh, double friction, double theirKmh, double secondsAway, bool instructor, VehicleInput pedals, double length, out Simulation sim, out double impactKmh)
+        static double AtVehicle(string root, double kmh, double friction, double theirKmh, double secondsAway, bool instructor, VehicleInput pedals, double length, out Simulation sim, out double impactKmh, bool engine = false)
         {
             var t = LoadTrack(root, "track.town.storgatan.001"); t.Npcs.Clear(); t.Pedestrians.Clear(); t.Friction = friction;
             string road = null; double at = 0;
             foreach (var l in t.Lanes) for (double q = 0; q + 210 < l.Value.Length && road == null; q += 10) if (!l.Value.IsRing && l.Value.StraightFor(q, 200)) { road = l.Key; at = q + 5; }
             var lane = t.Lanes[road]; double gap = Math.Max(3, secondsAway * (kmh - theirKmh) / 3.6);
             t.Npcs.Add(new NpcSpec { Id = "other", Lane = road, S0 = at + 4.5 + gap + (length - 4.5), SpeedKmh = theirKmh, LengthM = length });
-            var s = sim = new Simulation(t, 1) { StopAtEndZone = false }; if (instructor) s.EnableInstructorBrake();
+            var s = sim = new Simulation(t, 1) { StopAtEndZone = false }; if (instructor) s.EnableInstructorBrake(); if (engine) s.EnableEngineBraking();
             Vec2 a = lane.PointAt(at), b = lane.PointAt(at + 2);
             s.Ego = new VehicleState { Pos = a, Heading = Math.Atan2(b.Y - a.Y, b.X - a.X), Speed = kmh / 3.6 };
             double least = 99; impactKmh = 0;
-            while (s.Time < 9)
+            while (s.Time < (engine ? 15 : 9))   // the engine brings it to rest slowly
             {
                 s.Step(pedals);
                 double g = s.Npcs[0].S - lane.ProjectS(s.Ego.Pos) - length;
@@ -77,6 +77,9 @@ namespace SimCore.Tests
                                     bool rolls = alone >= 0;   // coasting, it may never get there
                                     if (rolls && pedals.Throttle > 0) bad += what + ": no crash without the instructor";
                                     if (with < 0.2) bad += what + ": " + with.ToString("0.00") + " m"; else saved++;
+                                    // As in the game, where the engine brakes too: it may creep close at walking pace, never touch.
+                                    Simulation own; double hitOwn;
+                                    if (pedals.Throttle <= 0 && AtVehicle(root, kmh, mu, theirs, 3, true, pedals, length, out own, out hitOwn, true) < 0.05) bad += what + ": touched with engine braking";
                                     int cars = s.Interventions.FindAll(x => x.Reason == BrakeReason.Vehicle).Count, faults = s.Faults.FindAll(f => f.RuleId == Simulation.InstructorCarFault).Count;
                                     if (!rolls && cars == 0) bad += what + ": did not brake";
                                     if (faults > 1) bad += what + ": " + faults + " faults";

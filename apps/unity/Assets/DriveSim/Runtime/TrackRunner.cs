@@ -135,6 +135,7 @@ namespace DriveSim.Game
             if (GetComponent<FaultCoach>() == null) gameObject.AddComponent<FaultCoach>().Runner = this;
             if (UnityEngine.Object.FindAnyObjectByType<SceneLook>() == null) gameObject.AddComponent<SceneLook>();
             if (GetComponent<CarSound>() == null) gameObject.AddComponent<CarSound>().Runner = this;
+            if (GetComponent<PhoneScreen>() == null) gameObject.AddComponent<PhoneScreen>().Runner = this;
             ApplySettings();
             GameSettings.Changed += ApplySettings;
             LoadCourse();
@@ -325,6 +326,7 @@ namespace DriveSim.Game
             {
                 var made = new Simulation(on, simSeed);
                 if (brakes) made.EnableInstructorBrake();
+                made.EnableEngineBraking();
                 made.EnableInstructorSteering();   // the learner's setting goes in with the controls (ReadInput). On the late lap too:
                                                    // the learner is meant to feel the delay, not to hit a tree
                 made.EnablePracticeArea();         // always: no setting lets the car leave the roads (Kirill, 2026-12-24)

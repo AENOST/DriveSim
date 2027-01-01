@@ -10,6 +10,19 @@ namespace SimCore.Tests
         static void EngineTests()
         {
             const double dt = 0.02; var vp = new VehicleParams();
+
+            // Lifting off the gas (2027-01-01): off unless asked for, calm when on, and never more than a light brake.
+            Func<double, double, double, double> from50 = (hold, gas, seconds) =>
+            {
+                var p = new VehicleParams { EngineDecel = hold }; var c = new VehicleState { Speed = 50 / 3.6 };
+                for (double t = 0; t < seconds; t += dt) c = VehicleModel.Step(c, new VehicleInput(gas, 0, 0), 0.8, dt, p);
+                return c.Speed * 3.6;
+            };
+            double hb = Simulation.EngineBrakingDecel;
+            Ok(from50(0, 0, 10) > 41, "gas: without it the car just rolls, as before (" + from50(0, 0, 10).ToString("0") + " km/h after 10 s)");
+            Ok(from50(hb, 0, 10) > 28 && from50(hb, 0, 10) < 36, "gas: lifting off slows from 50 to about 30 in 10 s (" + from50(hb, 0, 10).ToString("0") + ")");
+            Ok(from50(hb, 0.2, 10) == from50(0, 0.2, 10), "gas: with a foot on the pedal nothing is different");
+            Ok(from50(hb, 0, 60) >= 0 && from50(hb, 0, 60) < 1, "gas: it rolls to a stop and never backwards");
             var e = new Engine(); e.Start();
             Ok(e.Rpm == 0 && !e.Running, "engine: stands still before the key is turned");
             double top = 0; for (int i = 0; i < 100; i++) { e.Step(0, 0, false, dt); top = Math.Max(top, e.Rpm); }

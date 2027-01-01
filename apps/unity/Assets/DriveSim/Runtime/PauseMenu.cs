@@ -283,6 +283,9 @@ namespace DriveSim.Game
                 if (Choice(sv ? "Mellan" : "Medium", g == GraphicsLevel.Medium)) GameSettings.Graphics = GraphicsLevel.Medium;
                 if (Choice(sv ? "Full" : "Full", g == GraphicsLevel.Full)) GameSettings.Graphics = GraphicsLevel.Full;
             });
+            GUILayout.Label(PhoneScreen.PerSecond > 0f
+                ? string.Format(sv ? "Senaste 10 sekunderna du körde: {0:0} bilder per sekund, längsta väntan {1:0} ms." : "The last 10 seconds you drove: {0:0} pictures a second, longest wait {1:0} ms.", PhoneScreen.PerSecond, PhoneScreen.LongestMs)
+                : sv ? "Kör i 10 sekunder, så står det här hur många bilder per sekund det blev." : "Drive for 10 seconds, and this says how many pictures a second you got.", GameUI.Muted_);
             // Both off means the learner gets no directions at all. Allowed - it is their choice - but said.
             if (!GameSettings.Voice && !GameSettings.Text)
                 GUILayout.Label(sv ? "Med både röst och text av får du inga instruktioner." : "With voice and text both off you get no directions.", GameUI.Muted_);

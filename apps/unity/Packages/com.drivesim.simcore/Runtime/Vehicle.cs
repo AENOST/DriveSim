@@ -48,6 +48,9 @@ namespace DriveSim.Sim
         public double Gravity = 9.81;
         public double DragCoeff = 0.0004;        // 1/m
         public double RollingDecel = 0.15;       // m/s^2 coasting
+        /// <summary>m/s^2 more when the driver is on neither pedal: the engine holds the car back. 0 = it just rolls, as every run
+        /// before 2027-01-01 did; the game turns it on (Simulation.EnableEngineBraking).</summary>
+        public double EngineDecel = 0;
         public double ReverseAccel = 1.5;        // m/s^2: reverse is a short, low gear
         public double ReverseMaxSpeed = 4.2;     // m/s, about 15 km/h
     }
@@ -65,6 +68,8 @@ namespace DriveSim.Sim
                 double drive = Math.Min(inp.Throttle * p.MaxAccel, grip);
                 double brake = inp.Brake * grip;
                 a = drive - brake - p.DragCoeff * s.Speed * s.Speed - (s.Speed > 0.01 ? p.RollingDecel : 0.0);
+                // An automatic holds back less and less below 10 km/h: there it is about to creep, not stop.
+                if (p.EngineDecel > 0 && inp.Throttle <= 0 && inp.Brake <= 0) a -= Math.Min(p.EngineDecel, grip) * Math.Min(1.0, s.Speed / (10 / 3.6));
                 v = s.Speed + a * dt;
                 if (v < 0) { v = 0; a = -s.Speed / dt; }                  // brakes stop the car, they do not reverse it
             }

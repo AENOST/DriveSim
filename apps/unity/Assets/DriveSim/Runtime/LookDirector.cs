@@ -91,10 +91,13 @@ namespace DriveSim.Game
             }
 
             // Shadows far enough to see the next block's houses shade the street, with soft edges.
-            QualitySettings.shadowDistance = full ? 170f : 90f;
-            QualitySettings.shadowCascades = full ? 4 : 2;
-            QualitySettings.shadowResolution = full ? ShadowResolution.VeryHigh : ShadowResolution.Medium;
-            QualitySettings.antiAliasing = full ? (Application.isMobilePlatform ? 4 : 8) : 2;   // 8 for the figures and needles of the dials
+            // Simple is for a phone that cannot keep up: shadows only near the car, drawn once, and no smoothing of edges.
+            bool simple = quality == GraphicsLevel.Simple;
+            QualitySettings.shadows = simple ? ShadowQuality.HardOnly : ShadowQuality.All;
+            QualitySettings.shadowDistance = full ? 170f : simple ? 45f : 90f;
+            QualitySettings.shadowCascades = full ? 4 : simple ? 1 : 2;
+            QualitySettings.shadowResolution = full ? ShadowResolution.VeryHigh : simple ? ShadowResolution.Low : ShadowResolution.Medium;
+            QualitySettings.antiAliasing = full ? (Application.isMobilePlatform ? 4 : 8) : simple ? 0 : 2;   // 8 for the figures and needles of the dials
             QualitySettings.realtimeReflectionProbes = true;   // drawn when Probe() says so
 
             Shader.SetGlobalVector("_DSWeather", new Vector4(now.Wet, now.Rain, evening ? 1f : 0f, full ? 1f : 0f));
