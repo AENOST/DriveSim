@@ -158,6 +158,13 @@ namespace DriveSim.Game
             AudioListener.pause = on;
         }
 
+        // A call, another app or the notification shade on a phone: the lesson pauses, and goes on only when the learner says so in
+        // the pause menu. Without this the car drove on the moment they came back. Not on a computer, where the editor and the
+        // test players lose the focus all the time.
+        void OnApplicationPause(bool away) { if (away) LookedAway(); }
+        void OnApplicationFocus(bool here) { if (!here) LookedAway(); }
+        void LookedAway() { if (Application.isMobilePlatform && !Paused) SetPaused(true); }   // does nothing in a menu, while loading or when the lesson is over
+
         /// <summary>Same track, a new planned route (when RouteSeed is 0), nothing carried over.</summary>
         public void Restart()
         {

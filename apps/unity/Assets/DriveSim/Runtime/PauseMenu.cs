@@ -160,7 +160,7 @@ namespace DriveSim.Game
             GUILayout.Label(sv ? "Körlektioner" : "Driving lessons", GameUI.Title);
             int passed = 0, inOrder = course.Steps.FindAll(x => !x.Theme).Count; for (int i = 0; i < course.Steps.Count; i++) if (!course.Steps[i].Theme && course.Status(i, p) == StepStatus.Passed) passed++;
             GUILayout.Label(string.Format(sv ? "{0} av {1} godkända. Klara en lektion för att låsa upp nästa." : "{0} of {1} passed. Pass a lesson to unlock the next.", passed, inOrder), GameUI.Muted_);
-            FingerScroll(ref lessonsScroll);
+            GameUI.FingerScroll(ref lessonsScroll);
             lessonsScroll = GUILayout.BeginScrollView(lessonsScroll);
             for (int i = 0; i < course.Steps.Count; i++)
             {
@@ -214,7 +214,7 @@ namespace DriveSim.Game
         Vector2 settingsScroll;
         void SettingsRows(bool sv)
         {
-            FingerScroll(ref settingsScroll);
+            GameUI.FingerScroll(ref settingsScroll);
             settingsScroll = GUILayout.BeginScrollView(settingsScroll);
             Row(sv ? "Språk" : "Language", () =>
             {
@@ -301,20 +301,6 @@ namespace DriveSim.Game
 
         // The driving buttons behind the settings card, so a change of size or see-through shows while you choose.
         void ShowButtons() { if (Runner.Controls != null) Runner.Controls.Draw(); }
-
-        // A finger anywhere on a list drags it: the scroll bar alone is too thin for a thumb. The press then no longer
-        // counts as a press on the button it began on. A mouse has its wheel and the bar.
-        float dragged;
-        void FingerScroll(ref Vector2 scroll)
-        {
-            var e = Event.current;
-            if (e.type == EventType.MouseDown) dragged = 0f;
-            if (e.type != EventType.MouseDrag || Input.touchCount == 0) return;
-            dragged += Mathf.Abs(e.delta.y);
-            if (dragged < unit * 0.25f) return;
-            GUIUtility.hotControl = 0;
-            scroll.y = Mathf.Max(0f, scroll.y - e.delta.y);
-        }
 
         void Card(float wUnits, float hUnits)
         {
