@@ -2008,5 +2008,1005 @@
   "sv": "Inte klarad den här gången",
   "en": "Not passed this time",
   "text": "Šį kartą nepavyko įveikti"
+ },
+ {
+  "sv": "Gräns för godkänt",
+  "en": "Pass mark",
+  "text": "Išlaikymo riba"
+ },
+ {
+  "sv": "Gör om nivån",
+  "en": "Replay the level",
+  "text": "Kartoti lygį"
+ },
+ {
+  "sv": "Nästa nivå",
+  "en": "Next level",
+  "text": "Kitas lygis"
+ },
+ {
+  "sv": "XP för svaren",
+  "en": "XP for your answers",
+  "text": "XP už atsakymus"
+ },
+ {
+  "sv": "nivåer klara",
+  "en": "levels done",
+  "text": "lygių įveikta"
+ },
+ {
+  "sv": "{n} av {t} nivåer klara",
+  "en": "{n} of {t} levels done",
+  "text": "Įveikta lygių: {n} iš {t}"
+ },
+ {
+  "sv": "Fortsätt",
+  "en": "Continue",
+  "text": "Tęsti"
+ },
+ {
+  "sv": "Nästa",
+  "en": "Next up",
+  "text": "Toliau"
+ },
+ {
+  "sv": "Alla nivåer klara. Kör gärna om dem eller gör ett provläge.",
+  "en": "Every level done. Replay any of them, or try a mock test.",
+  "text": "Įveikėte visus lygius. Galite juos kartoti arba laikyti bandomąjį egzaminą."
+ },
+ {
+  "sv": "Visa kartan",
+  "en": "Show the map",
+  "text": "Rodyti žemėlapį"
+ },
+ {
+  "sv": "Belöning. Öppnas när kapitelprovet är klart",
+  "en": "Reward. Opens when the chapter test is passed",
+  "text": "Atlygis. Atsivers baigus skyriaus testą"
+ },
+ {
+  "sv": "Belöning och repetition",
+  "en": "Reward and revision",
+  "text": "Atlygis ir kartojimas"
+ },
+ {
+  "sv": "Kapitlet är klart",
+  "en": "Chapter complete",
+  "text": "Skyrius baigtas"
+ },
+ {
+  "sv": "Ny sak i handskfacket",
+  "en": "New in your glove compartment",
+  "text": "Naujas daiktas daiktadėžėje"
+ },
+ {
+  "sv": "Hämta belöningen",
+  "en": "Collect your reward",
+  "text": "Atsiimti atlygį"
+ },
+ {
+  "sv": "Handskfacket",
+  "en": "Glove compartment",
+  "text": "Daiktadėžė"
+ },
+ {
+  "sv": "{n} av {t} saker",
+  "en": "{n} of {t} things",
+  "text": "Surinkta daiktų: {n} iš {t}"
+ },
+ {
+  "sv": "Bilnyckel",
+  "en": "Car key",
+  "text": "Automobilio raktas"
+ },
+ {
+  "sv": "Laddkabel",
+  "en": "Charging cable",
+  "text": "Įkrovimo laidas"
+ },
+ {
+  "sv": "Varningstriangel",
+  "en": "Warning triangle",
+  "text": "Avarinio sustojimo ženklas"
+ },
+ {
+  "sv": "Parkeringsskiva",
+  "en": "Parking disc",
+  "text": "Stovėjimo laiko diskas"
+ },
+ {
+  "sv": "Termosmugg",
+  "en": "Travel mug",
+  "text": "Termopuodelis"
+ },
+ {
+  "sv": "inte hämtad än",
+  "en": "not collected yet",
+  "text": "dar neatsiimta"
+ },
+ {
+  "sv": "Repetition",
+  "en": "Revision",
+  "text": "Kartojimas"
+ },
+ {
+  "sv": "Fem frågor från kapitlet, de du behöver mest först. Drar inget bränsle.",
+  "en": "Five questions from the chapter, the ones you need most first. Uses no fuel.",
+  "text": "Penki skyriaus klausimai. Pirmiausia tie, kuriuos jums svarbiausia pakartoti. Degalai nenaudojami."
+ },
+ {
+  "sv": "Repetera 5 frågor",
+  "en": "Revise 5 questions",
+  "text": "Pakartoti 5 klausimus"
+ },
+ {
+  "sv": "Repetitionen är klar",
+  "en": "Revision done",
+  "text": "Kartojimas baigtas"
+ },
+ {
+  "sv": "Körlektion",
+  "en": "Driving lesson",
+  "text": "Vairavimo pamoka"
+ },
+ {
+  "sv": "Det finns ingen körlektion för det här kapitlet än.",
+  "en": "There is no driving lesson for this chapter yet.",
+  "text": "Šiam skyriui vairavimo pamokos dar nėra."
+ },
+ {
+  "sv": "Tanken: {n} av {t} liter kvar i dag",
+  "en": "Tank: {n} of {t} litres left today",
+  "text": "Šiandien bake liko {n} iš {t} l"
+ },
+ {
+  "sv": "Felet drog 1 liter. {n} kvar i dag.",
+  "en": "The mistake used 1 litre. {n} left today.",
+  "text": "Klaida kainavo 1 litrą. Šiandien liko {n} l."
+ },
+ {
+  "sv": "Varje fel drar 1 liter bränsle. Du har {n} av {t} kvar i dag.",
+  "en": "Each mistake uses 1 litre of fuel. You have {n} of {t} left today.",
+  "text": "Kiekviena klaida kainuoja 1 litrą degalų. Šiandien liko {n} iš {t} l."
+ },
+ {
+  "sv": "Tanken är tom",
+  "en": "The tank is empty",
+  "text": "Bakas tuščias"
+ },
+ {
+  "sv": "Kartan öppnas igen i morgon, med full tank.",
+  "en": "The map opens again tomorrow, with a full tank.",
+  "text": "Rytoj žemėlapis vėl atsivers, o bakas bus pilnas."
+ },
+ {
+  "sv": "Fri övning och provläge drar inget bränsle.",
+  "en": "Free practice and the mock test use no fuel.",
+  "text": "Laisvai treniruojantis ir laikant bandomąjį egzaminą degalai nenaudojami."
+ },
+ {
+  "sv": "Öva fritt",
+  "en": "Practise freely",
+  "text": "Treniruotis laisvai"
+ },
+ {
+  "sv": "du är här",
+  "en": "you are here",
+  "text": "jūs čia"
+ },
+ {
+  "sv": "Konto",
+  "en": "Account",
+  "text": "Paskyra"
+ },
+ {
+  "sv": "Utseende",
+  "en": "Appearance",
+  "text": "Išvaizda"
+ },
+ {
+  "sv": "Klar",
+  "en": "Done",
+  "text": "Baigta"
+ },
+ {
+  "sv": "Appen",
+  "en": "The app",
+  "text": "Programėlė"
+ },
+ {
+  "sv": "E-post, synk och ditt namn",
+  "en": "Email, sync and your name",
+  "text": "El. paštas, sinchronizavimas ir jūsų vardas"
+ },
+ {
+  "sv": "Dela din övning med en trafikskola",
+  "en": "Share your practice with a driving school",
+  "text": "Dalytis mokymosi duomenimis su vairavimo mokykla"
+ },
+ {
+  "sv": "Meddelanden med din trafikskola",
+  "en": "Messages with your driving school",
+  "text": "Susirašinėjimas su vairavimo mokykla"
+ },
+ {
+  "sv": "För dig som är trafiklärare",
+  "en": "For driving instructors",
+  "text": "Vairavimo instruktoriams"
+ },
+ {
+  "sv": "Tema och språk",
+  "en": "Theme and language",
+  "text": "Tema ir kalba"
+ },
+ {
+  "sv": "Källor, antal frågor och senaste kontroll",
+  "en": "Sources, question count and when it was last checked",
+  "text": "Šaltiniai, klausimų skaičius ir paskutinė patikra"
+ },
+ {
+  "sv": "Välj ljust eller mörkt. \"Följ systemet\" byter när din telefon eller dator byter.",
+  "en": "Choose light or dark. \"Follow the system\" switches when your phone or computer does.",
+  "text": "Pasirinkite šviesią arba tamsią temą. Pasirinkus „Kaip sistemoje“, tema keisis kartu su telefono ar kompiuterio tema."
+ },
+ {
+  "sv": "Följ systemet",
+  "en": "Follow the system",
+  "text": "Kaip sistemoje"
+ },
+ {
+  "sv": "Ljust",
+  "en": "Light",
+  "text": "Šviesi"
+ },
+ {
+  "sv": "Mörkt",
+  "en": "Dark",
+  "text": "Tamsi"
+ },
+ {
+  "sv": "Rondellen",
+  "en": "The roundabout",
+  "text": "Žiedinė sankryža"
+ },
+ {
+  "sv": "Köra i mörker",
+  "en": "Driving in the dark",
+  "text": "Vairavimas tamsoje"
+ },
+ {
+  "sv": "Köra i dimma",
+  "en": "Driving in fog",
+  "text": "Vairavimas rūke"
+ },
+ {
+  "sv": "Storgatan i regn",
+  "en": "Storgatan in the rain",
+  "text": "Storgatan gatvė lyjant"
+ },
+ {
+  "sv": "Hem",
+  "en": "Home",
+  "text": "Pradžia"
+ },
+ {
+  "sv": "Teori",
+  "en": "Theory",
+  "text": "Teorija"
+ },
+ {
+  "sv": "Simulator",
+  "en": "Simulator",
+  "text": "Simuliatorius"
+ },
+ {
+  "sv": "Statistik",
+  "en": "Statistics",
+  "text": "Statistika"
+ },
+ {
+  "sv": "Profil",
+  "en": "Profile",
+  "text": "Profilis"
+ },
+ {
+  "sv": "Huvudmeny",
+  "en": "Main navigation",
+  "text": "Pagrindinis meniu"
+ },
+ {
+  "sv": "Öva på teorin.",
+  "en": "Practise the theory.",
+  "text": "Mokykitės teorijos."
+ },
+ {
+  "sv": "Förstå reglerna.",
+  "en": "Understand the rules.",
+  "text": "Perpraskite taisykles."
+ },
+ {
+  "sv": "Bränsle",
+  "en": "Fuel",
+  "text": "Degalai"
+ },
+ {
+  "sv": "Karta",
+  "en": "Map",
+  "text": "Žemėlapis"
+ },
+ {
+  "sv": "olästa",
+  "en": "unread",
+  "text": "neperskaityta"
+ },
+ {
+  "sv": "Svagast",
+  "en": "Weak spots",
+  "text": "Sunkiausia"
+ },
+ {
+  "sv": "Korsningar",
+  "en": "Junctions",
+  "text": "Sankryžos"
+ },
+ {
+  "sv": "Regler",
+  "en": "Rules",
+  "text": "Taisyklės"
+ },
+ {
+  "sv": "Skyltar",
+  "en": "Signs",
+  "text": "Ženklai"
+ },
+ {
+  "sv": "Frågorna",
+  "en": "Questions",
+  "text": "Klausimai"
+ },
+ {
+  "sv": "Den här lektionen körs i 3D-spelet, som inte är klart än. Öva på korsningar så länge.",
+  "en": "This lesson is driven in the 3D game, which is not ready yet. Practise junctions in the meantime.",
+  "text": "Ši pamoka vyks dar kuriamame 3D žaidime. Kol kas pasitreniruokite važiuoti per sankryžas."
+ },
+ {
+  "sv": "Träna teori och spela körscenarier på väg mot ditt körkort.",
+  "en": "Practise theory and play driving scenarios on your way to a licence.",
+  "text": "Ruoškitės vairuotojo pažymėjimui – mokykitės teorijos ir išbandykite vairavimo situacijas žaidime."
+ },
+ {
+  "sv": "Börja öva",
+  "en": "Start practising",
+  "text": "Pradėti mokytis"
+ },
+ {
+  "sv": "Spela simulator",
+  "en": "Play simulator",
+  "text": "Išbandyti simuliatorių"
+ },
+ {
+  "sv": "Teoriprov",
+  "en": "Theory test",
+  "text": "Teorijos egzaminas"
+ },
+ {
+  "sv": "Träna med övningsfrågor",
+  "en": "Practise with study questions",
+  "text": "Spręskite mokomuosius klausimus"
+ },
+ {
+  "sv": "Upplev trafiksituationer",
+  "en": "Explore traffic situations",
+  "text": "Išbandykite eismo situacijas"
+ },
+ {
+  "sv": "Din statistik",
+  "en": "Your statistics",
+  "text": "Jūsų statistika"
+ },
+ {
+  "sv": "Följ din utveckling",
+  "en": "Track your progress",
+  "text": "Stebėkite savo pažangą"
+ },
+ {
+  "sv": "Din streak",
+  "en": "Your streak",
+  "text": "Jūsų serija"
+ },
+ {
+  "sv": "dag",
+  "en": "day",
+  "text": "diena"
+ },
+ {
+  "sv": "dagar",
+  "en": "days",
+  "text": "d."
+ },
+ {
+  "sv": "Din nivå",
+  "en": "Your level",
+  "text": "Jūsų lygis"
+ },
+ {
+  "sv": "Börja idag",
+  "en": "Start today",
+  "text": "Pradėkite šiandien"
+ },
+ {
+  "sv": "Senast öppnad",
+  "en": "Opened last",
+  "text": "Paskutinį kartą atverta"
+ },
+ {
+  "sv": "3D-körsimulatorn är under utveckling.",
+  "en": "The 3D driving simulator is in development.",
+  "text": "3D vairavimo simuliatorius dar kuriamas."
+ },
+ {
+  "sv": "Redan nu kan du träna på korsningar och se trafikreglerna i praktiken.",
+  "en": "You can already practise junctions and see the road rules in action.",
+  "text": "Jau dabar galite mokytis važiuoti per sankryžas ir pamatyti, kaip taisyklės taikomos praktiškai."
+ },
+ {
+  "sv": "Lektioner i 3D-spelet",
+  "en": "Lessons in the 3D game",
+  "text": "Pamokos 3D žaidime"
+ },
+ {
+  "sv": "Bilder från spelet.",
+  "en": "Pictures from the game.",
+  "text": "Žaidimo vaizdai."
+ },
+ {
+  "sv": "Support",
+  "en": "Support",
+  "text": "Pagalba"
+ },
+ {
+  "sv": "Om oss",
+  "en": "About",
+  "text": "Apie mus"
+ },
+ {
+  "sv": "God morgon",
+  "en": "Good morning",
+  "text": "Labas rytas"
+ },
+ {
+  "sv": "Hej",
+  "en": "Hi",
+  "text": "Sveiki"
+ },
+ {
+  "sv": "God kväll",
+  "en": "Good evening",
+  "text": "Labas vakaras"
+ },
+ {
+  "sv": "Vad vill du bli kallad?",
+  "en": "What would you like to be called?",
+  "text": "Kaip į jus kreiptis?"
+ },
+ {
+  "sv": "Börja här",
+  "en": "Start here",
+  "text": "Pradėkite čia"
+ },
+ {
+  "sv": "Tio frågor tar ett par minuter. Efter varje svar får du förklaringen och en länk till regeln den bygger på.",
+  "en": "Ten questions take a couple of minutes. After each answer you get the explanation and a link to the rule behind it.",
+  "text": "Dešimčiai klausimų užteks poros minučių. Po kiekvieno atsakymo gausite paaiškinimą ir nuorodą į atitinkamą taisyklę."
+ },
+ {
+  "sv": "Starta din första runda",
+  "en": "Start your first round",
+  "text": "Pradėti pirmą etapą"
+ },
+ {
+  "sv": "Din väg till körkortet visas här när du har svarat på några frågor.",
+  "en": "Your road to the licence appears here once you have answered a few questions.",
+  "text": "Atsakę į kelis klausimus, čia pamatysite savo kelią į vairuotojo pažymėjimą."
+ },
+ {
+  "sv": "dag i rad",
+  "en": "day in a row",
+  "text": "diena iš eilės"
+ },
+ {
+  "sv": "dagar i rad",
+  "en": "days in a row",
+  "text": "d. iš eilės"
+ },
+ {
+  "sv": "Ingen svit än",
+  "en": "No streak yet",
+  "text": "Serijos dar nėra"
+ },
+ {
+  "sv": "Dagens mål",
+  "en": "Today's goal",
+  "text": "Dienos tikslas"
+ },
+ {
+  "sv": "Klart för idag",
+  "en": "Done for today",
+  "text": "Šiandien baigta"
+ },
+ {
+  "sv": "Om frågorna",
+  "en": "About the questions",
+  "text": "Apie klausimus"
+ },
+ {
+  "sv": "{q} frågor byggda på {f} faktaposter från {s} källor hos Transportstyrelsen, Trafikverket och svensk lag. Varje svar länkar till sin källa.",
+  "en": "{q} questions built on {f} rule facts from {s} sources at Transportstyrelsen, Trafikverket and Swedish law. Every answer links to its source.",
+  "text": "Klausimų: {q}. Jie parengti remiantis faktais ({f}) iš Transportstyrelsen, Trafikverket ir Švedijos teisės aktų. Šaltinių: {s}. Prie kiekvieno atsakymo yra nuoroda į šaltinį."
+ },
+ {
+  "sv": "Reglerna kontrollerades senast {d}.",
+  "en": "The rules were last checked on {d}.",
+  "text": "Taisyklės paskutinį kartą tikrintos {d}."
+ },
+ {
+  "sv": "Ingen fråga är ännu granskad av en människa. Det här är ett övningsspel, inte en officiell källa.",
+  "en": "No question has been reviewed by a human yet. This is a practice game, not an official source.",
+  "text": "Nė vieno klausimo dar neperžiūrėjo žmogus. Šis mokomasis žaidimas nėra oficialus šaltinis."
+ },
+ {
+  "sv": "Hittat en fel fråga? Rapportera den",
+  "en": "Found a wrong question? Report it",
+  "text": "Radote klaidingą klausimą? Praneškite"
+ },
+ {
+  "sv": "Namnet följer med din e-post till alla enheter.",
+  "en": "Your name follows your email to every device.",
+  "text": "Visuose įrenginiuose prisijungę tuo pačiu el. paštu matysite tą patį vardą."
+ },
+ {
+  "sv": "Framstegen sparas bara i den här webbläsaren – rensar du den försvinner de.",
+  "en": "Progress is saved only in this browser – clearing it erases everything.",
+  "text": "Pažanga saugoma tik šioje naršyklėje. Išvalę naršyklės duomenis ją prarasite."
+ },
+ {
+  "sv": "Logga in för att spara dem",
+  "en": "Sign in to keep them",
+  "text": "Prisijunkite, kad išsaugotumėte pažangą"
+ },
+ {
+  "sv": "Synkat",
+  "en": "Synced",
+  "text": "Sinchronizuota"
+ },
+ {
+  "sv": "Inte synkad ännu",
+  "en": "Not synced yet",
+  "text": "Dar nesinchronizuota"
+ },
+ {
+  "sv": "Meddelanden",
+  "en": "Messages",
+  "text": "Žinutės"
+ },
+ {
+  "sv": "Din väg till körkortet",
+  "en": "Your road to the licence",
+  "text": "Jūsų kelias į vairuotojo pažymėjimą"
+ },
+ {
+  "sv": "Svara på fler frågor, så visas din chans här.",
+  "en": "Answer a few more questions and your chance appears here.",
+  "text": "Atsakykite į daugiau klausimų ir čia matysite tikimybę išlaikyti."
+ },
+ {
+  "sv": "frågor kvar",
+  "en": "questions to go",
+  "text": "klaus. liko"
+ },
+ {
+  "sv": "Grov uppskattning från dina svar i appen. Den säger inget om det riktiga provet.",
+  "en": "A rough estimate from your answers in this app. It says nothing about the real test.",
+  "text": "Apytikslis vertinimas pagal jūsų atsakymus programėlėje. Iš jo negalima spręsti apie tikrąjį egzaminą."
+ },
+ {
+  "sv": "Provets fem områden",
+  "en": "The five areas of the test",
+  "text": "Penkios egzamino temos"
+ },
+ {
+  "sv": "för lite data",
+  "en": "not enough data",
+  "text": "per mažai duomenų"
+ },
+ {
+  "sv": "svar",
+  "en": "answers",
+  "text": "atsakymas"
+ },
+ {
+  "sv": "svar",
+  "en": "answer",
+  "text": "ats."
+ },
+ {
+  "sv": "{n} av {m} frågor övade",
+  "en": "{n} of {m} questions practised",
+  "text": "Išbandyta klausimų: {n} iš {m}"
+ },
+ {
+  "sv": "Läget",
+  "en": "Now",
+  "text": "Būklė"
+ },
+ {
+  "sv": "Områden",
+  "en": "Areas",
+  "text": "Temos"
+ },
+ {
+  "sv": "Övning",
+  "en": "Practice",
+  "text": "Treniruotė"
+ },
+ {
+  "sv": "Om du gjorde Provläge i dag",
+  "en": "If you took the practice test today",
+  "text": "Jei šiandien laikytumėte bandomąjį egzaminą"
+ },
+ {
+  "sv": "Ungefär",
+  "en": "About",
+  "text": "Apie"
+ },
+ {
+  "sv": "av {t} rätt",
+  "en": "of {t} right",
+  "text": "iš {t} teisingai"
+ },
+ {
+  "sv": "Godkänt",
+  "en": "Pass",
+  "text": "Išlaikyta"
+ },
+ {
+  "sv": "{n} rätt till, så når du gränsen.",
+  "en": "{n} more right answers and you reach the pass line.",
+  "text": "Iki išlaikymo ribos trūksta teisingų atsakymų: {n}."
+ },
+ {
+  "sv": "Du ligger på eller över gränsen.",
+  "en": "You are at or above the pass line.",
+  "text": "Pasiekėte arba viršijote išlaikymo ribą."
+ },
+ {
+  "sv": "Träna det här härnäst",
+  "en": "Practise this next",
+  "text": "Ko mokytis toliau"
+ },
+ {
+  "sv": "Ditt svagaste område just nu.",
+  "en": "Your weakest area right now.",
+  "text": "Ši tema jums dabar sunkiausia."
+ },
+ {
+  "sv": "Svara på fler frågor, så visas ditt svagaste område här.",
+  "en": "Answer more questions and your weakest area appears here.",
+  "text": "Atsakykite į daugiau klausimų ir čia pamatysite, kuri tema jums sunkiausia."
+ },
+ {
+  "sv": "Starta svagpunktsträning",
+  "en": "Start weak-spot training",
+  "text": "Lavinti silpnas vietas"
+ },
+ {
+  "sv": "Så stor del av frågorna bedöms du klara, svagast först. Strecket är provets gräns, 80 %.",
+  "en": "The share of the questions you are estimated to get right, weakest first. The mark is the pass line of the test, 80%.",
+  "text": "Numatoma, į kokią dalį klausimų atsakytumėte teisingai. Pirmiausia rodomos sunkiausios temos. Linija žymi egzamino išlaikymo ribą – 80 %."
+ },
+ {
+  "sv": "I rad",
+  "en": "Streak",
+  "text": "Iš eilės"
+ },
+ {
+  "sv": "Dina övningsdagar",
+  "en": "Your practice days",
+  "text": "Jūsų mokymosi dienos"
+ },
+ {
+  "sv": "De senaste fem veckorna, från dina svar på teorifrågorna.",
+  "en": "The last five weeks, from your answers to the theory questions.",
+  "text": "Pastarosios penkios savaitės pagal jūsų atsakymus į teorijos klausimus."
+ },
+ {
+  "sv": "inget sparat",
+  "en": "nothing saved",
+  "text": "nieko neišsaugota"
+ },
+ {
+  "sv": "Svagast just nu",
+  "en": "Weakest right now",
+  "text": "Dabar sunkiausia"
+ },
+ {
+  "sv": "Svagast",
+  "en": "Weakest",
+  "text": "Sunkiausia"
+ },
+ {
+  "sv": "Nyss börjat",
+  "en": "Just started",
+  "text": "Ką tik pradėjote"
+ },
+ {
+  "sv": "På gång",
+  "en": "Getting there",
+  "text": "Judate pirmyn"
+ },
+ {
+  "sv": "Halvvägs",
+  "en": "Halfway",
+  "text": "Pusiaukelė"
+ },
+ {
+  "sv": "Nästan klar",
+  "en": "Nearly ready",
+  "text": "Beveik pasiruošėte"
+ },
+ {
+  "sv": "Redo för provet",
+  "en": "Ready for the test",
+  "text": "Pasiruošėte egzaminui"
+ },
+ {
+  "sv": "Trafikskola",
+  "en": "Driving school",
+  "text": "Vairavimo mokykla"
+ },
+ {
+  "sv": "Logga in först, så kan du dela din övning med en trafikskola.",
+  "en": "Sign in first to share your practice with a driving school.",
+  "text": "Pirmiausia prisijunkite, tada galėsite dalytis mokymosi duomenimis su vairavimo mokykla."
+ },
+ {
+  "sv": "Ingen trafikskola ser din övning.",
+  "en": "No driving school can see your practice.",
+  "text": "Jokia vairavimo mokykla nemato jūsų mokymosi duomenų."
+ },
+ {
+  "sv": "Har du fått en kod av din trafikskola?",
+  "en": "Did your driving school give you a code?",
+  "text": "Ar gavote kodą iš vairavimo mokyklos?"
+ },
+ {
+  "sv": "Kod",
+  "en": "Code",
+  "text": "Kodas"
+ },
+ {
+  "sv": "Anslut",
+  "en": "Connect",
+  "text": "Prisijungti"
+ },
+ {
+  "sv": "Delas sedan",
+  "en": "Shared since",
+  "text": "Dalijamasi nuo"
+ },
+ {
+  "sv": "Koppla från",
+  "en": "Disconnect",
+  "text": "Atsijungti"
+ },
+ {
+  "sv": "Frånkopplad",
+  "en": "Disconnected",
+  "text": "Atsijungta"
+ },
+ {
+  "sv": "Dela din övning med skolan som gav dig koden?",
+  "en": "Share your practice with the school that gave you this code?",
+  "text": "Ar dalytis jūsų mokymosi duomenimis su kodą išdavusia mokykla?"
+ },
+ {
+  "sv": "Skolan kommer att se:",
+  "en": "The school will see:",
+  "text": "Mokykla matys:"
+ },
+ {
+  "sv": "Namnet du valt",
+  "en": "The name you chose",
+  "text": "Jūsų pasirinktą vardą"
+ },
+ {
+  "sv": "Hur nära provet du är, totalt och per område",
+  "en": "How close to the test you are, in total and per area",
+  "text": "Kiek esate pasiruošę egzaminui apskritai ir pagal kiekvieną temą"
+ },
+ {
+  "sv": "Hur mycket du övat och när du senast övade",
+  "en": "How much you have practised and when you last did",
+  "text": "Kiek mokėtės ir kada mokėtės paskutinį kartą"
+ },
+ {
+  "sv": "Skolan ser inte:",
+  "en": "The school will not see:",
+  "text": "Mokykla nematys:"
+ },
+ {
+  "sv": "Dina enskilda svar",
+  "en": "Your individual answers",
+  "text": "Atskirų jūsų atsakymų"
+ },
+ {
+  "sv": "Din e-postadress",
+  "en": "Your email address",
+  "text": "Jūsų el. pašto adreso"
+ },
+ {
+  "sv": "Dina Provläge-resultat, om du inte själv väljer att dela dem",
+  "en": "Your Provläge results, unless you choose to share them",
+  "text": "Jūsų bandomųjų egzaminų rezultatų, nebent patys nuspręsite jais dalytis"
+ },
+ {
+  "sv": "Du kan koppla från när du vill. Det stoppar insynen framåt, men skolan kan redan ha antecknat det den hunnit se.",
+  "en": "You can disconnect whenever you like. That stops future access, but the school may already have written down what it saw.",
+  "text": "Galite bet kada atsijungti. Tuomet mokykla nebeturės prieigos, tačiau ji jau gali būti užsirašiusi tai, ką spėjo pamatyti."
+ },
+ {
+  "sv": "Är det en personalkod går du med i skolan som lärare. Då delas inte din övning.",
+  "en": "If this is a staff code, you join the school as a teacher. Your practice is then not shared.",
+  "text": "Jei tai darbuotojo kodas, prie mokyklos prisijungsite kaip mokytojas. Tuomet jūsų mokymosi duomenimis nebus dalijamasi."
+ },
+ {
+  "sv": "Ja, dela",
+  "en": "Yes, share",
+  "text": "Taip, dalytis"
+ },
+ {
+  "sv": "Avbryt",
+  "en": "Cancel",
+  "text": "Atšaukti"
+ },
+ {
+  "sv": "Siffrorna kommer från din övning i appen. De är ingen bedömning och inget prov.",
+  "en": "The figures come from your practice in the app. They are not an assessment and not a test.",
+  "text": "Skaičiai pagrįsti jūsų mokymusi programėlėje. Tai nėra vertinimas ar egzaminas."
+ },
+ {
+  "sv": "Vem har tittat",
+  "en": "Who has looked",
+  "text": "Kas peržiūrėjo"
+ },
+ {
+  "sv": "Ingen har öppnat din profil än.",
+  "en": "Nobody has opened your profile yet.",
+  "text": "Jūsų profilio dar niekas neatvėrė."
+ },
+ {
+  "sv": "öppnade din profil",
+  "en": "opened your profile",
+  "text": "atvėrė jūsų profilį"
+ },
+ {
+  "sv": "såg dina Provläge-resultat",
+  "en": "saw your Provläge results",
+  "text": "peržiūrėjo jūsų bandomųjų egzaminų rezultatus"
+ },
+ {
+  "sv": "du började dela dina Provläge-resultat",
+  "en": "you started sharing your Provläge results",
+  "text": "pradėjote dalytis bandomųjų egzaminų rezultatais"
+ },
+ {
+  "sv": "du slutade dela dina Provläge-resultat",
+  "en": "you stopped sharing your Provläge results",
+  "text": "nustojote dalytis bandomųjų egzaminų rezultatais"
+ },
+ {
+  "sv": "Du delar dina Provläge-resultat med skolan.",
+  "en": "You share your Provläge results with the school.",
+  "text": "Su mokykla dalijatės bandomųjų egzaminų rezultatais."
+ },
+ {
+  "sv": "Dina Provläge-resultat delas inte med skolan.",
+  "en": "Your Provläge results are not shared with the school.",
+  "text": "Su mokykla nesidalijate bandomųjų egzaminų rezultatais."
+ },
+ {
+  "sv": "Dela Provläge-resultat",
+  "en": "Share Provläge results",
+  "text": "Dalytis bandomųjų egzaminų rezultatais"
+ },
+ {
+  "sv": "Sluta dela",
+  "en": "Stop sharing",
+  "text": "Nebesidalyti"
+ },
+ {
+  "sv": "skickade en kommentar",
+  "en": "sent you a note",
+  "text": "atsiuntė komentarą"
+ },
+ {
+  "sv": "gav dig en uppgift",
+  "en": "gave you a task",
+  "text": "skyrė jums užduotį"
+ },
+ {
+  "sv": "du gav tillgång",
+  "en": "you granted access",
+  "text": "suteikėte prieigą"
+ },
+ {
+  "sv": "du drog tillbaka tillgången",
+  "en": "you withdrew access",
+  "text": "atšaukėte prieigą"
+ },
+ {
+  "sv": "Från din trafikskola",
+  "en": "From your driving school",
+  "text": "Iš jūsų vairavimo mokyklos"
+ },
+ {
+  "sv": "Inga meddelanden.",
+  "en": "No messages.",
+  "text": "Žinučių nėra."
+ },
+ {
+  "sv": "Koden fungerar inte. Kontrollera att du skrivit rätt.",
+  "en": "That code does not work. Check that you typed it correctly.",
+  "text": "Kodas neveikia. Patikrinkite, ar įvedėte teisingai."
+ },
+ {
+  "sv": "För många försök. Vänta en stund och prova igen.",
+  "en": "Too many attempts. Wait a while and try again.",
+  "text": "Per daug bandymų. Šiek tiek palaukite ir bandykite dar kartą."
+ },
+ {
+  "sv": "Logga in först för att se dina meddelanden.",
+  "en": "Sign in first to see your messages.",
+  "text": "Norėdami matyti žinutes, pirmiausia prisijunkite."
+ },
+ {
+  "sv": "Ingen trafikskola att skicka meddelanden till än. Anslut en under \"Trafikskola\".",
+  "en": "No driving school to message yet. Connect one under \"Driving school\".",
+  "text": "Dar nėra vairavimo mokyklos, kuriai galėtumėte rašyti. Prisijunkite prie jos skiltyje „Vairavimo mokykla“."
+ },
+ {
+  "sv": "Vilken trafikskola?",
+  "en": "Which driving school?",
+  "text": "Kuri vairavimo mokykla?"
+ },
+ {
+  "sv": "Meddelanden sparas och kan läsas av skolan och av oss som driver appen. Det är inte end-to-end-krypterat.",
+  "en": "Messages are stored and can be read by the school and by us as the operator. This is not end-to-end encrypted.",
+  "text": "Žinutės saugomos. Jas gali skaityti mokykla ir mes, programėlės valdytojai. Ištisinis šifravimas netaikomas."
+ },
+ {
+  "sv": "Du kan rapportera ett meddelande utan att be om lov.",
+  "en": "You can report a message without asking permission.",
+  "text": "Apie žinutę galite pranešti neprašydami leidimo."
+ },
+ {
+  "sv": "Inga meddelanden än. Skriv det första.",
+  "en": "No messages yet. Write the first one.",
+  "text": "Žinučių dar nėra. Parašykite pirmąją."
+ },
+ {
+  "sv": "Skriv ett meddelande…",
+  "en": "Write a message…",
+  "text": "Rašykite žinutę…"
+ },
+ {
+  "sv": "Skicka",
+  "en": "Send",
+  "text": "Siųsti"
+ },
+ {
+  "sv": "läst",
+  "en": "seen",
+  "text": "perskaityta"
  }
 ]
