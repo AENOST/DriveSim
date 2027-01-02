@@ -1,8 +1,8 @@
 """Browser test: a language that comes as a language pack (js/lang/<code>.js).
 Usage: python3 -m http.server 8123 --directory apps/web &  python3 tests/e2e/language.py [url]
 
-No pack is needed in the repo: the test switches Ukrainian and Arabic on as drafts and serves a pretend pack, in which
-every text is its English with a mark in front and one answer is missing."""
+Most of it serves a pretend pack, in which every text is its English with a mark in front and one answer is missing.
+The real packs are opened at the end."""
 import json, re, sys
 from playwright.sync_api import sync_playwright
 url = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8123/'
@@ -25,15 +25,12 @@ with sync_playwright() as p:
     def open_app(mode='ok', locale='sv-SE'):
         ctx = b.new_context(viewport={'width': 390, 'height': 800}, locale=locale, reduced_motion='reduce')
         state = {'mode': mode, 'asked': []}
-        def registry(route):
-            body = route.fetch().text()
-            route.fulfill(body=re.sub(r"(code: '(?:uk|ar)'.*?status: )'planned'", r"\1'draft'", body), content_type='text/javascript')
         def lang(route):
             state['asked'].append(route.request.url)
             if state['mode'] == 'missing': route.fulfill(status=404, body='')
+            elif state['mode'] == 'real': route.continue_()
             elif state['mode'] == 'hang': pass
             else: route.fulfill(body=packs[re.search(r'lang/(\w+)\.js', route.request.url).group(1)], content_type='text/javascript')
-        ctx.route(re.compile(r'/js/i18n\.js'), registry)
         ctx.route(re.compile(r'/js/lang/'), lang)
         pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.goto(url)
@@ -71,6 +68,12 @@ with sync_playwright() as p:
     check('a failed download says so and keeps the language', html(pg)[0] == 'sv')
     st['mode'] = 'ok'; pg.click('.langopt[data-lang=uk]'); pg.wait_for_selector('.langopt[data-lang=uk][aria-checked=true]')
     check('and a second try works', html(pg)[0] == 'uk')
+
+    pg, st = open_app('real'); pg.wait_for_selector('#app h2'); picker(pg)
+    for code in pg.evaluate("I18N.LANGUAGES.filter(l => I18N.needsPack(l.code)).map(l => l.code)"):
+        pg.click(f'.langopt[data-lang={code}]'); pg.wait_for_selector(f'.langopt[data-lang={code}][aria-checked=true]')
+        check(f'{code}: the pack loads and the page does not scroll sideways', html(pg)[0] == code and pg.inner_text('#langhead') not in ('Språk', 'Language')
+              and pg.evaluate('document.documentElement.scrollWidth <= innerWidth'))
     b.close()
 check('no page errors', not errs)
 if errs: print(errs)
