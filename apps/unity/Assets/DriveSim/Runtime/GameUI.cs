@@ -21,7 +21,7 @@ namespace DriveSim.Game
             ActionInk = Color.white;
 
         static readonly Dictionary<long, Texture2D> textures = new Dictionary<long, Texture2D>();
-        static GUIStyle card, cardText, title, label, muted, button, selected, pill, remark, plate, plateText, small, smallHead;
+        static GUIStyle card, cardText, title, label, muted, button, selected, pill, remark, plate, plateText, small, smallHead, centredMuted, centredTitle;
         static int sizedFor = -1;
 
         /// <summary>Set only by the picture tool in the editor, to see another device's screen. Zero in the game.</summary>
@@ -95,6 +95,10 @@ namespace DriveSim.Game
         /// <summary>A heading over Small; whoever draws it sets the colour.</summary>
         public static GUIStyle SmallHead { get { Ensure(); return smallHead; } }
 
+        /// <summary>Title and Muted_, centred.</summary>
+        public static GUIStyle CentredTitle { get { Ensure(); return centredTitle; } }
+        public static GUIStyle CentredMuted { get { Ensure(); return centredMuted; } }
+
         static void Ensure()
         {
             int size = Mathf.RoundToInt(Unit);
@@ -114,6 +118,8 @@ namespace DriveSim.Game
             label = Text(Ink, u * 0.34f, FontStyle.Normal, TextAnchor.MiddleLeft);
             muted = Text(Muted, u * 0.28f, FontStyle.Normal, TextAnchor.MiddleLeft);
             muted.wordWrap = true;
+            centredTitle = new GUIStyle(title) { alignment = TextAnchor.MiddleCenter };
+            centredMuted = new GUIStyle(muted) { alignment = TextAnchor.MiddleCenter };
 
             button = Text(Ink, u * 0.32f, FontStyle.Bold, TextAnchor.MiddleCenter);
             button.normal.background = Rounded(CardHover, LineStrong, r);
@@ -243,6 +249,81 @@ namespace DriveSim.Game
                     Color col = d > R - 3f ? edge : fill;
                     col.a *= a;
                     px[y * s + x] = col;
+                }
+            t.SetPixels(px); t.Apply();
+            textures[key] = t;
+            return t;
+        }
+
+        // ---- whole-screen pages (the lesson menu and the end of a lesson)
+
+        /// <summary>The middle of the safe screen, at most so many units wide and high: a phone uses all of it, a big screen does not stretch.</summary>
+        public static Rect Page(float wUnits, float hUnits)
+        {
+            Rect s = Safe; float w = Mathf.Min(s.width - 2f * Edge, Unit * wUnits), h = Mathf.Min(s.height - 2f * Edge, Unit * hUnits);
+            return new Rect(Mathf.Round(s.x + (s.width - w) / 2f), Mathf.Round(s.y + (s.height - h) / 2f), Mathf.Round(w), Mathf.Round(h));
+        }
+
+        public static void Backdrop(float alpha)
+        {
+            Color keep = GUI.color; GUI.color = Alpha(Bg, alpha);
+            GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
+            GUI.color = keep;
+        }
+
+        /// <summary>Only an edge, over something already drawn.</summary>
+        public static void Outline(Rect r, Color edge, int radius, int width)
+        {
+            if (outline == null) outline = new GUIStyle();
+            outline.border = new RectOffset(radius, radius, radius, radius);
+            outline.normal.background = Rounded(Alpha(edge, 0f), edge, radius, width);
+            GUI.Box(r, GUIContent.none, outline);
+        }
+        static GUIStyle outline, big;
+
+        /// <summary>The one thing to press on a page.</summary>
+        public static bool BigButton(Rect r, string text)
+        {
+            var from = Selected;   // sized for this screen
+            if (big == null || bigFor != sizedFor) { big = new GUIStyle(from) { fontSize = Mathf.RoundToInt(Unit * 0.42f), fixedHeight = 0f }; bigFor = sizedFor; }
+            return GUI.Button(r, text, big);
+        }
+        static int bigFor;
+
+        /// <summary>Dark from below, fading out over the top `fade` pixels, so that words on a picture can be read.</summary>
+        public static void Shade(Rect r, float fade, float round)
+        {
+            const int steps = 32;
+            Texture2D t; const long key = 0x5AADEL;
+            if (!textures.TryGetValue(key, out t) || t == null)
+            {
+                t = New(1, steps);
+                var px = new Color[steps];
+                for (int y = 0; y < steps; y++) px[y] = Alpha(Bg, 0.9f * (1f - (y + 0.5f) / steps));   // y up
+                t.SetPixels(px); t.Apply(); textures[key] = t;
+            }
+            GUI.DrawTexture(new Rect(r.x, r.y, r.width, fade), t);
+            GUI.DrawTexture(new Rect(r.x, r.y + fade, r.width, r.height - fade), Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, Alpha(Bg, 0.9f), new Vector4(0f, 0f, 0f, 0f), new Vector4(0f, 0f, round, round));
+        }
+
+        /// <summary>A ring filled clockwise from the top: how much of 100 points.</summary>
+        public static Texture2D Ring(int score, bool good)
+        {
+            score = Mathf.Min(100, Mathf.Max(0, score));
+            long key = 0x816L | ((long)score << 32) | (good ? 1L << 41 : 0);
+            Texture2D t;
+            if (textures.TryGetValue(key, out t) && t != null) return t;
+            const int s = 256; const float outer = s / 2f - 2f, inner = outer - 24f;
+            t = New(s, s);
+            Color fill = good ? Ok : Yellow; var px = new Color[s * s];
+            for (int y = 0; y < s; y++)   // y up
+                for (int x = 0; x < s; x++)
+                {
+                    float dx = x + 0.5f - s / 2f, dy = y + 0.5f - s / 2f, d = Mathf.Sqrt(dx * dx + dy * dy);
+                    float turn = Mathf.Atan2(dx, dy) / (2f * Mathf.PI); if (turn < 0f) turn += 1f;
+                    Color c = turn * 100f < score ? fill : CardHover;
+                    c.a = Mathf.Clamp01(Mathf.Min(outer - d, d - inner) + 0.5f);
+                    px[y * s + x] = c;
                 }
             t.SetPixels(px); t.Apply();
             textures[key] = t;
