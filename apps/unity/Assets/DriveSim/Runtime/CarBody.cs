@@ -99,17 +99,34 @@ namespace DriveSim.Game
         /// <summary>The dark under the car (CarShadow.shader), one flat piece just over the road paint.</summary>
         void GroundShadow()
         {
-            ground = null; if (groundMat == null) { Shader s = LookMat.Find("CarShadow"); if (s == null) return; groundMat = new Material(s) { name = "car shadow", hideFlags = HideFlags.DontSave }; }
+            ground = null; if (GroundShadowMaterial == null) return;
             float w = (importedSignals && importedWidth > 0.5f ? importedWidth * 0.90f : Width) * 0.5f, l = Length * 0.5f, track = w - 0.16f;   // importedWidth goes out to the door mirrors
             if (hubAt != null && rolling != null) track = Mathf.Clamp(Mathf.Abs(hubAt[0].x), 0.5f, w);
-            const float y = 0.036f, over = 0.35f; float x = w + over, z = l + over; var mid = new Vector3(0f, 0f, CentreZ);
-            var mesh = new Mesh { name = "car shadow", hideFlags = HideFlags.DontSave };
-            var at = new[] { new Vector2(-x, -z), new Vector2(-x, z), new Vector2(x, z), new Vector2(x, -z) }; System.Func<float, float, Vector2[]> all = (a, b) => { var v = new Vector2(a, b); return new[] { v, v, v, v }; };
-            mesh.vertices = System.Array.ConvertAll(at, p => new Vector3(p.x, y, p.y) + mid); mesh.uv = at; mesh.uv2 = all(w, l); mesh.uv3 = all(track, FrontAxleZ - CentreZ); mesh.uv4 = all(RearAxleZ - CentreZ, kind.Length > 0 ? 0.28f : 0.21f);
-            mesh.triangles = new[] { 0, 1, 2, 0, 2, 3 }; mesh.RecalculateBounds();
+            Mesh mesh = GroundShadowMesh(w, l, CentreZ, track, FrontAxleZ, RearAxleZ, kind.Length > 0 ? 0.28f : 0.21f);
             var go = new GameObject("ground shadow"); ground = go.transform; ground.SetParent(transform, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh; go.AddComponent<OwnMesh>().Mesh = mesh;
             var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = groundMat; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
+        }
+
+        /// <summary>For cars drawn without a CarBody too, instanced or not. Null where the shader cannot run.</summary>
+        public static Material GroundShadowMaterial
+        {
+            get
+            {
+                if (groundMat == null) { Shader s = LookMat.Find("CarShadow"); if (s != null) groundMat = new Material(s) { name = "car shadow", hideFlags = HideFlags.DontSave, enableInstancing = true }; }
+                return groundMat;
+            }
+        }
+
+        /// <summary>The flat piece under a car, in metres, lying on the road with the car's nose along +z: half its width and length, its middle
+        /// along z, half the distance between the wheels of an axle, where the axles are along z, and how wide a tyre is. Never scale it.</summary>
+        public static Mesh GroundShadowMesh(float w, float l, float middleZ, float track, float frontZ, float rearZ, float tyre)
+        {
+            const float y = 0.036f, over = 0.35f; float x = w + over, z = l + over; var mid = new Vector3(0f, 0f, middleZ);
+            var mesh = new Mesh { name = "car shadow", hideFlags = HideFlags.DontSave };
+            var at = new[] { new Vector2(-x, -z), new Vector2(-x, z), new Vector2(x, z), new Vector2(x, -z) }; System.Func<float, float, Vector2[]> all = (a, b) => { var v = new Vector2(a, b); return new[] { v, v, v, v }; };
+            mesh.vertices = System.Array.ConvertAll(at, p => new Vector3(p.x, y, p.y) + mid); mesh.uv = at; mesh.uv2 = all(w, l); mesh.uv3 = all(track, frontZ - middleZ); mesh.uv4 = all(rearZ - middleZ, tyre);
+            mesh.triangles = new[] { 0, 1, 2, 0, 2, 3 }; mesh.RecalculateBounds(); return mesh;
         }
 
         /// <summary>The four wheels of the model just placed, if it has them as parts of their own ("wheel frontLeft" ...).</summary>
