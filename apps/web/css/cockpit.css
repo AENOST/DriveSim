@@ -41,13 +41,13 @@ body[data-dashboard-view]:not([data-dashboard-view="inner"])::before, body[data-
 body[data-from]::before { animation: ck-in .45s ease-out; }
 body[data-from]::after { z-index: -2; --ck-pic: var(--ck-was); }
 @keyframes ck-in { from { opacity: 0; } }
-/* tall pictures for phones, wide ones for computers; js/nav.js fetches the other pages' pictures when the first page has settled */
-body { --pic-home: url("../assets/dashboard/bg-home.webp") 72% -21vh / cover; --pic-theory: url("../assets/dashboard/bg-theory.webp") 50% -13vh / cover; --pic-stats: url("../assets/dashboard/bg-rain.webp") 60% -8vh / cover; --pic-dark: url("../assets/dashboard/bg-dark.webp") 70% -17vh / cover; }
-html[data-theme="light"] body { --pic-dark: url("../assets/dashboard/bg-fog.webp") 70% -17vh / cover; }
+/* dark theme: the game at night, light theme: the game by day. Tall pictures for phones, wide ones for computers; js/nav.js
+ * fetches the other pages' pictures when the first page has settled */
+body { --pic-home: url("../assets/dashboard/bg-home-night.webp") 45% -21vh / cover; --pic-theory: url("../assets/dashboard/bg-theory-night.webp") 60% -13vh / cover; --pic-stats: url("../assets/dashboard/bg-rain-night.webp") 60% -8vh / cover; --pic-dark: url("../assets/dashboard/bg-dark.webp") 70% -17vh / cover; }
+html[data-theme="light"] body { --pic-home: url("../assets/dashboard/bg-home.webp") 72% -21vh / cover; --pic-theory: url("../assets/dashboard/bg-theory.webp") 50% -13vh / cover; --pic-stats: url("../assets/dashboard/bg-rain.webp") 60% -8vh / cover; --pic-dark: url("../assets/dashboard/bg-fog.webp") 70% -17vh / cover; }
 @media (min-aspect-ratio: 1/1) {
-  body { --wide: 50% 45% / cover; }
-  body { --pic-home: url("../assets/dashboard/bg-home-wide.webp") var(--wide); --pic-theory: url("../assets/dashboard/bg-theory-wide.webp") var(--wide); --pic-stats: url("../assets/dashboard/bg-rain-wide.webp") var(--wide); --pic-dark: url("../assets/dashboard/bg-dark-wide.webp") var(--wide); }
-  html[data-theme="light"] body { --pic-dark: url("../assets/dashboard/bg-fog-wide.webp") var(--wide); }
+  body { --wide: 50% 45% / cover; --pic-home: url("../assets/dashboard/bg-home-night-wide.webp") var(--wide); --pic-theory: url("../assets/dashboard/bg-theory-night-wide.webp") var(--wide); --pic-stats: url("../assets/dashboard/bg-rain-night-wide.webp") var(--wide); --pic-dark: url("../assets/dashboard/bg-dark-wide.webp") var(--wide); }
+  html[data-theme="light"] body { --pic-home: url("../assets/dashboard/bg-home-wide.webp") var(--wide); --pic-theory: url("../assets/dashboard/bg-theory-wide.webp") var(--wide); --pic-stats: url("../assets/dashboard/bg-rain-wide.webp") var(--wide); --pic-dark: url("../assets/dashboard/bg-fog-wide.webp") var(--wide); }
 }
 /* on a computer the picture is larger than the window, so that the car stands beside the buttons and not behind them */
 @media (min-aspect-ratio: 4/3) { body { --wide: 100% 62% / 155% auto; --foot: 25%; --foot-at: 80%; --foot-end: 100%; } }
