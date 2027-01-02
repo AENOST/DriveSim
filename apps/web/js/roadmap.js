@@ -135,13 +135,13 @@
       <p class="rm-summary" data-rmsummary>${R('levelsDone').replace('{n}', done).replace('{t}', all.length)}</p>
       ${current ? `<p><button class="primary" data-rmgo="${current.id}">${R('continue')}: ${levelTitle(current)}</button></p>` : ''}
       <ol class="rm-route" data-rmroute>
-      ${roadmap.chapters.map(c => {
+      ${roadmap.chapters.map((c, i) => {
         const ls = c.levels.map(l => byLevel.get(l.id));
         const completed = ls.filter(r => r.status === 'completed').length;
         const stops = ls.reduce((n, r) => n + 1 + drivesAfter(r.level.id).length, 0);
         return `<li class="rm-chapter" data-rmchapter="${c.area}" data-rmchapter-state="${chapterState(ls)}">
           <h3 class="rm-chapter-head">${areaName(c.area)} <small>${completed}/${ls.length}</small></h3>
-          <ol class="rm-steps" style="--rm-art:${artCycles(stops)}">${ls.map(r => step(r, current && current.id) + drivesAfter(r.level.id).map(driveStop).join('')).join('')}</ol>
+          <ol class="rm-steps" style="--rm-art:${artCycles(stops)}">${ls.map(r => step(r, current && current.id) + drivesAfter(r.level.id).map(driveStop).join('')).join('')}</ol>${i < roadmap.chapters.length - 1 ? roadOn(stops) : ''}
         </li>`;
       }).join('')}
       </ol>
@@ -149,6 +149,12 @@
     // A learner who has begun lands where they are; a new one reads the page from the top.
     const here = done ? ctx.app.querySelector('[data-rmcurrent]') : null;
     if (here) here.scrollIntoView({ block: 'center' }); else root.scrollTo && root.scrollTo(0, 0);
+  }
+
+  /** The road from a chapter's last stop over to the left, where the next chapter's first stop is. 100 = one sway. */
+  function roadOn(stops) {
+    const x = [-100, -61.74, 0, 61.74, 100, 61.74, 0, -61.74][(stops - 1) % 8];
+    return `<svg class="rm-join" aria-hidden="true" viewBox="-110 0 220 100" preserveAspectRatio="none"><path d="M${x} 0C${x} 62 -100 38 -100 100"/></svg>`;
   }
 
   /** How many bends of the road (8 stops each) have whole scenery beside them: one picture by stops 1-3, one by 4-6. */

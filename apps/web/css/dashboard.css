@@ -696,12 +696,12 @@ html[data-theme="light"] .rm-after li.completed { color: #fff; }
 .rm-chapter[data-rmchapter="personliga"] { --ch: #9a3275; }
 .rmmap[data-rmmap] .rm-route { gap: 16px; }
 .rmmap[data-rmmap] .rm-chapter, .rmmap[data-rmmap] .rm-chapter:last-child {
-  padding: 0; overflow: hidden; border: 1px solid color-mix(in srgb, var(--ch) 45%, var(--line)); border-radius: var(--radius);
+  padding: 0; position: relative; border: 1px solid color-mix(in srgb, var(--ch) 45%, var(--line)); border-radius: var(--radius);
   background: linear-gradient(180deg, color-mix(in srgb, var(--ch) 24%, var(--card)), color-mix(in srgb, var(--ch) 9%, var(--card)));
 }
 .rmmap[data-rmmap] .rm-chapter .rm-chapter-head,
 .rmmap[data-rmmap] .rm-chapter[data-rmchapter-state="done"] .rm-chapter-head {
-  border: 0; border-radius: 0; background: var(--ch); color: #fff; box-shadow: none;
+  border: 0; border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0; background: var(--ch); color: #fff; box-shadow: none;
 }
 .rmmap[data-rmmap] .rm-chapter .rm-chapter-head small,
 .rmmap[data-rmmap] .rm-chapter[data-rmchapter-state="done"] .rm-chapter-head small { background: #00000045; border-color: #ffffff40; color: #fff; }
@@ -718,3 +718,19 @@ html[data-theme="light"] .rm-after li.completed { color: #fff; }
 [data-rmchapter="trafiksakerhet"] .rm-steps::after { background-image: url("../assets/dashboard/map-trafiksakerhet-a.svg"), url("../assets/dashboard/map-trafiksakerhet-b.svg"); }
 [data-rmchapter="trafikregler"] .rm-steps::after { background-image: url("../assets/dashboard/map-trafikregler-a.svg"), url("../assets/dashboard/map-trafikregler-b.svg"); }
 [data-rmchapter="personliga"] .rm-steps::after { background-image: url("../assets/dashboard/map-personliga-a.svg"), url("../assets/dashboard/map-personliga-b.svg"); }
+
+/* one road all the way: .rm-join leads from a chapter's last stop to the next chapter, ::before on to its first stop. */
+.rmmap[data-rmmap] .rm-chapter:not(:last-child) { padding-bottom: 2.6rem; }
+.rm-join {
+  position: absolute; z-index: 0; bottom: -18px; inset-inline-start: 50%; width: calc(var(--rm-sway) * 2.2); height: calc(4.75rem + var(--rm-node) / 2 + 18px);
+  transform: translateX(-50%); overflow: visible; pointer-events: none; fill: none; stroke: var(--rm-locked); stroke-width: 5; stroke-dasharray: 9 9; stroke-linecap: round;
+}
+[dir="rtl"] .rm-join { transform: translateX(50%) scaleX(-1); }
+.rm-join path { vector-effect: non-scaling-stroke; }
+.rm-chapter[data-rmchapter-state="done"] .rm-join { stroke: var(--rm-done); stroke-width: 6; stroke-dasharray: none; }
+.rmmap[data-rmmap] .rm-chapter + .rm-chapter .rm-step:first-child::before {
+  content: ""; position: absolute; z-index: -1; bottom: 50%; left: 50%; width: 6px; margin-left: -3px; height: calc(1.35rem + var(--rm-node) / 2); background: var(--rm-done);
+}
+.rmmap[data-rmmap] .rm-chapter + .rm-chapter[data-rmchapter-state="locked"] .rm-step:first-child::before {
+  background: repeating-linear-gradient(0deg, var(--rm-locked) 0 11px, transparent 11px 18px);
+}
