@@ -4380,6 +4380,196 @@
   "text": "Руководителю должно быть не менее 24 лет."
  },
  {
+  "sv": "Att du bara kör korta sträckor",
+  "en": "That you only drive short distances",
+  "text": "То, что вы ездите только на короткие расстояния"
+ },
+ {
+  "sv": "Rådet är att inte köra om du har sovit mindre än fem timmar. Sömnbrist gör att du reagerar sämre, och du kan somna utan förvarning.",
+  "en": "The advice is not to drive if you’ve slept less than five hours. Lack of sleep makes you react less well, and you may fall asleep without warning.",
+  "text": "Если вы спали меньше пяти часов, лучше не садиться за руль. Из-за недосыпа реакция замедляется, и вы можете заснуть, даже не почувствовав сонливости."
+ },
+ {
+  "sv": "Du ska använda mobilen som GPS. När skriver du in adressen?",
+  "en": "You’re going to use your phone as a GPS. When do you enter the address?",
+  "text": "Вы собираетесь использовать телефон как навигатор. Когда вы введёте адрес?"
+ },
+ {
+  "sv": "När du har kommit ut på en rak väg",
+  "en": "Once you’re on a straight road",
+  "text": "Когда выеду на прямой участок дороги"
+ },
+ {
+  "sv": "När du kör långsamt i en kö",
+  "en": "While you’re moving slowly in a queue",
+  "text": "Когда буду медленно ехать в пробке"
+ },
+ {
+  "sv": "Innan du börjar köra",
+  "en": "Before you start driving",
+  "text": "Перед началом движения"
+ },
+ {
+  "sv": "När du skriver tittar du på skärmen och inte på vägen. I 50 km/h rullar bilen nästan 14 meter varje sekund.",
+  "en": "While typing, you look at the screen and not at the road. At 50 km/h the car travels almost 14 metres every second.",
+  "text": "Когда вы вводите адрес, вы смотрите на экран и не следите за дорогой. На скорости 50 км/ч автомобиль каждую секунду проезжает почти 14 метров."
+ },
+ {
+  "sv": "Mobilen ringer medan du kör. Du har en kompis i passagerarsätet. Vad är säkrast?",
+  "en": "Your phone rings while you’re driving. A friend is in the passenger seat. What’s safest?",
+  "text": "Во время движения у вас звонит телефон. Рядом сидит друг. Как безопаснее всего поступить?"
+ },
+ {
+  "sv": "Låta kompisen svara",
+  "en": "Let your friend answer",
+  "text": "Попросить друга ответить на звонок"
+ },
+ {
+  "sv": "Svara snabbt och säga att du ringer senare",
+  "en": "Answer quickly and say you’ll call later",
+  "text": "Быстро ответить, что перезвоню позже"
+ },
+ {
+  "sv": "Titta vem det är och sedan bestämma dig",
+  "en": "Look who it is and then decide",
+  "text": "Посмотреть, кто звонит, и тогда решить"
+ },
+ {
+  "sv": "Då kan du ha blicken på vägen och händerna på ratten. Även ett kort samtal eller en blick på skärmen tar uppmärksamhet från trafiken.",
+  "en": "That way you keep your eyes on the road and your hands on the wheel. Even a brief call or a glance at the screen takes attention away from traffic.",
+  "text": "Так вы сможете следить за дорогой и держать руки на руле. Даже короткий разговор или беглый взгляд на экран отвлекает от дорожной обстановки."
+ },
+ {
+  "sv": "Du pratar i mobilen med handsfree och trafiken blir rörig. Samtalet stör dig. Vad gör du?",
+  "en": "You’re on a hands-free call and the traffic gets complicated. The call is distracting you. What do you do?",
+  "text": "Вы говорите по телефону по громкой связи. Дорожная обстановка усложняется, и разговор вас отвлекает. Что вы сделаете?"
+ },
+ {
+  "sv": "Fortsätter, handsfree är alltid tillåtet",
+  "en": "Carry on, hands-free is always allowed",
+  "text": "Продолжу разговор, громкая связь разрешена всегда"
+ },
+ {
+  "sv": "Avslutar samtalet",
+  "en": "End the call",
+  "text": "Закончу разговор"
+ },
+ {
+  "sv": "Pratar tystare",
+  "en": "Speak more quietly",
+  "text": "Буду говорить тише"
+ },
+ {
+  "sv": "Det är inte bara händerna som behövs. Samtalet tar tankekraft som du behöver för att upptäcka faror. Ring upp igen när du har stannat.",
+  "en": "It’s not only your hands that are needed. The call takes up attention you need to spot dangers. Call back once you’ve stopped.",
+  "text": "За рулём важно и то, куда направлено ваше внимание. Из-за разговора вы можете не заметить опасность. Перезвоните, когда остановитесь."
+ },
+ {
+  "sv": "Du fick B-körkort för några månader sedan. Polisen ser att du kör med mobilen i handen. Vad kan det leda till?",
+  "en": "You got your B licence a few months ago. The police see you driving with your phone in your hand. What can it lead to?",
+  "text": "Несколько месяцев назад вы получили права категории B. Полицейский видит, что вы ведёте машину с телефоном в руке. Чем это грозит?"
+ },
+ {
+  "sv": "Bara en muntlig varning",
+  "en": "Only a verbal warning",
+  "text": "Только устным предупреждением"
+ },
+ {
+  "sv": "Böter, men aldrig något mer",
+  "en": "A fine, but never anything more",
+  "text": "Максимум штрафом"
+ },
+ {
+  "sv": "Böter, och du kan bli av med körkortet",
+  "en": "A fine, and you can lose your licence",
+  "text": "Штрафом и возможным лишением прав"
+ },
+ {
+  "sv": "Du riskerar både böter och körkortet. Som ny förare kan du dessutom behöva göra om uppkörningen.",
+  "en": "You risk both a fine and your licence. As a new driver, you may also have to retake the driving test.",
+  "text": "Вам грозит штраф, а также лишение прав. Как начинающему водителю вам, возможно, придётся заново сдавать экзамен по вождению."
+ },
+ {
+  "sv": "Du har tre kompisar i bilen. De vill att du kör fortare än hastighetsgränsen. Vad gör du?",
+  "en": "You have three friends in the car. They want you to drive faster than the speed limit. What do you do?",
+  "text": "Вы везёте троих друзей. Они уговаривают вас превысить разрешённую скорость. Как вы поступите?"
+ },
+ {
+  "sv": "Kör lite fortare en kort stund",
+  "en": "Drive a little faster for a short while",
+  "text": "Ненадолго немного превышу скорость"
+ },
+ {
+  "sv": "Håller hastighetsgränsen och säger nej",
+  "en": "Keep to the speed limit and say no",
+  "text": "Откажусь и буду соблюдать ограничение"
+ },
+ {
+  "sv": "Låter kompisarna rösta om farten",
+  "en": "Let your friends vote on the speed",
+  "text": "Предложу друзьям выбрать скорость голосованием"
+ },
+ {
+  "sv": "Det är du som kör och har ansvaret, även när andra tjatar. Högre fart ger längre stoppsträcka, och fler i bilen kan skadas.",
+  "en": "You’re the one driving and you’re responsible, even when others nag. Higher speed means a longer stopping distance, and more people in the car can get hurt.",
+  "text": "За рулём вы, и ответственность лежит на вас, как бы вас ни уговаривали. Чем выше скорость, тем длиннее остановочный путь. Чем больше людей в машине, тем больше может быть пострадавших."
+ },
+ {
+  "sv": "En kompis har druckit och vill köra hem er. De andra sätter sig i bilen. Vad gör du?",
+  "en": "A friend has been drinking and wants to drive you all home. The others get into the car. What do you do?",
+  "text": "Друг выпил и хочет отвезти вас всех домой. Остальные садятся в машину. Как вы поступите?"
+ },
+ {
+  "sv": "Åker med eftersom de andra gör det",
+  "en": "Go along because the others do",
+  "text": "Поеду, раз остальные тоже едут"
+ },
+ {
+  "sv": "Åker med och håller koll på kompisens körning",
+  "en": "Go along and keep an eye on your friend’s driving",
+  "text": "Поеду и буду следить за тем, как друг ведёт машину"
+ },
+ {
+  "sv": "Tackar nej men låter kompisen köra",
+  "en": "Say no but let your friend drive",
+  "text": "Откажусь, но позволю другу сесть за руль"
+ },
+ {
+  "sv": "Tackar nej och försöker stoppa körningen",
+  "en": "Say no and try to stop the drive",
+  "text": "Откажусь и постараюсь не дать другу поехать"
+ },
+ {
+  "sv": "Alla i bilen och alla ni möter är i fara. Säger en person nej blir det lättare för andra att göra detsamma. Föreslå taxi, buss eller att någon hämtar er.",
+  "en": "Everyone in the car and everyone you meet is in danger. When one person says no, it’s easier for others to do the same. Suggest a taxi, a bus or a lift.",
+  "text": "В опасности все, кто в машине, и все, кого вы встретите на дороге. Если один человек откажется, другим будет легче сделать то же самое. Предложите поехать на такси или автобусе либо попросить кого-нибудь за вами приехать."
+ },
+ {
+  "sv": "Hur kan grupptryck påverka en förare?",
+  "en": "How can peer pressure affect a driver?",
+  "text": "Как на водителя может повлиять давление со стороны компании?"
+ },
+ {
+  "sv": "Föraren kan ta risker för att passa in.",
+  "en": "The driver may take risks to fit in.",
+  "text": "Водитель может пойти на риск, чтобы его приняли за своего."
+ },
+ {
+  "sv": "Föraren blir alltid mer försiktig.",
+  "en": "The driver always becomes more careful.",
+  "text": "Водитель всегда становится осторожнее."
+ },
+ {
+  "sv": "Det påverkar bara passagerarna.",
+  "en": "It only affects the passengers.",
+  "text": "Это влияет только на пассажиров."
+ },
+ {
+  "sv": "Viljan att imponera eller slippa bli retad kan göra att du kör på ett sätt du annars inte skulle. Bestäm i förväg vad du säger nej till.",
+  "en": "Wanting to impress or avoid being teased can make you drive in a way you otherwise wouldn’t. Decide in advance what you’ll say no to.",
+  "text": "Желание произвести впечатление или избежать насмешек может заставить вас изменить привычную манеру вождения. Заранее решите, на что вы не согласитесь."
+ },
+ {
   "sv": "Vad är gränsen för rattfylleri i Sverige?",
   "en": "What is the drink-driving limit in Sweden?",
   "text": "Каковы ограничения на вождение в нетрезвом виде в Швеции?"
@@ -4395,6 +4585,11 @@
   "text": "Предел — 0,2 промилле в крови (около 0,10 мг/л дыхания). Это уже преступление."
  },
  {
+  "sv": "Rattfylleri kan bedömas som grovt. Vilken är den lägsta alkoholhalt i blodet som lagen säger ska väga särskilt tungt då?",
+  "en": "Drink-driving can be classed as aggravated. What’s the lowest blood alcohol level the law says carries special weight in that decision?",
+  "text": "Вождение в нетрезвом виде могут признать тяжким правонарушением. Начиная с какой концентрации алкоголя в крови закон предписывает придавать этому показателю особое значение?"
+ },
+ {
   "sv": "0,8 promille",
   "en": "0.8 per mille",
   "text": "0,8 промилле"
@@ -4403,6 +4598,16 @@
   "sv": "1,5 promille",
   "en": "1.5 per mille",
   "text": "1,5 промилле"
+ },
+ {
+  "sv": "Minst 1,0 promille i blodet eller 0,50 mg/l i utandningsluften väger särskilt tungt. Det är ingen automatisk gräns. Kraftig påverkan eller tydlig fara för trafiken kan också göra brottet grovt.",
+  "en": "At least 1.0 per mille in blood or 0.50 mg/l in breath carries special weight. It’s not an automatic cut-off. Severe impairment or clear danger to traffic can also make the offence aggravated.",
+  "text": "Особое значение имеет концентрация алкоголя не менее 1,0 промилле в крови или 0,50 мг/л в выдыхаемом воздухе. Сам по себе этот порог не определяет тяжесть нарушения. Основанием также может быть сильное опьянение или явная опасность для дорожного движения."
+ },
+ {
+  "sv": "När måste en personbil normalt ha vinterdäck eller likvärdig utrustning?",
+  "en": "When does a car normally need winter tyres or equivalent equipment?",
+  "text": "Когда по общему правилу на легковом автомобиле обязательны зимние шины или равноценное оборудование?"
  },
  {
   "sv": "Alltid 1 november–30 april",
@@ -4425,9 +4630,24 @@
   "text": "Только когда идет снег"
  },
  {
+  "sv": "Kravet gäller 1 december–31 mars vid snö, is, snömodd eller frost på vägen. Bilar av en årsmodell som är minst 30 år gammal är undantagna.",
+  "en": "The rule applies from 1 December to 31 March when there’s snow, ice, slush or frost on the road. Cars whose model year is at least 30 years old are exempt.",
+  "text": "Требование действует с 1 декабря по 31 марта, если на дороге снег, лёд, снежная каша или иней. Оно не распространяется на автомобили, с модельного года которых прошло не менее 30 лет."
+ },
+ {
+  "sv": "Vägen är snötäckt i februari. Vilket är minsta mönsterdjup på vinterdäck för en personbil med en totalvikt på högst 3 500 kg?",
+  "en": "The road is covered in snow in February. What’s the minimum tread depth for winter tyres on a car with a gross vehicle weight of up to 3,500 kg?",
+  "text": "Февраль, дорога покрыта снегом. Какова минимальная глубина протектора зимних шин легкового автомобиля с разрешённой максимальной массой до 3 500 кг включительно?"
+ },
+ {
   "sv": "4 mm",
   "en": "4 mm",
   "text": "4 мм"
+ },
+ {
+  "sv": "Det finns inget lokalt dubbdäcksförbud. Vilket alternativ visar hela perioden då du får använda dubbdäck oavsett väglag?",
+  "en": "There’s no local ban on studded tyres. Which option gives the full period when you may use them regardless of road conditions?",
+  "text": "Местного запрета на шипованные шины нет. В каком варианте указан весь период, когда их можно использовать при любом состоянии дороги?"
  },
  {
   "sv": "1 oktober–15 april",
@@ -4450,6 +4670,11 @@
   "text": "Круглый год"
  },
  {
+  "sv": "Vilken symbol krävs på dubbfria vinterdäck på en personbil med en totalvikt på högst 3 500 kg?",
+  "en": "Which symbol is required on studless winter tyres on a car with a gross vehicle weight of up to 3,500 kg?",
+  "text": "Какой символ обязателен на нешипованных зимних шинах легкового автомобиля с разрешённой максимальной массой до 3 500 кг включительно?"
+ },
+ {
   "sv": "Bara M+S",
   "en": "Just M+S",
   "text": "Просто М+С"
@@ -4465,9 +4690,49 @@
   "text": "Без особой маркировки"
  },
  {
+  "sv": "Du kör bil på en väg. När får du prata i mobilen?",
+  "en": "You’re driving a car on a road. When may you talk on the phone?",
+  "text": "Вы ведёте автомобиль по дороге. Когда разрешено говорить по мобильному телефону?"
+ },
+ {
+  "sv": "Aldrig, inte ens med handsfree",
+  "en": "Never, even hands-free",
+  "text": "Никогда, даже по громкой связи"
+ },
+ {
+  "sv": "Med handsfree om körningen inte påverkas negativt",
+  "en": "Hands-free if it doesn’t impair your driving",
+  "text": "По громкой связи, если разговор не мешает вождению"
+ },
+ {
+  "sv": "Med mobilen i handen om du håller i ratten",
+  "en": "Holding the phone if you keep a hand on the wheel",
+  "text": "С телефоном в руке, если другой рукой держите руль"
+ },
+ {
+  "sv": "Med mobilen i handen under 30 km/h",
+  "en": "Holding the phone below 30 km/h",
+  "text": "С телефоном в руке на скорости ниже 30 км/ч"
+ },
+ {
+  "sv": "När du kör bil på väg får du inte använda en mobil som du håller i handen. Även ett samtal med handsfree är förbjudet om det försämrar körningen.",
+  "en": "When driving a car on a road, you may not use a phone you’re holding. Even a hands-free call is forbidden if it impairs your driving.",
+  "text": "При движении по дороге за рулём автомобиля запрещено пользоваться телефоном, держа его в руке. Если разговор мешает вождению, он запрещён даже по громкой связи."
+ },
+ {
+  "sv": "Du kör bil på en väg och håller mobilen i handen för att titta på kartan. Får du göra det?",
+  "en": "You’re driving a car on a road and holding your phone to look at the map. Is that allowed?",
+  "text": "Вы ведёте автомобиль по дороге и держите телефон в руке, чтобы посмотреть карту. Разрешено ли это?"
+ },
+ {
   "sv": "Ja, det är ju bara en karta",
   "en": "Yes, it is just a map",
   "text": "Да, это просто карта"
+ },
+ {
+  "sv": "Nej, även kartan räknas",
+  "en": "No, map use counts too",
+  "text": "Нет, запрет касается и просмотра карты"
  },
  {
   "sv": "Ja, i rullande kö",
@@ -4478,6 +4743,11 @@
   "sv": "Ja, under 50 km/h",
   "en": "Yes, under 50 km/h",
   "text": "Да, ниже 50 км/ч"
+ },
+ {
+  "sv": "Att läsa kartan är att använda mobilen. Det får du inte göra med mobilen i handen när du kör bil på väg. Även med hållare får kartan inte störa körningen.",
+  "en": "Reading the map counts as using the phone. You may not do that with the phone in your hand while driving a car on a road. Even with a mount, the map mustn’t impair your driving.",
+  "text": "Просмотр карты тоже считается использованием телефона. Когда вы ведёте автомобиль по дороге, делать это с телефоном в руке запрещено. Даже если телефон в держателе, карта не должна отвлекать от вождения."
  },
  {
   "sv": "Hur nära en korsning får du stanna eller parkera?",
@@ -4600,6 +4870,16 @@
   "text": "Запрещается останавливаться или парковаться (любым колесом) на велосипедной дорожке, велосипедной полосе или пешеходной дорожке."
  },
  {
+  "sv": "Två bilar kör på likvärdiga körvägar inne på en parkeringsplats. Deras vägar korsas och inga skyltar eller signaler styr. Gäller högerregeln här?",
+  "en": "Two cars are on routes of equal priority inside a car park. Their paths cross and there are no signs or signals directing traffic. Does the right-hand rule apply here?",
+  "text": "На парковке пересекаются пути двух автомобилей, движущихся по равнозначным проездам. Знаков и сигналов, определяющих очерёдность проезда, нет. Действует ли здесь правило помехи справа?"
+ },
+ {
+  "sv": "Ja, även inne på parkeringen",
+  "en": "Yes, even inside the car park",
+  "text": "Да, оно действует и на парковке"
+ },
+ {
   "sv": "Nej, bara på vanliga vägar",
   "en": "No, only on ordinary roads",
   "text": "Нет, только на обычных дорогах"
@@ -4613,6 +4893,11 @@
   "sv": "Bara på natten",
   "en": "Only at night",
   "text": "Только ночью"
+ },
+ {
+  "sv": "Här ska den som har den andra bilen på sin högra sida väja. När du kör ut från parkeringen på en väg ska du väja för all korsande trafik på vägen.",
+  "en": "Here the driver with the other car on their right must give way. When leaving the car park for a road, give way to all crossing traffic on that road.",
+  "text": "Здесь нужно уступить автомобилю, который приближается справа. При выезде с парковки на дорогу нужно уступить всем, чьи пути вы пересекаете на этой дороге."
  },
  {
   "sv": "Var gäller INTE högerregeln?",
@@ -5070,6 +5355,31 @@
   "text": "Вы уже внутри кольцевой развязки, поэтому приоритет у вас. B входит и должен уступить вам дорогу."
  },
  {
+  "sv": "Du ska köra över en cykelbana. På cykelbanor ska andra fordonsförare lämna företräde åt cyklister. Vänta tills cyklisten har passerat och kör sedan.",
+  "en": "You are about to drive across a cycle path. On cycle paths, other drivers must give way to cyclists. Wait until the cyclist has passed, then go.",
+  "text": "Вам нужно пересечь велосипедную дорожку. На ней водители других транспортных средств обязаны уступать велосипедистам. Дождитесь, пока велосипедист проедет, и продолжайте движение."
+ },
+ {
+  "sv": "Du ska ut ur cirkulationsplatsen, och där finns en obevakad cykelpassage. Den som kör ut ska köra med låg hastighet och ge cyklister tillfälle att passera. Släpp fram cyklisten.",
+  "en": "You are leaving the roundabout, and there is an unsupervised cycle crossing at the exit. A driver leaving must go slowly and give cyclists the chance to pass. Let the cyclist go.",
+  "text": "Вы съезжаете с кругового перекрёстка. На съезде расположен нерегулируемый велосипедный переход. При съезде нужно ехать медленно и дать велосипедистам возможность пересечь дорогу. Пропустите велосипедиста."
+ },
+ {
+  "sv": "Bussen blinkar vänster för att köra ut från hållplatsen, och högsta tillåtna hastighet är 50 km/h. Där gränsen är 50 km/h eller lägre ska du sakta ner och ge bussen möjlighet att lämna hållplatsen.",
+  "en": "The bus is indicating left to leave its stop, and the speed limit is 50 km/h. Where the limit is 50 km/h or lower, you must slow down and let the bus pull out.",
+  "text": "Автобус включил левый указатель поворота, чтобы отъехать от остановки. Здесь разрешено ехать не быстрее 50 км/ч. На участках с ограничением 50 км/ч или ниже вы обязаны снизить скорость и дать автобусу отъехать от остановки."
+ },
+ {
+  "sv": "En ambulans med blåljus kommer bakifrån. Du ska lämna fri väg och stanna om det är nödvändigt. Håll åt sidan, låt ambulansen passera och kör sedan vidare.",
+  "en": "An ambulance with blue lights is coming from behind. You must make way, and stop if necessary. Keep to the side, let the ambulance pass, then drive on.",
+  "text": "Сзади приближается скорая помощь с включёнными синими маячками. Вы обязаны освободить ей путь и при необходимости остановиться. Прижмитесь к краю дороги, пропустите скорую и продолжайте движение."
+ },
+ {
+  "sv": "Utan polisen hade bil A gått först enligt högerregeln. Men polismannen vinkar fram dig, och en polismans anvisning gäller framför trafikreglerna. Du kör först.",
+  "en": "Without the officer, car A would go first under the right-hand rule. But the officer is waving you on, and a police officer's directions take precedence over the traffic rules. You go first.",
+  "text": "Без регулировщика первым по правилу помехи справа проехал бы автомобиль A. Но полицейский жестом разрешает вам проехать, а его указания имеют приоритет перед правилами дорожного движения. Вы проезжаете первым."
+ },
+ {
   "sv": "Väjningsplikt",
   "en": "Give way (väjningsplikt)",
   "text": "Уступить дорогу (väjningsplikt)"
@@ -5135,9 +5445,19 @@
   "text": "Запрещен въезд для транспортных средств"
  },
  {
+  "sv": "Rött med gult streck: du får inte köra in från den här sidan.",
+  "en": "Red with a yellow bar: you may not drive in from this side.",
+  "text": "Красный круг с жёлтой полосой запрещает въезд с этой стороны."
+ },
+ {
   "sv": "Förbud mot trafik med fordon (båda riktningarna)",
   "en": "No vehicles in either direction",
   "text": "Нет транспортных средств в обоих направлениях"
+ },
+ {
+  "sv": "Röd ring med gul mitt: fordonstrafik är förbjuden åt båda håll.",
+  "en": "Red ring with a yellow centre: no vehicle traffic either way.",
+  "text": "Жёлтый круг с красной каймой запрещает движение транспортных средств в обоих направлениях."
  },
  {
   "sv": "Cirkulationsplats",
@@ -5158,6 +5478,21 @@
   "sv": "Gående har företräde när de gått ut på eller just ska gå ut på övergångsstället.",
   "en": "Pedestrians have priority once on – or about to step onto – the crossing.",
   "text": "Пешеходы имеют приоритет, оказавшись на переходе или собираясь вступить на него."
+ },
+ {
+  "sv": "Sparar framsteg …",
+  "en": "Saving progress …",
+  "text": "Сохраняем прогресс…"
+ },
+ {
+  "sv": "Webbläsaren kan inte spara dina framsteg. Om du laddar om eller stänger sidan kan du förlora dem.",
+  "en": "Your browser cannot save progress. Reloading or closing this page may lose your changes.",
+  "text": "Браузер не может сохранить ваш прогресс. Если вы обновите или закроете страницу, прогресс может быть потерян."
+ },
+ {
+  "sv": "DriveSim – Svenska trafikregler",
+  "en": "DriveSim – Swedish traffic rules",
+  "text": "DriveSim — Правила дорожного движения в Швеции"
  },
  {
   "sv": "Lär dig svenska trafikregler – genom att spela.",
@@ -5325,6 +5660,21 @@
   "text": "Пешеход"
  },
  {
+  "sv": "Cyklisten",
+  "en": "The cyclist",
+  "text": "Велосипедист"
+ },
+ {
+  "sv": "Bussen",
+  "en": "The bus",
+  "text": "Автобус"
+ },
+ {
+  "sv": "Ambulansen",
+  "en": "The ambulance",
+  "text": "Скорая помощь"
+ },
+ {
   "sv": "Källa",
   "en": "Source",
   "text": "Источник"
@@ -5440,6 +5790,16 @@
   "text": "Развязка, вид сверху. Ты — синяя машина внизу."
  },
  {
+  "sv": "Vägmärke",
+  "en": "Road sign",
+  "text": "Дорожный знак"
+ },
+ {
+  "sv": "Trafiksituationen i frågan, sedd uppifrån",
+  "en": "The situation in the question, seen from above",
+  "text": "Дорожная ситуация из вопроса, вид сверху"
+ },
+ {
   "sv": "Prova samma regel i en korsning",
   "en": "Try the same rule at a junction",
   "text": "Попробуйте то же правило на перекрестке"
@@ -5495,6 +5855,26 @@
   "text": "Скоро"
  },
  {
+  "sv": "Maskinöversatt",
+  "en": "Machine-translated",
+  "text": "Машинный перевод"
+ },
+ {
+  "sv": "Alla språk utom svenska och engelska är maskinöversatta och inte granskade, så fel kan finnas. Många frågor visas på engelska.",
+  "en": "Every language except Swedish and English is machine-translated and not reviewed, so there may be mistakes. Many questions are shown in English.",
+  "text": "Все версии, кроме шведской и английской, переведены автоматически и не проверены. Возможны ошибки. Многие вопросы показаны на английском."
+ },
+ {
+  "sv": "Språket kunde inte laddas. Försök igen när du har internet.",
+  "en": "The language could not be loaded. Try again when you are online.",
+  "text": "Не удалось загрузить язык. Повторите попытку, когда появится интернет."
+ },
+ {
+  "sv": "Om du laddar om sidan kan du inte fortsätta rundan.",
+  "en": "You can’t continue this round if you reload the page.",
+  "text": "Если вы обновите страницу, продолжить этот раунд не получится."
+ },
+ {
   "sv": "Vald",
   "en": "Selected",
   "text": "Выбрано"
@@ -5530,6 +5910,11 @@
   "text": "Вопросы без ответа считаются неправильными."
  },
  {
+  "sv": "Provet rättas av servern: du behöver vara inloggad och ha internet.",
+  "en": "The test is marked by the server: you need to be signed in and online.",
+  "text": "Экзамен проверяет сервер. Для этого нужны вход в аккаунт и подключение к интернету."
+ },
+ {
   "sv": "Ett övningsprov som liknar Trafikverkets teoriprov – det är inte identiskt och inte en officiell källa.",
   "en": "A practice test similar to the Swedish Transport Administration theory test – not identical and not an official source.",
   "text": "Практический тест, аналогичный теоретическому тесту Шведской транспортной администрации – не идентичен и не является официальным источником."
@@ -5548,6 +5933,11 @@
   "sv": "Fortsätt pågående prov",
   "en": "Resume test in progress",
   "text": "Возобновить тестирование в процессе"
+ },
+ {
+  "sv": "Tiden är slut. Lämna in provet för att se resultatet.",
+  "en": "Time is up. Hand in the test to see your result.",
+  "text": "Время вышло. Отправьте ответы, чтобы узнать результат."
  },
  {
   "sv": "Du har ett prov som pågår.",
@@ -5720,9 +6110,109 @@
   "text": "Новый тест"
  },
  {
+  "sv": "Provläge rättas av servern, så du behöver vara inloggad och ha internet. Övningsläget, blixtprovet och vägen genom provet fungerar utan konto.",
+  "en": "Provläge is marked by the server, so you need to be signed in and online. Practice, the lightning test and the roadmap work without an account.",
+  "text": "Пробный экзамен проверяет сервер, поэтому нужно войти в аккаунт и подключиться к интернету. Тренировка, быстрый тест и путь к экзамену доступны без аккаунта."
+ },
+ {
   "sv": "Logga in",
   "en": "Sign in",
   "text": "Войти"
+ },
+ {
+  "sv": "Provläge rättas av servern, och den här versionen av appen är inte kopplad till någon. Övningsläget fungerar som vanligt.",
+  "en": "Provläge is marked by the server, and this copy of the app is not connected to one. Practice works as usual.",
+  "text": "Пробный экзамен проверяет сервер, а эта версия приложения к серверу не подключена. Тренировка работает как обычно."
+ },
+ {
+  "sv": "Du verkar sakna internet. Provläge behöver en anslutning för att starta och för att spara dina svar.",
+  "en": "You seem to be offline. Provläge needs a connection to start and to save your answers.",
+  "text": "Похоже, у вас нет интернета. Подключение нужно, чтобы начать пробный экзамен и сохранять ответы."
+ },
+ {
+  "sv": "Startar provet …",
+  "en": "Starting the test …",
+  "text": "Начинаем экзамен…"
+ },
+ {
+  "sv": "Lämnar in och rättar …",
+  "en": "Handing in and marking …",
+  "text": "Отправляем и проверяем ответы…"
+ },
+ {
+  "sv": "Du är inte inloggad längre. Logga in igen och försök på nytt.",
+  "en": "You are no longer signed in. Sign in again and try once more.",
+  "text": "Вы вышли из аккаунта. Войдите снова и повторите попытку."
+ },
+ {
+  "sv": "Ingen kontakt med servern. Kontrollera internet och försök igen.",
+  "en": "No contact with the server. Check your connection and try again.",
+  "text": "Нет связи с сервером. Проверьте подключение к интернету и повторите попытку."
+ },
+ {
+  "sv": "Du har startat många prov den senaste timmen. Vänta en stund och försök igen.",
+  "en": "You have started many tests in the last hour. Wait a while and try again.",
+  "text": "За последний час вы начали много экзаменов. Немного подождите и повторите попытку."
+ },
+ {
+  "sv": "Provet är redan avslutat eller tiden är slut.",
+  "en": "The test is already finished or the time is up.",
+  "text": "Экзамен уже завершён или время вышло."
+ },
+ {
+  "sv": "Något gick fel på servern. Försök igen om en stund.",
+  "en": "Something went wrong on the server. Try again in a moment.",
+  "text": "Ошибка сервера. Повторите попытку чуть позже."
+ },
+ {
+  "sv": "Appen behöver uppdateras för att visa det här provet. Ladda om sidan och försök igen.",
+  "en": "The app needs updating to show this test. Reload the page and try again.",
+  "text": "Чтобы открыть этот экзамен, нужно обновить приложение. Обновите страницу и повторите попытку."
+ },
+ {
+  "sv": "Alla svar har inte sparats på servern än, så provet lämnades inte in. Kontrollera internet och försök igen.",
+  "en": "Not every answer has reached the server yet, so the test was not handed in. Check your connection and try again.",
+  "text": "На сервере сохранились ещё не все ответы, поэтому экзамен не отправлен на проверку. Проверьте подключение к интернету и повторите попытку."
+ },
+ {
+  "sv": "Vissa sparade val eller markeringar kunde inte läsas. Kontrollera dina svar.",
+  "en": "Some saved choices or flags could not be recovered. Check your answers.",
+  "text": "Не удалось загрузить часть сохранённых ответов или отметок. Проверьте свои ответы."
+ },
+ {
+  "sv": "Du har valt att lämna in provet. Försök igen för att få resultatet.",
+  "en": "Hand-in requested. Retry to get the result.",
+  "text": "Вы решили отправить экзамен на проверку. Повторите попытку, чтобы узнать результат."
+ },
+ {
+  "sv": "Alla svar sparade",
+  "en": "All answers saved",
+  "text": "Все ответы сохранены"
+ },
+ {
+  "sv": "Sparar svar …",
+  "en": "Saving answers …",
+  "text": "Сохраняем ответы…"
+ },
+ {
+  "sv": "Svaret kunde inte sparas – tiden är slut",
+  "en": "The answer could not be saved – time is up",
+  "text": "Ответ не сохранён — время вышло"
+ },
+ {
+  "sv": "Antal frågor utan sparat svar när tiden tog slut: {n}. De räknades som obesvarade.",
+  "en": "Answers that could not be saved in time: {n}. These questions counted as unanswered.",
+  "text": "Вопросов без сохранённого ответа к моменту окончания экзамена: {n}. Они засчитаны как пропущенные."
+ },
+ {
+  "sv": "Antal svar där den senaste ändringen inte sparades: {n}. Det tidigare sparade svaret räknades.",
+  "en": "Changes that could not be saved in time: {n}. The earlier saved choice counted instead.",
+  "text": "Ответов, в которых не сохранилась последняя правка: {n}. В каждом случае засчитан предыдущий сохранённый ответ."
+ },
+ {
+  "sv": "Rättat av servern.",
+  "en": "Marked by the server.",
+  "text": "Проверено на сервере."
  },
  {
   "sv": "Resultatet är en övning och ingen garanti för det riktiga provet.",
@@ -5877,7 +6367,7 @@
  {
   "sv": "Nytt blixtprov",
   "en": "New lightning test",
-  "text": "Новый тест молнии"
+  "text": "Новый быстрый тест"
  },
  {
   "sv": "Övning och ingen garanti för det riktiga provet.",
@@ -5900,6 +6390,11 @@
   "text": "Упражнения по вождению – скоро"
  },
  {
+  "sv": "Körövning – låses upp längre fram i kapitlet",
+  "en": "Driving exercise – unlocks later in the chapter",
+  "text": "Упражнение по вождению откроется позже в этой главе"
+ },
+ {
   "sv": "Körövning upplåst – spelas i 3D-appen",
   "en": "Driving exercise unlocked – played in the 3D app",
   "text": "Упражнение по вождению разблокировано — можно играть в 3D-приложении."
@@ -5908,6 +6403,21 @@
   "sv": "Körövning klar",
   "en": "Driving exercise done",
   "text": "Упражнение по вождению выполнено"
+ },
+ {
+  "sv": "Hör till det du har lärt dig fram till",
+  "en": "Belongs to what you have learned up to",
+  "text": "В упражнении используется материал до указанного уровня включительно"
+ },
+ {
+  "sv": "Körövning till det du just läste",
+  "en": "Driving exercise for what you just read",
+  "text": "Закрепите пройденную тему за рулём"
+ },
+ {
+  "sv": "Körövningarna går inte att starta än. De spelas i 3D-appen, som kommer senare.",
+  "en": "The driving exercises can't be started yet. They are played in the 3D app, which comes later.",
+  "text": "Упражнения по вождению пока недоступны. Их можно будет выполнять в 3D-приложении, которое выйдет позже."
  },
  {
   "sv": "Varje kunskapsområde är uppdelat i korta nivåer. Klara en nivå till minst {p}% för att låsa upp nästa.",
@@ -5985,6 +6495,21 @@
   "text": "Переиграть уровень"
  },
  {
+  "sv": "Nästa nivå",
+  "en": "Next level",
+  "text": "Следующий уровень"
+ },
+ {
+  "sv": "XP för svaren",
+  "en": "XP for your answers",
+  "text": "XP за ответы"
+ },
+ {
+  "sv": "nivåer klara",
+  "en": "levels done",
+  "text": "уровней пройдено"
+ },
+ {
   "sv": "{n} av {t} nivåer klara",
   "en": "{n} of {t} levels done",
   "text": "Пройдено {n} из {t} уровней"
@@ -6008,6 +6533,136 @@
   "sv": "Visa kartan",
   "en": "Show the map",
   "text": "Показать карту"
+ },
+ {
+  "sv": "Belöning. Öppnas när kapitelprovet är klart",
+  "en": "Reward. Opens when the chapter test is passed",
+  "text": "Награда откроется после завершения теста по главе"
+ },
+ {
+  "sv": "Belöning och repetition",
+  "en": "Reward and revision",
+  "text": "Награда и повторение"
+ },
+ {
+  "sv": "Kapitlet är klart",
+  "en": "Chapter complete",
+  "text": "Глава пройдена"
+ },
+ {
+  "sv": "Ny sak i handskfacket",
+  "en": "New in your glove compartment",
+  "text": "Новый предмет в бардачке"
+ },
+ {
+  "sv": "Hämta belöningen",
+  "en": "Collect your reward",
+  "text": "Забрать награду"
+ },
+ {
+  "sv": "Handskfacket",
+  "en": "Glove compartment",
+  "text": "Бардачок"
+ },
+ {
+  "sv": "{n} av {t} saker",
+  "en": "{n} of {t} things",
+  "text": "Предметов собрано: {n} из {t}"
+ },
+ {
+  "sv": "Bilnyckel",
+  "en": "Car key",
+  "text": "Ключ от машины"
+ },
+ {
+  "sv": "Laddkabel",
+  "en": "Charging cable",
+  "text": "Зарядный кабель"
+ },
+ {
+  "sv": "Varningstriangel",
+  "en": "Warning triangle",
+  "text": "Знак аварийной остановки"
+ },
+ {
+  "sv": "Parkeringsskiva",
+  "en": "Parking disc",
+  "text": "Парковочный диск"
+ },
+ {
+  "sv": "Termosmugg",
+  "en": "Travel mug",
+  "text": "Термокружка"
+ },
+ {
+  "sv": "inte hämtad än",
+  "en": "not collected yet",
+  "text": "пока не получено"
+ },
+ {
+  "sv": "Repetition",
+  "en": "Revision",
+  "text": "Повторение"
+ },
+ {
+  "sv": "Fem frågor från kapitlet, de du behöver mest först. Drar inget bränsle.",
+  "en": "Five questions from the chapter, the ones you need most first. Uses no fuel.",
+  "text": "Пять вопросов из главы. Сначала те, которые вам полезнее всего повторить. Топливо не расходуется."
+ },
+ {
+  "sv": "Repetera 5 frågor",
+  "en": "Revise 5 questions",
+  "text": "Повторить 5 вопросов"
+ },
+ {
+  "sv": "Repetitionen är klar",
+  "en": "Revision done",
+  "text": "Повторение завершено"
+ },
+ {
+  "sv": "Körlektion",
+  "en": "Driving lesson",
+  "text": "Урок вождения"
+ },
+ {
+  "sv": "Det finns ingen körlektion för det här kapitlet än.",
+  "en": "There is no driving lesson for this chapter yet.",
+  "text": "Для этой главы пока нет урока вождения."
+ },
+ {
+  "sv": "Tanken: {n} av {t} liter kvar i dag",
+  "en": "Tank: {n} of {t} litres left today",
+  "text": "В баке на сегодня осталось {n} из {t} л"
+ },
+ {
+  "sv": "Felet drog 1 liter. {n} kvar i dag.",
+  "en": "The mistake used 1 litre. {n} left today.",
+  "text": "На ошибку ушёл 1 литр. На сегодня осталось {n} л."
+ },
+ {
+  "sv": "Varje fel drar 1 liter bränsle. Du har {n} av {t} kvar i dag.",
+  "en": "Each mistake uses 1 litre of fuel. You have {n} of {t} left today.",
+  "text": "Каждая ошибка стоит 1 литр топлива. На сегодня осталось {n} из {t} л."
+ },
+ {
+  "sv": "Tanken är tom",
+  "en": "The tank is empty",
+  "text": "Бак пуст"
+ },
+ {
+  "sv": "Kartan öppnas igen i morgon, med full tank.",
+  "en": "The map opens again tomorrow, with a full tank.",
+  "text": "Завтра карта снова откроется, и бак будет полон."
+ },
+ {
+  "sv": "Fri övning och provläge drar inget bränsle.",
+  "en": "Free practice and the mock test use no fuel.",
+  "text": "Свободная тренировка и пробный экзамен не расходуют топливо."
+ },
+ {
+  "sv": "Öva fritt",
+  "en": "Practise freely",
+  "text": "Свободная тренировка"
  },
  {
   "sv": "du är här",
@@ -6085,6 +6740,26 @@
   "text": "Тёмная"
  },
  {
+  "sv": "Rondellen",
+  "en": "The roundabout",
+  "text": "Круговое движение"
+ },
+ {
+  "sv": "Köra i mörker",
+  "en": "Driving in the dark",
+  "text": "Вождение в темноте"
+ },
+ {
+  "sv": "Köra i dimma",
+  "en": "Driving in fog",
+  "text": "Вождение в тумане"
+ },
+ {
+  "sv": "Storgatan i regn",
+  "en": "Storgatan in the rain",
+  "text": "Storgatan под дождём"
+ },
+ {
   "sv": "Hem",
   "en": "Home",
   "text": "Главная"
@@ -6113,6 +6788,66 @@
   "sv": "Huvudmeny",
   "en": "Main navigation",
   "text": "Основная навигация"
+ },
+ {
+  "sv": "Öva på teorin.",
+  "en": "Practise the theory.",
+  "text": "Изучайте теорию."
+ },
+ {
+  "sv": "Förstå reglerna.",
+  "en": "Understand the rules.",
+  "text": "Разберитесь в правилах."
+ },
+ {
+  "sv": "Bränsle",
+  "en": "Fuel",
+  "text": "Топливо"
+ },
+ {
+  "sv": "Karta",
+  "en": "Map",
+  "text": "Карта"
+ },
+ {
+  "sv": "olästa",
+  "en": "unread",
+  "text": "непрочитанных"
+ },
+ {
+  "sv": "Svagast",
+  "en": "Weak spots",
+  "text": "Слабые темы"
+ },
+ {
+  "sv": "Korsningar",
+  "en": "Junctions",
+  "text": "Перекрёстки"
+ },
+ {
+  "sv": "Regler",
+  "en": "Rules",
+  "text": "Правила"
+ },
+ {
+  "sv": "Skyltar",
+  "en": "Signs",
+  "text": "Знаки"
+ },
+ {
+  "sv": "Frågorna",
+  "en": "Questions",
+  "text": "Вопросы"
+ },
+ {
+  "sv": "Den här lektionen körs i 3D-spelet, som inte är klart än. Öva på korsningar så länge.",
+  "en": "This lesson is driven in the 3D game, which is not ready yet. Practise junctions in the meantime.",
+  "text": "Этот урок проходит в 3D-игре, которая ещё в разработке. Пока потренируйтесь проезжать перекрёстки."
+ },
+ {
+  "sv": "Träna teori och spela körscenarier på väg mot ditt körkort.",
+  "en": "Practise theory and play driving scenarios on your way to a licence.",
+  "text": "Готовьтесь к получению прав — изучайте теорию и отрабатывайте дорожные ситуации в игре."
  },
  {
   "sv": "Börja öva",
@@ -6188,6 +6923,16 @@
   "sv": "Redan nu kan du träna på korsningar och se trafikreglerna i praktiken.",
   "en": "You can already practise junctions and see the road rules in action.",
   "text": "Вы уже можете потренироваться на перекрестках и увидеть правила дорожного движения в действии."
+ },
+ {
+  "sv": "Lektioner i 3D-spelet",
+  "en": "Lessons in the 3D game",
+  "text": "Уроки в 3D-игре"
+ },
+ {
+  "sv": "Bilder från spelet.",
+  "en": "Pictures from the game.",
+  "text": "Кадры из игры."
  },
  {
   "sv": "Support",
@@ -6355,6 +7100,106 @@
   "text": "ответы"
  },
  {
+  "sv": "svar",
+  "en": "answer",
+  "text": "ответов"
+ },
+ {
+  "sv": "{n} av {m} frågor övade",
+  "en": "{n} of {m} questions practised",
+  "text": "Отработано вопросов: {n} из {m}"
+ },
+ {
+  "sv": "Läget",
+  "en": "Now",
+  "text": "Прогресс"
+ },
+ {
+  "sv": "Områden",
+  "en": "Areas",
+  "text": "Темы"
+ },
+ {
+  "sv": "Övning",
+  "en": "Practice",
+  "text": "Тренировка"
+ },
+ {
+  "sv": "Om du gjorde Provläge i dag",
+  "en": "If you took the practice test today",
+  "text": "Если бы вы сдавали пробный экзамен сегодня"
+ },
+ {
+  "sv": "Ungefär",
+  "en": "About",
+  "text": "Примерно"
+ },
+ {
+  "sv": "av {t} rätt",
+  "en": "of {t} right",
+  "text": "из {t} верно"
+ },
+ {
+  "sv": "Godkänt",
+  "en": "Pass",
+  "text": "Зачёт"
+ },
+ {
+  "sv": "{n} rätt till, så når du gränsen.",
+  "en": "{n} more right answers and you reach the pass line.",
+  "text": "До проходного балла не хватает верных ответов: {n}."
+ },
+ {
+  "sv": "Du ligger på eller över gränsen.",
+  "en": "You are at or above the pass line.",
+  "text": "Вы набираете проходной балл или выше."
+ },
+ {
+  "sv": "Träna det här härnäst",
+  "en": "Practise this next",
+  "text": "Что повторить дальше"
+ },
+ {
+  "sv": "Ditt svagaste område just nu.",
+  "en": "Your weakest area right now.",
+  "text": "Эта тема пока даётся вам труднее всего."
+ },
+ {
+  "sv": "Svara på fler frågor, så visas ditt svagaste område här.",
+  "en": "Answer more questions and your weakest area appears here.",
+  "text": "Ответьте ещё на несколько вопросов, и здесь появится самая трудная для вас тема."
+ },
+ {
+  "sv": "Starta svagpunktsträning",
+  "en": "Start weak-spot training",
+  "text": "Проработать слабые темы"
+ },
+ {
+  "sv": "Så stor del av frågorna bedöms du klara, svagast först. Strecket är provets gräns, 80 %.",
+  "en": "The share of the questions you are estimated to get right, weakest first. The mark is the pass line of the test, 80%.",
+  "text": "Прогноз доли верных ответов по темам. Сначала идут самые трудные для вас темы. Черта показывает проходной порог на экзамене — 80 %."
+ },
+ {
+  "sv": "I rad",
+  "en": "Streak",
+  "text": "Подряд"
+ },
+ {
+  "sv": "Dina övningsdagar",
+  "en": "Your practice days",
+  "text": "Дни занятий"
+ },
+ {
+  "sv": "De senaste fem veckorna, från dina svar på teorifrågorna.",
+  "en": "The last five weeks, from your answers to the theory questions.",
+  "text": "Последние пять недель по вашим ответам на вопросы по теории."
+ },
+ {
+  "sv": "inget sparat",
+  "en": "nothing saved",
+  "text": "нет сохранённых данных"
+ },
+ {
   "sv": "Svagast just nu",
   "en": "Weakest right now",
   "text": "Самый слабый сейчас"
@@ -6435,6 +7280,11 @@
   "text": "Отключено"
  },
  {
+  "sv": "Dela din övning med skolan som gav dig koden?",
+  "en": "Share your practice with the school that gave you this code?",
+  "text": "Поделиться данными о тренировках с автошколой, которая выдала вам код?"
+ },
+ {
   "sv": "Skolan kommer att se:",
   "en": "The school will see:",
   "text": "В школе увидят:"
@@ -6470,9 +7320,19 @@
   "text": "Ваш адрес электронной почты"
  },
  {
+  "sv": "Dina Provläge-resultat, om du inte själv väljer att dela dem",
+  "en": "Your Provläge results, unless you choose to share them",
+  "text": "Результаты пробных экзаменов, если вы сами не решите ими поделиться"
+ },
+ {
   "sv": "Du kan koppla från när du vill. Det stoppar insynen framåt, men skolan kan redan ha antecknat det den hunnit se.",
   "en": "You can disconnect whenever you like. That stops future access, but the school may already have written down what it saw.",
   "text": "Вы можете отключиться, когда захотите. Это останавливает доступ в будущем, но школа, возможно, уже записала то, что видела."
+ },
+ {
+  "sv": "Är det en personalkod går du med i skolan som lärare. Då delas inte din övning.",
+  "en": "If this is a staff code, you join the school as a teacher. Your practice is then not shared.",
+  "text": "С кодом сотрудника вы присоединитесь к автошколе как преподаватель. Данные о ваших тренировках школе передаваться не будут."
  },
  {
   "sv": "Ja, dela",
@@ -6503,6 +7363,41 @@
   "sv": "öppnade din profil",
   "en": "opened your profile",
   "text": "открыл свой профиль"
+ },
+ {
+  "sv": "såg dina Provläge-resultat",
+  "en": "saw your Provläge results",
+  "text": "просмотрел(а) ваши результаты пробных экзаменов"
+ },
+ {
+  "sv": "du började dela dina Provläge-resultat",
+  "en": "you started sharing your Provläge results",
+  "text": "вы открыли доступ к результатам пробных экзаменов"
+ },
+ {
+  "sv": "du slutade dela dina Provläge-resultat",
+  "en": "you stopped sharing your Provläge results",
+  "text": "вы закрыли доступ к результатам пробных экзаменов"
+ },
+ {
+  "sv": "Du delar dina Provläge-resultat med skolan.",
+  "en": "You share your Provläge results with the school.",
+  "text": "Вы делитесь результатами пробных экзаменов с автошколой."
+ },
+ {
+  "sv": "Dina Provläge-resultat delas inte med skolan.",
+  "en": "Your Provläge results are not shared with the school.",
+  "text": "Автошкола не получает ваши результаты пробных экзаменов."
+ },
+ {
+  "sv": "Dela Provläge-resultat",
+  "en": "Share Provläge results",
+  "text": "Поделиться результатами пробных экзаменов"
+ },
+ {
+  "sv": "Sluta dela",
+  "en": "Stop sharing",
+  "text": "Закрыть доступ"
  },
  {
   "sv": "skickade en kommentar",
@@ -6660,6 +7555,11 @@
   "text": "У вас нет к этому доступа."
  },
  {
+  "sv": "Det här går inte att använda just nu.",
+  "en": "This cannot be used right now.",
+  "text": "Сейчас эта функция недоступна."
+ },
+ {
   "sv": "Ingen kontakt med servern. Försök igen.",
   "en": "Cannot reach the server. Try again.",
   "text": "Невозможно связаться с сервером. Попробуйте еще раз."
@@ -6753,6 +7653,26 @@
   "sv": "Ingen elev har anslutit än. Bjud in någon med en kod.",
   "en": "No learner has connected yet. Invite one with a code.",
   "text": "Ни один учащийся еще не подключился. Пригласите одного с кодом."
+ },
+ {
+  "sv": "Provläge, rättade av servern",
+  "en": "Provläge, marked by the server",
+  "text": "Пробные экзамены с проверкой на сервере"
+ },
+ {
+  "sv": "Eleven delar inte sina Provläge-resultat med skolan.",
+  "en": "The learner does not share their Provläge results with the school.",
+  "text": "Ученик не делится результатами пробных экзаменов с автошколой."
+ },
+ {
+  "sv": "Inga avslutade Provläge än.",
+  "en": "No finished Provläge yet.",
+  "text": "Завершённых пробных экзаменов пока нет."
+ },
+ {
+  "sv": "Rättade av servern, inte i elevens webbläsare. Ett övningsprov som liknar Trafikverkets teoriprov, inte det riktiga provet.",
+  "en": "Marked by the server, not in the learner's browser. A practice test similar to the official theory test, not the real one.",
+  "text": "Ответы проверяются на сервере, а не в браузере ученика. Это тренировочный тест, похожий на теоретический экзамен Trafikverket. Он не заменяет настоящий экзамен."
  },
  {
   "sv": "Självrapporterad övning i appen, inte ett prov och ingen bedömning. Eleven rättar sina svar i sin egen webbläsare.",
@@ -6860,6 +7780,11 @@
   "text": "Войдите в систему, используя свою электронную почту, чтобы сохранить свой прогресс и использовать его на нескольких устройствах. Нет пароля: вы получаете ссылку для входа."
  },
  {
+  "sv": "Vi sparar din e-postadress, namnet du väljer, din inlärningsdata (svar, nivå per ämne och när fakta ska repeteras) och dina Provläge-resultat. Ansluter du till en trafikskola sparar vi även kopplingen, det skolan skickar till dig och när den tittar. Du kan ta bort den synkade datan här när som helst.",
+  "en": "We store your email address, the name you choose, your learning data (answers, level per topic and when facts are due for review) and your Provläge results. If you connect to a driving school, we also store the link, what the school sends you and when it looks. You can delete the synced data here at any time.",
+  "text": "Мы сохраняем ваш адрес электронной почты, выбранное вами имя, данные об обучении (ответы, уровень по каждой теме и сроки повторения материала) и результаты пробных экзаменов. Если вы присоединитесь к автошколе, мы также сохраним сведения о подключении, материалы, которые школа вам отправляет, и время просмотра ваших данных школой. Вы можете в любой момент удалить здесь синхронизированные данные."
+ },
+ {
   "sv": "E-postadress",
   "en": "Email address",
   "text": "Адрес электронной почты"
@@ -6933,6 +7858,11 @@
   "sv": "Namn",
   "en": "Name",
   "text": "Имя"
+ },
+ {
+  "sv": "Visas för dig, och för din trafikskola om du ansluter till en. 2–30 tecken: bokstäver, siffror, mellanslag, bindestreck, apostrof och punkt.",
+  "en": "Shown to you, and to your driving school if you connect to one. 2–30 characters: letters, digits, spaces, hyphens, apostrophes and periods.",
+  "text": "Имя видите вы и ваша автошкола, если вы к ней присоединитесь. От 2 до 30 символов. Допустимы буквы, цифры, пробелы, дефисы, апострофы и точки."
  },
  {
   "sv": "Spara namn",
@@ -7035,6 +7965,26 @@
   "text": "Еще не синхронизировано."
  },
  {
+  "sv": "Den här webbläsaren har någon annans framsteg",
+  "en": "This browser holds someone else's progress",
+  "text": "В этом браузере сохранён чужой прогресс"
+ },
+ {
+  "sv": "De sparades från ett annat konto. Tar du bort dem här finns det som är synkat kvar i det kontot. Det som inte har synkats försvinner.",
+  "en": "It was saved from another account. If you remove it here, what was synced stays in that account. Anything not synced is lost.",
+  "text": "Прогресс сохранён из другого аккаунта. Если вы удалите его здесь, синхронизированные данные останутся в том аккаунте. Несинхронизированные данные будут потеряны."
+ },
+ {
+  "sv": "Ta bort och använd mina egna",
+  "en": "Remove it and use my own",
+  "text": "Удалить и использовать мои данные"
+ },
+ {
+  "sv": "Det är mina, lägg till dem i mitt konto",
+  "en": "It is mine, add it to my account",
+  "text": "Это мои данные, добавить их в мой аккаунт"
+ },
+ {
   "sv": "Logga ut",
   "en": "Sign out",
   "text": "Выйти"
@@ -7130,6 +8080,11 @@
   "text": "Ваш аккаунт был удален."
  },
  {
+  "sv": "Framstegen här hör till ett annat konto. Välj under Konto vad som ska hända med dem.",
+  "en": "The progress here belongs to another account. Choose under Account what should happen to it.",
+  "text": "Сохранённый здесь прогресс относится к другому аккаунту. В разделе «Аккаунт» выберите, что с ним сделать."
+ },
+ {
   "sv": "Du äger en körskola som andra fortfarande är kopplade till. Lämna över ägarskapet, eller låt de andra koppla bort sig, innan du kan radera kontot.",
   "en": "You own a driving school that others are still attached to. Transfer ownership, or let the others disconnect, before you can delete your account.",
   "text": "У вас есть автошкола, к которой до сих пор привязаны другие. Передайте право собственности или позвольте другим отключиться, прежде чем вы сможете удалить свою учетную запись."
@@ -7178,6 +8133,16 @@
   "sv": "Konto och synk är inte påslaget.",
   "en": "Account and sync are not enabled.",
   "text": "Аккаунт и синхронизация не включены."
+ },
+ {
+  "sv": "Det här är redan avslutat.",
+  "en": "This is already closed.",
+  "text": "Уже завершено."
+ },
+ {
+  "sv": "Hittades inte.",
+  "en": "Not found.",
+  "text": "Не найдено."
  },
  {
   "sv": "Högerregeln",
@@ -7495,6 +8460,11 @@
   "text": "Супервайзеры и практика вождения"
  },
  {
+  "sv": "Grupptryck",
+  "en": "Peer pressure",
+  "text": "Давление со стороны компании"
+ },
+ {
   "sv": "Korsningar och skyltar",
   "en": "Junctions and signs",
   "text": "Перекрестки и знаки"
@@ -7513,6 +8483,36 @@
   "sv": "Sakta in vid en skola, ett övergångsställe och en buss som stannat, och håll avstånd till bilen framför.",
   "en": "Slow down at a school, a pedestrian crossing and a stopped bus, and keep your distance to the car in front.",
   "text": "Снижайте скорость возле школы, пешеходного перехода и остановившегося автобуса и соблюдайте дистанцию до впереди идущего автомобиля."
+ },
+ {
+  "sv": "Halt väglag",
+  "en": "Slippery road",
+  "text": "Скользкая дорога"
+ },
+ {
+  "sv": "Känn hur mycket längre bilen behöver för att stanna när det är halt, och kör mjukt.",
+  "en": "Feel how much further the car needs to stop when the road is slippery, and drive smoothly.",
+  "text": "Почувствуйте, насколько длиннее становится остановочный путь на скользкой дороге. Управляйте автомобилем плавно."
+ },
+ {
+  "sv": "Kör genom stan på kvällen. Utan reflex syns en gående först på cirka 20 meter, så kom fram till varje övergångsställe i en fart där du hinner stanna.",
+  "en": "Drive through town in the evening. Without a reflector someone is seen only from about 20 metres, so come up to every crossing at a speed at which you can stop.",
+  "text": "Проедьте по городу вечером. Пешехода без световозвращателя видно лишь примерно за 20 метров. Подъезжайте к каждому пешеходному переходу на такой скорости, чтобы успеть остановиться."
+ },
+ {
+  "sv": "Skylten säger 70, men du ser bara en kort bit. Håll en fart där du hinner stanna inom det du ser.",
+  "en": "The sign says 70, but you can only see a short way ahead. Keep a speed at which you can stop within what you can see.",
+  "text": "На знаке указано 70, но виден лишь короткий участок дороги. Выберите скорость, при которой успеете остановиться в пределах видимости."
+ },
+ {
+  "sv": "Alkohol och körning",
+  "en": "Alcohol and driving",
+  "text": "Алкоголь и вождение"
+ },
+ {
+  "sv": "Kör samma sträcka två gånger: först nykter, sedan med långsammare reaktioner och suddig syn. Inga poäng, bara skillnaden. Rattfylleri gäller från 0,2 promille.",
+  "en": "Drive the same stretch twice: first sober, then with slower reactions and blurred sight. No points, only the difference. Drink-driving applies from 0.2 per mille.",
+  "text": "Проедьте один и тот же маршрут дважды — сначала в трезвом состоянии, затем с замедленной реакцией и нечётким зрением. Баллы не начисляются, цель — почувствовать разницу. Вождение при концентрации алкоголя в крови от 0,2 промилле считается вождением в нетрезвом виде."
  },
  {
   "sv": "Kör mjukt och med framförhållning: jämn fart, inga onödiga stopp och rätt hastighet.",
