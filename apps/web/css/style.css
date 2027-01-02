@@ -170,8 +170,8 @@ a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 /* Tabular numerals on every score, timer, counter, percentage */
-.stats, .extimer, .bigscore, .kpis b, .ring span, .mbest, .exqn,
-.arow b, .sb-top, .sb-goal, .exhist li b, .rmeta, .tdetail .big {
+.stats, .extimer, .bigscore, .kpis b, .ring span, .exqn,
+.arow b, .exhist li b, .rmeta, .tdetail .big {
   font-variant-numeric: tabular-nums;
 }
 
@@ -453,66 +453,9 @@ footer p { margin-inline: auto; margin-block: 0; max-width: 66ch; }
 }
 .acctstrip > div { min-width: 0; flex: 1 1 220px; }
 .acctstrip p { margin: 0; text-align: start; }
-.acctbtns { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
 .greet { font-size: 1.2rem; font-weight: 800; letter-spacing: -.015em; }
 .acctstrip .hint { margin-top: .2rem; font-size: .86rem; }
 .dot-ok { color: var(--ok); }
-
-/* first-run hero */
-.firstrun {
-  background:
-    radial-gradient(600px 220px at 95% 0%, color-mix(in srgb, var(--blue) 22%, transparent), transparent 65%),
-    var(--card);
-  border: 1px solid color-mix(in srgb, var(--accentink) 50%, var(--line));
-  border-radius: var(--radius);
-  padding: 1.3rem clamp(1.1rem, 3vw, 1.6rem);
-  margin-bottom: 1.15rem;
-  box-shadow: var(--shadow-md);
-}
-.firstrun h2 { margin: 0 0 .35rem; font-size: 1.3rem; font-weight: 800; letter-spacing: -.02em; }
-.firstrun p { margin: 0 0 1.05rem; color: var(--muted); font-size: .95rem; max-width: 62ch; }
-.firstrun .primary { width: 100%; }
-@media (min-width: 640px) {
-  .firstrun .primary { width: auto; min-width: 240px; }
-}
-
-/* compact daily status bar */
-.statusbar {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: .95rem 1.15rem;
-  margin-bottom: 1.15rem;
-  box-shadow: var(--shadow-sm);
-}
-.sb-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: .8rem;
-  flex-wrap: wrap;
-}
-.sb-top .flame { font-size: 1.1rem; }
-.sb-ready {
-  display: inline-flex;
-  align-items: baseline;
-  gap: .4rem;
-  background: var(--card2);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
-  padding: .2rem .75rem;
-  font-size: .88rem;
-}
-.sb-ready b { color: var(--accentink); font-size: 1rem; }
-.sb-goal {
-  display: flex;
-  justify-content: space-between;
-  gap: .8rem;
-  font-size: .86rem;
-  font-weight: 600;
-  margin: .7rem 0 .35rem;
-}
-.statusbar .prog.done i { background: var(--ok); }
 
 /* mode cards: responsive 2-column Bento grid on desktop, crisp stacked rows on mobile */
 .modes {
@@ -520,195 +463,13 @@ footer p { margin-inline: auto; margin-block: 0; max-width: 66ch; }
   gap: .55rem;
   grid-template-columns: minmax(0, 1fr);
 }
-.mode {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: .7rem;
-  text-align: start;
-  background: var(--card);
-  border: 1.5px solid var(--line);
-  border-radius: var(--radius);
-  padding: .7rem .9rem;
-  box-shadow: var(--shadow-sm);
-  transition: transform .16s ease, border-color .16s ease, background .16s ease, box-shadow .16s ease;
-}
-.mode:hover {
-  border-color: var(--accentink);
-  background: var(--card-hover);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
-}
-.mode:active { transform: translateY(0); }
-
-.mode .icon {
-  font-size: 1.3rem;
-  width: 2.45rem;
-  height: 2.45rem;
-  display: grid;
-  place-items: center;
-  background: var(--tint-exam);
-  border: 1px solid color-mix(in srgb, var(--line-strong) 55%, transparent);
-  border-radius: 11px;
-  flex: none;
-  transition: transform .16s ease;
-}
-.mode:hover .icon { transform: scale(1.05); }
-.mode[data-mode="exam"] .icon { background: var(--tint-exam); }
-.mode[data-mode="weak"] .icon { background: var(--tint-weak); }
-.mode[data-mode="blitz"] .icon { background: var(--tint-blitz); }
-.mode[data-mode="roadmap"] .icon { background: var(--tint-roadmap); }
-.mode[data-mode="cross"] .icon { background: var(--tint-cross); }
-.mode[data-mode="quiz"] .icon { background: var(--tint-quiz); }
-.mode[data-mode="signs"] .icon { background: var(--tint-signs); }
-
-.mode[data-mode="exam"], .mode[data-mode="weak"], .mode[data-mode="roadmap"] {
-  border-color: color-mix(in srgb, var(--accentink) 32%, var(--line));
-}
-
-.mtxt { min-width: 0; }
-.mtxt strong {
-  display: block;
-  font-size: .98rem;
-  font-weight: 800;
-  letter-spacing: -.015em;
-  line-height: 1.2;
-}
-.mtxt small {
-  display: block;
-  margin-top: .1rem;
-  color: var(--muted);
-  font-size: .82rem;
-  line-height: 1.3;
-}
-
-.mbest {
-  color: var(--accentink);
-  background: var(--card2);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
-  padding: .22rem .6rem;
-  font-weight: 700;
-  white-space: nowrap;
-  font-size: .78rem;
-  transition: border-color .15s ease, background .15s ease;
-}
-.mode:hover .mbest {
-  border-color: color-mix(in srgb, var(--accentink) 55%, var(--line));
-  background: var(--card);
-}
 
 @media (min-width: 680px) {
   .modes {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: .65rem;
   }
-  .mode {
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-    grid-template-areas:
-      "icon badge"
-      "text text";
-    align-items: start;
-    gap: .55rem .65rem;
-    padding: .8rem .95rem .85rem;
-  }
-  .mode .icon { grid-area: icon; }
-  .mode .mbest { grid-area: badge; justify-self: end; align-self: center; }
-  .mode .mtxt { grid-area: text; }
-
-  /* 7 modes: span the lead Practice test card across both columns so the remaining 6 form an even 3×2 grid. */
-  .mode[data-mode="exam"] {
-    grid-column: 1 / -1;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-rows: auto;
-    grid-template-areas: "icon text badge";
-    align-items: center;
-    gap: .9rem;
-    padding: .95rem 1.15rem;
-    background:
-      radial-gradient(520px 180px at 96% 0%, color-mix(in srgb, var(--blue) 14%, transparent), transparent 68%),
-      var(--card);
-  }
-  .mode[data-mode="exam"]:hover {
-    background:
-      radial-gradient(520px 180px at 96% 0%, color-mix(in srgb, var(--blue) 18%, transparent), transparent 68%),
-      var(--card-hover);
-  }
-  .mode[data-mode="exam"] .icon {
-    width: 2.85rem;
-    height: 2.85rem;
-    font-size: 1.5rem;
-  }
-  .mode[data-mode="exam"] .mtxt strong { font-size: 1.08rem; }
 }
-
-/* road to the licence */
-.licence {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 1.25rem clamp(1.05rem, 3vw, 1.5rem);
-  margin-top: 1.15rem;
-  margin-bottom: 1rem;
-  box-shadow: var(--shadow-sm);
-}
-.licence h2 { margin: 0 0 .35rem; font-size: 1.22rem; font-weight: 800; letter-spacing: -.015em; }
-.licence h3 {
-  margin: 1.35rem 0 .7rem;
-  font-size: .95rem;
-  color: var(--muted);
-  font-weight: 700;
-}
-.licence .bigscore { margin: .25rem 0 0; font-size: 2.5rem; line-height: 1.05; font-weight: 800; letter-spacing: -.03em; }
-.licence .bigscore b { color: var(--accentink); }
-.licence .hint { text-align: start; margin: .35rem 0 0; }
-
-.stagepath {
-  list-style: none;
-  display: flex;
-  gap: .15rem;
-  margin: 1.15rem 0 .6rem;
-  padding: 0;
-}
-.stagepath li {
-  flex: 1 1 0;
-  min-width: 0;
-  text-align: center;
-  font-size: .74rem;
-  line-height: 1.25;
-  overflow-wrap: break-word;
-  color: var(--muted);
-  position: relative;
-  padding-top: 1.55rem;
-}
-.stagepath li::before {
-  content: "";
-  position: absolute;
-  top: .5rem;
-  inset-inline: 0;
-  height: 3px;
-  background: var(--track);
-}
-.stagepath li:first-child::before { inset-inline-start: 50%; }
-.stagepath li:last-child::before { inset-inline-end: 50%; }
-.stagepath li.on::before { background: var(--ok); }
-.stagepath .pip {
-  position: absolute;
-  top: 0;
-  inset-inline-start: 50%;
-  transform: translateX(-50%);
-  width: 15px;
-  height: 15px;
-  border-radius: 50%;
-  background: var(--track);
-  border: 2px solid var(--line-strong);
-  z-index: 1;
-}
-[dir="rtl"] .stagepath .pip { transform: translateX(50%); }
-.stagepath li.on .pip { background: var(--ok); border-color: var(--ok); }
-.stagepath li.here { color: var(--ink); font-weight: 800; }
-.stagepath li.here .pip { box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 32%, transparent); }
 
 .arealist {
   list-style: none;
@@ -716,12 +477,6 @@ footer p { margin-inline: auto; margin-block: 0; max-width: 66ch; }
   padding: 0;
   display: grid;
   gap: .75rem;
-}
-@media (min-width: 720px) {
-  .licence .arealist {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: .8rem 1.2rem;
-  }
 }
 .arealist li {
   background: var(--card2);
@@ -752,10 +507,7 @@ footer p { margin-inline: auto; margin-block: 0; max-width: 66ch; }
 
 /* XP / level (rows inside .statusbar) & weak topics */
 .tag { margin: 1rem 0; font-size: .98rem; color: var(--muted); text-align: center; }
-.levelrow { display: flex; justify-content: space-between; align-items: baseline; font-weight: 800; margin-bottom: .45rem; }
 .xp { color: var(--accentink); }
-/* The level sits in the same card as today's goal, so it needs a hairline of its own. */
-.sb-level { margin-top: .6rem; padding-top: .6rem; border-top: 1px solid var(--line); font-size: .92rem; }
 
 .weak {
   background: var(--card);
@@ -1499,8 +1251,6 @@ kbd {
 
 @media (max-width: 520px) {
   body { font-size: .96875rem; }
-  .mode { grid-template-columns: auto minmax(0, 1fr); gap: .5rem .6rem; }
-  .mbest { grid-column: 2; justify-self: start; }
   .runbar { grid-template-columns: 1fr auto; }
   .runbar .prog { grid-column: 1 / -1; order: 3; }
   .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
@@ -1516,56 +1266,10 @@ kbd {
 
 /* ---------- settings menu (one page per section; see app.js setMenuHtml) ---------- */
 .setmenu { display: grid; gap: .65rem; }
-.setrow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  width: 100%;
-  text-align: start;
-  background: var(--card);
-  border: 1.5px solid var(--line);
-  border-radius: var(--radius);
-  padding: .95rem 1.15rem;
-  color: inherit;
-  box-shadow: var(--shadow-sm);
-  transition: border-color .15s ease, background .15s ease, transform .14s ease, box-shadow .15s ease;
-}
-.setrow:hover {
-  border-color: var(--accentink);
-  background: var(--card-hover);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-md);
-}
-.setrow:active { transform: translateY(0); }
-.srtxt { display: grid; gap: .18rem; min-width: 0; }
-.srtxt b { font-size: 1.02rem; font-weight: 800; letter-spacing: -.01em; line-height: 1.25; }
-.srtxt small { color: var(--muted); font-size: .85rem; line-height: 1.38; }
-.srgo {
-  width: 2rem;
-  height: 2rem;
-  display: grid;
-  place-items: center;
-  border-radius: var(--radius-pill);
-  background: var(--card2);
-  border: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 1rem;
-  flex: none;
-  transition: color .14s ease, border-color .14s ease, background .14s ease, transform .14s ease;
-}
-.setrow:hover .srgo {
-  color: var(--accentink);
-  border-color: color-mix(in srgb, var(--accentink) 50%, var(--line));
-  background: var(--card);
-  transform: translateX(2px);
-}
-[dir="rtl"] .srgo { transform: scaleX(-1); }
-[dir="rtl"] .setrow:hover .srgo { transform: scaleX(-1) translateX(2px); }
 
 /* ---------- learning roadmap: compact soft S-curve progression & start-page strip (roadmap.js) ----------
  * Contract: data-rm* attributes in docs/agents/roadmap-hooks.md; level order and hooks untouched. */
-.rmmap, .rm-home {
+.rmmap {
   --rm-node: 3.75rem;             /* tactile 3D stepping-stone button size */
   --rm-sway: 185px;               /* wide left-to-right S-curve amplitude */
   --rm-cycle: 27.5rem;            /* vertical height of one full 8-step S-wave cycle */
@@ -1587,15 +1291,14 @@ kbd {
   --rm-curve-solid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 200' preserveAspectRatio='none'%3E%3Cpath d='M10 0 C10 45 210 55 210 100 C210 145 10 155 10 200' fill='none' stroke='%23000' stroke-width='6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
   --rm-curve-dashed: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 200' preserveAspectRatio='none'%3E%3Cpath d='M10 0 C10 45 210 55 210 100 C210 145 10 155 10 200' fill='none' stroke='%23000' stroke-width='5' stroke-dasharray='9 9' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
 }
-[dir="rtl"] .rmmap, [dir="rtl"] .rm-home { --rm-dir: -1; }
-html[data-theme="light"] .rmmap,
-html[data-theme="light"] .rm-home {
+[dir="rtl"] .rmmap { --rm-dir: -1; }
+html[data-theme="light"] .rmmap {
   --rm-done-ink: var(--white);        /* high-contrast white ink on deep green in light theme */
   --rm-locked-lip: var(--line-strong);
 }
 
 .rm-summary { margin: .2rem 0 .8rem; color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; }
-.rm-route, .rm-steps, .rm-home-route { list-style: none; margin: 0; padding: 0; }
+.rm-route, .rm-steps { list-style: none; margin: 0; padding: 0; }
 
 /* ---- Map view ([data-rmmap]): compact wide-sweeping soft S-curve progression ---- */
 .rmmap[data-rmmap] {
@@ -1947,40 +1650,6 @@ html[data-theme="light"] .rm-home {
   }
 }
 
-/* the start-page strip: the same road, one stop per chapter */
-.rm-home {
-  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
-  padding: 1.1rem clamp(1.05rem, 3vw, 1.5rem); margin: 1rem 0; box-shadow: var(--shadow-sm);
-}
-.rm-home h2 { margin: 0 0 .2rem; font-size: 1.15rem; font-weight: 800; }
-.rm-home .rm-summary { margin: 0; }
-.rm-home-route { display: flex; gap: .15rem; margin: 1rem 0 .7rem; }
-.rm-home-chapter {
-  position: relative; flex: 1 1 0; min-width: 0; padding-top: 1.55rem; text-align: center;
-  font-size: .74rem; line-height: 1.25; overflow-wrap: break-word; color: var(--muted);
-}
-.rm-home-chapter::before {        /* the road between the stops */
-  content: ""; position: absolute; top: .5rem; inset-inline: 0; height: 4px; background: var(--rm-done);
-}
-.rm-home-chapter:first-child::before { inset-inline-start: 50%; }
-.rm-home-chapter:last-child::before { inset-inline-end: 50%; }
-.rm-home-chapter[data-rmchapter-state="locked"]::before {
-  background: repeating-linear-gradient(90deg, var(--rm-locked) 0 6px, transparent 6px 10px);
-}
-.rm-home-dot {
-  position: absolute; top: 0; inset-inline-start: 50%; transform: translateX(-50%); z-index: 1;
-  width: 1.1rem; height: 1.1rem; border-radius: 50%; box-sizing: border-box;
-  background: var(--rm-node-bg); border: 3px solid var(--rm-open);
-}
-[dir="rtl"] .rm-home-dot { transform: translateX(50%); }
-.rm-home-chapter[data-rmchapter-state="done"] .rm-home-dot { background: var(--rm-done); border-color: var(--rm-done); }
-.rm-home-chapter[data-rmchapter-state="locked"] .rm-home-dot { border-style: dashed; border-color: var(--rm-locked); background: var(--track); }
-.rm-home-chapter[data-rmcurrent] { color: var(--ink); font-weight: 800; }
-.rm-home-chapter[data-rmcurrent] .rm-home-dot { box-shadow: 0 0 0 4px var(--rm-open); }
-.rm-home-name { display: block; }
-.rm-home-next { margin: .3rem 0 .8rem; }
-.rm-home-actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
-
 /* ---------- One screen on a phone (Kirill, 2026-12-15: "всё должно быть на одном экране без скроллинга")
  * Core lane, added at Kirill's request; the Visual lane may restyle it as long as the goal holds:
  * on a phone, the junction, the question, the answers and - after answering - the explanation and "Nästa"
@@ -2019,7 +1688,7 @@ html[data-theme="light"] .rm-home {
 }
 
 /* Shared touch targets and small labels. dashboard.css loads after this sheet. */
-.ghost, .primary, .linkbtn, .choice, .cell, .dash-streak, .segmented button { min-height: 44px; }
+.ghost, .primary, .linkbtn, .choice, .cell, .segmented button { min-height: 44px; }
 .choice kbd, .rtag, .rmmap[data-rmmap] .rm-best,
 .chatlist .msgrow .mtime, .chatlist .msgrow .ghost.tiny,
 .dashboard-bottom-nav .dash-nav-btn span { font-size: .75rem; }
@@ -2045,16 +1714,12 @@ html[data-theme="light"] #mobileNav .dash-nav-btn[aria-current="page"] {
 html { scroll-padding-top: 5rem; }
 .cell.cur:focus-visible { outline-style: double; outline-width: 5px; }
 .actor:focus-visible { outline-color: var(--white); }
-body[data-dashboard-view="home"] :is(.top, .dash-hero) :focus-visible,
-.dash-sim-page :focus-visible { outline-color: var(--white); }
 
-.dash-level, .account summary { min-height: 44px; }
+.account summary { min-height: 44px; }
 .fb small a, .rv .src a, .about a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; max-width: 100%; }
 
 /* Keep the same blue on photographs, with a darker ink on pale surfaces. */
-html[data-theme="light"] body[data-dashboard-view]:not([data-dashboard-view="home"]) .brand-accent,
-html[data-theme="light"] .dash-progress button:hover strong { color: var(--accentink); }
-.dash-hero h2 span, .dash-hero p { text-shadow: 0 1px 4px var(--dash-bg), 0 0 8px var(--dash-bg); }
+html[data-theme="light"] body[data-dashboard-view]:not([data-dashboard-view="home"]) .brand-accent { color: var(--accentink); }
 html[data-theme="light"] .rmmap[data-rmmap] .rm-chapter[data-rmchapter-state="done"] .rm-chapter-head small {
   background: var(--rm-done-lip);
 }
@@ -2063,23 +1728,12 @@ html[data-theme="dark"] .primary:hover:not(:disabled, .danger) { filter: none; }
 /* Tablets and computers. Keep the compact phone layout at 520px and below. */
 @media (min-width: 521px) {
   /* Bound the text, leaving cards, controls and progress bars at their existing widths. */
-  .settings .hint, .licence .hint, .note, .rules li, .fb p, .rv p, .rv h4,
+  .settings .hint, .note, .rules li, .fb p, .rv p, .rv h4,
   .readiness .muted, .rmintro > p { max-width: 62ch; }
-  .rm-home:not(.rm-home--dashboard) .rm-home-chapter,
-  .rm-home:not(.rm-home--dashboard) .rm-home-chapter small,
-  .licence .stagepath li, .dash-study-summary .licence .stagepath li { font-size: .75rem; }
 }
 
 @media (max-width: 820px) {
   html:has(#mobileNav:not([hidden])) { scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); }
-}
-
-/* Use the vertical path only in phone Statistics and the Theory sidebar. */
-@media (max-width: 520px) {
-  .dash-stats-layout > .rm-home { min-width: 0; container: vertical-path / inline-size; }
-}
-@media (min-width: 1000px) {
-  .dash-study-summary > .rm-home { container: vertical-path / inline-size; }
 }
 @container vertical-path (min-width: 0px) {
   .rm-home .rm-home-route { flex-direction: column; gap: .65rem; }

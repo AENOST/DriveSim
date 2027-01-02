@@ -34,8 +34,8 @@ with sync_playwright() as p:
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(url); pg.wait_for_timeout(400)
     check('starts in Swedish from browser locale', pg.evaluate('document.documentElement.lang') == 'sv' and 'Provläge' in pg.inner_text('#app'))
-    card = pg.query_selector('.nextcard [data-rmgo]')
-    check('theory opens with one large card for the next roadmap level', card is not None and pg.evaluate("document.querySelector('.nextcard').getBoundingClientRect().top < document.querySelector('.modes').getBoundingClientRect().top"))
+    card = pg.query_selector('.modes .ck-start[data-rmgo]')
+    check('theory opens with one large button for the next roadmap level', card is not None and pg.evaluate("document.querySelector('.ck-start').getBoundingClientRect().top < document.querySelector('.rb-row').getBoundingClientRect().top"))
 
     setpage(pg, 'app')
     opts = pg.locator('.langopt')
@@ -49,9 +49,9 @@ with sync_playwright() as p:
     check('focus stays on the chosen option (keyboard users)', pg.evaluate("document.activeElement.dataset.lang") == 'en')
 
     leaveset(pg)
-    check('home shows English modes', 'Intersection Challenge' in pg.inner_text('#app'))
+    check('home shows English modes', 'Junctions' in pg.inner_text('#app'))
     pg.reload(); pg.wait_for_timeout(300)
-    check('choice persisted across reload', pg.evaluate('document.documentElement.lang') == 'en' and 'Rule Quiz' in pg.inner_text('#app'))
+    check('choice persisted across reload', pg.evaluate('document.documentElement.lang') == 'en' and 'Rules' in pg.inner_text('#app'))
 
     # a round in progress survives a visit to Settings
     pg.click('.modes [data-mode=quiz]'); pg.wait_for_timeout(200)

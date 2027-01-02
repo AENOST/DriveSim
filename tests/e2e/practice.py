@@ -29,8 +29,8 @@ with sync_playwright() as p:
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(url); pg.wait_for_timeout(300)
-    modes = pg.locator('.mode').all_inner_texts()
-    check('home lists Svagpunktsträning and Blixtprov', any('Svagpunktsträning' in m for m in modes) and any('Blixtprov' in m for m in modes))
+    modes = pg.locator('.modes .rb').all_inner_texts()
+    check('Theory lists weak-spot training and Blixtprov', any('Svagast' in m for m in modes) and any('Blixtprov' in m for m in modes))
 
     # ---------- Svagpunktsträning
     pg.locator('.modes [data-mode=weak]').click(); pg.wait_for_timeout(100)

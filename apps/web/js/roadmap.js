@@ -30,16 +30,8 @@
   const tx = o => ctx.t(o);
   const R = k => tx(D.UI.rm[k]);
   const areaName = a => (Bank.areas[a] ? tx(Bank.areas[a]) : a);
-  /* Guided driving scenarios (ADR-0016), derived from the learner's recorded levels. `drives` is the
-   * synced driving progress when the 3D game has written one; until then it is null and nothing can read as
-   * "completed". The state is never stored here. */
-  function driveState(area, levels, drives) {
-    const row = Core.scenarios.chapterState(Bank.driveScenarios, area, levels, drives);
-    return row ? { id: row.scenario.id, state: row.state } : { id: null, state: 'none' };
-  }
   const driveById = id => Bank.driveScenarios.find(s => s.id === id);
   const drivesAfter = levelId => Bank.driveScenarios.filter(s => Core.scenarios.opensAfter(s) === levelId);
-  const driveLabel = d => R('drive_' + d.state);
   const topicName = t => (topicLabel[t] ? tx(topicLabel[t]) : t);
   const q = () => byId.get(sess.itemIds[sess.i]);
   const orderOf = id => Core.shuffle(byId.get(id).options.map(o => o.id), Core.rng(sess.seed + '|' + id));
@@ -214,83 +206,20 @@
     return right > left ? left + .3 : left ? left - .3 : 0;
   }
 
-  /** Home: the bend of the map (8 stops) where the learner is now. Whole bends, so stops, road and scenery line up as on the map. */
-  function bendOf(current, byLevel) {
-    const c = roadmap.chapters.find(x => x.area === current.area), ls = c.levels.map(l => byLevel.get(l.id));
-    const stops = [];
-    ls.forEach(r => { stops.push([r.level.id, step(r, current.id)]); drivesAfter(r.level.id).forEach(d => stops.push([d.id, driveStop(d)])); });
-    stops.push(['gift', giftStop(c.area)]);
-    const from = Math.floor(stops.findIndex(x => x[0] === current.id) / 8) * 8, bend = stops.slice(from, from + 8);
-    return `<div class="rmmap rm-home-bend" data-rmmap><ol class="rm-route"><li class="rm-chapter" data-rmchapter="${c.area}" data-rmchapter-state="${chapterState(ls)}">
-      <h3 class="rm-chapter-head">${areaName(c.area)} <small>${ls.filter(r => r.status === 'completed').length}/${ls.length}</small></h3>
-      <ol class="rm-steps" style="--rm-art:${artCycles(bend.length)}">${bend.map(x => x[1]).join('')}</ol>
-    </li></ol></div>`;
+  /** How many levels are done, for the map button on Home. */
+  function progress(l) {
+    ensureRoadmap();
+    const all = RM.statuses(roadmap, (l && l.levels) || {});
+    return { done: all.filter(r => r.status === 'completed').length, total: all.length };
   }
 
-  /** The start-page strip: the same route in one line per chapter, and a way straight back in. Shown only
-   * once a level has been played on Theory/Statistics; on Home the route is the main entry even for a new learner. */
-  function homeStrip(l, onHome = false, drives = null) {
-    ensureRoadmap();
-    const lv = (l && l.levels) || {};
-    if (!onHome && !Object.keys(lv).length) return '';
-    const all = RM.statuses(roadmap, lv);
-    const byLevel = new Map(all.map(r => [r.level.id, r]));
-    const current = RM.nextUp(roadmap, lv);
-    const done = all.filter(r => r.status === 'completed').length;
-    const chapters = roadmap.chapters.map((c, i) => {
-      const ls = c.levels.map(x => byLevel.get(x.id));
-      const n = ls.filter(r => r.status === 'completed').length;
-      const here = current && current.area === c.area;
-      if (onHome) { const d = driveState(c.area, lv, drives); return `<li data-rmchapter="${c.area}" data-rmchapter-state="${chapterState(ls)}" style="flex-grow:${ls.length}"${here ? ' data-rmcurrent aria-current="step"' : ''}>
-        <i style="width:${n / ls.length * 100}%" aria-hidden="true"></i><span class="visually-hidden">${areaName(c.area)} ${n}/${ls.length}
-        <span data-rmdrive="${d.state}"${d.id ? ` data-rmdrive-id="${d.id}"` : ''} role="img" aria-label="${driveLabel(d)}"></span></span>
-      </li>`; }
-      return `<li class="rm-home-chapter" data-rmchapter="${c.area}" data-rmchapter-state="${chapterState(ls)}"${here ? ' data-rmcurrent aria-current="step"' : ''}>
-        <span class="rm-home-dot" aria-hidden="true"></span><span class="rm-home-name">${areaName(c.area)}</span> <small>${n}/${ls.length}</small></li>`;
-    }).join('');
-    if (onHome) showFuel();
-    if (onHome) return `<section class="rm-home--dashboard" data-rmhome aria-labelledby="rmhomehead">
-      <h2 id="rmhomehead">${R('homeTitle')}</h2>
-      ${current ? bendOf(current, byLevel) : `<p class="rm-home-next">${R('allDone')}</p>`}
-      <p class="rm-summary" data-rmsummary>${R('levelsDone').replace('{n}', done).replace('{t}', all.length)}</p>
-      <ol class="rm-home-bar" data-rmroute>${chapters}</ol>
-      <div class="rm-home-actions">
-        ${current ? `<button class="primary" data-rmgo="${current.id}">${R('continue')}: ${current.kind === 'exam' ? R('examTitle') : `${R('level')} ${current.index + 1}`}</button>` : ''}
-        <button class="ghost" data-mode="roadmap">${R('showMap')}</button>
-      </div>
-    </section>`;
-    return `<section class="rm-home" data-rmhome aria-labelledby="rmhomehead">
-      <h2 id="rmhomehead">${R('title')}</h2>
-      <p class="rm-summary" data-rmsummary>${R('levelsDone').replace('{n}', done).replace('{t}', all.length)}</p>
-      <ol class="rm-home-route" data-rmroute>${chapters}</ol>
-      ${current ? `<p class="rm-home-next">${R('nextUp')}: <b>${levelTitle(current)}</b></p>` : `<p class="rm-home-next">${R('allDone')}</p>`}
-      <div class="rm-home-actions">
-        ${current ? `<button class="primary" data-rmgo="${current.id}">${R('continue')}</button>` : ''}
-        <button class="ghost" data-mode="roadmap">${R('showMap')}</button>
-      </div>
-    </section>`;
-  }
-
-  /** Home's round start button: the next level, or the map when every level is done. */
-  function startButton(l) {
-    ensureRoadmap();
-    const next = RM.nextUp(roadmap, (l && l.levels) || {});
-    if (!next) return `<button type="button" class="ck-start" data-mode="roadmap"><span>${R('showMap')}</span></button>`;
-    return `<button type="button" class="ck-start" data-rmgo="${next.id}"><span class="visually-hidden">${R('continue')}: ${areaName(next.area)} </span>
-      <span>${next.kind === 'exam' ? R('examTitle') : `${R('level')} ${next.index + 1}`}</span><small>${next.itemIds.length} ${R('questionsShort')}</small></button>`;
-  }
-
-  /** Theory page: the one thing to do next, as a large card. Nothing when every level is done. */
-  function continueCard(l) {
-    ensureRoadmap();
-    const current = RM.nextUp(roadmap, (l && l.levels) || {});
-    if (!current) return '';
-    const started = l && l.levels && Object.keys(l.levels).length;
-    return `<section class="nextcard" data-rmcontinue>
-      <p>${R(started ? 'nextUp' : 'homeTitle')}</p>
-      <h3>${levelTitle(current)}</h3>
-      <button type="button" class="primary" data-rmgo="${current.id}">${R(started ? 'continue' : 'start')} · ${current.itemIds.length} ${R('questionsShort')}</button>
-    </section>`;
+  /** The red start button of Home and Theory: the next level, or the map when every level is done. */
+  function startButton(l, wide = false) {
+    ensureRoadmap(); showFuel();
+    const next = RM.nextUp(roadmap, (l && l.levels) || {}), cls = `ck-start${wide ? ' ck-wide' : ''}`;
+    if (!next) return `<button type="button" class="${cls}" data-mode="roadmap"><span class="visually-hidden">${R('allDone')}</span><span>${R('showMap')}</span></button>`;
+    return `<button type="button" class="${cls}" data-rmgo="${next.id}">${root.DSStart.icon('play')}<span class="visually-hidden">${R('continue')}: ${areaName(next.area)} </span>
+      <span>${next.kind === 'exam' ? R('examTitle') : `${R('level')} ${next.index + 1}`}</span></button>`;
   }
 
   /* ---------- the fuel tank (fuel.js) ---------- */
@@ -549,5 +478,5 @@
   /** Leave to the home menu. A level in progress is discarded; the learner model keeps every answer already given. */
   function leave() { outOfFuel = false; giftArea = null; introLevel = null; sess = null; driveId = null; }
 
-  root.DSRoadmap = { startButton, fuelText: () => fuelText('fuelLeft'), continueCard, init, open, openAt, render, leave, homeStrip, snapshot, restore };
+  root.DSRoadmap = { startButton, progress, fuelText: (k = 'fuelLeft') => fuelText(k), init, open, openAt, render, leave, snapshot, restore };
 })(typeof window !== 'undefined' ? window : globalThis);
