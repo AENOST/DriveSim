@@ -899,6 +899,8 @@
           const w = pic.getBoundingClientRect().width;
           const min = pic.closest('#signbox') ? MIN_PX.sign : MIN_PX.board;
           if (w > min) { pic.style.width = Math.max(min, Math.floor(w - left)) + 'px'; settle(tries - 1); return; }
+          // The picture is as small as it may be and the longest explanation still sticks out: close up the lines.
+          if (!last.classList.contains('tight')) { last.classList.add('tight'); settle(tries - 1); return; }
         }
         if (left <= 0) { if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'smooth' }); }
         else last.scrollIntoView({ block: 'end', behavior: 'smooth' });
