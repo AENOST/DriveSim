@@ -1010,6 +1010,1126 @@
   "text": "Ir pardavėjas, ir pirkėjas."
  },
  {
+  "sv": "Den gamla ägaren.",
+  "en": "The old owner.",
+  "text": "Ankstesnis savininkas."
+ },
+ {
+  "sv": "Den nya ägaren.",
+  "en": "The new owner.",
+  "text": "Naujasis savininkas."
+ },
+ {
+  "sv": "Nej, ingen skatt.",
+  "en": "No, no tax is due.",
+  "text": "Ne, mokesčio mokėti nereikia."
+ },
+ {
+  "sv": "En, placerad bak.",
+  "en": "One, placed at the rear.",
+  "text": "Vieną, gale."
+ },
+ {
+  "sv": "Polisen.",
+  "en": "The police.",
+  "text": "Policija."
+ },
+ {
+  "sv": "Kommunen.",
+  "en": "The municipality.",
+  "text": "Savivaldybė."
+ },
+ {
+  "sv": "Trafikverket.",
+  "en": "The Swedish Transport Administration.",
+  "text": "Trafikverket."
+ },
+ {
+  "sv": "Personbilar.",
+  "en": "Cars.",
+  "text": "Lengvieji automobiliai."
+ },
+ {
+  "sv": "Tre år",
+  "en": "Three years",
+  "text": "Treji metai"
+ },
+ {
+  "sv": "Tio år",
+  "en": "Ten years",
+  "text": "Dešimt metų"
+ },
+ {
+  "sv": "Tjugo år",
+  "en": "Twenty years",
+  "text": "Dvidešimt metų"
+ },
+ {
+  "sv": "Euro 3",
+  "en": "Euro 3",
+  "text": "Euro 3"
+ },
+ {
+  "sv": "Euro 5",
+  "en": "Euro 5",
+  "text": "Euro 5"
+ },
+ {
+  "sv": "Euro 4",
+  "en": "Euro 4",
+  "text": "Euro 4"
+ },
+ {
+  "sv": "Euro 6",
+  "en": "Euro 6",
+  "text": "Euro 6"
+ },
+ {
+  "sv": "Klass 3",
+  "en": "Class 3",
+  "text": "3 klasė"
+ },
+ {
+  "sv": "Klass 1",
+  "en": "Class 1",
+  "text": "1 klasė"
+ },
+ {
+  "sv": "Klass 2",
+  "en": "Class 2",
+  "text": "2 klasė"
+ },
+ {
+  "sv": "Bara i körprovet.",
+  "en": "Only in the driving test.",
+  "text": "Tik per praktinį vairavimo egzaminą."
+ },
+ {
+  "sv": "5 procent.",
+  "en": "5 percent.",
+  "text": "5 %."
+ },
+ {
+  "sv": "1 procent.",
+  "en": "1 percent.",
+  "text": "1 %."
+ },
+ {
+  "sv": "25 procent.",
+  "en": "25 percent.",
+  "text": "25 %."
+ },
+ {
+  "sv": "7 procent.",
+  "en": "7 percent.",
+  "text": "7 %."
+ },
+ {
+  "sv": "40 procent.",
+  "en": "40 percent.",
+  "text": "40 %."
+ },
+ {
+  "sv": "Mer än hälften.",
+  "en": "More than half.",
+  "text": "Daugiau nei pusė."
+ },
+ {
+  "sv": "Bussar.",
+  "en": "Buses.",
+  "text": "Autobusai."
+ },
+ {
+  "sv": "Personbilar.",
+  "en": "Passenger cars.",
+  "text": "Lengvieji automobiliai."
+ },
+ {
+  "sv": "Cirka 8 meter",
+  "en": "About 8 metres",
+  "text": "Apie 8 m"
+ },
+ {
+  "sv": "Cirka 35 meter",
+  "en": "About 35 metres",
+  "text": "Apie 35 m"
+ },
+ {
+  "sv": "Cirka 12 meter",
+  "en": "About 12 metres",
+  "text": "Apie 12 m"
+ },
+ {
+  "sv": "Cirka 17 meter",
+  "en": "About 17 metres",
+  "text": "Apie 17 m"
+ },
+ {
+  "sv": "På sträckan i sol",
+  "en": "On the sunny stretch",
+  "text": "Saulės apšviestame ruože"
+ },
+ {
+  "sv": "Alla fyra i bilen",
+  "en": "All four in the car",
+  "text": "Visi keturi automobilyje esantys žmonės"
+ },
+ {
+  "sv": "Tolvåringen",
+  "en": "The child",
+  "text": "Dvylikametis"
+ },
+ {
+  "sv": "Du som förare",
+  "en": "You as the driver",
+  "text": "Jūs, vairuotojas"
+ },
+ {
+  "sv": "Barnets föräldrar",
+  "en": "The child’s guardian",
+  "text": "Vaiko tėvai"
+ },
+ {
+  "sv": "100 km/h",
+  "en": "100 km/h",
+  "text": "100 km/h"
+ },
+ {
+  "sv": "80 km/h",
+  "en": "80 km/h",
+  "text": "80 km/h"
+ },
+ {
+  "sv": "90 km/h",
+  "en": "90 km/h",
+  "text": "90 km/h"
+ },
+ {
+  "sv": "70 km/h",
+  "en": "70 km/h",
+  "text": "70 km/h"
+ },
+ {
+  "sv": "Byta till helljus",
+  "en": "Switch to full beam",
+  "text": "Įjungti tolimąsias šviesas"
+ },
+ {
+  "sv": "Sänka farten",
+  "en": "Slow down",
+  "text": "Sumažinti greitį"
+ },
+ {
+  "sv": "I en skarp kurva",
+  "en": "On a sharp bend",
+  "text": "Staigiame posūkyje"
+ },
+ {
+  "sv": "När du backar",
+  "en": "Reversing",
+  "text": "Kai važiuojate atbulomis"
+ },
+ {
+  "sv": "På en villagata",
+  "en": "On a residential street",
+  "text": "Individualių namų kvartalo gatvėje"
+ },
+ {
+  "sv": "4–5 år",
+  "en": "4–5 years",
+  "text": "4–5 metai"
+ },
+ {
+  "sv": "1–2 år",
+  "en": "1–2 years",
+  "text": "1–2 metai"
+ },
+ {
+  "sv": "2–3 år",
+  "en": "2–3 years",
+  "text": "2–3 metai"
+ },
+ {
+  "sv": "Dubbelt så hög.",
+  "en": "Twice as high.",
+  "text": "Du kartus didesnė."
+ },
+ {
+  "sv": "Ingen skillnad.",
+  "en": "No difference.",
+  "text": "Skirtumo nėra."
+ },
+ {
+  "sv": "Den sjunker",
+  "en": "It falls",
+  "text": "Žemėja"
+ },
+ {
+  "sv": "Den stiger",
+  "en": "It rises",
+  "text": "Kyla"
+ },
+ {
+  "sv": "Den ändras inte",
+  "en": "It stays the same",
+  "text": "Nesikeičia"
+ },
+ {
+  "sv": "Sänka däcktrycket",
+  "en": "Lower the tyre pressure",
+  "text": "Sumažinti slėgį padangose"
+ },
+ {
+  "sv": "Låta bilen stå",
+  "en": "Leave the car parked",
+  "text": "Nevažiuoti automobiliu"
+ },
+ {
+  "sv": "Cirka 15 meter.",
+  "en": "About 15 metres.",
+  "text": "Apie 15 m."
+ },
+ {
+  "sv": "Cirka 50 meter.",
+  "en": "About 50 metres.",
+  "text": "Apie 50 m."
+ },
+ {
+  "sv": "Cirka 35 meter.",
+  "en": "About 35 metres.",
+  "text": "Apie 35 m."
+ },
+ {
+  "sv": "Cirka 75 meter.",
+  "en": "About 75 metres.",
+  "text": "Apie 75 m."
+ },
+ {
+  "sv": "Cirka 56 meter.",
+  "en": "About 56 metres.",
+  "text": "Apie 56 m."
+ },
+ {
+  "sv": "Cirka 69 meter.",
+  "en": "About 69 metres.",
+  "text": "Apie 69 m."
+ },
+ {
+  "sv": "Cirka 97 meter.",
+  "en": "About 97 metres.",
+  "text": "Apie 97 m."
+ },
+ {
+  "sv": "Cirka 82 meter.",
+  "en": "About 82 metres.",
+  "text": "Apie 82 m."
+ },
+ {
+  "sv": "Den blir kortare",
+  "en": "It gets shorter",
+  "text": "Sutrumpės"
+ },
+ {
+  "sv": "Den blir längre",
+  "en": "It gets longer",
+  "text": "Pailgės"
+ },
+ {
+  "sv": "Det blir lättare",
+  "en": "It gets easier",
+  "text": "Bus lengviau"
+ },
+ {
+  "sv": "Det blir svårare",
+  "en": "It gets harder",
+  "text": "Bus sunkiau"
+ },
+ {
+  "sv": "I skymningen",
+  "en": "At dusk",
+  "text": "Temstant"
+ },
+ {
+  "sv": "Mitt på dagen",
+  "en": "At midday",
+  "text": "Vidurdienį"
+ },
+ {
+  "sv": "Byta radiokanal",
+  "en": "Changing radio stations",
+  "text": "Perjungti radijo stotį"
+ },
+ {
+  "sv": "Genom att tuta.",
+  "en": "By sounding the horn.",
+  "text": "Garso signalu."
+ },
+ {
+  "sv": "Medsols",
+  "en": "Clockwise",
+  "text": "Pagal laikrodžio rodyklę"
+ },
+ {
+  "sv": "Valfri riktning",
+  "en": "Either direction",
+  "text": "Bet kuria kryptimi"
+ },
+ {
+  "sv": "Motsols",
+  "en": "Counter-clockwise",
+  "text": "Prieš laikrodžio rodyklę"
+ },
+ {
+  "sv": "Ja, vid kanten",
+  "en": "Yes, at the edge",
+  "text": "Taip, prie krašto"
+ },
+ {
+  "sv": "Nej",
+  "en": "No",
+  "text": "Ne"
+ },
+ {
+  "sv": "Hastighetsmärken",
+  "en": "Speed signs",
+  "text": "Greičio ženklai"
+ },
+ {
+  "sv": "Trafikantmärken",
+  "en": "Road-user signs",
+  "text": "Eismo dalyvių ženklai"
+ },
+ {
+  "sv": "Förbudsmärken",
+  "en": "Prohibitory signs",
+  "text": "Draudžiamieji ženklai"
+ },
+ {
+  "sv": "Nödmärken",
+  "en": "Emergency signs",
+  "text": "Avariniai ženklai"
+ },
+ {
+  "sv": "50 km/h",
+  "en": "50 km/h",
+  "text": "50 km/h"
+ },
+ {
+  "sv": "30 km/h",
+  "en": "30 km/h",
+  "text": "30 km/h"
+ },
+ {
+  "sv": "60 km/h",
+  "en": "60 km/h",
+  "text": "60 km/h"
+ },
+ {
+  "sv": "40 km/h",
+  "en": "40 km/h",
+  "text": "40 km/h"
+ },
+ {
+  "sv": "110 km/h",
+  "en": "110 km/h",
+  "text": "110 km/h"
+ },
+ {
+  "sv": "120 km/h",
+  "en": "120 km/h",
+  "text": "120 km/h"
+ },
+ {
+  "sv": "Ja, på vägrenen.",
+  "en": "Yes, on the hard shoulder.",
+  "text": "Taip, kelkraštyje."
+ },
+ {
+  "sv": "Via vägrenen",
+  "en": "Via the hard shoulder",
+  "text": "Kelkraščiu"
+ },
+ {
+  "sv": "Till vänster",
+  "en": "On the left",
+  "text": "Iš kairės"
+ },
+ {
+  "sv": "Till höger",
+  "en": "On the right",
+  "text": "Iš dešinės"
+ },
+ {
+  "sv": "Valfritt håll",
+  "en": "Either side",
+  "text": "Iš bet kurios pusės"
+ },
+ {
+  "sv": "Aldrig",
+  "en": "Never",
+  "text": "Niekada"
+ },
+ {
+  "sv": "Helljus",
+  "en": "Main beam",
+  "text": "Tolimosios šviesos"
+ },
+ {
+  "sv": "Halvljus",
+  "en": "Dipped headlights",
+  "text": "Artimosios šviesos"
+ },
+ {
+  "sv": "På valfri sida",
+  "en": "On either side",
+  "text": "Bet kurioje pusėje"
+ },
+ {
+  "sv": "10 meter",
+  "en": "10 metres",
+  "text": "10 m"
+ },
+ {
+  "sv": "3 meter",
+  "en": "3 metres",
+  "text": "3 m"
+ },
+ {
+  "sv": "5 meter",
+  "en": "5 metres",
+  "text": "5 m"
+ },
+ {
+  "sv": "20 meter",
+  "en": "20 metres",
+  "text": "20 m"
+ },
+ {
+  "sv": "2 meter",
+  "en": "2 metres",
+  "text": "2 m"
+ },
+ {
+  "sv": "Snarast möjligt.",
+  "en": "As soon as possible.",
+  "text": "Kuo greičiau."
+ },
+ {
+  "sv": "Du ska stanna.",
+  "en": "You must stop.",
+  "text": "Privalote sustoti."
+ },
+ {
+  "sv": "30 meter",
+  "en": "30 metres",
+  "text": "30 m"
+ },
+ {
+  "sv": "50 meter",
+  "en": "50 metres",
+  "text": "50 m"
+ },
+ {
+  "sv": "På körbanan.",
+  "en": "On the carriageway.",
+  "text": "Važiuojamąja dalimi."
+ },
+ {
+  "sv": "På gångbanan.",
+  "en": "On the footway.",
+  "text": "Pėsčiųjų taku."
+ },
+ {
+  "sv": "På cykelbanan.",
+  "en": "On the cycle path.",
+  "text": "Dviračių taku."
+ },
+ {
+  "sv": "Endast gående.",
+  "en": "Only pedestrians.",
+  "text": "Tik pėstieji."
+ },
+ {
+  "sv": "Mitt i körbanan.",
+  "en": "In the middle of the carriageway.",
+  "text": "Važiuojamosios dalies viduryje."
+ },
+ {
+  "sv": "På höger sida.",
+  "en": "On the right.",
+  "text": "Dešinėje pusėje."
+ },
+ {
+  "sv": "Mitt på vägen.",
+  "en": "In the middle of the road.",
+  "text": "Kelio viduryje."
+ },
+ {
+  "sv": "Cyklisten.",
+  "en": "The cyclist.",
+  "text": "Dviratininkas."
+ },
+ {
+  "sv": "Du som kör bil.",
+  "en": "You, the car driver.",
+  "text": "Jūs, automobilio vairuotojas."
+ },
+ {
+  "sv": "På vägrenen.",
+  "en": "On the shoulder.",
+  "text": "Kelkraštyje."
+ },
+ {
+  "sv": "Mitt på körbanan.",
+  "en": "In the middle of the carriageway.",
+  "text": "Važiuojamosios dalies viduryje."
+ },
+ {
+  "sv": "På valfri sida.",
+  "en": "On either side.",
+  "text": "Bet kurioje pusėje."
+ },
+ {
+  "sv": "Till höger.",
+  "en": "On the right.",
+  "text": "Dešinėje."
+ },
+ {
+  "sv": "Över mittlinjen.",
+  "en": "Across the centre line.",
+  "text": "Per vidurio liniją."
+ },
+ {
+  "sv": "Med helljus.",
+  "en": "With high beam.",
+  "text": "Įjungus tolimąsias šviesas."
+ },
+ {
+  "sv": "Alltid i mörker.",
+  "en": "Always in the dark.",
+  "text": "Visada tamsoje."
+ },
+ {
+  "sv": "Bara på motorväg.",
+  "en": "Only on motorways.",
+  "text": "Tik automagistralėje."
+ },
+ {
+  "sv": "Helljus.",
+  "en": "High beam.",
+  "text": "Tolimosios šviesos."
+ },
+ {
+  "sv": "Varningsblinkers.",
+  "en": "Hazard lights.",
+  "text": "Avarinė šviesos signalizacija."
+ },
+ {
+  "sv": "Dimljus.",
+  "en": "Fog lights.",
+  "text": "Rūko žibintai."
+ },
+ {
+  "sv": "Vid halka.",
+  "en": "On slippery roads.",
+  "text": "Kai slidu."
+ },
+ {
+  "sv": "Vid backning.",
+  "en": "When reversing.",
+  "text": "Važiuojant atbulomis."
+ },
+ {
+  "sv": "I dimma.",
+  "en": "In fog.",
+  "text": "Rūke."
+ },
+ {
+  "sv": "0,5 promille",
+  "en": "0.5 per mille",
+  "text": "0,5 promilės"
+ },
+ {
+  "sv": "0,1 promille",
+  "en": "0.1 per mille",
+  "text": "0,1 promilės"
+ },
+ {
+  "sv": "0,2 promille",
+  "en": "0.2 per mille",
+  "text": "0,2 promilės"
+ },
+ {
+  "sv": "1,0 promille",
+  "en": "1.0 per mille",
+  "text": "1,0 promilės"
+ },
+ {
+  "sv": "Olovlig körning",
+  "en": "Driving without a valid licence",
+  "text": "Vairavimas neturint tam teisės"
+ },
+ {
+  "sv": "Talar med läkaren",
+  "en": "Talk to your doctor",
+  "text": "Pasitarsiu su gydytoju"
+ },
+ {
+  "sv": "Halverar dosen",
+  "en": "Halve the dose",
+  "text": "Sumažinsiu dozę perpus"
+ },
+ {
+  "sv": "Minst 0,1",
+  "en": "At least 0.1",
+  "text": "Bent 0,1"
+ },
+ {
+  "sv": "Minst 0,5",
+  "en": "At least 0.5",
+  "text": "Bent 0,5"
+ },
+ {
+  "sv": "Minst 0,8",
+  "en": "At least 0.8",
+  "text": "Bent 0,8"
+ },
+ {
+  "sv": "Minst 1,0",
+  "en": "At least 1.0",
+  "text": "Bent 1,0"
+ },
+ {
+  "sv": "0,8 och 0,1",
+  "en": "0.8 and 0.1",
+  "text": "0,8 ir 0,1"
+ },
+ {
+  "sv": "0,5 och 0,1",
+  "en": "0.5 and 0.1",
+  "text": "0,5 ir 0,1"
+ },
+ {
+  "sv": "0,8 och 0,5",
+  "en": "0.8 and 0.5",
+  "text": "0,8 ir 0,5"
+ },
+ {
+  "sv": "0,5 och 0,3",
+  "en": "0.5 and 0.3",
+  "text": "0,5 ir 0,3"
+ },
+ {
+  "sv": "Det senaste året",
+  "en": "The past year",
+  "text": "Per pastaruosius metus"
+ },
+ {
+  "sv": "Två år",
+  "en": "Two years",
+  "text": "Dveji metai"
+ },
+ {
+  "sv": "Ett år",
+  "en": "One year",
+  "text": "Vieni metai"
+ },
+ {
+  "sv": "Fem år",
+  "en": "Five years",
+  "text": "Penkeri metai"
+ },
+ {
+  "sv": "Sex månader",
+  "en": "Six months",
+  "text": "Šeši mėnesiai"
+ },
+ {
+  "sv": "Ingen prövotid",
+  "en": "No probationary period",
+  "text": "Bandomojo laikotarpio nėra"
+ },
+ {
+  "sv": "Hela tiden",
+  "en": "All of it",
+  "text": "Visą laikotarpį"
+ },
+ {
+  "sv": "Halva tiden",
+  "en": "Half of it",
+  "text": "Pusę laikotarpio"
+ },
+ {
+  "sv": "Ingen tid",
+  "en": "None of it",
+  "text": "Nė kiek"
+ },
+ {
+  "sv": "Minst 24 år.",
+  "en": "At least 24.",
+  "text": "Bent 24 metų."
+ },
+ {
+  "sv": "Minst 18 år.",
+  "en": "At least 18.",
+  "text": "Bent 18 metų."
+ },
+ {
+  "sv": "Minst 21 år.",
+  "en": "At least 21.",
+  "text": "Bent 21 metų."
+ },
+ {
+  "sv": "Minst två år",
+  "en": "At least two years",
+  "text": "Bent dvejus metus"
+ },
+ {
+  "sv": "Minst fem år",
+  "en": "At least five years",
+  "text": "Bent penkerius metus"
+ },
+ {
+  "sv": "Minst tre år",
+  "en": "At least three years",
+  "text": "Bent trejus metus"
+ },
+ {
+  "sv": "15 år",
+  "en": "15 years",
+  "text": "15 metų"
+ },
+ {
+  "sv": "18 år",
+  "en": "18 years",
+  "text": "18 metų"
+ },
+ {
+  "sv": "16 år",
+  "en": "16 years",
+  "text": "16 metų"
+ },
+ {
+  "sv": "Ingen av er",
+  "en": "Neither of you",
+  "text": "Nė vienas iš jūsų"
+ },
+ {
+  "sv": "Bara handledaren",
+  "en": "Just your supervisor",
+  "text": "Tik vairavimo mokytojas"
+ },
+ {
+  "sv": "En viss bil",
+  "en": "A particular car",
+  "text": "Konkrečiam automobiliui"
+ },
+ {
+  "sv": "En viss elev",
+  "en": "A particular learner",
+  "text": "Konkrečiam mokiniui"
+ },
+ {
+  "sv": "Olovlig körning",
+  "en": "Unlicensed driving",
+  "text": "Vairavimas neturint tam teisės"
+ },
+ {
+  "sv": "Att köra taxi",
+  "en": "Running a taxi service",
+  "text": "Taksi vairuotojo darbu"
+ },
+ {
+  "sv": "Du som elev",
+  "en": "You as the learner",
+  "text": "Jūs, mokinys"
+ },
+ {
+  "sv": "Handledaren",
+  "en": "The supervisor",
+  "text": "Vairavimo mokytojas"
+ },
+ {
+  "sv": "Ni båda",
+  "en": "Both of you",
+  "text": "Jūs abu"
+ },
+ {
+  "sv": "Den blir längre.",
+  "en": "It gets longer.",
+  "text": "Pailgėja."
+ },
+ {
+  "sv": "Den blir kortare.",
+  "en": "It gets shorter.",
+  "text": "Sutrumpėja."
+ },
+ {
+  "sv": "Starkt kaffe",
+  "en": "Strong coffee",
+  "text": "Stipri kava"
+ },
+ {
+  "sv": "En kall dusch",
+  "en": "A cold shower",
+  "text": "Šaltas dušas"
+ },
+ {
+  "sv": "En rask promenad",
+  "en": "A brisk walk",
+  "text": "Spartus pasivaikščiojimas"
+ },
+ {
+  "sv": "0 promille",
+  "en": "0 per mille",
+  "text": "0 promilių"
+ },
+ {
+  "sv": "0,3 promille",
+  "en": "0.3 per mille",
+  "text": "0,3 promilės"
+ },
+ {
+  "sv": "0,6 promille",
+  "en": "0.6 per mille",
+  "text": "0,6 promilės"
+ },
+ {
+  "sv": "114 14",
+  "en": "114 14",
+  "text": "114 14"
+ },
+ {
+  "sv": "112",
+  "en": "112",
+  "text": "112"
+ },
+ {
+  "sv": "1177",
+  "en": "1177",
+  "text": "1177"
+ },
+ {
+  "sv": "1 månad",
+  "en": "1 month",
+  "text": "1 mėnuo"
+ },
+ {
+  "sv": "3 månader",
+  "en": "3 months",
+  "text": "3 mėnesiai"
+ },
+ {
+  "sv": "Klockan 03–06",
+  "en": "3–6 a.m.",
+  "text": "03–06 val."
+ },
+ {
+  "sv": "Klockan 09–12",
+  "en": "9 a.m.–noon",
+  "text": "09–12 val."
+ },
+ {
+  "sv": "Klockan 18–21",
+  "en": "6–9 p.m.",
+  "text": "18–21 val."
+ },
+ {
+  "sv": "Avslutar samtalet",
+  "en": "End the call",
+  "text": "Baigsiu pokalbį"
+ },
+ {
+  "sv": "Pratar tystare",
+  "en": "Speak more quietly",
+  "text": "Kalbėsiu tyliau"
+ },
+ {
+  "sv": "0,0 promille",
+  "en": "0.0 per mille",
+  "text": "0,0 promilės"
+ },
+ {
+  "sv": "0,8 promille",
+  "en": "0.8 per mille",
+  "text": "0,8 promilės"
+ },
+ {
+  "sv": "1,5 promille",
+  "en": "1.5 per mille",
+  "text": "1,5 promilės"
+ },
+ {
+  "sv": "4 mm",
+  "en": "4 mm",
+  "text": "4 mm"
+ },
+ {
+  "sv": "Hela året",
+  "en": "All year",
+  "text": "Visus metus"
+ },
+ {
+  "sv": "Bara M+S",
+  "en": "Just M+S",
+  "text": "Tik M+S"
+ },
+ {
+  "sv": "Ja, i rullande kö",
+  "en": "Yes, in slow-moving traffic",
+  "text": "Taip, judančioje automobilių eilėje"
+ },
+ {
+  "sv": "Ja, under 50 km/h",
+  "en": "Yes, under 50 km/h",
+  "text": "Taip, važiuojant lėčiau nei 50 km/h"
+ },
+ {
+  "sv": "Minst 5 meter",
+  "en": "At least 5 m",
+  "text": "Bent 5 m"
+ },
+ {
+  "sv": "Minst 20 meter",
+  "en": "At least 20 m",
+  "text": "Bent 20 m"
+ },
+ {
+  "sv": "10 meter",
+  "en": "10 m",
+  "text": "10 m"
+ },
+ {
+  "sv": "20 meter",
+  "en": "20 m",
+  "text": "20 m"
+ },
+ {
+  "sv": "30 meter",
+  "en": "30 m",
+  "text": "30 m"
+ },
+ {
+  "sv": "50 meter",
+  "en": "50 m",
+  "text": "50 m"
+ },
+ {
+  "sv": "Ja, på kvällen",
+  "en": "Yes, in the evening",
+  "text": "Taip, vakare"
+ },
+ {
+  "sv": "Ja, om du blinkar",
+  "en": "Yes, with hazard lights on",
+  "text": "Taip, jei rodote posūkio signalą"
+ },
+ {
+  "sv": "Bara på natten",
+  "en": "Only at night",
+  "text": "Tik naktį"
+ },
+ {
+  "sv": "Det är valfritt",
+  "en": "It is optional",
+  "text": "Galite pasirinkti"
+ },
+ {
+  "sv": "Beror på skylten",
+  "en": "Depends on the sign",
+  "text": "Priklauso nuo ženklo"
+ },
+ {
+  "sv": "Den största bilen",
+  "en": "The biggest car",
+  "text": "Didžiausias automobilis"
+ },
+ {
+  "sv": "När du kör in",
+  "en": "When you enter",
+  "text": "Įvažiuojant"
+ },
+ {
+  "sv": "Hela vägen runt",
+  "en": "All the way round",
+  "text": "Visą laiką važiuojant ratu"
+ },
+ {
+  "sv": "Exakt 10 km/h",
+  "en": "Exactly 10 km/h",
+  "text": "Lygiai 10 km/h"
+ },
+ {
+  "sv": "Skyltad hastighet",
+  "en": "The posted speed",
+  "text": "Ženkle nurodytu greičiu"
+ },
+ {
+  "sv": "Ja, alltid",
+  "en": "Yes, always",
+  "text": "Taip, visada"
+ },
+ {
+  "sv": "Bara i tätort",
+  "en": "Only in built-up areas",
+  "text": "Tik gyvenvietėje"
+ },
+ {
+  "sv": "Skylten",
+  "en": "The sign",
+  "text": "Kelio ženklas"
+ },
+ {
+  "sv": "Trafiksignalen",
+  "en": "The traffic light",
+  "text": "Šviesoforo signalas"
+ },
+ {
+  "sv": "Högerregeln",
+  "en": "The right-hand rule",
+  "text": "Dešinės rankos taisyklė"
+ },
+ {
+  "sv": "Den som är först",
+  "en": "Whoever is first",
+  "text": "Tas, kuris atvyko pirmas"
+ },
+ {
+  "sv": "Rött ljus",
+  "en": "The red light",
+  "text": "Raudonas šviesoforo signalas"
+ },
+ {
+  "sv": "Polisens tecken",
+  "en": "The officer's signal",
+  "text": "Policininko signalas"
+ },
+ {
+  "sv": "Du måste stanna",
+  "en": "You must stop",
+  "text": "Privalote sustoti"
+ },
+ {
+  "sv": "Väjningsplikt",
+  "en": "Give way (väjningsplikt)",
+  "text": "Duoti kelią"
+ },
+ {
+  "sv": "Stopplikt",
+  "en": "Stop (stopplikt)",
+  "text": "Važiuoti nesustojus draudžiama"
+ },
+ {
+  "sv": "Huvudled",
+  "en": "Priority road (huvudled)",
+  "text": "Pagrindinis kelias"
+ },
+ {
+  "sv": "Cirkulationsplats",
+  "en": "Roundabout (cirkulationsplats)",
+  "text": "Žiedinė sankryža"
+ },
+ {
   "sv": "Övergångsställe",
   "en": "Pedestrian crossing (övergångsställe)",
   "text": "Pėsčiųjų perėja"
