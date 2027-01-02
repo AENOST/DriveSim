@@ -20,8 +20,8 @@ I.LANGUAGES.forEach(l => {
 });
 ok(I.isAvailable('sv') && I.isAvailable('en'), 'sv and en are available');
 eq(I.find('ar').dir, 'rtl', 'Arabic is right-to-left');
-ok(['uk', 'ar'].every(c => I.find(c)), 'Ukrainian and Arabic are registered (first planned additions)');
-ok(!I.isAvailable('ar') && !I.isAvailable('uk') && !I.isAvailable('xx'), 'planned/unknown languages are not selectable');
+ok(!I.isAvailable('xx'), 'an unknown language is not selectable');
+I.find('ar').status = 'planned'; ok(!I.isAvailable('ar'), 'a planned language is not selectable');
 eq(I.dirOf('ar'), 'rtl', 'dirOf ar'); eq(I.dirOf('sv'), 'ltr', 'dirOf sv'); eq(I.dirOf('zz'), 'ltr', 'dirOf unknown falls back to default direction');
 ok(I.FALLBACK.every(c => I.isAvailable(c)) && I.isAvailable(I.DEFAULT), 'fallback chain and default are complete languages');
 
@@ -37,9 +37,10 @@ eq(I.pick(['a'], 'sv'), ['a'], 'arrays pass through'); eq(I.pick({}, 'sv'), '', 
 // ---- startup language
 eq(I.detect('en', ['sv-SE']), 'en', 'saved choice wins');
 eq(I.detect('ar', ['sv-SE']), 'sv', 'saved but unavailable (planned) language is ignored');
+I.find('ar').status = 'draft';
 eq(I.detect(undefined, ['en-GB', 'sv']), 'en', 'browser language en-GB → en');
 eq(I.detect(undefined, ['de-DE', 'sv-SE']), 'sv', 'skips unsupported languages, takes the next');
-eq(I.detect(undefined, ['ar-EG']), 'sv', 'planned browser language → default');
+eq(I.detect(undefined, ['ar-EG']), 'sv', 'a draft browser language → default');
 eq(I.detect(undefined, []), 'sv', 'no info → default'); eq(I.detect('<script>', undefined), 'sv', 'garbage saved value → default');
 
 // ---- every selectable language has EVERY text in the app (this is what makes adding a language safe)
@@ -89,10 +90,8 @@ I.LANGUAGES.filter(l => I.isAvailable(l.code) && I.needsPack(l.code)).forEach(l 
   coverage[l.code] = Math.round(100 * c.done / c.total);
 });
 // drafts are offered, but never chosen for anyone
-const ukr = I.find('uk'), was = ukr.status; ukr.status = 'draft';
 eq(I.detect(undefined, ['uk-UA']), 'sv', 'a draft is not picked from the browser language');
 eq(I.detect('uk', []), 'uk', 'a draft the learner chose is kept');
-ukr.status = was;
 // no stray language keys inside the data (typos like "se" or "eng")
 all.forEach(x => Object.keys(x.text).forEach(k => ok(I.find(k), `${x.path}: unknown language key "${k}"`)));
 
@@ -127,4 +126,4 @@ const used = new Set(Array.from(appSrc.matchAll(/\bui\('([A-Za-z]+)'\)/g)).map(m
 ok(used.size > 10, 'found ui() keys in app.js');
 used.forEach(k => ok(D.UI[k] !== undefined, `app.js uses ui('${k}') but D.UI.${k} does not exist`));
 
-console.log(`✔ i18n OK – ${n} assertions; ${all.length} texts; coverage ` + I.LANGUAGES.map(l => `${l.code} ${coverage[l.code]}%${l.status === 'planned' ? ' (planned)' : ''}`).join(', '));
+console.log(`✔ i18n OK – ${n} assertions; ${all.length} texts; coverage ` + I.LANGUAGES.map(l => `${l.code} ${coverage[l.code]}%${l.status === 'complete' ? '' : ` (${l.status})`}`).join(', '));

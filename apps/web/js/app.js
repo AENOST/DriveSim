@@ -370,6 +370,7 @@
       <section class="setcard" aria-labelledby="langhead">
         <h3 id="langhead">${ui('language')}</h3>
         <p class="hint">${ui('languageHint')}</p>
+        ${I.LANGUAGES.some(l => I.isDraft(l.code)) ? `<p class="hint" data-draft-note>${ui('draftNote')}</p>` : ''}
         <div class="langlist" role="radiogroup" aria-labelledby="langhead">
           ${I.LANGUAGES.map(l => {
             const on = l.code === lang, can = I.isAvailable(l.code);

@@ -13,8 +13,27 @@
   const LANGUAGES = [
     { code: 'sv', name: 'Svenska', english: 'Swedish', dir: 'ltr', status: 'complete' },
     { code: 'en', name: 'English', english: 'English', dir: 'ltr', status: 'complete' },
-    { code: 'uk', name: 'Українська', english: 'Ukrainian', dir: 'ltr', status: 'planned' },
-    { code: 'ar', name: 'العربية', english: 'Arabic', dir: 'rtl', status: 'planned' }
+    { code: 'uk', name: 'Українська', english: 'Ukrainian', dir: 'ltr', status: 'draft' },
+    { code: 'pl', name: 'Polski', english: 'Polish', dir: 'ltr', status: 'draft' },
+    { code: 'ar', name: 'العربية', english: 'Arabic', dir: 'rtl', status: 'draft' },
+    { code: 'sq', name: 'Shqip', english: 'Albanian', dir: 'ltr', status: 'draft' },
+    { code: 'bs', name: 'Bosanski', english: 'Bosnian', dir: 'ltr', status: 'draft' },
+    { code: 'hr', name: 'Hrvatski', english: 'Croatian', dir: 'ltr', status: 'draft' },
+    { code: 'sr', name: 'Српски', english: 'Serbian', dir: 'ltr', status: 'draft' },
+    { code: 'fi', name: 'Suomi', english: 'Finnish', dir: 'ltr', status: 'draft' },
+    { code: 'fr', name: 'Français', english: 'French', dir: 'ltr', status: 'draft' },
+    { code: 'fa', name: 'فارسی', english: 'Persian', dir: 'rtl', status: 'draft' },
+    { code: 'ru', name: 'Русский', english: 'Russian', dir: 'ltr', status: 'draft' },
+    { code: 'so', name: 'Soomaali', english: 'Somali', dir: 'ltr', status: 'draft' },
+    { code: 'ckb', name: 'کوردیی سۆرانی', english: 'Central Kurdish', dir: 'rtl', status: 'draft' },
+    { code: 'es', name: 'Español', english: 'Spanish', dir: 'ltr', status: 'draft' },
+    { code: 'es-CO', name: 'Español (Colombia)', english: 'Spanish (Colombia)', dir: 'ltr', status: 'draft' },
+    { code: 'th', name: 'ไทย', english: 'Thai', dir: 'ltr', status: 'draft' },
+    { code: 'ti', name: 'ትግርኛ', english: 'Tigrinya', dir: 'ltr', status: 'draft' },
+    { code: 'tr', name: 'Türkçe', english: 'Turkish', dir: 'ltr', status: 'draft' },
+    { code: 'de', name: 'Deutsch', english: 'German', dir: 'ltr', status: 'draft' },
+    { code: 'prs', name: 'دری', english: 'Dari', dir: 'rtl', status: 'draft' },
+    { code: 'hi', name: 'हिन्दी', english: 'Hindi', dir: 'ltr', status: 'draft' }
   ];
 
   const DEFAULT = 'sv';
