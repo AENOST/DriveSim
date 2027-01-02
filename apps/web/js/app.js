@@ -645,7 +645,7 @@
     const learner = PR.getLearner();
     setDashboardScreen(dashboardView);
     if (dashboardView === 'home') { app.innerHTML = ST.landing(learner); return; }
-    if (dashboardView === 'simulator') { app.innerHTML = ST.simulator(); return; }
+    if (dashboardView === 'simulator') { app.innerHTML = ST.simulator(learner); return; }
     if (dashboardView === 'stats') {
       app.innerHTML = ST.statsPage(learner);
       const tabs = app.querySelector('.st-tabs');

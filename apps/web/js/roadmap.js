@@ -222,7 +222,7 @@
     ensureRoadmap(); showFuel();
     const next = RM.nextUp(roadmap, (l && l.levels) || {}), cls = `ck-start${wide ? ' ck-wide' : ''}`;
     if (!next) return `<button type="button" class="${cls}" data-mode="roadmap"><span class="visually-hidden">${R('allDone')}</span><span>${R('showMap')}</span></button>`;
-    return `<button type="button" class="${cls}" data-rmgo="${next.id}">${root.DSStart.icon('play')}<span class="visually-hidden">${R('continue')}: ${areaName(next.area)} </span>
+    return `<button type="button" class="${cls}" data-rmgo="${next.id}"${next.kind === 'exam' ? ' data-long' : ''}>${root.DSStart.icon('play')}<span class="visually-hidden">${R('continue')}: ${areaName(next.area)} </span>
       <span>${next.kind === 'exam' ? R('examTitle') : `${R('level')} ${next.index + 1}`}</span>${wide ? '' : `<small>${next.itemIds.length} ${R('questionsShort')}</small>`}</button>`;
   }
 

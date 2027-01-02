@@ -750,6 +750,7 @@
       statsCard: T('Din statistik', 'Your statistics'), statsDesc: T('Följ din utveckling', 'Track your progress'),
       streak: T('Din streak', 'Your streak'), day: T('dag', 'day'), days: T('dagar', 'days'),
       nextLevel: T('Din nivå', 'Your level'), noStreak: T('Börja idag', 'Start today'),
+      simNewest: T('Senast öppnad', 'Opened last'),
       simComing: T('3D-körsimulatorn är under utveckling.', 'The 3D driving simulator is in development.'),
       simAvailable: T('Redan nu kan du träna på korsningar och se trafikreglerna i praktiken.', 'You can already practise junctions and see the road rules in action.'),
       simLessons: T('Lektioner i 3D-spelet', 'Lessons in the 3D game'), simPictures: T('Bilder från spelet.', 'Pictures from the game.'),
