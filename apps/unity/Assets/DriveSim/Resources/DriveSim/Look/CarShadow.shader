@@ -16,15 +16,16 @@ Shader "DriveSim/CarShadow"
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 3.0
+            #pragma multi_compile_fog
             #include "UnityCG.cginc"
             #include "DriveSimLook.cginc"
             half _Strength;
             struct appdata { float4 vertex : POSITION; float2 at : TEXCOORD0; float2 half_ : TEXCOORD1; float2 front : TEXCOORD2; float2 rear : TEXCOORD3; };
-            struct v2f { float4 pos : SV_POSITION; float2 at : TEXCOORD0; float4 size : TEXCOORD1; float2 rear : TEXCOORD2; float fade : TEXCOORD3; };
+            struct v2f { float4 pos : SV_POSITION; float2 at : TEXCOORD0; float4 size : TEXCOORD1; float2 rear : TEXCOORD2; float fade : TEXCOORD3; UNITY_FOG_COORDS(4) };
             v2f vert (appdata v)
             {
                 v2f o; float3 wp = mul(unity_ObjectToWorld, v.vertex).xyz; o.pos = UnityObjectToClipPos(v.vertex);
-                o.at = v.at; o.size = float4(v.half_, v.front); o.rear = v.rear; o.fade = saturate(2.0 - distance(wp, _WorldSpaceCameraPos) / 60.0); return o;
+                o.at = v.at; o.size = float4(v.half_, v.front); o.rear = v.rear; o.fade = saturate(2.0 - distance(wp, _WorldSpaceCameraPos) / 60.0); UNITY_TRANSFER_FOG(o, o.pos); return o;
             }
             float Box(float2 p, float2 b, float r) { float2 d = abs(p) - b + r; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r; }
             float4 frag (v2f i) : SV_Target
@@ -34,7 +35,7 @@ Shader "DriveSim/CarShadow"
                 float d = min(Box(p - float2(0, i.size.w), tyre, 0.04), Box(p - float2(0, i.rear.x), tyre, 0.04));
                 float touch = 1.0 - smoothstep(-0.02, 0.20, d); touch *= touch;
                 float dark = 1.0 - (1.0 - 0.72 * under) * (1.0 - 0.75 * touch);
-                return float4((1.0 - _Strength * dark * i.fade * (1.0 - 0.25 * _DSWeather.x)).xxx, 1);
+                float4 c = float4((1.0 - _Strength * dark * i.fade * (1.0 - 0.25 * _DSWeather.x)).xxx, 1); UNITY_APPLY_FOG_COLOR(i.fogCoord, c, float4(1, 1, 1, 1)); return c;
             }
             ENDCG
         }

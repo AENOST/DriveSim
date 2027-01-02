@@ -13,12 +13,13 @@ Shader "DriveSim/LampCone"
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 3.0
+            #pragma multi_compile_fog
             #include "UnityCG.cginc"
             #include "DriveSimLook.cginc"
             float4 _DSCone[48];      // xyz the lamp, w how strong (0 = not used)
             float4 _DSConeLook;      // x strength, y the cone's radius per metre down
             struct appdata { float4 vertex : POSITION; float2 which : TEXCOORD0; };
-            struct v2f { float4 pos : SV_POSITION; float3 wp : TEXCOORD0; float4 lamp : TEXCOORD1; };
+            struct v2f { float4 pos : SV_POSITION; float3 wp : TEXCOORD0; float4 lamp : TEXCOORD1; UNITY_FOG_COORDS(2) };
             v2f vert (appdata v)
             {
                 // vertex: x and z round a circle of radius 1, y 0 at the lamp, 1 at the road
@@ -28,7 +29,7 @@ Shader "DriveSim/LampCone"
                 float3 e = _WorldSpaceCameraPos - lamp.xyz; float out_ = length(e.xz) - max(-e.y, 0.0) * _DSConeLook.y;
                 lamp.w *= saturate(out_ / 3.0); o.lamp = lamp; o.wp = wp;
                 o.pos = lamp.w > 0.001 ? mul(UNITY_MATRIX_VP, float4(wp, 1)) : float4(2, 2, 2, 1);
-                return o;
+                UNITY_TRANSFER_FOG(o, o.pos); return o;
             }
             float4 frag (v2f i) : SV_Target
             {
@@ -46,7 +47,7 @@ Shader "DriveSim/LampCone"
                 }
                 float light = sum / N * end * i.lamp.w * _DSConeLook.x;
                 light *= saturate(2.0 - length(i.wp - _WorldSpaceCameraPos) / 110.0);
-                return float4(_DSLampColour.rgb * light, 0);
+                float4 c = float4(_DSLampColour.rgb * light, 0); UNITY_APPLY_FOG_COLOR(i.fogCoord, c, float4(0, 0, 0, 0)); return c;   // the fog hides it: added light goes to nothing
             }
             ENDCG
         }
