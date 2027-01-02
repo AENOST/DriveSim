@@ -100,7 +100,7 @@ namespace DriveSim.Game
 
             // Over the whole screen (Kirill, 2027-01-02): the verdict and what to do next on the left, what happened on the right.
             GUI.depth = EndDepth;
-            GameUI.Backdrop(0.97f);
+            GameUI.Backdrop(1f);
             Area = new Rect(0f, 0f, Screen.width, Screen.height);
             Rect all = EndPage, left = new Rect(all.x, all.y, u * EndLeftUnits, EndButtons.y - all.y - u * 0.8f);
             Verdict(left, sv, u);
