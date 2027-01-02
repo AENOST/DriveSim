@@ -775,3 +775,37 @@ html[data-theme="light"] body:not([data-dashboard-view="home"]) #fuel[data-level
   .st-next { display: flex; flex-direction: column; }
   .st-next .primary { margin-top: auto; }
 }
+
+/* ─── A landscape behind every page ────────────────────────────────────────
+   One scene per page, the same evening as the photo on Home: forest, town,
+   mountain road, lake. Rounds and tests have none, so nothing competes with
+   the question. The scene lies at the top and fades into the page. */
+body[data-dashboard-view="theory"] { --scene: url("../assets/dashboard/bg-theory-dark.svg"); }
+body[data-dashboard-view="simulator"] { --scene: url("../assets/dashboard/bg-simulator-dark.svg"); }
+body[data-dashboard-view="stats"] { --scene: url("../assets/dashboard/bg-stats-dark.svg"); }
+body:has(#app > .settings) { --scene: url("../assets/dashboard/bg-profile-dark.svg"); }
+html[data-theme="light"] body[data-dashboard-view="theory"] { --scene: url("../assets/dashboard/bg-theory-light.svg"); }
+html[data-theme="light"] body[data-dashboard-view="simulator"] { --scene: url("../assets/dashboard/bg-simulator-light.svg"); }
+html[data-theme="light"] body[data-dashboard-view="stats"] { --scene: url("../assets/dashboard/bg-stats-light.svg"); }
+html[data-theme="light"] body:has(#app > .settings) { --scene: url("../assets/dashboard/bg-profile-light.svg"); }
+body:is([data-dashboard-view="theory"], [data-dashboard-view="simulator"], [data-dashboard-view="stats"]),
+body:has(#app > .settings) { position: relative; }
+body:is([data-dashboard-view="theory"], [data-dashboard-view="simulator"], [data-dashboard-view="stats"])::before,
+body:has(#app > .settings)::before {
+  position: absolute; inset: 0 0 auto; height: 360px; opacity: 1;
+  background: var(--scene) 62% 100% / cover no-repeat;
+  -webkit-mask: linear-gradient(#000 72%, transparent); mask: linear-gradient(#000 72%, transparent);
+}
+body[data-dashboard-view="simulator"]::before { height: 310px; }
+body:has(#app > .settings)::before { height: 292px; }
+body[data-dashboard-view="simulator"] main { padding-top: 130px; }
+.dash-page-head { margin-block-end: 84px; }
+.settings > .setbar { margin-block-end: 84px; }
+.dash-page-head p { color: var(--ink); }
+@media (max-width: 820px) {
+  body:is([data-dashboard-view="theory"], [data-dashboard-view="stats"])::before { height: 250px; }
+  body:has(#app > .settings)::before { height: 222px; background-size: auto 256px; }
+  body[data-dashboard-view="simulator"]::before { height: 215px; }
+  body[data-dashboard-view="simulator"] main { padding-top: 84px; }
+  .dash-page-head, .settings > .setbar { margin-block-end: 58px; }
+}
