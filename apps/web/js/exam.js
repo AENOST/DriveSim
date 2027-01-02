@@ -232,7 +232,7 @@
     const ended = saved && (expired(saved) || saved.submitting);
     ctx.app.innerHTML = `<section class="exintro">
       <button class="ghost" data-ex="menu"><span class="arrow" aria-hidden="true">←</span> ${E('toMenu')}</button>
-      <h2>🎓 ${E('title')}</h2>
+      <h2 class="iconhead">${window.DSStart.icon('exam')} ${E('title')}</h2>
       <ul class="rules">${D.UI.ex.rules.map(r => `<li>${tx(r)}</li>`).join('')}</ul>
       <p class="note">${E('notOfficial')}</p>
       ${small ? `<p class="note">${E('smallBank')}</p>` : ''}
@@ -377,7 +377,7 @@
       ${r.lost ? `<p class="note" data-exlost="${r.lost}">${E('lostAnswers').replace('{n}', r.lost)}</p>` : ''}
       ${r.previous ? `<p class="note">${E('previousAnswers').replace('{n}', r.previous)}</p>` : ''}
       <p class="muted" data-exverified>${E('verified')}</p>
-      <h2 class="${r.pass ? 'pass' : 'fail'}">${r.pass ? '✅ ' + E('resultPass') : E('resultFail')}</h2>
+      <h2 class="${r.pass ? 'pass' : 'fail'}">${r.pass ? E('resultPass') : E('resultFail')}</h2>
       <p class="bigscore"><b>${r.correct}</b> ${E('score')} ${r.total} · ${r.percent}%</p>
       <p class="muted">${E('passMark')} ${r.passMark}/${r.total} · ${E('timeUsed')} ${fmt(used)}</p>
       <section class="areas"><h3>${E('byArea')}</h3>${Core.AREAS.filter(a => r.byArea[a]).map(a => {

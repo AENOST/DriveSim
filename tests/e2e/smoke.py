@@ -33,7 +33,9 @@ with sync_playwright() as p:
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(url); pg.wait_for_timeout(400)
-    check('starts in Swedish from browser locale', pg.evaluate('document.documentElement.lang') == 'sv' and 'Spela' in pg.inner_text('#app'))
+    check('starts in Swedish from browser locale', pg.evaluate('document.documentElement.lang') == 'sv' and 'Provläge' in pg.inner_text('#app'))
+    card = pg.query_selector('.nextcard [data-rmgo]')
+    check('theory opens with one large card for the next roadmap level', card is not None and pg.evaluate("document.querySelector('.nextcard').getBoundingClientRect().top < document.querySelector('.modes').getBoundingClientRect().top"))
 
     setpage(pg, 'app')
     opts = pg.locator('.langopt')

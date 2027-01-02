@@ -52,7 +52,7 @@ These come from `CLAUDE.md` §4. The tests check most of them.
 1. **No number without data.** `data-rmbest` exists only on levels that were actually played. Never
    draw a percentage, bar or star on a level that has no `data-rmbest`. An unplayed level has no score,
    not 0%.
-2. **Locked must not be told by colour alone.** The baseline uses dashes plus a 🔒 as well as colour.
+2. **Locked must not be told by colour alone.** The baseline uses dashes plus a lock icon (`.rm-lock`) as well as colour.
    Keep at least one non-colour cue. The button is also `disabled`, and its `aria-label` carries the
    status.
 3. **A score below the pass mark must not look like a pass.** A failed attempt keeps

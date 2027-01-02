@@ -99,7 +99,7 @@
     const m = MODES[kind];
     ctx.app.innerHTML = `<section class="exintro prmode">
       <button class="ghost" data-pr="menu"><span class="arrow" aria-hidden="true">←</span> ${P('toMenu')}</button>
-      <h2>${kind === 'weak' ? '🎯 ' + P('weakTitle') : '⚡ ' + P('blitzTitle')}</h2>
+      <h2 class="iconhead">${kind === 'weak' ? root.DSStart.icon('weak') + ' ' + P('weakTitle') : root.DSStart.icon('blitz') + ' ' + P('blitzTitle')}</h2>
       <ul class="rules">${D.UI.pr[kind === 'weak' ? 'weakRules' : 'blitzRules'].map(r => `<li>${tx(r)}</li>`).join('')}</ul>
       ${kind === 'weak' ? `<p class="note">${due} ${P('dueNow')}</p>` : ''}
       <p class="note">${P('practiceOnly')}</p>
@@ -204,8 +204,9 @@
     const reached = ok >= Core.BLIXT.pass;
     ctx.app.innerHTML = `<section class="result exresult prresult">
       ${sess.timeUp ? `<p class="note">${P('timeUp')}</p>` : ''}
-      <h2 class="${blitz ? (reached ? 'pass' : 'fail') : ''}">${blitz ? (reached ? '✅ ' + P('blitzReached') : P('blitzMissed')) : P('weakDone')}</h2>
-      <p class="bigscore"><b>${ok}</b> ${P('scoreOf')} ${n} · ${Math.round((ok / n) * 100)}%</p>
+      ${root.DSStart.scoreRing(ok, n, Math.round((ok / n) * 100) + '%', blitz && reached)}
+      <h2 class="${blitz ? (reached ? 'pass' : 'fail') : ''}">${blitz ? (reached ? P('blitzReached') : P('blitzMissed')) : P('weakDone')}</h2>
+      <p class="bigscore sr"><b>${ok}</b> ${P('scoreOf')} ${n} · ${Math.round((ok / n) * 100)}%</p>
       ${blitz ? `<p class="muted">${P('passLevel')} ${Core.BLIXT.pass}/${n} · ${P('timeUsed')} ${fmt(Math.round((sess.endedAt - sess.startedAt) / 1000))}</p>` : ''}
       ${weakBlock()}
       ${readinessBlock(estimate)}

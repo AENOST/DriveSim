@@ -91,7 +91,7 @@
     const pctGoal = Math.min(100, Math.round((d.today / d.goal) * 100));
     const streakText = d.streak === 0
       ? `<span class="muted">${S('streakNone')}</span>`
-      : `<b class="flame">🔥 ${d.streak}</b> <span class="muted">${d.streak === 1 ? S('streakOne') : S('streakMany')}</span>`;
+      : `<b class="flame">${icon('flame')} ${d.streak}</b> <span class="muted">${d.streak === 1 ? S('streakOne') : S('streakMany')}</span>`;
     const right = est
       ? `<span class="sb-ready">${ctx.t(D.UI.start.stages[stage.id])} <b>${chance(est.probability)}</b></span>`
       : `<span class="sb-ready muted">${Math.max(0, L.MIN_ANSWERS_FOR_READINESS - L.readinessCount(learner, Bank.items))} ${S('lockedLeft')}</span>`;
@@ -151,7 +151,7 @@
         <div class="arow"><span>${label}${flag ? ` <small>${S('nextUp')}</small>` : ''}</span>
           <b>${a.enough ? pct(a.p) + '%' : `<span class="muted">${S('areaLocked')}</span>`}</b></div>
         <div class="prog"><i style="width:${a.enough ? pct(a.p) : 0}%"></i></div>
-        <small class="muted">${a.attempts} ${S('answers')} · ${a.items}</small>
+        <small class="muted">${a.attempts} ${S('answers')} · ${a.items} ${S('inBank')}</small>
       </li>`;
     }).join('');
 
@@ -176,6 +176,17 @@
     simulator: '<path d="M7.5 5h9a4 4 0 0 1 3.8 3l2 8c.7 3-2.4 4.7-4.4 2.8L15 16H9l-2.9 2.8c-2 1.9-5.1.2-4.4-2.8l2-8a4 4 0 0 1 3.8-3Z"/><path d="M7.5 8v6m-3-3h6m6-2h.1m3 3h.1" stroke="#151b37" stroke-width="2" stroke-linecap="round"/>',
     stats: '<rect x="2" y="13" width="5" height="9" rx="1"/><rect x="9.5" y="7" width="5" height="15" rx="1"/><rect x="17" y="2" width="5" height="20" rx="1"/>',
     profile: '<circle cx="12" cy="7" r="4.3"/><path d="M4.5 21v-2.4a7.5 7.5 0 0 1 15 0V21Z"/>',
+    // One line style for the whole app; emoji looked different on every phone.
+    exam: '<path d="M2 9.5 12 5l10 4.5L12 14Zm4.5 2.4v4.6c3 2.3 8 2.3 11 0v-4.6M22 9.5V15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>',
+    weak: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.5"/>',
+    blitz: '<path d="M13 2.5 5 13.5h6l-1 8 8-11h-6Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+    roadmap: '<circle cx="6" cy="18.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="5.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 18.5H16a3.2 3.2 0 0 0 0-6.5H8a3.2 3.2 0 0 1 0-6.5h7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    cross: '<path d="M9 2v7H2m13-7v7h7M9 22v-7H2m13 7v-7h7M12 2v3m0 14v3M2 12h3m14 0h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>',
+    quiz: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.3 9.5a2.7 2.7 0 1 1 3.9 2.4c-.8.4-1.2.9-1.2 1.8m0 3h.01" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+    signs: '<path d="M4 4h16l-8 13.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 17.5V22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    car: '<path d="M3 16v-3.5l2-1L7 7h10l2 4.5 2 1V16Zm3-4.5h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7.5" cy="16.5" r="2"/><circle cx="16.5" cy="16.5" r="2"/>',
+    flag: '<path d="M6 22V3m0 1h13l-3 4.5 3 4.5H6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/>',
     play: '<path d="M6 3.5a1 1 0 0 1 1.55-.84l13 8.5a1 1 0 0 1 0 1.68l-13 8.5A1 1 0 0 1 6 20.5Z"/>',
     go: '<path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
     flame: '<path d="M12.5 1.5c2.4 6.8-1 8.3-1 11 1.6-.7 2.7-2 3.1-4.1 3.3 2.8 5.2 5.4 5.2 8.3a7.8 7.8 0 1 1-15.6 0c0-3.1 1.8-5.8 4.4-8.6-.6 3 .3 4.3 1 5 .4-4.3 4-6.1 2.9-11.6Z"/>'
@@ -200,6 +211,10 @@
       account: 'profile', school: 'theory', teacher: 'stats', chat: 'message', app: 'gear', about: 'info'
     };
     return icon(glyphs[page] || 'info');
+  }
+  /** The score as a ring, for the result screens. The ring is the share of right answers, nothing else. */
+  function scoreRing(ok, n, label, pass) {
+    return `<div class="ring${pass ? ' pass' : ''}" style="--p:${n ? (ok / n) * 100 : 0}"><span>${ok}/${n}</span><small>${label}</small></div>`;
   }
   function summary(learner) {
     // Theory practice and cleared map levels count too - not only the original three mini-games (#95).
@@ -244,10 +259,18 @@
     </div>`;
   }
   function simulator() {
+    // Real pictures from the 3D game, and nothing here that looks playable but is not: the cards are not buttons.
     return `<section class="dash-sim-page">
-      <h2>${A('simulator')}</h2>
-      <p>${A('simComing')} ${A('simAvailable')}</p>
-      <button type="button" class="primary" data-mode="cross">${ctx.t(D.UI.modes.cross.name)} <span aria-hidden="true">→</span></button>
+      <div class="dash-sim-hero">
+        <h2>${A('simulator')}</h2>
+        <p>${A('simComing')} ${A('simAvailable')}</p>
+        <button type="button" class="primary" data-mode="cross">${ctx.t(D.UI.modes.cross.name)} <span aria-hidden="true">→</span></button>
+      </div>
+      <h3>${A('simLessons')}</h3>
+      <p class="muted">${A('simPictures')}</p>
+      <ul class="dash-sim-lessons">
+        ${['hidden', 'bus', 'fog', 'rain'].map(k => `<li><img src="assets/dashboard/game-${k}.webp" alt="" loading="lazy" decoding="async"><span>${ctx.t(D.UI.simLessons[k])}</span></li>`).join('')}
+      </ul>
     </section>`;
   }
 
@@ -279,5 +302,5 @@
     return w ? { label: ctx.t(Bank.areas[w.area]) || w.area, pct: pct(w.p) } : null;
   }
 
-  root.DSStart = { init, syncLabel, chance, top, bottom, weakestArea, aboutHtml: about, landing, navigation, simulator, sectionHead, settingsIcon, xpTotal };
+  root.DSStart = { init, syncLabel, chance, top, bottom, weakestArea, aboutHtml: about, landing, navigation, simulator, sectionHead, settingsIcon, xpTotal, icon, scoreRing };
 })(typeof window !== 'undefined' ? window : globalThis);
