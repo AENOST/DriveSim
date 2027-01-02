@@ -992,6 +992,11 @@
       RM.openAt(go.dataset.rmgo);
       return;
     }
+    // A stop on Home's piece of the map: make the roadmap the open page, and its own click handler opens the stop.
+    if (area !== 'roadmap' && e.target.closest('[data-rmhome] :is([data-rmlevel]:not(:disabled), [data-rmdriveopen])')) {
+      setDashboardScreen(false); inSettings = false; run = null; leaveArea(); if (board) { board.destroy(); board = null; } area = 'roadmap';
+      return;
+    }
     const m = e.target.closest('[data-mode]');
     if (m && ['exam', 'weak', 'blitz', 'roadmap'].includes(m.dataset.mode)) {
       setDashboardScreen(false);

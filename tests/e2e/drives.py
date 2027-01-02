@@ -22,7 +22,7 @@ def learner(levels):
 
 
 def drives(pg):
-    pg.wait_for_selector('[data-rmhome] [data-rmdrive]')
+    pg.wait_for_selector('[data-rmhome] [data-rmdrive]', state='attached')  # read out to screen readers; the map draws them
     return dict(pg.eval_on_selector_all('[data-rmhome] [data-rmchapter]',
         'els => els.map(e => { const d = e.querySelector("[data-rmdrive]"); return [e.dataset.rmchapter, d ? d.dataset.rmdrive : null]; })'))
 

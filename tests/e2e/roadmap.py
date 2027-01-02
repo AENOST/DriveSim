@@ -84,6 +84,7 @@ with sync_playwright() as p:
           pg.inner_text('[data-rmstep]:first-child [data-rmbest]') == '0%')
 
     # ---------- 3) passing opens exactly the next level
+    pg.evaluate("localStorage.removeItem('drivesim.fuel.v1')")  # the failed level used most of the day's fuel (tests/e2e/fuel.py)
     pg.click('[data-rmlevel="%s"]' % first); pg.wait_for_timeout(80)
     play_level(pg, right=True)
     check('a passed level says so with the real score', 'Nivån klarad' in pg.inner_text('.rmresult') and '100%' in pg.inner_text('.rmresult'))

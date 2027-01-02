@@ -639,7 +639,6 @@
     rm: {
       title: T('Din väg genom provet', 'Your path through the test'),
       homeTitle: T('Din körkortsresa', 'Your driving journey'),
-      homeScenarioNote: T('Körövningar låses upp längs vägen, efter nivåerna de hör till. De spelas i 3D-appen, som kommer senare.', 'Driving exercises unlock along the way, after the levels they belong to. They are played in the 3D app, which comes later.'),
       drive_none: T('Ingen körövning för det här området', 'No driving exercise for this area'),
       drive_planned: T('Körövning – kommer snart', 'Driving exercise – coming soon'),
       drive_locked: T('Körövning – låses upp längre fram i kapitlet', 'Driving exercise – unlocks later in the chapter'),
@@ -683,6 +682,13 @@
       nextUp: T('Nästa', 'Next up'),
       allDone: T('Alla nivåer klara. Kör gärna om dem eller gör ett provläge.', 'Every level done. Replay any of them, or try a mock test.'),
       showMap: T('Visa kartan', 'Show the map'),
+      fuelLeft: T('Tanken: {n} av {t} liter kvar i dag', 'Tank: {n} of {t} litres left today'),
+      fuelSpent: T('Felet drog 1 liter. {n} kvar i dag.', 'The mistake used 1 litre. {n} left today.'),
+      fuelRule: T('Varje fel drar 1 liter bränsle. Du har {n} av {t} kvar i dag.', 'Each mistake uses 1 litre of fuel. You have {n} of {t} left today.'),
+      fuelEmpty: T('Tanken är tom', 'The tank is empty'),
+      fuelTomorrow: T('Kartan öppnas igen i morgon, med full tank.', 'The map opens again tomorrow, with a full tank.'),
+      fuelFree: T('Fri övning och provläge drar inget bränsle.', 'Free practice and the mock test use no fuel.'),
+      fuelPractise: T('Öva fritt', 'Practise freely'),
       youAreHere: T('du är här', 'you are here')
     },
     settingsUi: {

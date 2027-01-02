@@ -17,6 +17,7 @@
   let roadmap = null;        // built once per page load — pure function of the (static) bank
   let levelById = null;
   let learner = L.emptyLearner();
+  let outOfFuel = false;     // the empty-tank page is open
   let introLevel = null;     // level id shown on the intro screen, or null
   let driveId = null;        // driving scenario shown on its own screen, or null
   let sess = null;           // { levelId, seed, itemIds, i, answers, startedAt, endedAt, done, view }
@@ -122,7 +123,7 @@
   }
 
   function map() {
-    learner = load();
+    learner = load(); outOfFuel = false; showFuel();
     introLevel = null; sess = null; driveId = null;
     const all = rows();
     const byLevel = new Map(all.map(r => [r.level.id, r]));
@@ -163,6 +164,18 @@
     return right > left ? left + .3 : left ? left - .3 : 0;
   }
 
+  /** Home: the bend of the map (8 stops) where the learner is now. Whole bends, so stops, road and scenery line up as on the map. */
+  function bendOf(current, byLevel) {
+    const c = roadmap.chapters.find(x => x.area === current.area), ls = c.levels.map(l => byLevel.get(l.id));
+    const stops = [];
+    ls.forEach(r => { stops.push([r.level.id, step(r, current.id)]); drivesAfter(r.level.id).forEach(d => stops.push([d.id, driveStop(d)])); });
+    const from = Math.floor(stops.findIndex(x => x[0] === current.id) / 8) * 8, bend = stops.slice(from, from + 8);
+    return `<div class="rmmap rm-home-bend" data-rmmap><ol class="rm-route"><li class="rm-chapter" data-rmchapter="${c.area}" data-rmchapter-state="${chapterState(ls)}">
+      <h3 class="rm-chapter-head">${areaName(c.area)} <small>${ls.filter(r => r.status === 'completed').length}/${ls.length}</small></h3>
+      <ol class="rm-steps" style="--rm-art:${artCycles(bend.length)}">${bend.map(x => x[1]).join('')}</ol>
+    </li></ol></div>`;
+  }
+
   /** The start-page strip: the same route in one line per chapter, and a way straight back in. Shown only
    * once a level has been played on Theory/Statistics; on Home the route is the main entry even for a new learner. */
   function homeStrip(l, onHome = false, drives = null) {
@@ -177,24 +190,29 @@
       const ls = c.levels.map(x => byLevel.get(x.id));
       const n = ls.filter(r => r.status === 'completed').length;
       const here = current && current.area === c.area;
-      if (onHome) return `<li class="rm-home-chapter" data-rmchapter="${c.area}" data-rmchapter-state="${chapterState(ls)}"${here ? ' data-rmcurrent aria-current="step"' : ''}>
-        <span class="rm-home-dot" aria-hidden="true">${chapterState(ls) === 'done' ? '✓' : `<span>${i + 1}</span>`}</span>
-        <div class="rm-home-chapter-body">
-          <span class="rm-home-name">${areaName(c.area)}<span class="visually-hidden"> · ${R('status_' + (chapterState(ls) === 'done' ? 'completed' : chapterState(ls) === 'active' ? 'available' : 'locked'))}</span></span>
-          ${here ? `<div class="rm-home-micro-route" aria-hidden="true">${ls.map((r, j) => `<span class="rm-home-micro-node rm-home-micro-${r.status}${r.level.id === current.id ? ' rm-home-micro-current' : ''}${r.level.kind === 'exam' ? ' rm-home-micro-exam' : ''}">${r.status === 'completed' ? '✓' : r.level.kind === 'exam' ? '⚑' : j + 1}</span>`).join('')}</div>` : ''}
-        </div>
-        <small class="rm-home-count">${n}/${ls.length}</small>
-        ${(d => `<span class="rm-home-drive" data-rmdrive="${d.state}"${d.id ? ` data-rmdrive-id="${d.id}"` : ''} title="${driveLabel(d)}" role="img" aria-label="${driveLabel(d)}"></span>`)(driveState(c.area, lv, drives))}
-      </li>`;
+      if (onHome) { const d = driveState(c.area, lv, drives); return `<li data-rmchapter="${c.area}" data-rmchapter-state="${chapterState(ls)}" style="flex-grow:${ls.length}"${here ? ' data-rmcurrent aria-current="step"' : ''}>
+        <i style="width:${n / ls.length * 100}%" aria-hidden="true"></i><span class="visually-hidden">${areaName(c.area)} ${n}/${ls.length}
+        <span data-rmdrive="${d.state}"${d.id ? ` data-rmdrive-id="${d.id}"` : ''} role="img" aria-label="${driveLabel(d)}"></span></span>
+      </li>`; }
       return `<li class="rm-home-chapter" data-rmchapter="${c.area}" data-rmchapter-state="${chapterState(ls)}"${here ? ' data-rmcurrent aria-current="step"' : ''}>
         <span class="rm-home-dot" aria-hidden="true"></span><span class="rm-home-name">${areaName(c.area)}</span> <small>${n}/${ls.length}</small></li>`;
     }).join('');
-    return `<section class="rm-home${onHome ? ' rm-home--dashboard' : ''}" data-rmhome aria-labelledby="rmhomehead">
-      <h2 id="rmhomehead">${R(onHome ? 'homeTitle' : 'title')}</h2>
+    if (onHome) showFuel();
+    if (onHome) return `<section class="rm-home--dashboard" data-rmhome aria-labelledby="rmhomehead">
+      <h2 id="rmhomehead">${R('homeTitle')}</h2>
+      ${current ? bendOf(current, byLevel) : `<p class="rm-home-next">${R('allDone')}</p>`}
+      <p class="rm-summary" data-rmsummary>${R('levelsDone').replace('{n}', done).replace('{t}', all.length)}</p>
+      <ol class="rm-home-bar" data-rmroute>${chapters}</ol>
+      <div class="rm-home-actions">
+        ${current ? `<button class="primary" data-rmgo="${current.id}">${R('continue')}: ${current.kind === 'exam' ? R('examTitle') : `${R('level')} ${current.index + 1}`}</button>` : ''}
+        <button class="ghost" data-mode="roadmap">${R('showMap')}</button>
+      </div>
+    </section>`;
+    return `<section class="rm-home" data-rmhome aria-labelledby="rmhomehead">
+      <h2 id="rmhomehead">${R('title')}</h2>
       <p class="rm-summary" data-rmsummary>${R('levelsDone').replace('{n}', done).replace('{t}', all.length)}</p>
       <ol class="rm-home-route" data-rmroute>${chapters}</ol>
-      ${onHome ? `<p class="rm-home-scenario-note"><span class="rm-home-drive" aria-hidden="true"></span>${R('homeScenarioNote')}</p>` : ''}
-      ${current ? `<p class="rm-home-next">${R('nextUp')}: <b>${onHome ? (current.kind === 'exam' ? R('examTitle') : `${R('level')} ${current.index + 1}`) : levelTitle(current)}</b></p>` : `<p class="rm-home-next">${R('allDone')}</p>`}
+      ${current ? `<p class="rm-home-next">${R('nextUp')}: <b>${levelTitle(current)}</b></p>` : `<p class="rm-home-next">${R('allDone')}</p>`}
       <div class="rm-home-actions">
         ${current ? `<button class="primary" data-rmgo="${current.id}">${R('continue')}</button>` : ''}
         <button class="ghost" data-mode="roadmap">${R('showMap')}</button>
@@ -215,7 +233,30 @@
     </section>`;
   }
 
+  /* ---------- the fuel tank (fuel.js) ---------- */
+  const Fuel = root.DSFuel;
+  const fuelText = k => R(k).replace('{n}', Fuel.left()).replace('{t}', Fuel.SIZE);
+  function showFuel(spent) { Fuel.paint(fuelText('fuelLeft'), spent); }
+
+  /** No fuel, no levels: where every way into a level leads until tomorrow. A level under way ends here too. */
+  function emptyTank() {
+    introLevel = null; sess = null; driveId = null; outOfFuel = true;
+    ctx.keepRound(); showFuel();
+    ctx.app.innerHTML = `<section class="rmintro fuel-empty" data-rmfuelempty>
+      ${Fuel.gauge()}
+      <h2 tabindex="-1">${R('fuelEmpty')}</h2>
+      <p>${R('fuelTomorrow')}</p>
+      <button type="button" class="primary" data-mode="weak">${R('fuelPractise')}</button>
+      <button type="button" class="ghost" data-rm="map">${R('toMap')}</button>
+      <p class="muted">${R('fuelFree')}</p>
+    </section>`;
+    root.scrollTo(0, 0);
+    root.Board.focusOn(ctx.app.querySelector('h2'));
+  }
+
   function intro(levelId) {
+    if (!Fuel.left()) { emptyTank(); return; }
+    outOfFuel = false; showFuel();
     learner = load();
     introLevel = levelId; sess = null; driveId = null;
     const level = levelById.get(levelId);
@@ -228,6 +269,7 @@
         <li>${level.itemIds.length} ${R('questionsShort')}</li>
         <li>${R('passRule').replace('{p}', RM.PASS_PERCENT)}</li>
         ${level.kind === 'exam' ? `<li>${R('examRule')}</li>` : ''}
+        <li>${fuelText('fuelRule')}</li>
       </ul>
       ${retry ? `<p class="note">${R('bestSoFar')}: <b>${row.best}%</b>${row.status === 'completed' ? ' · ' + R('status_completed') : ''}</p>` : ''}
       <button class="primary" data-rm="start">${retry ? R('retry') : R('start')}</button>
@@ -236,6 +278,7 @@
   }
 
   function begin(levelId) {
+    if (!Fuel.left()) { emptyTank(); return; }
     learner = load();
     const level = levelById.get(levelId);
     const now = Date.now(), seed = levelId + '|' + now + '|' + Math.floor(Math.random() * 1e9);
@@ -253,7 +296,7 @@
   }
 
   function question() {
-    sess.view = 'question';
+    sess.view = 'question'; showFuel(sess.answers[q().id] !== undefined && !isRight(q().id));
     const level = levelById.get(sess.levelId);
     const item = q(), chosen = sess.answers[item.id], answered = chosen !== undefined;
     ctx.app.innerHTML = `<section class="exam rmrun">
@@ -280,6 +323,7 @@
     const msg = (ok ? D.UI.ok : D.UI.bad)[sess.i % 3];
     const srcs = item.fact_ids.map(f => Bank.facts[f]).filter(Boolean);
     return `<div class="fb ${ok ? 'ok' : 'bad'}" role="status"><h3>${tx(msg)}</h3><p>${tx(item.explanation)}</p>
+      ${ok ? '' : `<p class="fuel-spent">${fuelText('fuelSpent')}</p>`}
       <small>${R('source')}: ${srcs.map(s => `<a href="${s.url}" target="_blank" rel="noopener noreferrer">${s.source}</a>`).join(' · ')}</small>
       ${ok ? '' : (window.DSSituation ? window.DSSituation.offer(item) : '')}
       <div class="fbrow"><span></span><button class="primary" data-rm="next">${last ? R('seeResult') : R('next')} <span class="arrow-fwd" aria-hidden="true">→</span></button></div></div>`;
@@ -290,6 +334,7 @@
     const item = q();
     if (sess.answers[item.id] !== undefined || !item.options.some(o => o.id === optId)) return;
     sess.answers[item.id] = optId;
+    if (!isRight(item.id)) Fuel.burn();
     const current = sess, last = sess.i === sess.itemIds.length - 1;
     const saving = ctx.recordAnswer(sess, item, optId, last ? sess.levelId : undefined,
       last ? RM.percent(correctCount(), sess.itemIds.length) : undefined);
@@ -306,6 +351,7 @@
   function next() {
     if (!sess || sess.done || sess.answers[q().id] === undefined) return;
     if (sess.i >= sess.itemIds.length - 1) { finish(); return; }
+    if (!Fuel.left()) { emptyTank(); return; }
     sess.i++; openQuestion();
   }
 
@@ -376,6 +422,7 @@
   function render() {
     ensureRoadmap();
     if (sess) { sess.done ? result() : question(); return; }
+    if (outOfFuel) { emptyTank(); return; }
     if (introLevel) { intro(introLevel); return; }
     if (driveId) { driveIntro(driveId); return; }
     map();
@@ -435,7 +482,7 @@
     return true;
   }
   /** Leave to the home menu. A level in progress is discarded; the learner model keeps every answer already given. */
-  function leave() { introLevel = null; sess = null; driveId = null; }
+  function leave() { outOfFuel = false; introLevel = null; sess = null; driveId = null; }
 
   root.DSRoadmap = { continueCard, init, open, openAt, render, leave, homeStrip, snapshot, restore };
 })(typeof window !== 'undefined' ? window : globalThis);
