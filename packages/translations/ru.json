@@ -150,6 +150,21 @@
   "text": "Если на автомобиле шипованная резина, прицеп необходимо использовать в зимних условиях с 1 декабря по 31 марта."
  },
  {
+  "sv": "Sol bakom ett moln",
+  "en": "Sun behind a cloud",
+  "text": "Солнце за облаком"
+ },
+ {
+  "sv": "Alptopp och snöflinga",
+  "en": "Mountain and snowflake",
+  "text": "Горная вершина и снежинка"
+ },
+ {
+  "sv": "Bokstäverna ECO",
+  "en": "The letters ECO",
+  "text": "Буквы ECO"
+ },
+ {
   "sv": "1,6 mm",
   "en": "1.6 mm",
   "text": "1,6 мм"
@@ -165,6 +180,11 @@
   "text": "5 мм"
  },
  {
+  "sv": "8 mm",
+  "en": "8 mm",
+  "text": "8 мм"
+ },
+ {
   "sv": "12 månader",
   "en": "12 months",
   "text": "12 месяцев"
@@ -175,9 +195,24 @@
   "text": "36 месяцев"
  },
  {
+  "sv": "24 månader",
+  "en": "24 months",
+  "text": "24 месяца"
+ },
+ {
   "sv": "Den andra besiktningen ska ske senast 24 månader efter den månad då den första utfördes.",
   "en": "The second inspection must take place no later than 24 months after the month of the first.",
   "text": "Вторая проверка должна состояться не позднее 24 месяцев после месяца первой."
+ },
+ {
+  "sv": "14 månader",
+  "en": "14 months",
+  "text": "14 месяцев"
+ },
+ {
+  "sv": "8 månader",
+  "en": "8 months",
+  "text": "8 месяцев"
  },
  {
   "sv": "Får en passagerare stiga av medan bilen rullar långsamt?",
@@ -320,6 +355,11 @@
   "text": "Зарегистрированный владелец транспортного средства."
  },
  {
+  "sv": "Nej, inte när den står så.",
+  "en": "No, not while stored like this.",
+  "text": "Нет, пока машина так стоит."
+ },
+ {
   "sv": "Ja, alltid.",
   "en": "Yes, always.",
   "text": "Да, всегда."
@@ -418,6 +458,21 @@
   "sv": "Lastens yttersta del ska vara tydligt utmärkt när den skjuter ut mer än en meter bakom fordonet.",
   "en": "The outermost part of a load must be clearly marked when it projects more than one metre behind.",
   "text": "Крайняя часть груза должна быть четко обозначена, если он выступает сзади более чем на один метр."
+ },
+ {
+  "sv": "Vitt fram och rött bak.",
+  "en": "White at the front and red at the rear.",
+  "text": "Спереди белые, сзади красные."
+ },
+ {
+  "sv": "Rött fram och vitt bak.",
+  "en": "Red at the front and white at the rear.",
+  "text": "Спереди красные, сзади белые."
+ },
+ {
+  "sv": "Rött både fram och bak.",
+  "en": "Red at both front and rear.",
+  "text": "И спереди, и сзади красные."
  },
  {
   "sv": "Inget krav, det är under en meter.",
@@ -580,6 +635,11 @@
   "text": "Владелец несет личную ответственность за своевременную проверку транспортного средства."
  },
  {
+  "sv": "Från januari nästa år.",
+  "en": "From January next year.",
+  "text": "С января следующего года."
+ },
+ {
   "sv": "Vad har den som köper ett begagnat fordon alltid ansvar för?",
   "en": "What is someone who buys a used vehicle always responsible for?",
   "text": "За что всегда несет ответственность тот, кто покупает подержанный автомобиль?"
@@ -628,6 +688,21 @@
   "sv": "Om säljaren inte fullföljt sina kreditåtaganden kan köparen få betala fordonet två gånger.",
   "en": "If the seller has not fulfilled their credit commitments the buyer can end up paying twice.",
   "text": "Если продавец не выполнил свои кредитные обязательства, покупатель может заплатить дважды."
+ },
+ {
+  "sv": "Enbart den som säljer bilen.",
+  "en": "Only the person selling the car.",
+  "text": "Только продавец автомобиля."
+ },
+ {
+  "sv": "Enbart den som köper bilen.",
+  "en": "Only the person buying the car.",
+  "text": "Только покупатель автомобиля."
+ },
+ {
+  "sv": "Både säljaren och köparen.",
+  "en": "Both seller and buyer.",
+  "text": "И продавец, и покупатель."
  },
  {
   "sv": "Den gamla ägaren.",
@@ -735,6 +810,11 @@
   "text": "Да, всегда полный налог."
  },
  {
+  "sv": "Nej, ingen skatt.",
+  "en": "No, no tax is due.",
+  "text": "Нет, налог платить не нужно."
+ },
+ {
   "sv": "Ja, men bara halv skatt.",
   "en": "Yes, but only half the tax.",
   "text": "Да, но только половина налога."
@@ -743,6 +823,11 @@
   "sv": "Bilens färg och inredning.",
   "en": "The colour and interior of the car.",
   "text": "Цвет и салон автомобиля."
+ },
+ {
+  "sv": "Förarens ålder och körvana.",
+  "en": "The driver’s age and experience.",
+  "text": "Возраст и опыт водителя."
  },
  {
   "sv": "Hur många registreringsskyltar ska en personbil ha?",
@@ -913,6 +998,21 @@
   "sv": "Sparsam körning kan minska bränsleanvändningen med omkring 4–10 procent.",
   "en": "Eco-driving can reduce fuel use by about 4–10 per cent.",
   "text": "Экологичное вождение может сократить расход топлива примерно на 4–10 процентов."
+ },
+ {
+  "sv": "Låt båda sitta kvar.",
+  "en": "Leave both in place.",
+  "text": "Оставить и бокс, и багажник."
+ },
+ {
+  "sv": "Ta bara av takboxen.",
+  "en": "Remove just the roof box.",
+  "text": "Снять только бокс с крыши."
+ },
+ {
+  "sv": "Ta av både box och räcke.",
+  "en": "Remove both box and rack.",
+  "text": "Снять и бокс, и багажник."
  },
  {
   "sv": "Vilket av följande hör till sparsam körning?",
@@ -1450,6 +1550,16 @@
   "text": "Целью запрета является снижение негативного влияния шипованных шин на качество воздуха и износ дорог."
  },
  {
+  "sv": "Jag håller två billängder",
+  "en": "I leave two car lengths",
+  "text": "Держу дистанцию в две длины автомобиля"
+ },
+ {
+  "sv": "Jag lämnar utrymme att stanna",
+  "en": "I leave room to stop",
+  "text": "Оставляю достаточно места для остановки"
+ },
+ {
   "sv": "Vad består stoppsträckan av?",
   "en": "What does stopping distance consist of?",
   "text": "Из чего состоит тормозной путь?"
@@ -1490,14 +1600,84 @@
   "text": "Тормозной путь становится длиннее."
  },
  {
+  "sv": "Cirka 8 meter",
+  "en": "About 8 metres",
+  "text": "Около 8 метров"
+ },
+ {
+  "sv": "Cirka 35 meter",
+  "en": "About 35 metres",
+  "text": "Около 35 метров"
+ },
+ {
+  "sv": "Cirka 12 meter",
+  "en": "About 12 metres",
+  "text": "Около 12 метров"
+ },
+ {
   "sv": "Cirka 17 meter",
   "en": "About 17 metres",
   "text": "Около 17 метров"
  },
  {
+  "sv": "Isen ser ofta ut som snö",
+  "en": "The ice often looks like snow",
+  "text": "Лёд часто похож на снег"
+ },
+ {
+  "sv": "Vägen kan se ut att vara våt",
+  "en": "The road can look wet",
+  "text": "Дорога может казаться мокрой"
+ },
+ {
+  "sv": "Vägbanan får en vit hinna",
+  "en": "A white film forms on the road",
+  "text": "На дороге появляется белый налёт"
+ },
+ {
+  "sv": "På sträckan i sol",
+  "en": "On the sunny stretch",
+  "text": "На солнечном участке"
+ },
+ {
+  "sv": "På sträckan i skugga",
+  "en": "On the shaded stretch",
+  "text": "На затенённом участке"
+ },
+ {
+  "sv": "Risken är lika stor",
+  "en": "The risk is the same",
+  "text": "Риск одинаков"
+ },
+ {
   "sv": "Hur bör du köra när det är halt?",
   "en": "How should you drive when the road is slippery?",
   "text": "Как вести машину, если дорога скользкая?"
+ },
+ {
+  "sv": "Köra närmare och bromsa mjukt",
+  "en": "Follow more closely and brake gently",
+  "text": "Сократить дистанцию и плавно тормозить"
+ },
+ {
+  "sv": "Öka avståndet och köra mjukt",
+  "en": "Leave more space and drive smoothly",
+  "text": "Увеличить дистанцию и ехать плавно"
+ },
+ {
+  "sv": "De två som sitter fram",
+  "en": "The two in the front",
+  "text": "Двое на передних сиденьях"
+ },
+ {
+  "sv": "Alla fyra i bilen",
+  "en": "All four in the car",
+  "text": "Все четверо в машине"
+ },
+ {
+  "sv": "De två som sitter bak",
+  "en": "The two in the back",
+  "text": "Двое на заднем сиденье"
  },
  {
   "sv": "Minst 110 centimeter",
@@ -1520,6 +1700,61 @@
   "text": "Минимум 135 см"
  },
  {
+  "sv": "I baksätet i en taxi",
+  "en": "In the back of a taxi",
+  "text": "На заднем сиденье такси"
+ },
+ {
+  "sv": "I framsätet i en taxi",
+  "en": "In the front of a taxi",
+  "text": "На переднем сиденье такси"
+ },
+ {
+  "sv": "I baksätet i en privatbil",
+  "en": "In the back of a private car",
+  "text": "На заднем сиденье частного автомобиля"
+ },
+ {
+  "sv": "Tolvåringen",
+  "en": "The child",
+  "text": "Сам двенадцатилетний ребёнок"
+ },
+ {
+  "sv": "Du som förare",
+  "en": "You as the driver",
+  "text": "Вы как водитель"
+ },
+ {
+  "sv": "Barnets föräldrar",
+  "en": "The child’s guardian",
+  "text": "Родители ребёнка"
+ },
+ {
+  "sv": "I baksätet med bilbälte",
+  "en": "In the back with a seat belt",
+  "text": "Сзади, пристегнувшись ремнём"
+ },
+ {
+  "sv": "I framsätet med bilbälte",
+  "en": "In the front with a seat belt",
+  "text": "Спереди, пристегнувшись ремнём"
+ },
+ {
+  "sv": "I en vuxens knä i baksätet",
+  "en": "On an adult’s lap in the back",
+  "text": "Сзади на коленях у взрослого"
+ },
+ {
+  "sv": "Du måste välja bältesplatsen",
+  "en": "You must take the belted seat",
+  "text": "Вы обязаны выбрать место с ремнём"
+ },
+ {
+  "sv": "Du får välja en annan plats",
+  "en": "You may choose another place",
+  "text": "Вы можете выбрать другое место"
+ },
+ {
   "sv": "100 km/h",
   "en": "100 km/h",
   "text": "100 км/ч"
@@ -1538,6 +1773,21 @@
   "sv": "70 km/h",
   "en": "70 km/h",
   "text": "70 км/ч"
+ },
+ {
+  "sv": "Passageraren får välja själv",
+  "en": "The passenger can choose",
+  "text": "Пассажир может выбрать место сам"
+ },
+ {
+  "sv": "Att sakta in utan att stanna",
+  "en": "Slow down without stopping",
+  "text": "Снизить скорость без остановки"
+ },
+ {
+  "sv": "Att stanna utan att krocka",
+  "en": "Stop without a collision",
+  "text": "Остановиться, избежав столкновения"
  },
  {
   "sv": "Utöver risken för påkörning: vad ska du också ta hänsyn till när du väljer avstånd till fordonet framför?",
@@ -1565,6 +1815,166 @@
   "text": "Расстояние также необходимо адаптировать таким образом, чтобы другим участникам дорожного движения было легче обгонять."
  },
  {
+  "sv": "Hur långt du ska köra",
+  "en": "How far you’re going",
+  "text": "Как далеко вам ехать"
+ },
+ {
+  "sv": "Hur tungt bilen är lastad",
+  "en": "The load in your car",
+  "text": "Насколько загружен автомобиль"
+ },
+ {
+  "sv": "Hur lång tid resan får ta",
+  "en": "How much time you have",
+  "text": "Сколько времени отведено на поездку"
+ },
+ {
+  "sv": "Byta till helljus",
+  "en": "Switch to full beam",
+  "text": "Включить дальний свет"
+ },
+ {
+  "sv": "Öka avståndet till vägkanten",
+  "en": "Move further from the kerb",
+  "text": "Отдалиться от края дороги"
+ },
+ {
+  "sv": "Sänka farten",
+  "en": "Slow down",
+  "text": "Снизить скорость"
+ },
+ {
+  "sv": "Farten på bilen bakom",
+  "en": "The speed of the car behind",
+  "text": "Скорость автомобиля сзади"
+ },
+ {
+  "sv": "Läget vid övergångsstället",
+  "en": "Conditions at the crossing",
+  "text": "Обстановка у пешеходного перехода"
+ },
+ {
+  "sv": "Farten i körfältet bredvid",
+  "en": "The speed in the next lane",
+  "text": "Скорость потока на соседней полосе"
+ },
+ {
+  "sv": "På en lång raksträcka",
+  "en": "On a long straight stretch",
+  "text": "На длинном прямом участке"
+ },
+ {
+  "sv": "Där vägen blir bredare",
+  "en": "Where the road widens",
+  "text": "Там, где дорога расширяется"
+ },
+ {
+  "sv": "I en skarp kurva",
+  "en": "On a sharp bend",
+  "text": "На крутом повороте"
+ },
+ {
+  "sv": "Hur fort bilen bakom kör",
+  "en": "How fast the car behind is going",
+  "text": "Как быстро едет автомобиль сзади"
+ },
+ {
+  "sv": "Hur fort mötande bilar kör",
+  "en": "How fast oncoming cars are going",
+  "text": "Как быстро едут встречные автомобили"
+ },
+ {
+  "sv": "Hur halt det är på vägen",
+  "en": "How slippery the road is",
+  "text": "Насколько скользкая дорога"
+ },
+ {
+  "sv": "När du närmar dig bussen",
+  "en": "As you approach the bus",
+  "text": "При приближении к автобусу"
+ },
+ {
+  "sv": "Först när du är jämsides",
+  "en": "Only once you’re alongside",
+  "text": "Только поравнявшись с автобусом"
+ },
+ {
+  "sv": "När bussen blinkar ut",
+  "en": "When it signals to pull out",
+  "text": "Когда автобус включит поворотник для выезда"
+ },
+ {
+  "sv": "När du närmar dig korna",
+  "en": "As you approach the cows",
+  "text": "При приближении к коровам"
+ },
+ {
+  "sv": "Först när de går över vägen",
+  "en": "Only once they start crossing",
+  "text": "Только когда они переходят дорогу"
+ },
+ {
+  "sv": "När du startar motorn",
+  "en": "When you start the engine",
+  "text": "При запуске двигателя"
+ },
+ {
+  "sv": "När du lägger i växeln",
+  "en": "When you put the car in gear",
+  "text": "При включении передачи"
+ },
+ {
+  "sv": "När bilen börjar rulla",
+  "en": "When the car starts moving",
+  "text": "Когда машина трогается с места"
+ },
+ {
+  "sv": "När du backar",
+  "en": "Reversing",
+  "text": "При движении задним ходом"
+ },
+ {
+  "sv": "När du gör en U-sväng",
+  "en": "Making a U-turn",
+  "text": "При развороте"
+ },
+ {
+  "sv": "När du kör fram i en kö",
+  "en": "Moving forward in a queue",
+  "text": "При движении вперёд в пробке"
+ },
+ {
+  "sv": "I en kö på landsväg",
+  "en": "In a queue on a country road",
+  "text": "В пробке на загородной дороге"
+ },
+ {
+  "sv": "På en villagata",
+  "en": "On a residential street",
+  "text": "На улице среди частных домов"
+ },
+ {
+  "sv": "Inom en parkeringsplats",
+  "en": "Within a car park",
+  "text": "На территории парковки"
+ },
+ {
+  "sv": "Den ska vara inkopplad",
+  "en": "Switch it on",
+  "text": "Подушка должна быть включена"
+ },
+ {
+  "sv": "Den ska vara urkopplad",
+  "en": "Switch it off",
+  "text": "Подушка должна быть отключена"
+ },
+ {
+  "sv": "Det beror på barnets längd",
+  "en": "Go by the child’s height",
+  "text": "Это зависит от роста ребёнка"
+ },
+ {
   "sv": "Minst 110 centimeter.",
   "en": "At least 110 centimetres.",
   "text": "Минимум 110 см."
@@ -1585,6 +1995,21 @@
   "text": "Минимум 140 сантиметров."
  },
  {
+  "sv": "4–5 år",
+  "en": "4–5 years",
+  "text": "4–5 лет"
+ },
+ {
+  "sv": "1–2 år",
+  "en": "1–2 years",
+  "text": "1–2 года"
+ },
+ {
+  "sv": "2–3 år",
+  "en": "2–3 years",
+  "text": "2–3 года"
+ },
+ {
   "sv": "Hur mycket högre risk att dödas eller skadas svårt löper små barn i framåtvända barnstolar jämfört med bakåtvända, enligt Transportstyrelsen?",
   "en": "How much higher is the risk of death or serious injury for small children in forward-facing seats than in rear-facing seats, according to Transportstyrelsen?",
   "text": "По данным Transportstyrelsen, насколько выше риск смерти или серьезных травм для маленьких детей на сиденьях, обращенных вперед, чем на сиденьях, обращенных назад?"
@@ -1598,6 +2023,11 @@
   "sv": "Ungefär 20 procent högre.",
   "en": "About 20 percent higher.",
   "text": "Примерно на 20 процентов выше."
+ },
+ {
+  "sv": "Fem gånger så hög.",
+  "en": "Five times as high.",
+  "text": "В пять раз выше."
  },
  {
   "sv": "Ingen skillnad.",
@@ -1630,6 +2060,51 @@
   "text": "Рекомендуется использовать дополнительное сиденье или подушку до тех пор, пока ребенку не исполнится 10–12 лет."
  },
  {
+  "sv": "Platsen bredvid föraren",
+  "en": "The seat beside the driver",
+  "text": "Место рядом с водителем"
+ },
+ {
+  "sv": "Alla utom förarplatsen",
+  "en": "All except the driver’s seat",
+  "text": "Все места, кроме водительского"
+ },
+ {
+  "sv": "Platserna i baksätet",
+  "en": "The seats in the back",
+  "text": "Места на заднем сиденье"
+ },
+ {
+  "sv": "En klar och kall natt",
+  "en": "A clear, cold night",
+  "text": "В ясную холодную ночь"
+ },
+ {
+  "sv": "En klar och mild natt",
+  "en": "A clear, mild night",
+  "text": "В ясную тёплую ночь"
+ },
+ {
+  "sv": "En mulen och mild natt",
+  "en": "A cloudy, mild night",
+  "text": "В облачную тёплую ночь"
+ },
+ {
+  "sv": "En kall och torr yta",
+  "en": "A cold, dry surface",
+  "text": "На холодном сухом покрытии"
+ },
+ {
+  "sv": "En kall och fuktig yta",
+  "en": "A cold, damp surface",
+  "text": "На холодном влажном покрытии"
+ },
+ {
+  "sv": "En varm och fuktig yta",
+  "en": "A warm, damp surface",
+  "text": "На тёплом влажном покрытии"
+ },
+ {
   "sv": "Varför kan nedfallna höstlöv vara farliga på vägen?",
   "en": "Why can fallen autumn leaves be dangerous on the road?",
   "text": "Почему опавшие осенние листья могут быть опасны на дороге?"
@@ -1648,6 +2123,56 @@
   "sv": "De kan klibba ihop när de är fuktiga och blir då hala.",
   "en": "They can stick together when damp and become slippery.",
   "text": "Во влажном состоянии они могут слипаться и становиться скользкими."
+ },
+ {
+  "sv": "De får mer nederbörd än vägen",
+  "en": "They get more rain than the road",
+  "text": "На них выпадает больше осадков, чем на дороге"
+ },
+ {
+  "sv": "Att vägen torkar snabbare",
+  "en": "The road drying faster",
+  "text": "Дорога быстрее высохнет"
+ },
+ {
+  "sv": "Att väggreppet blir bättre",
+  "en": "Your tyres gaining grip",
+  "text": "Сцепление с дорогой улучшится"
+ },
+ {
+  "sv": "Att det plötsligt blir ishalt",
+  "en": "Suddenly losing grip on ice",
+  "text": "Дорога внезапно покроется льдом"
+ },
+ {
+  "sv": "Den sjunker",
+  "en": "It falls",
+  "text": "Понижается"
+ },
+ {
+  "sv": "Den stiger",
+  "en": "It rises",
+  "text": "Повышается"
+ },
+ {
+  "sv": "Den ändras inte",
+  "en": "It stays the same",
+  "text": "Не меняется"
+ },
+ {
+  "sv": "Köra med lägre fart",
+  "en": "Drive more slowly",
+  "text": "Ехать медленнее"
+ },
+ {
+  "sv": "Sänka däcktrycket",
+  "en": "Lower the tyre pressure",
+  "text": "Снизить давление в шинах"
+ },
+ {
+  "sv": "Låta bilen stå",
+  "en": "Leave the car parked",
+  "text": "Не ехать на машине"
  },
  {
   "sv": "Du har vinterdäck. Vad gäller ändå vid halka?",
@@ -1705,9 +2230,19 @@
   "text": "Около 56 метров."
  },
  {
+  "sv": "Cirka 69 meter.",
+  "en": "About 69 metres.",
+  "text": "Около 69 метров."
+ },
+ {
   "sv": "Cirka 97 meter.",
   "en": "About 97 metres.",
   "text": "Около 97 метров."
+ },
+ {
+  "sv": "Cirka 82 meter.",
+  "en": "About 82 metres.",
+  "text": "Около 82 метров."
  },
  {
   "sv": "Hur påverkas stoppsträckan av slitna däck och is på vägen?",
@@ -1728,6 +2263,21 @@
   "sv": "Den blir betydligt längre.",
   "en": "It becomes considerably longer.",
   "text": "Оно становится значительно длиннее."
+ },
+ {
+  "sv": "Den blir kortare",
+  "en": "It gets shorter",
+  "text": "Станет короче"
+ },
+ {
+  "sv": "Den blir längre",
+  "en": "It gets longer",
+  "text": "Станет длиннее"
+ },
+ {
+  "sv": "Den blir lika lång",
+  "en": "It stays the same",
+  "text": "Останется прежним"
  },
  {
   "sv": "Hur snabbt bör du köra i mörker eller vid dålig sikt?",
@@ -1755,6 +2305,31 @@
   "text": "Скорость должна соответствовать видимости, чтобы вы могли остановиться на видимом расстоянии."
  },
  {
+  "sv": "Sänka farten ytterligare",
+  "en": "Slow down further",
+  "text": "Ещё больше снизить скорость"
+ },
+ {
+  "sv": "Följa den mötande bilens fart",
+  "en": "Match the oncoming car’s speed",
+  "text": "Ехать с той же скоростью, что и встречный автомобиль"
+ },
+ {
+  "sv": "När den andra föraren blinkar",
+  "en": "When the other driver flashes",
+  "text": "Когда встречный водитель мигнёт фарами"
+ },
+ {
+  "sv": "När bilarna är jämsides",
+  "en": "When the cars are side by side",
+  "text": "Когда автомобили поравняются"
+ },
+ {
+  "sv": "Innan du riskerar att blända",
+  "en": "Before you risk dazzling the driver",
+  "text": "До того, как возникнет риск ослепить встречного водителя"
+ },
+ {
   "sv": "Vad händer med sikt och reaktionsförmåga i mörker?",
   "en": "What happens to visibility and reaction ability in the dark?",
   "text": "Что происходит с видимостью и способностью реагировать в темноте?"
@@ -1773,6 +2348,51 @@
   "sv": "Båda förbättras när ögonen vant sig.",
   "en": "Both improve once the eyes have adjusted.",
   "text": "Оба улучшаются, когда глаза адаптируются."
+ },
+ {
+  "sv": "Det blir lättare",
+  "en": "It gets easier",
+  "text": "Это становится легче"
+ },
+ {
+  "sv": "Det blir svårare",
+  "en": "It gets harder",
+  "text": "Это становится сложнее"
+ },
+ {
+  "sv": "Det gör ingen skillnad",
+  "en": "It makes no difference",
+  "text": "Ничего не меняется"
+ },
+ {
+  "sv": "I skymningen",
+  "en": "At dusk",
+  "text": "В сумерках"
+ },
+ {
+  "sv": "Mitt på dagen",
+  "en": "At midday",
+  "text": "В середине дня"
+ },
+ {
+  "sv": "Sent på förmiddagen",
+  "en": "Late in the morning",
+  "text": "Ближе к полудню"
+ },
+ {
+  "sv": "Halvljuset är för lågt ställt",
+  "en": "The beams point too low",
+  "text": "Ближний свет направлен слишком низко"
+ },
+ {
+  "sv": "Halvljuset är för högt ställt",
+  "en": "The beams point too high",
+  "text": "Ближний свет направлен слишком высоко"
+ },
+ {
+  "sv": "En halvljuslampa är trasig",
+  "en": "One of the bulbs has blown",
+  "text": "Неисправна одна лампа ближнего света"
  },
  {
   "sv": "På vilket avstånd upptäcker en bilist med halvljus en trafikant utan respektive med reflex?",
@@ -1798,6 +2418,21 @@
   "sv": "Samma avstånd – reflex har ingen betydelse.",
   "en": "The same distance – reflective gear makes no difference.",
   "text": "То же расстояние – светоотражатели не имеют значения."
+ },
+ {
+  "sv": "Titta i backspegeln",
+  "en": "Checking your mirror",
+  "text": "Посмотреть в зеркало заднего вида"
+ },
+ {
+  "sv": "Byta radiokanal",
+  "en": "Changing radio stations",
+  "text": "Переключить радиостанцию"
+ },
+ {
+  "sv": "Kontrollera farten",
+  "en": "Checking your speed",
+  "text": "Проверить скорость"
  },
  {
   "sv": "Vad bör du tänka på vid övergångsställen och korsningar i mörker?",
@@ -1898,6 +2533,16 @@
   "sv": "Mitt i korsningen.",
   "en": "In the middle of the junction.",
   "text": "В середине перекрестка."
+ },
+ {
+  "sv": "Varje gång du ser blåljus.",
+  "en": "Whenever you see blue lights.",
+  "text": "Каждый раз, когда видите синие проблесковые маячки."
+ },
+ {
+  "sv": "Bara om polisen ger tecken.",
+  "en": "Only if the police signal you to stop.",
+  "text": "Только по сигналу полицейского."
  },
  {
   "sv": "Du ska köra in i en cirkulationsplats. Mot vem har du väjningsplikt?",
@@ -2280,9 +2925,34 @@
   "text": "Как правило, транспортные средства останавливаются или паркуются справа по ходу движения."
  },
  {
+  "sv": "10 meter",
+  "en": "10 metres",
+  "text": "10 метров"
+ },
+ {
+  "sv": "3 meter",
+  "en": "3 metres",
+  "text": "3 метра"
+ },
+ {
+  "sv": "5 meter",
+  "en": "5 metres",
+  "text": "5 метров"
+ },
+ {
+  "sv": "20 meter",
+  "en": "20 metres",
+  "text": "20 метров"
+ },
+ {
   "sv": "Man får inte stanna eller parkera på ett övergångsställe eller inom tio meter före det.",
   "en": "You must not stop or park on a crossing or within ten metres before it.",
   "text": "Запрещается останавливаться или парковаться на переходе или ближе чем за десять метров до него."
+ },
+ {
+  "sv": "2 meter",
+  "en": "2 metres",
+  "text": "2 метра"
  },
  {
   "sv": "Får du parkera inom tio meter före en korsande cykelbana?",
@@ -2383,6 +3053,11 @@
   "sv": "Den som varit inblandad ska stanna kvar och i mån av förmåga hjälpa skadade.",
   "en": "Anyone involved must stay at the scene and help the injured as far as able.",
   "text": "Все участники происшествия должны оставаться на месте происшествия и оказывать посильную помощь пострадавшим."
+ },
+ {
+  "sv": "Först efter en vecka.",
+  "en": "Only after a week.",
+  "text": "Только через неделю."
  },
  {
   "sv": "Snarast möjligt.",
@@ -2545,6 +3220,16 @@
   "text": "Транспортные средства не должны останавливаться или парковаться на пересечении железной дороги или трамвая."
  },
  {
+  "sv": "30 meter",
+  "en": "30 metres",
+  "text": "30 метров"
+ },
+ {
+  "sv": "50 meter",
+  "en": "50 metres",
+  "text": "50 метров"
+ },
+ {
   "sv": "I vilket fall får du köra om strax före en plankorsning?",
   "en": "In which case may you overtake just before a level crossing?",
   "text": "В каком случае можно обгонять непосредственно перед железнодорожным переездом?"
@@ -2563,6 +3248,16 @@
   "sv": "När korsningen har bommar.",
   "en": "When the crossing has barriers.",
   "text": "Когда на переходе есть шлагбаумы."
+ },
+ {
+  "sv": "Det högra körfältet.",
+  "en": "The right lane.",
+  "text": "Правая полоса."
+ },
+ {
+  "sv": "Det vänstra körfältet.",
+  "en": "The left lane.",
+  "text": "Левая полоса."
  },
  {
   "sv": "Vilket körfält som helst.",
@@ -2873,6 +3568,11 @@
   "sv": "I mitten av körbanan.",
   "en": "In the middle of the carriageway.",
   "text": "Посреди проезжей части."
+ },
+ {
+  "sv": "På höger sida.",
+  "en": "On the right.",
+  "text": "С правой стороны."
  },
  {
   "sv": "På den sida där det finns minst trafik.",
@@ -3300,6 +4000,11 @@
   "text": "На пешеходном переходе."
  },
  {
+  "sv": "I första luckan mellan bilar.",
+  "en": "At the first gap between cars.",
+  "text": "В первом же промежутке между машинами."
+ },
+ {
   "sv": "Bakom ett parkerat fordon.",
   "en": "From behind a parked vehicle.",
   "text": "Из-за припаркованного автомобиля."
@@ -3308,6 +4013,11 @@
   "sv": "Ja, om båda är under 18 år.",
   "en": "Yes, if both are under 18.",
   "text": "Да, если оба младше 18 лет."
+ },
+ {
+  "sv": "Nej, inte på den cykeln.",
+  "en": "No, not on this bicycle.",
+  "text": "Нет, на этом велосипеде нельзя."
  },
  {
   "sv": "Ja, på vägar utan bilar.",
@@ -3580,6 +4290,11 @@
   "text": "Поставьте предупреждающий треугольник."
  },
  {
+  "sv": "Bara tända parkeringsljuset.",
+  "en": "Only turn on the parking lights.",
+  "text": "Включить только габаритные огни."
+ },
+ {
   "sv": "När ska en förare använda ljud- eller ljussignal?",
   "en": "When should a driver use an audible or light signal?",
   "text": "Когда водителю следует использовать звуковой или световой сигнал?"
@@ -3665,6 +4380,11 @@
   "text": "Расстояние должно быть безопасным, даже если это означает ожидание."
  },
  {
+  "sv": "På vägrenen.",
+  "en": "On the shoulder.",
+  "text": "На обочине."
+ },
+ {
   "sv": "På körbanans mitt.",
   "en": "In the middle of the carriageway.",
   "text": "Посреди проезжей части."
@@ -3715,9 +4435,19 @@
   "text": "Транспортное средство должно проехать справа от убежища посередине проезжей части с двусторонним движением."
  },
  {
+  "sv": "När du är mitt i korsningen.",
+  "en": "When you reach the middle of the junction.",
+  "text": "Когда окажетесь в середине перекрёстка."
+ },
+ {
   "sv": "Ja, om du har hjälm.",
   "en": "Yes, if you wear a helmet.",
   "text": "Да, если вы носите шлем."
+ },
+ {
+  "sv": "Nej, inte på den här gatan.",
+  "en": "No, not on this street.",
+  "text": "Нет, на этой улице нельзя."
  },
  {
   "sv": "Bilen framför dig svänger vänster eller förbereder tydligt en vänstersväng. Hur ska du köra om?",
@@ -4095,6 +4825,16 @@
   "text": "Задние противотуманные фары разрешается использовать только в условиях тумана, сильного дождя или аналогичной видимости."
  },
  {
+  "sv": "Halvljus och baklyktor.",
+  "en": "Dipped headlights and rear lights.",
+  "text": "Ближний свет и задние габаритные огни."
+ },
+ {
+  "sv": "Inga vid kort parkering.",
+  "en": "None for a short stay.",
+  "text": "Никакие, если стоянка кратковременная."
+ },
+ {
   "sv": "Parkerings- och baklyktor.",
   "en": "Parking and rear lights.",
   "text": "Парковочные и задние фонари."
@@ -4135,6 +4875,16 @@
   "text": "Сообщите об этом в полицейский участок в другой день."
  },
  {
+  "sv": "På vänster sida av vägen.",
+  "en": "On the left side of the road.",
+  "text": "На левой стороне дороги."
+ },
+ {
+  "sv": "På höger sida av vägen.",
+  "en": "On the right side of the road.",
+  "text": "На правой стороне дороги."
+ },
+ {
   "sv": "Sätta ut varningstriangel och markera platsen.",
   "en": "Place a warning triangle and mark the spot.",
   "text": "Поставьте предупреждающий треугольник и отметьте место."
@@ -4168,6 +4918,56 @@
   "sv": "Nej, polisen kontaktar en jägare som spårar djuret.",
   "en": "No, the police contact a hunter who tracks the animal.",
   "text": "Нет, полиция связывается с охотником, который выслеживает животное."
+ },
+ {
+  "sv": "Vänta tills du är utvilad",
+  "en": "Wait until you’re rested",
+  "text": "Подождать, пока отдохнёте"
+ },
+ {
+  "sv": "Släppa in frisk luft",
+  "en": "Let in some fresh air",
+  "text": "Впустить свежий воздух"
+ },
+ {
+  "sv": "Planera in fler pauser",
+  "en": "Plan more breaks",
+  "text": "Запланировать больше перерывов"
+ },
+ {
+  "sv": "När du kör i låg fart",
+  "en": "When driving slowly",
+  "text": "При движении с малой скоростью"
+ },
+ {
+  "sv": "Aldrig under körning",
+  "en": "Never while driving",
+  "text": "Никогда во время движения"
+ },
+ {
+  "sv": "När samtalet är kort",
+  "en": "When the call is brief",
+  "text": "Если разговор короткий"
+ },
+ {
+  "sv": "Hur länge du pratar",
+  "en": "How long the call lasts",
+  "text": "Как долго вы говорите"
+ },
+ {
+  "sv": "Vilken väg du kör på",
+  "en": "Which road you’re on",
+  "text": "По какой дороге вы едете"
+ },
+ {
+  "sv": "Om samtalet stör körningen",
+  "en": "Whether it distracts you",
+  "text": "Мешает ли разговор вождению"
+ },
+ {
+  "sv": "Vem som ringer dig",
+  "en": "Who’s calling you",
+  "text": "Кто вам звонит"
  },
  {
   "sv": "Från vilken alkoholhalt i blodet räknas det som rattfylleri?",
@@ -4215,9 +5015,54 @@
   "text": "0,10 мг на литр"
  },
  {
+  "sv": "Olovlig körning",
+  "en": "Driving without a valid licence",
+  "text": "Вождение без права управления"
+ },
+ {
+  "sv": "Tackar nej till tabletten",
+  "en": "Decline the tablet",
+  "text": "Откажусь от таблетки"
+ },
+ {
+  "sv": "Tar en halv tablett",
+  "en": "Take half a tablet",
+  "text": "Приму половину таблетки"
+ },
+ {
+  "sv": "Köra en kort sträcka",
+  "en": "Drive a short distance",
+  "text": "Проехать небольшое расстояние"
+ },
+ {
+  "sv": "Avstå från att köra",
+  "en": "Decide against driving",
+  "text": "Отказаться от поездки за рулём"
+ },
+ {
+  "sv": "Köra lite långsammare",
+  "en": "Drive a little slower",
+  "text": "Ехать немного медленнее"
+ },
+ {
   "sv": "Kör inte om du känner dig påverkad av läkemedel eller om andra anser att du är påverkad.",
   "en": "Do not drive if you feel affected by medicine or if others think you are.",
   "text": "Не садитесь за руль, если вы чувствуете, что лекарство повлияло на вас, или если другие думают, что это так."
+ },
+ {
+  "sv": "Talar med läkaren",
+  "en": "Talk to your doctor",
+  "text": "Посоветуюсь с врачом"
+ },
+ {
+  "sv": "Hoppar över en dos",
+  "en": "Skip the next dose",
+  "text": "Пропущу один приём лекарства"
+ },
+ {
+  "sv": "Halverar dosen",
+  "en": "Halve the dose",
+  "text": "Уменьшу дозу вдвое"
  },
  {
   "sv": "Avbryt inte en läkemedelsbehandling utan att först tala med din läkare.",
@@ -4243,6 +5088,26 @@
   "sv": "Minst 1,0",
   "en": "At least 1.0",
   "text": "Минимум 1,0"
+ },
+ {
+  "sv": "0,8 och 0,1",
+  "en": "0.8 and 0.1",
+  "text": "0,8 и 0,1"
+ },
+ {
+  "sv": "0,5 och 0,1",
+  "en": "0.5 and 0.1",
+  "text": "0,5 и 0,1"
+ },
+ {
+  "sv": "0,8 och 0,5",
+  "en": "0.8 and 0.5",
+  "text": "0,8 и 0,5"
+ },
+ {
+  "sv": "0,5 och 0,3",
+  "en": "0.5 and 0.3",
+  "text": "0,5 и 0,3"
  },
  {
   "sv": "Vad kan Transportstyrelsen kräva om du har en sjukdom som kan påverka din körförmåga?",
@@ -4293,6 +5158,21 @@
   "sv": "Den som har diabetes och använder läkemedel för det behöver skicka in ett läkarintyg.",
   "en": "A person with diabetes using medication for it must submit a medical certificate.",
   "text": "Человек, больной диабетом, использующий для него лекарства, должен предоставить медицинскую справку."
+ },
+ {
+  "sv": "Vid enbart kostbehandling",
+  "en": "If you manage it by diet alone",
+  "text": "При лечении только диетой"
+ },
+ {
+  "sv": "Vid behandling med tabletter",
+  "en": "If you take tablets for it",
+  "text": "При лечении таблетками"
+ },
+ {
+  "sv": "Vid behandling med insulin",
+  "en": "If you use insulin for it",
+  "text": "При лечении инсулином"
  },
  {
   "sv": "Det senaste halvåret",
@@ -4355,6 +5235,21 @@
   "text": "С 1 июня 2024 года для категории AM применяется годичный испытательный срок."
  },
  {
+  "sv": "Hela tiden",
+  "en": "All of it",
+  "text": "Весь срок"
+ },
+ {
+  "sv": "Halva tiden",
+  "en": "Half of it",
+  "text": "Половину срока"
+ },
+ {
+  "sv": "Ingen tid",
+  "en": "None of it",
+  "text": "Никакую часть срока"
+ },
+ {
   "sv": "Hur gammal måste en handledare vid privat övningskörning vara?",
   "en": "How old must a supervisor for private practice driving be?",
   "text": "Сколько лет должно быть руководителю частной практики вождения?"
@@ -4378,6 +5273,236 @@
   "sv": "Handledaren ska ha fyllt 24 år.",
   "en": "The supervisor must be at least 24.",
   "text": "Руководителю должно быть не менее 24 лет."
+ },
+ {
+  "sv": "Minst två år",
+  "en": "At least two years",
+  "text": "Не менее двух лет"
+ },
+ {
+  "sv": "Minst fem år",
+  "en": "At least five years",
+  "text": "Не менее пяти лет"
+ },
+ {
+  "sv": "Minst tre år",
+  "en": "At least three years",
+  "text": "Не менее трёх лет"
+ },
+ {
+  "sv": "15 år",
+  "en": "15 years",
+  "text": "15 лет"
+ },
+ {
+  "sv": "18 år",
+  "en": "18 years",
+  "text": "18 лет"
+ },
+ {
+  "sv": "16 år",
+  "en": "16 years",
+  "text": "16 лет"
+ },
+ {
+  "sv": "17 år och 6 månader",
+  "en": "17 years and 6 months",
+  "text": "17 лет и 6 месяцев"
+ },
+ {
+  "sv": "Både du och handledaren",
+  "en": "Both you and your supervisor",
+  "text": "И вы, и наставник"
+ },
+ {
+  "sv": "Ingen av er",
+  "en": "Neither of you",
+  "text": "Никто из вас"
+ },
+ {
+  "sv": "Bara handledaren",
+  "en": "Just your supervisor",
+  "text": "Только наставник"
+ },
+ {
+  "sv": "En viss bil",
+  "en": "A particular car",
+  "text": "На конкретный автомобиль"
+ },
+ {
+  "sv": "Alla elever i familjen",
+  "en": "All learners in the family",
+  "text": "На всех учеников в семье"
+ },
+ {
+  "sv": "En viss elev",
+  "en": "A particular learner",
+  "text": "На конкретного ученика"
+ },
+ {
+  "sv": "Olovlig körning",
+  "en": "Unlicensed driving",
+  "text": "Вождение без права управления"
+ },
+ {
+  "sv": "Körning under prövotid",
+  "en": "Driving on probation",
+  "text": "Вождение в течение испытательного срока"
+ },
+ {
+  "sv": "Giltighetstiden halveras",
+  "en": "Its validity period is halved",
+  "text": "Срок действия сократится вдвое"
+ },
+ {
+  "sv": "Det kan återkallas",
+  "en": "It can be revoked",
+  "text": "Разрешение могут отозвать"
+ },
+ {
+  "sv": "Att driva trafikskola",
+  "en": "Running a driving school",
+  "text": "Деятельностью автошколы"
+ },
+ {
+  "sv": "Att hyra ut en bil",
+  "en": "Renting out a car",
+  "text": "Сдачей автомобиля в аренду"
+ },
+ {
+  "sv": "Att köra taxi",
+  "en": "Running a taxi service",
+  "text": "Работой в такси"
+ },
+ {
+  "sv": "Du som elev",
+  "en": "You as the learner",
+  "text": "Вы как ученик"
+ },
+ {
+  "sv": "Handledaren",
+  "en": "The supervisor",
+  "text": "Наставник"
+ },
+ {
+  "sv": "Ni båda",
+  "en": "Both of you",
+  "text": "Вы оба"
+ },
+ {
+  "sv": "Den blir längre.",
+  "en": "It gets longer.",
+  "text": "Увеличится."
+ },
+ {
+  "sv": "Den blir kortare.",
+  "en": "It gets shorter.",
+  "text": "Сократится."
+ },
+ {
+  "sv": "Den är oförändrad.",
+  "en": "It stays the same.",
+  "text": "Не изменится."
+ },
+ {
+  "sv": "Starkt kaffe",
+  "en": "Strong coffee",
+  "text": "Крепкий кофе"
+ },
+ {
+  "sv": "Ingenting, bara tiden hjälper",
+  "en": "Nothing, only time helps",
+  "text": "Ничего, помогает только время"
+ },
+ {
+  "sv": "En kall dusch",
+  "en": "A cold shower",
+  "text": "Холодный душ"
+ },
+ {
+  "sv": "En rask promenad",
+  "en": "A brisk walk",
+  "text": "Прогулка быстрым шагом"
+ },
+ {
+  "sv": "0 promille",
+  "en": "0 per mille",
+  "text": "0 промилле"
+ },
+ {
+  "sv": "0,3 promille",
+  "en": "0.3 per mille",
+  "text": "0,3 промилле"
+ },
+ {
+  "sv": "0,6 promille",
+  "en": "0.6 per mille",
+  "text": "0,6 промилле"
+ },
+ {
+  "sv": "114 14",
+  "en": "114 14",
+  "text": "114 14"
+ },
+ {
+  "sv": "112",
+  "en": "112",
+  "text": "112"
+ },
+ {
+  "sv": "1177",
+  "en": "1177",
+  "text": "1177"
+ },
+ {
+  "sv": "Bara om föraren har prövotid.",
+  "en": "Only if the driver is on probation.",
+  "text": "Только если у водителя идёт испытательный срок."
+ },
+ {
+  "sv": "Ja, påverkan räcker.",
+  "en": "Yes, being impaired is enough.",
+  "text": "Да, такой степени опьянения достаточно."
+ },
+ {
+  "sv": "1 månad",
+  "en": "1 month",
+  "text": "1 месяц"
+ },
+ {
+  "sv": "3 månader",
+  "en": "3 months",
+  "text": "3 месяца"
+ },
+ {
+  "sv": "Öppnar fönstret och kör klart",
+  "en": "Open the window and finish the drive",
+  "text": "Открою окно и доеду до места"
+ },
+ {
+  "sv": "Höjer musiken och kör klart",
+  "en": "Turn up the music and finish the drive",
+  "text": "Сделаю музыку громче и доеду до места"
+ },
+ {
+  "sv": "Klockan 03–06",
+  "en": "3–6 a.m.",
+  "text": "С 03 до 06 часов"
+ },
+ {
+  "sv": "Klockan 09–12",
+  "en": "9 a.m.–noon",
+  "text": "С 09 до 12 часов"
+ },
+ {
+  "sv": "Klockan 18–21",
+  "en": "6–9 p.m.",
+  "text": "С 18 до 21 часа"
+ },
+ {
+  "sv": "Att du låter bli att köra",
+  "en": "That you don’t drive",
+  "text": "Не садиться за руль"
  },
  {
   "sv": "Att du bara kör korta sträckor",
