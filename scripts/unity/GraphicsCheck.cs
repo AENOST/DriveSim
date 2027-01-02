@@ -23,7 +23,7 @@ namespace DriveSim.Game
             foreach (var n in new[] { "asphalt", "paving", "setts", "grass" }) Say((Resources.Load<Texture2D>("DriveSim/CC0/Ground/" + n + "_relief") != null ? "OK    " : "WRONG ") + "picture " + n);
 
             // Evening in the town.
-            yield return Open("c5.hela-stan"); run.StartDriving(); run.SkipIntro(); View(true); yield return Drive(7); yield return Pair("evening-driver"); yield return Fps("evening driver");
+            yield return Open("c5.hela-stan"); run.StartDriving(); run.SkipIntro(); run.SkipCarStart(); View(true); yield return Drive(7); yield return Pair("evening-driver"); yield return Fps("evening driver");
             View(false); yield return Drive(7); yield return Pair("evening-behind"); yield return People("evening-people"); yield return Cars("evening");
 
             // The same place by day: the lesson's own weather is put aside for the test.
@@ -36,18 +36,18 @@ namespace DriveSim.Game
             yield return Grass("grass-close", new Vector3(-1311f, 0.7f, 424f), new Vector3(-1308.5f, 0.1f, 427f));
 
             // Fast. The car is held at the speed; steering is not needed for so short a time.
-            foreach (int kmh in new[] { 50, 90 }) { foreach (bool seat in new[] { true, false }) { View(seat); keep = kmh / 3.6; yield return new WaitForSecondsRealtime(1.2f); yield return Picture("speed-" + kmh + (seat ? "-driver" : "-behind")); keep = -1; yield return Open("c5.hela-stan"); run.StartDriving(); run.SkipIntro(); } }
+            foreach (int kmh in new[] { 50, 90 }) { foreach (bool seat in new[] { true, false }) { View(seat); keep = kmh / 3.6; yield return new WaitForSecondsRealtime(1.2f); yield return Picture("speed-" + kmh + (seat ? "-driver" : "-behind")); keep = -1; yield return Open("c5.hela-stan"); run.StartDriving(); run.SkipIntro(); run.SkipCarStart(); } }
 
             foreach (var g in new[] { GraphicsLevel.Medium, GraphicsLevel.Simple }) { GameSettings.Graphics = g; View(true); yield return Drive(7); yield return Picture("evening-" + g); yield return Fps("evening " + g); View(false); yield return Drive(7); yield return Picture("evening-behind-" + g); }
-            GameSettings.Graphics = GraphicsLevel.Full; yield return Open("c4.storgatan"); run.StartDriving(); run.SkipIntro(); View(false); yield return Drive(7); yield return Picture("rain-behind"); yield return Fps("rain behind");
+            GameSettings.Graphics = GraphicsLevel.Full; yield return Open("c4.storgatan"); run.StartDriving(); run.SkipIntro(); run.SkipCarStart(); View(false); yield return Drive(7); yield return Picture("rain-behind"); yield return Fps("rain behind");
             Say("done"); Application.Quit();
         }
 
-        void Update() { if (keep > 0 && run != null && run.Sim != null) { var e = run.Sim.Ego; e.Speed = keep; run.Sim.Ego = e; } }
+        void Update() { if (keep >= 0 && run != null && run.Sim != null) { var e = run.Sim.Ego; e.Speed = keep; run.Sim.Ego = e; } }
         readonly List<GameObject> hidden = new List<GameObject>(); Light sun; int fine;
         void Old(bool on)
         {
-            if (on) { foreach (var t in FindObjectsByType<MeshRenderer>()) if (t.name == "ground shadow" || t.name == "Lamp cones") { t.gameObject.SetActive(false); hidden.Add(t.gameObject); } }
+            if (on) { foreach (var t in Resources.FindObjectsOfTypeAll<MeshRenderer>()) if (t.name == "ground shadow" || t.name == "Lamp cones") { t.gameObject.SetActive(false); hidden.Add(t.gameObject); } }
             else { foreach (var g in hidden) if (g != null) g.SetActive(true); hidden.Clear(); }
             if (sun == null) foreach (var l in FindObjectsByType<Light>()) if (l.type == LightType.Directional) sun = l;
             if (on) { fine = sun.shadowCustomResolution; sun.shadowCustomResolution = -1; QualitySettings.shadowCascade4Split = new Vector3(0.067f, 0.2f, 0.467f); } else { sun.shadowCustomResolution = fine; QualitySettings.shadowCascade4Split = new Vector3(0.055f, 0.15f, 0.38f); }
@@ -60,11 +60,14 @@ namespace DriveSim.Game
         IEnumerator Fps(string what) { int f = Time.frameCount; float t = Time.realtimeSinceStartup, worst = 0; while (Time.realtimeSinceStartup - t < 6f) { yield return null; worst = Mathf.Max(worst, Time.unscaledDeltaTime); } Say(string.Format(CultureInfo.InvariantCulture, "FPS {0}: {1:0}, longest frame {2:0} ms", what, (Time.frameCount - f) / (Time.realtimeSinceStartup - t), worst * 1000)); }
         IEnumerator Picture(string name) { yield return new WaitForEndOfFrame(); var t = ScreenCapture.CaptureScreenshotAsTexture(); File.WriteAllBytes(Path.Combine(folder, name + ".jpg"), t.EncodeToJPG(90)); Destroy(t); }
         IEnumerator Look(string name, Func<Vector3> eye, Func<Vector3> at) { var c = Camera.main; cam.enabled = false; float until = Time.realtimeSinceStartup + 0.6f; while (Time.realtimeSinceStartup < until) { yield return null; c.transform.position = eye(); c.transform.LookAt(at()); } yield return Picture(name); cam.enabled = true; }
+        static T Hidden<T>() where T : Component { foreach (var t in Resources.FindObjectsOfTypeAll<T>()) if (t.gameObject.scene.IsValid()) return t; return null; }
+        readonly List<Behaviour> hud = new List<Behaviour>();
+        void Hud(bool on) { if (on) { foreach (var b in hud) if (b != null) b.enabled = true; hud.Clear(); } else foreach (var b in new Behaviour[] { FindAnyObjectByType<FaultCoach>(), FindAnyObjectByType<Minimap>(), FindAnyObjectByType<Speedometer>(), FindAnyObjectByType<TouchControls>() }) if (b != null && b.enabled) { b.enabled = false; hud.Add(b); } }
         IEnumerator Grass(string name, Vector3 eye, Vector3 at)
         {
-            var c = Camera.main; cam.enabled = false; c.transform.position = eye; c.transform.LookAt(at); yield return new WaitForSecondsRealtime(3f); yield return Picture(name); yield return Fps(name + " with grass");
-            var g = FindAnyObjectByType<TownGrass>(); if (g == null) Say("WRONG no grass"); else { Say(name + ": squares " + g.transform.childCount); foreach (Transform t in g.transform) t.gameObject.SetActive(false); yield return Picture(name + "-without"); yield return Fps(name + " without grass"); foreach (Transform t in g.transform) t.gameObject.SetActive(true); }
-            cam.enabled = true; yield return null;
+            keep = 0; Hud(false); var c = Camera.main; cam.enabled = false; c.transform.position = eye; c.transform.LookAt(at); yield return new WaitForSecondsRealtime(3f); yield return Picture(name); yield return Fps(name + " with grass");
+            var g = Hidden<TownGrass>(); if (g == null) Say("WRONG no grass"); else { Say(name + ": squares " + g.transform.childCount); foreach (Transform t in g.transform) t.gameObject.SetActive(false); yield return Picture(name + "-without"); yield return Fps(name + " without grass"); foreach (Transform t in g.transform) t.gameObject.SetActive(true); }
+            cam.enabled = true; keep = -1; Hud(true); yield return null;
         }
         IEnumerator Cars(string name)
         {
@@ -75,7 +78,7 @@ namespace DriveSim.Game
         }
         IEnumerator People(string name)
         {
-            PedestrianFigure near = null; float best = 1e9f; var c = Camera.main.transform.position; foreach (var p in FindObjectsByType<PedestrianFigure>()) { float d = (p.transform.position - c).sqrMagnitude; if (d > 9f && d < best && p.transform.parent != null && p.GetComponentInParent<CarBody>() == null) { best = d; near = p; } }
+            PedestrianFigure near = null; float best = 1e9f; var c = Camera.main.transform.position; foreach (var p in Resources.FindObjectsOfTypeAll<PedestrianFigure>()) if (p.gameObject.scene.IsValid() && p.gameObject.activeInHierarchy && p.GetComponentInParent<TrackRunner>() == null && !(run.EgoView != null && p.transform.IsChildOf(run.EgoView))) { float d = (p.transform.position - c).sqrMagnitude; if (d > 9f && d < best && p.transform.parent != null && p.GetComponentInParent<CarBody>() == null) { best = d; near = p; } }
             if (near == null) { Say("WRONG nobody near"); yield break; } var t = near.transform; yield return Look(name, () => t.position + t.forward * 2.6f + t.right * 0.9f + Vector3.up * 1.4f, () => t.position + Vector3.up * 1.0f);
         }
     }

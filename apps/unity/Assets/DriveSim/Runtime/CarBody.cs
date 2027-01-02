@@ -103,7 +103,7 @@ namespace DriveSim.Game
             float w = (importedSignals && importedWidth > 0.5f ? importedWidth * 0.90f : Width) * 0.5f, l = Length * 0.5f, track = w - 0.16f;   // importedWidth goes out to the door mirrors
             if (hubAt != null && rolling != null) track = Mathf.Clamp(Mathf.Abs(hubAt[0].x), 0.5f, w);
             Mesh mesh = GroundShadowMesh(w, l, CentreZ, track, FrontAxleZ, RearAxleZ, kind.Length > 0 ? 0.28f : 0.21f);
-            var go = new GameObject("ground shadow"); ground = go.transform; ground.SetParent(transform, false);
+            var go = new GameObject("ground shadow"); if (!Application.isPlaying) go.hideFlags = HideFlags.DontSave; ground = go.transform; ground.SetParent(transform, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh; go.AddComponent<OwnMesh>().Mesh = mesh;
             var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = groundMat; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
         }
@@ -803,8 +803,6 @@ namespace DriveSim.Game
         }
     }
     /// <summary>A mesh made for one object, thrown away with it.</summary>
-    sealed class OwnMesh : MonoBehaviour { public Mesh Mesh; void OnDestroy() { if (Mesh != null) { if (Application.isPlaying) Destroy(Mesh); else DestroyImmediate(Mesh); } } }
-
     // User-supplied meshes live in the local, ignored Prefabs/Resources directory.
     static class LocalDriveSimModel
     {

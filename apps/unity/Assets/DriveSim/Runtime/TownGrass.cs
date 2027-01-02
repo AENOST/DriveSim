@@ -22,14 +22,15 @@ namespace DriveSim.Game
         /// <summary>How much of it this quality can carry.</summary>
         public void Set(GraphicsLevel level)
         {
-            bool phone = Application.isMobilePlatform;
-            fillM = level == GraphicsLevel.Full ? (phone ? 0f : 24f) : 0f;
-            tallM = level == GraphicsLevel.Full ? (phone ? 24f : 46f) : level == GraphicsLevel.Medium && !phone ? 30f : 0f;
-            DropAll();
+            bool phone = Application.isMobilePlatform, small = SystemInfo.graphicsMemorySize < 4000;   // all of it is up to 170 MB of blades
+            fillM = level == GraphicsLevel.Full ? (phone ? 0f : small ? 14f : 24f) : 0f;
+            tallM = level == GraphicsLevel.Full ? (phone ? 24f : small ? 34f : 58f) : level == GraphicsLevel.Medium && !phone ? 30f : 0f;
+            DropAll(); Shader.SetGlobalVector("_DSGrass", Vector4.zero);
             if (tallM <= 0f) return;
             Shader s = LookMat.Find("Grass"); if (s == null) { tallM = fillM = 0f; return; }
             if (tallMat == null) { tallMat = new Material(s) { name = "Grass, tall", hideFlags = HideFlags.DontSave }; fillMat = new Material(s) { name = "Grass, fill", hideFlags = HideFlags.DontSave }; }
             tallMat.SetFloat("_Reach", tallM); fillMat.SetFloat("_Reach", fillM);
+            Shader.SetGlobalVector("_DSGrass", new Vector4(1f, fillM, 0f, 0f));
         }
 
         /// <summary>Called each frame by LookDirector with the learner's camera.</summary>
@@ -79,7 +80,7 @@ namespace DriveSim.Game
         static void Kill(Object o) { if (o == null) return; if (Application.isPlaying) Destroy(o); else DestroyImmediate(o); }
         static void Drop(GameObject g) { if (g == null) return; Kill(g.GetComponent<MeshFilter>().sharedMesh); Kill(g); }
         void DropAll() { foreach (var s in squares) { foreach (var kv in s) Drop(kv.Value); s.Clear(); } version = -1; }
-        void OnDestroy() { DropAll(); Kill(tallMat); Kill(fillMat); }
+        void OnDestroy() { Shader.SetGlobalVector("_DSGrass", Vector4.zero); DropAll(); Kill(tallMat); Kill(fillMat); }
     }
 
     /// <summary>The blades of one square, as lists for a mesh. The same square is the same each time.</summary>
@@ -111,7 +112,7 @@ namespace DriveSim.Game
                 float x = (a + R()) * step, z = (b + R()) * step, wx = cx * TownGrass.Square + x, wz = cz * TownGrass.Square + z, ground, wild; uint keep = s;
                 if (town != null) { if (!town.GrassAt(new Vector2(wx, wz), out ground, out wild)) continue; } else { ground = -0.045f; wild = 0f; }
                 s = keep; foot = new Vector3(x, ground, z); float lush = Noise(wx * 0.31f, wz * 0.31f), patch = Noise(wx * 0.07f + 50f, wz * 0.07f);
-                if (fill) Clump(Mathf.Lerp(0.075f, 0.21f, wild) * (0.6f + lush * 0.9f), 17, step * 0.75f, lush, 0.0055f, true);
+                if (fill) Clump(Mathf.Lerp(0.075f, 0.21f, wild) * (0.6f + lush * 0.9f), 23, step * 0.75f, lush, 0.0055f, true);
                 else Standing(wild, lush, patch, step);
             }
         }
@@ -162,8 +163,12 @@ namespace DriveSim.Game
         {
             own = R(); float a = R() * 6.2832f, lean = h * (0.06f + R() * 0.22f); Color c = Color.Lerp(Straw, Stem, R() * 0.7f); Vector3 dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)), top = foot + dir * lean + Vector3.up * h;
             raw = true; Blade(a, h, lean, 0.0016f, c, true, 1f);
-            Vector3 up = (dir * 0.35f + Vector3.up).normalized; float len = 0.05f + h * 0.12f, w = 0.0045f + R() * 0.005f; Color seed = Seed * (0.8f + R() * 0.45f);
-            for (int k = 0; k < 2; k++) { Vector3 side = k == 0 ? new Vector3(-dir.z, 0f, dir.x) : dir; Diamond(top - up * len * 0.4f, up * len, side * w, seed); }
+            Vector3 up = (dir * 0.35f + Vector3.up).normalized; float len = 0.05f + h * 0.12f; Color seed = Seed * (0.7f + R() * 0.35f);
+            for (int k = 0; k < 6; k++)   // a loose ear of small husks, not one flat leaf
+            {
+                float q = R() * 6.2832f; var out_ = new Vector3(Mathf.Cos(q), 0f, Mathf.Sin(q)); Vector3 from = top - up * len * (0.75f - k * 0.16f);
+                Diamond(from, (up + out_ * (0.5f - k * 0.07f)).normalized * len * 0.34f, new Vector3(-out_.z, 0f, out_.x) * (0.0016f + R() * 0.0012f), seed * (0.85f + R() * 0.3f));
+            }
             raw = false;
         }
 

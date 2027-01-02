@@ -46,6 +46,7 @@ Shader "DriveSim/LampCone"
                     sum += soft * soft * (1.0 - 0.85 * saturate(down / i.lamp.y)) / (0.35 + 0.28 * dot(p, p));   // thins out towards the road
                 }
                 float light = sum / N * end * i.lamp.w * _DSConeLook.x;
+                light *= lerp(0.45, 1.0, saturate((length(i.lamp.xyz - _WorldSpaceCameraPos) - 8.0) / 30.0)); light /= 1.0 + 1.6 * light;   // thin air also close by: what is behind must show through
                 light *= saturate(2.0 - length(i.wp - _WorldSpaceCameraPos) / 110.0);
                 float4 c = float4(_DSLampColour.rgb * light, 0); UNITY_APPLY_FOG_COLOR(i.fogCoord, c, float4(0, 0, 0, 0)); return c;   // the fog hides it: added light goes to nothing
             }

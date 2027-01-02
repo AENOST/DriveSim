@@ -67,7 +67,8 @@ Shader "DriveSim/Surface"
                 m *= 1.0 + (tuft - 0.5) * 0.9 * saturate(DSSeen(wp.xz * 1.3) * 1.3);
                 float2 fp = wp.xz * 5.0, cell = floor(fp); float h = DSHash(cell), near = DSSeen(fp * 1.5);
                 float2 at = 0.3 + 0.4 * float2(DSHash(cell + 3.0), DSHash(cell + 8.0));
-                float bloom = step(0.93, h) * smoothstep(0.45, 0.62, DSNoise(wp.xz * 0.11 + 20.0).x) * smoothstep(0.17, 0.11, length(fp - cell - at)) * near;
+                float bloom = step(0.93, h) * smoothstep(0.45, 0.62, DSNoise(wp.xz * 0.11 + 20.0).x) * smoothstep(0.17, 0.11, length(fp - cell - at)) * near * (1.0 - _DSGrass.x);   // painted ones only where no real ones stand
+                m *= 1.0 - 0.20 * _DSGrass.x * (1.0 - smoothstep(_DSGrass.y * 0.6, _DSGrass.y + 1.0, distance(wp.xz, _WorldSpaceCameraPos.xz)));   // shade between the blades
                 m = lerp(m, h > 0.972 ? float3(0.86, 0.72, 0.16) : float3(0.84, 0.85, 0.82), bloom);
                 c = lerp(c, m, _Meadow);
             }

@@ -77,7 +77,7 @@ Shader "DriveSim/Body"
             }
             float wet = _DSWeather.x * _Outside; c *= 1.0 - 0.22 * wet * (1.0 - _Glossiness); gloss = max(gloss, 0.42 * wet);
             o.Normal = normalize(float3(dot(n, WorldNormalVector(IN, float3(1, 0, 0))), dot(n, WorldNormalVector(IN, float3(0, 1, 0))), max(dot(n, wn), 0.05)));
-            if (_DSWeather.z > 0 && _Outside > 0) o.Emission = c * (1.0 - 0.6 * _Metallic) * DSEvening(IN.worldPos, n) * _Outside;
+            if (_DSWeather.z > 0 && _Outside > 0) o.Emission = c * (1.0 - 0.6 * _Metallic) * DSEvening(IN.worldPos, n) * _Outside * 0.5;   // half: paint and cloth under a lamp would seem to glow by themselves
             o.Albedo = c; o.Smoothness = gloss; o.Metallic = _Metallic; o.Occlusion = 1; o.Alpha = 1;
         }
         ENDCG

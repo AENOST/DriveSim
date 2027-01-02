@@ -11,6 +11,7 @@ float4 _DSHeadPos;      // the learner's headlights: xyz, w strength
 float4 _DSHeadDir;
 float4 _DSMirrorOn;     // x 1 = _DSMirror holds the town mirrored in the road, for the camera drawing now
 sampler2D _DSMirror;
+float4 _DSGrass;       // x 1 = real blades stand on the ground (TownGrass), y how far the thick of them reaches
 
 // ---- noise. Cells repeat after 512, so the hash stays exact far from the middle of town.
 float DSHash(float2 c)
