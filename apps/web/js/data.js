@@ -739,6 +739,7 @@
       stats: T('Statistik', 'Statistics'), profile: T('Profil', 'Profile'), nav: T('Huvudmeny', 'Main navigation'),
       headline: T('Öva på teorin.', 'Practise the theory.'),
       headlineAccent: T('Förstå reglerna.', 'Understand the rules.'),
+      fuel: T('Bränsle', 'Fuel'),
       intro: T('Träna teori och spela körscenarier på väg mot ditt körkort.', 'Practise theory and play driving scenarios on your way to a licence.'),
       begin: T('Börja öva', 'Start practising'), playSim: T('Spela simulator', 'Play simulator'),
       theoryCard: T('Teoriprov', 'Theory test'), theoryDesc: T('Träna med övningsfrågor', 'Practise with study questions'),

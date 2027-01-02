@@ -29,7 +29,8 @@ with sync_playwright() as p:
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(url)
-    check('a new learner starts with a full tank, shown on Home', fuel(pg) == '8' and pg.locator('#fuel').is_visible())
+    check('a new learner starts with a full tank, shown on Home', fuel(pg) == '8' and '8 l' in pg.inner_text('[data-cockpit]') and pg.locator('[data-cockpit]').is_visible())
+    check('an unpractised day shows an empty goal dial, not a made-up one', '0/10' in pg.inner_text('[data-cockpit]') and pg.locator('.ck-dial[data-level=goal] circle').count() == 1)
     check('Home shows the first bend of the map with level 1 as the current one',
           pg.locator('[data-rmhome] [data-rmstep]').count() >= 5 and pg.locator('[data-rmhome] .rm-step[data-rmcurrent] .rm-label').inner_text() == '1')
 
@@ -56,7 +57,10 @@ with sync_playwright() as p:
     check('an empty tank ends the level', pg.locator('[data-rmfuelempty]').count() == 1)
     pg.reload()
     check('a reload does not fill it', fuel(pg) == '0')
-    pg.click('[data-rmhome] [data-rmgo]')
+    check('the dial on Home is empty too', '0 l' in pg.inner_text('[data-cockpit]') and pg.locator('.ck-dial[data-level=low] circle').count() == 1)
+    pg.click('.ck-start')
+    check('the start button leads to the empty tank', pg.locator('[data-rmfuelempty]').count() == 1)
+    pg.reload(); pg.click('[data-rmhome] [data-rmgo]')
     check('"Continue" leads to the empty tank', pg.locator('[data-rmfuelempty]').count() == 1)
     pg.click('[data-rmfuelempty] [data-rm=map]'); pg.click('[data-rmstatus=completed] [data-rmlevel]')
     check('finished levels are closed too', pg.locator('[data-rmfuelempty]').count() == 1)

@@ -26,6 +26,9 @@ with sync_playwright() as p:
         # On a phone the map takes the place of the hero's own button.
         assert page.locator('[data-rmhome] [data-rmgo]' if width <= 560 else '.dash-primary').is_visible()
         assert page.locator('.dash-tile--theory').is_visible()
+        # The start button is on the first screen, clear of the floating menu.
+        start = page.locator('.ck-start').bounding_box()
+        assert start['y'] + start['height'] < (page.locator('#mobileNav').bounding_box()['y'] if mobile else height), start
         assert page.locator('.dash-tile--simulator').is_visible()
         assert page.locator('#mobileNav').is_visible() == mobile
         assert page.locator('#desktopNav').is_visible() != mobile

@@ -271,6 +271,15 @@
     </section>`;
   }
 
+  /** Home's round start button: the next level, or the map when every level is done. */
+  function startButton(l) {
+    ensureRoadmap();
+    const next = RM.nextUp(roadmap, (l && l.levels) || {});
+    if (!next) return `<button type="button" class="ck-start" data-mode="roadmap"><span>${R('showMap')}</span></button>`;
+    return `<button type="button" class="ck-start" data-rmgo="${next.id}"><span class="visually-hidden">${R('continue')}: ${areaName(next.area)} </span>
+      <span>${next.kind === 'exam' ? R('examTitle') : `${R('level')} ${next.index + 1}`}</span><small>${next.itemIds.length} ${R('questionsShort')}</small></button>`;
+  }
+
   /** Theory page: the one thing to do next, as a large card. Nothing when every level is done. */
   function continueCard(l) {
     ensureRoadmap();
@@ -540,5 +549,5 @@
   /** Leave to the home menu. A level in progress is discarded; the learner model keeps every answer already given. */
   function leave() { outOfFuel = false; giftArea = null; introLevel = null; sess = null; driveId = null; }
 
-  root.DSRoadmap = { continueCard, init, open, openAt, render, leave, homeStrip, snapshot, restore };
+  root.DSRoadmap = { startButton, fuelText: () => fuelText('fuelLeft'), continueCard, init, open, openAt, render, leave, homeStrip, snapshot, restore };
 })(typeof window !== 'undefined' ? window : globalThis);

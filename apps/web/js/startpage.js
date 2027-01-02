@@ -274,11 +274,40 @@
       <span class="dash-tile-arrow">${icon('go')}</span>
     </button>`;
   }
+  /** One small dial of the cockpit: a ring filled to `share`, and the figure it stands for. */
+  function dial(share, figure, label, say, state) {
+    const C = 2 * Math.PI * 30, ring = part => `<circle cx="38" cy="38" r="30" stroke-dasharray="${(C * .75 * part).toFixed(1)} ${C.toFixed(1)}"/>`;
+    return `<div class="ck-dial" data-level="${state}" role="img" aria-label="${esc(say)}"><svg viewBox="0 0 76 68" aria-hidden="true" focusable="false">
+      <g transform="rotate(135 38 38)">${ring(1)}${share > 0 ? ring(Math.min(1, share)) : ''}</g><text x="38" y="45">${figure}</text></svg><span aria-hidden="true">${label}</span></div>`;
+  }
+  /** Home's cockpit: what is left in the tank, the next level, and today's goal. */
+  function cockpit(learner) {
+    const Fuel = root.DSFuel, left = Fuel.left(), d = PG.dailyProgress(learner, Date.now()), n = Math.min(d.today, d.goal);
+    return `<div class="ck-panel" data-cockpit>
+      ${dial(left / Fuel.SIZE, left + ' l', A('fuel'), root.DSRoadmap.fuelText(), Fuel.level(left))}
+      ${root.DSRoadmap.startButton(learner)}
+      ${dial(n / d.goal, `${n}/${d.goal}`, S('goal'), `${S('goal')} ${n}/${d.goal}`, 'goal')}
+    </div>`;
+  }
+  /** The big dial on Statistics: expected score of the mock test, with the pass mark where the green part begins. */
+  function scoreDial(right, total, pass) {
+    const at = (v, r) => { const a = Math.PI * (1.08 - 1.16 * v / total); return `${(160 + r * Math.cos(a)).toFixed(1)} ${(158 - r * Math.sin(a)).toFixed(1)}`; };
+    const label = (v, cls) => { const [x, y] = at(v, 104).split(' '); return `<text class="n${cls}" x="${x}" y="${+y + 5}">${v}</text>`; };
+    let marks = '';
+    for (let v = 0; v <= total; v += 2.5) {
+      const ten = v % 10 === 0;
+      marks += `<path class="tick${ten ? ' ten' : ''}${v >= pass ? ' ok' : ''}" d="M${at(v, 138)}L${at(v, ten ? 122 : 130)}"/>${ten && Math.abs(v - pass) > 4 ? label(v, v >= pass ? ' ok' : '') : ''}`;
+    }
+    return `<svg class="st-dial" viewBox="0 0 320 206" aria-hidden="true" focusable="false">
+      <path class="zone" d="M${at(pass, 138)}A138 138 0 0 1 ${at(total, 138)}"/>${marks}${label(pass, ' ok')}
+      <path class="needle" d="M${at(right, 118)}L${at(right, 66)}"/></svg>`;
+  }
   function landing(learner) {
     return `<div class="dash-home-grid">
       <section class="dash-hero" aria-labelledby="dash-headline">
         <h2 id="dash-headline">${A('headline')}<span>${A('headlineAccent')}</span></h2>
         <p>${A('intro')}</p>
+        ${cockpit(learner)}
         <div class="dash-hero-actions">
           <button type="button" class="dash-primary" data-mode="weak">${icon('play')} ${A('begin')}</button>
           <button type="button" class="dash-secondary" data-dashboard="simulator">${A('playSim')}</button>
@@ -333,14 +362,14 @@
     const right = est ? Math.round(est.expectedScore) : 0, gap = pass - right;
     return `<section class="st-card st-ready" aria-labelledby="st-ready">
         <h3 id="st-ready">${S('ifToday')}</h3>
-        ${est ? `<p class="st-score">${S('about')} <b>${right}</b> ${S('ofRight').replace('{t}', total)}</p>
-        <div class="st-scale" aria-hidden="true"><i style="width:${right / total * 100}%"></i><span style="inset-inline-start:${pass / total * 100}%"><em>${S('passAt')} ${pass}</em></span></div>
+        ${est ? `<div class="st-gauge">${scoreDial(right, total, pass)}<p class="st-score"><span>${S('about')}</span> <b>${right}</b> <span>${S('ofRight').replace('{t}', total)}</span></p></div>
+        <p class="st-pass">${S('passAt')} ${pass}</p>
         <p class="st-gap">${gap > 0 ? S('gapLeft').replace('{n}', gap) : S('gapNone')}</p>
         <p class="hint">${S('chance')}: <b>${chance(est.probability)}</b>. ${S('note')}</p>` : `<p>${S('locked')} <b>${left} ${S('lockedLeft')}</b></p>`}
       </section>
       <section class="st-card st-next" aria-labelledby="st-next">
         <h3 id="st-next">${S('trainNext')}</h3>
-        ${weak ? `<p class="st-weak"><span>${esc(weak.label)}</span> <b>${weak.pct}%</b></p>${meter(weak.pct)}<p class="hint">${S('trainWhy')}</p>` : `<p>${S('trainAny')}</p>`}
+        ${weak ? `<p class="st-weak"><span>${esc(weak.label)}</span> <b>${weak.pct}%</b></p><p class="hint">${S('trainWhy')}</p>` : `<p>${S('trainAny')}</p>`}
         <button type="button" class="primary" data-mode="weak">${S('trainStart')}</button>
       </section>
       ${savedLine()}`;
@@ -351,7 +380,6 @@
     return `<p class="st-saved">${signedIn ? `<span class="dot-ok" aria-hidden="true">●</span> <span data-sync-label>${syncLabel()}</span> ${messagesButton()}`
       : `${S('guest')}${ctx.sync.configured() ? ` <button class="linkbtn" data-start="account">${S('guestCta')}</button>` : ''}`}</p>`;
   }
-  const meter = n => `<div class="prog" aria-hidden="true"><i style="width:${n}%"></i></div>`;
 
   /** Tab 2: the five exam areas, weakest first; those without enough answers last, and they say so. */
   function statsAreas(learner) {

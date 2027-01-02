@@ -26,6 +26,8 @@ with sync_playwright() as p:
     est = pg.evaluate('''() => DSCore.learner.readinessOf(DSCore.learner.sanitize(JSON.parse(localStorage.getItem('drivesim.learner.v1'))), { items: DSBank.items, blueprint: DSCore.PROVLAGE }).expectedScore''')
     check('the score shown is the computed one, next to the pass line and the caveat', pg.inner_text('.st-score b') == str(round(est)) and
           'Godkänt 52' in pg.inner_text('.st-ready') and 'säger inget om det riktiga provet' in pg.inner_text('.st-ready'))
+    tip = pg.evaluate('''() => { const n = document.querySelector('.st-dial .needle'), e = n.getPointAtLength(0); return 65 * (1.08 - Math.atan2(158 - e.y, e.x - 160) / Math.PI) / 1.16; }''')
+    check('the needle points at that score', abs(tip - round(est)) < .3)
     check('what to practise next is in view without scrolling', pg.locator('.st-next .primary').bounding_box()['y'] + 50 < pg.locator('#mobileNav').bounding_box()['y'])
     pg.click('[data-stab=areas]')
     vals = pg.eval_on_selector_all('.st-areas b', 'els => els.map(e => parseInt(e.textContent))')
