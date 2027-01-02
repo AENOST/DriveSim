@@ -993,7 +993,7 @@
       return;
     }
     // A stop on Home's piece of the map: make the roadmap the open page, and its own click handler opens the stop.
-    if (area !== 'roadmap' && e.target.closest('[data-rmhome] :is([data-rmlevel]:not(:disabled), [data-rmdriveopen])')) {
+    if (area !== 'roadmap' && e.target.closest('[data-rmhome] :is([data-rmlevel]:not(:disabled), [data-rmdriveopen], [data-rmrewardopen]:not(:disabled))')) {
       setDashboardScreen(false); inSettings = false; run = null; leaveArea(); if (board) { board.destroy(); board = null; } area = 'roadmap';
       return;
     }

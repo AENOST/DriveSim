@@ -18,6 +18,7 @@
   let levelById = null;
   let learner = L.emptyLearner();
   let outOfFuel = false;     // the empty-tank page is open
+  let giftArea = null;       // chapter whose reward page is open, or null
   let introLevel = null;     // level id shown on the intro screen, or null
   let driveId = null;        // driving scenario shown on its own screen, or null
   let sess = null;           // { levelId, seed, itemIds, i, answers, startedAt, endedAt, done, view }
@@ -105,9 +106,58 @@
     </li>`;
   }
 
+  /* ---------- the end of a chapter: a thing for the glove compartment, a revision round and the driving lesson ----------
+   * Nothing is stored: a thing is yours when the chapter test has a recorded pass, as the map itself counts it. */
+  const REVIEW_N = 5;
+  const owned = area => !!(learner.levels[RM.examId(area)] || {}).passed;
+  const goodie = area => `<img src="assets/dashboard/goodie-${area}.svg" alt="" width="96" height="96">`;
+  const GIFT = '<svg class="dash-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12v8h16v-8M3 8h18v4H3zM12 8v12M12 8S10 3 7.500 4 9 8 12 8s7-3 4.500-4S12 8 12 8"/></svg>';
+
+  function giftStop(area) {
+    const open = owned(area);
+    return `<li class="rm-step rm-gift" data-rmreward="${open ? 'open' : 'locked'}" data-rmstatus="${open ? 'available' : 'locked'}">
+      <button type="button" class="rm-node" data-rmrewardopen="${area}" ${open ? '' : 'disabled'} aria-label="${open ? R('giftOpen') : R('giftLocked')}">
+        <span class="rm-label" aria-hidden="true">${open ? goodie(area) : GIFT}</span>${open ? '' : `<span class="rm-lock" aria-hidden="true">${root.DSStart.icon('lock')}</span>`}
+      </button>
+    </li>`;
+  }
+
+  function gift(area) {
+    learner = load();
+    if (!owned(area)) { map(); return; }
+    introLevel = null; sess = null; driveId = null; outOfFuel = false; giftArea = area; showFuel();
+    const drives = Bank.driveScenarios.filter(s => s.area === area), all = roadmap.chapters.map(c => c.area), have = all.filter(owned);
+    ctx.app.innerHTML = `<section class="rmintro rm-reward" data-rmrewardpage="${area}">
+      <button class="ghost" data-rm="map"><span class="arrow" aria-hidden="true">←</span> ${R('toMap')}</button>
+      <div class="rm-prize">${CONFETTI}${goodie(area)}
+        <h2>${areaName(area)}</h2><p>${R('giftDone')}. ${R('giftGot')}: <b>${R('goodie_' + area)}</b></p></div>
+      <h3>${R('reviewTitle')}</h3>
+      <p>${R('reviewText')}</p>
+      <button type="button" class="primary" data-rm="review">${R('reviewStart')}</button>
+      <h3>${R('lessonTitle')}</h3>
+      ${drives.length ? `<div class="rm-lessons">${drives.map(d => `<button type="button" class="ghost" data-rmdriveopen="${d.id}">${root.DSStart.icon('car')} ${tx(d.title)}</button>`).join('')}</div><p class="muted">${R('driveWait')}</p>` : `<p class="muted">${R('lessonNone')}</p>`}
+      <h3>${R('gloveBox')} <small>${R('gloveCount').replace('{n}', have.length).replace('{t}', all.length)}</small></h3>
+      <ul class="rm-glove">${all.map(a => `<li${owned(a) ? '' : ' class="missing"'}>${goodie(a)}<span>${R('goodie_' + a)}${owned(a) ? '' : `<small>${R('goodieMissing')}</small>`}</span></li>`).join('')}</ul>
+    </section>`;
+    root.scrollTo(0, 0);
+  }
+
+  function beginReview(area) {
+    learner = load();
+    const items = roadmap.chapters.find(c => c.area === area).levels.flatMap(l => l.itemIds).map(id => byId.get(id));
+    const now = Date.now(), seed = 'review|' + area + '|' + now + '|' + Math.floor(Math.random() * 1e9);
+    const itemIds = Core.learner.nextSession(learner, [...new Set(items)], { n: REVIEW_N, seed, now });
+    giftArea = null;
+    sess = { roundId: ctx.storage.id(), review: area, seed, itemIds, i: 0, answers: {}, startedAt: now, done: false, view: 'question' };
+    ctx.keepRound(true);
+    openQuestion();
+  }
+  /** What the round is called: its level, or the chapter it revises. */
+  const roundTitle = () => sess.review ? `${R('reviewTitle')}: ${areaName(sess.review)}` : levelTitle(levelById.get(sess.levelId));
+
   function driveIntro(id) {
     learner = load();
-    introLevel = null; sess = null; driveId = id;
+    introLevel = null; sess = null; giftArea = null; driveId = id;
     const sc = driveById(id), state = Core.scenarios.status(sc, learner.levels, null);
     ctx.app.innerHTML = `<section class="rmintro prmode" data-rmdriveintro="${id}" data-rmdrive="${state}">
       <button class="ghost" data-rm="map"><span class="arrow" aria-hidden="true">←</span> ${R('toMap')}</button>
@@ -123,7 +173,7 @@
   }
 
   function map() {
-    learner = load(); outOfFuel = false; showFuel();
+    learner = load(); outOfFuel = false; giftArea = null; showFuel();
     introLevel = null; sess = null; driveId = null;
     const all = rows();
     const byLevel = new Map(all.map(r => [r.level.id, r]));
@@ -139,10 +189,10 @@
       ${roadmap.chapters.map((c, i) => {
         const ls = c.levels.map(l => byLevel.get(l.id));
         const completed = ls.filter(r => r.status === 'completed').length;
-        const stops = ls.reduce((n, r) => n + 1 + drivesAfter(r.level.id).length, 0);
+        const stops = ls.reduce((n, r) => n + 1 + drivesAfter(r.level.id).length, 1);   // and the reward
         return `<li class="rm-chapter" data-rmchapter="${c.area}" data-rmchapter-state="${chapterState(ls)}">
           <h3 class="rm-chapter-head">${areaName(c.area)} <small>${completed}/${ls.length}</small></h3>
-          <ol class="rm-steps" style="--rm-art:${artCycles(stops)}">${ls.map(r => step(r, current && current.id) + drivesAfter(r.level.id).map(driveStop).join('')).join('')}</ol>${i < roadmap.chapters.length - 1 ? roadOn(stops) : ''}
+          <ol class="rm-steps" style="--rm-art:${artCycles(stops)}">${ls.map(r => step(r, current && current.id) + drivesAfter(r.level.id).map(driveStop).join('')).join('')}${giftStop(c.area)}</ol>${i < roadmap.chapters.length - 1 ? roadOn(stops) : ''}
         </li>`;
       }).join('')}
       </ol>
@@ -169,6 +219,7 @@
     const c = roadmap.chapters.find(x => x.area === current.area), ls = c.levels.map(l => byLevel.get(l.id));
     const stops = [];
     ls.forEach(r => { stops.push([r.level.id, step(r, current.id)]); drivesAfter(r.level.id).forEach(d => stops.push([d.id, driveStop(d)])); });
+    stops.push(['gift', giftStop(c.area)]);
     const from = Math.floor(stops.findIndex(x => x[0] === current.id) / 8) * 8, bend = stops.slice(from, from + 8);
     return `<div class="rmmap rm-home-bend" data-rmmap><ol class="rm-route"><li class="rm-chapter" data-rmchapter="${c.area}" data-rmchapter-state="${chapterState(ls)}">
       <h3 class="rm-chapter-head">${areaName(c.area)} <small>${ls.filter(r => r.status === 'completed').length}/${ls.length}</small></h3>
@@ -240,7 +291,7 @@
 
   /** No fuel, no levels: where every way into a level leads until tomorrow. A level under way ends here too. */
   function emptyTank() {
-    introLevel = null; sess = null; driveId = null; outOfFuel = true;
+    introLevel = null; sess = null; driveId = null; giftArea = null; outOfFuel = true;
     ctx.keepRound(); showFuel();
     ctx.app.innerHTML = `<section class="rmintro fuel-empty" data-rmfuelempty>
       ${Fuel.gauge()}
@@ -256,7 +307,7 @@
 
   function intro(levelId) {
     if (!Fuel.left()) { emptyTank(); return; }
-    outOfFuel = false; showFuel();
+    outOfFuel = false; giftArea = null; showFuel();
     learner = load();
     introLevel = levelId; sess = null; driveId = null;
     const level = levelById.get(levelId);
@@ -296,13 +347,12 @@
   }
 
   function question() {
-    sess.view = 'question'; showFuel(sess.answers[q().id] !== undefined && !isRight(q().id));
-    const level = levelById.get(sess.levelId);
+    sess.view = 'question'; showFuel(!sess.review && sess.answers[q().id] !== undefined && !isRight(q().id));
     const item = q(), chosen = sess.answers[item.id], answered = chosen !== undefined;
     ctx.app.innerHTML = `<section class="exam rmrun">
       <div class="exbar"><span class="exqn" id="questionNumber">${R('qOf')} ${sess.i + 1} ${R('of')} ${sess.itemIds.length} · ${topicName(item.topic)}</span></div>
       <div class="prog" role="progressbar" aria-labelledby="questionNumber" aria-valuemin="0" aria-valuemax="${sess.itemIds.length}" aria-valuenow="${sess.i}"><i style="width:${(sess.i / sess.itemIds.length) * 100}%"></i></div>
-      <p class="note">${levelTitle(level)}</p>
+      <p class="note">${roundTitle()}</p>
       <h2 class="exstem" id="questionStem">${tx(item.stem)}</h2>
       ${window.DSSituation ? window.DSSituation.picture(item) : ''}
       <div class="choices" role="group" aria-labelledby="questionStem">
@@ -323,7 +373,7 @@
     const msg = (ok ? D.UI.ok : D.UI.bad)[sess.i % 3];
     const srcs = item.fact_ids.map(f => Bank.facts[f]).filter(Boolean);
     return `<div class="fb ${ok ? 'ok' : 'bad'}" role="status"><h3>${tx(msg)}</h3><p>${tx(item.explanation)}</p>
-      ${ok ? '' : `<p class="fuel-spent">${fuelText('fuelSpent')}</p>`}
+      ${ok || sess.review ? '' : `<p class="fuel-spent">${fuelText('fuelSpent')}</p>`}
       <small>${R('source')}: ${srcs.map(s => `<a href="${s.url}" target="_blank" rel="noopener noreferrer">${s.source}</a>`).join(' · ')}</small>
       ${ok ? '' : (window.DSSituation ? window.DSSituation.offer(item) : '')}
       <div class="fbrow"><span></span><button class="primary" data-rm="next">${last ? R('seeResult') : R('next')} <span class="arrow-fwd" aria-hidden="true">→</span></button></div></div>`;
@@ -334,10 +384,10 @@
     const item = q();
     if (sess.answers[item.id] !== undefined || !item.options.some(o => o.id === optId)) return;
     sess.answers[item.id] = optId;
-    if (!isRight(item.id)) Fuel.burn();
+    if (!sess.review && !isRight(item.id)) Fuel.burn();
     const current = sess, last = sess.i === sess.itemIds.length - 1;
     const saving = ctx.recordAnswer(sess, item, optId, last ? sess.levelId : undefined,
-      last ? RM.percent(correctCount(), sess.itemIds.length) : undefined);
+      last && sess.levelId ? RM.percent(correctCount(), sess.itemIds.length) : undefined);
     current.saving = saving;
     question();
     saving.then(() => {
@@ -351,7 +401,7 @@
   function next() {
     if (!sess || sess.done || sess.answers[q().id] === undefined) return;
     if (sess.i >= sess.itemIds.length - 1) { finish(); return; }
-    if (!Fuel.left()) { emptyTank(); return; }
+    if (!sess.review && !Fuel.left()) { emptyTank(); return; }
     sess.i++; openQuestion();
   }
 
@@ -380,17 +430,18 @@
   function result() {
     sess.view = 'result';
     learner = load(); // pick up the just-recorded level before deciding what is unlocked next
-    const level = levelById.get(sess.levelId);
-    const n = sess.itemIds.length, ok = correctCount(), pct = RM.percent(ok, n), pass = RM.isPass(pct);
+    const level = levelById.get(sess.levelId), review = sess.review;
+    const n = sess.itemIds.length, ok = correctCount(), pct = RM.percent(ok, n), pass = !review && RM.isPass(pct);
+    const reward = pass && level.kind === 'exam' ? level.area : null;
     const wrong = sess.itemIds.filter(id => !isRight(id)).map(id => byId.get(id));
     const all = rows();
     const nextId = pass ? nextLevelAfter(sess.levelId) : null;
     ctx.app.innerHTML = `<section class="result exresult rmresult">
       ${pass ? CONFETTI : ''}
       ${root.DSStart.scoreRing(ok, n, pct + '%', pass)}
-      <h2 class="${pass ? 'pass' : 'fail'}">${pass ? R('levelPassed') : R('levelMissed')}</h2>
+      <h2 class="${review ? '' : pass ? 'pass' : 'fail'}">${review ? R('reviewDone') : pass ? R('levelPassed') : R('levelMissed')}</h2>
       <p class="bigscore sr"><b>${ok}</b> ${R('scoreOf')} ${n} · ${pct}%</p>
-      <p class="muted">${levelTitle(level)} · ${R('passLevel')} ${RM.PASS_PERCENT}%</p>
+      <p class="muted">${roundTitle()}${review ? '' : ` · ${R('passLevel')} ${RM.PASS_PERCENT}%`}</p>
       <div class="kpis two">
         <div><b>+${n * Core.xp.XP_PER_ANSWER}</b><small>${R('xpAnswers')}</small></div>
         <div><b>${all.filter(r => r.status === 'completed').length}/${all.length}</b><small>${R('levelsShort')}</small></div>
@@ -412,7 +463,7 @@
       <p class="muted">${R('practiceOnly')}</p>
       <div class="exfoot rm-next">
         <button class="ghost" data-rm="retry">${R('tryAgain')}</button>
-        ${nextId ? `<button class="ghost" data-rm="map">${R('toMap')}</button><button class="primary" data-rm="continue">${R('nextLevel')}</button>` : `<button class="primary" data-rm="map">${R('toMap')}</button>`}
+        ${reward ? `<button class="ghost" data-rm="map">${R('toMap')}</button><button class="primary" data-rmrewardopen="${reward}">${R('giftFetch')}</button>` : nextId ? `<button class="ghost" data-rm="map">${R('toMap')}</button><button class="primary" data-rm="continue">${R('nextLevel')}</button>` : `<button class="primary" data-rm="map">${R('toMap')}</button>`}
       </div>
     </section>`;
     root.scrollTo && root.scrollTo(0, 0);
@@ -425,6 +476,7 @@
     if (outOfFuel) { emptyTank(); return; }
     if (introLevel) { intro(introLevel); return; }
     if (driveId) { driveIntro(driveId); return; }
+    if (giftArea) { gift(giftArea); return; }
     map();
   }
 
@@ -436,12 +488,15 @@
     if (lvl && !lvl.disabled) { intro(lvl.dataset.rmlevel); return; }
     const dr = e.target.closest('[data-rmdriveopen]');
     if (dr) { driveIntro(dr.dataset.rmdriveopen); return; }
+    const gf = e.target.closest('[data-rmrewardopen]');
+    if (gf && !gf.disabled) { gift(gf.dataset.rmrewardopen); return; }
     const a = e.target.closest('[data-rm]'); if (!a) return;
     switch (a.dataset.rm) {
       case 'menu': ctx.home(); break;
       case 'map': map(); break;
       case 'start': begin(introLevel); break;
-      case 'retry': begin(sess ? sess.levelId : introLevel); break;
+      case 'retry': if (sess && sess.review) beginReview(sess.review); else begin(sess ? sess.levelId : introLevel); break;
+      case 'review': if (giftArea) beginReview(giftArea); break;
       case 'next': next(); break;
       case 'continue': { const n = nextLevelAfter(sess.levelId); sess = null; if (n) intro(n); else map(); break; }
     }
@@ -476,13 +531,14 @@
   function snapshot() { return sess && !sess.done ? { ...sess, saving: null } : null; }
   function restore(s) {
     ensureRoadmap();
-    const level = levelById.get(s.levelId);
-    if (!level || !ctx.validRound(s, level.itemIds.length) || !s.itemIds.every(id => level.itemIds.includes(id))) return false;
+    const chapter = s.review && roadmap.chapters.find(c => c.area === s.review), level = levelById.get(s.levelId);
+    const allowed = chapter ? chapter.levels.flatMap(l => l.itemIds) : level ? level.itemIds : null;
+    if (!allowed || !ctx.validRound(s, chapter ? REVIEW_N : allowed.length) || !s.itemIds.every(id => allowed.includes(id))) return false;
     sess = s; learner = load();
     return true;
   }
   /** Leave to the home menu. A level in progress is discarded; the learner model keeps every answer already given. */
-  function leave() { outOfFuel = false; introLevel = null; sess = null; driveId = null; }
+  function leave() { outOfFuel = false; giftArea = null; introLevel = null; sess = null; driveId = null; }
 
   root.DSRoadmap = { continueCard, init, open, openAt, render, leave, homeStrip, snapshot, restore };
 })(typeof window !== 'undefined' ? window : globalThis);
