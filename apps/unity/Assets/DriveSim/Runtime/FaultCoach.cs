@@ -98,23 +98,50 @@ namespace DriveSim.Game
             if (summaryFor != sim || summaryLang != Runner.Language || summary == null)
             { summary = Summary.Of(sim, Runner.Lesson, sv); summaryFor = sim; summaryLang = Runner.Language; scroll = Vector2.zero; }
 
-            // Wide enough for two lists side by side, but never over the pedals and the steering, which stay on a phone's screen.
-            float side = Runner.Controls != null ? Runner.Controls.SideReserve : 0f;
-            bool touch = side > 0f;
-            if (touch) side = Mathf.Max(side, GameUI.Edge + u * 4.7f);   // beside the end buttons and the score, so it can start higher
-            float w = Mathf.Min(GameUI.Safe.width - Mathf.Max(40f, 2f * side), u * 17f), pad = u * 0.35f, inner = w - 2 * pad - u * 0.4f;
-            // Under the end buttons (PauseMenu: three rows), or on a phone only under the lamp button; above the instructor's words.
-            float top = GameUI.Safe.y + GameUI.Edge + u * (touch ? 1.2f : 2.6f), bottom = GameUI.Safe.yMax - u * 1.9f - GameUI.Edge * 2f;
-            float total = Summarise(sv, u, inner, false);
-            Rect panel = new Rect(GameUI.Safe.x + (GameUI.Safe.width - w) / 2f, top, w, Mathf.Min(Mathf.Max(u * 3f, bottom - top), total + 2f * pad));
-            Area = panel;
-            GUI.Box(panel, GUIContent.none, GameUI.CardStyle);
-            Rect view = new Rect(panel.x + pad, panel.y + pad, panel.width - 2 * pad, panel.height - 2 * pad);
-            if (panel.Contains(Event.current.mousePosition)) GameUI.FingerScroll(ref scroll);
+            // Over the whole screen (Kirill, 2027-01-02): the verdict and what to do next on the left, what happened on the right.
+            GUI.depth = EndDepth;
+            GameUI.Backdrop(0.97f);
+            Area = new Rect(0f, 0f, Screen.width, Screen.height);
+            Rect all = EndPage, left = new Rect(all.x, all.y, u * EndLeftUnits, EndButtons.y - all.y - u * 0.8f);
+            Verdict(left, sv, u);
+
+            Rect view = new Rect(left.xMax + u * 0.5f, all.y, all.xMax - left.xMax - u * 0.5f, all.height);
+            float inner = view.width - u * 0.4f, total = Summarise(sv, u, inner, false);
+            GameUI.FingerScroll(ref scroll);
             scroll.y = Mathf.Clamp(scroll.y, 0f, Mathf.Max(0f, total - view.height));
             scroll = GUI.BeginScrollView(view, scroll, new Rect(0, 0, inner, total));
             Summarise(sv, u, inner, true);
             GUI.EndScrollView();
+        }
+
+        /// <summary>In front of the car's controls and dials, behind the buttons PauseMenu draws on it.</summary>
+        public const int EndDepth = -50;
+        const float EndLeftUnits = 5.8f;
+        static Rect EndPage { get { return GameUI.Page(32f, 18f); } }
+        /// <summary>Where PauseMenu puts "next lesson", "drive again" and "main menu".</summary>
+        public static Rect EndButtons { get { Rect r = EndPage; float u = GameUI.Unit; return new Rect(r.x, r.yMax - u * 2.2f, u * EndLeftUnits, u * 2.2f); } }
+
+        /// <summary>The points as a ring, the verdict and how far. Without the ring where there are no points.</summary>
+        void Verdict(Rect r, bool sv, float u)
+        {
+            var lesson = Runner.Lesson; bool good = summary.Passed == true;
+            GUIStyle head = GameUI.CentredTitle;
+            string title = Runner.Laps != null ? Runner.Step.Title(sv) : summary.Title, under = Runner.Laps != null ? (sv ? "Inga poäng i den här lektionen." : "No points in this lesson.") : summary.Stats;
+            float titleH = head.CalcHeight(new GUIContent(title), r.width), underH = GameUI.CentredMuted.CalcHeight(new GUIContent(under), r.width);
+            float ring = lesson == null ? 0f : Mathf.Max(u * 1.6f, Mathf.Min(u * 3.6f, r.height - titleH - underH - u * 0.3f)), y = r.y;
+            if (lesson != null)
+            {
+                Rect c = new Rect(r.x + (r.width - ring) / 2f, y, ring, ring);
+                GUI.DrawTexture(c, GameUI.Ring(lesson.Score, good));
+                int keep = head.fontSize; head.fontSize = Mathf.RoundToInt(ring * 0.3f);
+                GUI.Label(new Rect(c.x, c.y + ring * 0.24f, ring, ring * 0.36f), lesson.Score.ToString(), head);
+                head.fontSize = keep;
+                GUI.Label(new Rect(c.x, c.y + ring * 0.57f, ring, ring * 0.16f), sv ? "poäng" : "points", GameUI.CentredMuted);
+                y += ring + u * 0.15f;
+            }
+            Color ink = head.normal.textColor; if (good) head.normal.textColor = GameUI.OkInk;
+            GUI.Label(new Rect(r.x, y, r.width, titleH), title, head); head.normal.textColor = ink;
+            GUI.Label(new Rect(r.x, y + titleH + u * 0.05f, r.width, underH), under, GameUI.CentredMuted);
         }
 
         /// <summary>The summary, top to bottom; measures only when draw is false. Returns the height used.</summary>
@@ -122,9 +149,7 @@ namespace DriveSim.Game
         {
             float y = 0f;
             if (Runner.Laps != null) return TwoLapsCompared(sv, u, w, draw);
-            y = Text(summary.Title, GameUI.Title, y, w, draw);
             y = Missed(sv, u, y, w, draw);   // first, the moving picture before the words: a phone shows little at a time
-            y = Text(summary.Stats, GameUI.Muted_, y, w, draw) + u * 0.3f;
 
             // Side by side: what went well in green, what to practise in red (Kirill, 2026-12-24).
             float gap = u * 0.3f, half = (w - gap) / 2f;
@@ -250,8 +275,7 @@ namespace DriveSim.Game
         float TwoLapsCompared(bool sv, float u, float w, bool draw)
         {
             if (compared == null || comparedFor != Runner.Laps || comparedSv != sv) { compared = Runner.Laps.Compare(book, sv); comparedFor = Runner.Laps; comparedSv = sv; }
-            float y = Text(Runner.Step.Title(sv), GameUI.Title, 0f, w, draw);
-            y = Text(sv ? "Inga poäng i den här lektionen." : "No points in this lesson.", GameUI.Muted_, y, w, draw) + u * 0.3f;
+            float y = 0f;
             if (Runner.Sim != null && Runner.Sim.Left != LeftArea.No)
                 y = Text(Runner.Sim.Left == LeftArea.OffRoad ? (sv ? "Du körde av vägen. Lektionen avbröts." : "You drove off the road. The lesson was stopped.") : (sv ? "Här slutar övningsområdet. Lektionen avbröts." : "The practice area ends here. The lesson was stopped."), GameUI.CardText, y, w, draw) + u * 0.2f;
             if (Runner.Sim != null && Runner.Sim.HardCrash)

@@ -96,8 +96,10 @@ with sync_playwright() as p:
             ok_all, n = True, 0
             while n < 12:
                 ph.click('#choices .choice >> nth=0'); ph.wait_for_timeout(1500)   # the 0.3 s shrink, up to two 0.34 s re-checks and a smooth scroll
-                m = ph.evaluate("() => { const c = document.querySelector('[data-act=next]').closest('.fb').getBoundingClientRect(); const pic = document.querySelector('#board svg, #signbox svg').getBoundingClientRect(); return [c.bottom <= innerHeight + 1, c.top >= 0, scrollY === 0, pic.top >= 0]; }")
-                ok_all = ok_all and (m[0] and m[1] if short else m[0] and m[2] and m[3]); n += 1
+                m = ph.evaluate("() => { const c = document.querySelector('[data-act=next]').closest('.fb').getBoundingClientRect(); const pic = document.querySelector('#board svg, #signbox svg').getBoundingClientRect(); return [c.bottom <= innerHeight + 1, c.top >= 0, scrollY === 0, pic.top >= 0, `card ${Math.round(c.top)}-${Math.round(c.bottom)} of ${innerHeight}, scrolled ${Math.round(scrollY)}, picture ${Math.round(pic.top)} wide ${Math.round(pic.width)}: ` + document.querySelector('[data-act=next]').closest('.fb').innerText.replace(/\\s+/g, ' ').slice(0, 90)]; }")
+                fits = m[0] and m[1] if short else m[0] and m[2] and m[3]
+                if not fits: print('     did not fit:', m[4])   # this one fails now and then on CI only: say which item, and by how much
+                ok_all = ok_all and fits; n += 1
                 if ph.query_selector('.run') is None or not ph.query_selector('[data-act=next]'): break
                 ph.click('[data-act=next]'); ph.wait_for_timeout(120)
                 if ph.query_selector('#choices .choice') is None: break
