@@ -755,7 +755,9 @@
       note: T('Grov uppskattning från dina svar i appen. Den säger inget om det riktiga provet.', 'A rough estimate from your answers in this app. It says nothing about the real test.'),
       areasTitle: T('Provets fem områden', 'The five areas of the test'),
       areaLocked: T('för lite data', 'not enough data'),
-      answers: T('svar', 'answers'), inBank: T('frågor finns', 'questions in all'),
+      answers: T('svar', 'answers'), answerOne: T('svar', 'answer'), triedOf: T('{n} av {m} frågor övade', '{n} of {m} questions practised'),
+      calTitle: T('Dina övningsdagar', 'Your practice days'), calSpan: T('De senaste fem veckorna, från dina svar på teorifrågorna.', 'The last five weeks, from your answers to the theory questions.'),
+      calDay: T('dag', 'day'), calDays: T('dagar', 'days'), calUnknown: T('inget sparat', 'nothing saved'),
       nextUp: T('Svagast just nu', 'Weakest right now'),
       weakest: T('Svagast', 'Weakest'),
       stages: {

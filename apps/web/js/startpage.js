@@ -94,7 +94,7 @@
       : `<b class="flame">${icon('flame')} ${d.streak}</b> <span class="muted">${d.streak === 1 ? S('streakOne') : S('streakMany')}</span>`;
     const right = est
       ? `<span class="sb-ready">${ctx.t(D.UI.start.stages[stage.id])} <b>${chance(est.probability)}</b></span>`
-      : `<span class="sb-ready muted">${Math.max(0, L.MIN_ANSWERS_FOR_READINESS - L.readinessCount(learner, Bank.items))} ${S('lockedLeft')}</span>`;
+      : '';   // how many answers are missing is said once, in licence()
     return `<section class="statusbar">
       <div class="sb-top"><span>${streakText}</span>${right}</div>
       <div class="sb-goal">
@@ -103,6 +103,38 @@
       </div>
       <div class="prog${d.goalMet ? ' done' : ''}" role="img" aria-label="${S('goal')} ${d.today}/${d.goal}"><i style="width:${pctGoal}%"></i></div>
       ${levelRows(learner)}
+    </section>`;
+  }
+
+  /** The last five weeks, one square a day, from the saved answers per day and nothing else. Days before the
+   *  first saved one are drawn as unknown, not as "no practice": older answers were saved without a date. */
+  const WEEKS = 5;
+  function calendar(learner) {
+    const days = learner.days || {}, first = Object.keys(days).sort()[0];
+    if (!first) return '';
+    const today = Core.learner.dayKey(Date.now());
+    const date = key => { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d, 12); };
+    const at = key => (date(key).getDay() + 6) % 7;   // Monday first
+    const lang = document.documentElement.lang || 'sv';
+    const name = (key, opts) => date(key).toLocaleDateString(lang, opts);
+    const shift = (key, n) => { const t = date(key); t.setDate(t.getDate() + n); return Core.learner.dayKey(t.getTime()); };
+    const start = shift(today, -at(today) - 7 * (WEEKS - 1));
+    const keys = Array.from({ length: 7 * WEEKS }, (x, i) => shift(start, i));
+    const seen = keys.filter(k => k <= today && days[k] > 0);
+    const cells = keys.map(k => {
+      const n = days[k] || 0, later = k > today, unknown = k < first;
+      const cls = later ? 'later' : unknown ? 'unknown' : n >= PG.DAILY_GOAL ? 'full' : n ? 'some' : 'none';
+      const say = later ? '' : `${name(k, { day: 'numeric', month: 'long' })}: ${unknown ? S('calUnknown') : n + ' ' + (n === 1 ? S('answerOne') : S('answers'))}`;
+      return `<li class="${cls}${k === today ? ' today' : ''}" data-day="${k}"${say ? ` title="${esc(say)}"` : ' aria-hidden="true"'}><span aria-hidden="true">${date(k).getDate()}</span>${say ? `<span class="sr">${esc(say)}</span>` : ''}</li>`;
+    }).join('');
+    const total = seen.reduce((sum, k) => sum + days[k], 0);
+    return `<section class="practicecal" aria-labelledby="calhead">
+      <div><h2 id="calhead">${S('calTitle')}</h2>
+        <p class="calsum"><b>${seen.length}</b> ${seen.length === 1 ? S('calDay') : S('calDays')} · <b>${total}</b> ${total === 1 ? S('answerOne') : S('answers')}</p>
+        <p class="hint">${S('calSpan')}</p>
+        <ul class="calkey" aria-hidden="true"><li><i class="some"></i>1–${PG.DAILY_GOAL - 1} ${S('answers')}</li><li><i class="full"></i>${PG.DAILY_GOAL}+ ${S('answers')}</li></ul>
+      </div>
+      <div class="calgrid"><ol class="calhead" aria-hidden="true">${keys.slice(0, 7).map(k => `<li>${esc(name(k, { weekday: 'narrow' }))}</li>`).join('')}</ol><ol>${cells}</ol></div>
     </section>`;
   }
 
@@ -144,14 +176,16 @@
 
     const bd = PG.areaBreakdown(learner, Bank.items);
     const weakest = PG.weakestAreas(bd, 1)[0];
+    const seen = new Set(learner.seen || []);
     const areas = bd.map(a => {
+      const tried = Bank.items.filter(i => i.area === a.area && seen.has(i.id)).length;
       const label = esc(ctx.t(Bank.areas[a.area]) || a.area);
       const flag = weakest && a.area === weakest.area;
       return `<li${flag ? ' class="flag"' : ''}>
         <div class="arow"><span>${label}${flag ? ` <small>${S('nextUp')}</small>` : ''}</span>
           <b>${a.enough ? pct(a.p) + '%' : `<span class="muted">${S('areaLocked')}</span>`}</b></div>
         <div class="prog"><i style="width:${a.enough ? pct(a.p) : 0}%"></i></div>
-        <small class="muted">${a.attempts} ${S('answers')} · ${a.items} ${S('inBank')}</small>
+        <small class="muted">${S('triedOf').replace('{n}', tried).replace('{m}', a.items)}</small>
       </li>`;
     }).join('');
 
@@ -302,5 +336,5 @@
     return w ? { label: ctx.t(Bank.areas[w.area]) || w.area, pct: pct(w.p) } : null;
   }
 
-  root.DSStart = { init, syncLabel, chance, top, bottom, weakestArea, aboutHtml: about, landing, navigation, simulator, sectionHead, settingsIcon, xpTotal, icon, scoreRing };
+  root.DSStart = { init, syncLabel, chance, top, calendar, bottom, weakestArea, aboutHtml: about, landing, navigation, simulator, sectionHead, settingsIcon, xpTotal, icon, scoreRing };
 })(typeof window !== 'undefined' ? window : globalThis);
