@@ -93,15 +93,34 @@
       return 'server';
     };
 
-    /** Valid access token, refreshed when it is about to expire; null if signed out or the refresh was refused. */
+    /* One refresh at a time: several requests can find the token old in the same moment, and a refresh token is spent
+     * when it is used. */
+    let refreshing = null;
+    async function refresh(s) {
+      const r = await call('POST', '/auth/v1/token?grant_type=refresh_token', { refresh_token: s.refresh_token });
+      // Signed out, switched account or refreshed by another tab meanwhile: what is stored now wins over this answer.
+      const now = session();
+      if (!now) return null;
+      if (now.refresh_token !== s.refresh_token) return now.user.id === s.user.id ? now.access_token : null;
+      if (r.status === 200) { const n = keepSession(r); return n ? n.access_token : null; }
+      if (r.status === 400 || r.status === 401 || r.status === 403) { drop(AUTH_KEY); return null; }   // refresh token revoked/expired → signed out
+      throw Object.assign(new Error('refresh failed'), { sync: 'server' });   // busy or down: still signed in, try later
+    }
+
+    /** Valid access token, refreshed when it is about to expire; null if signed out or the refresh was refused.
+     *  Throws when the server could not answer: that is not the same as being signed out. */
     async function token() {
       const s = session(); if (!s) return null;
       if (s.expires_at - clock() / 1000 > REFRESH_MARGIN_S) return s.access_token;
-      const r = await call('POST', '/auth/v1/token?grant_type=refresh_token', { refresh_token: s.refresh_token });
-      if (r.status === 200) { const n = keepSession(r); return n ? n.access_token : null; }
-      if (r.status === 400 || r.status === 401 || r.status === 403) drop(AUTH_KEY);   // refresh token revoked/expired → signed out
-      return null;
+      if (!refreshing || refreshing.of !== s.refresh_token) {
+        const p = refresh(s), mine = { of: s.refresh_token, p };
+        refreshing = mine;
+        const done = () => { if (refreshing === mine) refreshing = null; };
+        p.then(done, done);
+      }
+      return refreshing.p;
     }
+    const failed = e => ({ ok: false, error: (e && e.sync) || 'network' });
 
     /** The progress in this browser belongs to another account than the one signed in. Nothing may be merged until
      *  the person has chosen (adopt(), or clearing the browser's copy): on a shared computer it is someone else's. */
@@ -182,16 +201,18 @@
           const tk = await token(); if (!tk) return { ok: false, error: 'signed_out' };
           const r = await call('POST', '/rest/v1/rpc/' + name, args || {}, tk);
           if (r.status >= 200 && r.status < 300) return { ok: true, data: r.body };
-          if (r.status === 401 || r.status === 403) return { ok: false, error: 'signed_out' };
-          // 42501 is our own "not yours" from the function; PostgREST maps it to 403 or 400 depending on path
           const code = String((r.body && r.body.code) || '');
-          if (code === '42501') return { ok: false, error: 'denied' };
+          // 42501 is our own "not yours" from the function, and PostgREST sends it as 403: read the code before the
+          // status, or a teacher without access is told to sign in again.
+          if (r.status !== 401 && code === '42501') return { ok: false, error: 'denied' };
+          if (r.status === 401 || r.status === 403) return { ok: false, error: 'signed_out' };
+          if (code === 'PGRST202') return { ok: false, error: 'missing' };  // the database has no such function (a feature held back)
           if (code === '53400') return { ok: false, error: 'too_many' };
           if (code === '22023') return { ok: false, error: 'rejected' };
           if (code === '55000') return { ok: false, error: 'closed' };      // e.g. an exam past its deadline or finished
           if (code === 'P0002') return { ok: false, error: 'not_found' };   // no such thing (or not yours: same answer)
           return { ok: false, error: 'server' };
-        } catch (e) { return { ok: false, error: 'network' }; }
+        } catch (e) { return failed(e); }
       },
 
       /** Rows the learner may read directly (their own, by row level security). */
@@ -202,7 +223,7 @@
           const r = await call('GET', '/rest/v1/' + path, undefined, tk);
           if (r.status !== 200) return { ok: false, error: r.status === 401 || r.status === 403 ? 'signed_out' : 'server' };
           return { ok: true, data: r.body };
-        } catch (e) { return { ok: false, error: 'network' }; }
+        } catch (e) { return failed(e); }
       },
 
       /** The display name stored on the account. {ok:true, displayName: string|null} when signed in. */
@@ -214,7 +235,7 @@
           if (r.status !== 200 || !Array.isArray(r.body)) return { ok: false, error: r.status === 401 || r.status === 403 ? 'signed_out' : 'server' };
           const row = r.body[0];
           return { ok: true, displayName: row && typeof row.display_name === 'string' ? row.display_name : null };
-        } catch (e) { return { ok: false, error: 'network' }; }
+        } catch (e) { return failed(e); }
       },
 
       /**
@@ -237,7 +258,7 @@
           // better name that does not exist.
           if (String((r.body && r.body.code) || '') === '23514') return { ok: false, error: 'invalid_name' };
           return { ok: false, error: 'server' };
-        } catch (e) { return { ok: false, error: 'network' }; }
+        } catch (e) { return failed(e); }
       },
 
       /** Sign out. Local progress is kept; only the tokens are removed (and revoked on the server, best effort). */
@@ -284,7 +305,7 @@
             return { ok: true, at, pushed: !same };
           }
           return { ok: false, error: 'conflict' };
-        } catch (e) { return { ok: false, error: 'network' }; }
+        } catch (e) { return failed(e); }
       },
 
       /** Delete the synced copy on the server (local progress stays). */
@@ -295,7 +316,7 @@
           const r = await call('POST', '/rest/v1/rpc/delete_learner', {}, tk);
           if (r.status >= 200 && r.status < 300) { drop(SYNC_KEY); return { ok: true }; }
           return { ok: false, error: r.status === 401 || r.status === 403 ? 'signed_out' : 'server' };
-        } catch (e) { return { ok: false, error: 'network' }; }
+        } catch (e) { return failed(e); }
       },
 
       /** Everything stored about this account, as one JSON document (account_export()). */
@@ -306,7 +327,7 @@
           const r = await call('POST', '/rest/v1/rpc/account_export', {}, tk);
           if (r.status >= 200 && r.status < 300) return { ok: true, data: r.body };
           return { ok: false, error: r.status === 401 || r.status === 403 ? 'signed_out' : 'server' };
-        } catch (e) { return { ok: false, error: 'network' }; }
+        } catch (e) { return failed(e); }
       },
 
       /**
@@ -324,7 +345,7 @@
           const code = String((r.body && r.body.code) || '');
           if (code === '55000') return { ok: false, error: 'owns_school' };
           return { ok: false, error: 'server' };
-        } catch (e) { return { ok: false, error: 'network' }; }
+        } catch (e) { return failed(e); }
       }
     };
   }
