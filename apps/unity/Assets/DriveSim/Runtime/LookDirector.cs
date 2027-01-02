@@ -36,7 +36,7 @@ namespace DriveSim.Game
         [System.NonSerialized] public Material Sky;
 
         LookPreset now; GraphicsLevel level; Camera cam; LookCamera post; TownDressing town; TrackRunner runner;
-        Camera mirrorCam; RenderTexture mirror; ReflectionProbe probe; int probeRun = -1; Vector3 probeAt; float probeTime = -99f, lampTime = -99f;
+        Camera mirrorCam; RenderTexture mirror; ReflectionProbe probe; int probeRun = -1; Vector3 probeAt; float probeTime = -99f, lampTime = -99f, runnerTime = -99f;
         GameObject rain; Mesh rainMesh; Material rainMat;
         const int Lamps = 16; readonly Vector4[] lamp = new Vector4[Lamps]; readonly float[] nearest = new float[Lamps + 1]; readonly int[] which = new int[Lamps + 1];
         readonly float[] mirrorCull = new float[32];
@@ -65,6 +65,7 @@ namespace DriveSim.Game
             foreach (var g in new[] { "_DSWeather", "_DSLampColour", "_DSHeadPos", "_DSMirrorOn" }) Shader.SetGlobalVector(g, Vector4.zero);
             DropMirror();
             if (rain != null) Kill(rain); if (rainMesh != null) Kill(rainMesh); if (rainMat != null) Kill(rainMat);
+            if (cones != null) Kill(cones); if (coneMesh != null) Kill(coneMesh); if (coneMat != null) Kill(coneMat);
             if (probe != null) Kill(probe.gameObject);
         }
         static void Kill(Object o) { if (Application.isPlaying) Destroy(o); else DestroyImmediate(o); }
@@ -97,7 +98,11 @@ namespace DriveSim.Game
             QualitySettings.shadows = simple ? ShadowQuality.HardOnly : ShadowQuality.All;
             QualitySettings.shadowDistance = full ? 170f : simple ? 45f : 90f;
             QualitySettings.shadowCascades = full ? 4 : simple ? 1 : 2;
-            QualitySettings.shadowResolution = full ? ShadowResolution.VeryHigh : simple ? ShadowResolution.Low : ShadowResolution.Medium;
+            QualitySettings.shadowResolution = full ? ShadowResolution.VeryHigh : simple ? ShadowResolution.Low : Application.isMobilePlatform ? ShadowResolution.Medium : ShadowResolution.High;
+            // The nearest cars get most of the shadow picture: the first step ends just past the learner's own car. Unity has no virtual shadow
+            // maps (that is Unreal); on a computer with memory to spare the picture is twice as fine each way instead.
+            QualitySettings.shadowCascade4Split = new Vector3(0.055f, 0.15f, 0.38f); QualitySettings.shadowCascade2Split = 0.24f;
+            if (Sun != null) Sun.shadowCustomResolution = full && !Application.isMobilePlatform && SystemInfo.graphicsMemorySize >= 6000 && SystemInfo.maxTextureSize >= 8192 ? 8192 : -1;
             QualitySettings.antiAliasing = full ? (Application.isMobilePlatform ? 4 : 8) : simple ? 0 : 2;   // 8 for the figures and needles of the dials
             QualitySettings.realtimeReflectionProbes = true;   // drawn when Probe() says so
 
@@ -110,7 +115,7 @@ namespace DriveSim.Game
             if (post != null) { post.Set(now, level); post.Mirror = null; }
             DropMirror();
             probeRun = -1; if (probe != null) SetProbe();
-            MakeRain();
+            MakeRain(); MakeCones(weather, evening);
             DynamicGI.UpdateEnvironment();   // what shiny things reflect where there is no probe
         }
 
@@ -129,6 +134,8 @@ namespace DriveSim.Game
         public void Follow()
         {
             FindCamera(); if (cam == null) return;
+            if (runner == null && Time.unscaledTime > runnerTime) { runnerTime = Time.unscaledTime + 0.5f; var all = FindObjectsByType<TrackRunner>(); if (all.Length > 0) runner = all[0]; }
+            if (post != null) post.Car = runner != null ? runner.EgoView : null;
             if (IsEvening) { StreetLamps(); Headlights(); }
             Probe(); if (level == GraphicsLevel.Full && now.Wet > 0f) MirrorRoad();
             if (rain != null) rain.transform.position = cam.transform.position;   // only so Unity does not think it is out of view
@@ -157,13 +164,60 @@ namespace DriveSim.Game
                 Vector3 p = heads[which[i]]; float tall = p.y / 4.1f;   // a tall lamp is a stronger one; each fades to nothing before another lamp takes its place
                 lamp[i] = new Vector4(p.x, p.y, p.z, Mathf.Clamp01((edge - Mathf.Sqrt(nearest[i])) / 12f) * tall * tall);
             }
+            Cones(heads);
             Color c = LookPreset.StreetLamp;
             Shader.SetGlobalVectorArray("_DSLamp", lamp); Shader.SetGlobalVector("_DSLampColour", new Vector4(c.r, c.g, c.b, n));
         }
 
+        // ---- the light in the air under the lamps (LampCone.shader): one mesh, one draw, as many cones as the quality allows
+
+        const int ConesMost = 48, ConeSides = 20; const float ConeWide = 0.62f;
+        GameObject cones; Mesh coneMesh; Material coneMat; readonly Vector4[] cone = new Vector4[ConesMost]; readonly float[] coneNear = new float[ConesMost + 1]; readonly int[] coneWhich = new int[ConesMost + 1];
+
+        void MakeCones(Weather weather, bool evening)
+        {
+            if (cones != null) { Kill(cones); Kill(coneMesh); cones = null; }
+            if (!evening || level == GraphicsLevel.Simple) return;
+            Shader s = LookMat.Find("LampCone"); if (s == null) return;
+            if (coneMat == null) coneMat = new Material(s) { hideFlags = HideFlags.DontSave };
+            var v = new Vector3[ConesMost * ConeSides * 2]; var uv = new Vector2[v.Length]; var tri = new int[ConesMost * ConeSides * 6];
+            for (int i = 0; i < ConesMost; i++) for (int k = 0; k < ConeSides; k++)
+            {
+                float a = k * 2f * Mathf.PI / ConeSides; int p = (i * ConeSides + k) * 2, q = (i * ConeSides + (k + 1) % ConeSides) * 2, t = (i * ConeSides + k) * 6; var side = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) / Mathf.Cos(Mathf.PI / ConeSides);
+                v[p] = side * 0.02f; v[p + 1] = side + Vector3.up; uv[p] = uv[p + 1] = new Vector2(i, 0f);
+                tri[t] = p; tri[t + 1] = q; tri[t + 2] = q + 1; tri[t + 3] = p; tri[t + 4] = q + 1; tri[t + 5] = p + 1;   // seen from outside
+            }
+            coneMesh = new Mesh { name = "lamp cones", hideFlags = HideFlags.DontSave, indexFormat = IndexFormat.UInt32 };
+            coneMesh.vertices = v; coneMesh.uv = uv; coneMesh.triangles = tri; coneMesh.bounds = new Bounds(Vector3.zero, Vector3.one * 8000f);
+            cones = new GameObject("Lamp cones") { hideFlags = HideFlags.DontSave }; cones.AddComponent<MeshFilter>().sharedMesh = coneMesh;
+            var r = cones.AddComponent<MeshRenderer>(); r.sharedMaterial = coneMat; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false; r.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            // Clear air shows little, rain and fog more. At full quality the volumetric fog lights up round the lamps by itself.
+            float power = weather == Weather.Clear ? 1.0f : weather == Weather.Rain ? 2.0f : level == GraphicsLevel.Full ? 0.6f : 1.8f;
+            Shader.SetGlobalVector("_DSConeLook", new Vector4(power, ConeWide, 0f, 0f)); Shader.SetGlobalVectorArray("_DSCone", new Vector4[ConesMost]);
+        }
+
+        void Cones(List<Vector3> heads)
+        {
+            if (cones == null) return;
+            int most = level == GraphicsLevel.Full ? ConesMost : 16, have = 0; Vector3 at = cam.transform.position, fwd = cam.transform.forward; fwd.y = 0f; fwd.Normalize();
+            for (int i = 0; i < heads.Count; i++)
+            {
+                float dx = heads[i].x - at.x, dz = heads[i].z - at.z, d = dx * dx + dz * dz; if (d > 48400f || dx * fwd.x + dz * fwd.z < -12f) continue;   // 220 m, and not behind
+                int k = have; if (have == most + 1) { if (d >= coneNear[most]) continue; k = most; } else have++;
+                while (k > 0 && coneNear[k - 1] > d) { coneNear[k] = coneNear[k - 1]; coneWhich[k] = coneWhich[k - 1]; k--; }
+                coneNear[k] = d; coneWhich[k] = i;
+            }
+            int n = Mathf.Min(have, most); float edge = have > most ? Mathf.Sqrt(coneNear[most]) : 1e9f;
+            for (int i = 0; i < ConesMost; i++)
+            {
+                if (i >= n) { cone[i] = Vector4.zero; continue; }
+                Vector3 p = heads[coneWhich[i]]; cone[i] = new Vector4(p.x, p.y, p.z, Mathf.Clamp01((edge - Mathf.Sqrt(coneNear[i])) / 15f));
+            }
+            Shader.SetGlobalVectorArray("_DSCone", cone);
+        }
+
         void Headlights()
         {
-            if (runner == null) { var all = FindObjectsByType<TrackRunner>(); if (all.Length > 0) runner = all[0]; }
             Transform car = runner != null ? runner.EgoView : null;
             if (car == null || (runner.Controls != null && !runner.Controls.LightsOn)) { Shader.SetGlobalVector("_DSHeadPos", Vector4.zero); return; }
             Vector3 p = car.TransformPoint(new Vector3(0f, 0.66f, 3.55f)), d = (car.forward + Vector3.down * 0.035f).normalized;   // the front of the car, slightly down

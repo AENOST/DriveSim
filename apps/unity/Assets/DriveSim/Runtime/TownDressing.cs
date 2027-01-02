@@ -865,7 +865,7 @@ namespace DriveSim.Game
             m = new Material(s) { name = "TownDressing", hideFlags = HideFlags.DontSave, color = c };
             // Matte: houses and trees, not polished plastic.
             VisualLook.Matte(m);
-            if (c == Pavement || c == Setts) { m.mainTexture = VisualLook.Paving; VisualLook.Matte(m, 0.12f); LookMat.Detail(m, 1f, 0.8f, 900f, 0f, true, true); }
+            if (c == Pavement || c == Setts) { m.mainTexture = c == Setts ? VisualLook.Setts : VisualLook.Paving; VisualLook.Scale(m, c == Setts ? 0.7f : 2.4f); VisualLook.Matte(m, 0.12f); LookMat.Detail(m, 1f, 0.8f, 900f, 0f, true, true); }
             else LookMat.Detail(m, 0f, 0f, 300f, 0f, true, false);
             if (c == LampGlow) { var glass = LookMat.Lamp(c, 2.2f, 0.6f, true); if (glass != null) m = glass; }
             mats[c] = m;

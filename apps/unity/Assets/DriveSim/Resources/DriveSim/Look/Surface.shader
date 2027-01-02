@@ -17,6 +17,7 @@ Shader "DriveSim/Surface"
         _Grain ("Grain strength", Float) = 0
         _GrainPerTile ("Grains per picture", Float) = 300
         _Stones ("Stones", Float) = 0
+        _Plain ("No picture: what paint, steel and wood have anyway", Float) = 0
         _Meadow ("Grass: big patches and flowers", Float) = 0
         _Wettable ("Out in the rain", Float) = 0
         _Puddles ("Puddles", Float) = 0
@@ -30,7 +31,7 @@ Shader "DriveSim/Surface"
         #pragma target 3.0
         #include "DriveSimLook.cginc"
         sampler2D _MainTex, _Relief;
-        half4 _Color; half _ReliefScale, _Glossiness, _Metallic, _Grain, _GrainPerTile, _Stones, _Meadow, _Wettable, _Puddles;
+        half4 _Color; half _ReliefScale, _Glossiness, _Metallic, _Grain, _GrainPerTile, _Stones, _Plain, _Meadow, _Wettable, _Puddles;
         struct Input { float2 uv_MainTex; float3 worldPos; float4 screenPos; float3 worldNormal; INTERNAL_DATA };
 
         // These meshes carry no tangents. Their pictures lie along x and z on the ground and along the wall elsewhere.
@@ -51,6 +52,13 @@ Shader "DriveSim/Surface"
             // Procedural noise: grain finer than the picture, and stones in the asphalt.
             float2 gp = uv * _GrainPerTile; float seen = DSSeen(gp) * _Grain;
             float3 g = DSNoise(gp); c *= 1.0 + (g.x - 0.5) * 0.5 * seen; slope += g.yz * 0.22 * seen; rough += (g.x - 0.5) * 0.5 * seen;
+            if (_Plain > 0)
+            {
+                // One colour and no picture: posts, benches, kerbs, signs' backs. Brushed unevenly, a little worn, darker near the ground.
+                float2 q = float2(wp.x + wp.z, wp.y); float3 a = DSNoise(q * 9.0), b = DSNoise(q * 71.0); float fine = DSSeen(q * 71.0), mid = DSSeen(q * 9.0);
+                c *= 1.0 + ((a.x - 0.5) * 0.10 * mid + (b.x - 0.5) * 0.10 * fine) * _Plain; rough += ((a.x - 0.5) * 0.5 * mid + (b.x - 0.5) * 0.4 * fine) * _Plain;
+                slope += b.yz * 0.07 * fine * _Plain; c *= lerp(1.0, 0.86 + 0.14 * saturate(wp.y * 3.0), _Plain);
+            }
             if (_Meadow > 0)
             {
                 // No lawn goes on for a kilometre: fields of their own colour, dry and lush patches, tufts, and flowers close by.

@@ -22,7 +22,7 @@ namespace DriveSim.Game
         // ---- LOOK: the Visual lane (Gemini) may change anything between here and END LOOK. Rules: docs/agents/figures.md
         static readonly Vector3 SunAngles = new Vector3(47f, -36f, 0f);   // elevation, compass: mid-morning in May
         static readonly Color SunColour = new Color(1.0f, 0.97f, 0.92f);
-        const float SunIntensity = 0.91f, ShadowStrength = 0.49f;
+        const float SunIntensity = 0.91f, ShadowStrength = 0.55f;
         static readonly Color AmbientSky = new Color(0.66f, 0.72f, 0.80f), AmbientHorizon = new Color(0.63f, 0.64f, 0.63f), AmbientGround = new Color(0.37f, 0.38f, 0.32f);
         static readonly Color Haze = new Color(0.72f, 0.81f, 0.89f);
         const float HazeStartM = 165f, HazeEndM = 1250f;
@@ -96,12 +96,13 @@ namespace DriveSim.Game
                 }
                 var gm = new Material(Ground.sharedMaterial) { color = Color.white };
                 if (LookMat.Surface != null) gm = new Material(LookMat.Surface);
-                gm.mainTexture = Grass(256);
-                // A Plane is 10 m across at scale 1: tile so one texture covers about GrassTileM metres.
+                var photo = LookMat.Surface != null ? LookMat.Ground("grass") : null; float tileM = photo != null ? 5f : GrassTileM;   // blades the size of blades
+                gm.mainTexture = photo != null ? photo : Grass(256);
+                // A Plane is 10 m across at scale 1: tile so one texture covers about that many metres.
                 float metres = 10f * Mathf.Max(Ground.transform.localScale.x, Ground.transform.localScale.z);
                 VisualLook.Matte(gm);
-                gm.mainTextureScale = new Vector2(metres / GrassTileM, metres / GrassTileM);
-                LookMat.Detail(gm, 0f, 1.2f, 900f, 0f, true, false);
+                gm.mainTextureScale = new Vector2(metres / tileM, metres / tileM);
+                LookMat.Detail(gm, photo != null ? 0.8f : 0f, photo != null ? 0.6f : 1.2f, photo != null ? 350f : 900f, 0f, true, false);
                 if (gm.HasProperty("_Meadow")) gm.SetFloat("_Meadow", 1f);
                 Ground.sharedMaterial = gm;
             }

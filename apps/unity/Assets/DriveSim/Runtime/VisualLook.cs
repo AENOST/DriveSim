@@ -11,13 +11,22 @@ namespace DriveSim.Game
         public static readonly Color Graphite = new Color(0.075f, 0.105f, 0.15f);
         public static readonly Color Glass = new Color(0.12f, 0.20f, 0.27f);
         public static readonly Color Alloy = new Color(0.68f, 0.74f, 0.80f);
-        static Texture2D asphalt, paving, island;
+        static Texture2D asphalt, paving, setts, island;
         static Mesh chamfer, ellipsoid, wheelRing;
 
         // 512 px (was 256) for the asphalt and paving: about 1 cm a pixel, enough for stones, cracks and slab joints to
         // read from the driver's seat (Kirill, 2026-12-22: "make the asphalt more detailed").
-        public static Texture2D Asphalt { get { if (asphalt == null) asphalt = Surface(512, 0); return asphalt; } }
-        public static Texture2D Paving { get { if (paving == null) paving = Surface(512, 1); return paving; } }
+        // Since 2027-01-02 photographs (Poly Haven, CC0); the drawn ones are what is left if those are missing.
+        public static Texture2D Asphalt { get { if (asphalt == null) asphalt = LookMat.Ground("asphalt") ?? Surface(512, 0); return asphalt; } }
+        public static Texture2D Paving { get { if (paving == null) paving = LookMat.Ground("paving") ?? Surface(512, 1); return paving; } }
+        public static Texture2D Setts { get { if (setts == null) setts = LookMat.Ground("setts") ?? Paving; return setts; } }
+
+        /// <summary>A photograph covers as many metres as it did in reality, whatever the mesh's own picture size is.</summary>
+        public static void Scale(Material m, float meshTileMetres)
+        {
+            string n = m.mainTexture != null ? m.mainTexture.name : ""; float real = n == "asphalt" ? 4f : n == "paving" ? 1.8f : n == "setts" ? 2f : 0f;
+            if (real > 0f) m.mainTextureScale = Vector2.one * (meshTileMetres / real);
+        }
         public static Texture2D Island { get { if (island == null) island = Surface(256, 2); return island; } }
 
         public static Vector2[] PlanarUV(IList<Vector3> vertices, float tileMetres)

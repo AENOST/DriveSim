@@ -438,6 +438,10 @@ Kirill's list, and where each thing is. Built-in pipeline, gamma colours, no new
 | Volumetric fog | marched from the eye, with drifting banks and halos round street lamps and in the headlights. It does not know the shadow map, so no shafts between houses | `Post.shader` pass 2 |
 | Bloom | from anything brighter than white: street lamps, shop windows and signs, traffic lights, brake lamps, blinkers | `Post.shader` passes 4-6 |
 | ACES | Stephen Hill's fit | `Post.shader` pass 7 |
+| "Virtual shadow maps" for cars (2027-01-02) | those are Unreal's; Unity has none. Here: most of the shadow picture goes to the nearest 10 m, 8192 px on a computer with 6 GB of graphics memory, and a dark patch under every car worked out from its own measures, sharp at the tyres, also on phones | `LookDirector.Apply`, `CarShadow.shader`, `CarBody.GroundShadow` |
+| Light cones under the street lamps (2027-01-02) | the nearest 48 lamps (16 on medium), one mesh, no depth picture needed. Car headlights have none of their own | `LampCone.shader`, `LookDirector.Cones` |
+| Motion blur (2027-01-02) | from 50 km/h, all of it at 90, full quality only. From the depth and the camera's own movement: other cars smear as if they stood still. The learner's car and cabin are never blurred. Short on purpose: signs must stay readable | `Post.shader` `Moving`, `LookCamera.Smear` |
+| PBR pictures (2027-01-02) | asphalt, paving, setts and grass are Poly Haven photographs with normal, occlusion and roughness. Cars and people get relief worked out from their own pictures, and catch the street lamps' light. Plain one-colour things have procedural wear, not a photograph. Windows, leaves and the roundabout islands are as before | `scripts/unity/ground_textures.py`, `Body.shader`, `Surface.shader` `_Plain` |
 
 - **Weather and evening did not exist**, and since 2026-12-24 they belong to the lesson, not to the learner: `"weather"` (clear, rain, fog)
   and `"time"` (day, evening) in `course.json`, in place before the lesson starts. Left out means a clear day. Graphics (simple, medium, full)
@@ -461,7 +465,7 @@ Kirill's list, and where each thing is. Built-in pipeline, gamma colours, no new
   (clear day 232, one run each), probably because signs and lamps had begun to cast shadows. They no longer do; that change is not measured yet.
 - Unity says that surface shaders, which this look and the houses are built on, end with version 6.7.
 - **Street lamps are not Unity lights.** Each would draw every house around it once more. The nearest sixteen are added up in
-  the shaders. People and cars use Unity's own shader and do not catch that light.
+  the shaders. Car windows use Unity's own shader and do not catch that light; people and cars do since 2027-01-02.
 
 ## The car's own dials and map screen (2026-12-23)
 

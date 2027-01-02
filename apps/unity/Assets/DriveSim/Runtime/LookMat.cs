@@ -52,6 +52,25 @@ namespace DriveSim.Game
             return m;
         }
 
+        /// <summary>The look of a car's or a person's outside (Body.shader), or null: then the caller uses Standard as before.
+        /// relief: how deep the folds and seams of the picture are, metres from black to white.</summary>
+        public static Material Body(string name, Color c, Texture picture, float gloss, float metal, float relief, float weave, float flake, float dust, bool outside)
+        {
+            Shader s = Find("Body"); if (s == null) return null;
+            var m = new Material(s) { name = name, hideFlags = HideFlags.DontSave, color = c, mainTexture = picture };
+            m.SetFloat("_Glossiness", gloss); m.SetFloat("_Metallic", metal); m.SetFloat("_Bump", picture != null ? relief : 0f);
+            m.SetFloat("_Weave", weave); m.SetFloat("_Flake", flake); m.SetFloat("_Dust", dust); m.SetFloat("_Outside", outside ? 1f : 0f);
+            return m;
+        }
+
+        /// <summary>A photographed ground (scripts/unity/ground_textures.py) with its relief, or null if it is not there.</summary>
+        public static Texture2D Ground(string name)
+        {
+            var t = Resources.Load<Texture2D>("DriveSim/CC0/Ground/" + name); if (t == null) return null;
+            var r = Resources.Load<Texture2D>("DriveSim/CC0/Ground/" + name + "_relief"); if (r != null) reliefs[t] = r;
+            return t;
+        }
+
         /// <summary>Gives a Surface material its relief and grain. Does nothing to any other material.</summary>
         public static void Detail(Material m, float relief, float grain, float grainsPerTile, float stones = 0f, bool wettable = false, bool puddles = false)
         {
@@ -60,6 +79,7 @@ namespace DriveSim.Game
             if (m.mainTexture != null) reliefs.TryGetValue(m.mainTexture, out r);
             if (r != null) m.SetTexture("_Relief", r);
             m.SetFloat("_ReliefScale", r != null ? relief : 0f);
+            m.SetFloat("_Plain", m.mainTexture == null ? 1f : 0f);
             m.SetFloat("_Grain", grain); m.SetFloat("_GrainPerTile", grainsPerTile); m.SetFloat("_Stones", stones);
             m.SetFloat("_Wettable", wettable ? 1f : 0f); m.SetFloat("_Puddles", puddles ? 1f : 0f);
         }
