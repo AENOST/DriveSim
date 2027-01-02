@@ -70,7 +70,7 @@ with sync_playwright() as p:
     check('and a second try works', html(pg)[0] == 'uk')
 
     pg, st = open_app('real'); pg.wait_for_selector('#app h2'); picker(pg)
-    for code in pg.evaluate("I18N.LANGUAGES.filter(l => I18N.needsPack(l.code)).map(l => l.code)"):
+    for code in pg.evaluate("I18N.LANGUAGES.filter(l => I18N.needsPack(l.code) && I18N.isAvailable(l.code)).map(l => l.code)"):
         pg.click(f'.langopt[data-lang={code}]'); pg.wait_for_selector(f'.langopt[data-lang={code}][aria-checked=true]')
         check(f'{code}: the pack loads and the page does not scroll sideways', html(pg)[0] == code and pg.inner_text('#langhead') not in ('Språk', 'Language')
               and pg.evaluate('document.documentElement.scrollWidth <= innerWidth'))

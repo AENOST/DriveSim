@@ -177,7 +177,7 @@ with sync_playwright() as p:
           pg.locator('.setmenu .rb').count() >= 2)
     pg.click('[data-setpage=app]'); pg.wait_for_timeout(150)
     check('the app page holds theme and language together',
-          pg.locator('[data-theme-set]').count() == 3 and pg.locator('.langopt').count() == 23)
+          pg.locator('[data-theme-set]').count() == 3 and pg.locator('.langopt').count() == pg.evaluate('I18N.LANGUAGES.length'))
     pg.click('[data-act=back-menu]'); pg.wait_for_timeout(150)
     check('and its own back button does the same', pg.locator('.setmenu .rb').count() >= 2)
     pg.go_back(); pg.wait_for_timeout(250)

@@ -1,0 +1,5182 @@
+[
+ {
+  "sv": "Vilket är minsta tillåtna mönsterdjup för däck vid sommarväglag?",
+  "en": "What is the minimum legal tread depth for tyres in summer road conditions?",
+  "text": "Koks mažiausias leistinas padangų protektoriaus gylis esant vasaros kelio sąlygoms?"
+ },
+ {
+  "sv": "0,8 millimeter",
+  "en": "0.8 mm",
+  "text": "0,8 mm"
+ },
+ {
+  "sv": "1,6 millimeter",
+  "en": "1.6 mm",
+  "text": "1,6 mm"
+ },
+ {
+  "sv": "3 millimeter",
+  "en": "3 mm",
+  "text": "3 mm"
+ },
+ {
+  "sv": "Mönstret leder bort vatten under däcket. Är det grundare än 1,6 mm blir greppet sämre på våt väg, och däcket är inte tillåtet.",
+  "en": "The tread channels water away from under the tyre. Below 1.6 mm, grip on a wet road gets worse and the tyre isn’t legal.",
+  "text": "Protektoriaus grioveliai pašalina vandenį iš po padangos. Kai jų gylis mažesnis nei 1,6 mm, pablogėja sukibimas su šlapia kelio danga. Tokios padangos naudoti negalima."
+ },
+ {
+  "sv": "Det är vinterväglag i januari. Din personbil har en totalvikt på högst 3 500 kg. Vilket är minsta tillåtna mönsterdjup på vinterdäcken?",
+  "en": "It’s January and winter road conditions apply. Your car has a gross vehicle weight of up to 3,500 kg. What’s the minimum legal tread depth on its winter tyres?",
+  "text": "Sausis, kelyje žiemos sąlygos. Jūsų lengvojo automobilio didžiausioji leidžiamoji masė neviršija 3 500 kg. Koks mažiausias leistinas žieminių padangų protektoriaus gylis?"
+ },
+ {
+  "sv": "5 millimeter",
+  "en": "5 mm",
+  "text": "5 mm"
+ },
+ {
+  "sv": "8 millimeter",
+  "en": "8 mm",
+  "text": "8 mm"
+ },
+ {
+  "sv": "Vid vinterväglag 1 december–31 mars krävs minst 3 mm på personbilar med en totalvikt på högst 3 500 kg.",
+  "en": "From 1 December to 31 March in winter road conditions, cars with a gross vehicle weight of up to 3,500 kg need at least 3 mm of tread.",
+  "text": "Nuo gruodžio 1 d. iki kovo 31 d. esant žiemos kelio sąlygoms lengvųjų automobilių, kurių didžiausioji leidžiamoji masė neviršija 3 500 kg, padangų protektoriaus gylis turi būti bent 3 mm."
+ },
+ {
+  "sv": "Du kör din nya personbil till skolan den 15 januari. Vägen är snötäckt. Bilen saknar utrustning som kan ersätta vinterdäck. Vad gäller?",
+  "en": "You’re driving your new car to school on 15 January. The road is covered in snow. Your car has no equipment that can replace winter tyres. What applies?",
+  "text": "Sausio 15 d. nauju lengvuoju automobiliu važiuojate į mokyklą. Kelias apsnigtas. Automobilyje nėra įrangos, galinčios atstoti žiemines padangas. Kokie reikalavimai taikomi?"
+ },
+ {
+  "sv": "Sommardäck med 1,6 mm mönsterdjup räcker.",
+  "en": "Summer tyres with 1.6 mm tread are enough.",
+  "text": "Pakanka vasarinių padangų, kurių protektoriaus gylis 1,6 mm."
+ },
+ {
+  "sv": "Bilen måste ha vinterdäck.",
+  "en": "The car must have winter tyres.",
+  "text": "Automobilis turi būti su žieminėmis padangomis."
+ },
+ {
+  "sv": "Det finns inga särskilda krav på däcken.",
+  "en": "There are no special tyre requirements.",
+  "text": "Padangoms specialių reikalavimų nėra."
+ },
+ {
+  "sv": "Vid vinterväglag 1 december–31 mars krävs normalt vinterdäck eller likvärdig utrustning. Bland annat är bilar av en årsmodell som är minst 30 år gammal undantagna.",
+  "en": "In winter road conditions from 1 December to 31 March, you normally need winter tyres or equivalent equipment. Cars whose model year is at least 30 years old are among the exceptions.",
+  "text": "Nuo gruodžio 1 d. iki kovo 31 d. esant žiemos kelio sąlygoms paprastai būtinos žieminės padangos arba lygiavertė įranga. Viena iš išimčių taikoma automobiliams, nuo kurių modelio metų praėjo bent 30 metų."
+ },
+ {
+  "sv": "När anses vinterväglag råda?",
+  "en": "When are winter road conditions considered to exist?",
+  "text": "Kada laikoma, kad kelyje yra žiemos sąlygos?"
+ },
+ {
+  "sv": "Först när hela vägen är täckt av snö.",
+  "en": "Only when the whole road is covered in snow.",
+  "text": "Tik kai visas kelias padengtas sniegu."
+ },
+ {
+  "sv": "När det finns snö, is, snömodd eller frost på någon del av vägen.",
+  "en": "When there is snow, ice, slush or frost on any part of the road.",
+  "text": "Kai bent dalyje kelio yra sniego, ledo, šlapio sniego košės ar šerkšno."
+ },
+ {
+  "sv": "När lufttemperaturen är under noll grader.",
+  "en": "When the air temperature is below zero.",
+  "text": "Kai oro temperatūra žemesnė už nulį."
+ },
+ {
+  "sv": "Bara när det snöar.",
+  "en": "Only while it is snowing.",
+  "text": "Tik kai sninga."
+ },
+ {
+  "sv": "Vinterväglag räknas som snö, is, snömodd eller frost på någon del av vägen, oavsett lufttemperatur.",
+  "en": "Winter conditions are snow, ice, slush or frost on any part of the road, regardless of air temperature.",
+  "text": "Žiemos sąlygos yra tada, kai bent dalyje kelio yra sniego, ledo, šlapio sniego košės ar šerkšno, nepriklausomai nuo oro temperatūros."
+ },
+ {
+  "sv": "Vilket alternativ visar hela perioden då du normalt får använda dubbdäck?",
+  "en": "What is the full period when you may normally use studded tyres?",
+  "text": "Kuriame variante nurodytas visas laikotarpis, kai paprastai leidžiama naudoti dygliuotąsias padangas?"
+ },
+ {
+  "sv": "1 oktober – 15 april",
+  "en": "1 October – 15 April",
+  "text": "Spalio 1 d. – balandžio 15 d."
+ },
+ {
+  "sv": "1 november – 31 mars",
+  "en": "1 November – 31 March",
+  "text": "Lapkričio 1 d. – kovo 31 d."
+ },
+ {
+  "sv": "1 december – 31 mars",
+  "en": "1 December – 31 March",
+  "text": "Gruodžio 1 d. – kovo 31 d."
+ },
+ {
+  "sv": "15 september – 30 april",
+  "en": "15 September – 30 April",
+  "text": "Rugsėjo 15 d. – balandžio 30 d."
+ },
+ {
+  "sv": "Dubbdäck är tillåtna 1 oktober–15 april och annars om det är eller väntas bli vinterväglag. Följ lokala förbud mot dubbdäck.",
+  "en": "Studded tyres are allowed from 1 October to 15 April and at other times if winter road conditions exist or are expected. Obey local bans on studded tyres.",
+  "text": "Dygliuotąsias padangas leidžiama naudoti nuo spalio 1 d. iki balandžio 15 d., o kitu metu – jei kelyje yra arba numatomos žiemos sąlygos. Laikykitės vietinių draudimų naudoti dygliuotąsias padangas."
+ },
+ {
+  "sv": "Det är den 10 maj, vägen är torr och det är varmt. Får du köra med dubbdäck?",
+  "en": "It is 10 May, the road is dry and it is warm. May you drive on studded tyres?",
+  "text": "Gegužės 10 d., kelias sausas, oras šiltas. Ar galite važiuoti su dygliuotosiomis padangomis?"
+ },
+ {
+  "sv": "Ja, dubbdäck får användas hela året.",
+  "en": "Yes, studded tyres may be used all year.",
+  "text": "Taip, dygliuotąsias padangas galima naudoti visus metus."
+ },
+ {
+  "sv": "Ja, om mönsterdjupet är minst 3 mm.",
+  "en": "Yes, if the tread depth is at least 3 mm.",
+  "text": "Taip, jei protektoriaus gylis ne mažesnis kaip 3 mm."
+ },
+ {
+  "sv": "Nej, dubbdäck är förbjudna 16 april–30 september om det inte är eller väntas bli vinterväglag.",
+  "en": "No, studded tyres are prohibited 16 April–30 September unless winter conditions exist or are expected.",
+  "text": "Ne, nuo balandžio 16 d. iki rugsėjo 30 d. jos draudžiamos, jei žiemos sąlygų nėra ir nenumatoma."
+ },
+ {
+  "sv": "Utan vinterväglag får dubbdäck inte användas mellan 16 april och 30 september.",
+  "en": "Without winter conditions studded tyres may not be used between 16 April and 30 September.",
+  "text": "Nesant žiemos kelio sąlygų, nuo balandžio 16 d. iki rugsėjo 30 d. dygliuotųjų padangų naudoti negalima."
+ },
+ {
+  "sv": "Din personbil har dubbdäck och du drar en släpvagn i vinterväglag i januari. Vad gäller för släpvagnen?",
+  "en": "Your car has studded tyres and you tow a trailer in winter conditions in January. What applies to the trailer?",
+  "text": "Sausį žiemos kelio sąlygomis lengvuoju automobiliu su dygliuotosiomis padangomis tempiate priekabą. Kokie reikalavimai taikomi priekabai?"
+ },
+ {
+  "sv": "Släpvagnen får ha sommardäck.",
+  "en": "The trailer may have summer tyres.",
+  "text": "Priekaba gali būti su vasarinėmis padangomis."
+ },
+ {
+  "sv": "Släpvagnen ska ha vinterdäck utan dubb.",
+  "en": "The trailer must have studless winter tyres.",
+  "text": "Priekaba turi būti su nedygliuotomis žieminėmis padangomis."
+ },
+ {
+  "sv": "Det finns inga krav på släpvagnens däck.",
+  "en": "There are no requirements for the trailer tyres.",
+  "text": "Priekabos padangoms reikalavimų nėra."
+ },
+ {
+  "sv": "Släpvagnen ska också ha dubbdäck.",
+  "en": "The trailer must also have studded tyres.",
+  "text": "Priekaba taip pat turi būti su dygliuotosiomis padangomis."
+ },
+ {
+  "sv": "Om bilen har dubbdäck ska släpet också ha dubbdäck vid vinterväglag 1 december–31 mars.",
+  "en": "If the car has studded tyres the trailer must too in winter conditions 1 December–31 March.",
+  "text": "Jei automobilio padangos dygliuotos, nuo gruodžio 1 d. iki kovo 31 d. esant žiemos kelio sąlygoms priekabos padangos irgi turi būti dygliuotos."
+ },
+ {
+  "sv": "Vilken märkning krävs på dubbfria vinterdäck på en personbil med en totalvikt på högst 3 500 kg?",
+  "en": "Which marking is required on studless winter tyres on a car with a gross vehicle weight of up to 3,500 kg?",
+  "text": "Kaip turi būti pažymėtos nedygliuotos žieminės lengvojo automobilio padangos, jei jo didžiausioji leidžiamoji masė neviršija 3 500 kg?"
+ },
+ {
+  "sv": "Sol bakom ett moln",
+  "en": "Sun behind a cloud",
+  "text": "Saulė už debesies"
+ },
+ {
+  "sv": "Alptopp och snöflinga",
+  "en": "Mountain and snowflake",
+  "text": "Kalno viršūnė ir snaigė"
+ },
+ {
+  "sv": "Bokstäverna ECO",
+  "en": "The letters ECO",
+  "text": "Raidės ECO"
+ },
+ {
+  "sv": "På lätta personbilar ska dubbfria vinterdäck ha symbolen alptopp med snöflinga (3PMSF). På släp med en totalvikt på högst 3 500 kg godtas även M+S-däck gjorda för vinterkörning till och med 30 november 2028.",
+  "en": "Studless winter tyres on light cars need the mountain and snowflake symbol (3PMSF). On trailers with a gross weight of up to 3,500 kg, M+S tyres made for winter driving also qualify through 30 November 2028.",
+  "text": "Lengvųjų automobilių, nepriskiriamų sunkiasvorėms transporto priemonėms, nedygliuotos žieminės padangos turi būti pažymėtos kalno viršūnės ir snaigės simboliu (3PMSF). Priekaboms, kurių didžiausioji leidžiamoji masė neviršija 3 500 kg, iki 2028 m. lapkričio 30 d. imtinai tinka ir žiemai skirtos M+S padangos."
+ },
+ {
+  "sv": "Vilket är minsta tillåtna mönsterdjup på tunga lastbilar och tunga bussar 10 november–10 april?",
+  "en": "What is the minimum tread depth for heavy lorries and heavy buses from 10 November to 10 April?",
+  "text": "Koks mažiausias leistinas sunkiasvorių krovininių automobilių ir sunkiasvorių autobusų padangų protektoriaus gylis nuo lapkričio 10 d. iki balandžio 10 d.?"
+ },
+ {
+  "sv": "1,6 mm",
+  "en": "1.6 mm",
+  "text": "1,6 mm"
+ },
+ {
+  "sv": "3 mm",
+  "en": "3 mm",
+  "text": "3 mm"
+ },
+ {
+  "sv": "5 mm",
+  "en": "5 mm",
+  "text": "5 mm"
+ },
+ {
+  "sv": "8 mm",
+  "en": "8 mm",
+  "text": "8 mm"
+ },
+ {
+  "sv": "Samtliga däck på tunga lastbilar och tunga bussar ska ha minst 5 mm mellan 10 november och 10 april.",
+  "en": "All tyres on heavy lorries and heavy buses must have at least 5 mm of tread from 10 November to 10 April.",
+  "text": "Nuo lapkričio 10 d. iki balandžio 10 d. visų sunkiasvorių krovininių automobilių ir sunkiasvorių autobusų padangų protektoriaus gylis turi būti bent 5 mm."
+ },
+ {
+  "sv": "En ny personbil eller lastbil har en totalvikt på högst 3 500 kg. När ska den senast besiktas första gången enligt huvudregeln? Räkna från månaden då den först togs i trafik.",
+  "en": "A new car or lorry has a gross vehicle weight of up to 3,500 kg. What’s the normal deadline for its first inspection? Count from the month it first entered service.",
+  "text": "Naujo lengvojo ar krovininio automobilio didžiausioji leidžiamoji masė neviršija 3 500 kg. Per kiek laiko pagal bendrąją taisyklę būtina atlikti pirmąją techninę apžiūrą? Skaičiuokite nuo mėnesio, kai automobilis pirmą kartą pradėtas eksploatuoti."
+ },
+ {
+  "sv": "12 månader",
+  "en": "12 months",
+  "text": "12 mėnesių"
+ },
+ {
+  "sv": "36 månader",
+  "en": "36 months",
+  "text": "36 mėnesiai"
+ },
+ {
+  "sv": "24 månader",
+  "en": "24 months",
+  "text": "24 mėnesiai"
+ },
+ {
+  "sv": "För personbilar och lastbilar med en totalvikt på högst 3 500 kg är gränsen normalt 36 månader efter den månad då fordonet först togs i trafik.",
+  "en": "For cars and lorries with a gross vehicle weight of up to 3,500 kg, the normal deadline is 36 months after the month the vehicle first entered service.",
+  "text": "Lengviesiems ir krovininiams automobiliams, kurių didžiausioji leidžiamoji masė neviršija 3 500 kg, įprastas terminas yra 36 mėnesiai nuo mėnesio, kai automobilis pirmą kartą pradėtas eksploatuoti."
+ },
+ {
+  "sv": "En personbil eller lastbil har en totalvikt på högst 3 500 kg. När ska den senast besiktas andra gången enligt huvudregeln? Räkna från månaden för den första besiktningen.",
+  "en": "A car or lorry has a gross vehicle weight of up to 3,500 kg. What’s the normal deadline for its second inspection? Count from the month of the first inspection.",
+  "text": "Lengvojo ar krovininio automobilio didžiausioji leidžiamoji masė neviršija 3 500 kg. Per kiek laiko pagal bendrąją taisyklę būtina atlikti antrąją techninę apžiūrą? Skaičiuokite nuo pirmosios apžiūros mėnesio."
+ },
+ {
+  "sv": "Den andra besiktningen ska ske senast 24 månader efter den månad då den första utfördes.",
+  "en": "The second inspection must take place no later than 24 months after the month of the first.",
+  "text": "Antrąją techninę apžiūrą būtina atlikti ne vėliau kaip per 24 mėnesius nuo pirmosios apžiūros mėnesio."
+ },
+ {
+  "sv": "En personbil eller lastbil med en totalvikt på högst 3 500 kg har besiktats för andra gången. När ska den senast besiktas igen enligt huvudregeln? Räkna från besiktningsmånaden.",
+  "en": "A car or lorry with a gross vehicle weight of up to 3,500 kg has had its second inspection. What’s the normal deadline for the next one? Count from the inspection month.",
+  "text": "Atlikta antroji lengvojo ar krovininio automobilio, kurio didžiausioji leidžiamoji masė neviršija 3 500 kg, techninė apžiūra. Per kiek laiko pagal bendrąją taisyklę būtina atlikti kitą apžiūrą? Skaičiuokite nuo apžiūros mėnesio."
+ },
+ {
+  "sv": "14 månader",
+  "en": "14 months",
+  "text": "14 mėnesių"
+ },
+ {
+  "sv": "8 månader",
+  "en": "8 months",
+  "text": "8 mėnesiai"
+ },
+ {
+  "sv": "Efter andra besiktningen gäller normalt högst 14 månader från månaden för den senaste besiktningen.",
+  "en": "After the second inspection, the normal deadline is 14 months after the month of the last inspection.",
+  "text": "Po antrosios apžiūros kitą apžiūrą paprastai būtina atlikti ne vėliau kaip per 14 mėnesių nuo paskutinės apžiūros mėnesio."
+ },
+ {
+  "sv": "Får en passagerare stiga av medan bilen rullar långsamt?",
+  "en": "May a passenger get out while the car is rolling slowly?",
+  "text": "Ar keleiviui leidžiama išlipti iš lėtai riedančio automobilio?"
+ },
+ {
+  "sv": "Ja, om farten är under 10 km/h.",
+  "en": "Yes, if the speed is below 10 km/h.",
+  "text": "Taip, jei greitis mažesnis nei 10 km/h."
+ },
+ {
+  "sv": "Nej, på- och avstigning får inte ske när fordonet är i rörelse.",
+  "en": "No, boarding and alighting is not allowed while the vehicle is moving.",
+  "text": "Ne, judant transporto priemonei įlipti ir išlipti draudžiama."
+ },
+ {
+  "sv": "Ja, på parkeringsplatser.",
+  "en": "Yes, in car parks.",
+  "text": "Taip, automobilių stovėjimo aikštelėse."
+ },
+ {
+  "sv": "Den som kliver av en bil i rörelse kan ramla och hamna under hjulen. Därför får på- och avstigning bara ske när fordonet står stilla.",
+  "en": "Anyone stepping out of a moving car can fall and end up under the wheels. So getting in or out is only allowed when the vehicle is stationary.",
+  "text": "Lipdamas iš judančio automobilio žmogus gali pargriūti ir patekti po ratais. Todėl įlipti ir išlipti galima tik transporto priemonei sustojus."
+ },
+ {
+  "sv": "Din bil är registrerad för fem personer och ni är sex. Får du ta med alla?",
+  "en": "Your car is registered for five people and there are six of you. May you take everyone?",
+  "text": "Jūsų automobilis registruotas penkiems žmonėms, o jūsų šeši. Ar galite vežtis visus?"
+ },
+ {
+  "sv": "Ja, om sträckan är kort.",
+  "en": "Yes, if the distance is short.",
+  "text": "Taip, jei važiuosite netoli."
+ },
+ {
+  "sv": "Ja, om en av passagerarna är barn.",
+  "en": "Yes, if one passenger is a child.",
+  "text": "Taip, jei vienas iš keleivių yra vaikas."
+ },
+ {
+  "sv": "Nej, fler passagerare än bilen är registrerad för får inte tas med.",
+  "en": "No, you must not carry more passengers than the car is registered for.",
+  "text": "Ne, vežti daugiau žmonių, nei nurodyta registruojant automobilį, draudžiama."
+ },
+ {
+  "sv": "Den sjätte personen saknar en egen plats och ett eget bälte. Därför får du aldrig ta med fler än bilen är registrerad för.",
+  "en": "The sixth person has no seat or belt of their own. So you may never carry more people than the car is registered for.",
+  "text": "Šeštas žmogus neturėtų atskiros vietos ir saugos diržo. Todėl niekada nevežkite daugiau žmonių, nei nurodyta registruojant automobilį."
+ },
+ {
+  "sv": "Får en passagerare sitta i bagageutrymmet på en personbil?",
+  "en": "May a passenger sit in the boot of a car?",
+  "text": "Ar keleivis gali sėdėti lengvojo automobilio bagažinėje?"
+ },
+ {
+  "sv": "Nej, passagerare ska färdas på en plats som är avsedd för passagerare.",
+  "en": "No, passengers must travel in a place intended for passengers.",
+  "text": "Ne, keleivius galima vežti tik jiems skirtose vietose."
+ },
+ {
+  "sv": "Ja, på korta sträckor.",
+  "en": "Yes, on short journeys.",
+  "text": "Taip, jei važiuojama nedidelį atstumą."
+ },
+ {
+  "sv": "Ja, om passageraren håller i sig.",
+  "en": "Yes, if the passenger holds on.",
+  "text": "Taip, jei keleivis laikosi įsikibęs."
+ },
+ {
+  "sv": "Bagageutrymmet saknar säte och bälte, så där finns inget som skyddar vid en krock. Passagerare ska sitta på en plats som är avsedd för dem.",
+  "en": "The boot has no seat or belt, so nothing protects you in a crash. Passengers must sit in a place meant for them.",
+  "text": "Bagažinėje nėra nei sėdynės, nei saugos diržo, todėl susidūrus niekas neapsaugotų keleivio. Keleiviai turi sėdėti jiems skirtose vietose."
+ },
+ {
+  "sv": "Vilket krav gäller för koppling mellan ett dragfordon och ett fordon som dras?",
+  "en": "What requirement applies to the coupling between a towing vehicle and a towed vehicle?",
+  "text": "Koks reikalavimas taikomas tempiančiosios ir tempiamosios transporto priemonių jungčiai?"
+ },
+ {
+  "sv": "Kopplingen måste alltid vara en stång.",
+  "en": "The coupling must always be a rigid bar.",
+  "text": "Visada būtina naudoti standžią vilktį."
+ },
+ {
+  "sv": "Kopplingen måste vara minst fem meter lång.",
+  "en": "The coupling must be at least five metres long.",
+  "text": "Jungtis turi būti bent penkių metrų ilgio."
+ },
+ {
+  "sv": "Kopplingen ska vara tillfredsställande ur trafiksäkerhetssynpunkt.",
+  "en": "The coupling must be satisfactory from a traffic-safety point of view.",
+  "text": "Jungtis turi užtikrinti eismo saugumą."
+ },
+ {
+  "sv": "Dragna fordon ska vara kopplade på ett från trafiksäkerhetssynpunkt tillfredsställande sätt.",
+  "en": "Towed vehicles must be coupled in a way that is satisfactory from a traffic-safety point of view.",
+  "text": "Tempiamosios transporto priemonės turi būti prikabintos taip, kad būtų užtikrintas eismo saugumas."
+ },
+ {
+  "sv": "Du bogserar en bil med rep och avståndet mellan bilarna är tre meter. Det bogserade fordonet är inte byggt för koppling. Vad krävs?",
+  "en": "You tow a car with a rope and the distance between the cars is three metres. The towed vehicle is not built for coupling. What is required?",
+  "text": "Virve velkate automobilį. Atstumas tarp automobilių – trys metrai. Velkamasis automobilis nepritaikytas sukabinti. Ko reikalaujama?"
+ },
+ {
+  "sv": "Att kopplingen är tydligt utmärkt.",
+  "en": "That the coupling is clearly marked.",
+  "text": "Aiškiai pažymėti vilktį."
+ },
+ {
+  "sv": "Inget särskilt, eftersom bogseringen är kort.",
+  "en": "Nothing special, since the tow is short.",
+  "text": "Nieko ypatingo, nes velkama netoli."
+ },
+ {
+  "sv": "Att du kör högst 10 km/h.",
+  "en": "That you drive at most 10 km/h.",
+  "text": "Važiuoti ne didesniu kaip 10 km/h greičiu."
+ },
+ {
+  "sv": "Kopplingsanordningen ska vara tydligt utmärkt om avståndet mellan fordonen överstiger 2,0 meter och det dragna fordonet inte är inrättat för koppling.",
+  "en": "The coupling must be clearly marked if the gap exceeds 2.0 metres and the towed vehicle is not built for coupling.",
+  "text": "Jei atstumas tarp transporto priemonių viršija 2,0 m, o velkamoji transporto priemonė nepritaikyta sukabinti, vilktis turi būti aiškiai pažymėta."
+ },
+ {
+  "sv": "Vilken försäkring måste en privatägd personbil i trafik ha?",
+  "en": "Which insurance must a privately owned car used in traffic have?",
+  "text": "Kokiu draudimu privaloma apdrausti privačiam asmeniui priklausantį lengvąjį automobilį, dalyvaujantį eisme?"
+ },
+ {
+  "sv": "Trafikförsäkring.",
+  "en": "Third-party traffic insurance.",
+  "text": "Privalomuoju civilinės atsakomybės draudimu."
+ },
+ {
+  "sv": "Helförsäkring.",
+  "en": "Comprehensive insurance.",
+  "text": "Visų rizikų automobilio draudimu."
+ },
+ {
+  "sv": "Halvförsäkring.",
+  "en": "Part-comprehensive insurance.",
+  "text": "Daliniu automobilio draudimu."
+ },
+ {
+  "sv": "En privatbil i trafik måste ha trafikförsäkring. Vissa andra motordrivna fordon är undantagna, till exempel de som är byggda för att föras av gående.",
+  "en": "A private car used in traffic must have third-party traffic insurance. Some other motor-powered vehicles are exempt, such as those designed to be operated by someone on foot.",
+  "text": "Eisme dalyvaujančiam privačiam automobiliui būtinas civilinės atsakomybės draudimas. Kai kurioms kitoms motorinėms transporto priemonėms taikomos išimtys, pavyzdžiui, toms, kurias valdo pėsčiomis einantis žmogus."
+ },
+ {
+  "sv": "En vuxen är registrerad ägare till sin påställda bil och lånar ut den till en vän över helgen. Vem ansvarar för trafikförsäkringen?",
+  "en": "An adult is the registered owner of a car that’s in use and lends it to a friend for the weekend. Who is responsible for its traffic insurance?",
+  "text": "Pilnametis registruotas automobilio savininkas savaitgaliui paskolina draugui automobilį, kurio eksploatacija nesustabdyta. Kas atsako už privalomąjį civilinės atsakomybės draudimą?"
+ },
+ {
+  "sv": "Den som kör bilen för tillfället.",
+  "en": "Whoever is driving at the time.",
+  "text": "Asmuo, tuo metu vairuojantis automobilį."
+ },
+ {
+  "sv": "Den som äger verkstaden.",
+  "en": "Whoever owns the workshop.",
+  "text": "Automobilių remonto dirbtuvių savininkas."
+ },
+ {
+  "sv": "Fordonets registrerade ägare.",
+  "en": "The vehicle's registered owner.",
+  "text": "Registruotas transporto priemonės savininkas."
+ },
+ {
+  "sv": "Här ansvarar ägaren. Vid vissa kreditköp och långtidsavtal ansvarar innehavaren. För en minderårig utan rätt att köra bilen ansvarar den registrerade förmyndaren.",
+  "en": "Here the owner is responsible. For certain credit purchases and long-term agreements, the holder is responsible. For a minor without a licence to drive the car, the registered guardian is responsible.",
+  "text": "Šiuo atveju atsako savininkas. Pagal kai kurias pirkimo išsimokėtinai ir ilgalaikes sutartis atsako valdytojas. Už nepilnametį, neturintį teisės vairuoti automobilio, atsako registruotas globėjas."
+ },
+ {
+  "sv": "Din avställda bil står oanvänd i garaget. Behöver den trafikförsäkring då?",
+  "en": "Your car is declared off road and sits unused in the garage. Does it need traffic insurance then?",
+  "text": "Jūsų automobilio eksploatacija laikinai sustabdyta. Jis nenaudojamas ir stovi garaže. Ar jam būtinas privalomasis civilinės atsakomybės draudimas?"
+ },
+ {
+  "sv": "Nej, inte när den står så.",
+  "en": "No, not while stored like this.",
+  "text": "Ne, kol jis taip stovi."
+ },
+ {
+  "sv": "Ja, alltid.",
+  "en": "Yes, always.",
+  "text": "Taip, visada."
+ },
+ {
+  "sv": "Ja, men bara halva avgiften.",
+  "en": "Yes, but only half the premium.",
+  "text": "Taip, bet mokama tik pusė įmokos."
+ },
+ {
+  "sv": "En avställd bil som inte används behöver normalt ingen trafikförsäkring. För en tillåten resa till eller från närmaste besiktning krävs däremot trafikförsäkring.",
+  "en": "A car declared off road and left unused normally needs no traffic insurance. A permitted trip to or from the nearest inspection station does require it.",
+  "text": "Nenaudojamam automobiliui, kurio eksploatacija laikinai sustabdyta, paprastai nereikia privalomojo civilinės atsakomybės draudimo. Tačiau jis būtinas, kai leidžiama važiuoti į artimiausią techninės apžiūros stotį ar iš jos."
+ },
+ {
+  "sv": "Du orsakar en olycka. Vilken skada ersätter inte din egen trafikförsäkring?",
+  "en": "You cause an accident. Which damage does your own third-party traffic insurance leave uncovered?",
+  "text": "Sukėlėte eismo įvykį. Kokios žalos neatlygins jūsų privalomasis civilinės atsakomybės draudimas?"
+ },
+ {
+  "sv": "Skador på en annan persons bil.",
+  "en": "Damage to someone else’s car.",
+  "text": "Žalos kito asmens automobiliui."
+ },
+ {
+  "sv": "Skador på det egna fordonet.",
+  "en": "Damage to your own vehicle.",
+  "text": "Žalos jūsų transporto priemonei."
+ },
+ {
+  "sv": "Skador på kommunens lyktstolpe.",
+  "en": "Damage to the council’s lamp post.",
+  "text": "Žalos savivaldybės apšvietimo stulpui."
+ },
+ {
+  "sv": "Din trafikförsäkring ersätter inte skador på din egen bil. Om en annan förare orsakar olyckan kan den förarens trafikförsäkring göra det.",
+  "en": "Your third-party traffic insurance doesn’t cover damage to your own car. If another driver causes the accident, their insurance may cover it.",
+  "text": "Jūsų civilinės atsakomybės draudimas neatlygina žalos jūsų automobiliui. Jei įvykį sukėlė kitas vairuotojas, žalą gali atlyginti jo civilinės atsakomybės draudikas."
+ },
+ {
+  "sv": "Din bil har fått körförbud efter en missad besiktning. Blir bilen automatiskt avställd?",
+  "en": "Your car is banned from use after a missed inspection. Is it automatically declared off road?",
+  "text": "Laiku neatlikote techninės apžiūros, todėl automobiliu uždrausta važiuoti. Ar jo eksploatacija automatiškai laikinai sustabdoma?"
+ },
+ {
+  "sv": "Nej, du ställer själv av bilen.",
+  "en": "No, you declare it off road yourself.",
+  "text": "Ne, eksploataciją turite sustabdyti patys."
+ },
+ {
+  "sv": "Ja, så snart körförbudet börjar gälla.",
+  "en": "Yes, as soon as the ban takes effect.",
+  "text": "Taip, vos įsigaliojus draudimui važiuoti."
+ },
+ {
+  "sv": "Ja, efter 30 dagar.",
+  "en": "Yes, after 30 days.",
+  "text": "Taip, po 30 dienų."
+ },
+ {
+  "sv": "Bilen blir inte avställd av körförbudet. Vill du ställa av den gör du det själv.",
+  "en": "A driving ban does not automatically declare the car off road. You do that yourself.",
+  "text": "Draudimas važiuoti savaime nesustabdo automobilio eksploatacijos registre. Jei norite ją laikinai sustabdyti, turite tai padaryti patys."
+ },
+ {
+  "sv": "Får ett avställt fordon bogseras på väg?",
+  "en": "May you tow a vehicle on the road if it has been declared off road?",
+  "text": "Ar galima keliu vilkti transporto priemonę, kurios eksploatacija laikinai sustabdyta?"
+ },
+ {
+  "sv": "Ja, om bogseringen är kort.",
+  "en": "Yes, if the tow is short.",
+  "text": "Taip, jei velkama netoli."
+ },
+ {
+  "sv": "Nej.",
+  "en": "No.",
+  "text": "Ne."
+ },
+ {
+  "sv": "Ja, om bogseringen sker på dagen.",
+  "en": "Yes, if the tow takes place in daytime.",
+  "text": "Taip, jei velkama dieną."
+ },
+ {
+  "sv": "Ett avställt fordon får inte bogseras.",
+  "en": "You must not tow a vehicle that has been declared off road.",
+  "text": "Transporto priemonę, kurios eksploatacija laikinai sustabdyta, vilkti draudžiama."
+ },
+ {
+  "sv": "Får fordonets tillåtna totalvikt överskridas vid färd?",
+  "en": "May the vehicle's permitted total weight be exceeded when driving?",
+  "text": "Ar važiuojant galima viršyti transporto priemonės didžiausiąją leidžiamąją masę?"
+ },
+ {
+  "sv": "Ja, om du kör sakta.",
+  "en": "Yes, if you drive slowly.",
+  "text": "Taip, jei važiuojate lėtai."
+ },
+ {
+  "sv": "Totalvikten för ett motordrivet fordon eller ett därtill kopplat fordon får inte överskridas vid färd.",
+  "en": "The total weight of a motor vehicle or a coupled vehicle must not be exceeded when driving.",
+  "text": "Važiuojant negalima viršyti nei motorinės transporto priemonės, nei prie jos prikabintos transporto priemonės didžiausiosios leidžiamosios masės."
+ },
+ {
+  "sv": "Du transporterar last under en presenning och ett rep hänger löst och släpar i marken. Vad gäller?",
+  "en": "You carry a load under a tarpaulin and a rope hangs loose and drags on the ground. What applies?",
+  "text": "Vežate brezentu uždengtą krovinį. Laisvai kabanti virvė velkasi žeme. Ar tai leidžiama?"
+ },
+ {
+  "sv": "Det är tillåtet om repet är kort.",
+  "en": "It is allowed if the rope is short.",
+  "text": "Leidžiama, jei virvė trumpa."
+ },
+ {
+  "sv": "Det är inte tillåtet, fästanordningar får inte hänga löst eller släpa.",
+  "en": "It is not allowed; securing devices must not hang loose or drag.",
+  "text": "Draudžiama, tvirtinimo priemonės negali laisvai kabėti ar vilktis žeme."
+ },
+ {
+  "sv": "Det är tillåtet på landsväg.",
+  "en": "It is allowed on country roads.",
+  "text": "Leidžiama važiuojant užmiesčio keliu."
+ },
+ {
+  "sv": "Kedjor, rep och presenningar får inte hänga löst utanför fordonet eller släpa på marken.",
+  "en": "Chains, ropes and tarpaulins must not hang loose outside the vehicle or drag on the ground.",
+  "text": "Grandinės, virvės ir brezentai negali laisvai kabėti už transporto priemonės gabaritų ar vilktis žeme."
+ },
+ {
+  "sv": "Lasten på din bil sticker ut 1,5 meter bakom fordonet. Vad krävs?",
+  "en": "The load on your car projects 1.5 metres behind the vehicle. What is required?",
+  "text": "Krovinys išsikiša 1,5 m už jūsų automobilio galo. Ko reikalaujama?"
+ },
+ {
+  "sv": "Inget särskilt, om det är dagsljus.",
+  "en": "Nothing special in daylight.",
+  "text": "Nieko ypatingo, jei lauke šviesu."
+ },
+ {
+  "sv": "Att du kör högst 30 km/h.",
+  "en": "That you drive at most 30 km/h.",
+  "text": "Važiuoti ne didesniu kaip 30 km/h greičiu."
+ },
+ {
+  "sv": "Att lastens yttersta del är tydligt utmärkt.",
+  "en": "That the outermost part of the load is clearly marked.",
+  "text": "Aiškiai pažymėti labiausiai išsikišusią krovinio dalį."
+ },
+ {
+  "sv": "Lastens yttersta del ska vara tydligt utmärkt när den skjuter ut mer än en meter bakom fordonet.",
+  "en": "The outermost part of a load must be clearly marked when it projects more than one metre behind.",
+  "text": "Jei krovinys išsikiša daugiau nei metrą už transporto priemonės galo, labiausiai išsikišusią jo dalį būtina aiškiai pažymėti."
+ },
+ {
+  "sv": "Du kör i mörker. Lasten sticker ut 1,2 meter framför bilen och 1,2 meter bakom den. Vilka färger ska lyktorna och reflexerna ha längst ut på lasten?",
+  "en": "You’re driving in the dark. Your load projects 1.2 metres in front of the car and 1.2 metres behind it. What colours must the lights and reflectors at the ends of the load be?",
+  "text": "Važiuojate tamsoje. Krovinys išsikiša 1,2 m į priekį ir 1,2 m už automobilio galo. Kokios spalvos turi būti žibintai ir atšvaitai krovinio galuose?"
+ },
+ {
+  "sv": "Vitt fram och rött bak.",
+  "en": "White at the front and red at the rear.",
+  "text": "Priekyje balti, gale raudoni."
+ },
+ {
+  "sv": "Rött fram och vitt bak.",
+  "en": "Red at the front and white at the rear.",
+  "text": "Priekyje raudoni, gale balti."
+ },
+ {
+  "sv": "Rött både fram och bak.",
+  "en": "Red at both front and rear.",
+  "text": "Ir priekyje, ir gale raudoni."
+ },
+ {
+  "sv": "Här måste båda ändarna märkas ut. I mörker, skymning, gryning och vid dålig sikt krävs vitt ljus och vita reflexer fram samt rött ljus och röda reflexer bak.",
+  "en": "Both ends need marking here. In darkness, at dusk or dawn and in poor visibility, use white lights and reflectors at the front and red lights and reflectors at the rear.",
+  "text": "Čia būtina pažymėti abu galus. Tamsoje, temstant, auštant ir esant blogam matomumui priekyje turi šviesti balta šviesa ir būti balti atšvaitai, gale – raudona šviesa ir raudoni atšvaitai."
+ },
+ {
+  "sv": "Du kör på en enskild väg. Lasten sticker ut 30 cm åt sidan och syns inte tydligt för andra. Vad gäller för märkningen?",
+  "en": "You’re driving on a private road. The load sticks out 30 cm to the side and isn’t clearly visible to others. What marking is required?",
+  "text": "Važiuojate privačiu keliu. Krovinys išsikiša 30 cm į šoną ir kitiems sunkiai matomas. Kaip jį reikia pažymėti?"
+ },
+ {
+  "sv": "Inget krav, det är under en meter.",
+  "en": "No requirement, it is under a metre.",
+  "text": "Žymėti nereikia, nes išsikiša mažiau nei metrą."
+ },
+ {
+  "sv": "Det räcker att märka ut bilens bakruta.",
+  "en": "Marking the car’s rear window is enough.",
+  "text": "Pakanka pažymėti automobilio galinį stiklą."
+ },
+ {
+  "sv": "Den ska vara tydligt utmärkt.",
+  "en": "It must be clearly marked.",
+  "text": "Krovinys turi būti aiškiai pažymėtas."
+ },
+ {
+  "sv": "Last som sticker ut mer än 20 cm åt sidan ska märkas ut. Tydligt synliga delar kan undantas, men inte i mörker, skymning, gryning eller när förhållandena kräver märkning.",
+  "en": "Mark a load that projects more than 20 cm to the side. Clearly visible parts can be exempt, but not in darkness, at dusk or dawn, or when conditions require marking.",
+  "text": "Daugiau nei 20 cm į šoną išsikišusį krovinį būtina pažymėti. Aiškiai matomoms dalims galima išimtis, tačiau ji netaikoma tamsoje, temstant, auštant ar kai dėl kitų sąlygų būtina žymėti."
+ },
+ {
+  "sv": "Hur många fordon som inte är inrättade för koppling får en bil som huvudregel dra?",
+  "en": "As a main rule, how many vehicles not built for coupling may a car tow?",
+  "text": "Kiek sukabinti nepritaikytų transporto priemonių pagal bendrąją taisyklę gali vilkti automobilis?"
+ },
+ {
+  "sv": "Ett.",
+  "en": "One.",
+  "text": "Vieną."
+ },
+ {
+  "sv": "Två.",
+  "en": "Two.",
+  "text": "Dvi."
+ },
+ {
+  "sv": "Tre.",
+  "en": "Three.",
+  "text": "Tris."
+ },
+ {
+  "sv": "Ett motordrivet fordon får inte dra fler än ett fordon som inte är inrättat för koppling.",
+  "en": "A motor vehicle may not tow more than one vehicle not built for coupling.",
+  "text": "Motorine transporto priemone galima vilkti ne daugiau kaip vieną sukabinti nepritaikytą transporto priemonę."
+ },
+ {
+  "sv": "Din bil har en angiven högsta släpvagnsvikt. Vad gäller?",
+  "en": "Your car has a stated maximum trailer weight. What applies?",
+  "text": "Jūsų automobiliui nustatyta didžiausia leidžiama priekabos masė. Kokia taisyklė taikoma?"
+ },
+ {
+  "sv": "Du får överskrida den på korta sträckor.",
+  "en": "You may exceed it on short stretches.",
+  "text": "Ją galima viršyti važiuojant netoli."
+ },
+ {
+  "sv": "Den sammanlagda vikten av dragna släpvagnar får inte överstiga den.",
+  "en": "The combined weight of towed trailers must not exceed it.",
+  "text": "Bendra tempiamų priekabų masė negali jos viršyti."
+ },
+ {
+  "sv": "Den gäller bara på motorväg.",
+  "en": "It applies only on motorways.",
+  "text": "Ji taikoma tik važiuojant automagistrale."
+ },
+ {
+  "sv": "Den sammanlagda vikten av dragna släpvagnar får inte överstiga högsta tillåtna släpvagnsvikt.",
+  "en": "The combined weight of towed trailers must not exceed the maximum trailer weight.",
+  "text": "Bendra tempiamų priekabų masė negali viršyti didžiausios leidžiamos priekabos masės."
+ },
+ {
+  "sv": "Vad händer med ett fordon som inte kontrollbesiktas i tid?",
+  "en": "What happens to a vehicle that is not inspected in time?",
+  "text": "Kas nutinka laiku neatlikus transporto priemonės privalomosios techninės apžiūros?"
+ },
+ {
+  "sv": "Det blir automatiskt avställt.",
+  "en": "It is automatically declared off road.",
+  "text": "Jos eksploatacija automatiškai laikinai sustabdoma."
+ },
+ {
+  "sv": "Det får automatiskt körförbud (inträtt körförbud).",
+  "en": "It automatically gets a driving ban (inträtt körförbud).",
+  "text": "Automatiškai įsigalioja draudimas ja važiuoti (inträtt körförbud)."
+ },
+ {
+  "sv": "Ägaren får en varning men fordonet får användas som vanligt.",
+  "en": "The owner gets a warning but the vehicle may be used as usual.",
+  "text": "Savininkas įspėjamas, bet transporto priemone galima naudotis kaip įprasta."
+ },
+ {
+  "sv": "Uteblir besiktningen i tid inträder körförbud automatiskt. Fordonet blir inte avställt av den anledningen.",
+  "en": "A missed inspection triggers a driving ban. The vehicle is not automatically declared off road.",
+  "text": "Laiku neatlikus techninės apžiūros automatiškai įsigalioja draudimas važiuoti. Dėl to transporto priemonės eksploatacija registre nesustabdoma."
+ },
+ {
+  "sv": "Din påställda bil har fått automatiskt körförbud efter en missad besiktning. Du tar kortast lämpliga väg. Vart får du köra?",
+  "en": "Your car is registered for use but has an automatic driving ban after a missed inspection. You take the shortest suitable route. Where may you drive?",
+  "text": "Jūsų automobilio eksploatacija registre nesustabdyta, bet laiku neatlikus techninės apžiūros automatiškai įsigaliojo draudimas važiuoti. Kur galite važiuoti trumpiausiu tinkamu keliu?"
+ },
+ {
+  "sv": "Till jobbet och hem i dagsljus.",
+  "en": "To work and back in daylight.",
+  "text": "Į darbą ir namo šviesiu paros metu."
+ },
+ {
+  "sv": "Till reparation på verkstad eller kontrollbesiktning.",
+  "en": "To a workshop for repairs or to an inspection.",
+  "text": "Į remonto dirbtuves arba privalomąją techninę apžiūrą."
+ },
+ {
+  "sv": "Ingenstans, bilen måste alltid bärgas.",
+  "en": "Nowhere, the car always needs recovery.",
+  "text": "Niekur, automobilį visada reikia gabenti evakuatoriumi."
+ },
+ {
+  "sv": "Till närmaste bensinstation för att tanka.",
+  "en": "To the nearest petrol station for fuel.",
+  "text": "Į artimiausią degalinę įsipilti degalų."
+ },
+ {
+  "sv": "Med det här körförbudet får en påställd bil köras kortast lämpliga väg till reparation eller kontrollbesiktning. Är bilen avställd gäller bara kortast lämpliga väg till närmaste besiktning.",
+  "en": "Under this ban, a car registered for use may take the shortest suitable route to repairs or inspection. A car declared off road may only take the shortest suitable route to the nearest inspection station.",
+  "text": "Kai galioja šis draudimas, o automobilio eksploatacija registre nesustabdyta, galima važiuoti trumpiausiu tinkamu keliu į remonto dirbtuves arba privalomąją techninę apžiūrą. Jei eksploatacija sustabdyta, galima važiuoti tik trumpiausiu tinkamu keliu į artimiausią techninės apžiūros stotį."
+ },
+ {
+  "sv": "Vid en poliskontroll visar det sig att fordonet är i så dåligt skick att det är en fara för trafiksäkerheten. Vad gäller?",
+  "en": "At a police check the vehicle turns out to be in such poor condition that it endangers road safety. What applies?",
+  "text": "Policija per patikrinimą nustato, kad transporto priemonės būklė tokia prasta, jog ji kelia pavojų eismo saugumui. Kas tada taikoma?"
+ },
+ {
+  "sv": "Fordonet kan få körförbud direkt och måste då bärgas från platsen.",
+  "en": "The vehicle can be banned from use immediately. It must then be recovered from the scene.",
+  "text": "Gali būti iškart uždrausta važiuoti. Tuomet transporto priemonę būtina išgabenti evakuatoriumi."
+ },
+ {
+  "sv": "Föraren får köra hem om det sker i dagsljus.",
+  "en": "The driver may drive home if it happens in daylight.",
+  "text": "Vairuotojas gali važiuoti namo, jei dar šviesu."
+ },
+ {
+  "sv": "Ägaren får en månad på sig att åtgärda bristerna utan körförbud.",
+  "en": "The owner gets a month to fix the defects without a driving ban.",
+  "text": "Savininkui duodamas mėnuo trūkumams pašalinti, važiuoti nedraudžiama."
+ },
+ {
+  "sv": "Ett fordon i så dåligt skick att det är en fara för trafiksäkerheten kan få meddelat körförbud och måste då bärgas.",
+  "en": "If the vehicle poses a danger to road safety, it can be banned from use immediately. It must then be recovered.",
+  "text": "Jei transporto priemonės būklė tokia prasta, kad ji kelia pavojų eismo saugumui, pareigūnai gali uždrausti ja važiuoti. Tuomet ją būtina išgabenti evakuatoriumi."
+ },
+ {
+  "sv": "Bilen blir underkänd vid besiktningen utan att få körförbud. Du får ett krav på efterkontroll. Vad måste du göra?",
+  "en": "Your car fails its inspection without a driving ban. You’re told it needs a follow-up check. What must you do?",
+  "text": "Automobilis nepraėjo techninės apžiūros, tačiau važiuoti juo neuždrausta. Nurodyta atlikti pakartotinę patikrą. Ką privalote daryti?"
+ },
+ {
+  "sv": "Ställa av bilen direkt och lämna in skyltarna.",
+  "en": "Declare it off road immediately and hand in the plates.",
+  "text": "Tuoj pat sustabdyti automobilio eksploataciją ir grąžinti numerio ženklus."
+ },
+ {
+  "sv": "Skrota bilen eftersom den inte får användas igen.",
+  "en": "Scrap it because it can never be used again.",
+  "text": "Atiduoti automobilį į metalo laužą, nes jo naudoti nebegalima."
+ },
+ {
+  "sv": "Åtgärda felen snarast och ordna kontroll i tid.",
+  "en": "Fix the faults promptly and arrange a check in time.",
+  "text": "Kuo greičiau pašalinti trūkumus ir laiku pasirūpinti patikra."
+ },
+ {
+  "sv": "Du kan återvända till besiktningen. En ackrediterad verkstad kan också reparera bilen, kontrollera arbetet och skicka in ett intyg i tid.",
+  "en": "You can return to the inspection station. An accredited workshop can also repair the car, check the work and submit a certificate by the deadline.",
+  "text": "Galite grįžti į techninės apžiūros stotį. Automobilį taip pat gali suremontuoti akredituotos dirbtuvės, patikrinti atliktus darbus ir laiku pateikti pažymą."
+ },
+ {
+  "sv": "Vad händer om efterkontrollen inte genomförs inom bestämd tid?",
+  "en": "What happens if the re-inspection is not carried out within the set time?",
+  "text": "Kas nutinka, jei pakartotinė patikra neatliekama per nustatytą laiką?"
+ },
+ {
+  "sv": "Fordonet får körförbud.",
+  "en": "The vehicle gets a driving ban.",
+  "text": "Transporto priemone uždraudžiama važiuoti."
+ },
+ {
+  "sv": "Fristen förlängs automatiskt.",
+  "en": "The deadline is extended automatically.",
+  "text": "Terminas automatiškai pratęsiamas."
+ },
+ {
+  "sv": "Ägaren får betala extra skatt men får fortsätta köra.",
+  "en": "The owner pays extra tax but may keep driving.",
+  "text": "Savininkas turi mokėti papildomą mokestį, bet gali važiuoti toliau."
+ },
+ {
+  "sv": "Genomförs efterkontrollen inte i tid får fordonet körförbud.",
+  "en": "If the re-inspection is not done in time, the vehicle gets a driving ban.",
+  "text": "Laiku neatlikus pakartotinės patikros, transporto priemone uždraudžiama važiuoti."
+ },
+ {
+  "sv": "En ackrediterad verkstad gör din efterkontroll, men intyget kommer inte in i tid. Vad gäller?",
+  "en": "An accredited workshop performs your re-inspection but the certificate does not arrive in time. What applies?",
+  "text": "Akredituotos dirbtuvės atlieka pakartotinę patikrą, bet pažyma laiku negaunama. Kas tada nutinka?"
+ },
+ {
+  "sv": "Fordonet godkänns automatiskt efter 30 dagar.",
+  "en": "The vehicle is approved automatically after 30 days.",
+  "text": "Po 30 dienų transporto priemonė automatiškai pripažįstama tinkama."
+ },
+ {
+  "sv": "Ägaren får en ny frist utan påföljd.",
+  "en": "The owner gets a new deadline with no consequence.",
+  "text": "Savininkui be jokių sankcijų skiriamas naujas terminas."
+ },
+ {
+  "sv": "Kommer intyget inte i tid, eller godkänns det inte, får fordonet körförbud.",
+  "en": "If the certificate is late or not approved, the vehicle gets a driving ban.",
+  "text": "Jei pažyma laiku negaunama arba nepatvirtinama, transporto priemone uždraudžiama važiuoti."
+ },
+ {
+  "sv": "Vem ansvarar för att fordonet blir kontrollbesiktat i rätt tid?",
+  "en": "Who is responsible for the vehicle being inspected in time?",
+  "text": "Kas atsako už tai, kad privalomoji techninė apžiūra būtų atlikta laiku?"
+ },
+ {
+  "sv": "Fordonets ägare själv.",
+  "en": "The vehicle owner personally.",
+  "text": "Pats transporto priemonės savininkas."
+ },
+ {
+  "sv": "Besiktningsföretaget, som kontaktar ägaren när det är dags.",
+  "en": "The inspection company, which contacts the owner when it is due.",
+  "text": "Techninės apžiūros įmonė, kuri atėjus laikui susisiekia su savininku."
+ },
+ {
+  "sv": "Försäkringsbolaget.",
+  "en": "The insurance company.",
+  "text": "Draudimo bendrovė."
+ },
+ {
+  "sv": "Det är ägaren som själv ansvarar för att fordonet kontrollbesiktas i tid.",
+  "en": "The owner is personally responsible for having the vehicle inspected in time.",
+  "text": "Už tai, kad transporto priemonės privalomoji techninė apžiūra būtų atlikta laiku, atsako pats savininkas."
+ },
+ {
+  "sv": "Du besiktar en personbil eller lastbil med en totalvikt på högst 3 500 kg långt före sista datum. Från vilken månad räknas tiden till nästa besiktning?",
+  "en": "You have a car or lorry with a gross vehicle weight of up to 3,500 kg inspected well before the deadline. Which month starts the next inspection period?",
+  "text": "Lengvojo ar krovininio automobilio, kurio didžiausioji leidžiamoji masė neviršija 3 500 kg, techninę apžiūrą atliekate gerokai anksčiau, nei baigiasi terminas. Nuo kurio mėnesio skaičiuojamas laikas iki kitos apžiūros?"
+ },
+ {
+  "sv": "Från månaden då fristen skulle ha gått ut.",
+  "en": "From the month of the original deadline.",
+  "text": "Nuo mėnesio, kurį būtų pasibaigęs terminas."
+ },
+ {
+  "sv": "Från månaden då fordonet besiktades.",
+  "en": "From the month of the inspection.",
+  "text": "Nuo mėnesio, kurį atlikta techninė apžiūra."
+ },
+ {
+  "sv": "Från januari nästa år.",
+  "en": "From January next year.",
+  "text": "Nuo kitų metų sausio."
+ },
+ {
+  "sv": "Från månaden då registreringsbeviset utfärdades.",
+  "en": "From the month the registration certificate was issued.",
+  "text": "Nuo mėnesio, kurį išduotas registracijos liudijimas."
+ },
+ {
+  "sv": "Räkna från den månad då fordonet faktiskt besiktades, även om du var tidigt ute.",
+  "en": "Count from the month the vehicle was actually inspected, even if you went early.",
+  "text": "Skaičiuokite nuo mėnesio, kurį iš tiesų atlikta techninė apžiūra, net jei ją atlikote anksčiau."
+ },
+ {
+  "sv": "Vad har den som köper ett begagnat fordon alltid ansvar för?",
+  "en": "What is someone who buys a used vehicle always responsible for?",
+  "text": "Už ką visada atsako naudotos transporto priemonės pirkėjas?"
+ },
+ {
+  "sv": "Att låta Transportstyrelsen godkänna köpet före betalning.",
+  "en": "Having Transportstyrelsen approve the purchase before payment.",
+  "text": "Prieš sumokėdamas turi gauti Transportstyrelsen pritarimą pirkimui."
+ },
+ {
+  "sv": "Att byta alla däck före första körningen.",
+  "en": "Replacing all tyres before the first drive.",
+  "text": "Prieš pirmąją kelionę turi pakeisti visas padangas."
+ },
+ {
+  "sv": "Att kontrollera fordonets bakgrund innan affären genomförs.",
+  "en": "Checking the vehicle background before completing the deal.",
+  "text": "Prieš sudarydamas sandorį turi patikrinti transporto priemonės istoriją."
+ },
+ {
+  "sv": "Köparen har alltid ansvar för att kontrollera fordonets bakgrund.",
+  "en": "The buyer is always responsible for checking the vehicle background.",
+  "text": "Patikrinti transporto priemonės istoriją visada privalo pirkėjas."
+ },
+ {
+  "sv": "Vad riskerar köparen om den tidigare ägaren inte fullföljt sina kreditåtaganden på bilen?",
+  "en": "What does the buyer risk if the previous owner has not fulfilled their credit commitments on the car?",
+  "text": "Kuo rizikuoja pirkėjas, jei ankstesnis savininkas neįvykdė automobilio kredito sutarties įsipareigojimų?"
+ },
+ {
+  "sv": "Att bilen automatiskt får körförbud.",
+  "en": "The car automatically getting a driving ban.",
+  "text": "Automobiliu bus automatiškai uždrausta važiuoti."
+ },
+ {
+  "sv": "Att få betala fordonet två gånger.",
+  "en": "Having to pay for the vehicle twice.",
+  "text": "Už automobilį gali tekti sumokėti du kartus."
+ },
+ {
+  "sv": "Ingenting – krediten följer alltid säljaren.",
+  "en": "Nothing – the credit always stays with the seller.",
+  "text": "Niekuo – už kreditą visada atsako pardavėjas."
+ },
+ {
+  "sv": "Om säljaren inte fullföljt sina kreditåtaganden kan köparen få betala fordonet två gånger.",
+  "en": "If the seller has not fulfilled their credit commitments the buyer can end up paying twice.",
+  "text": "Jei pardavėjas neįvykdė kredito sutarties įsipareigojimų, pirkėjui už transporto priemonę gali tekti sumokėti du kartus."
+ },
+ {
+  "sv": "Ni anmäler ett ägarbyte på registreringsbeviset. Ni har fyllt i köparens uppgifter och datumet för ägarbytet. Vem ska skriva under?",
+  "en": "You’re reporting a change of ownership on the registration certificate. You’ve filled in the buyer’s details and the transfer date. Who must sign?",
+  "text": "Apie savininko pasikeitimą pranešate užpildydami registracijos liudijimą. Jau įrašėte pirkėjo duomenis ir savininko pasikeitimo datą. Kas turi pasirašyti?"
+ },
+ {
+  "sv": "Enbart den som säljer bilen.",
+  "en": "Only the person selling the car.",
+  "text": "Tik automobilio pardavėjas."
+ },
+ {
+  "sv": "Enbart den som köper bilen.",
+  "en": "Only the person buying the car.",
+  "text": "Tik automobilio pirkėjas."
+ },
+ {
+  "sv": "Både säljaren och köparen.",
+  "en": "Both seller and buyer.",
+  "text": "Ir pardavėjas, ir pirkėjas."
+ },
+ {
+  "sv": "Den gamla ägaren.",
+  "en": "The old owner.",
+  "text": "Ankstesnis savininkas."
+ },
+ {
+  "sv": "Den nya ägaren.",
+  "en": "The new owner.",
+  "text": "Naujasis savininkas."
+ },
+ {
+  "sv": "Nej, ingen skatt.",
+  "en": "No, no tax is due.",
+  "text": "Ne, mokesčio mokėti nereikia."
+ },
+ {
+  "sv": "En, placerad bak.",
+  "en": "One, placed at the rear.",
+  "text": "Vieną, gale."
+ },
+ {
+  "sv": "Polisen.",
+  "en": "The police.",
+  "text": "Policija."
+ },
+ {
+  "sv": "Kommunen.",
+  "en": "The municipality.",
+  "text": "Savivaldybė."
+ },
+ {
+  "sv": "Trafikverket.",
+  "en": "The Swedish Transport Administration.",
+  "text": "Trafikverket."
+ },
+ {
+  "sv": "Personbilar.",
+  "en": "Cars.",
+  "text": "Lengvieji automobiliai."
+ },
+ {
+  "sv": "Tre år",
+  "en": "Three years",
+  "text": "Treji metai"
+ },
+ {
+  "sv": "Tio år",
+  "en": "Ten years",
+  "text": "Dešimt metų"
+ },
+ {
+  "sv": "Tjugo år",
+  "en": "Twenty years",
+  "text": "Dvidešimt metų"
+ },
+ {
+  "sv": "Euro 3",
+  "en": "Euro 3",
+  "text": "Euro 3"
+ },
+ {
+  "sv": "Euro 5",
+  "en": "Euro 5",
+  "text": "Euro 5"
+ },
+ {
+  "sv": "Euro 4",
+  "en": "Euro 4",
+  "text": "Euro 4"
+ },
+ {
+  "sv": "Euro 6",
+  "en": "Euro 6",
+  "text": "Euro 6"
+ },
+ {
+  "sv": "Klass 3",
+  "en": "Class 3",
+  "text": "3 klasė"
+ },
+ {
+  "sv": "Klass 1",
+  "en": "Class 1",
+  "text": "1 klasė"
+ },
+ {
+  "sv": "Klass 2",
+  "en": "Class 2",
+  "text": "2 klasė"
+ },
+ {
+  "sv": "Bara i körprovet.",
+  "en": "Only in the driving test.",
+  "text": "Tik per praktinį vairavimo egzaminą."
+ },
+ {
+  "sv": "5 procent.",
+  "en": "5 percent.",
+  "text": "5 %."
+ },
+ {
+  "sv": "1 procent.",
+  "en": "1 percent.",
+  "text": "1 %."
+ },
+ {
+  "sv": "25 procent.",
+  "en": "25 percent.",
+  "text": "25 %."
+ },
+ {
+  "sv": "7 procent.",
+  "en": "7 percent.",
+  "text": "7 %."
+ },
+ {
+  "sv": "40 procent.",
+  "en": "40 percent.",
+  "text": "40 %."
+ },
+ {
+  "sv": "Mer än hälften.",
+  "en": "More than half.",
+  "text": "Daugiau nei pusė."
+ },
+ {
+  "sv": "Bussar.",
+  "en": "Buses.",
+  "text": "Autobusai."
+ },
+ {
+  "sv": "Personbilar.",
+  "en": "Passenger cars.",
+  "text": "Lengvieji automobiliai."
+ },
+ {
+  "sv": "Cirka 8 meter",
+  "en": "About 8 metres",
+  "text": "Apie 8 m"
+ },
+ {
+  "sv": "Cirka 35 meter",
+  "en": "About 35 metres",
+  "text": "Apie 35 m"
+ },
+ {
+  "sv": "Cirka 12 meter",
+  "en": "About 12 metres",
+  "text": "Apie 12 m"
+ },
+ {
+  "sv": "Cirka 17 meter",
+  "en": "About 17 metres",
+  "text": "Apie 17 m"
+ },
+ {
+  "sv": "På sträckan i sol",
+  "en": "On the sunny stretch",
+  "text": "Saulės apšviestame ruože"
+ },
+ {
+  "sv": "Alla fyra i bilen",
+  "en": "All four in the car",
+  "text": "Visi keturi automobilyje esantys žmonės"
+ },
+ {
+  "sv": "Tolvåringen",
+  "en": "The child",
+  "text": "Dvylikametis"
+ },
+ {
+  "sv": "Du som förare",
+  "en": "You as the driver",
+  "text": "Jūs, vairuotojas"
+ },
+ {
+  "sv": "Barnets föräldrar",
+  "en": "The child’s guardian",
+  "text": "Vaiko tėvai"
+ },
+ {
+  "sv": "100 km/h",
+  "en": "100 km/h",
+  "text": "100 km/h"
+ },
+ {
+  "sv": "80 km/h",
+  "en": "80 km/h",
+  "text": "80 km/h"
+ },
+ {
+  "sv": "90 km/h",
+  "en": "90 km/h",
+  "text": "90 km/h"
+ },
+ {
+  "sv": "70 km/h",
+  "en": "70 km/h",
+  "text": "70 km/h"
+ },
+ {
+  "sv": "Byta till helljus",
+  "en": "Switch to full beam",
+  "text": "Įjungti tolimąsias šviesas"
+ },
+ {
+  "sv": "Sänka farten",
+  "en": "Slow down",
+  "text": "Sumažinti greitį"
+ },
+ {
+  "sv": "I en skarp kurva",
+  "en": "On a sharp bend",
+  "text": "Staigiame posūkyje"
+ },
+ {
+  "sv": "När du backar",
+  "en": "Reversing",
+  "text": "Kai važiuojate atbulomis"
+ },
+ {
+  "sv": "På en villagata",
+  "en": "On a residential street",
+  "text": "Individualių namų kvartalo gatvėje"
+ },
+ {
+  "sv": "4–5 år",
+  "en": "4–5 years",
+  "text": "4–5 metai"
+ },
+ {
+  "sv": "1–2 år",
+  "en": "1–2 years",
+  "text": "1–2 metai"
+ },
+ {
+  "sv": "2–3 år",
+  "en": "2–3 years",
+  "text": "2–3 metai"
+ },
+ {
+  "sv": "Dubbelt så hög.",
+  "en": "Twice as high.",
+  "text": "Du kartus didesnė."
+ },
+ {
+  "sv": "Ingen skillnad.",
+  "en": "No difference.",
+  "text": "Skirtumo nėra."
+ },
+ {
+  "sv": "Den sjunker",
+  "en": "It falls",
+  "text": "Žemėja"
+ },
+ {
+  "sv": "Den stiger",
+  "en": "It rises",
+  "text": "Kyla"
+ },
+ {
+  "sv": "Den ändras inte",
+  "en": "It stays the same",
+  "text": "Nesikeičia"
+ },
+ {
+  "sv": "Sänka däcktrycket",
+  "en": "Lower the tyre pressure",
+  "text": "Sumažinti slėgį padangose"
+ },
+ {
+  "sv": "Låta bilen stå",
+  "en": "Leave the car parked",
+  "text": "Nevažiuoti automobiliu"
+ },
+ {
+  "sv": "Cirka 15 meter.",
+  "en": "About 15 metres.",
+  "text": "Apie 15 m."
+ },
+ {
+  "sv": "Cirka 50 meter.",
+  "en": "About 50 metres.",
+  "text": "Apie 50 m."
+ },
+ {
+  "sv": "Cirka 35 meter.",
+  "en": "About 35 metres.",
+  "text": "Apie 35 m."
+ },
+ {
+  "sv": "Cirka 75 meter.",
+  "en": "About 75 metres.",
+  "text": "Apie 75 m."
+ },
+ {
+  "sv": "Cirka 56 meter.",
+  "en": "About 56 metres.",
+  "text": "Apie 56 m."
+ },
+ {
+  "sv": "Cirka 69 meter.",
+  "en": "About 69 metres.",
+  "text": "Apie 69 m."
+ },
+ {
+  "sv": "Cirka 97 meter.",
+  "en": "About 97 metres.",
+  "text": "Apie 97 m."
+ },
+ {
+  "sv": "Cirka 82 meter.",
+  "en": "About 82 metres.",
+  "text": "Apie 82 m."
+ },
+ {
+  "sv": "Den blir kortare",
+  "en": "It gets shorter",
+  "text": "Sutrumpės"
+ },
+ {
+  "sv": "Den blir längre",
+  "en": "It gets longer",
+  "text": "Pailgės"
+ },
+ {
+  "sv": "Det blir lättare",
+  "en": "It gets easier",
+  "text": "Bus lengviau"
+ },
+ {
+  "sv": "Det blir svårare",
+  "en": "It gets harder",
+  "text": "Bus sunkiau"
+ },
+ {
+  "sv": "I skymningen",
+  "en": "At dusk",
+  "text": "Temstant"
+ },
+ {
+  "sv": "Mitt på dagen",
+  "en": "At midday",
+  "text": "Vidurdienį"
+ },
+ {
+  "sv": "Byta radiokanal",
+  "en": "Changing radio stations",
+  "text": "Perjungti radijo stotį"
+ },
+ {
+  "sv": "Genom att tuta.",
+  "en": "By sounding the horn.",
+  "text": "Garso signalu."
+ },
+ {
+  "sv": "Medsols",
+  "en": "Clockwise",
+  "text": "Pagal laikrodžio rodyklę"
+ },
+ {
+  "sv": "Valfri riktning",
+  "en": "Either direction",
+  "text": "Bet kuria kryptimi"
+ },
+ {
+  "sv": "Motsols",
+  "en": "Counter-clockwise",
+  "text": "Prieš laikrodžio rodyklę"
+ },
+ {
+  "sv": "Ja, vid kanten",
+  "en": "Yes, at the edge",
+  "text": "Taip, prie krašto"
+ },
+ {
+  "sv": "Nej",
+  "en": "No",
+  "text": "Ne"
+ },
+ {
+  "sv": "Hastighetsmärken",
+  "en": "Speed signs",
+  "text": "Greičio ženklai"
+ },
+ {
+  "sv": "Trafikantmärken",
+  "en": "Road-user signs",
+  "text": "Eismo dalyvių ženklai"
+ },
+ {
+  "sv": "Förbudsmärken",
+  "en": "Prohibitory signs",
+  "text": "Draudžiamieji ženklai"
+ },
+ {
+  "sv": "Nödmärken",
+  "en": "Emergency signs",
+  "text": "Avariniai ženklai"
+ },
+ {
+  "sv": "50 km/h",
+  "en": "50 km/h",
+  "text": "50 km/h"
+ },
+ {
+  "sv": "30 km/h",
+  "en": "30 km/h",
+  "text": "30 km/h"
+ },
+ {
+  "sv": "60 km/h",
+  "en": "60 km/h",
+  "text": "60 km/h"
+ },
+ {
+  "sv": "40 km/h",
+  "en": "40 km/h",
+  "text": "40 km/h"
+ },
+ {
+  "sv": "110 km/h",
+  "en": "110 km/h",
+  "text": "110 km/h"
+ },
+ {
+  "sv": "120 km/h",
+  "en": "120 km/h",
+  "text": "120 km/h"
+ },
+ {
+  "sv": "Ja, på vägrenen.",
+  "en": "Yes, on the hard shoulder.",
+  "text": "Taip, kelkraštyje."
+ },
+ {
+  "sv": "Via vägrenen",
+  "en": "Via the hard shoulder",
+  "text": "Kelkraščiu"
+ },
+ {
+  "sv": "Till vänster",
+  "en": "On the left",
+  "text": "Iš kairės"
+ },
+ {
+  "sv": "Till höger",
+  "en": "On the right",
+  "text": "Iš dešinės"
+ },
+ {
+  "sv": "Valfritt håll",
+  "en": "Either side",
+  "text": "Iš bet kurios pusės"
+ },
+ {
+  "sv": "Aldrig",
+  "en": "Never",
+  "text": "Niekada"
+ },
+ {
+  "sv": "Helljus",
+  "en": "Main beam",
+  "text": "Tolimosios šviesos"
+ },
+ {
+  "sv": "Halvljus",
+  "en": "Dipped headlights",
+  "text": "Artimosios šviesos"
+ },
+ {
+  "sv": "På valfri sida",
+  "en": "On either side",
+  "text": "Bet kurioje pusėje"
+ },
+ {
+  "sv": "10 meter",
+  "en": "10 metres",
+  "text": "10 m"
+ },
+ {
+  "sv": "3 meter",
+  "en": "3 metres",
+  "text": "3 m"
+ },
+ {
+  "sv": "5 meter",
+  "en": "5 metres",
+  "text": "5 m"
+ },
+ {
+  "sv": "20 meter",
+  "en": "20 metres",
+  "text": "20 m"
+ },
+ {
+  "sv": "2 meter",
+  "en": "2 metres",
+  "text": "2 m"
+ },
+ {
+  "sv": "Snarast möjligt.",
+  "en": "As soon as possible.",
+  "text": "Kuo greičiau."
+ },
+ {
+  "sv": "Du ska stanna.",
+  "en": "You must stop.",
+  "text": "Privalote sustoti."
+ },
+ {
+  "sv": "30 meter",
+  "en": "30 metres",
+  "text": "30 m"
+ },
+ {
+  "sv": "50 meter",
+  "en": "50 metres",
+  "text": "50 m"
+ },
+ {
+  "sv": "På körbanan.",
+  "en": "On the carriageway.",
+  "text": "Važiuojamąja dalimi."
+ },
+ {
+  "sv": "På gångbanan.",
+  "en": "On the footway.",
+  "text": "Pėsčiųjų taku."
+ },
+ {
+  "sv": "På cykelbanan.",
+  "en": "On the cycle path.",
+  "text": "Dviračių taku."
+ },
+ {
+  "sv": "Endast gående.",
+  "en": "Only pedestrians.",
+  "text": "Tik pėstieji."
+ },
+ {
+  "sv": "Mitt i körbanan.",
+  "en": "In the middle of the carriageway.",
+  "text": "Važiuojamosios dalies viduryje."
+ },
+ {
+  "sv": "På höger sida.",
+  "en": "On the right.",
+  "text": "Dešinėje pusėje."
+ },
+ {
+  "sv": "Mitt på vägen.",
+  "en": "In the middle of the road.",
+  "text": "Kelio viduryje."
+ },
+ {
+  "sv": "Cyklisten.",
+  "en": "The cyclist.",
+  "text": "Dviratininkas."
+ },
+ {
+  "sv": "Du som kör bil.",
+  "en": "You, the car driver.",
+  "text": "Jūs, automobilio vairuotojas."
+ },
+ {
+  "sv": "På vägrenen.",
+  "en": "On the shoulder.",
+  "text": "Kelkraštyje."
+ },
+ {
+  "sv": "Mitt på körbanan.",
+  "en": "In the middle of the carriageway.",
+  "text": "Važiuojamosios dalies viduryje."
+ },
+ {
+  "sv": "På valfri sida.",
+  "en": "On either side.",
+  "text": "Bet kurioje pusėje."
+ },
+ {
+  "sv": "Till höger.",
+  "en": "On the right.",
+  "text": "Dešinėje."
+ },
+ {
+  "sv": "Över mittlinjen.",
+  "en": "Across the centre line.",
+  "text": "Per vidurio liniją."
+ },
+ {
+  "sv": "Med helljus.",
+  "en": "With high beam.",
+  "text": "Įjungus tolimąsias šviesas."
+ },
+ {
+  "sv": "Alltid i mörker.",
+  "en": "Always in the dark.",
+  "text": "Visada tamsoje."
+ },
+ {
+  "sv": "Bara på motorväg.",
+  "en": "Only on motorways.",
+  "text": "Tik automagistralėje."
+ },
+ {
+  "sv": "Helljus.",
+  "en": "High beam.",
+  "text": "Tolimosios šviesos."
+ },
+ {
+  "sv": "Varningsblinkers.",
+  "en": "Hazard lights.",
+  "text": "Avarinė šviesos signalizacija."
+ },
+ {
+  "sv": "Dimljus.",
+  "en": "Fog lights.",
+  "text": "Rūko žibintai."
+ },
+ {
+  "sv": "Vid halka.",
+  "en": "On slippery roads.",
+  "text": "Kai slidu."
+ },
+ {
+  "sv": "Vid backning.",
+  "en": "When reversing.",
+  "text": "Važiuojant atbulomis."
+ },
+ {
+  "sv": "I dimma.",
+  "en": "In fog.",
+  "text": "Rūke."
+ },
+ {
+  "sv": "0,5 promille",
+  "en": "0.5 per mille",
+  "text": "0,5 promilės"
+ },
+ {
+  "sv": "0,1 promille",
+  "en": "0.1 per mille",
+  "text": "0,1 promilės"
+ },
+ {
+  "sv": "0,2 promille",
+  "en": "0.2 per mille",
+  "text": "0,2 promilės"
+ },
+ {
+  "sv": "1,0 promille",
+  "en": "1.0 per mille",
+  "text": "1,0 promilės"
+ },
+ {
+  "sv": "Olovlig körning",
+  "en": "Driving without a valid licence",
+  "text": "Vairavimas neturint tam teisės"
+ },
+ {
+  "sv": "Talar med läkaren",
+  "en": "Talk to your doctor",
+  "text": "Pasitarsiu su gydytoju"
+ },
+ {
+  "sv": "Halverar dosen",
+  "en": "Halve the dose",
+  "text": "Sumažinsiu dozę perpus"
+ },
+ {
+  "sv": "Minst 0,1",
+  "en": "At least 0.1",
+  "text": "Bent 0,1"
+ },
+ {
+  "sv": "Minst 0,5",
+  "en": "At least 0.5",
+  "text": "Bent 0,5"
+ },
+ {
+  "sv": "Minst 0,8",
+  "en": "At least 0.8",
+  "text": "Bent 0,8"
+ },
+ {
+  "sv": "Minst 1,0",
+  "en": "At least 1.0",
+  "text": "Bent 1,0"
+ },
+ {
+  "sv": "0,8 och 0,1",
+  "en": "0.8 and 0.1",
+  "text": "0,8 ir 0,1"
+ },
+ {
+  "sv": "0,5 och 0,1",
+  "en": "0.5 and 0.1",
+  "text": "0,5 ir 0,1"
+ },
+ {
+  "sv": "0,8 och 0,5",
+  "en": "0.8 and 0.5",
+  "text": "0,8 ir 0,5"
+ },
+ {
+  "sv": "0,5 och 0,3",
+  "en": "0.5 and 0.3",
+  "text": "0,5 ir 0,3"
+ },
+ {
+  "sv": "Det senaste året",
+  "en": "The past year",
+  "text": "Per pastaruosius metus"
+ },
+ {
+  "sv": "Två år",
+  "en": "Two years",
+  "text": "Dveji metai"
+ },
+ {
+  "sv": "Ett år",
+  "en": "One year",
+  "text": "Vieni metai"
+ },
+ {
+  "sv": "Fem år",
+  "en": "Five years",
+  "text": "Penkeri metai"
+ },
+ {
+  "sv": "Sex månader",
+  "en": "Six months",
+  "text": "Šeši mėnesiai"
+ },
+ {
+  "sv": "Ingen prövotid",
+  "en": "No probationary period",
+  "text": "Bandomojo laikotarpio nėra"
+ },
+ {
+  "sv": "Hela tiden",
+  "en": "All of it",
+  "text": "Visą laikotarpį"
+ },
+ {
+  "sv": "Halva tiden",
+  "en": "Half of it",
+  "text": "Pusę laikotarpio"
+ },
+ {
+  "sv": "Ingen tid",
+  "en": "None of it",
+  "text": "Nė kiek"
+ },
+ {
+  "sv": "Minst 24 år.",
+  "en": "At least 24.",
+  "text": "Bent 24 metų."
+ },
+ {
+  "sv": "Minst 18 år.",
+  "en": "At least 18.",
+  "text": "Bent 18 metų."
+ },
+ {
+  "sv": "Minst 21 år.",
+  "en": "At least 21.",
+  "text": "Bent 21 metų."
+ },
+ {
+  "sv": "Minst två år",
+  "en": "At least two years",
+  "text": "Bent dvejus metus"
+ },
+ {
+  "sv": "Minst fem år",
+  "en": "At least five years",
+  "text": "Bent penkerius metus"
+ },
+ {
+  "sv": "Minst tre år",
+  "en": "At least three years",
+  "text": "Bent trejus metus"
+ },
+ {
+  "sv": "15 år",
+  "en": "15 years",
+  "text": "15 metų"
+ },
+ {
+  "sv": "18 år",
+  "en": "18 years",
+  "text": "18 metų"
+ },
+ {
+  "sv": "16 år",
+  "en": "16 years",
+  "text": "16 metų"
+ },
+ {
+  "sv": "Ingen av er",
+  "en": "Neither of you",
+  "text": "Nė vienas iš jūsų"
+ },
+ {
+  "sv": "Bara handledaren",
+  "en": "Just your supervisor",
+  "text": "Tik vairavimo mokytojas"
+ },
+ {
+  "sv": "En viss bil",
+  "en": "A particular car",
+  "text": "Konkrečiam automobiliui"
+ },
+ {
+  "sv": "En viss elev",
+  "en": "A particular learner",
+  "text": "Konkrečiam mokiniui"
+ },
+ {
+  "sv": "Olovlig körning",
+  "en": "Unlicensed driving",
+  "text": "Vairavimas neturint tam teisės"
+ },
+ {
+  "sv": "Att köra taxi",
+  "en": "Running a taxi service",
+  "text": "Taksi vairuotojo darbu"
+ },
+ {
+  "sv": "Du som elev",
+  "en": "You as the learner",
+  "text": "Jūs, mokinys"
+ },
+ {
+  "sv": "Handledaren",
+  "en": "The supervisor",
+  "text": "Vairavimo mokytojas"
+ },
+ {
+  "sv": "Ni båda",
+  "en": "Both of you",
+  "text": "Jūs abu"
+ },
+ {
+  "sv": "Den blir längre.",
+  "en": "It gets longer.",
+  "text": "Pailgėja."
+ },
+ {
+  "sv": "Den blir kortare.",
+  "en": "It gets shorter.",
+  "text": "Sutrumpėja."
+ },
+ {
+  "sv": "Starkt kaffe",
+  "en": "Strong coffee",
+  "text": "Stipri kava"
+ },
+ {
+  "sv": "En kall dusch",
+  "en": "A cold shower",
+  "text": "Šaltas dušas"
+ },
+ {
+  "sv": "En rask promenad",
+  "en": "A brisk walk",
+  "text": "Spartus pasivaikščiojimas"
+ },
+ {
+  "sv": "0 promille",
+  "en": "0 per mille",
+  "text": "0 promilių"
+ },
+ {
+  "sv": "0,3 promille",
+  "en": "0.3 per mille",
+  "text": "0,3 promilės"
+ },
+ {
+  "sv": "0,6 promille",
+  "en": "0.6 per mille",
+  "text": "0,6 promilės"
+ },
+ {
+  "sv": "114 14",
+  "en": "114 14",
+  "text": "114 14"
+ },
+ {
+  "sv": "112",
+  "en": "112",
+  "text": "112"
+ },
+ {
+  "sv": "1177",
+  "en": "1177",
+  "text": "1177"
+ },
+ {
+  "sv": "1 månad",
+  "en": "1 month",
+  "text": "1 mėnuo"
+ },
+ {
+  "sv": "3 månader",
+  "en": "3 months",
+  "text": "3 mėnesiai"
+ },
+ {
+  "sv": "Klockan 03–06",
+  "en": "3–6 a.m.",
+  "text": "03–06 val."
+ },
+ {
+  "sv": "Klockan 09–12",
+  "en": "9 a.m.–noon",
+  "text": "09–12 val."
+ },
+ {
+  "sv": "Klockan 18–21",
+  "en": "6–9 p.m.",
+  "text": "18–21 val."
+ },
+ {
+  "sv": "Avslutar samtalet",
+  "en": "End the call",
+  "text": "Baigsiu pokalbį"
+ },
+ {
+  "sv": "Pratar tystare",
+  "en": "Speak more quietly",
+  "text": "Kalbėsiu tyliau"
+ },
+ {
+  "sv": "0,0 promille",
+  "en": "0.0 per mille",
+  "text": "0,0 promilės"
+ },
+ {
+  "sv": "0,8 promille",
+  "en": "0.8 per mille",
+  "text": "0,8 promilės"
+ },
+ {
+  "sv": "1,5 promille",
+  "en": "1.5 per mille",
+  "text": "1,5 promilės"
+ },
+ {
+  "sv": "4 mm",
+  "en": "4 mm",
+  "text": "4 mm"
+ },
+ {
+  "sv": "Hela året",
+  "en": "All year",
+  "text": "Visus metus"
+ },
+ {
+  "sv": "Bara M+S",
+  "en": "Just M+S",
+  "text": "Tik M+S"
+ },
+ {
+  "sv": "Ja, i rullande kö",
+  "en": "Yes, in slow-moving traffic",
+  "text": "Taip, judančioje automobilių eilėje"
+ },
+ {
+  "sv": "Ja, under 50 km/h",
+  "en": "Yes, under 50 km/h",
+  "text": "Taip, važiuojant lėčiau nei 50 km/h"
+ },
+ {
+  "sv": "Minst 5 meter",
+  "en": "At least 5 m",
+  "text": "Bent 5 m"
+ },
+ {
+  "sv": "Minst 20 meter",
+  "en": "At least 20 m",
+  "text": "Bent 20 m"
+ },
+ {
+  "sv": "10 meter",
+  "en": "10 m",
+  "text": "10 m"
+ },
+ {
+  "sv": "20 meter",
+  "en": "20 m",
+  "text": "20 m"
+ },
+ {
+  "sv": "30 meter",
+  "en": "30 m",
+  "text": "30 m"
+ },
+ {
+  "sv": "50 meter",
+  "en": "50 m",
+  "text": "50 m"
+ },
+ {
+  "sv": "Ja, på kvällen",
+  "en": "Yes, in the evening",
+  "text": "Taip, vakare"
+ },
+ {
+  "sv": "Ja, om du blinkar",
+  "en": "Yes, with hazard lights on",
+  "text": "Taip, jei rodote posūkio signalą"
+ },
+ {
+  "sv": "Bara på natten",
+  "en": "Only at night",
+  "text": "Tik naktį"
+ },
+ {
+  "sv": "Det är valfritt",
+  "en": "It is optional",
+  "text": "Galite pasirinkti"
+ },
+ {
+  "sv": "Beror på skylten",
+  "en": "Depends on the sign",
+  "text": "Priklauso nuo ženklo"
+ },
+ {
+  "sv": "Den största bilen",
+  "en": "The biggest car",
+  "text": "Didžiausias automobilis"
+ },
+ {
+  "sv": "När du kör in",
+  "en": "When you enter",
+  "text": "Įvažiuojant"
+ },
+ {
+  "sv": "Hela vägen runt",
+  "en": "All the way round",
+  "text": "Visą laiką važiuojant ratu"
+ },
+ {
+  "sv": "Exakt 10 km/h",
+  "en": "Exactly 10 km/h",
+  "text": "Lygiai 10 km/h"
+ },
+ {
+  "sv": "Skyltad hastighet",
+  "en": "The posted speed",
+  "text": "Ženkle nurodytu greičiu"
+ },
+ {
+  "sv": "Ja, alltid",
+  "en": "Yes, always",
+  "text": "Taip, visada"
+ },
+ {
+  "sv": "Bara i tätort",
+  "en": "Only in built-up areas",
+  "text": "Tik gyvenvietėje"
+ },
+ {
+  "sv": "Skylten",
+  "en": "The sign",
+  "text": "Kelio ženklas"
+ },
+ {
+  "sv": "Trafiksignalen",
+  "en": "The traffic light",
+  "text": "Šviesoforo signalas"
+ },
+ {
+  "sv": "Högerregeln",
+  "en": "The right-hand rule",
+  "text": "Dešinės rankos taisyklė"
+ },
+ {
+  "sv": "Den som är först",
+  "en": "Whoever is first",
+  "text": "Tas, kuris atvyko pirmas"
+ },
+ {
+  "sv": "Rött ljus",
+  "en": "The red light",
+  "text": "Raudonas šviesoforo signalas"
+ },
+ {
+  "sv": "Polisens tecken",
+  "en": "The officer's signal",
+  "text": "Policininko signalas"
+ },
+ {
+  "sv": "Du måste stanna",
+  "en": "You must stop",
+  "text": "Privalote sustoti"
+ },
+ {
+  "sv": "Väjningsplikt",
+  "en": "Give way (väjningsplikt)",
+  "text": "Duoti kelią"
+ },
+ {
+  "sv": "Stopplikt",
+  "en": "Stop (stopplikt)",
+  "text": "Važiuoti nesustojus draudžiama"
+ },
+ {
+  "sv": "Huvudled",
+  "en": "Priority road (huvudled)",
+  "text": "Pagrindinis kelias"
+ },
+ {
+  "sv": "Cirkulationsplats",
+  "en": "Roundabout (cirkulationsplats)",
+  "text": "Žiedinė sankryža"
+ },
+ {
+  "sv": "Övergångsställe",
+  "en": "Pedestrian crossing (övergångsställe)",
+  "text": "Pėsčiųjų perėja"
+ },
+ {
+  "sv": "Gående har företräde när de gått ut på eller just ska gå ut på övergångsstället.",
+  "en": "Pedestrians have priority once on – or about to step onto – the crossing.",
+  "text": "Pėstieji turi pirmumo teisę, kai jau įžengė į perėją arba tuoj žengs į ją."
+ },
+ {
+  "sv": "Sparar framsteg …",
+  "en": "Saving progress …",
+  "text": "Pažanga saugoma…"
+ },
+ {
+  "sv": "Webbläsaren kan inte spara dina framsteg. Om du laddar om eller stänger sidan kan du förlora dem.",
+  "en": "Your browser cannot save progress. Reloading or closing this page may lose your changes.",
+  "text": "Naršyklė negali išsaugoti jūsų pažangos. Atnaujinę ar užvėrę puslapį galite ją prarasti."
+ },
+ {
+  "sv": "DriveSim – Svenska trafikregler",
+  "en": "DriveSim – Swedish traffic rules",
+  "text": "DriveSim – Švedijos kelių eismo taisyklės"
+ },
+ {
+  "sv": "Lär dig svenska trafikregler – genom att spela.",
+  "en": "Learn Swedish traffic rules – by playing.",
+  "text": "Mokykitės Švedijos kelių eismo taisyklių žaisdami."
+ },
+ {
+  "sv": "Korta rundor. Direkt feedback. Ett steg i taget.",
+  "en": "Short rounds. Instant feedback. One step at a time.",
+  "text": "Trumpi etapai. Atsakymų įvertinimas iškart. Žingsnis po žingsnio."
+ },
+ {
+  "sv": "Nivå",
+  "en": "Level",
+  "text": "Lygis"
+ },
+ {
+  "sv": "XP",
+  "en": "XP",
+  "text": "XP"
+ },
+ {
+  "sv": "Bäst",
+  "en": "Best",
+  "text": "Geriausias rezultatas"
+ },
+ {
+  "sv": "Spela",
+  "en": "Play",
+  "text": "Žaisti"
+ },
+ {
+  "sv": "Provläge",
+  "en": "Practice test",
+  "text": "Bandomasis egzaminas"
+ },
+ {
+  "sv": "65 frågor · 50 minuter · godkänt 52. Som det riktiga teoriprovet.",
+  "en": "65 questions · 50 minutes · pass mark 52. Like the real theory test.",
+  "text": "65 klausimai · 50 minučių · išlaikysite teisingai atsakę į 52. Kaip per tikrą teorijos egzaminą."
+ },
+ {
+  "sv": "Svagpunktsträning",
+  "en": "Weak-spot training",
+  "text": "Silpnų vietų lavinimas"
+ },
+ {
+  "sv": "Frågor som anpassas efter vad du behöver träna. Missade fakta kommer tillbaka.",
+  "en": "Questions adapted to what you need to practise. Missed facts come back.",
+  "text": "Klausimai parenkami pagal tai, ką reikia pasimokyti. Tai, ko nežinojote, netrukus pakartosite."
+ },
+ {
+  "sv": "Blixtprov",
+  "en": "Lightning test",
+  "text": "Greitasis testas"
+ },
+ {
+  "sv": "10 frågor på 8 minuter. Snabbt, blandat, direkt svar.",
+  "en": "10 questions in 8 minutes. Fast, mixed, instant answer.",
+  "text": "10 klausimų per 8 minutes. Įvairios temos, įvertinimas iškart."
+ },
+ {
+  "sv": "Din väg genom provet",
+  "en": "Your path through the test",
+  "text": "Kelias į egzaminą"
+ },
+ {
+  "sv": "Steg för steg genom alla kunskapsområden, från de enklaste frågorna till ett provtest per område.",
+  "en": "Step by step through every knowledge area, from the easiest questions to a chapter test per area.",
+  "text": "Žingsnis po žingsnio išnagrinėkite visas temas – nuo paprasčiausių klausimų iki kiekvienos temos bandomojo testo."
+ },
+ {
+  "sv": "Korsningsutmaningen",
+  "en": "Intersection Challenge",
+  "text": "Sankryžų iššūkis"
+ },
+ {
+  "sv": "Titta på korsningen. Vem får köra först?",
+  "en": "Look at the junction. Who goes first?",
+  "text": "Pažvelkite į sankryžą. Kas gali važiuoti pirmas?"
+ },
+ {
+  "sv": "Regelquiz",
+  "en": "Rule Quiz",
+  "text": "Taisyklių testas"
+ },
+ {
+  "sv": "Fart, parkering, alkohol, däck, mobil…",
+  "en": "Speed, parking, alcohol, tyres, phone…",
+  "text": "Greitis, stovėjimas, alkoholis, padangos, telefonas…"
+ },
+ {
+  "sv": "Vägmärken",
+  "en": "Road Signs",
+  "text": "Kelio ženklai"
+ },
+ {
+  "sv": "Vad betyder skylten?",
+  "en": "What does the sign mean?",
+  "text": "Ką reiškia ženklas?"
+ },
+ {
+  "sv": "Träna mer på",
+  "en": "Practise more",
+  "text": "Dar pasimokykite"
+ },
+ {
+  "sv": "Meny",
+  "en": "Menu",
+  "text": "Meniu"
+ },
+ {
+  "sv": "poäng",
+  "en": "pts",
+  "text": "tšk."
+ },
+ {
+  "sv": "Nästa",
+  "en": "Next",
+  "text": "Toliau"
+ },
+ {
+  "sv": "Se resultat",
+  "en": "See result",
+  "text": "Žiūrėti rezultatus"
+ },
+ {
+  "sv": "Korsning",
+  "en": "Junction",
+  "text": "Sankryža"
+ },
+ {
+  "sv": "Fråga",
+  "en": "Question",
+  "text": "Klausimas"
+ },
+ {
+  "sv": "Skylt",
+  "en": "Sign",
+  "text": "Ženklas"
+ },
+ {
+  "sv": "Vem får passera först?",
+  "en": "Who may go first?",
+  "text": "Kas turi pirmumo teisę?"
+ },
+ {
+  "sv": "Vad betyder den här skylten?",
+  "en": "What does this sign mean?",
+  "text": "Ką reiškia šis ženklas?"
+ },
+ {
+  "sv": "Du",
+  "en": "You",
+  "text": "Jūs"
+ },
+ {
+  "sv": "Bil",
+  "en": "Car",
+  "text": "Automobilis"
+ },
+ {
+  "sv": "Fotgängaren",
+  "en": "The pedestrian",
+  "text": "Pėsčiasis"
+ },
+ {
+  "sv": "Cyklisten",
+  "en": "The cyclist",
+  "text": "Dviratininkas"
+ },
+ {
+  "sv": "Bussen",
+  "en": "The bus",
+  "text": "Autobusas"
+ },
+ {
+  "sv": "Ambulansen",
+  "en": "The ambulance",
+  "text": "Greitosios pagalbos automobilis"
+ },
+ {
+  "sv": "Källa",
+  "en": "Source",
+  "text": "Šaltinis"
+ },
+ {
+  "sv": "Rätt!",
+  "en": "Correct!",
+  "text": "Teisingai!"
+ },
+ {
+  "sv": "Bra jobbat!",
+  "en": "Nice one!",
+  "text": "Puikiai!"
+ },
+ {
+  "sv": "Exakt!",
+  "en": "Exactly!",
+  "text": "Būtent!"
+ },
+ {
+  "sv": "Inte riktigt.",
+  "en": "Not quite.",
+  "text": "Ne visai."
+ },
+ {
+  "sv": "Nära – läs regeln.",
+  "en": "Close – read the rule.",
+  "text": "Beveik – perskaitykite taisyklę."
+ },
+ {
+  "sv": "Klurig! Här är regeln.",
+  "en": "Tricky! Here is the rule.",
+  "text": "Suktas klausimas! Štai taisyklė."
+ },
+ {
+  "sv": "↻ Spela upp igen",
+  "en": "↻ Replay",
+  "text": "↻ Rodyti dar kartą"
+ },
+ {
+  "sv": "Resultat",
+  "en": "Result",
+  "text": "Rezultatai"
+ },
+ {
+  "sv": "rätt",
+  "en": "correct",
+  "text": "teisingai"
+ },
+ {
+  "sv": "Bästa svit",
+  "en": "Best streak",
+  "text": "Ilgiausia teisingų atsakymų serija"
+ },
+ {
+  "sv": "Poäng",
+  "en": "Points",
+  "text": "Taškai"
+ },
+ {
+  "sv": "Spela igen",
+  "en": "Play again",
+  "text": "Žaisti dar kartą"
+ },
+ {
+  "sv": "Till menyn",
+  "en": "Back to menu",
+  "text": "Į meniu"
+ },
+ {
+  "sv": "Du missade",
+  "en": "You missed",
+  "text": "Suklydote"
+ },
+ {
+  "sv": "Tips: tryck 1–4 för att svara, Enter för nästa.",
+  "en": "Tip: press 1–4 to answer, Enter for next.",
+  "text": "Atsakymą rinkitės klavišais 1–4, toliau eikite paspaudę „Enter“."
+ },
+ {
+  "sv": "Triangel = väjningsplikt",
+  "en": "Triangle = give way",
+  "text": "Trikampis – duokite kelią"
+ },
+ {
+  "sv": "STOP = stopplikt",
+  "en": "STOP = stop sign",
+  "text": "STOP – privalote sustoti"
+ },
+ {
+  "sv": "Gul romb = huvudled",
+  "en": "Yellow diamond = main road",
+  "text": "Geltonas rombas – pagrindinis kelias"
+ },
+ {
+  "sv": "Trafikljus vid varje infart",
+  "en": "Traffic lights at each approach",
+  "text": "Prie kiekvieno įvažiavimo yra šviesoforas"
+ },
+ {
+  "sv": "Inga skyltar – högerregeln gäller",
+  "en": "No signs – the right-hand rule applies",
+  "text": "Ženklų nėra – galioja dešinės rankos taisyklė"
+ },
+ {
+  "sv": "Övningsspel – inte en officiell källa. Kontrollera alltid aktuella regler hos Transportstyrelsen.",
+  "en": "A practice game – not an official source. Always check current rules with Transportstyrelsen.",
+  "text": "Šis mokomasis žaidimas nėra oficialus šaltinis. Galiojančias taisykles visada tikrinkite Transportstyrelsen svetainėje."
+ },
+ {
+  "sv": "Korsning sedd uppifrån. Du är den blå bilen längst ner.",
+  "en": "Junction seen from above. You are the blue car at the bottom.",
+  "text": "Sankryža iš viršaus. Jūsų automobilis mėlynas, pačioje apačioje."
+ },
+ {
+  "sv": "Vägmärke",
+  "en": "Road sign",
+  "text": "Kelio ženklas"
+ },
+ {
+  "sv": "Trafiksituationen i frågan, sedd uppifrån",
+  "en": "The situation in the question, seen from above",
+  "text": "Klausime aprašyta eismo situacija iš viršaus"
+ },
+ {
+  "sv": "Prova samma regel i en korsning",
+  "en": "Try the same rule at a junction",
+  "text": "Taikykite tą pačią taisyklę sankryžoje"
+ },
+ {
+  "sv": "Samma regel i en korsning",
+  "en": "The same rule at a junction",
+  "text": "Ta pati taisyklė sankryžoje"
+ },
+ {
+  "sv": "Rätt – så fungerar regeln här.",
+  "en": "Right – this is the rule at work.",
+  "text": "Teisingai – taip čia taikoma taisyklė."
+ },
+ {
+  "sv": "Inte riktigt – se i vilken ordning bilarna kör.",
+  "en": "Not quite – watch the order the cars go in.",
+  "text": "Ne visai – pažiūrėkite, kokia tvarka važiuoja automobiliai."
+ },
+ {
+  "sv": "En till situation",
+  "en": "Another situation",
+  "text": "Kita situacija"
+ },
+ {
+  "sv": "Stäng",
+  "en": "Close",
+  "text": "Užverti"
+ },
+ {
+  "sv": "DU",
+  "en": "YOU",
+  "text": "JŪS"
+ },
+ {
+  "sv": "Inställningar",
+  "en": "Settings",
+  "text": "Nustatymai"
+ },
+ {
+  "sv": "Språk",
+  "en": "Language",
+  "text": "Kalba"
+ },
+ {
+  "sv": "Hela appen byter språk: menyer, frågor, svar och förklaringar.",
+  "en": "The whole app changes language: menus, questions, answers and explanations.",
+  "text": "Kalba pasikeis visoje programėlėje – meniu, klausimuose, atsakymuose ir paaiškinimuose."
+ },
+ {
+  "sv": "Kommer snart",
+  "en": "Coming soon",
+  "text": "Netrukus"
+ },
+ {
+  "sv": "Maskinöversatt",
+  "en": "Machine-translated",
+  "text": "Mašininis vertimas"
+ },
+ {
+  "sv": "Alla språk utom svenska och engelska är maskinöversatta och inte granskade, så fel kan finnas. Många frågor visas på engelska.",
+  "en": "Every language except Swedish and English is machine-translated and not reviewed, so there may be mistakes. Many questions are shown in English.",
+  "text": "Visos versijos, išskyrus švedų ir anglų kalbomis, išverstos automatiškai ir nepatikrintos, todėl gali būti klaidų. Daug klausimų pateikiama anglų kalba."
+ },
+ {
+  "sv": "Språket kunde inte laddas. Försök igen när du har internet.",
+  "en": "The language could not be loaded. Try again when you are online.",
+  "text": "Nepavyko įkelti kalbos. Bandykite dar kartą prisijungę prie interneto."
+ },
+ {
+  "sv": "Om du laddar om sidan kan du inte fortsätta rundan.",
+  "en": "You can’t continue this round if you reload the page.",
+  "text": "Jei atnaujinsite puslapį, šio etapo tęsti negalėsite."
+ },
+ {
+  "sv": "Vald",
+  "en": "Selected",
+  "text": "Pasirinkta"
+ },
+ {
+  "sv": "Tillbaka",
+  "en": "Back",
+  "text": "Atgal"
+ },
+ {
+  "sv": "Provläge – övningsprov",
+  "en": "Practice test",
+  "text": "Egzamino režimas – bandomasis egzaminas"
+ },
+ {
+  "sv": "65 frågor – du behöver 52 rätt för att klara provet.",
+  "en": "65 questions – you need 52 correct to pass.",
+  "text": "Iš 65 klausimų turite teisingai atsakyti į 52."
+ },
+ {
+  "sv": "50 minuter. Tiden går även om du lämnar sidan.",
+  "en": "50 minutes. The clock keeps running if you leave the page.",
+  "text": "50 minučių. Laikas skaičiuojamas net išėjus iš puslapio."
+ },
+ {
+  "sv": "Ingen rättning förrän du är klar. Du kan bläddra, flagga och ändra svar.",
+  "en": "No marking until you finish. You can browse, flag and change answers.",
+  "text": "Atsakymai bus tikrinami tik baigus egzaminą. Galite peržiūrėti ir pažymėti klausimus bei keisti atsakymus."
+ },
+ {
+  "sv": "Obesvarade frågor räknas som fel.",
+  "en": "Unanswered questions count as wrong.",
+  "text": "Neatsakyti klausimai laikomi klaidomis."
+ },
+ {
+  "sv": "Provet rättas av servern: du behöver vara inloggad och ha internet.",
+  "en": "The test is marked by the server: you need to be signed in and online.",
+  "text": "Egzaminą tikrina serveris. Reikia prisijungti prie paskyros ir turėti interneto ryšį."
+ },
+ {
+  "sv": "Ett övningsprov som liknar Trafikverkets teoriprov – det är inte identiskt och inte en officiell källa.",
+  "en": "A practice test similar to the Swedish Transport Administration theory test – not identical and not an official source.",
+  "text": "Šis bandomasis egzaminas panašus į Trafikverket teorijos egzaminą, bet nėra jam tapatus ar oficialus informacijos šaltinis."
+ },
+ {
+  "sv": "Just nu finns det bara ett begränsat antal frågor, så du får ofta samma frågor i ny ordning.",
+  "en": "There is currently a limited number of questions, so you will often see the same questions in a new order.",
+  "text": "Kol kas klausimų skaičius ribotas, todėl dažnai matysite tuos pačius klausimus kita tvarka."
+ },
+ {
+  "sv": "Starta provet",
+  "en": "Start the test",
+  "text": "Pradėti egzaminą"
+ },
+ {
+  "sv": "Fortsätt pågående prov",
+  "en": "Resume test in progress",
+  "text": "Tęsti pradėtą egzaminą"
+ },
+ {
+  "sv": "Tiden är slut. Lämna in provet för att se resultatet.",
+  "en": "Time is up. Hand in the test to see your result.",
+  "text": "Laikas baigėsi. Pateikite atsakymus, kad pamatytumėte rezultatą."
+ },
+ {
+  "sv": "Du har ett prov som pågår.",
+  "en": "You have a test in progress.",
+  "text": "Turite nebaigtą egzaminą."
+ },
+ {
+  "sv": "Börja ett nytt prov",
+  "en": "Start a new test",
+  "text": "Pradėti naują egzaminą"
+ },
+ {
+  "sv": "Dina senaste prov",
+  "en": "Your recent tests",
+  "text": "Paskutiniai jūsų egzaminai"
+ },
+ {
+  "sv": "Godkänd",
+  "en": "Passed",
+  "text": "Išlaikyta"
+ },
+ {
+  "sv": "Underkänd",
+  "en": "Failed",
+  "text": "Neišlaikyta"
+ },
+ {
+  "sv": "av",
+  "en": "of",
+  "text": "iš"
+ },
+ {
+  "sv": "Föregående",
+  "en": "Previous",
+  "text": "Ankstesnis"
+ },
+ {
+  "sv": "Flagga",
+  "en": "Flag",
+  "text": "Pažymėti"
+ },
+ {
+  "sv": "Ta bort flagga",
+  "en": "Remove flag",
+  "text": "Atžymėti"
+ },
+ {
+  "sv": "Översikt",
+  "en": "Overview",
+  "text": "Apžvalga"
+ },
+ {
+  "sv": "Tillbaka till frågan",
+  "en": "Back to question",
+  "text": "Grįžti prie klausimo"
+ },
+ {
+  "sv": "Avsluta provet",
+  "en": "Finish the test",
+  "text": "Baigti egzaminą"
+ },
+ {
+  "sv": "Tid kvar",
+  "en": "Time left",
+  "text": "Liko laiko"
+ },
+ {
+  "sv": "minuter kvar",
+  "en": "minutes left",
+  "text": "min. liko"
+ },
+ {
+  "sv": "besvarade",
+  "en": "answered",
+  "text": "atsakyta"
+ },
+ {
+  "sv": "obesvarade",
+  "en": "unanswered",
+  "text": "neatsakyta"
+ },
+ {
+  "sv": "flaggade",
+  "en": "flagged",
+  "text": "pažymėta"
+ },
+ {
+  "sv": "Avsluta provet?",
+  "en": "Finish the test?",
+  "text": "Baigti egzaminą?"
+ },
+ {
+  "sv": "Du kan inte ändra något efter att du har avslutat.",
+  "en": "You cannot change anything after finishing.",
+  "text": "Baigę nieko pakeisti nebegalėsite."
+ },
+ {
+  "sv": "Ja, avsluta och rätta",
+  "en": "Yes, finish and mark",
+  "text": "Taip, baigti ir patikrinti"
+ },
+ {
+  "sv": "Nej, fortsätt",
+  "en": "No, keep going",
+  "text": "Ne, tęsti"
+ },
+ {
+  "sv": "Tiden är slut – provet har rättats.",
+  "en": "Time is up – the test has been marked.",
+  "text": "Laikas baigėsi – egzaminas patikrintas."
+ },
+ {
+  "sv": "Godkänd!",
+  "en": "Passed!",
+  "text": "Išlaikėte!"
+ },
+ {
+  "sv": "Inte godkänd den här gången",
+  "en": "Not passed this time",
+  "text": "Šį kartą neišlaikėte"
+ },
+ {
+  "sv": "rätt av",
+  "en": "correct out of",
+  "text": "teisingai iš"
+ },
+ {
+  "sv": "Godkänt kräver",
+  "en": "Pass mark",
+  "text": "Kad išlaikytumėte, reikia"
+ },
+ {
+  "sv": "Tid",
+  "en": "Time",
+  "text": "Laikas"
+ },
+ {
+  "sv": "Resultat per område",
+  "en": "Result by area",
+  "text": "Rezultatai pagal temas"
+ },
+ {
+  "sv": "Granska dina fel",
+  "en": "Review your mistakes",
+  "text": "Peržiūrėti klaidas"
+ },
+ {
+  "sv": "Inga fel – snyggt!",
+  "en": "No mistakes – well done!",
+  "text": "Nė vienos klaidos – puiku!"
+ },
+ {
+  "sv": "Ditt svar",
+  "en": "Your answer",
+  "text": "Jūsų atsakymas"
+ },
+ {
+  "sv": "Obesvarad",
+  "en": "Not answered",
+  "text": "Neatsakyta"
+ },
+ {
+  "sv": "Rätt svar",
+  "en": "Correct answer",
+  "text": "Teisingas atsakymas"
+ },
+ {
+  "sv": "Nytt prov",
+  "en": "New test",
+  "text": "Naujas egzaminas"
+ },
+ {
+  "sv": "Provläge rättas av servern, så du behöver vara inloggad och ha internet. Övningsläget, blixtprovet och vägen genom provet fungerar utan konto.",
+  "en": "Provläge is marked by the server, so you need to be signed in and online. Practice, the lightning test and the roadmap work without an account.",
+  "text": "Bandomąjį egzaminą tikrina serveris, todėl reikia prisijungti prie paskyros ir turėti interneto ryšį. Mokytis, atlikti greitąjį testą ir naudotis skiltimi „Kelias į egzaminą“ galite be paskyros."
+ },
+ {
+  "sv": "Logga in",
+  "en": "Sign in",
+  "text": "Prisijungti"
+ },
+ {
+  "sv": "Provläge rättas av servern, och den här versionen av appen är inte kopplad till någon. Övningsläget fungerar som vanligt.",
+  "en": "Provläge is marked by the server, and this copy of the app is not connected to one. Practice works as usual.",
+  "text": "Bandomąjį egzaminą tikrina serveris, o ši programėlės versija su serveriu nesusieta. Mokymosi režimas veikia įprastai."
+ },
+ {
+  "sv": "Du verkar sakna internet. Provläge behöver en anslutning för att starta och för att spara dina svar.",
+  "en": "You seem to be offline. Provläge needs a connection to start and to save your answers.",
+  "text": "Panašu, kad nėra interneto ryšio. Jo reikia norint pradėti bandomąjį egzaminą ir išsaugoti atsakymus."
+ },
+ {
+  "sv": "Startar provet …",
+  "en": "Starting the test …",
+  "text": "Pradedamas egzaminas…"
+ },
+ {
+  "sv": "Lämnar in och rättar …",
+  "en": "Handing in and marking …",
+  "text": "Atsakymai pateikiami ir tikrinami…"
+ },
+ {
+  "sv": "Du är inte inloggad längre. Logga in igen och försök på nytt.",
+  "en": "You are no longer signed in. Sign in again and try once more.",
+  "text": "Jūsų prisijungimo sesija baigėsi. Prisijunkite ir bandykite dar kartą."
+ },
+ {
+  "sv": "Ingen kontakt med servern. Kontrollera internet och försök igen.",
+  "en": "No contact with the server. Check your connection and try again.",
+  "text": "Nėra ryšio su serveriu. Patikrinkite interneto ryšį ir bandykite dar kartą."
+ },
+ {
+  "sv": "Du har startat många prov den senaste timmen. Vänta en stund och försök igen.",
+  "en": "You have started many tests in the last hour. Wait a while and try again.",
+  "text": "Per pastarąją valandą pradėjote daug egzaminų. Šiek tiek palaukite ir bandykite dar kartą."
+ },
+ {
+  "sv": "Provet är redan avslutat eller tiden är slut.",
+  "en": "The test is already finished or the time is up.",
+  "text": "Egzaminas jau baigtas arba laikas baigėsi."
+ },
+ {
+  "sv": "Något gick fel på servern. Försök igen om en stund.",
+  "en": "Something went wrong on the server. Try again in a moment.",
+  "text": "Serverio klaida. Bandykite dar kartą kiek vėliau."
+ },
+ {
+  "sv": "Appen behöver uppdateras för att visa det här provet. Ladda om sidan och försök igen.",
+  "en": "The app needs updating to show this test. Reload the page and try again.",
+  "text": "Kad matytumėte šį egzaminą, reikia atnaujinti programėlę. Atnaujinkite puslapį ir bandykite dar kartą."
+ },
+ {
+  "sv": "Alla svar har inte sparats på servern än, så provet lämnades inte in. Kontrollera internet och försök igen.",
+  "en": "Not every answer has reached the server yet, so the test was not handed in. Check your connection and try again.",
+  "text": "Serveryje dar išsaugoti ne visi atsakymai, todėl egzaminas nepateiktas tikrinti. Patikrinkite interneto ryšį ir bandykite dar kartą."
+ },
+ {
+  "sv": "Vissa sparade val eller markeringar kunde inte läsas. Kontrollera dina svar.",
+  "en": "Some saved choices or flags could not be recovered. Check your answers.",
+  "text": "Nepavyko perskaityti kai kurių išsaugotų pasirinkimų ar žymų. Patikrinkite atsakymus."
+ },
+ {
+  "sv": "Du har valt att lämna in provet. Försök igen för att få resultatet.",
+  "en": "Hand-in requested. Retry to get the result.",
+  "text": "Pasirinkote pateikti egzaminą tikrinti. Bandykite dar kartą, kad gautumėte rezultatą."
+ },
+ {
+  "sv": "Alla svar sparade",
+  "en": "All answers saved",
+  "text": "Visi atsakymai išsaugoti"
+ },
+ {
+  "sv": "Sparar svar …",
+  "en": "Saving answers …",
+  "text": "Atsakymai saugomi…"
+ },
+ {
+  "sv": "Svaret kunde inte sparas – tiden är slut",
+  "en": "The answer could not be saved – time is up",
+  "text": "Atsakymo išsaugoti nepavyko – laikas baigėsi"
+ },
+ {
+  "sv": "Antal frågor utan sparat svar när tiden tog slut: {n}. De räknades som obesvarade.",
+  "en": "Answers that could not be saved in time: {n}. These questions counted as unanswered.",
+  "text": "Klausimų, kurių atsakymai nebuvo išsaugoti pasibaigus laikui: {n}. Jie laikomi neatsakytais."
+ },
+ {
+  "sv": "Antal svar där den senaste ändringen inte sparades: {n}. Det tidigare sparade svaret räknades.",
+  "en": "Changes that could not be saved in time: {n}. The earlier saved choice counted instead.",
+  "text": "Atsakymų, kurių paskutinis pakeitimas neišsaugotas: {n}. Įskaityti anksčiau išsaugoti atsakymai."
+ },
+ {
+  "sv": "Rättat av servern.",
+  "en": "Marked by the server.",
+  "text": "Patikrinta serveryje."
+ },
+ {
+  "sv": "Resultatet är en övning och ingen garanti för det riktiga provet.",
+  "en": "This result is practice only and no guarantee for the real test.",
+  "text": "Tai mokymosi rezultatas. Jis negarantuoja, kad išlaikysite tikrąjį egzaminą."
+ },
+ {
+  "sv": "Fordon",
+  "en": "Vehicle",
+  "text": "Transporto priemonės"
+ },
+ {
+  "sv": "Miljö",
+  "en": "Environment",
+  "text": "Aplinka"
+ },
+ {
+  "sv": "Trafiksäkerhet",
+  "en": "Traffic safety",
+  "text": "Eismo saugumas"
+ },
+ {
+  "sv": "Trafikregler",
+  "en": "Traffic rules",
+  "text": "Kelių eismo taisyklės"
+ },
+ {
+  "sv": "Personligt",
+  "en": "Personal",
+  "text": "Žmogiškieji veiksniai"
+ },
+ {
+  "sv": "Tio frågor åt gången, valda efter vad du behöver träna mest.",
+  "en": "Ten questions at a time, picked for what you most need to practise.",
+  "text": "Kaskart gausite dešimt klausimų iš temų, kurias labiausiai reikia pasikartoti."
+ },
+ {
+  "sv": "Du får rätt svar och förklaring direkt efter varje fråga.",
+  "en": "You get the right answer and an explanation right after each question.",
+  "text": "Po kiekvieno klausimo iškart matysite teisingą atsakymą ir paaiškinimą."
+ },
+ {
+  "sv": "Fakta du missar kommer tillbaka snart. Fakta du kan kommer tillbaka med längre mellanrum.",
+  "en": "Facts you miss come back soon. Facts you know come back at longer intervals.",
+  "text": "Tai, ko nežinojote, netrukus pakartosite. Tai, ką jau mokate, kartosite rečiau."
+ },
+ {
+  "sv": "Dina framsteg sparas bara i den här webbläsaren.",
+  "en": "Your progress is saved only in this browser.",
+  "text": "Pažanga saugoma tik šioje naršyklėje."
+ },
+ {
+  "sv": "10 frågor på 8 minuter, blandat från alla områden.",
+  "en": "10 questions in 8 minutes, mixed from all areas.",
+  "text": "10 klausimų iš įvairių temų per 8 minutes."
+ },
+ {
+  "sv": "Du ser direkt om du svarade rätt och går vidare automatiskt.",
+  "en": "You see at once whether you were right and move on automatically.",
+  "text": "Iškart matysite, ar atsakėte teisingai. Kitas klausimas bus rodomas automatiškai."
+ },
+ {
+  "sv": "Frågor som är obesvarade när tiden är slut räknas som fel.",
+  "en": "Questions still unanswered when time runs out count as wrong.",
+  "text": "Klausimai, į kuriuos nespėsite atsakyti, bus laikomi klaidomis."
+ },
+ {
+  "sv": "8 rätt av 10 motsvarar godkänt-nivån i Provläge (52 av 65). Rättningen med förklaringar kommer efteråt.",
+  "en": "8 of 10 matches the pass level of the practice test (52 of 65). Explanations come at the end.",
+  "text": "8 teisingi atsakymai iš 10 atitinka bandomojo egzamino išlaikymo ribą (52 iš 65). Įvertinimą ir paaiškinimus gausite pabaigoje."
+ },
+ {
+  "sv": "Starta",
+  "en": "Start",
+  "text": "Pradėti"
+ },
+ {
+  "sv": "frågor",
+  "en": "questions",
+  "text": "klaus."
+ },
+ {
+  "sv": "fakta att repetera nu",
+  "en": "facts to review now",
+  "text": "faktų kartoti dabar"
+ },
+ {
+  "sv": "att repetera",
+  "en": "to review",
+  "text": "pakartoti"
+ },
+ {
+  "sv": "Dina svagaste områden just nu",
+  "en": "Your weakest areas right now",
+  "text": "Šiuo metu sunkiausios temos"
+ },
+ {
+  "sv": "Svara på några frågor så börjar appen hitta dina svaga punkter.",
+  "en": "Answer a few questions and the app will start finding your weak spots.",
+  "text": "Atsakykite į kelis klausimus, kad programėlė galėtų nustatyti, kas jums sunkiausia."
+ },
+ {
+  "sv": "Uppskattad chans att klara Provläge",
+  "en": "Estimated chance of passing the practice test",
+  "text": "Numatoma tikimybė išlaikyti bandomąjį egzaminą"
+ },
+ {
+  "sv": "En grov uppskattning från dina svar i appen. Den är inte en prognos för det riktiga provet.",
+  "en": "A rough estimate from your answers in this app. It is not a forecast for the real test.",
+  "text": "Apytikslis vertinimas pagal jūsų atsakymus programėlėje. Jis neprognozuoja tikrojo egzamino rezultato."
+ },
+ {
+  "sv": "Visas när du har besvarat tillräckligt många frågor",
+  "en": "Shown once you have answered enough questions",
+  "text": "Bus rodoma atsakius į pakankamai klausimų"
+ },
+ {
+  "sv": "Tiden är slut. Obesvarade frågor räknas som fel.",
+  "en": "Time is up. Unanswered questions count as wrong.",
+  "text": "Laikas baigėsi. Neatsakyti klausimai laikomi klaidomis."
+ },
+ {
+  "sv": "Passet är klart",
+  "en": "Session complete",
+  "text": "Treniruotė baigta"
+ },
+ {
+  "sv": "Du nådde godkänt-nivån!",
+  "en": "You reached the pass level!",
+  "text": "Pasiekėte išlaikymo ribą!"
+ },
+ {
+  "sv": "Inte på godkänt-nivå den här gången",
+  "en": "Not at pass level this time",
+  "text": "Šįkart išlaikymo ribos nepasiekėte"
+ },
+ {
+  "sv": "Godkänt-nivå",
+  "en": "Pass level",
+  "text": "Išlaikymo riba"
+ },
+ {
+  "sv": "Frågor att repetera",
+  "en": "Questions to review",
+  "text": "Klausimai pakartoti"
+ },
+ {
+  "sv": "Träna igen",
+  "en": "Train again",
+  "text": "Treniruotis dar kartą"
+ },
+ {
+  "sv": "Nytt blixtprov",
+  "en": "New lightning test",
+  "text": "Naujas greitasis testas"
+ },
+ {
+  "sv": "Övning och ingen garanti för det riktiga provet.",
+  "en": "Practice only, no guarantee for the real test.",
+  "text": "Tai treniruotė. Ji negarantuoja, kad išlaikysite tikrąjį egzaminą."
+ },
+ {
+  "sv": "Din körkortsresa",
+  "en": "Your driving journey",
+  "text": "Jūsų kelias į vairuotojo pažymėjimą"
+ },
+ {
+  "sv": "Ingen körövning för det här området",
+  "en": "No driving exercise for this area",
+  "text": "Šiai temai vairavimo pratimo nėra"
+ },
+ {
+  "sv": "Körövning – kommer snart",
+  "en": "Driving exercise – coming soon",
+  "text": "Vairavimo pratimas – netrukus"
+ },
+ {
+  "sv": "Körövning – låses upp längre fram i kapitlet",
+  "en": "Driving exercise – unlocks later in the chapter",
+  "text": "Vairavimo pratimas atsivers vėliau šiame skyriuje"
+ },
+ {
+  "sv": "Körövning upplåst – spelas i 3D-appen",
+  "en": "Driving exercise unlocked – played in the 3D app",
+  "text": "Vairavimo pratimas atrakintas – atlikite jį 3D programėlėje"
+ },
+ {
+  "sv": "Körövning klar",
+  "en": "Driving exercise done",
+  "text": "Vairavimo pratimas atliktas"
+ },
+ {
+  "sv": "Hör till det du har lärt dig fram till",
+  "en": "Belongs to what you have learned up to",
+  "text": "Pratimas apima medžiagą iki šio lygio imtinai"
+ },
+ {
+  "sv": "Körövning till det du just läste",
+  "en": "Driving exercise for what you just read",
+  "text": "Vairavimo pratimas ką tik perskaitytai temai įtvirtinti"
+ },
+ {
+  "sv": "Körövningarna går inte att starta än. De spelas i 3D-appen, som kommer senare.",
+  "en": "The driving exercises can't be started yet. They are played in the 3D app, which comes later.",
+  "text": "Vairavimo pratimų kol kas pradėti negalima. Juos galėsite atlikti vėliau pasirodysiančioje 3D programėlėje."
+ },
+ {
+  "sv": "Varje kunskapsområde är uppdelat i korta nivåer. Klara en nivå till minst {p}% för att låsa upp nästa.",
+  "en": "Each knowledge area is split into short levels. Clear a level at {p}% or better to unlock the next one.",
+  "text": "Kiekviena tema suskirstyta į trumpus lygius. Kad atrakintumėte kitą lygį, surinkite bent {p} %."
+ },
+ {
+  "sv": "Till kartan",
+  "en": "Back to the map",
+  "text": "Į žemėlapį"
+ },
+ {
+  "sv": "Prov",
+  "en": "Test",
+  "text": "Testas"
+ },
+ {
+  "sv": "Kapitelprov",
+  "en": "Chapter test",
+  "text": "Skyriaus testas"
+ },
+ {
+  "sv": "Låst",
+  "en": "Locked",
+  "text": "Užrakinta"
+ },
+ {
+  "sv": "Tillgänglig",
+  "en": "Available",
+  "text": "Prieinama"
+ },
+ {
+  "sv": "Klarad",
+  "en": "Completed",
+  "text": "Įveikta"
+ },
+ {
+  "sv": "Du behöver minst {p}% rätt för att klara nivån.",
+  "en": "You need at least {p}% correct to pass the level.",
+  "text": "Kad įveiktumėte lygį, turite teisingai atsakyti bent į {p} % klausimų."
+ },
+ {
+  "sv": "Kapitelprovet blandar frågor från hela området, som ett litet övningsprov.",
+  "en": "The chapter test mixes questions from across the whole area, like a small practice exam.",
+  "text": "Skyriaus teste pateikiami klausimai iš visos temos. Tai tarsi trumpas bandomasis egzaminas."
+ },
+ {
+  "sv": "Ditt bästa hittills",
+  "en": "Your best so far",
+  "text": "Geriausias jūsų rezultatas"
+ },
+ {
+  "sv": "Gör om",
+  "en": "Try again",
+  "text": "Kartoti"
+ },
+ {
+  "sv": "Nivån klarad!",
+  "en": "Level passed!",
+  "text": "Lygis įveiktas!"
+ },
+ {
+  "sv": "Inte klarad den här gången",
+  "en": "Not passed this time",
+  "text": "Šį kartą nepavyko įveikti"
+ },
+ {
+  "sv": "Gräns för godkänt",
+  "en": "Pass mark",
+  "text": "Išlaikymo riba"
+ },
+ {
+  "sv": "Gör om nivån",
+  "en": "Replay the level",
+  "text": "Kartoti lygį"
+ },
+ {
+  "sv": "Nästa nivå",
+  "en": "Next level",
+  "text": "Kitas lygis"
+ },
+ {
+  "sv": "XP för svaren",
+  "en": "XP for your answers",
+  "text": "XP už atsakymus"
+ },
+ {
+  "sv": "nivåer klara",
+  "en": "levels done",
+  "text": "lygių įveikta"
+ },
+ {
+  "sv": "{n} av {t} nivåer klara",
+  "en": "{n} of {t} levels done",
+  "text": "Įveikta lygių: {n} iš {t}"
+ },
+ {
+  "sv": "Fortsätt",
+  "en": "Continue",
+  "text": "Tęsti"
+ },
+ {
+  "sv": "Nästa",
+  "en": "Next up",
+  "text": "Toliau"
+ },
+ {
+  "sv": "Alla nivåer klara. Kör gärna om dem eller gör ett provläge.",
+  "en": "Every level done. Replay any of them, or try a mock test.",
+  "text": "Įveikėte visus lygius. Galite juos kartoti arba laikyti bandomąjį egzaminą."
+ },
+ {
+  "sv": "Visa kartan",
+  "en": "Show the map",
+  "text": "Rodyti žemėlapį"
+ },
+ {
+  "sv": "Belöning. Öppnas när kapitelprovet är klart",
+  "en": "Reward. Opens when the chapter test is passed",
+  "text": "Atlygis. Atsivers baigus skyriaus testą"
+ },
+ {
+  "sv": "Belöning och repetition",
+  "en": "Reward and revision",
+  "text": "Atlygis ir kartojimas"
+ },
+ {
+  "sv": "Kapitlet är klart",
+  "en": "Chapter complete",
+  "text": "Skyrius baigtas"
+ },
+ {
+  "sv": "Ny sak i handskfacket",
+  "en": "New in your glove compartment",
+  "text": "Naujas daiktas daiktadėžėje"
+ },
+ {
+  "sv": "Hämta belöningen",
+  "en": "Collect your reward",
+  "text": "Atsiimti atlygį"
+ },
+ {
+  "sv": "Handskfacket",
+  "en": "Glove compartment",
+  "text": "Daiktadėžė"
+ },
+ {
+  "sv": "{n} av {t} saker",
+  "en": "{n} of {t} things",
+  "text": "Surinkta daiktų: {n} iš {t}"
+ },
+ {
+  "sv": "Bilnyckel",
+  "en": "Car key",
+  "text": "Automobilio raktas"
+ },
+ {
+  "sv": "Laddkabel",
+  "en": "Charging cable",
+  "text": "Įkrovimo laidas"
+ },
+ {
+  "sv": "Varningstriangel",
+  "en": "Warning triangle",
+  "text": "Avarinio sustojimo ženklas"
+ },
+ {
+  "sv": "Parkeringsskiva",
+  "en": "Parking disc",
+  "text": "Stovėjimo laiko diskas"
+ },
+ {
+  "sv": "Termosmugg",
+  "en": "Travel mug",
+  "text": "Termopuodelis"
+ },
+ {
+  "sv": "inte hämtad än",
+  "en": "not collected yet",
+  "text": "dar neatsiimta"
+ },
+ {
+  "sv": "Repetition",
+  "en": "Revision",
+  "text": "Kartojimas"
+ },
+ {
+  "sv": "Fem frågor från kapitlet, de du behöver mest först. Drar inget bränsle.",
+  "en": "Five questions from the chapter, the ones you need most first. Uses no fuel.",
+  "text": "Penki skyriaus klausimai. Pirmiausia tie, kuriuos jums svarbiausia pakartoti. Degalai nenaudojami."
+ },
+ {
+  "sv": "Repetera 5 frågor",
+  "en": "Revise 5 questions",
+  "text": "Pakartoti 5 klausimus"
+ },
+ {
+  "sv": "Repetitionen är klar",
+  "en": "Revision done",
+  "text": "Kartojimas baigtas"
+ },
+ {
+  "sv": "Körlektion",
+  "en": "Driving lesson",
+  "text": "Vairavimo pamoka"
+ },
+ {
+  "sv": "Det finns ingen körlektion för det här kapitlet än.",
+  "en": "There is no driving lesson for this chapter yet.",
+  "text": "Šiam skyriui vairavimo pamokos dar nėra."
+ },
+ {
+  "sv": "Tanken: {n} av {t} liter kvar i dag",
+  "en": "Tank: {n} of {t} litres left today",
+  "text": "Šiandien bake liko {n} iš {t} l"
+ },
+ {
+  "sv": "Felet drog 1 liter. {n} kvar i dag.",
+  "en": "The mistake used 1 litre. {n} left today.",
+  "text": "Klaida kainavo 1 litrą. Šiandien liko {n} l."
+ },
+ {
+  "sv": "Varje fel drar 1 liter bränsle. Du har {n} av {t} kvar i dag.",
+  "en": "Each mistake uses 1 litre of fuel. You have {n} of {t} left today.",
+  "text": "Kiekviena klaida kainuoja 1 litrą degalų. Šiandien liko {n} iš {t} l."
+ },
+ {
+  "sv": "Tanken är tom",
+  "en": "The tank is empty",
+  "text": "Bakas tuščias"
+ },
+ {
+  "sv": "Kartan öppnas igen i morgon, med full tank.",
+  "en": "The map opens again tomorrow, with a full tank.",
+  "text": "Rytoj žemėlapis vėl atsivers, o bakas bus pilnas."
+ },
+ {
+  "sv": "Fri övning och provläge drar inget bränsle.",
+  "en": "Free practice and the mock test use no fuel.",
+  "text": "Laisvai treniruojantis ir laikant bandomąjį egzaminą degalai nenaudojami."
+ },
+ {
+  "sv": "Öva fritt",
+  "en": "Practise freely",
+  "text": "Treniruotis laisvai"
+ },
+ {
+  "sv": "du är här",
+  "en": "you are here",
+  "text": "jūs čia"
+ },
+ {
+  "sv": "Konto",
+  "en": "Account",
+  "text": "Paskyra"
+ },
+ {
+  "sv": "Utseende",
+  "en": "Appearance",
+  "text": "Išvaizda"
+ },
+ {
+  "sv": "Klar",
+  "en": "Done",
+  "text": "Baigta"
+ },
+ {
+  "sv": "Appen",
+  "en": "The app",
+  "text": "Programėlė"
+ },
+ {
+  "sv": "E-post, synk och ditt namn",
+  "en": "Email, sync and your name",
+  "text": "El. paštas, sinchronizavimas ir jūsų vardas"
+ },
+ {
+  "sv": "Dela din övning med en trafikskola",
+  "en": "Share your practice with a driving school",
+  "text": "Dalytis mokymosi duomenimis su vairavimo mokykla"
+ },
+ {
+  "sv": "Meddelanden med din trafikskola",
+  "en": "Messages with your driving school",
+  "text": "Susirašinėjimas su vairavimo mokykla"
+ },
+ {
+  "sv": "För dig som är trafiklärare",
+  "en": "For driving instructors",
+  "text": "Vairavimo instruktoriams"
+ },
+ {
+  "sv": "Tema och språk",
+  "en": "Theme and language",
+  "text": "Tema ir kalba"
+ },
+ {
+  "sv": "Källor, antal frågor och senaste kontroll",
+  "en": "Sources, question count and when it was last checked",
+  "text": "Šaltiniai, klausimų skaičius ir paskutinė patikra"
+ },
+ {
+  "sv": "Välj ljust eller mörkt. \"Följ systemet\" byter när din telefon eller dator byter.",
+  "en": "Choose light or dark. \"Follow the system\" switches when your phone or computer does.",
+  "text": "Pasirinkite šviesią arba tamsią temą. Pasirinkus „Kaip sistemoje“, tema keisis kartu su telefono ar kompiuterio tema."
+ },
+ {
+  "sv": "Följ systemet",
+  "en": "Follow the system",
+  "text": "Kaip sistemoje"
+ },
+ {
+  "sv": "Ljust",
+  "en": "Light",
+  "text": "Šviesi"
+ },
+ {
+  "sv": "Mörkt",
+  "en": "Dark",
+  "text": "Tamsi"
+ },
+ {
+  "sv": "Rondellen",
+  "en": "The roundabout",
+  "text": "Žiedinė sankryža"
+ },
+ {
+  "sv": "Köra i mörker",
+  "en": "Driving in the dark",
+  "text": "Vairavimas tamsoje"
+ },
+ {
+  "sv": "Köra i dimma",
+  "en": "Driving in fog",
+  "text": "Vairavimas rūke"
+ },
+ {
+  "sv": "Storgatan i regn",
+  "en": "Storgatan in the rain",
+  "text": "Storgatan gatvė lyjant"
+ },
+ {
+  "sv": "Hem",
+  "en": "Home",
+  "text": "Pradžia"
+ },
+ {
+  "sv": "Teori",
+  "en": "Theory",
+  "text": "Teorija"
+ },
+ {
+  "sv": "Simulator",
+  "en": "Simulator",
+  "text": "Simuliatorius"
+ },
+ {
+  "sv": "Statistik",
+  "en": "Statistics",
+  "text": "Statistika"
+ },
+ {
+  "sv": "Profil",
+  "en": "Profile",
+  "text": "Profilis"
+ },
+ {
+  "sv": "Huvudmeny",
+  "en": "Main navigation",
+  "text": "Pagrindinis meniu"
+ },
+ {
+  "sv": "Öva på teorin.",
+  "en": "Practise the theory.",
+  "text": "Mokykitės teorijos."
+ },
+ {
+  "sv": "Förstå reglerna.",
+  "en": "Understand the rules.",
+  "text": "Perpraskite taisykles."
+ },
+ {
+  "sv": "Bränsle",
+  "en": "Fuel",
+  "text": "Degalai"
+ },
+ {
+  "sv": "Karta",
+  "en": "Map",
+  "text": "Žemėlapis"
+ },
+ {
+  "sv": "olästa",
+  "en": "unread",
+  "text": "neperskaityta"
+ },
+ {
+  "sv": "Svagast",
+  "en": "Weak spots",
+  "text": "Sunkiausia"
+ },
+ {
+  "sv": "Korsningar",
+  "en": "Junctions",
+  "text": "Sankryžos"
+ },
+ {
+  "sv": "Regler",
+  "en": "Rules",
+  "text": "Taisyklės"
+ },
+ {
+  "sv": "Skyltar",
+  "en": "Signs",
+  "text": "Ženklai"
+ },
+ {
+  "sv": "Frågorna",
+  "en": "Questions",
+  "text": "Klausimai"
+ },
+ {
+  "sv": "Den här lektionen körs i 3D-spelet, som inte är klart än. Öva på korsningar så länge.",
+  "en": "This lesson is driven in the 3D game, which is not ready yet. Practise junctions in the meantime.",
+  "text": "Ši pamoka vyks dar kuriamame 3D žaidime. Kol kas pasitreniruokite važiuoti per sankryžas."
+ },
+ {
+  "sv": "Träna teori och spela körscenarier på väg mot ditt körkort.",
+  "en": "Practise theory and play driving scenarios on your way to a licence.",
+  "text": "Ruoškitės vairuotojo pažymėjimui – mokykitės teorijos ir išbandykite vairavimo situacijas žaidime."
+ },
+ {
+  "sv": "Börja öva",
+  "en": "Start practising",
+  "text": "Pradėti mokytis"
+ },
+ {
+  "sv": "Spela simulator",
+  "en": "Play simulator",
+  "text": "Išbandyti simuliatorių"
+ },
+ {
+  "sv": "Teoriprov",
+  "en": "Theory test",
+  "text": "Teorijos egzaminas"
+ },
+ {
+  "sv": "Träna med övningsfrågor",
+  "en": "Practise with study questions",
+  "text": "Spręskite mokomuosius klausimus"
+ },
+ {
+  "sv": "Upplev trafiksituationer",
+  "en": "Explore traffic situations",
+  "text": "Išbandykite eismo situacijas"
+ },
+ {
+  "sv": "Din statistik",
+  "en": "Your statistics",
+  "text": "Jūsų statistika"
+ },
+ {
+  "sv": "Följ din utveckling",
+  "en": "Track your progress",
+  "text": "Stebėkite savo pažangą"
+ },
+ {
+  "sv": "Din streak",
+  "en": "Your streak",
+  "text": "Jūsų serija"
+ },
+ {
+  "sv": "dag",
+  "en": "day",
+  "text": "diena"
+ },
+ {
+  "sv": "dagar",
+  "en": "days",
+  "text": "d."
+ },
+ {
+  "sv": "Din nivå",
+  "en": "Your level",
+  "text": "Jūsų lygis"
+ },
+ {
+  "sv": "Börja idag",
+  "en": "Start today",
+  "text": "Pradėkite šiandien"
+ },
+ {
+  "sv": "Senast öppnad",
+  "en": "Opened last",
+  "text": "Paskutinį kartą atverta"
+ },
+ {
+  "sv": "3D-körsimulatorn är under utveckling.",
+  "en": "The 3D driving simulator is in development.",
+  "text": "3D vairavimo simuliatorius dar kuriamas."
+ },
+ {
+  "sv": "Redan nu kan du träna på korsningar och se trafikreglerna i praktiken.",
+  "en": "You can already practise junctions and see the road rules in action.",
+  "text": "Jau dabar galite mokytis važiuoti per sankryžas ir pamatyti, kaip taisyklės taikomos praktiškai."
+ },
+ {
+  "sv": "Lektioner i 3D-spelet",
+  "en": "Lessons in the 3D game",
+  "text": "Pamokos 3D žaidime"
+ },
+ {
+  "sv": "Bilder från spelet.",
+  "en": "Pictures from the game.",
+  "text": "Žaidimo vaizdai."
+ },
+ {
+  "sv": "Support",
+  "en": "Support",
+  "text": "Pagalba"
+ },
+ {
+  "sv": "Om oss",
+  "en": "About",
+  "text": "Apie mus"
+ },
+ {
+  "sv": "God morgon",
+  "en": "Good morning",
+  "text": "Labas rytas"
+ },
+ {
+  "sv": "Hej",
+  "en": "Hi",
+  "text": "Sveiki"
+ },
+ {
+  "sv": "God kväll",
+  "en": "Good evening",
+  "text": "Labas vakaras"
+ },
+ {
+  "sv": "Vad vill du bli kallad?",
+  "en": "What would you like to be called?",
+  "text": "Kaip į jus kreiptis?"
+ },
+ {
+  "sv": "Börja här",
+  "en": "Start here",
+  "text": "Pradėkite čia"
+ },
+ {
+  "sv": "Tio frågor tar ett par minuter. Efter varje svar får du förklaringen och en länk till regeln den bygger på.",
+  "en": "Ten questions take a couple of minutes. After each answer you get the explanation and a link to the rule behind it.",
+  "text": "Dešimčiai klausimų užteks poros minučių. Po kiekvieno atsakymo gausite paaiškinimą ir nuorodą į atitinkamą taisyklę."
+ },
+ {
+  "sv": "Starta din första runda",
+  "en": "Start your first round",
+  "text": "Pradėti pirmą etapą"
+ },
+ {
+  "sv": "Din väg till körkortet visas här när du har svarat på några frågor.",
+  "en": "Your road to the licence appears here once you have answered a few questions.",
+  "text": "Atsakę į kelis klausimus, čia pamatysite savo kelią į vairuotojo pažymėjimą."
+ },
+ {
+  "sv": "dag i rad",
+  "en": "day in a row",
+  "text": "diena iš eilės"
+ },
+ {
+  "sv": "dagar i rad",
+  "en": "days in a row",
+  "text": "d. iš eilės"
+ },
+ {
+  "sv": "Ingen svit än",
+  "en": "No streak yet",
+  "text": "Serijos dar nėra"
+ },
+ {
+  "sv": "Dagens mål",
+  "en": "Today's goal",
+  "text": "Dienos tikslas"
+ },
+ {
+  "sv": "Klart för idag",
+  "en": "Done for today",
+  "text": "Šiandien baigta"
+ },
+ {
+  "sv": "Om frågorna",
+  "en": "About the questions",
+  "text": "Apie klausimus"
+ },
+ {
+  "sv": "{q} frågor byggda på {f} faktaposter från {s} källor hos Transportstyrelsen, Trafikverket och svensk lag. Varje svar länkar till sin källa.",
+  "en": "{q} questions built on {f} rule facts from {s} sources at Transportstyrelsen, Trafikverket and Swedish law. Every answer links to its source.",
+  "text": "Klausimų: {q}. Jie parengti remiantis faktais ({f}) iš Transportstyrelsen, Trafikverket ir Švedijos teisės aktų. Šaltinių: {s}. Prie kiekvieno atsakymo yra nuoroda į šaltinį."
+ },
+ {
+  "sv": "Reglerna kontrollerades senast {d}.",
+  "en": "The rules were last checked on {d}.",
+  "text": "Taisyklės paskutinį kartą tikrintos {d}."
+ },
+ {
+  "sv": "Ingen fråga är ännu granskad av en människa. Det här är ett övningsspel, inte en officiell källa.",
+  "en": "No question has been reviewed by a human yet. This is a practice game, not an official source.",
+  "text": "Nė vieno klausimo dar neperžiūrėjo žmogus. Šis mokomasis žaidimas nėra oficialus šaltinis."
+ },
+ {
+  "sv": "Hittat en fel fråga? Rapportera den",
+  "en": "Found a wrong question? Report it",
+  "text": "Radote klaidingą klausimą? Praneškite"
+ },
+ {
+  "sv": "Namnet följer med din e-post till alla enheter.",
+  "en": "Your name follows your email to every device.",
+  "text": "Visuose įrenginiuose prisijungę tuo pačiu el. paštu matysite tą patį vardą."
+ },
+ {
+  "sv": "Framstegen sparas bara i den här webbläsaren – rensar du den försvinner de.",
+  "en": "Progress is saved only in this browser – clearing it erases everything.",
+  "text": "Pažanga saugoma tik šioje naršyklėje. Išvalę naršyklės duomenis ją prarasite."
+ },
+ {
+  "sv": "Logga in för att spara dem",
+  "en": "Sign in to keep them",
+  "text": "Prisijunkite, kad išsaugotumėte pažangą"
+ },
+ {
+  "sv": "Synkat",
+  "en": "Synced",
+  "text": "Sinchronizuota"
+ },
+ {
+  "sv": "Inte synkad ännu",
+  "en": "Not synced yet",
+  "text": "Dar nesinchronizuota"
+ },
+ {
+  "sv": "Meddelanden",
+  "en": "Messages",
+  "text": "Žinutės"
+ },
+ {
+  "sv": "Din väg till körkortet",
+  "en": "Your road to the licence",
+  "text": "Jūsų kelias į vairuotojo pažymėjimą"
+ },
+ {
+  "sv": "Svara på fler frågor, så visas din chans här.",
+  "en": "Answer a few more questions and your chance appears here.",
+  "text": "Atsakykite į daugiau klausimų ir čia matysite tikimybę išlaikyti."
+ },
+ {
+  "sv": "frågor kvar",
+  "en": "questions to go",
+  "text": "klaus. liko"
+ },
+ {
+  "sv": "Grov uppskattning från dina svar i appen. Den säger inget om det riktiga provet.",
+  "en": "A rough estimate from your answers in this app. It says nothing about the real test.",
+  "text": "Apytikslis vertinimas pagal jūsų atsakymus programėlėje. Iš jo negalima spręsti apie tikrąjį egzaminą."
+ },
+ {
+  "sv": "Provets fem områden",
+  "en": "The five areas of the test",
+  "text": "Penkios egzamino temos"
+ },
+ {
+  "sv": "för lite data",
+  "en": "not enough data",
+  "text": "per mažai duomenų"
+ },
+ {
+  "sv": "svar",
+  "en": "answers",
+  "text": "atsakymas"
+ },
+ {
+  "sv": "svar",
+  "en": "answer",
+  "text": "ats."
+ },
+ {
+  "sv": "{n} av {m} frågor övade",
+  "en": "{n} of {m} questions practised",
+  "text": "Išbandyta klausimų: {n} iš {m}"
+ },
+ {
+  "sv": "Läget",
+  "en": "Now",
+  "text": "Būklė"
+ },
+ {
+  "sv": "Områden",
+  "en": "Areas",
+  "text": "Temos"
+ },
+ {
+  "sv": "Övning",
+  "en": "Practice",
+  "text": "Treniruotė"
+ },
+ {
+  "sv": "Om du gjorde Provläge i dag",
+  "en": "If you took the practice test today",
+  "text": "Jei šiandien laikytumėte bandomąjį egzaminą"
+ },
+ {
+  "sv": "Ungefär",
+  "en": "About",
+  "text": "Apie"
+ },
+ {
+  "sv": "av {t} rätt",
+  "en": "of {t} right",
+  "text": "iš {t} teisingai"
+ },
+ {
+  "sv": "Godkänt",
+  "en": "Pass",
+  "text": "Išlaikyta"
+ },
+ {
+  "sv": "{n} rätt till, så når du gränsen.",
+  "en": "{n} more right answers and you reach the pass line.",
+  "text": "Iki išlaikymo ribos trūksta teisingų atsakymų: {n}."
+ },
+ {
+  "sv": "Du ligger på eller över gränsen.",
+  "en": "You are at or above the pass line.",
+  "text": "Pasiekėte arba viršijote išlaikymo ribą."
+ },
+ {
+  "sv": "Träna det här härnäst",
+  "en": "Practise this next",
+  "text": "Ko mokytis toliau"
+ },
+ {
+  "sv": "Ditt svagaste område just nu.",
+  "en": "Your weakest area right now.",
+  "text": "Ši tema jums dabar sunkiausia."
+ },
+ {
+  "sv": "Svara på fler frågor, så visas ditt svagaste område här.",
+  "en": "Answer more questions and your weakest area appears here.",
+  "text": "Atsakykite į daugiau klausimų ir čia pamatysite, kuri tema jums sunkiausia."
+ },
+ {
+  "sv": "Starta svagpunktsträning",
+  "en": "Start weak-spot training",
+  "text": "Lavinti silpnas vietas"
+ },
+ {
+  "sv": "Så stor del av frågorna bedöms du klara, svagast först. Strecket är provets gräns, 80 %.",
+  "en": "The share of the questions you are estimated to get right, weakest first. The mark is the pass line of the test, 80%.",
+  "text": "Numatoma, į kokią dalį klausimų atsakytumėte teisingai. Pirmiausia rodomos sunkiausios temos. Linija žymi egzamino išlaikymo ribą – 80 %."
+ },
+ {
+  "sv": "I rad",
+  "en": "Streak",
+  "text": "Iš eilės"
+ },
+ {
+  "sv": "Dina övningsdagar",
+  "en": "Your practice days",
+  "text": "Jūsų mokymosi dienos"
+ },
+ {
+  "sv": "De senaste fem veckorna, från dina svar på teorifrågorna.",
+  "en": "The last five weeks, from your answers to the theory questions.",
+  "text": "Pastarosios penkios savaitės pagal jūsų atsakymus į teorijos klausimus."
+ },
+ {
+  "sv": "inget sparat",
+  "en": "nothing saved",
+  "text": "nieko neišsaugota"
+ },
+ {
+  "sv": "Svagast just nu",
+  "en": "Weakest right now",
+  "text": "Dabar sunkiausia"
+ },
+ {
+  "sv": "Svagast",
+  "en": "Weakest",
+  "text": "Sunkiausia"
+ },
+ {
+  "sv": "Nyss börjat",
+  "en": "Just started",
+  "text": "Ką tik pradėjote"
+ },
+ {
+  "sv": "På gång",
+  "en": "Getting there",
+  "text": "Judate pirmyn"
+ },
+ {
+  "sv": "Halvvägs",
+  "en": "Halfway",
+  "text": "Pusiaukelė"
+ },
+ {
+  "sv": "Nästan klar",
+  "en": "Nearly ready",
+  "text": "Beveik pasiruošėte"
+ },
+ {
+  "sv": "Redo för provet",
+  "en": "Ready for the test",
+  "text": "Pasiruošėte egzaminui"
+ },
+ {
+  "sv": "Trafikskola",
+  "en": "Driving school",
+  "text": "Vairavimo mokykla"
+ },
+ {
+  "sv": "Logga in först, så kan du dela din övning med en trafikskola.",
+  "en": "Sign in first to share your practice with a driving school.",
+  "text": "Pirmiausia prisijunkite, tada galėsite dalytis mokymosi duomenimis su vairavimo mokykla."
+ },
+ {
+  "sv": "Ingen trafikskola ser din övning.",
+  "en": "No driving school can see your practice.",
+  "text": "Jokia vairavimo mokykla nemato jūsų mokymosi duomenų."
+ },
+ {
+  "sv": "Har du fått en kod av din trafikskola?",
+  "en": "Did your driving school give you a code?",
+  "text": "Ar gavote kodą iš vairavimo mokyklos?"
+ },
+ {
+  "sv": "Kod",
+  "en": "Code",
+  "text": "Kodas"
+ },
+ {
+  "sv": "Anslut",
+  "en": "Connect",
+  "text": "Prisijungti"
+ },
+ {
+  "sv": "Delas sedan",
+  "en": "Shared since",
+  "text": "Dalijamasi nuo"
+ },
+ {
+  "sv": "Koppla från",
+  "en": "Disconnect",
+  "text": "Atsijungti"
+ },
+ {
+  "sv": "Frånkopplad",
+  "en": "Disconnected",
+  "text": "Atsijungta"
+ },
+ {
+  "sv": "Dela din övning med skolan som gav dig koden?",
+  "en": "Share your practice with the school that gave you this code?",
+  "text": "Ar dalytis jūsų mokymosi duomenimis su kodą išdavusia mokykla?"
+ },
+ {
+  "sv": "Skolan kommer att se:",
+  "en": "The school will see:",
+  "text": "Mokykla matys:"
+ },
+ {
+  "sv": "Namnet du valt",
+  "en": "The name you chose",
+  "text": "Jūsų pasirinktą vardą"
+ },
+ {
+  "sv": "Hur nära provet du är, totalt och per område",
+  "en": "How close to the test you are, in total and per area",
+  "text": "Kiek esate pasiruošę egzaminui apskritai ir pagal kiekvieną temą"
+ },
+ {
+  "sv": "Hur mycket du övat och när du senast övade",
+  "en": "How much you have practised and when you last did",
+  "text": "Kiek mokėtės ir kada mokėtės paskutinį kartą"
+ },
+ {
+  "sv": "Skolan ser inte:",
+  "en": "The school will not see:",
+  "text": "Mokykla nematys:"
+ },
+ {
+  "sv": "Dina enskilda svar",
+  "en": "Your individual answers",
+  "text": "Atskirų jūsų atsakymų"
+ },
+ {
+  "sv": "Din e-postadress",
+  "en": "Your email address",
+  "text": "Jūsų el. pašto adreso"
+ },
+ {
+  "sv": "Dina Provläge-resultat, om du inte själv väljer att dela dem",
+  "en": "Your Provläge results, unless you choose to share them",
+  "text": "Jūsų bandomųjų egzaminų rezultatų, nebent patys nuspręsite jais dalytis"
+ },
+ {
+  "sv": "Du kan koppla från när du vill. Det stoppar insynen framåt, men skolan kan redan ha antecknat det den hunnit se.",
+  "en": "You can disconnect whenever you like. That stops future access, but the school may already have written down what it saw.",
+  "text": "Galite bet kada atsijungti. Tuomet mokykla nebeturės prieigos, tačiau ji jau gali būti užsirašiusi tai, ką spėjo pamatyti."
+ },
+ {
+  "sv": "Är det en personalkod går du med i skolan som lärare. Då delas inte din övning.",
+  "en": "If this is a staff code, you join the school as a teacher. Your practice is then not shared.",
+  "text": "Jei tai darbuotojo kodas, prie mokyklos prisijungsite kaip mokytojas. Tuomet jūsų mokymosi duomenimis nebus dalijamasi."
+ },
+ {
+  "sv": "Ja, dela",
+  "en": "Yes, share",
+  "text": "Taip, dalytis"
+ },
+ {
+  "sv": "Avbryt",
+  "en": "Cancel",
+  "text": "Atšaukti"
+ },
+ {
+  "sv": "Siffrorna kommer från din övning i appen. De är ingen bedömning och inget prov.",
+  "en": "The figures come from your practice in the app. They are not an assessment and not a test.",
+  "text": "Skaičiai pagrįsti jūsų mokymusi programėlėje. Tai nėra vertinimas ar egzaminas."
+ },
+ {
+  "sv": "Vem har tittat",
+  "en": "Who has looked",
+  "text": "Kas peržiūrėjo"
+ },
+ {
+  "sv": "Ingen har öppnat din profil än.",
+  "en": "Nobody has opened your profile yet.",
+  "text": "Jūsų profilio dar niekas neatvėrė."
+ },
+ {
+  "sv": "öppnade din profil",
+  "en": "opened your profile",
+  "text": "atvėrė jūsų profilį"
+ },
+ {
+  "sv": "såg dina Provläge-resultat",
+  "en": "saw your Provläge results",
+  "text": "peržiūrėjo jūsų bandomųjų egzaminų rezultatus"
+ },
+ {
+  "sv": "du började dela dina Provläge-resultat",
+  "en": "you started sharing your Provläge results",
+  "text": "pradėjote dalytis bandomųjų egzaminų rezultatais"
+ },
+ {
+  "sv": "du slutade dela dina Provläge-resultat",
+  "en": "you stopped sharing your Provläge results",
+  "text": "nustojote dalytis bandomųjų egzaminų rezultatais"
+ },
+ {
+  "sv": "Du delar dina Provläge-resultat med skolan.",
+  "en": "You share your Provläge results with the school.",
+  "text": "Su mokykla dalijatės bandomųjų egzaminų rezultatais."
+ },
+ {
+  "sv": "Dina Provläge-resultat delas inte med skolan.",
+  "en": "Your Provläge results are not shared with the school.",
+  "text": "Su mokykla nesidalijate bandomųjų egzaminų rezultatais."
+ },
+ {
+  "sv": "Dela Provläge-resultat",
+  "en": "Share Provläge results",
+  "text": "Dalytis bandomųjų egzaminų rezultatais"
+ },
+ {
+  "sv": "Sluta dela",
+  "en": "Stop sharing",
+  "text": "Nebesidalyti"
+ },
+ {
+  "sv": "skickade en kommentar",
+  "en": "sent you a note",
+  "text": "atsiuntė komentarą"
+ },
+ {
+  "sv": "gav dig en uppgift",
+  "en": "gave you a task",
+  "text": "skyrė jums užduotį"
+ },
+ {
+  "sv": "du gav tillgång",
+  "en": "you granted access",
+  "text": "suteikėte prieigą"
+ },
+ {
+  "sv": "du drog tillbaka tillgången",
+  "en": "you withdrew access",
+  "text": "atšaukėte prieigą"
+ },
+ {
+  "sv": "Från din trafikskola",
+  "en": "From your driving school",
+  "text": "Iš jūsų vairavimo mokyklos"
+ },
+ {
+  "sv": "Inga meddelanden.",
+  "en": "No messages.",
+  "text": "Žinučių nėra."
+ },
+ {
+  "sv": "Koden fungerar inte. Kontrollera att du skrivit rätt.",
+  "en": "That code does not work. Check that you typed it correctly.",
+  "text": "Kodas neveikia. Patikrinkite, ar įvedėte teisingai."
+ },
+ {
+  "sv": "För många försök. Vänta en stund och prova igen.",
+  "en": "Too many attempts. Wait a while and try again.",
+  "text": "Per daug bandymų. Šiek tiek palaukite ir bandykite dar kartą."
+ },
+ {
+  "sv": "Logga in först för att se dina meddelanden.",
+  "en": "Sign in first to see your messages.",
+  "text": "Norėdami matyti žinutes, pirmiausia prisijunkite."
+ },
+ {
+  "sv": "Ingen trafikskola att skicka meddelanden till än. Anslut en under \"Trafikskola\".",
+  "en": "No driving school to message yet. Connect one under \"Driving school\".",
+  "text": "Dar nėra vairavimo mokyklos, kuriai galėtumėte rašyti. Prisijunkite prie jos skiltyje „Vairavimo mokykla“."
+ },
+ {
+  "sv": "Vilken trafikskola?",
+  "en": "Which driving school?",
+  "text": "Kuri vairavimo mokykla?"
+ },
+ {
+  "sv": "Meddelanden sparas och kan läsas av skolan och av oss som driver appen. Det är inte end-to-end-krypterat.",
+  "en": "Messages are stored and can be read by the school and by us as the operator. This is not end-to-end encrypted.",
+  "text": "Žinutės saugomos. Jas gali skaityti mokykla ir mes, programėlės valdytojai. Ištisinis šifravimas netaikomas."
+ },
+ {
+  "sv": "Du kan rapportera ett meddelande utan att be om lov.",
+  "en": "You can report a message without asking permission.",
+  "text": "Apie žinutę galite pranešti neprašydami leidimo."
+ },
+ {
+  "sv": "Inga meddelanden än. Skriv det första.",
+  "en": "No messages yet. Write the first one.",
+  "text": "Žinučių dar nėra. Parašykite pirmąją."
+ },
+ {
+  "sv": "Skriv ett meddelande…",
+  "en": "Write a message…",
+  "text": "Rašykite žinutę…"
+ },
+ {
+  "sv": "Skicka",
+  "en": "Send",
+  "text": "Siųsti"
+ },
+ {
+  "sv": "läst",
+  "en": "seen",
+  "text": "perskaityta"
+ },
+ {
+  "sv": "Rapportera",
+  "en": "Report",
+  "text": "Pranešti"
+ },
+ {
+  "sv": "Anledning",
+  "en": "Reason",
+  "text": "Priežastis"
+ },
+ {
+  "sv": "Trakasserier",
+  "en": "Harassment",
+  "text": "Priekabiavimas"
+ },
+ {
+  "sv": "Olämpligt innehåll",
+  "en": "Inappropriate content",
+  "text": "Netinkamas turinys"
+ },
+ {
+  "sv": "Skräppost",
+  "en": "Spam",
+  "text": "Šlamštas"
+ },
+ {
+  "sv": "Annat",
+  "en": "Other",
+  "text": "Kita"
+ },
+ {
+  "sv": "Berätta kort vad som hände",
+  "en": "Briefly describe what happened",
+  "text": "Trumpai aprašykite, kas nutiko"
+ },
+ {
+  "sv": "Krävs för att skicka in rapporten",
+  "en": "Required to submit the report",
+  "text": "Būtina užpildyti norint išsiųsti pranešimą"
+ },
+ {
+  "sv": "Skicka rapport",
+  "en": "Send report",
+  "text": "Siųsti pranešimą"
+ },
+ {
+  "sv": "Rapporten är skickad.",
+  "en": "The report has been sent.",
+  "text": "Pranešimas išsiųstas."
+ },
+ {
+  "sv": "Meddelandet kunde inte skickas.",
+  "en": "The message could not be sent.",
+  "text": "Žinutės išsiųsti nepavyko."
+ },
+ {
+  "sv": "För många meddelanden på kort tid. Vänta en stund.",
+  "en": "Too many messages in a short time. Wait a moment.",
+  "text": "Per trumpą laiką išsiųsta per daug žinučių. Šiek tiek palaukite."
+ },
+ {
+  "sv": "Den här konversationen är inte längre tillgänglig.",
+  "en": "This conversation is no longer available.",
+  "text": "Šis pokalbis nebepasiekiamas."
+ },
+ {
+  "sv": "Du har inte tillgång till det.",
+  "en": "You do not have access to that.",
+  "text": "Neturite prieigos."
+ },
+ {
+  "sv": "Det här går inte att använda just nu.",
+  "en": "This cannot be used right now.",
+  "text": "Ši funkcija šiuo metu neveikia."
+ },
+ {
+  "sv": "Ingen kontakt med servern. Försök igen.",
+  "en": "Cannot reach the server. Try again.",
+  "text": "Nėra ryšio su serveriu. Bandykite dar kartą."
+ },
+ {
+  "sv": "Du är utloggad. Logga in igen.",
+  "en": "You are signed out. Please sign in again.",
+  "text": "Atsijungėte. Prisijunkite iš naujo."
+ },
+ {
+  "sv": "Något gick fel på servern. Försök igen senare.",
+  "en": "Something went wrong on the server. Try again later.",
+  "text": "Serverio klaida. Bandykite vėliau."
+ },
+ {
+  "sv": "Öppna lärarvyn",
+  "en": "Open the teacher view",
+  "text": "Atverti mokytojo skiltį"
+ },
+ {
+  "sv": "Lärarvy",
+  "en": "Teacher view",
+  "text": "Mokytojo skiltis"
+ },
+ {
+  "sv": "Jag är trafiklärare",
+  "en": "I am a driving instructor",
+  "text": "Dirbu vairavimo instruktoriumi"
+ },
+ {
+  "sv": "Skapa en trafikskola, eller gå med i en med en personalkod.",
+  "en": "Create a driving school, or join one with a staff code.",
+  "text": "Sukurkite vairavimo mokyklą arba prisijunkite prie esamos įvedę darbuotojo kodą."
+ },
+ {
+  "sv": "Skolans namn",
+  "en": "School name",
+  "text": "Mokyklos pavadinimas"
+ },
+ {
+  "sv": "Skapa skola",
+  "en": "Create school",
+  "text": "Sukurti mokyklą"
+ },
+ {
+  "sv": "Elever",
+  "en": "Learners",
+  "text": "Mokiniai"
+ },
+ {
+  "sv": "Snitt beredskap",
+  "en": "Average readiness",
+  "text": "Vidutinis pasirengimas"
+ },
+ {
+  "sv": "Redo för prov",
+  "en": "Ready for the test",
+  "text": "Pasiruošę egzaminui"
+ },
+ {
+  "sv": "Behöver stöd",
+  "en": "Needs support",
+  "text": "Reikia pagalbos"
+ },
+ {
+  "sv": "Mina elever",
+  "en": "My learners",
+  "text": "Mano mokiniai"
+ },
+ {
+  "sv": "Bjud in elev",
+  "en": "Invite a learner",
+  "text": "Pakviesti mokinį"
+ },
+ {
+  "sv": "Bjud in kollega",
+  "en": "Invite a colleague",
+  "text": "Pakviesti kolegą"
+ },
+ {
+  "sv": "Ge koden till eleven. Den visas bara en gång, gäller i 14 dagar och kan bara användas en gång.",
+  "en": "Give this code to the learner. It is shown once, lasts 14 days and works a single time.",
+  "text": "Perduokite kodą mokiniui. Jis rodomas tik kartą, galioja 14 dienų ir gali būti panaudotas tik vieną kartą."
+ },
+ {
+  "sv": "Ge koden till din kollega. Den visas bara en gång.",
+  "en": "Give this code to your colleague. It is shown once.",
+  "text": "Perduokite kodą kolegai. Jis rodomas tik vieną kartą."
+ },
+ {
+  "sv": "Ingen elev har anslutit än. Bjud in någon med en kod.",
+  "en": "No learner has connected yet. Invite one with a code.",
+  "text": "Dar neprisijungė nė vienas mokinys. Pakvieskite mokinį perduodami kodą."
+ },
+ {
+  "sv": "Provläge, rättade av servern",
+  "en": "Provläge, marked by the server",
+  "text": "Serveryje patikrinti bandomieji egzaminai"
+ },
+ {
+  "sv": "Eleven delar inte sina Provläge-resultat med skolan.",
+  "en": "The learner does not share their Provläge results with the school.",
+  "text": "Mokinys nesidalija bandomųjų egzaminų rezultatais su mokykla."
+ },
+ {
+  "sv": "Inga avslutade Provläge än.",
+  "en": "No finished Provläge yet.",
+  "text": "Dar nėra baigtų bandomųjų egzaminų."
+ },
+ {
+  "sv": "Rättade av servern, inte i elevens webbläsare. Ett övningsprov som liknar Trafikverkets teoriprov, inte det riktiga provet.",
+  "en": "Marked by the server, not in the learner's browser. A practice test similar to the official theory test, not the real one.",
+  "text": "Atsakymai tikrinami serveryje, o ne mokinio naršyklėje. Tai bandomasis egzaminas, panašus į Trafikverket teorijos egzaminą. Jis neatstoja tikrojo egzamino."
+ },
+ {
+  "sv": "Självrapporterad övning i appen, inte ett prov och ingen bedömning. Eleven rättar sina svar i sin egen webbläsare.",
+  "en": "Self-reported practice in the app, not a test and not an assessment. Learners mark their own answers in their own browser.",
+  "text": "Tai paties mokinio pateikti duomenys apie mokymąsi programėlėje. Tai nėra egzaminas ar vertinimas. Mokinys tikrina atsakymus savo naršyklėje."
+ },
+ {
+  "sv": "Kunskapsområden",
+  "en": "Knowledge areas",
+  "text": "Žinių sritys"
+ },
+ {
+  "sv": "Har inte övat än",
+  "en": "Has not practised yet",
+  "text": "Dar nesimokė"
+ },
+ {
+  "sv": "Senast aktiv",
+  "en": "Last active",
+  "text": "Paskutinė veikla"
+ },
+ {
+  "sv": "Redo",
+  "en": "Ready",
+  "text": "Pasiruošęs"
+ },
+ {
+  "sv": "Pågår",
+  "en": "In progress",
+  "text": "Mokosi"
+ },
+ {
+  "sv": "Inaktiv",
+  "en": "Inactive",
+  "text": "Neaktyvus"
+ },
+ {
+  "sv": "Tilldela uppgift",
+  "en": "Assign a task",
+  "text": "Skirti užduotį"
+ },
+ {
+  "sv": "Träna",
+  "en": "Practise",
+  "text": "Treniruotis"
+ },
+ {
+  "sv": "Gör ett provtest",
+  "en": "Take a practice test",
+  "text": "Atlikti bandomąjį testą"
+ },
+ {
+  "sv": "Korsningsutmaningen",
+  "en": "The intersection challenge",
+  "text": "Sankryžų iššūkis"
+ },
+ {
+  "sv": "Svagaste område",
+  "en": "Weakest area",
+  "text": "Sunkiausia tema"
+ },
+ {
+  "sv": "Anteckning till eleven",
+  "en": "Note to the learner",
+  "text": "Pastaba mokiniui"
+ },
+ {
+  "sv": "T.ex. Fokusera på väjningsplikt före nästa lektion…",
+  "en": "E.g. Focus on giving way before the next lesson…",
+  "text": "Pvz., iki kitos pamokos pasikartokite, kada privalote duoti kelią…"
+ },
+ {
+  "sv": "Skickat.",
+  "en": "Sent.",
+  "text": "Išsiųsta."
+ },
+ {
+  "sv": "Eleven ser varje gång du öppnar profilen.",
+  "en": "The learner sees every time you open their profile.",
+  "text": "Mokinys mato kiekvieną kartą, kai atveriate jo profilį."
+ },
+ {
+  "sv": "Tillbaka till appen",
+  "en": "Back to the app",
+  "text": "Grįžti į programėlę"
+ },
+ {
+  "sv": "Välj en elev i listan.",
+  "en": "Pick a learner from the list.",
+  "text": "Pasirinkite mokinį iš sąrašo."
+ },
+ {
+  "sv": "Konto och synk",
+  "en": "Account and sync",
+  "text": "Paskyra ir sinchronizavimas"
+ },
+ {
+  "sv": "Konto och synk är inte påslaget i den här versionen. Dina framsteg sparas bara i den här webbläsaren.",
+  "en": "Account and sync are not enabled in this version. Your progress is saved only in this browser.",
+  "text": "Šioje versijoje paskyros ir sinchronizavimo funkcijos neįjungtos. Pažanga saugoma tik šioje naršyklėje."
+ },
+ {
+  "sv": "Logga in med din e-post för att spara dina framsteg och använda dem på flera enheter. Inget lösenord: du får en inloggningslänk.",
+  "en": "Sign in with your email to save your progress and use it on several devices. No password: you get a sign-in link.",
+  "text": "Prisijunkite el. pašto adresu, kad galėtumėte išsaugoti pažangą ir tęsti mokymąsi kituose įrenginiuose. Slaptažodžio nereikia – gausite prisijungimo nuorodą."
+ },
+ {
+  "sv": "Vi sparar din e-postadress, namnet du väljer, din inlärningsdata (svar, nivå per ämne och när fakta ska repeteras) och dina Provläge-resultat. Ansluter du till en trafikskola sparar vi även kopplingen, det skolan skickar till dig och när den tittar. Du kan ta bort den synkade datan här när som helst.",
+  "en": "We store your email address, the name you choose, your learning data (answers, level per topic and when facts are due for review) and your Provläge results. If you connect to a driving school, we also store the link, what the school sends you and when it looks. You can delete the synced data here at any time.",
+  "text": "Saugome jūsų el. pašto adresą, pasirinktą vardą, mokymosi duomenis (atsakymus, kiekvienos temos žinių lygį ir kada kartoti faktus) bei bandomųjų egzaminų rezultatus. Jei prisijungsite prie vairavimo mokyklos, taip pat saugosime informaciją apie šį ryšį, tai, ką mokykla jums siunčia, ir kada ji peržiūri jūsų duomenis. Sinchronizuotus duomenis čia galite bet kada ištrinti."
+ },
+ {
+  "sv": "E-postadress",
+  "en": "Email address",
+  "text": "El. pašto adresas"
+ },
+ {
+  "sv": "Skicka inloggningslänk",
+  "en": "Send sign-in link",
+  "text": "Siųsti prisijungimo nuorodą"
+ },
+ {
+  "sv": "Skickar…",
+  "en": "Sending…",
+  "text": "Siunčiama…"
+ },
+ {
+  "sv": "Vänta {s} s",
+  "en": "Wait {s} s",
+  "text": "Palaukite {s} s"
+ },
+ {
+  "sv": "Vi har skickat ett mejl med en inloggningslänk till",
+  "en": "We sent an email with a sign-in link to",
+  "text": "Laišką su prisijungimo nuoroda išsiuntėme adresu"
+ },
+ {
+  "sv": "Öppna länken i mejlet på den här enheten. Hittar du inget mejl, titta i skräpposten.",
+  "en": "Open the link in the email on this device. If you cannot find it, check your spam folder.",
+  "text": "Šiame įrenginyje atverkite laiške gautą nuorodą. Jei laiško nerandate, patikrinkite šlamšto aplanką."
+ },
+ {
+  "sv": "Innehåller mejlet en kod i stället?",
+  "en": "Does the email contain a code instead?",
+  "text": "Vietoj nuorodos laiške gavote kodą?"
+ },
+ {
+  "sv": "Logga in?",
+  "en": "Sign in?",
+  "text": "Prisijungti?"
+ },
+ {
+  "sv": "Logga in som",
+  "en": "Sign in as",
+  "text": "Prisijungti kaip"
+ },
+ {
+  "sv": "Dina framsteg i den här webbläsaren slås ihop med det kontot. Logga bara in om du själv bad om länken.",
+  "en": "Your progress in this browser will be merged into that account. Only continue if you asked for the link yourself.",
+  "text": "Šioje naršyklėje išsaugota pažanga bus sujungta su šios paskyros pažanga. Prisijunkite tik jei patys prašėte nuorodos."
+ },
+ {
+  "sv": "Ja, logga in",
+  "en": "Yes, sign in",
+  "text": "Taip, prisijungti"
+ },
+ {
+  "sv": "Nej, avbryt",
+  "en": "No, cancel",
+  "text": "Ne, atšaukti"
+ },
+ {
+  "sv": "Använd en annan e-postadress",
+  "en": "Use a different email address",
+  "text": "Naudoti kitą el. pašto adresą"
+ },
+ {
+  "sv": "Inloggad som",
+  "en": "Signed in as",
+  "text": "Prisijungta kaip"
+ },
+ {
+  "sv": "Namn",
+  "en": "Name",
+  "text": "Vardas"
+ },
+ {
+  "sv": "Visas för dig, och för din trafikskola om du ansluter till en. 2–30 tecken: bokstäver, siffror, mellanslag, bindestreck, apostrof och punkt.",
+  "en": "Shown to you, and to your driving school if you connect to one. 2–30 characters: letters, digits, spaces, hyphens, apostrophes and periods.",
+  "text": "Vardą matysite jūs ir vairavimo mokykla, jei prie jos prisijungsite. 2–30 ženklų. Galimos raidės, skaitmenys, tarpai, brūkšneliai, apostrofai ir taškai."
+ },
+ {
+  "sv": "Spara namn",
+  "en": "Save name",
+  "text": "Išsaugoti vardą"
+ },
+ {
+  "sv": "Hoppa över",
+  "en": "Skip",
+  "text": "Praleisti"
+ },
+ {
+  "sv": "Byt namn",
+  "en": "Change name",
+  "text": "Keisti vardą"
+ },
+ {
+  "sv": "Ta bort namnet",
+  "en": "Remove name",
+  "text": "Pašalinti vardą"
+ },
+ {
+  "sv": "Namnet är sparat.",
+  "en": "Your name is saved.",
+  "text": "Vardas išsaugotas."
+ },
+ {
+  "sv": "Namnet är borttaget.",
+  "en": "Your name has been removed.",
+  "text": "Vardas pašalintas."
+ },
+ {
+  "sv": "Skriv ett namn.",
+  "en": "Please enter a name.",
+  "text": "Įrašykite vardą."
+ },
+ {
+  "sv": "Minst 2 tecken.",
+  "en": "At least 2 characters.",
+  "text": "Bent 2 ženklai."
+ },
+ {
+  "sv": "Högst 30 tecken.",
+  "en": "At most 30 characters.",
+  "text": "Ne daugiau kaip 30 ženklų."
+ },
+ {
+  "sv": "Bara bokstäver, siffror, mellanslag, bindestreck, apostrof och punkt.",
+  "en": "Only letters, digits, spaces, hyphens, apostrophes and periods.",
+  "text": "Galimos tik raidės, skaitmenys, tarpai, brūkšneliai, apostrofai ir taškai."
+ },
+ {
+  "sv": "Namnet måste innehålla minst en bokstav.",
+  "en": "The name needs at least one letter.",
+  "text": "Varde turi būti bent viena raidė."
+ },
+ {
+  "sv": "För många punkter.",
+  "en": "Too many periods.",
+  "text": "Per daug taškų."
+ },
+ {
+  "sv": "Det namnet är reserverat. Välj ett annat.",
+  "en": "That name is reserved. Please pick another.",
+  "text": "Šis vardas rezervuotas. Pasirinkite kitą."
+ },
+ {
+  "sv": "Namnet innehåller osynliga tecken. Ta bort dem.",
+  "en": "The name contains invisible characters. Please remove them.",
+  "text": "Varde yra nematomų ženklų. Pašalinkite juos."
+ },
+ {
+  "sv": "Servern godkände inte namnet.",
+  "en": "The server did not accept that name.",
+  "text": "Serveris vardo nepriėmė."
+ },
+ {
+  "sv": "Synka nu",
+  "en": "Sync now",
+  "text": "Sinchronizuoti dabar"
+ },
+ {
+  "sv": "Synkar…",
+  "en": "Syncing…",
+  "text": "Sinchronizuojama…"
+ },
+ {
+  "sv": "Synkat.",
+  "en": "Synced.",
+  "text": "Sinchronizuota."
+ },
+ {
+  "sv": "Senast synkad",
+  "en": "Last synced",
+  "text": "Paskutinį kartą sinchronizuota"
+ },
+ {
+  "sv": "Inte synkad ännu.",
+  "en": "Not synced yet.",
+  "text": "Dar nesinchronizuota."
+ },
+ {
+  "sv": "Den här webbläsaren har någon annans framsteg",
+  "en": "This browser holds someone else's progress",
+  "text": "Šioje naršyklėje išsaugota kito žmogaus pažanga"
+ },
+ {
+  "sv": "De sparades från ett annat konto. Tar du bort dem här finns det som är synkat kvar i det kontot. Det som inte har synkats försvinner.",
+  "en": "It was saved from another account. If you remove it here, what was synced stays in that account. Anything not synced is lost.",
+  "text": "Ji išsaugota iš kitos paskyros. Jei čia ją ištrinsite, sinchronizuoti duomenys liks anoje paskyroje. Nesinchronizuotus duomenis prarasite."
+ },
+ {
+  "sv": "Ta bort och använd mina egna",
+  "en": "Remove it and use my own",
+  "text": "Ištrinti ir naudoti mano duomenis"
+ },
+ {
+  "sv": "Det är mina, lägg till dem i mitt konto",
+  "en": "It is mine, add it to my account",
+  "text": "Tai mano duomenys, pridėti prie mano paskyros"
+ },
+ {
+  "sv": "Logga ut",
+  "en": "Sign out",
+  "text": "Atsijungti"
+ },
+ {
+  "sv": "Dina framsteg stannar kvar i den här webbläsaren.",
+  "en": "Your progress stays in this browser.",
+  "text": "Jūsų pažanga liks šioje naršyklėje."
+ },
+ {
+  "sv": "Ta bort synkade data",
+  "en": "Delete synced data",
+  "text": "Ištrinti sinchronizuotus duomenis"
+ },
+ {
+  "sv": "Ta bort den synkade kopian? Dina framsteg i den här webbläsaren påverkas inte.",
+  "en": "Delete the synced copy? Your progress in this browser is not affected.",
+  "text": "Ištrinti sinchronizuotą kopiją? Jūsų pažanga šioje naršyklėje nepasikeis."
+ },
+ {
+  "sv": "Ja, ta bort",
+  "en": "Yes, delete",
+  "text": "Taip, ištrinti"
+ },
+ {
+  "sv": "Den synkade kopian är borttagen.",
+  "en": "The synced copy has been deleted.",
+  "text": "Sinchronizuota kopija ištrinta."
+ },
+ {
+  "sv": "Exportera mina uppgifter",
+  "en": "Export my data",
+  "text": "Eksportuoti mano duomenis"
+ },
+ {
+  "sv": "Hämtar…",
+  "en": "Exporting…",
+  "text": "Gaunama…"
+ },
+ {
+  "sv": "Laddar ner allt som är sparat om dig som en JSON-fil.",
+  "en": "Downloads everything stored about you as a JSON file.",
+  "text": "Visi apie jus išsaugoti duomenys atsisiunčiami kaip JSON failas."
+ },
+ {
+  "sv": "Filen är nedladdad.",
+  "en": "The file has been downloaded.",
+  "text": "Failas atsisiųstas."
+ },
+ {
+  "sv": "Radera mitt konto",
+  "en": "Delete my account",
+  "text": "Ištrinti mano paskyrą"
+ },
+ {
+  "sv": "Radera kontot permanent?",
+  "en": "Permanently delete your account?",
+  "text": "Visam laikui ištrinti paskyrą?"
+ },
+ {
+  "sv": "Detta tar bort ditt konto och allt som är kopplat till det på servern: inlärningsdata, kopplingar till körskolor, meddelanden. Går inte att ångra. Dina framsteg i den här webbläsaren påverkas inte.",
+  "en": "This removes your account and everything linked to it on the server: learning data, driving-school links, messages. This cannot be undone. Your progress in this browser is not affected.",
+  "text": "Bus ištrinta jūsų paskyra ir visi su ja susiję duomenys serveryje, įskaitant mokymosi duomenis, ryšius su vairavimo mokyklomis ir žinutes. Šio veiksmo atšaukti negalėsite. Jūsų pažanga šioje naršyklėje nepasikeis."
+ },
+ {
+  "sv": "Skriv",
+  "en": "Type",
+  "text": "Įveskite"
+ },
+ {
+  "sv": "RADERA",
+  "en": "DELETE",
+  "text": "IŠTRINTI"
+ },
+ {
+  "sv": "Radera permanent",
+  "en": "Delete permanently",
+  "text": "Ištrinti visam laikui"
+ },
+ {
+  "sv": "Raderar…",
+  "en": "Deleting…",
+  "text": "Trinama…"
+ },
+ {
+  "sv": "Det ordet stämmer inte. Skriv det exakt som visas.",
+  "en": "That word does not match. Type it exactly as shown.",
+  "text": "Žodis nesutampa. Įveskite jį tiksliai taip, kaip parodyta."
+ },
+ {
+  "sv": "Kontot är raderat.",
+  "en": "Your account has been deleted.",
+  "text": "Paskyra ištrinta."
+ },
+ {
+  "sv": "Framstegen här hör till ett annat konto. Välj under Konto vad som ska hända med dem.",
+  "en": "The progress here belongs to another account. Choose under Account what should happen to it.",
+  "text": "Čia išsaugota pažanga priklauso kitai paskyrai. Skiltyje „Paskyra“ pasirinkite, ką su ja daryti."
+ },
+ {
+  "sv": "Du äger en körskola som andra fortfarande är kopplade till. Lämna över ägarskapet, eller låt de andra koppla bort sig, innan du kan radera kontot.",
+  "en": "You own a driving school that others are still attached to. Transfer ownership, or let the others disconnect, before you can delete your account.",
+  "text": "Jums priklauso vairavimo mokykla, prie kurios vis dar prisijungę kiti žmonės. Prieš ištrindami paskyrą perduokite nuosavybės teises arba palaukite, kol kiti atsijungs."
+ },
+ {
+  "sv": "Kontrollera e-postadressen.",
+  "en": "Check the email address.",
+  "text": "Patikrinkite el. pašto adresą."
+ },
+ {
+  "sv": "Koden stämmer inte eller har gått ut.",
+  "en": "The code is wrong or has expired.",
+  "text": "Kodas neteisingas arba nebegalioja."
+ },
+ {
+  "sv": "Servern tog inte emot det.",
+  "en": "The server did not accept that.",
+  "text": "Serveris duomenų nepriėmė."
+ },
+ {
+  "sv": "Inloggningslänken har gått ut eller redan använts. Be om en ny.",
+  "en": "The sign-in link has expired or was already used. Request a new one.",
+  "text": "Prisijungimo nuoroda nebegalioja arba jau panaudota. Paprašykite naujos."
+ },
+ {
+  "sv": "För många försök. Vänta en stund och försök igen.",
+  "en": "Too many attempts. Wait a moment and try again.",
+  "text": "Per daug bandymų. Šiek tiek palaukite ir bandykite dar kartą."
+ },
+ {
+  "sv": "Appen har skickat så många mejl den får den här timmen. Det hjälper inte att försöka igen direkt – vänta en stund.",
+  "en": "The app has sent as many emails as it may this hour. Trying again right away will not help – wait a while.",
+  "text": "Programėlė jau išsiuntė visus šią valandą leidžiamus laiškus. Bandyti iš karto neverta – šiek tiek palaukite."
+ },
+ {
+  "sv": "Ingen kontakt med servern. Dina framsteg är kvar och synkas senare.",
+  "en": "Cannot reach the server. Your progress is kept and will sync later.",
+  "text": "Nėra ryšio su serveriu. Jūsų pažanga išsaugota ir bus sinchronizuota vėliau."
+ },
+ {
+  "sv": "Synken krockade med en annan enhet. Försök igen.",
+  "en": "The sync collided with another device. Try again.",
+  "text": "Sinchronizuojant kilo konfliktas su kitu įrenginiu. Bandykite dar kartą."
+ },
+ {
+  "sv": "Konto och synk är inte påslaget.",
+  "en": "Account and sync are not enabled.",
+  "text": "Paskyros ir sinchronizavimo funkcijos neįjungtos."
+ },
+ {
+  "sv": "Det här är redan avslutat.",
+  "en": "This is already closed.",
+  "text": "Jau baigta."
+ },
+ {
+  "sv": "Hittades inte.",
+  "en": "Not found.",
+  "text": "Nerasta."
+ },
+ {
+  "sv": "Högerregeln",
+  "en": "Right-hand rule",
+  "text": "Dešinės rankos taisyklė"
+ },
+ {
+  "sv": "Väjningsplikt & skyltar",
+  "en": "Giving way & signs",
+  "text": "Pareiga duoti kelią ir ženklai"
+ },
+ {
+  "sv": "Cirkulationsplats",
+  "en": "Roundabouts",
+  "text": "Žiedinė sankryža"
+ },
+ {
+  "sv": "Övergångsställe & cykel",
+  "en": "Crossings & cycling",
+  "text": "Pėsčiųjų perėjos ir dviračiai"
+ },
+ {
+  "sv": "Hastighet",
+  "en": "Speed",
+  "text": "Greitis"
+ },
+ {
+  "sv": "Alkohol",
+  "en": "Alcohol",
+  "text": "Alkoholis"
+ },
+ {
+  "sv": "Däck",
+  "en": "Tyres",
+  "text": "Padangos"
+ },
+ {
+  "sv": "Stanna & parkera",
+  "en": "Stopping & parking",
+  "text": "Sustojimas ir stovėjimas"
+ },
+ {
+  "sv": "Mobil i bilen",
+  "en": "Phone in the car",
+  "text": "Telefonas automobilyje"
+ },
+ {
+  "sv": "Utryckningsfordon",
+  "en": "Emergency vehicles",
+  "text": "Specialiosios transporto priemonės"
+ },
+ {
+  "sv": "Signaler & polis",
+  "en": "Signals & police",
+  "text": "Signalai ir policija"
+ },
+ {
+  "sv": "Vägmärken",
+  "en": "Road signs",
+  "text": "Kelio ženklai"
+ },
+ {
+  "sv": "Mästare på högerregeln 🏆",
+  "en": "Master of the right-hand rule 🏆",
+  "text": "Dešinės rankos taisyklės meistras 🏆"
+ },
+ {
+  "sv": "Trafikproffs",
+  "en": "Traffic pro",
+  "text": "Eismo žinovas"
+ },
+ {
+  "sv": "Körkortselev",
+  "en": "Driving student",
+  "text": "Būsimasis vairuotojas"
+ },
+ {
+  "sv": "Övningskörare",
+  "en": "Learner driver",
+  "text": "Besimokantis vairuoti"
+ },
+ {
+  "sv": "Nybörjare – du lär dig!",
+  "en": "Beginner – you are learning!",
+  "text": "Pradedantysis – jūs mokotės!"
+ },
+ {
+  "sv": "Fordonskännedom och manövrering",
+  "en": "Vehicle knowledge and manoeuvring",
+  "text": "Transporto priemonių sandara ir valdymas"
+ },
+ {
+  "sv": "Personliga förutsättningar",
+  "en": "Personal conditions",
+  "text": "Asmeninės vairuotojo savybės"
+ },
+ {
+  "sv": "Besiktning",
+  "en": "Vehicle inspection",
+  "text": "Techninė apžiūra"
+ },
+ {
+  "sv": "Last och passagerare",
+  "en": "Load and passengers",
+  "text": "Kroviniai ir keleiviai"
+ },
+ {
+  "sv": "Koppling och bogsering",
+  "en": "Coupling and towing",
+  "text": "Sukabinimas ir vilkimas"
+ },
+ {
+  "sv": "Trafikförsäkring och avställning",
+  "en": "Traffic insurance and deregistration",
+  "text": "Civilinės atsakomybės draudimas ir laikinas eksploatacijos sustabdymas"
+ },
+ {
+  "sv": "Ägarbyte",
+  "en": "Change of ownership",
+  "text": "Savininko pasikeitimas"
+ },
+ {
+  "sv": "Fordonsskatt",
+  "en": "Vehicle tax",
+  "text": "Transporto priemonės mokestis"
+ },
+ {
+  "sv": "Registreringsskyltar",
+  "en": "Number plates",
+  "text": "Valstybinio numerio ženklai"
+ },
+ {
+  "sv": "Sparsam körning",
+  "en": "Eco-driving",
+  "text": "Ekonomiškas vairavimas"
+ },
+ {
+  "sv": "Miljözoner",
+  "en": "Environmental zones",
+  "text": "Aplinkosaugos zonos"
+ },
+ {
+  "sv": "Buller och störande körning",
+  "en": "Noise and disturbing driving",
+  "text": "Triukšmas ir kitiems trukdantis vairavimas"
+ },
+ {
+  "sv": "Klimat och utsläpp",
+  "en": "Climate and emissions",
+  "text": "Klimatas ir išmetamieji teršalai"
+ },
+ {
+  "sv": "Luftkvalitet och partiklar",
+  "en": "Air quality and particles",
+  "text": "Oro kokybė ir kietosios dalelės"
+ },
+ {
+  "sv": "Hastighet och stoppsträcka",
+  "en": "Speed and stopping distance",
+  "text": "Greitis ir sustojimo kelias"
+ },
+ {
+  "sv": "Halka",
+  "en": "Slippery roads",
+  "text": "Slidi kelio danga"
+ },
+ {
+  "sv": "Bilbälte och barn",
+  "en": "Seat belts and children",
+  "text": "Saugos diržai ir vaikai"
+ },
+ {
+  "sv": "Avstånd till framförvarande",
+  "en": "Following distance",
+  "text": "Atstumas iki priekyje važiuojančios transporto priemonės"
+ },
+ {
+  "sv": "Anpassa hastigheten",
+  "en": "Adapting speed",
+  "text": "Greičio pasirinkimas pagal sąlygas"
+ },
+ {
+  "sv": "Mörker och sikt",
+  "en": "Darkness and visibility",
+  "text": "Tamsa ir matomumas"
+ },
+ {
+  "sv": "Företräde och väjningsplikt",
+  "en": "Priority and yielding",
+  "text": "Pirmumo teisė ir pareiga duoti kelią"
+ },
+ {
+  "sv": "Trafiksignaler",
+  "en": "Traffic lights",
+  "text": "Šviesoforų signalai"
+ },
+ {
+  "sv": "Övergångsställe och cykelpassage",
+  "en": "Pedestrian and cycle crossings",
+  "text": "Pėsčiųjų perėja ir dviračių tako sankirta su keliu"
+ },
+ {
+  "sv": "Hastighetsgränser",
+  "en": "Speed limits",
+  "text": "Greičio apribojimai"
+ },
+ {
+  "sv": "Motorväg",
+  "en": "Motorways",
+  "text": "Automagistralė"
+ },
+ {
+  "sv": "Omkörning och körfält",
+  "en": "Overtaking and lanes",
+  "text": "Lenkimas ir eismo juostos"
+ },
+ {
+  "sv": "Stannande och parkering",
+  "en": "Stopping and parking",
+  "text": "Sustojimas ir stovėjimas"
+ },
+ {
+  "sv": "Belysning",
+  "en": "Lighting",
+  "text": "Apšvietimas"
+ },
+ {
+  "sv": "Olycka",
+  "en": "Accidents",
+  "text": "Eismo įvykis"
+ },
+ {
+  "sv": "Signalering och manövrer",
+  "en": "Signalling and manoeuvres",
+  "text": "Signalų rodymas ir manevrai"
+ },
+ {
+  "sv": "Polisens anvisningar och kontroll",
+  "en": "Police directions and checks",
+  "text": "Policijos nurodymai ir patikros"
+ },
+ {
+  "sv": "Järnvägskorsning",
+  "en": "Railway crossings",
+  "text": "Geležinkelio pervaža"
+ },
+ {
+  "sv": "Körfält och körbana",
+  "en": "Lanes and carriageway",
+  "text": "Eismo juosta ir važiuojamoji dalis"
+ },
+ {
+  "sv": "Svängning och korsning",
+  "en": "Turning and junctions",
+  "text": "Posūkiai ir sankryžos"
+ },
+ {
+  "sv": "Möte",
+  "en": "Meeting traffic",
+  "text": "Prasilenkimas"
+ },
+ {
+  "sv": "Cykel och moped",
+  "en": "Bicycles and mopeds",
+  "text": "Dviračiai ir mopedai"
+ },
+ {
+  "sv": "Vägren",
+  "en": "Hard shoulder",
+  "text": "Kelkraštis"
+ },
+ {
+  "sv": "Gående och andra trafikanter",
+  "en": "Pedestrians and other road users",
+  "text": "Pėstieji ir kiti eismo dalyviai"
+ },
+ {
+  "sv": "Alkohol och droger",
+  "en": "Alcohol and drugs",
+  "text": "Alkoholis ir narkotinės medžiagos"
+ },
+ {
+  "sv": "Trötthet och sjukdom",
+  "en": "Fatigue and illness",
+  "text": "Nuovargis ir ligos"
+ },
+ {
+  "sv": "Mobiltelefon",
+  "en": "Mobile phone",
+  "text": "Mobilusis telefonas"
+ },
+ {
+  "sv": "Läkemedel och körning",
+  "en": "Medicines and driving",
+  "text": "Vaistai ir vairavimas"
+ },
+ {
+  "sv": "Synkrav",
+  "en": "Vision requirements",
+  "text": "Regėjimo reikalavimai"
+ },
+ {
+  "sv": "Sjukdom och läkarintyg",
+  "en": "Illness and medical certificates",
+  "text": "Ligos ir gydytojo pažyma"
+ },
+ {
+  "sv": "Prövotid",
+  "en": "Probationary period",
+  "text": "Bandomasis laikotarpis"
+ },
+ {
+  "sv": "Handledare och övningskörning",
+  "en": "Supervisors and practice driving",
+  "text": "Vairavimo mokytojas ir mokomasis važiavimas"
+ },
+ {
+  "sv": "Grupptryck",
+  "en": "Peer pressure",
+  "text": "Grupės spaudimas"
+ },
+ {
+  "sv": "Korsningar och skyltar",
+  "en": "Junctions and signs",
+  "text": "Sankryžos ir ženklai"
+ },
+ {
+  "sv": "Kör genom kvarteret med instruktören: högerregeln, väjningsplikt, stopplikt, rondellen, trafikljuset, övergångsstället och hastighetsskyltarna.",
+  "en": "Drive through the block with the instructor: the right-hand rule, give way, stop, the roundabout, the traffic light, the pedestrian crossing and the speed signs.",
+  "text": "Važiuokite per kvartalą su instruktoriumi. Taikykite dešinės rankos taisyklę, duokite kelią, sustokite, kai privaloma, įveikite žiedinę sankryžą, stebėkite šviesoforą, pėsčiųjų perėją ir greičio ribojimo ženklus."
+ },
+ {
+  "sv": "Anpassa farten",
+  "en": "Adapt your speed",
+  "text": "Pasirinkite saugų greitį"
+ },
+ {
+  "sv": "Sakta in vid en skola, ett övergångsställe och en buss som stannat, och håll avstånd till bilen framför.",
+  "en": "Slow down at a school, a pedestrian crossing and a stopped bus, and keep your distance to the car in front.",
+  "text": "Sulėtinkite prie mokyklos, pėsčiųjų perėjos ir sustojusio autobuso. Laikykitės atstumo iki priekyje važiuojančio automobilio."
+ },
+ {
+  "sv": "Halt väglag",
+  "en": "Slippery road",
+  "text": "Slidus kelias"
+ },
+ {
+  "sv": "Känn hur mycket längre bilen behöver för att stanna när det är halt, och kör mjukt.",
+  "en": "Feel how much further the car needs to stop when the road is slippery, and drive smoothly.",
+  "text": "Pajuskite, kiek pailgėja sustojimo kelias ant slidžios dangos, ir vairuokite tolygiai."
+ },
+ {
+  "sv": "Kör genom stan på kvällen. Utan reflex syns en gående först på cirka 20 meter, så kom fram till varje övergångsställe i en fart där du hinner stanna.",
+  "en": "Drive through town in the evening. Without a reflector someone is seen only from about 20 metres, so come up to every crossing at a speed at which you can stop.",
+  "text": "Važiuokite per miestą vakare. Pėsčiąjį be atšvaito pastebėsite tik likus maždaug 20 metrų, todėl prie kiekvienos perėjos artėkite tokiu greičiu, kad spėtumėte sustoti."
+ },
+ {
+  "sv": "Skylten säger 70, men du ser bara en kort bit. Håll en fart där du hinner stanna inom det du ser.",
+  "en": "The sign says 70, but you can only see a short way ahead. Keep a speed at which you can stop within what you can see.",
+  "text": "Ženklas rodo 70, bet matote tik trumpą kelio ruožą. Važiuokite tokiu greičiu, kad spėtumėte sustoti matomame ruože."
+ },
+ {
+  "sv": "Alkohol och körning",
+  "en": "Alcohol and driving",
+  "text": "Alkoholis ir vairavimas"
+ },
+ {
+  "sv": "Kör samma sträcka två gånger: först nykter, sedan med långsammare reaktioner och suddig syn. Inga poäng, bara skillnaden. Rattfylleri gäller från 0,2 promille.",
+  "en": "Drive the same stretch twice: first sober, then with slower reactions and blurred sight. No points, only the difference. Drink-driving applies from 0.2 per mille.",
+  "text": "Tą patį ruožą įveikite dukart. Pirmą kartą vairuokite blaivūs, antrą – sulėtėjus reakcijai ir susiliejus vaizdui. Taškai neskiriami, svarbu pajusti skirtumą. Vairavimas laikomas vairavimu neblaiviam nuo 0,2 promilės."
+ },
+ {
+  "sv": "Kör mjukt och med framförhållning: jämn fart, inga onödiga stopp och rätt hastighet.",
+  "en": "Drive smoothly and look ahead: steady speed, no needless stops and the right speed.",
+  "text": "Vairuokite tolygiai ir numatykite, kas vyks priekyje. Pasirinkite tinkamą greitį, išlaikykite jį pastovų ir be reikalo nestokite."
+ }
+]
