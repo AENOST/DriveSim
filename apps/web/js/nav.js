@@ -55,5 +55,16 @@
     timer = setTimeout(() => { delete root.document.body.dataset.from; }, 480);
   }
 
+  /** Fetch the other pages' pictures in peace and quiet, so that they are there when the menu is used. Not on a data saver. */
+  function warm() {
+    if ((root.navigator.connection || {}).saveData) return;
+    const css = root.getComputedStyle(root.document.body), base = new URL('css/', root.document.baseURI);
+    ['home', 'theory', 'stats', 'dark'].forEach(k => {
+      const m = /url\("?([^")]+)"?\)/.exec(css.getPropertyValue('--pic-' + k));
+      if (m) new Image().src = new URL(m[1], base).href;
+    });
+  }
+  root.addEventListener('load', () => setTimeout(warm, 1500));
+
   root.DSNav = { attach, move, soften };
 })(typeof window !== 'undefined' ? window : globalThis);
