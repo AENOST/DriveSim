@@ -6,7 +6,7 @@ Swedish and English live next to each other in the data. Every other language is
 `packages/translations/<code>.json`, built into `apps/web/js/lang/<code>.js`, downloaded only by people who choose it.
 
 1. **Register it** in `LANGUAGES` (code, native name, English name, `dir`: `ltr`/`rtl`) with `status: 'planned'`. It then appears in the picker as *Kommer snart*.
-2. **List what to translate:** `node scripts/language-pack.js todo <code>` prints every text that has no usable translation yet, as `{ sv, en, text: "" }`. Fill in `text` and add the entries to `packages/translations/<code>.json`.
+2. **List what to translate:** `node scripts/language-pack.js todo <code>` prints every text that has no usable translation yet, as `{ key: { sv, en } }`. Write the translations to a file as `{ key: text }` and take them in with `node scripts/language-pack.js add <code> <file>`. `show <code>` prints what is there.
 3. **Build:** `node scripts/language-pack.js build && node scripts/build-web.js`. It prints how much is covered and lists the translations it refused because a number or a `{placeholder}` differs from the source, or because they contain markup. If the number is right anyway, add `"numbersChecked": true`.
    **Switch it on** with a status: `draft` is selectable, labelled *Maskinöversatt, inte granskad* and never picked from the browser language. `complete` needs every text, and a speaker who has read them; the test fails if a text is missing.
 

@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 'use strict';
 /* Language packs: every language except Swedish and English.
- *   node scripts/language-pack.js todo <code>     list the texts that still need translating, as JSON (sv, en, text: "")
+ *   node scripts/language-pack.js todo <code>     list the texts that still need translating, as JSON: { key: { sv, en } }
+ *   node scripts/language-pack.js show <code>     list the translations there are, as JSON: { key: { sv, en, text } }
+ *   node scripts/language-pack.js add <code> <file>   take in translations, { key: text }; replaces a text that is there
  *   node scripts/language-pack.js build           packages/translations/<code>.json → apps/web/js/lang/<code>.js
  *   node scripts/language-pack.js --check         (in npm test) the written packs match their sources
  *
@@ -71,13 +73,31 @@ const codes = () => (fs.existsSync(SRC) ? fs.readdirSync(SRC).filter(f => f.ends
 module.exports = { texts, problem, coverage };
 
 if (require.main === module) {
-  const [cmd, code] = process.argv.slice(2);
+  const [cmd, code, file] = process.argv.slice(2);
   const fail = m => { console.error('✘ ' + m); process.exit(1); };
   codes().forEach(c => { if (!I.find(c) || !I.needsPack(c)) fail(`packages/translations/${c}.json: not a registered language`); });
   if (cmd === 'todo') {
     if (!I.find(code) || !I.needsPack(code)) fail('usage: language-pack.js todo <code>, for a language in js/i18n.js');
-    const { pack } = make(code);
-    console.log(JSON.stringify(texts().filter(t => !pack[I.key(t)]).map(t => ({ sv: t.sv, en: t.en, text: '' })), null, 1));
+    const { pack } = make(code), list = {};
+    texts().forEach(t => { const k = I.key(t); if (!pack[k]) list[k] = t; });
+    console.log(JSON.stringify(list, null, 1));
+  } else if (cmd === 'show') {
+    const list = {};
+    read(code).forEach(e => { list[I.key(e)] = e; });
+    console.log(JSON.stringify(list, null, 1));
+  } else if (cmd === 'add') {
+    if (!I.find(code) || !I.needsPack(code) || !file) fail('usage: language-pack.js add <code> <file>, for a language in js/i18n.js');
+    const current = new Map(texts().map(t => [I.key(t), t])), list = new Map(read(code).map(e => [I.key(e), e]));
+    let added = 0, bad = 0;
+    Object.entries(JSON.parse(fs.readFileSync(file, 'utf8'))).forEach(([k, text]) => {
+      const t = current.get(k), why = t ? problem(t, text) : 'unknown key';
+      if (why) { bad++; console.log(`   ${why}: ${k} ${t ? t.sv : ''}\n      → ${text}`); return; }
+      list.set(k, { sv: t.sv, en: t.en, text }); added++;
+    });
+    fs.mkdirSync(SRC, { recursive: true });
+    // In the app's own order, without texts the app no longer has: the same file whatever order they were added in.
+    fs.writeFileSync(path.join(SRC, code + '.json'), JSON.stringify(Array.from(current.keys()).filter(k => list.has(k)).map(k => list.get(k)), null, 1) + '\n');
+    console.log(`${code}: ${added} taken in, ${bad} refused, ${current.size - Object.keys(make(code).pack).length} of ${current.size} left to translate`);
   } else if (cmd === 'build' || cmd === '--check') {
     const made = fs.existsSync(OUT) ? fs.readdirSync(OUT) : [];
     made.forEach(f => { if (!codes().includes(f.replace(/\.js$/, ''))) fail(`apps/web/js/lang/${f} has no source in packages/translations`); });
@@ -93,5 +113,5 @@ if (require.main === module) {
       refused.forEach(r => console.log(`   ${r.why}: ${r.sv}\n      → ${r.text}`));
     });
     if (cmd === '--check') console.log(`✔ ${codes().length} language pack(s) up to date`);
-  } else fail('usage: language-pack.js todo <code> | build | --check');
+  } else fail('usage: language-pack.js todo <code> | show <code> | add <code> <file> | build | --check');
 }

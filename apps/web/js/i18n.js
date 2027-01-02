@@ -33,7 +33,29 @@
     { code: 'tr', name: 'Türkçe', english: 'Turkish', dir: 'ltr', status: 'draft' },
     { code: 'de', name: 'Deutsch', english: 'German', dir: 'ltr', status: 'draft' },
     { code: 'prs', name: 'دری', english: 'Dari', dir: 'rtl', status: 'draft' },
-    { code: 'hi', name: 'हिन्दी', english: 'Hindi', dir: 'ltr', status: 'draft' }
+    { code: 'hi', name: 'हिन्दी', english: 'Hindi', dir: 'ltr', status: 'draft' },
+    { code: 'lt', name: 'Lietuvių', english: 'Lithuanian', dir: 'ltr', status: 'planned' },
+    { code: 'lv', name: 'Latviešu', english: 'Latvian', dir: 'ltr', status: 'planned' },
+    { code: 'et', name: 'Eesti', english: 'Estonian', dir: 'ltr', status: 'planned' },
+    { code: 'da', name: 'Dansk', english: 'Danish', dir: 'ltr', status: 'planned' },
+    { code: 'nb', name: 'Norsk', english: 'Norwegian', dir: 'ltr', status: 'planned' },
+    { code: 'is', name: 'Íslenska', english: 'Icelandic', dir: 'ltr', status: 'planned' },
+    { code: 'nl', name: 'Nederlands', english: 'Dutch', dir: 'ltr', status: 'planned' },
+    { code: 'lb', name: 'Lëtzebuergesch', english: 'Luxembourgish', dir: 'ltr', status: 'planned' },
+    { code: 'it', name: 'Italiano', english: 'Italian', dir: 'ltr', status: 'planned' },
+    { code: 'pt', name: 'Português', english: 'Portuguese', dir: 'ltr', status: 'planned' },
+    { code: 'ca', name: 'Català', english: 'Catalan', dir: 'ltr', status: 'planned' },
+    { code: 'ro', name: 'Română', english: 'Romanian', dir: 'ltr', status: 'planned' },
+    { code: 'bg', name: 'Български', english: 'Bulgarian', dir: 'ltr', status: 'planned' },
+    { code: 'mk', name: 'Македонски', english: 'Macedonian', dir: 'ltr', status: 'planned' },
+    { code: 'el', name: 'Ελληνικά', english: 'Greek', dir: 'ltr', status: 'planned' },
+    { code: 'hu', name: 'Magyar', english: 'Hungarian', dir: 'ltr', status: 'planned' },
+    { code: 'cs', name: 'Čeština', english: 'Czech', dir: 'ltr', status: 'planned' },
+    { code: 'sk', name: 'Slovenčina', english: 'Slovak', dir: 'ltr', status: 'planned' },
+    { code: 'sl', name: 'Slovenščina', english: 'Slovenian', dir: 'ltr', status: 'planned' },
+    { code: 'be', name: 'Беларуская', english: 'Belarusian', dir: 'ltr', status: 'planned' },
+    { code: 'ga', name: 'Gaeilge', english: 'Irish', dir: 'ltr', status: 'planned' },
+    { code: 'mt', name: 'Malti', english: 'Maltese', dir: 'ltr', status: 'planned' }
   ];
 
   const DEFAULT = 'sv';

@@ -39,9 +39,9 @@ with sync_playwright() as p:
 
     setpage(pg, 'app')
     opts = pg.locator('.langopt')
-    check('all 23 languages listed', opts.count() == 23)
+    check('every language is listed', opts.count() == pg.evaluate('I18N.LANGUAGES.length') > 20)
     check('Swedish is the selected one', pg.locator('.langopt[data-lang=sv]').get_attribute('aria-checked') == 'true')
-    check('every language but Swedish and English says it is not reviewed', pg.locator('.langopt [data-draft]').count() == 21 and pg.locator('[data-draft-note]').count() == 1)
+    check('every language but Swedish and English says it is not reviewed', pg.locator('.langopt [data-draft]').count() == pg.evaluate('I18N.LANGUAGES.filter(l => I18N.isDraft(l.code)).length') and pg.locator('[data-draft-note]').count() == 1)
 
     pg.click('.langopt[data-lang=en]'); pg.wait_for_timeout(100)
     check('whole page switched to English', pg.inner_text('#settingsLabel') == 'Settings' and 'Language' in pg.inner_text('#app') and 'Practice' not in pg.inner_text('footer') and 'practice game' in pg.inner_text('footer'))
