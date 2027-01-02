@@ -25,6 +25,23 @@ with sync_playwright() as p:
     check('a question about tyres has no situation; a right-hand-rule question has one',
           pg.evaluate("() => DSSituation.offer(DSBank.items.find(q => q.id === 'q.fordon.001')) === '' && DSSituation.forItem(DSBank.items.find(q => q.id === 'q.trafikregler.001')).length > 0"))
 
+    # Pictures above questions: every one belongs to a real question and draws something, nothing in it can be pressed,
+    # and the questions a picture would answer have none.
+    bad = pg.evaluate("""async () => {
+        const out = [], box = document.createElement('div');
+        for (const id of Object.keys(DSSituation.PICTURES)) {
+          const item = DSBank.items.find(q => q.id === id);
+          box.innerHTML = item ? DSSituation.picture(item) : '';
+          const img = box.querySelector('img'), svg = box.querySelector('svg');
+          const ok = img ? (await fetch(img.getAttribute('src'))).ok : svg && svg.getAttribute('aria-label') && svg.querySelector('[data-figure]');
+          if (!ok || box.querySelector('[tabindex], [role=button], button, a')) out.push(id);
+        }
+        return out;
+    }""")
+    check('every question picture draws, and holds nothing to press' + (f' (not: {bad})' if bad else ''), bad == [])
+    check('no picture where it would show the answer', pg.evaluate("""() => ['q.trafikregler.007', 'q.trafikregler.075', 'q.trafikregler.079']
+        .every(id => DSSituation.picture(DSBank.items.find(q => q.id === id)) === '')"""))
+
     # Unlock the roadmap up to the first level with a question that has a situation.
     target = pg.evaluate("""() => {
         const levels = [].concat(...DSCore.roadmap.build(DSBank.items).chapters.map(c => c.levels));

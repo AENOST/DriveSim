@@ -268,6 +268,7 @@
       <p class="exsave muted" id="exsave" data-exsave="${saveState()}" aria-live="polite">${saveText(saveState())}</p>
       ${exam.damaged ? '' : `<div class="prog" role="progressbar" aria-label="${E('answered')}" aria-valuemin="0" aria-valuemax="${exam.itemIds.length}" aria-valuenow="${answeredCount()}"><i style="width:${(answeredCount() / exam.itemIds.length) * 100}%"></i></div>`}
       <h2 class="exstem" id="questionStem">${tx(item.stem)}</h2>
+      ${window.DSSituation ? window.DSSituation.picture(item) : ''}
       <div class="choices" role="group" aria-labelledby="questionStem">
         ${order.map((id, n) => `<button type="button" class="choice${chosen === id ? ' picked' : ''}" aria-pressed="${chosen === id}" data-opt="${id}"><span class="ctext">${tx(optText(id))}</span><kbd aria-hidden="true">${n + 1}</kbd></button>`).join('')}
       </div>
