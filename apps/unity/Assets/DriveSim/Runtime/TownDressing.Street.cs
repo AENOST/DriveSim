@@ -42,7 +42,7 @@ namespace DriveSim.Game
                         if (r > 0.65f) { s += 40 + deco.NextDouble() * 60; if (deco.NextDouble() < 0.5) TryThing(Thing.ElectricBox, a + out_ * (hw + StripM), -out_, d, clear, zebras); continue; }
                         var from = r < 0.3f ? InCentre : InTown;
                         bool put = TryThing(from[deco.Next(from.Length)], a + out_ * (hw + StripM), -out_, d, clear, zebras);
-                        s += put ? (r < 0.3f ? 6 + deco.NextDouble() * 9 : 10 + deco.NextDouble() * 15) : 3;
+                        s += put ? (r < 0.3f ? 4 + deco.NextDouble() * 7 : 7 + deco.NextDouble() * 11) : 3;
                     }
             }
             foreach (var l in lots)   // villas: a letter box at the gate, a wheelie bin by the wall, now and then a flag

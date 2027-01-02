@@ -57,10 +57,13 @@ namespace DriveSim.Game
         static bool warnedUnreadable;
         static int townsAlive;
 
+        void OnDestroy() { DropVariants(); }
+
         /// <summary>The last town to go takes the shared model meshes with it: nothing else frees them, and in the editor
         /// every Play left another set in memory.</summary>
         void OnDisable()
         {
+            Camera.onPreCull -= DrawFor; if (!Application.isPlaying) DropVariants();   // the editor builds them again
             if (--townsAlive > 0) return;
             townsAlive = 0;
             foreach (var mm in modelCache.Values) if (mm != null && mm.Shared != null) Remove(mm.Shared);
@@ -150,7 +153,7 @@ namespace DriveSim.Game
             public readonly List<Placement> Models = new List<Placement>();
             public readonly Dictionary<Color, Batch> Far = new Dictionary<Color, Batch>();
             public readonly List<Lot> Lots = new List<Lot>(), Extras = new List<Lot>();   // TownDressing.Houses.cs
-            public HouseMesh Work; public int Next, Surface; public GameObject HousesFar, HousesNear, Coming;
+            public Instance[] Items;   // TownDressing.Instances.cs
             public Rect Area; public GameObject FarGo, NearGo;
         }
         readonly Dictionary<long, Square> squares = new Dictionary<long, Square>();
@@ -188,7 +191,6 @@ namespace DriveSim.Game
                 q.FarGo = Child("far", transform);
                 foreach (var kv in q.Far) Draw(kv.Key, kv.Value, q.FarGo.transform);
                 q.Far.Clear();
-                if (!Application.isPlaying) FarHouses(q);   // in Play: KeepFar
                 yield return (float)++done / squares.Count;
             }
             firstLook = true;
@@ -196,16 +198,16 @@ namespace DriveSim.Game
 
         void ClearSquares()
         {
-            foreach (var q in squares.Values) { DropNear(q); if (q.FarGo != null) DropMeshes(q.FarGo); if (q.HousesFar != null) DropMeshes(q.HousesFar); }
-            squares.Clear();
+            foreach (var q in squares.Values) { DropNear(q); if (q.FarGo != null) DropMeshes(q.FarGo);}
+            squares.Clear(); DropVariants();
         }
 
         /// <summary>Whoever builds the town over several frames calls this straight after Build, and Settle later: until then
         /// LateUpdate builds nothing. It used to build every house in sight in one frame of 1.2 s in between.</summary>
         public void AwaitSettle() { settling = true; }
 
-        /// <summary>Everything that will be seen from here, in small steps and before the learner sees it: the plain houses as
-        /// far as they are drawn, and the detailed ones close by. Gives how far it has come, 0 to 1.</summary>
+        /// <summary>Everything that will be seen from here, in small steps and before the learner sees it: the detailed
+        /// houses and models close by. Gives how far it has come, 0 to 1.</summary>
         public IEnumerator<float> Settle(Vector3 from)
         {
             if (BuiltFor == null) yield break;
@@ -214,12 +216,9 @@ namespace DriveSim.Game
             float near = Application.isMobilePlatform ? DetailPhoneM : DetailM; int done = 0;
             foreach (var q in squares.Values)
             {
-                float part = (float)done++ / squares.Count, d = Away(q, eye); int one = 1;
-                if (q.HousesFar == null) { KeepFar(q, d, ref one); if (q.HousesFar != null) yield return part; }
-                if (d >= near) continue;
-                if (q.NearGo == null) { ShowNear(q); yield return part; }
-                while (!BuildHouses(q, HousesPerFrame)) yield return part;
+                done++; if (q.NearGo == null && q.Models.Count > 0 && Away(q, eye) < near) { ShowNear(q); yield return 0.5f * done / squares.Count; }
             }
+            foreach (float f in NearVariants(from)) yield return 0.5f + 0.5f * f;
             settling = false;
         }
 
@@ -237,14 +236,12 @@ namespace DriveSim.Game
             Vector3 at = transform.InverseTransformPoint(eyeCam.transform.position); Vector2 eye = new Vector2(at.x, at.z);
             float near = Application.isMobilePlatform ? DetailPhoneM : DetailM;
             int budget = firstLook ? int.MaxValue : 1;   // one new square a frame, so driving into it never stutters
-            int houses = firstLook ? int.MaxValue : HousesPerFrame; bool all = firstLook, busy = false; int far = all ? int.MaxValue : 1;
-            firstLook = false;
+            firstLook = false; Forget();
             foreach (var q in squares.Values)
             {
+                if (q.Models.Count == 0) continue;
                 float d = Away(q, eye);
-                KeepFar(q, d, ref far);
-                if (q.NearGo == null) { if (d < near && budget > 0) { budget--; ShowNear(q); if (all) BuildHouses(q, houses); } }
-                else if (!busy && q.HousesNear == null && d < near + 40f) busy = !BuildHouses(q, houses);
+                if (q.NearGo == null) { if (d < near && budget > 0) { budget--; ShowNear(q); } }
                 else if (d > near + 40f) DropNear(q);   // 40 m of slack: turning round on the spot does not flicker
             }
         }
@@ -272,7 +269,6 @@ namespace DriveSim.Game
         void DropNear(Square q)
         {
             if (q.NearGo == null) return;
-            DropHouses(q);
             DropMeshes(q.NearGo); Remove(q.NearGo); q.NearGo = null;
             if (q.FarGo != null) q.FarGo.SetActive(true);
         }
