@@ -34,6 +34,10 @@ function backend() {
       ? (B.rateLimited ? res(429, { error_code: B.rateLimited === 'request' ? 'over_request_rate_limit' : 'over_email_send_rate_limit' }) : res(200, {}))
       : res(422, { msg: 'bad' });
     if (path === '/auth/v1/verify') return B.codes[body.token] === body.email ? res(200, mint('user-1')) : res(403, { error_code: 'otp_expired', msg: 'Token has expired or is invalid' });
+    if (path.startsWith('/auth/v1/token?')) {
+      if (B.refreshStatus) return res(B.refreshStatus, {});
+      if (B.hooks.onRefresh) { const f = B.hooks.onRefresh; B.hooks.onRefresh = null; f(); }
+    }
     if (path.startsWith('/auth/v1/token?grant_type=refresh_token')) return B.refresh[body.refresh_token] ? res(200, mint(B.refresh[body.refresh_token])) : res(400, { error_code: 'refresh_token_not_found' });
     if (path === '/auth/v1/user') { const u = B.tokens[(h.Authorization || '').slice(7)]; return u ? res(200, { id: u, email: 'u@example.test' }) : res(401, { message: 'JWT invalid' }); }
     if (path === '/auth/v1/logout') { delete B.tokens[(h.Authorization || '').slice(7)]; return res(204); }
@@ -47,6 +51,10 @@ function backend() {
       B.rows[uid] = { rev: (row ? row.rev : 0) + 1, state: body.p_state };
       return res(200, B.rows[uid].rev);
     }
+    if (path === '/rest/v1/rpc/ok') return res(200, 1);
+    if (path === '/rest/v1/rpc/not_yours') return res(403, { code: '42501', message: 'not your school' });
+    if (path === '/rest/v1/rpc/plain_403') return res(403, {});
+    if (path === '/rest/v1/rpc/held_back') return res(404, { code: 'PGRST202' });
     if (path === '/rest/v1/rpc/delete_learner') { delete B.rows[uid]; return res(204); }
     return res(404, {});
   };
@@ -182,6 +190,25 @@ const signIn = async d => { const a = await d.api.start('u@example.test'); const
   B.clock += (3600 + 10) * 1000;                                   // access token expired
   r = await T.sync(); ok(r.ok, 'expired access token is refreshed transparently');
   ok(B.log.some(x => x.url.includes('grant_type=refresh_token')), 'via the refresh endpoint');
+  {
+    // A server that is busy has not signed anyone out.
+    const refreshes = () => B.log.filter(x => x.url.includes('grant_type=refresh_token')).length;
+    B.clock += (3600 + 10) * 1000;
+    for (const busy of [500, 429, 540]) {
+      B.refreshStatus = busy; eq((await T.sync()).error, 'server', `a ${busy} on refresh is a server problem, not a sign-out`);
+      ok(T.api.signedIn(), '… and the session stays');
+    }
+    B.refreshStatus = 0;
+    const n0 = refreshes(); const two = await Promise.all([T.api.rpc('ok'), T.api.rpc('ok'), T.sync()]);
+    ok(two.every(x => x.ok), 'requests at the same moment all get through'); eq(refreshes() - n0, 1, '… on one shared refresh');
+    // Signing out while a refresh is on its way must not sign the person in again.
+    const S = device(B, mem()); await signIn(S); B.clock += (3600 + 10) * 1000;
+    B.hooks.onRefresh = () => { S.api.signOut(); };
+    eq((await S.api.rpc('ok')).error, 'signed_out', 'signed out during a refresh: the request stops'); ok(!S.api.signedIn(), '… and the late answer does not bring the session back');
+    eq((await T.api.rpc('not_yours')).error, 'denied', 'a 403 with our own code is "no access", not "signed out"');
+    eq((await T.api.rpc('plain_403')).error, 'signed_out', 'a 403 without a code is a sign-in problem');
+    eq((await T.api.rpc('held_back')).error, 'missing', 'a function the database does not have is told apart');
+  }
   B.clock += (3600 + 10) * 1000; B.refresh = {};                   // refresh token revoked server-side
   r = await T.sync(); eq(r.error, 'signed_out', 'a revoked refresh token signs the user out'); ok(!T.api.signedIn(), 'and the session is removed');
   ok(T.get().answered >= 2, 'local progress is still there after being signed out');

@@ -59,12 +59,15 @@
     ctx.redraw();
   }
 
+  let held = false;   // the database has no chat (it is held back from the live project): asked once, not every 30 s
   async function refreshUnread() {
     if (!ctx.sync.configured() || !ctx.sync.signedIn()) {
       if (st.unread !== null) { st.unread = null; ctx.redraw(); }
       return;
     }
+    if (held) return;
     const r = await ctx.sync.rpc('message_unread');
+    if (r.error === 'missing') held = true;
     const next = r.ok && Array.isArray(r.data)
       ? r.data.reduce((sum, row) => sum + Number(row.unread || 0), 0)
       : (st.unread || 0);

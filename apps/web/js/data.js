@@ -830,6 +830,7 @@
         too_many: T('För många meddelanden på kort tid. Vänta en stund.', 'Too many messages in a short time. Wait a moment.'),
         no_thread: T('Den här konversationen är inte längre tillgänglig.', 'This conversation is no longer available.'),
         denied: T('Du har inte tillgång till det.', 'You do not have access to that.'),
+        missing: T('Det här går inte att använda just nu.', 'This cannot be used right now.'),
         network: T('Ingen kontakt med servern. Försök igen.', 'Cannot reach the server. Try again.'),
         signed_out: T('Du är utloggad. Logga in igen.', 'You are signed out. Please sign in again.'),
         server: T('Något gick fel på servern. Försök igen senare.', 'Something went wrong on the server. Try again later.')
@@ -937,6 +938,7 @@
         invalid_code: T('Koden stämmer inte eller har gått ut.', 'The code is wrong or has expired.'),
         invalid_name: T('Servern godkände inte namnet.', 'The server did not accept that name.'),
         denied: T('Du har inte tillgång till det.', 'You do not have access to that.'),
+        missing: T('Det här går inte att använda just nu.', 'This cannot be used right now.'),
         too_many: T('För många försök. Vänta en stund och prova igen.', 'Too many attempts. Wait a while and try again.'),
         rejected: T('Servern tog inte emot det.', 'The server did not accept that.'),
         link_expired: T('Inloggningslänken har gått ut eller redan använts. Be om en ny.', 'The sign-in link has expired or was already used. Request a new one.'),
