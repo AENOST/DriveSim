@@ -115,6 +115,18 @@ with sync_playwright() as p:
     check('the area that was practised now shows a figure', pg.inner_text('.arealist').count('för lite data') < 5)
     check('the weakest area is flagged for practice', pg.locator('.arealist li.flag').count() <= 1)
 
+    # The practice calendar is drawn from the saved days and nothing else.
+    shape = pg.evaluate("""() => {
+        const L = JSON.parse(localStorage.getItem('drivesim.learner.v1')), box = document.createElement('div');
+        const today = DSCore.learner.dayKey(Date.now()), ago = n => { let k = today; while (n--) k = DSCore.progress.prevDay(k); return k; };
+        const q = s => [...box.querySelectorAll('[data-day]' + s)].map(e => e.dataset.day);
+        box.innerHTML = DSStart.calendar(Object.assign({}, L, { days: { [ago(4)]: 3, [ago(2)]: 12, [today]: 1 } }));
+        const ok = box.querySelectorAll('[data-day]').length === 35 && q('.some').join() === [ago(4), today].join() && q('.full').join() === ago(2)
+          && q('.none').join() === [ago(3), ago(1)].join() && q('.unknown').every(k => k < ago(4)) && /^3 .*16 /.test(box.querySelector('.calsum').textContent.trim());
+        return ok && DSStart.calendar(Object.assign({}, L, { days: {} })) === '';
+    }""")
+    check('the practice calendar shows exactly the saved days, and nothing when none are saved', shape)
+
     # ---------- 3) the display name and its rules
     setpage(pg, 'account')
     check('settings asks what you want to be called', 'Vad vill du bli kallad?' in pg.inner_text('#app'))

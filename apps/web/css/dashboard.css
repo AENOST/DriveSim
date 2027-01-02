@@ -664,3 +664,24 @@ html[data-theme="light"] .rm-after li.completed { color: #fff; }
 .qpic--board svg { display: block; width: clamp(190px, 29svh, 270px); height: auto; border-radius: 0; cursor: default; }
 .qpic--board .actor { pointer-events: none; }
 .qpic--photo img { display: block; width: 100%; height: clamp(150px, 24svh, 240px); object-fit: cover; object-position: 50% 70%; }
+
+/* statistics: one square for each of the last 35 days */
+.practicecal { display: grid; gap: 14px 32px; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+.practicecal h2 { margin: 0; font-size: 1.15rem; }
+.practicecal p { margin: 4px 0 0; text-align: start; }
+.calsum b { font-size: 1.25rem; }
+.calgrid ol, .calkey { list-style: none; margin: 0; padding: 0; }
+.calgrid ol { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.calhead li { color: var(--muted); font-size: .76rem; text-align: center; padding-bottom: 4px; }
+.calgrid [data-day] { display: grid; place-items: center; height: 36px; border: 1px solid var(--line); border-radius: 9px; background: var(--card2); color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
+.calgrid .some, .calkey .some { background: color-mix(in srgb, var(--ok) 32%, var(--card2)); color: var(--ink); }
+.calgrid .full, .calkey .full { background: var(--ok); border-color: var(--ok); color: var(--card); font-weight: 800; }
+.calgrid .unknown, .calgrid .later { background: none; border-style: dashed; opacity: .55; }
+.calgrid .later { border-color: transparent; }
+.calgrid .today { outline: 2px solid var(--accentink); outline-offset: 1px; }
+.calkey { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; color: var(--muted); font-size: .82rem; }
+.calkey i { display: inline-block; width: 14px; height: 14px; margin-inline-end: 6px; border-radius: 4px; vertical-align: -2px; }
+.arealist .arow b { white-space: nowrap; }
+@media (min-width: 820px) {
+  .practicecal { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); align-items: center; }
+}

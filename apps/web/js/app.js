@@ -644,7 +644,7 @@
     if (dashboardView === 'home') { app.innerHTML = ST.landing(learner); return; }
     if (dashboardView === 'simulator') { app.innerHTML = ST.simulator(); return; }
     if (dashboardView === 'stats') {
-      app.innerHTML = `${ST.sectionHead('stats')}<div class="dash-stats-layout">${ST.top(learner)}${RM.homeStrip(learner)}${ST.bottom(learner)}</div>`;
+      app.innerHTML = `${ST.sectionHead('stats')}<div class="dash-stats-layout">${ST.top(learner)}${ST.calendar(learner)}${RM.homeStrip(learner)}${ST.bottom(learner)}</div>`;
       return;
     }
     // The full study dashboard is kept intact under Theory, not deleted or crowded onto Home.
