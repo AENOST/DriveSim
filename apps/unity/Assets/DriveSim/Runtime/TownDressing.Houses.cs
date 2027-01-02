@@ -216,6 +216,7 @@ namespace DriveSim.Game
         /// <summary>A flat patch from the wall out towards the street, half metres to each side.</summary>
         void Ground(Color c, Vector2 wall, Vector2 along, Vector2 out_, float half, float reach, float y)
         {
+            GrassBare(wall, along, out_, half, reach);
             Vector3 a = V(wall - along * half, y), b = V(wall + along * half, y), e = V(wall + along * half - out_ * reach, y), f = V(wall - along * half - out_ * reach, y);
             Up(Get(c), a, b, e); Up(Get(c), a, e, f);
         }

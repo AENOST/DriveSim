@@ -38,6 +38,16 @@ float DSNoise3(float3 p)
 // 1 where a pattern of this many cells a metre is big enough to see, 0 where it would only flicker.
 float DSSeen(float2 p) { float2 w = fwidth(p); return saturate(1.4 - 1.6 * max(w.x, w.y)); }
 
+// ---- the meadow's own colours, for the ground and for the blades that stand on it.
+// No lawn goes on for a kilometre: fields of their own colour, dry and lush patches.
+float3 DSMeadow(float3 c, float2 xz)
+{
+    float field = DSNoise(xz * 0.013 + 4.0).x, patch = DSNoise(xz * 0.06).x * 0.6 + DSNoise(xz * 0.19 + 9.0).x * 0.4;
+    float straw = smoothstep(0.42, 0.72, field * 0.65 + patch * 0.35);
+    float3 m = c * lerp(float3(0.74, 0.70, 0.78), float3(1.10, 0.92, 1.05), saturate(patch * 1.6 - 0.3));
+    return lerp(m, dot(m, float3(0.35, 0.5, 0.15)) * float3(1.42, 1.24, 0.66), straw * 0.75);
+}
+
 // ---- rain on the ground
 // How much water stands here, 0..1. Puddles lie in the same places every time.
 float DSPuddle(float2 xz, float wet)

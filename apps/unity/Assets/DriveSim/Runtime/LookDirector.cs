@@ -66,7 +66,7 @@ namespace DriveSim.Game
             DropMirror();
             if (rain != null) Kill(rain); if (rainMesh != null) Kill(rainMesh); if (rainMat != null) Kill(rainMat);
             if (cones != null) Kill(cones); if (coneMesh != null) Kill(coneMesh); if (coneMat != null) Kill(coneMat);
-            if (probe != null) Kill(probe.gameObject);
+            if (probe != null) Kill(probe.gameObject); if (grass != null) Kill(grass.gameObject);
         }
         static void Kill(Object o) { if (Application.isPlaying) Destroy(o); else DestroyImmediate(o); }
 
@@ -116,8 +116,11 @@ namespace DriveSim.Game
             DropMirror();
             probeRun = -1; if (probe != null) SetProbe();
             MakeRain(); MakeCones(weather, evening);
+            if (Application.isPlaying) { if (grass == null) { grass = new GameObject("Grass") { hideFlags = HideFlags.DontSave }.AddComponent<TownGrass>(); } grass.Set(quality); }
             DynamicGI.UpdateEnvironment();   // what shiny things reflect where there is no probe
         }
+
+        TownGrass grass;   // blades round the learner
 
         void FindCamera()
         {
@@ -137,6 +140,7 @@ namespace DriveSim.Game
             if (runner == null && Time.unscaledTime > runnerTime) { runnerTime = Time.unscaledTime + 0.5f; var all = FindObjectsByType<TrackRunner>(); if (all.Length > 0) runner = all[0]; }
             if (post != null) post.Car = runner != null ? runner.EgoView : null;
             if (IsEvening) { StreetLamps(); Headlights(); }
+            if (grass != null) grass.Follow(cam.transform.position);
             Probe(); if (level == GraphicsLevel.Full && now.Wet > 0f) MirrorRoad();
             if (rain != null) rain.transform.position = cam.transform.position;   // only so Unity does not think it is out of view
         }
