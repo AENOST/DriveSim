@@ -1,0 +1,1012 @@
+[
+ {
+  "sv": "Vilket är minsta tillåtna mönsterdjup för däck vid sommarväglag?",
+  "en": "What is the minimum legal tread depth for tyres in summer road conditions?",
+  "text": "Koks mažiausias leistinas padangų protektoriaus gylis esant vasaros kelio sąlygoms?"
+ },
+ {
+  "sv": "0,8 millimeter",
+  "en": "0.8 mm",
+  "text": "0,8 mm"
+ },
+ {
+  "sv": "1,6 millimeter",
+  "en": "1.6 mm",
+  "text": "1,6 mm"
+ },
+ {
+  "sv": "3 millimeter",
+  "en": "3 mm",
+  "text": "3 mm"
+ },
+ {
+  "sv": "Mönstret leder bort vatten under däcket. Är det grundare än 1,6 mm blir greppet sämre på våt väg, och däcket är inte tillåtet.",
+  "en": "The tread channels water away from under the tyre. Below 1.6 mm, grip on a wet road gets worse and the tyre isn’t legal.",
+  "text": "Protektoriaus grioveliai pašalina vandenį iš po padangos. Kai jų gylis mažesnis nei 1,6 mm, pablogėja sukibimas su šlapia kelio danga. Tokios padangos naudoti negalima."
+ },
+ {
+  "sv": "Det är vinterväglag i januari. Din personbil har en totalvikt på högst 3 500 kg. Vilket är minsta tillåtna mönsterdjup på vinterdäcken?",
+  "en": "It’s January and winter road conditions apply. Your car has a gross vehicle weight of up to 3,500 kg. What’s the minimum legal tread depth on its winter tyres?",
+  "text": "Sausis, kelyje žiemos sąlygos. Jūsų lengvojo automobilio didžiausioji leidžiamoji masė neviršija 3 500 kg. Koks mažiausias leistinas žieminių padangų protektoriaus gylis?"
+ },
+ {
+  "sv": "5 millimeter",
+  "en": "5 mm",
+  "text": "5 mm"
+ },
+ {
+  "sv": "8 millimeter",
+  "en": "8 mm",
+  "text": "8 mm"
+ },
+ {
+  "sv": "Vid vinterväglag 1 december–31 mars krävs minst 3 mm på personbilar med en totalvikt på högst 3 500 kg.",
+  "en": "From 1 December to 31 March in winter road conditions, cars with a gross vehicle weight of up to 3,500 kg need at least 3 mm of tread.",
+  "text": "Nuo gruodžio 1 d. iki kovo 31 d. esant žiemos kelio sąlygoms lengvųjų automobilių, kurių didžiausioji leidžiamoji masė neviršija 3 500 kg, padangų protektoriaus gylis turi būti bent 3 mm."
+ },
+ {
+  "sv": "Du kör din nya personbil till skolan den 15 januari. Vägen är snötäckt. Bilen saknar utrustning som kan ersätta vinterdäck. Vad gäller?",
+  "en": "You’re driving your new car to school on 15 January. The road is covered in snow. Your car has no equipment that can replace winter tyres. What applies?",
+  "text": "Sausio 15 d. nauju lengvuoju automobiliu važiuojate į mokyklą. Kelias apsnigtas. Automobilyje nėra įrangos, galinčios atstoti žiemines padangas. Kokie reikalavimai taikomi?"
+ },
+ {
+  "sv": "Sommardäck med 1,6 mm mönsterdjup räcker.",
+  "en": "Summer tyres with 1.6 mm tread are enough.",
+  "text": "Pakanka vasarinių padangų, kurių protektoriaus gylis 1,6 mm."
+ },
+ {
+  "sv": "Bilen måste ha vinterdäck.",
+  "en": "The car must have winter tyres.",
+  "text": "Automobilis turi būti su žieminėmis padangomis."
+ },
+ {
+  "sv": "Det finns inga särskilda krav på däcken.",
+  "en": "There are no special tyre requirements.",
+  "text": "Padangoms specialių reikalavimų nėra."
+ },
+ {
+  "sv": "Vid vinterväglag 1 december–31 mars krävs normalt vinterdäck eller likvärdig utrustning. Bland annat är bilar av en årsmodell som är minst 30 år gammal undantagna.",
+  "en": "In winter road conditions from 1 December to 31 March, you normally need winter tyres or equivalent equipment. Cars whose model year is at least 30 years old are among the exceptions.",
+  "text": "Nuo gruodžio 1 d. iki kovo 31 d. esant žiemos kelio sąlygoms paprastai būtinos žieminės padangos arba lygiavertė įranga. Viena iš išimčių taikoma automobiliams, nuo kurių modelio metų praėjo bent 30 metų."
+ },
+ {
+  "sv": "När anses vinterväglag råda?",
+  "en": "When are winter road conditions considered to exist?",
+  "text": "Kada laikoma, kad kelyje yra žiemos sąlygos?"
+ },
+ {
+  "sv": "Först när hela vägen är täckt av snö.",
+  "en": "Only when the whole road is covered in snow.",
+  "text": "Tik kai visas kelias padengtas sniegu."
+ },
+ {
+  "sv": "När det finns snö, is, snömodd eller frost på någon del av vägen.",
+  "en": "When there is snow, ice, slush or frost on any part of the road.",
+  "text": "Kai bent dalyje kelio yra sniego, ledo, šlapio sniego košės ar šerkšno."
+ },
+ {
+  "sv": "När lufttemperaturen är under noll grader.",
+  "en": "When the air temperature is below zero.",
+  "text": "Kai oro temperatūra žemesnė už nulį."
+ },
+ {
+  "sv": "Bara när det snöar.",
+  "en": "Only while it is snowing.",
+  "text": "Tik kai sninga."
+ },
+ {
+  "sv": "Vinterväglag räknas som snö, is, snömodd eller frost på någon del av vägen, oavsett lufttemperatur.",
+  "en": "Winter conditions are snow, ice, slush or frost on any part of the road, regardless of air temperature.",
+  "text": "Žiemos sąlygos yra tada, kai bent dalyje kelio yra sniego, ledo, šlapio sniego košės ar šerkšno, nepriklausomai nuo oro temperatūros."
+ },
+ {
+  "sv": "Vilket alternativ visar hela perioden då du normalt får använda dubbdäck?",
+  "en": "What is the full period when you may normally use studded tyres?",
+  "text": "Kuriame variante nurodytas visas laikotarpis, kai paprastai leidžiama naudoti dygliuotąsias padangas?"
+ },
+ {
+  "sv": "1 oktober – 15 april",
+  "en": "1 October – 15 April",
+  "text": "Spalio 1 d. – balandžio 15 d."
+ },
+ {
+  "sv": "1 november – 31 mars",
+  "en": "1 November – 31 March",
+  "text": "Lapkričio 1 d. – kovo 31 d."
+ },
+ {
+  "sv": "1 december – 31 mars",
+  "en": "1 December – 31 March",
+  "text": "Gruodžio 1 d. – kovo 31 d."
+ },
+ {
+  "sv": "15 september – 30 april",
+  "en": "15 September – 30 April",
+  "text": "Rugsėjo 15 d. – balandžio 30 d."
+ },
+ {
+  "sv": "Dubbdäck är tillåtna 1 oktober–15 april och annars om det är eller väntas bli vinterväglag. Följ lokala förbud mot dubbdäck.",
+  "en": "Studded tyres are allowed from 1 October to 15 April and at other times if winter road conditions exist or are expected. Obey local bans on studded tyres.",
+  "text": "Dygliuotąsias padangas leidžiama naudoti nuo spalio 1 d. iki balandžio 15 d., o kitu metu – jei kelyje yra arba numatomos žiemos sąlygos. Laikykitės vietinių draudimų naudoti dygliuotąsias padangas."
+ },
+ {
+  "sv": "Det är den 10 maj, vägen är torr och det är varmt. Får du köra med dubbdäck?",
+  "en": "It is 10 May, the road is dry and it is warm. May you drive on studded tyres?",
+  "text": "Gegužės 10 d., kelias sausas, oras šiltas. Ar galite važiuoti su dygliuotosiomis padangomis?"
+ },
+ {
+  "sv": "Ja, dubbdäck får användas hela året.",
+  "en": "Yes, studded tyres may be used all year.",
+  "text": "Taip, dygliuotąsias padangas galima naudoti visus metus."
+ },
+ {
+  "sv": "Ja, om mönsterdjupet är minst 3 mm.",
+  "en": "Yes, if the tread depth is at least 3 mm.",
+  "text": "Taip, jei protektoriaus gylis ne mažesnis kaip 3 mm."
+ },
+ {
+  "sv": "Nej, dubbdäck är förbjudna 16 april–30 september om det inte är eller väntas bli vinterväglag.",
+  "en": "No, studded tyres are prohibited 16 April–30 September unless winter conditions exist or are expected.",
+  "text": "Ne, nuo balandžio 16 d. iki rugsėjo 30 d. jos draudžiamos, jei žiemos sąlygų nėra ir nenumatoma."
+ },
+ {
+  "sv": "Utan vinterväglag får dubbdäck inte användas mellan 16 april och 30 september.",
+  "en": "Without winter conditions studded tyres may not be used between 16 April and 30 September.",
+  "text": "Nesant žiemos kelio sąlygų, nuo balandžio 16 d. iki rugsėjo 30 d. dygliuotųjų padangų naudoti negalima."
+ },
+ {
+  "sv": "Din personbil har dubbdäck och du drar en släpvagn i vinterväglag i januari. Vad gäller för släpvagnen?",
+  "en": "Your car has studded tyres and you tow a trailer in winter conditions in January. What applies to the trailer?",
+  "text": "Sausį žiemos kelio sąlygomis lengvuoju automobiliu su dygliuotosiomis padangomis tempiate priekabą. Kokie reikalavimai taikomi priekabai?"
+ },
+ {
+  "sv": "Släpvagnen får ha sommardäck.",
+  "en": "The trailer may have summer tyres.",
+  "text": "Priekaba gali būti su vasarinėmis padangomis."
+ },
+ {
+  "sv": "Släpvagnen ska ha vinterdäck utan dubb.",
+  "en": "The trailer must have studless winter tyres.",
+  "text": "Priekaba turi būti su nedygliuotomis žieminėmis padangomis."
+ },
+ {
+  "sv": "Det finns inga krav på släpvagnens däck.",
+  "en": "There are no requirements for the trailer tyres.",
+  "text": "Priekabos padangoms reikalavimų nėra."
+ },
+ {
+  "sv": "Släpvagnen ska också ha dubbdäck.",
+  "en": "The trailer must also have studded tyres.",
+  "text": "Priekaba taip pat turi būti su dygliuotosiomis padangomis."
+ },
+ {
+  "sv": "Om bilen har dubbdäck ska släpet också ha dubbdäck vid vinterväglag 1 december–31 mars.",
+  "en": "If the car has studded tyres the trailer must too in winter conditions 1 December–31 March.",
+  "text": "Jei automobilio padangos dygliuotos, nuo gruodžio 1 d. iki kovo 31 d. esant žiemos kelio sąlygoms priekabos padangos irgi turi būti dygliuotos."
+ },
+ {
+  "sv": "Vilken märkning krävs på dubbfria vinterdäck på en personbil med en totalvikt på högst 3 500 kg?",
+  "en": "Which marking is required on studless winter tyres on a car with a gross vehicle weight of up to 3,500 kg?",
+  "text": "Kaip turi būti pažymėtos nedygliuotos žieminės lengvojo automobilio padangos, jei jo didžiausioji leidžiamoji masė neviršija 3 500 kg?"
+ },
+ {
+  "sv": "Sol bakom ett moln",
+  "en": "Sun behind a cloud",
+  "text": "Saulė už debesies"
+ },
+ {
+  "sv": "Alptopp och snöflinga",
+  "en": "Mountain and snowflake",
+  "text": "Kalno viršūnė ir snaigė"
+ },
+ {
+  "sv": "Bokstäverna ECO",
+  "en": "The letters ECO",
+  "text": "Raidės ECO"
+ },
+ {
+  "sv": "På lätta personbilar ska dubbfria vinterdäck ha symbolen alptopp med snöflinga (3PMSF). På släp med en totalvikt på högst 3 500 kg godtas även M+S-däck gjorda för vinterkörning till och med 30 november 2028.",
+  "en": "Studless winter tyres on light cars need the mountain and snowflake symbol (3PMSF). On trailers with a gross weight of up to 3,500 kg, M+S tyres made for winter driving also qualify through 30 November 2028.",
+  "text": "Lengvųjų automobilių, nepriskiriamų sunkiasvorėms transporto priemonėms, nedygliuotos žieminės padangos turi būti pažymėtos kalno viršūnės ir snaigės simboliu (3PMSF). Priekaboms, kurių didžiausioji leidžiamoji masė neviršija 3 500 kg, iki 2028 m. lapkričio 30 d. imtinai tinka ir žiemai skirtos M+S padangos."
+ },
+ {
+  "sv": "Vilket är minsta tillåtna mönsterdjup på tunga lastbilar och tunga bussar 10 november–10 april?",
+  "en": "What is the minimum tread depth for heavy lorries and heavy buses from 10 November to 10 April?",
+  "text": "Koks mažiausias leistinas sunkiasvorių krovininių automobilių ir sunkiasvorių autobusų padangų protektoriaus gylis nuo lapkričio 10 d. iki balandžio 10 d.?"
+ },
+ {
+  "sv": "1,6 mm",
+  "en": "1.6 mm",
+  "text": "1,6 mm"
+ },
+ {
+  "sv": "3 mm",
+  "en": "3 mm",
+  "text": "3 mm"
+ },
+ {
+  "sv": "5 mm",
+  "en": "5 mm",
+  "text": "5 mm"
+ },
+ {
+  "sv": "8 mm",
+  "en": "8 mm",
+  "text": "8 mm"
+ },
+ {
+  "sv": "Samtliga däck på tunga lastbilar och tunga bussar ska ha minst 5 mm mellan 10 november och 10 april.",
+  "en": "All tyres on heavy lorries and heavy buses must have at least 5 mm of tread from 10 November to 10 April.",
+  "text": "Nuo lapkričio 10 d. iki balandžio 10 d. visų sunkiasvorių krovininių automobilių ir sunkiasvorių autobusų padangų protektoriaus gylis turi būti bent 5 mm."
+ },
+ {
+  "sv": "En ny personbil eller lastbil har en totalvikt på högst 3 500 kg. När ska den senast besiktas första gången enligt huvudregeln? Räkna från månaden då den först togs i trafik.",
+  "en": "A new car or lorry has a gross vehicle weight of up to 3,500 kg. What’s the normal deadline for its first inspection? Count from the month it first entered service.",
+  "text": "Naujo lengvojo ar krovininio automobilio didžiausioji leidžiamoji masė neviršija 3 500 kg. Per kiek laiko pagal bendrąją taisyklę būtina atlikti pirmąją techninę apžiūrą? Skaičiuokite nuo mėnesio, kai automobilis pirmą kartą pradėtas eksploatuoti."
+ },
+ {
+  "sv": "12 månader",
+  "en": "12 months",
+  "text": "12 mėnesių"
+ },
+ {
+  "sv": "36 månader",
+  "en": "36 months",
+  "text": "36 mėnesiai"
+ },
+ {
+  "sv": "24 månader",
+  "en": "24 months",
+  "text": "24 mėnesiai"
+ },
+ {
+  "sv": "För personbilar och lastbilar med en totalvikt på högst 3 500 kg är gränsen normalt 36 månader efter den månad då fordonet först togs i trafik.",
+  "en": "For cars and lorries with a gross vehicle weight of up to 3,500 kg, the normal deadline is 36 months after the month the vehicle first entered service.",
+  "text": "Lengviesiems ir krovininiams automobiliams, kurių didžiausioji leidžiamoji masė neviršija 3 500 kg, įprastas terminas yra 36 mėnesiai nuo mėnesio, kai automobilis pirmą kartą pradėtas eksploatuoti."
+ },
+ {
+  "sv": "En personbil eller lastbil har en totalvikt på högst 3 500 kg. När ska den senast besiktas andra gången enligt huvudregeln? Räkna från månaden för den första besiktningen.",
+  "en": "A car or lorry has a gross vehicle weight of up to 3,500 kg. What’s the normal deadline for its second inspection? Count from the month of the first inspection.",
+  "text": "Lengvojo ar krovininio automobilio didžiausioji leidžiamoji masė neviršija 3 500 kg. Per kiek laiko pagal bendrąją taisyklę būtina atlikti antrąją techninę apžiūrą? Skaičiuokite nuo pirmosios apžiūros mėnesio."
+ },
+ {
+  "sv": "Den andra besiktningen ska ske senast 24 månader efter den månad då den första utfördes.",
+  "en": "The second inspection must take place no later than 24 months after the month of the first.",
+  "text": "Antrąją techninę apžiūrą būtina atlikti ne vėliau kaip per 24 mėnesius nuo pirmosios apžiūros mėnesio."
+ },
+ {
+  "sv": "En personbil eller lastbil med en totalvikt på högst 3 500 kg har besiktats för andra gången. När ska den senast besiktas igen enligt huvudregeln? Räkna från besiktningsmånaden.",
+  "en": "A car or lorry with a gross vehicle weight of up to 3,500 kg has had its second inspection. What’s the normal deadline for the next one? Count from the inspection month.",
+  "text": "Atlikta antroji lengvojo ar krovininio automobilio, kurio didžiausioji leidžiamoji masė neviršija 3 500 kg, techninė apžiūra. Per kiek laiko pagal bendrąją taisyklę būtina atlikti kitą apžiūrą? Skaičiuokite nuo apžiūros mėnesio."
+ },
+ {
+  "sv": "14 månader",
+  "en": "14 months",
+  "text": "14 mėnesių"
+ },
+ {
+  "sv": "8 månader",
+  "en": "8 months",
+  "text": "8 mėnesiai"
+ },
+ {
+  "sv": "Efter andra besiktningen gäller normalt högst 14 månader från månaden för den senaste besiktningen.",
+  "en": "After the second inspection, the normal deadline is 14 months after the month of the last inspection.",
+  "text": "Po antrosios apžiūros kitą apžiūrą paprastai būtina atlikti ne vėliau kaip per 14 mėnesių nuo paskutinės apžiūros mėnesio."
+ },
+ {
+  "sv": "Får en passagerare stiga av medan bilen rullar långsamt?",
+  "en": "May a passenger get out while the car is rolling slowly?",
+  "text": "Ar keleiviui leidžiama išlipti iš lėtai riedančio automobilio?"
+ },
+ {
+  "sv": "Ja, om farten är under 10 km/h.",
+  "en": "Yes, if the speed is below 10 km/h.",
+  "text": "Taip, jei greitis mažesnis nei 10 km/h."
+ },
+ {
+  "sv": "Nej, på- och avstigning får inte ske när fordonet är i rörelse.",
+  "en": "No, boarding and alighting is not allowed while the vehicle is moving.",
+  "text": "Ne, judant transporto priemonei įlipti ir išlipti draudžiama."
+ },
+ {
+  "sv": "Ja, på parkeringsplatser.",
+  "en": "Yes, in car parks.",
+  "text": "Taip, automobilių stovėjimo aikštelėse."
+ },
+ {
+  "sv": "Den som kliver av en bil i rörelse kan ramla och hamna under hjulen. Därför får på- och avstigning bara ske när fordonet står stilla.",
+  "en": "Anyone stepping out of a moving car can fall and end up under the wheels. So getting in or out is only allowed when the vehicle is stationary.",
+  "text": "Lipdamas iš judančio automobilio žmogus gali pargriūti ir patekti po ratais. Todėl įlipti ir išlipti galima tik transporto priemonei sustojus."
+ },
+ {
+  "sv": "Din bil är registrerad för fem personer och ni är sex. Får du ta med alla?",
+  "en": "Your car is registered for five people and there are six of you. May you take everyone?",
+  "text": "Jūsų automobilis registruotas penkiems žmonėms, o jūsų šeši. Ar galite vežtis visus?"
+ },
+ {
+  "sv": "Ja, om sträckan är kort.",
+  "en": "Yes, if the distance is short.",
+  "text": "Taip, jei važiuosite netoli."
+ },
+ {
+  "sv": "Ja, om en av passagerarna är barn.",
+  "en": "Yes, if one passenger is a child.",
+  "text": "Taip, jei vienas iš keleivių yra vaikas."
+ },
+ {
+  "sv": "Nej, fler passagerare än bilen är registrerad för får inte tas med.",
+  "en": "No, you must not carry more passengers than the car is registered for.",
+  "text": "Ne, vežti daugiau žmonių, nei nurodyta registruojant automobilį, draudžiama."
+ },
+ {
+  "sv": "Den sjätte personen saknar en egen plats och ett eget bälte. Därför får du aldrig ta med fler än bilen är registrerad för.",
+  "en": "The sixth person has no seat or belt of their own. So you may never carry more people than the car is registered for.",
+  "text": "Šeštas žmogus neturėtų atskiros vietos ir saugos diržo. Todėl niekada nevežkite daugiau žmonių, nei nurodyta registruojant automobilį."
+ },
+ {
+  "sv": "Får en passagerare sitta i bagageutrymmet på en personbil?",
+  "en": "May a passenger sit in the boot of a car?",
+  "text": "Ar keleivis gali sėdėti lengvojo automobilio bagažinėje?"
+ },
+ {
+  "sv": "Nej, passagerare ska färdas på en plats som är avsedd för passagerare.",
+  "en": "No, passengers must travel in a place intended for passengers.",
+  "text": "Ne, keleivius galima vežti tik jiems skirtose vietose."
+ },
+ {
+  "sv": "Ja, på korta sträckor.",
+  "en": "Yes, on short journeys.",
+  "text": "Taip, jei važiuojama nedidelį atstumą."
+ },
+ {
+  "sv": "Ja, om passageraren håller i sig.",
+  "en": "Yes, if the passenger holds on.",
+  "text": "Taip, jei keleivis laikosi įsikibęs."
+ },
+ {
+  "sv": "Bagageutrymmet saknar säte och bälte, så där finns inget som skyddar vid en krock. Passagerare ska sitta på en plats som är avsedd för dem.",
+  "en": "The boot has no seat or belt, so nothing protects you in a crash. Passengers must sit in a place meant for them.",
+  "text": "Bagažinėje nėra nei sėdynės, nei saugos diržo, todėl susidūrus niekas neapsaugotų keleivio. Keleiviai turi sėdėti jiems skirtose vietose."
+ },
+ {
+  "sv": "Vilket krav gäller för koppling mellan ett dragfordon och ett fordon som dras?",
+  "en": "What requirement applies to the coupling between a towing vehicle and a towed vehicle?",
+  "text": "Koks reikalavimas taikomas tempiančiosios ir tempiamosios transporto priemonių jungčiai?"
+ },
+ {
+  "sv": "Kopplingen måste alltid vara en stång.",
+  "en": "The coupling must always be a rigid bar.",
+  "text": "Visada būtina naudoti standžią vilktį."
+ },
+ {
+  "sv": "Kopplingen måste vara minst fem meter lång.",
+  "en": "The coupling must be at least five metres long.",
+  "text": "Jungtis turi būti bent penkių metrų ilgio."
+ },
+ {
+  "sv": "Kopplingen ska vara tillfredsställande ur trafiksäkerhetssynpunkt.",
+  "en": "The coupling must be satisfactory from a traffic-safety point of view.",
+  "text": "Jungtis turi užtikrinti eismo saugumą."
+ },
+ {
+  "sv": "Dragna fordon ska vara kopplade på ett från trafiksäkerhetssynpunkt tillfredsställande sätt.",
+  "en": "Towed vehicles must be coupled in a way that is satisfactory from a traffic-safety point of view.",
+  "text": "Tempiamosios transporto priemonės turi būti prikabintos taip, kad būtų užtikrintas eismo saugumas."
+ },
+ {
+  "sv": "Du bogserar en bil med rep och avståndet mellan bilarna är tre meter. Det bogserade fordonet är inte byggt för koppling. Vad krävs?",
+  "en": "You tow a car with a rope and the distance between the cars is three metres. The towed vehicle is not built for coupling. What is required?",
+  "text": "Virve velkate automobilį. Atstumas tarp automobilių – trys metrai. Velkamasis automobilis nepritaikytas sukabinti. Ko reikalaujama?"
+ },
+ {
+  "sv": "Att kopplingen är tydligt utmärkt.",
+  "en": "That the coupling is clearly marked.",
+  "text": "Aiškiai pažymėti vilktį."
+ },
+ {
+  "sv": "Inget särskilt, eftersom bogseringen är kort.",
+  "en": "Nothing special, since the tow is short.",
+  "text": "Nieko ypatingo, nes velkama netoli."
+ },
+ {
+  "sv": "Att du kör högst 10 km/h.",
+  "en": "That you drive at most 10 km/h.",
+  "text": "Važiuoti ne didesniu kaip 10 km/h greičiu."
+ },
+ {
+  "sv": "Kopplingsanordningen ska vara tydligt utmärkt om avståndet mellan fordonen överstiger 2,0 meter och det dragna fordonet inte är inrättat för koppling.",
+  "en": "The coupling must be clearly marked if the gap exceeds 2.0 metres and the towed vehicle is not built for coupling.",
+  "text": "Jei atstumas tarp transporto priemonių viršija 2,0 m, o velkamoji transporto priemonė nepritaikyta sukabinti, vilktis turi būti aiškiai pažymėta."
+ },
+ {
+  "sv": "Vilken försäkring måste en privatägd personbil i trafik ha?",
+  "en": "Which insurance must a privately owned car used in traffic have?",
+  "text": "Kokiu draudimu privaloma apdrausti privačiam asmeniui priklausantį lengvąjį automobilį, dalyvaujantį eisme?"
+ },
+ {
+  "sv": "Trafikförsäkring.",
+  "en": "Third-party traffic insurance.",
+  "text": "Privalomuoju civilinės atsakomybės draudimu."
+ },
+ {
+  "sv": "Helförsäkring.",
+  "en": "Comprehensive insurance.",
+  "text": "Visų rizikų automobilio draudimu."
+ },
+ {
+  "sv": "Halvförsäkring.",
+  "en": "Part-comprehensive insurance.",
+  "text": "Daliniu automobilio draudimu."
+ },
+ {
+  "sv": "En privatbil i trafik måste ha trafikförsäkring. Vissa andra motordrivna fordon är undantagna, till exempel de som är byggda för att föras av gående.",
+  "en": "A private car used in traffic must have third-party traffic insurance. Some other motor-powered vehicles are exempt, such as those designed to be operated by someone on foot.",
+  "text": "Eisme dalyvaujančiam privačiam automobiliui būtinas civilinės atsakomybės draudimas. Kai kurioms kitoms motorinėms transporto priemonėms taikomos išimtys, pavyzdžiui, toms, kurias valdo pėsčiomis einantis žmogus."
+ },
+ {
+  "sv": "En vuxen är registrerad ägare till sin påställda bil och lånar ut den till en vän över helgen. Vem ansvarar för trafikförsäkringen?",
+  "en": "An adult is the registered owner of a car that’s in use and lends it to a friend for the weekend. Who is responsible for its traffic insurance?",
+  "text": "Pilnametis registruotas automobilio savininkas savaitgaliui paskolina draugui automobilį, kurio eksploatacija nesustabdyta. Kas atsako už privalomąjį civilinės atsakomybės draudimą?"
+ },
+ {
+  "sv": "Den som kör bilen för tillfället.",
+  "en": "Whoever is driving at the time.",
+  "text": "Asmuo, tuo metu vairuojantis automobilį."
+ },
+ {
+  "sv": "Den som äger verkstaden.",
+  "en": "Whoever owns the workshop.",
+  "text": "Automobilių remonto dirbtuvių savininkas."
+ },
+ {
+  "sv": "Fordonets registrerade ägare.",
+  "en": "The vehicle's registered owner.",
+  "text": "Registruotas transporto priemonės savininkas."
+ },
+ {
+  "sv": "Här ansvarar ägaren. Vid vissa kreditköp och långtidsavtal ansvarar innehavaren. För en minderårig utan rätt att köra bilen ansvarar den registrerade förmyndaren.",
+  "en": "Here the owner is responsible. For certain credit purchases and long-term agreements, the holder is responsible. For a minor without a licence to drive the car, the registered guardian is responsible.",
+  "text": "Šiuo atveju atsako savininkas. Pagal kai kurias pirkimo išsimokėtinai ir ilgalaikes sutartis atsako valdytojas. Už nepilnametį, neturintį teisės vairuoti automobilio, atsako registruotas globėjas."
+ },
+ {
+  "sv": "Din avställda bil står oanvänd i garaget. Behöver den trafikförsäkring då?",
+  "en": "Your car is declared off road and sits unused in the garage. Does it need traffic insurance then?",
+  "text": "Jūsų automobilio eksploatacija laikinai sustabdyta. Jis nenaudojamas ir stovi garaže. Ar jam būtinas privalomasis civilinės atsakomybės draudimas?"
+ },
+ {
+  "sv": "Nej, inte när den står så.",
+  "en": "No, not while stored like this.",
+  "text": "Ne, kol jis taip stovi."
+ },
+ {
+  "sv": "Ja, alltid.",
+  "en": "Yes, always.",
+  "text": "Taip, visada."
+ },
+ {
+  "sv": "Ja, men bara halva avgiften.",
+  "en": "Yes, but only half the premium.",
+  "text": "Taip, bet mokama tik pusė įmokos."
+ },
+ {
+  "sv": "En avställd bil som inte används behöver normalt ingen trafikförsäkring. För en tillåten resa till eller från närmaste besiktning krävs däremot trafikförsäkring.",
+  "en": "A car declared off road and left unused normally needs no traffic insurance. A permitted trip to or from the nearest inspection station does require it.",
+  "text": "Nenaudojamam automobiliui, kurio eksploatacija laikinai sustabdyta, paprastai nereikia privalomojo civilinės atsakomybės draudimo. Tačiau jis būtinas, kai leidžiama važiuoti į artimiausią techninės apžiūros stotį ar iš jos."
+ },
+ {
+  "sv": "Du orsakar en olycka. Vilken skada ersätter inte din egen trafikförsäkring?",
+  "en": "You cause an accident. Which damage does your own third-party traffic insurance leave uncovered?",
+  "text": "Sukėlėte eismo įvykį. Kokios žalos neatlygins jūsų privalomasis civilinės atsakomybės draudimas?"
+ },
+ {
+  "sv": "Skador på en annan persons bil.",
+  "en": "Damage to someone else’s car.",
+  "text": "Žalos kito asmens automobiliui."
+ },
+ {
+  "sv": "Skador på det egna fordonet.",
+  "en": "Damage to your own vehicle.",
+  "text": "Žalos jūsų transporto priemonei."
+ },
+ {
+  "sv": "Skador på kommunens lyktstolpe.",
+  "en": "Damage to the council’s lamp post.",
+  "text": "Žalos savivaldybės apšvietimo stulpui."
+ },
+ {
+  "sv": "Din trafikförsäkring ersätter inte skador på din egen bil. Om en annan förare orsakar olyckan kan den förarens trafikförsäkring göra det.",
+  "en": "Your third-party traffic insurance doesn’t cover damage to your own car. If another driver causes the accident, their insurance may cover it.",
+  "text": "Jūsų civilinės atsakomybės draudimas neatlygina žalos jūsų automobiliui. Jei įvykį sukėlė kitas vairuotojas, žalą gali atlyginti jo civilinės atsakomybės draudikas."
+ },
+ {
+  "sv": "Din bil har fått körförbud efter en missad besiktning. Blir bilen automatiskt avställd?",
+  "en": "Your car is banned from use after a missed inspection. Is it automatically declared off road?",
+  "text": "Laiku neatlikote techninės apžiūros, todėl automobiliu uždrausta važiuoti. Ar jo eksploatacija automatiškai laikinai sustabdoma?"
+ },
+ {
+  "sv": "Nej, du ställer själv av bilen.",
+  "en": "No, you declare it off road yourself.",
+  "text": "Ne, eksploataciją turite sustabdyti patys."
+ },
+ {
+  "sv": "Ja, så snart körförbudet börjar gälla.",
+  "en": "Yes, as soon as the ban takes effect.",
+  "text": "Taip, vos įsigaliojus draudimui važiuoti."
+ },
+ {
+  "sv": "Ja, efter 30 dagar.",
+  "en": "Yes, after 30 days.",
+  "text": "Taip, po 30 dienų."
+ },
+ {
+  "sv": "Bilen blir inte avställd av körförbudet. Vill du ställa av den gör du det själv.",
+  "en": "A driving ban does not automatically declare the car off road. You do that yourself.",
+  "text": "Draudimas važiuoti savaime nesustabdo automobilio eksploatacijos registre. Jei norite ją laikinai sustabdyti, turite tai padaryti patys."
+ },
+ {
+  "sv": "Får ett avställt fordon bogseras på väg?",
+  "en": "May you tow a vehicle on the road if it has been declared off road?",
+  "text": "Ar galima keliu vilkti transporto priemonę, kurios eksploatacija laikinai sustabdyta?"
+ },
+ {
+  "sv": "Ja, om bogseringen är kort.",
+  "en": "Yes, if the tow is short.",
+  "text": "Taip, jei velkama netoli."
+ },
+ {
+  "sv": "Nej.",
+  "en": "No.",
+  "text": "Ne."
+ },
+ {
+  "sv": "Ja, om bogseringen sker på dagen.",
+  "en": "Yes, if the tow takes place in daytime.",
+  "text": "Taip, jei velkama dieną."
+ },
+ {
+  "sv": "Ett avställt fordon får inte bogseras.",
+  "en": "You must not tow a vehicle that has been declared off road.",
+  "text": "Transporto priemonę, kurios eksploatacija laikinai sustabdyta, vilkti draudžiama."
+ },
+ {
+  "sv": "Får fordonets tillåtna totalvikt överskridas vid färd?",
+  "en": "May the vehicle's permitted total weight be exceeded when driving?",
+  "text": "Ar važiuojant galima viršyti transporto priemonės didžiausiąją leidžiamąją masę?"
+ },
+ {
+  "sv": "Ja, om du kör sakta.",
+  "en": "Yes, if you drive slowly.",
+  "text": "Taip, jei važiuojate lėtai."
+ },
+ {
+  "sv": "Totalvikten för ett motordrivet fordon eller ett därtill kopplat fordon får inte överskridas vid färd.",
+  "en": "The total weight of a motor vehicle or a coupled vehicle must not be exceeded when driving.",
+  "text": "Važiuojant negalima viršyti nei motorinės transporto priemonės, nei prie jos prikabintos transporto priemonės didžiausiosios leidžiamosios masės."
+ },
+ {
+  "sv": "Du transporterar last under en presenning och ett rep hänger löst och släpar i marken. Vad gäller?",
+  "en": "You carry a load under a tarpaulin and a rope hangs loose and drags on the ground. What applies?",
+  "text": "Vežate brezentu uždengtą krovinį. Laisvai kabanti virvė velkasi žeme. Ar tai leidžiama?"
+ },
+ {
+  "sv": "Det är tillåtet om repet är kort.",
+  "en": "It is allowed if the rope is short.",
+  "text": "Leidžiama, jei virvė trumpa."
+ },
+ {
+  "sv": "Det är inte tillåtet, fästanordningar får inte hänga löst eller släpa.",
+  "en": "It is not allowed; securing devices must not hang loose or drag.",
+  "text": "Draudžiama, tvirtinimo priemonės negali laisvai kabėti ar vilktis žeme."
+ },
+ {
+  "sv": "Det är tillåtet på landsväg.",
+  "en": "It is allowed on country roads.",
+  "text": "Leidžiama važiuojant užmiesčio keliu."
+ },
+ {
+  "sv": "Kedjor, rep och presenningar får inte hänga löst utanför fordonet eller släpa på marken.",
+  "en": "Chains, ropes and tarpaulins must not hang loose outside the vehicle or drag on the ground.",
+  "text": "Grandinės, virvės ir brezentai negali laisvai kabėti už transporto priemonės gabaritų ar vilktis žeme."
+ },
+ {
+  "sv": "Lasten på din bil sticker ut 1,5 meter bakom fordonet. Vad krävs?",
+  "en": "The load on your car projects 1.5 metres behind the vehicle. What is required?",
+  "text": "Krovinys išsikiša 1,5 m už jūsų automobilio galo. Ko reikalaujama?"
+ },
+ {
+  "sv": "Inget särskilt, om det är dagsljus.",
+  "en": "Nothing special in daylight.",
+  "text": "Nieko ypatingo, jei lauke šviesu."
+ },
+ {
+  "sv": "Att du kör högst 30 km/h.",
+  "en": "That you drive at most 30 km/h.",
+  "text": "Važiuoti ne didesniu kaip 30 km/h greičiu."
+ },
+ {
+  "sv": "Att lastens yttersta del är tydligt utmärkt.",
+  "en": "That the outermost part of the load is clearly marked.",
+  "text": "Aiškiai pažymėti labiausiai išsikišusią krovinio dalį."
+ },
+ {
+  "sv": "Lastens yttersta del ska vara tydligt utmärkt när den skjuter ut mer än en meter bakom fordonet.",
+  "en": "The outermost part of a load must be clearly marked when it projects more than one metre behind.",
+  "text": "Jei krovinys išsikiša daugiau nei metrą už transporto priemonės galo, labiausiai išsikišusią jo dalį būtina aiškiai pažymėti."
+ },
+ {
+  "sv": "Du kör i mörker. Lasten sticker ut 1,2 meter framför bilen och 1,2 meter bakom den. Vilka färger ska lyktorna och reflexerna ha längst ut på lasten?",
+  "en": "You’re driving in the dark. Your load projects 1.2 metres in front of the car and 1.2 metres behind it. What colours must the lights and reflectors at the ends of the load be?",
+  "text": "Važiuojate tamsoje. Krovinys išsikiša 1,2 m į priekį ir 1,2 m už automobilio galo. Kokios spalvos turi būti žibintai ir atšvaitai krovinio galuose?"
+ },
+ {
+  "sv": "Vitt fram och rött bak.",
+  "en": "White at the front and red at the rear.",
+  "text": "Priekyje balti, gale raudoni."
+ },
+ {
+  "sv": "Rött fram och vitt bak.",
+  "en": "Red at the front and white at the rear.",
+  "text": "Priekyje raudoni, gale balti."
+ },
+ {
+  "sv": "Rött både fram och bak.",
+  "en": "Red at both front and rear.",
+  "text": "Ir priekyje, ir gale raudoni."
+ },
+ {
+  "sv": "Här måste båda ändarna märkas ut. I mörker, skymning, gryning och vid dålig sikt krävs vitt ljus och vita reflexer fram samt rött ljus och röda reflexer bak.",
+  "en": "Both ends need marking here. In darkness, at dusk or dawn and in poor visibility, use white lights and reflectors at the front and red lights and reflectors at the rear.",
+  "text": "Čia būtina pažymėti abu galus. Tamsoje, temstant, auštant ir esant blogam matomumui priekyje turi šviesti balta šviesa ir būti balti atšvaitai, gale – raudona šviesa ir raudoni atšvaitai."
+ },
+ {
+  "sv": "Du kör på en enskild väg. Lasten sticker ut 30 cm åt sidan och syns inte tydligt för andra. Vad gäller för märkningen?",
+  "en": "You’re driving on a private road. The load sticks out 30 cm to the side and isn’t clearly visible to others. What marking is required?",
+  "text": "Važiuojate privačiu keliu. Krovinys išsikiša 30 cm į šoną ir kitiems sunkiai matomas. Kaip jį reikia pažymėti?"
+ },
+ {
+  "sv": "Inget krav, det är under en meter.",
+  "en": "No requirement, it is under a metre.",
+  "text": "Žymėti nereikia, nes išsikiša mažiau nei metrą."
+ },
+ {
+  "sv": "Det räcker att märka ut bilens bakruta.",
+  "en": "Marking the car’s rear window is enough.",
+  "text": "Pakanka pažymėti automobilio galinį stiklą."
+ },
+ {
+  "sv": "Den ska vara tydligt utmärkt.",
+  "en": "It must be clearly marked.",
+  "text": "Krovinys turi būti aiškiai pažymėtas."
+ },
+ {
+  "sv": "Last som sticker ut mer än 20 cm åt sidan ska märkas ut. Tydligt synliga delar kan undantas, men inte i mörker, skymning, gryning eller när förhållandena kräver märkning.",
+  "en": "Mark a load that projects more than 20 cm to the side. Clearly visible parts can be exempt, but not in darkness, at dusk or dawn, or when conditions require marking.",
+  "text": "Daugiau nei 20 cm į šoną išsikišusį krovinį būtina pažymėti. Aiškiai matomoms dalims galima išimtis, tačiau ji netaikoma tamsoje, temstant, auštant ar kai dėl kitų sąlygų būtina žymėti."
+ },
+ {
+  "sv": "Hur många fordon som inte är inrättade för koppling får en bil som huvudregel dra?",
+  "en": "As a main rule, how many vehicles not built for coupling may a car tow?",
+  "text": "Kiek sukabinti nepritaikytų transporto priemonių pagal bendrąją taisyklę gali vilkti automobilis?"
+ },
+ {
+  "sv": "Ett.",
+  "en": "One.",
+  "text": "Vieną."
+ },
+ {
+  "sv": "Två.",
+  "en": "Two.",
+  "text": "Dvi."
+ },
+ {
+  "sv": "Tre.",
+  "en": "Three.",
+  "text": "Tris."
+ },
+ {
+  "sv": "Ett motordrivet fordon får inte dra fler än ett fordon som inte är inrättat för koppling.",
+  "en": "A motor vehicle may not tow more than one vehicle not built for coupling.",
+  "text": "Motorine transporto priemone galima vilkti ne daugiau kaip vieną sukabinti nepritaikytą transporto priemonę."
+ },
+ {
+  "sv": "Din bil har en angiven högsta släpvagnsvikt. Vad gäller?",
+  "en": "Your car has a stated maximum trailer weight. What applies?",
+  "text": "Jūsų automobiliui nustatyta didžiausia leidžiama priekabos masė. Kokia taisyklė taikoma?"
+ },
+ {
+  "sv": "Du får överskrida den på korta sträckor.",
+  "en": "You may exceed it on short stretches.",
+  "text": "Ją galima viršyti važiuojant netoli."
+ },
+ {
+  "sv": "Den sammanlagda vikten av dragna släpvagnar får inte överstiga den.",
+  "en": "The combined weight of towed trailers must not exceed it.",
+  "text": "Bendra tempiamų priekabų masė negali jos viršyti."
+ },
+ {
+  "sv": "Den gäller bara på motorväg.",
+  "en": "It applies only on motorways.",
+  "text": "Ji taikoma tik važiuojant automagistrale."
+ },
+ {
+  "sv": "Den sammanlagda vikten av dragna släpvagnar får inte överstiga högsta tillåtna släpvagnsvikt.",
+  "en": "The combined weight of towed trailers must not exceed the maximum trailer weight.",
+  "text": "Bendra tempiamų priekabų masė negali viršyti didžiausios leidžiamos priekabos masės."
+ },
+ {
+  "sv": "Vad händer med ett fordon som inte kontrollbesiktas i tid?",
+  "en": "What happens to a vehicle that is not inspected in time?",
+  "text": "Kas nutinka laiku neatlikus transporto priemonės privalomosios techninės apžiūros?"
+ },
+ {
+  "sv": "Det blir automatiskt avställt.",
+  "en": "It is automatically declared off road.",
+  "text": "Jos eksploatacija automatiškai laikinai sustabdoma."
+ },
+ {
+  "sv": "Det får automatiskt körförbud (inträtt körförbud).",
+  "en": "It automatically gets a driving ban (inträtt körförbud).",
+  "text": "Automatiškai įsigalioja draudimas ja važiuoti (inträtt körförbud)."
+ },
+ {
+  "sv": "Ägaren får en varning men fordonet får användas som vanligt.",
+  "en": "The owner gets a warning but the vehicle may be used as usual.",
+  "text": "Savininkas įspėjamas, bet transporto priemone galima naudotis kaip įprasta."
+ },
+ {
+  "sv": "Uteblir besiktningen i tid inträder körförbud automatiskt. Fordonet blir inte avställt av den anledningen.",
+  "en": "A missed inspection triggers a driving ban. The vehicle is not automatically declared off road.",
+  "text": "Laiku neatlikus techninės apžiūros automatiškai įsigalioja draudimas važiuoti. Dėl to transporto priemonės eksploatacija registre nesustabdoma."
+ },
+ {
+  "sv": "Din påställda bil har fått automatiskt körförbud efter en missad besiktning. Du tar kortast lämpliga väg. Vart får du köra?",
+  "en": "Your car is registered for use but has an automatic driving ban after a missed inspection. You take the shortest suitable route. Where may you drive?",
+  "text": "Jūsų automobilio eksploatacija registre nesustabdyta, bet laiku neatlikus techninės apžiūros automatiškai įsigaliojo draudimas važiuoti. Kur galite važiuoti trumpiausiu tinkamu keliu?"
+ },
+ {
+  "sv": "Till jobbet och hem i dagsljus.",
+  "en": "To work and back in daylight.",
+  "text": "Į darbą ir namo šviesiu paros metu."
+ },
+ {
+  "sv": "Till reparation på verkstad eller kontrollbesiktning.",
+  "en": "To a workshop for repairs or to an inspection.",
+  "text": "Į remonto dirbtuves arba privalomąją techninę apžiūrą."
+ },
+ {
+  "sv": "Ingenstans, bilen måste alltid bärgas.",
+  "en": "Nowhere, the car always needs recovery.",
+  "text": "Niekur, automobilį visada reikia gabenti evakuatoriumi."
+ },
+ {
+  "sv": "Till närmaste bensinstation för att tanka.",
+  "en": "To the nearest petrol station for fuel.",
+  "text": "Į artimiausią degalinę įsipilti degalų."
+ },
+ {
+  "sv": "Med det här körförbudet får en påställd bil köras kortast lämpliga väg till reparation eller kontrollbesiktning. Är bilen avställd gäller bara kortast lämpliga väg till närmaste besiktning.",
+  "en": "Under this ban, a car registered for use may take the shortest suitable route to repairs or inspection. A car declared off road may only take the shortest suitable route to the nearest inspection station.",
+  "text": "Kai galioja šis draudimas, o automobilio eksploatacija registre nesustabdyta, galima važiuoti trumpiausiu tinkamu keliu į remonto dirbtuves arba privalomąją techninę apžiūrą. Jei eksploatacija sustabdyta, galima važiuoti tik trumpiausiu tinkamu keliu į artimiausią techninės apžiūros stotį."
+ },
+ {
+  "sv": "Vid en poliskontroll visar det sig att fordonet är i så dåligt skick att det är en fara för trafiksäkerheten. Vad gäller?",
+  "en": "At a police check the vehicle turns out to be in such poor condition that it endangers road safety. What applies?",
+  "text": "Policija per patikrinimą nustato, kad transporto priemonės būklė tokia prasta, jog ji kelia pavojų eismo saugumui. Kas tada taikoma?"
+ },
+ {
+  "sv": "Fordonet kan få körförbud direkt och måste då bärgas från platsen.",
+  "en": "The vehicle can be banned from use immediately. It must then be recovered from the scene.",
+  "text": "Gali būti iškart uždrausta važiuoti. Tuomet transporto priemonę būtina išgabenti evakuatoriumi."
+ },
+ {
+  "sv": "Föraren får köra hem om det sker i dagsljus.",
+  "en": "The driver may drive home if it happens in daylight.",
+  "text": "Vairuotojas gali važiuoti namo, jei dar šviesu."
+ },
+ {
+  "sv": "Ägaren får en månad på sig att åtgärda bristerna utan körförbud.",
+  "en": "The owner gets a month to fix the defects without a driving ban.",
+  "text": "Savininkui duodamas mėnuo trūkumams pašalinti, važiuoti nedraudžiama."
+ },
+ {
+  "sv": "Ett fordon i så dåligt skick att det är en fara för trafiksäkerheten kan få meddelat körförbud och måste då bärgas.",
+  "en": "If the vehicle poses a danger to road safety, it can be banned from use immediately. It must then be recovered.",
+  "text": "Jei transporto priemonės būklė tokia prasta, kad ji kelia pavojų eismo saugumui, pareigūnai gali uždrausti ja važiuoti. Tuomet ją būtina išgabenti evakuatoriumi."
+ },
+ {
+  "sv": "Bilen blir underkänd vid besiktningen utan att få körförbud. Du får ett krav på efterkontroll. Vad måste du göra?",
+  "en": "Your car fails its inspection without a driving ban. You’re told it needs a follow-up check. What must you do?",
+  "text": "Automobilis nepraėjo techninės apžiūros, tačiau važiuoti juo neuždrausta. Nurodyta atlikti pakartotinę patikrą. Ką privalote daryti?"
+ },
+ {
+  "sv": "Ställa av bilen direkt och lämna in skyltarna.",
+  "en": "Declare it off road immediately and hand in the plates.",
+  "text": "Tuoj pat sustabdyti automobilio eksploataciją ir grąžinti numerio ženklus."
+ },
+ {
+  "sv": "Skrota bilen eftersom den inte får användas igen.",
+  "en": "Scrap it because it can never be used again.",
+  "text": "Atiduoti automobilį į metalo laužą, nes jo naudoti nebegalima."
+ },
+ {
+  "sv": "Åtgärda felen snarast och ordna kontroll i tid.",
+  "en": "Fix the faults promptly and arrange a check in time.",
+  "text": "Kuo greičiau pašalinti trūkumus ir laiku pasirūpinti patikra."
+ },
+ {
+  "sv": "Du kan återvända till besiktningen. En ackrediterad verkstad kan också reparera bilen, kontrollera arbetet och skicka in ett intyg i tid.",
+  "en": "You can return to the inspection station. An accredited workshop can also repair the car, check the work and submit a certificate by the deadline.",
+  "text": "Galite grįžti į techninės apžiūros stotį. Automobilį taip pat gali suremontuoti akredituotos dirbtuvės, patikrinti atliktus darbus ir laiku pateikti pažymą."
+ },
+ {
+  "sv": "Vad händer om efterkontrollen inte genomförs inom bestämd tid?",
+  "en": "What happens if the re-inspection is not carried out within the set time?",
+  "text": "Kas nutinka, jei pakartotinė patikra neatliekama per nustatytą laiką?"
+ },
+ {
+  "sv": "Fordonet får körförbud.",
+  "en": "The vehicle gets a driving ban.",
+  "text": "Transporto priemone uždraudžiama važiuoti."
+ },
+ {
+  "sv": "Fristen förlängs automatiskt.",
+  "en": "The deadline is extended automatically.",
+  "text": "Terminas automatiškai pratęsiamas."
+ },
+ {
+  "sv": "Ägaren får betala extra skatt men får fortsätta köra.",
+  "en": "The owner pays extra tax but may keep driving.",
+  "text": "Savininkas turi mokėti papildomą mokestį, bet gali važiuoti toliau."
+ },
+ {
+  "sv": "Genomförs efterkontrollen inte i tid får fordonet körförbud.",
+  "en": "If the re-inspection is not done in time, the vehicle gets a driving ban.",
+  "text": "Laiku neatlikus pakartotinės patikros, transporto priemone uždraudžiama važiuoti."
+ },
+ {
+  "sv": "En ackrediterad verkstad gör din efterkontroll, men intyget kommer inte in i tid. Vad gäller?",
+  "en": "An accredited workshop performs your re-inspection but the certificate does not arrive in time. What applies?",
+  "text": "Akredituotos dirbtuvės atlieka pakartotinę patikrą, bet pažyma laiku negaunama. Kas tada nutinka?"
+ },
+ {
+  "sv": "Fordonet godkänns automatiskt efter 30 dagar.",
+  "en": "The vehicle is approved automatically after 30 days.",
+  "text": "Po 30 dienų transporto priemonė automatiškai pripažįstama tinkama."
+ },
+ {
+  "sv": "Ägaren får en ny frist utan påföljd.",
+  "en": "The owner gets a new deadline with no consequence.",
+  "text": "Savininkui be jokių sankcijų skiriamas naujas terminas."
+ },
+ {
+  "sv": "Kommer intyget inte i tid, eller godkänns det inte, får fordonet körförbud.",
+  "en": "If the certificate is late or not approved, the vehicle gets a driving ban.",
+  "text": "Jei pažyma laiku negaunama arba nepatvirtinama, transporto priemone uždraudžiama važiuoti."
+ },
+ {
+  "sv": "Vem ansvarar för att fordonet blir kontrollbesiktat i rätt tid?",
+  "en": "Who is responsible for the vehicle being inspected in time?",
+  "text": "Kas atsako už tai, kad privalomoji techninė apžiūra būtų atlikta laiku?"
+ },
+ {
+  "sv": "Fordonets ägare själv.",
+  "en": "The vehicle owner personally.",
+  "text": "Pats transporto priemonės savininkas."
+ },
+ {
+  "sv": "Besiktningsföretaget, som kontaktar ägaren när det är dags.",
+  "en": "The inspection company, which contacts the owner when it is due.",
+  "text": "Techninės apžiūros įmonė, kuri atėjus laikui susisiekia su savininku."
+ },
+ {
+  "sv": "Försäkringsbolaget.",
+  "en": "The insurance company.",
+  "text": "Draudimo bendrovė."
+ },
+ {
+  "sv": "Det är ägaren som själv ansvarar för att fordonet kontrollbesiktas i tid.",
+  "en": "The owner is personally responsible for having the vehicle inspected in time.",
+  "text": "Už tai, kad transporto priemonės privalomoji techninė apžiūra būtų atlikta laiku, atsako pats savininkas."
+ },
+ {
+  "sv": "Du besiktar en personbil eller lastbil med en totalvikt på högst 3 500 kg långt före sista datum. Från vilken månad räknas tiden till nästa besiktning?",
+  "en": "You have a car or lorry with a gross vehicle weight of up to 3,500 kg inspected well before the deadline. Which month starts the next inspection period?",
+  "text": "Lengvojo ar krovininio automobilio, kurio didžiausioji leidžiamoji masė neviršija 3 500 kg, techninę apžiūrą atliekate gerokai anksčiau, nei baigiasi terminas. Nuo kurio mėnesio skaičiuojamas laikas iki kitos apžiūros?"
+ },
+ {
+  "sv": "Från månaden då fristen skulle ha gått ut.",
+  "en": "From the month of the original deadline.",
+  "text": "Nuo mėnesio, kurį būtų pasibaigęs terminas."
+ },
+ {
+  "sv": "Från månaden då fordonet besiktades.",
+  "en": "From the month of the inspection.",
+  "text": "Nuo mėnesio, kurį atlikta techninė apžiūra."
+ },
+ {
+  "sv": "Från januari nästa år.",
+  "en": "From January next year.",
+  "text": "Nuo kitų metų sausio."
+ },
+ {
+  "sv": "Från månaden då registreringsbeviset utfärdades.",
+  "en": "From the month the registration certificate was issued.",
+  "text": "Nuo mėnesio, kurį išduotas registracijos liudijimas."
+ },
+ {
+  "sv": "Räkna från den månad då fordonet faktiskt besiktades, även om du var tidigt ute.",
+  "en": "Count from the month the vehicle was actually inspected, even if you went early.",
+  "text": "Skaičiuokite nuo mėnesio, kurį iš tiesų atlikta techninė apžiūra, net jei ją atlikote anksčiau."
+ },
+ {
+  "sv": "Vad har den som köper ett begagnat fordon alltid ansvar för?",
+  "en": "What is someone who buys a used vehicle always responsible for?",
+  "text": "Už ką visada atsako naudotos transporto priemonės pirkėjas?"
+ },
+ {
+  "sv": "Att låta Transportstyrelsen godkänna köpet före betalning.",
+  "en": "Having Transportstyrelsen approve the purchase before payment.",
+  "text": "Prieš sumokėdamas turi gauti Transportstyrelsen pritarimą pirkimui."
+ },
+ {
+  "sv": "Att byta alla däck före första körningen.",
+  "en": "Replacing all tyres before the first drive.",
+  "text": "Prieš pirmąją kelionę turi pakeisti visas padangas."
+ },
+ {
+  "sv": "Att kontrollera fordonets bakgrund innan affären genomförs.",
+  "en": "Checking the vehicle background before completing the deal.",
+  "text": "Prieš sudarydamas sandorį turi patikrinti transporto priemonės istoriją."
+ },
+ {
+  "sv": "Köparen har alltid ansvar för att kontrollera fordonets bakgrund.",
+  "en": "The buyer is always responsible for checking the vehicle background.",
+  "text": "Patikrinti transporto priemonės istoriją visada privalo pirkėjas."
+ },
+ {
+  "sv": "Vad riskerar köparen om den tidigare ägaren inte fullföljt sina kreditåtaganden på bilen?",
+  "en": "What does the buyer risk if the previous owner has not fulfilled their credit commitments on the car?",
+  "text": "Kuo rizikuoja pirkėjas, jei ankstesnis savininkas neįvykdė automobilio kredito sutarties įsipareigojimų?"
+ },
+ {
+  "sv": "Att bilen automatiskt får körförbud.",
+  "en": "The car automatically getting a driving ban.",
+  "text": "Automobiliu bus automatiškai uždrausta važiuoti."
+ },
+ {
+  "sv": "Att få betala fordonet två gånger.",
+  "en": "Having to pay for the vehicle twice.",
+  "text": "Už automobilį gali tekti sumokėti du kartus."
+ },
+ {
+  "sv": "Ingenting – krediten följer alltid säljaren.",
+  "en": "Nothing – the credit always stays with the seller.",
+  "text": "Niekuo – už kreditą visada atsako pardavėjas."
+ },
+ {
+  "sv": "Om säljaren inte fullföljt sina kreditåtaganden kan köparen få betala fordonet två gånger.",
+  "en": "If the seller has not fulfilled their credit commitments the buyer can end up paying twice.",
+  "text": "Jei pardavėjas neįvykdė kredito sutarties įsipareigojimų, pirkėjui už transporto priemonę gali tekti sumokėti du kartus."
+ },
+ {
+  "sv": "Ni anmäler ett ägarbyte på registreringsbeviset. Ni har fyllt i köparens uppgifter och datumet för ägarbytet. Vem ska skriva under?",
+  "en": "You’re reporting a change of ownership on the registration certificate. You’ve filled in the buyer’s details and the transfer date. Who must sign?",
+  "text": "Apie savininko pasikeitimą pranešate užpildydami registracijos liudijimą. Jau įrašėte pirkėjo duomenis ir savininko pasikeitimo datą. Kas turi pasirašyti?"
+ },
+ {
+  "sv": "Enbart den som säljer bilen.",
+  "en": "Only the person selling the car.",
+  "text": "Tik automobilio pardavėjas."
+ },
+ {
+  "sv": "Enbart den som köper bilen.",
+  "en": "Only the person buying the car.",
+  "text": "Tik automobilio pirkėjas."
+ },
+ {
+  "sv": "Både säljaren och köparen.",
+  "en": "Both seller and buyer.",
+  "text": "Ir pardavėjas, ir pirkėjas."
+ }
+]
