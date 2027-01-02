@@ -648,6 +648,8 @@
     if (dashboardView === 'simulator') { app.innerHTML = ST.simulator(); return; }
     if (dashboardView === 'stats') {
       app.innerHTML = ST.statsPage(learner);
+      const tabs = app.querySelector('.st-tabs');
+      if (tabs) { DSNav.attach(tabs); DSNav.move(tabs); }
       return;
     }
     app.innerHTML = ST.theory(learner, prog.best);
@@ -963,6 +965,11 @@
       setDashboardScreen(null);
       if (area !== 'roadmap') { inSettings = false; run = null; leaveArea(); if (board) { board.destroy(); board = null; } area = 'roadmap'; }
       RM.openAt(go.dataset.rmgo);
+      return;
+    }
+    // A stop on Home's piece of the map: make the roadmap the open page, and its own click handler opens the stop.
+    if (area !== 'roadmap' && e.target.closest('[data-rmhome] :is([data-rmlevel]:not(:disabled), [data-rmdriveopen], [data-rmrewardopen]:not(:disabled))')) {
+      setDashboardScreen(null); inSettings = false; run = null; leaveArea(); if (board) { board.destroy(); board = null; } area = 'roadmap';
       return;
     }
     const m = e.target.closest('[data-mode]');

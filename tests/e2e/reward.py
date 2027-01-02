@@ -26,7 +26,7 @@ with sync_playwright() as p:
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(url)
     seed(pg, 8)   # everything in the first chapter but its test
-    pg.click('[data-cockpit] [data-mode=roadmap]')
+    pg.click('[data-rmhome] [data-mode=roadmap]')
     check('every chapter ends with a reward, all locked before a chapter test is passed',
           pg.eval_on_selector_all('[data-rmchapter]', 'els => els.length === 5 && els.every(e => e.querySelector(".rm-steps").lastElementChild.dataset.rmreward === "locked" && e.querySelector("[data-rmrewardopen]").disabled)'))
     pg.click('[data-rmcurrent] .rm-node'); pg.click('[data-rm=start]')
@@ -50,7 +50,7 @@ with sync_playwright() as p:
     check('its answers still count as practice', pg.evaluate("JSON.parse(localStorage.getItem('drivesim.learner.v1')).answered") == 20)
 
     seed(pg, 14)
-    pg.click('[data-cockpit] [data-mode=roadmap]'); pg.click('[data-rmrewardopen=miljo]')
+    pg.click('[data-rmhome] [data-mode=roadmap]'); pg.click('[data-rmrewardopen=miljo]')
     check('the chapter\'s driving lesson is there to read about', pg.locator('.rm-reward [data-rmdriveopen]').count() == 1 and '3D-appen' in pg.inner_text('.rm-reward'))
     check('the page fits a phone', pg.evaluate('document.documentElement.scrollWidth <= innerWidth'))
     check('no console errors', not errs)

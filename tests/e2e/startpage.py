@@ -104,16 +104,16 @@ with sync_playwright() as p:
     answer(pg, 3)   # 30 answers, past the 20 the estimate needs
     check('the weak-spot button names the weakest area once there is data',
           'Svagast:' in pg.text_content('.modes [data-mode=weak]'))
-    pg.click('#mobileNav [data-dashboard=stats]'); pg.click('[data-sheet=practice]')
-    sb = pg.inner_text('dialog .st-facts')
+    pg.click('#mobileNav [data-dashboard=stats]'); pg.click('[data-stab=practice]')
+    sb = pg.inner_text('.st-facts')
     check('Statistics shows the streak started today', re.search(r'I rad\s+1\s+dag', sb) is not None)
     check('and 30 answers in one day meet the daily goal', '10/10' in sb and 'Klart för idag' in sb)
-    pg.click('[data-sheetclose]'); pg.click('[data-sheet=score]')
-    check('after enough answers the chance is a percentage', '%' in pg.inner_text('dialog'))
-    pg.click('[data-sheetclose]'); pg.click('[data-sheet=areas]')
+    pg.click('[data-stab=now]')
+    check('after enough answers the chance is a percentage', '%' in pg.inner_text('.st-ready'))
+    pg.click('[data-stab=areas]')
     check('all five exam areas are listed', pg.locator('.st-areas li').count() == 5)
     check('the area that was practised now shows a figure', pg.inner_text('.st-areas').count('för lite data') < 5)
-    pg.click('[data-sheetclose]'); pg.click('#mobileNav [data-dashboard=theory]')
+    pg.click('#mobileNav [data-dashboard=theory]')
 
     # The practice calendar is drawn from the saved days and nothing else.
     shape = pg.evaluate("""() => {

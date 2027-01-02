@@ -1,15 +1,16 @@
 /* DriveSim — the floating menu on phones: one glass marker that glides to the page you chose, like the tab bar on an iPhone.
- * It can also be held and dragged. Only looks: the buttons under it are ordinary buttons and work without this file's help. */
+ * It can also be held and dragged. The tabs on Statistics use it too. Only looks: the buttons under it are ordinary buttons and work without this file's help. */
 (function (root) {
   'use strict';
   const calm = () => root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const buttons = nav => [...nav.querySelectorAll('[data-dashboard]')];
+  const buttons = nav => [...nav.querySelectorAll('[data-dashboard], [data-stab]')];
+  const isOn = b => b.getAttribute('aria-current') === 'page' || b.getAttribute('aria-selected') === 'true';
   const rtl = () => root.document.documentElement.dir === 'rtl';
   const put = (nav, at) => nav.style.setProperty('--at', rtl() ? buttons(nav).length - 1 - at : at);
 
   /** Put the marker on the current page. It swells a little on the way when it has somewhere to go. */
   function move(nav) {
-    const at = buttons(nav).findIndex(b => b.getAttribute('aria-current') === 'page');
+    const at = buttons(nav).findIndex(isOn);
     if (at < 0) return;
     const went = nav.dataset.at !== undefined && nav.dataset.at !== String(at);
     nav.dataset.at = at;
@@ -21,7 +22,7 @@
   /** After the menu's buttons are (re)built: add the marker, and the dragging once. */
   function attach(nav) {
     nav.insertAdjacentHTML('afterbegin', '<span class="nav-pill" aria-hidden="true"><i></i></span>');
-    delete nav.dataset.at;
+    delete nav.dataset.at; nav.style.setProperty('--n', buttons(nav).length);
     if (nav.dataset.drag) return;
     nav.dataset.drag = 'on';
     let from = null, over = 0, dragged = false;
@@ -31,7 +32,7 @@
       from = null; nav.classList.remove('nav-held', 'nav-dragged');
       if (!dragged) return;
       const b = buttons(nav)[Math.round(over)];
-      if (go && b && b.getAttribute('aria-current') !== 'page') b.click(); else move(nav);
+      if (go && b && !isOn(b)) b.click(); else move(nav);
     };
     nav.addEventListener('pointerdown', e => { if (e.button) return; from = e.clientX; dragged = false; nav.classList.add('nav-held'); });
     nav.addEventListener('pointermove', e => {

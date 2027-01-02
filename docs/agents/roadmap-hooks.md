@@ -1,7 +1,8 @@
 # Roadmap hooks — for restyling the level map
 
 The roadmap ("Din väg genom provet") is the **map** (`apps/web/js/roadmap.js`, `map()`).
-Home and Theory only link to it: a red button for the next level (`startButton()`) and a round map button.
+Home shows the piece of it the learner is on (`homeMap()`, at most eight stops); Theory only links to it.
+The landscape and the road are drawn by `apps/web/js/mapart.js`, which also says where each stop lies (`place()`).
 
 Core landed the structure, the hooks and a baseline look. **The look is the Visual lane's to replace.**
 This page is what you can change freely, what you must keep, and why.
@@ -10,14 +11,12 @@ This page is what you can change freely, what you must keep, and why.
 
 - Every **class name** (`rm-route`, `rm-step`, `rm-node`, `rm-home`, …). Nothing in JS or the tests
   selects on them.
-- The whole **baseline CSS block** at the end of `apps/web/css/style.css`, headed
-  `learning roadmap: the map and the start-page strip`. Rewrite it, move it, delete it.
+- The whole of `apps/web/css/map.css`, and every drawing and colour in `mapart.js`.
 - Layout. A winding road, a vertical timeline, a horizontal scroller: all fine. The route is an
   ordered list of chapters, each an ordered list of steps. You can wrap that in other elements as long
   as the hooks below stay on the elements they describe.
 
-The quickest change is the `--rm-*` custom properties at the top of that block: node size, gap, road
-thickness, and the four state colours (`--rm-done`, `--rm-open`, `--rm-current`, `--rm-locked`).
+The quickest change is `LAND` (colours per chapter) and `SET` (the houses, lakes and signs) in `mapart.js`.
 
 ## The frozen hooks (do not rename; `tests/e2e/roadmap.py` drives the app through them)
 
@@ -34,6 +33,7 @@ thickness, and the four state colours (`--rm-done`, `--rm-open`, `--rm-current`,
 | `data-rmlevel="<id>"` | level `<button>` | opens that level; `disabled` when locked |
 | `data-rmbest` | `<small>` | the learner's best score on that level |
 | `data-rmsummary` | `<p>` | "N av M nivåer klara" |
+| `data-rmhome` | Home's `<section>` | the piece of the map on Home, with the same markup as the map |
 | `data-rmreward` | map stop `<li>`, last in its chapter | `locked`, or `open` once the chapter test is passed; `data-rmrewardopen="<area>"` opens its page (`data-rmrewardpage`) |
 | `#fuel[data-fuel]` | header | litres left today (`fuel.js`); `data-rmfuelempty` is the page an empty tank leads to |
 | `data-rmgo="<id>"` | `<button>` | "Fortsätt": straight into that level (app.js routes it) |

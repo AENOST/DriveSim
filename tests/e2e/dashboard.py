@@ -21,18 +21,19 @@ with sync_playwright() as p:
         page.wait_for_selector('.ck-page--home')
         assert page.locator('html').get_attribute('data-theme') == 'dark'
         assert 'Öva på teorin.' in page.locator('#dash-headline').inner_text()
-        # Everything on Home is on the first screen, clear of the floating menu.
+        # The cockpit is on the first screen, clear of the floating menu, and the map begins under it.
         floor = page.locator('#mobileNav').bounding_box()['y'] if mobile else height
-        for box in [page.locator('.ck-page button').nth(i).bounding_box() for i in range(page.locator('.ck-page button').count())]:
+        for box in [b.bounding_box() for b in page.locator('[data-cockpit] button').all()]:
             assert box['y'] + box['height'] <= floor and min(box['width'], box['height']) >= 48, box
+        assert page.locator('[data-rmhome]').bounding_box()['y'] + 50 < floor
         assert page.locator('#mobileNav').is_visible() == mobile
         assert page.locator('#desktopNav').is_visible() != mobile
         # few words: what a page says beyond its buttons opens in a sheet
-        for view in ('home', 'theory', 'simulator', 'stats'):
+        for view in ('home', 'theory', 'simulator', 'stats'):   # a new learner's pages
             go(view)
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), view
             words = page.evaluate("[...document.querySelectorAll('.ck-page *')].filter(e => !e.closest('.visually-hidden, .keyshint')).flatMap(e => [...e.childNodes]).filter(n => n.nodeType === 3).map(n => n.data).join(' ').match(/[\\p{L}]{2,}/gu).length")
-            assert words <= 30, (view, words)
+            assert words <= 36, (view, words)
         if mobile:
             # the marker of the menu sits on the current page, glides to a new one, and can be dragged there
             at = lambda: page.evaluate("(() => { const p = document.querySelector('.nav-pill').getBoundingClientRect(), b = document.querySelector('#mobileNav [aria-current=page]').getBoundingClientRect(); return Math.abs(p.left - b.left); })()")

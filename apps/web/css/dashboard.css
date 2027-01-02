@@ -63,19 +63,14 @@ html[data-theme="light"] .dashboard-logo path:last-child { fill: var(--ink); }
 
 /* Common panels have no decorative photos during an exercise; foreground
    question and answer content remain the focus. */
-.exintro, .rmintro, .rmmap, .result, .setcard, .settings .account {
+.exintro, .rmintro, .result, .setcard, .settings .account {
   background: linear-gradient(150deg, color-mix(in srgb, var(--card2) 45%, var(--card)), var(--card) 60%);
   border: 1px solid var(--line); box-shadow: var(--shadow-md);
   border-radius: var(--radius);
 }
-.rmintro, .rmmap { padding: clamp(16px,3vw,30px); max-width: 800px; margin-inline: auto; }
-.rmmap > h2, .rmintro > h2 { margin-top: 18px; }
-.rmmap .rm-route { margin-top: 22px; }
-.rmmap .rm-chapter { padding-bottom: 24px; }
-.rmmap .rm-chapter:last-child { padding-bottom: 0; }
-.rmmap .rm-chapter-head { color: var(--ink); }
-.rmmap .rm-node { min-width: 42px; min-height: 42px; }
-.rmmap .rm-summary { color: var(--accentink); }
+.rmintro { padding: clamp(16px,3vw,30px); max-width: 800px; margin-inline: auto; }
+.rmintro > h2 { margin-top: 18px; }
+
 .exintro h2, .rmintro h2 { font-size: clamp(1.38rem,3vw,1.8rem); line-height: 1.18; letter-spacing: -.035em; }
 .exintro .rules, .rmintro .rules { color: var(--ink); }
 .exintro .primary, .rmintro .primary { margin-block-start: .7rem; }
@@ -170,7 +165,7 @@ html[data-theme="light"] .dashboard-logo path:last-child { fill: var(--ink); }
 .iconhead .dash-icon { color: var(--accentink); width: 1.7rem; height: 1.7rem; }
 .streakicon .dash-icon, .flame .dash-icon { width: 1.05em; height: 1.05em; vertical-align: -.15em; color: #ff843b; }
 .note > .dash-icon { width: 1.3em; height: 1.3em; vertical-align: -.3em; }
-.rm-label .dash-icon { display: block; width: 1.35rem; height: 1.35rem; }
+
 .arealist b, .arow b { white-space: nowrap; }
 
 .result.exresult { position: relative; overflow: hidden; }
@@ -230,58 +225,9 @@ html[data-theme="light"] .rm-after li.completed { color: #fff; }
   .practicecal { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); align-items: center; }
 }
 
-/* the map: every chapter has its own colour and its own scenery in the bends of the road (assets/dashboard/map-*.svg).
- * Each picture is one bend tall, so it repeats in step with the road;
- * --rm-art (roadmap.js) ends the scenery after the last picture that fits whole. Status is still told by ticks, locks and text. */
-.rm-chapter { --ch: #1660d0; }
-.rm-chapter[data-rmchapter="miljo"] { --ch: #0f766e; }
-.rm-chapter[data-rmchapter="trafiksakerhet"] { --ch: #b4500f; }
-.rm-chapter[data-rmchapter="trafikregler"] { --ch: #5b46c9; }
-.rm-chapter[data-rmchapter="personliga"] { --ch: #9a3275; }
-.rmmap[data-rmmap] .rm-route { gap: 16px; }
-.rmmap[data-rmmap] .rm-chapter, .rmmap[data-rmmap] .rm-chapter:last-child {
-  padding: 0; position: relative; border: 1px solid color-mix(in srgb, var(--ch) 45%, var(--line)); border-radius: var(--radius);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--ch) 24%, var(--card)), color-mix(in srgb, var(--ch) 9%, var(--card)));
-}
-.rmmap[data-rmmap] .rm-chapter .rm-chapter-head,
-.rmmap[data-rmmap] .rm-chapter[data-rmchapter-state="done"] .rm-chapter-head {
-  border: 0; border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0; background: var(--ch); color: #fff; box-shadow: none;
-}
-.rmmap[data-rmmap] .rm-chapter .rm-chapter-head small,
-.rmmap[data-rmmap] .rm-chapter[data-rmchapter-state="done"] .rm-chapter-head small { background: #00000045; border-color: #ffffff40; color: #fff; }
-.rmmap[data-rmmap] .rm-chapter[data-rmchapter-state="done"] .rm-chapter-head small::before { content: "✓ "; }
-.rmmap[data-rmmap] .rm-chapter[data-rmchapter-state="locked"] .rm-chapter-head { border: 0; background: color-mix(in srgb, var(--ch) 48%, var(--card)); color: var(--ink); }
-.rmmap[data-rmmap] .rm-steps::after {
-  content: ""; position: absolute; z-index: 0; inset: 1rem 0 auto; height: calc(var(--rm-cycle) * var(--rm-art, 0)); pointer-events: none;
-  background-repeat: repeat-y; background-size: auto var(--rm-cycle);
-  background-position: right clamp(6px, 7cqi, 70px) top 0, left clamp(6px, 7cqi, 70px) top calc(var(--rm-cycle) * .41);
-}
-.rmmap[data-rmmap] .rm-chapter[data-rmchapter-state="locked"] .rm-steps::after { opacity: .5; }
-[data-rmchapter="fordon"] .rm-steps::after { background-image: url("../assets/dashboard/map-fordon-a.svg"), url("../assets/dashboard/map-fordon-b.svg"); }
-[data-rmchapter="miljo"] .rm-steps::after { background-image: url("../assets/dashboard/map-miljo-a.svg"), url("../assets/dashboard/map-miljo-b.svg"); }
-[data-rmchapter="trafiksakerhet"] .rm-steps::after { background-image: url("../assets/dashboard/map-trafiksakerhet-a.svg"), url("../assets/dashboard/map-trafiksakerhet-b.svg"); }
-[data-rmchapter="trafikregler"] .rm-steps::after { background-image: url("../assets/dashboard/map-trafikregler-a.svg"), url("../assets/dashboard/map-trafikregler-b.svg"); }
-[data-rmchapter="personliga"] .rm-steps::after { background-image: url("../assets/dashboard/map-personliga-a.svg"), url("../assets/dashboard/map-personliga-b.svg"); }
-
-/* one road all the way: .rm-join leads from a chapter's last stop to the next chapter, ::before on to its first stop. */
-.rmmap[data-rmmap] .rm-chapter:not(:last-child) { padding-bottom: 2.6rem; }
-.rm-join {
-  position: absolute; z-index: 0; bottom: -18px; inset-inline-start: 50%; width: calc(var(--rm-sway) * 2.2); height: calc(4.75rem + var(--rm-node) / 2 + 18px);
-  transform: translateX(-50%); overflow: visible; pointer-events: none; fill: none; stroke: var(--rm-locked); stroke-width: 5; stroke-dasharray: 9 9; stroke-linecap: round;
-}
-[dir="rtl"] .rm-join { transform: translateX(50%) scaleX(-1); }
-.rm-join path { vector-effect: non-scaling-stroke; }
-.rm-chapter[data-rmchapter-state="done"] .rm-join { stroke: var(--rm-done); stroke-width: 6; stroke-dasharray: none; }
-.rmmap[data-rmmap] .rm-chapter + .rm-chapter .rm-step:first-child::before {
-  content: ""; position: absolute; z-index: -1; bottom: 50%; left: 50%; width: 6px; margin-left: -3px; height: calc(1.35rem + var(--rm-node) / 2); background: var(--rm-done);
-}
-.rmmap[data-rmmap] .rm-chapter + .rm-chapter[data-rmchapter-state="locked"] .rm-step:first-child::before {
-  background: repeating-linear-gradient(0deg, var(--rm-locked) 0 11px, transparent 11px 18px);
-}
-
 /* the fuel tank (fuel.js): in the header on Home and on the map's own pages, and the page for an empty one */
 #fuel { display: none; align-items: center; gap: 7px; height: 44px; margin-inline-start: auto; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font-size: .95rem; font-variant-numeric: tabular-nums; }
-body:has(.rmmap, .rmintro, .rmrun, .rmresult) #fuel { display: inline-flex; }
+body:has(.rmmap:not(.rm-home), .rmintro, .rmrun, .rmresult) #fuel { display: inline-flex; }
 #fuel, .fuel-gauge { --fuel: #3ecf8e; }
 #fuel[data-level="mid"] { --fuel: #ffcb05; }
 #fuel[data-level="low"] { --fuel: #ff6b5e; }
@@ -308,9 +254,7 @@ html[data-theme="light"] body:not([data-dashboard-view="home"]) #fuel[data-level
 @media (max-width: 560px) { .top-inner { gap: 10px !important; } #fuel { gap: 6px; padding: 0 10px; } }
 
 /* the end of a chapter (roadmap.js gift): a thing for the glove compartment (assets/dashboard/goodie-*.svg), revision, driving lesson */
-.rm-gift .rm-label img { display: block; width: 2.1rem; height: 2.1rem; }
-.rm-gift .rm-label .dash-icon { width: 1.5rem; height: 1.5rem; }
-.rmmap[data-rmmap] .rm-gift[data-rmreward="open"] .rm-node { background: #fff4cf; border-color: var(--rm-gold-deep); }
+
 .rm-reward h3 { margin: 26px 0 4px; font-size: 1.15rem; }
 .rm-reward h3 small { margin-inline-start: 6px; color: var(--muted); font-weight: 600; font-size: .85rem; }
 .rm-reward > .primary { width: 100%; min-height: 50px; }

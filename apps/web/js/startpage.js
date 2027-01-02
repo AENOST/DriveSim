@@ -119,7 +119,6 @@
     cross: '<path d="M9 2v7H2m13-7v7h7M9 22v-7H2m13 7v-7h7M12 2v3m0 14v3M2 12h3m14 0h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>',
     quiz: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.3 9.5a2.7 2.7 0 1 1 3.9 2.4c-.8.4-1.2.9-1.2 1.8m0 3h.01" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
     signs: '<path d="M4 4h16l-8 13.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 17.5V22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
-    pump: '<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M2.5 21h13M6.5 7h5v4h-5zM14 12h2a2 2 0 0 1 2 2v3a1.7 1.7 0 0 0 3.4 0V9L18 5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>',
     car: '<path d="M3 16v-3.5l2-1L7 7h10l2 4.5 2 1V16Zm3-4.5h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7.5" cy="16.5" r="2"/><circle cx="16.5" cy="16.5" r="2"/>',
     flag: '<path d="M6 22V3m0 1h13l-3 4.5 3 4.5H6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>',
     lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/>',
@@ -150,16 +149,21 @@
   function scoreRing(ok, n, label, pass) {
     return `<div class="ring${pass ? ' pass' : ''}" style="--p:${n ? (ok / n) * 100 : 0}"><span>${ok}/${n}</span><small>${label}</small></div>`;
   }
+  /** One small dial of the cockpit: a ring filled to `share`, and the figure it stands for. It opens its sheet. */
+  function dial(share, figure, label, say, state, sheet) {
+    const C = 2 * Math.PI * 30, ring = part => `<circle cx="38" cy="38" r="30" stroke-dasharray="${(C * .75 * part).toFixed(1)} ${C.toFixed(1)}"/>`;
+    return `<button type="button" class="ck-dial" data-level="${state}" data-sheet="${sheet}" aria-label="${esc(say)}"><svg viewBox="0 0 76 68" aria-hidden="true" focusable="false">
+      <g transform="rotate(135 38 38)">${ring(1)}${share > 0 ? ring(Math.min(1, share)) : ''}</g><text x="38" y="45">${figure}</text></svg><span aria-hidden="true">${label}</span></button>`;
+  }
+  /** Home: what is left in the tank, the next level and today's goal, with the learner's piece of the map under it. */
   function landing(learner) {
     const Fuel = root.DSFuel, left = Fuel.left(), d = PG.dailyProgress(learner, Date.now()), n = Math.min(d.today, d.goal);
-    const way = root.DSRoadmap.progress(learner), due = root.DSPractice.dueNow();
-    return page('home', `<span id="dash-headline">${A('headline')} <span>${A('headlineAccent')}</span></span>`, `${root.DSRoadmap.startButton(learner)}
-      <div class="rb-row rb-row--4" data-cockpit>
-        ${round(`data-sheet="fuel" data-level="${Fuel.level(left)}"`, 'pump', A('fuel'), left + ' l', root.DSRoadmap.fuelText())}
-        ${round(`data-sheet="practice"${d.goalMet ? ' data-met' : ''}`, 'flame', S('goal'), `${n}/${d.goal}`, `${n}/${d.goal}`)}
-        ${round('data-mode="roadmap"', 'roadmap', A('map'), `${way.done}/${way.total}`, `${way.done}/${way.total}`)}
-        ${round('data-mode="weak"', 'weak', A('weak'), due || '', due ? `${due} ${ctx.t(D.UI.pr.dueBadge)}` : '')}
-      </div>`).replace('ck-page--home', `ck-page--home${learner.answered ? '' : ' ck-new'}`);
+    return page('home', `<span id="dash-headline">${A('headline')} <span>${A('headlineAccent')}</span></span>`, `<div class="ck-panel" data-cockpit>
+        ${dial(left / Fuel.SIZE, left + ' l', A('fuel'), root.DSRoadmap.fuelText(), Fuel.level(left), 'fuel')}
+        ${root.DSRoadmap.startButton(learner)}
+        ${dial(n / d.goal, `${n}/${d.goal}`, S('goal'), `${S('goal')} ${n}/${d.goal}`, d.goalMet ? 'high' : 'goal', 'practice')}
+      </div>
+      ${root.DSRoadmap.homeMap(learner)}`).replace('ck-page--home', `ck-page--home${learner.answered ? '' : ' ck-new'}`);
   }
 
   const SHORT = { weak: 'weak', cross: 'junctions', quiz: 'rules', signs: 'signs' };   // the others are short already
@@ -208,26 +212,41 @@
       .replace('<h2>', '<h2 tabindex="-1" id="sethead">')}</section>`;
   }
 
-  /* ---------- the Statistics page: the expected score and what to practise; the rest opens in sheets ---------- */
-  function statsPage(learner) {
+  /* ---------- the Statistics page: one question per tab, the most important one first ---------- */
+  const TABS = ['now', 'areas', 'practice'];
+  let statsTab = 'now';   // stays chosen while the app is open
+
+  /** Tab 1: how far along am I, and what should I do next. */
+  function statsNow(learner) {
     const est = readiness(learner), weak = weakestArea(learner), total = Core.PROVLAGE.total, pass = Core.PROVLAGE.pass;
     const left = Math.max(0, L.MIN_ANSWERS_FOR_READINESS - L.readinessCount(learner, Bank.items));
-    const right = est ? Math.round(est.expectedScore) : 0;
-    return page('stats', A('stats'), `<section class="st-ready" aria-labelledby="st-ready">
-        <h3 id="st-ready" class="visually-hidden">${S('ifToday')}</h3>
+    const right = est ? Math.round(est.expectedScore) : 0, gap = pass - right;
+    return `<section class="st-card st-ready" aria-labelledby="st-ready">
+        <h3 id="st-ready">${S('ifToday')}</h3>
         ${est ? `<div class="st-gauge">${scoreDial(right, total, pass)}<p class="st-score"><span>${S('about')}</span> <b>${right}</b> <span>${S('ofRight').replace('{t}', total)}</span></p></div>
-        <p class="st-note">${S('note')}</p>` : `<p class="st-locked">${S('locked')} <b>${left} ${S('lockedLeft')}</b></p>`}
+        <p class="st-pass">${S('passAt')} ${pass}</p>
+        <p class="st-gap">${gap > 0 ? S('gapLeft').replace('{n}', gap) : S('gapNone')}</p>
+        <p class="st-note">${S('chance')}: <b>${chance(est.probability)}</b>. ${S('note')}</p>` : `<p class="st-locked">${S('locked')} <b>${left} ${S('lockedLeft')}</b></p>`}
       </section>
-      <button type="button" class="ck-start ck-wide" data-mode="weak">${icon('play')}<span>${A('trainWeak')}${weak ? `<small class="st-weak">${esc(weak.label)} ${weak.pct}%</small>` : ''}</span></button>
-      ${learner.answered ? `<div class="ck-pair"><button type="button" class="ck-pill" data-sheet="areas">${S('tab_areas')}</button>
-        <button type="button" class="ck-pill" data-sheet="practice">${A('calendar')}</button></div>` : ''}`,
-      `<button type="button" class="ck-round" data-sheet="score" aria-label="${S('scoreInfo')}">${icon('info')}</button>`);
+      <section class="st-card st-next" aria-labelledby="st-next">
+        <h3 id="st-next">${S('trainNext')}</h3>
+        ${weak ? `<p class="st-weak"><span>${esc(weak.label)}</span> <b>${weak.pct}%</b></p>` : `<p>${S('trainAny')}</p>`}
+        <button type="button" class="ck-start ck-wide" data-mode="weak">${icon('play')}<span>${S('trainStart')}</span></button>
+      </section>`;
   }
-  /** What the figure on Statistics means. */
-  function scoreInfo(learner) {
-    const est = readiness(learner), pass = Core.PROVLAGE.pass, gap = est ? pass - Math.round(est.expectedScore) : 0;
-    return `${est ? `<p class="st-pass">${S('passAt')} ${pass}. ${gap > 0 ? S('gapLeft').replace('{n}', gap) : S('gapNone')}</p><p>${S('chance')}: <b>${chance(est.probability)}</b>.</p>` : ''}
-      <p>${S('note')}</p>${savedLine()}`;
+  function statsPage(learner) {
+    if (!learner.answered) return page('stats', A('statsCard'), `<div class="st-panel">${statsNow(learner)}</div>`);
+    const body = { now: statsNow, areas: l => `<section class="st-card" aria-labelledby="st-areas"><h3 id="st-areas">${S('areasTitle')}</h3>${statsAreas(l)}</section>`, practice: statsPractice };
+    return page('stats', A('statsCard'), `<div class="st-tabs" role="tablist" aria-label="${A('statsCard')}">${TABS.map(k =>
+        `<button type="button" role="tab" id="st-tab-${k}" data-stab="${k}" aria-controls="st-panel-${k}" aria-selected="${k === statsTab}" tabindex="${k === statsTab ? 0 : -1}">${S('tab_' + k)}</button>`).join('')}</div>
+      ${TABS.map(k => `<div class="st-panel st-panel--${k}" role="tabpanel" id="st-panel-${k}" aria-labelledby="st-tab-${k}"${k === statsTab ? '' : ' hidden'}>${body[k](learner)}</div>`).join('')}`);
+  }
+  function showTab(k, focus) {
+    statsTab = k;
+    ctx.app.querySelectorAll('[data-stab]').forEach(b => { const on = b.dataset.stab === k; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); });
+    TABS.forEach(t => { document.getElementById('st-panel-' + t).hidden = t !== k; });
+    root.DSNav.move(ctx.app.querySelector('.st-tabs'));
+    root.scrollTo(0, 0);
   }
 
   /** The five exam areas, weakest first; those without enough answers last, and they say so. */
@@ -262,8 +281,6 @@
   /* ---------- sheets: one thing explained, over the page it was opened from ---------- */
   const SHEETS = {
     fuel: () => [A('fuel'), `<p>${root.DSRoadmap.fuelText('fuelRule')}</p><p>${ctx.t(D.UI.rm.fuelFree)}</p>`],
-    score: l => [S('ifToday'), scoreInfo(l)],
-    areas: l => [S('areasTitle'), statsAreas(l)],
     practice: l => [S('tab_practice'), statsPractice(l)]
   };
   LESSONS.forEach(k => { SHEETS['sim-' + k] = () => [ctx.t(D.UI.simLessons[k]), `<img src="assets/dashboard/game-${k}.webp" alt=""><p>${A('simSheet')}</p>
@@ -280,7 +297,16 @@
 
   function init(c) {
     ctx = c;
+    ctx.app.addEventListener('keydown', e => {
+      const tab = e.target.closest('[data-stab]'), step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (!tab || !step) return;
+      e.preventDefault();
+      const way = document.documentElement.dir === 'rtl' ? -step : step;
+      showTab(TABS[(TABS.indexOf(tab.dataset.stab) + way + TABS.length) % TABS.length], true);
+    });
     ctx.app.addEventListener('click', e => {
+      const tab = e.target.closest('[data-stab]');
+      if (tab) { showTab(tab.dataset.stab); return; }
       const sh = e.target.closest('[data-sheet]');
       if (sh) { openSheet(sh.dataset.sheet); return; }
       const b = e.target.closest('[data-start]');
