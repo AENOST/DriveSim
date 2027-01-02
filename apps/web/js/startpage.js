@@ -269,7 +269,7 @@
       <h3>${A('simLessons')}</h3>
       <p class="muted">${A('simPictures')}</p>
       <ul class="dash-sim-lessons">
-        ${['hidden', 'bus', 'fog', 'rain'].map(k => `<li><img src="assets/dashboard/game-${k}.webp" alt="" loading="lazy" decoding="async"><span>${ctx.t(D.UI.simLessons[k])}</span></li>`).join('')}
+        ${['round', 'rain', 'fog', 'dark'].map(k => `<li><img src="assets/dashboard/game-${k}.webp" alt="" loading="lazy" decoding="async"><span>${ctx.t(D.UI.simLessons[k])}</span></li>`).join('')}
       </ul>
     </section>`;
   }

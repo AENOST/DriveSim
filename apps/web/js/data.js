@@ -705,7 +705,7 @@
       system: T('Följ systemet', 'Follow the system'), light: T('Ljust', 'Light'), dark: T('Mörkt', 'Dark')
     },
     simLessons: {   // what the pictures on the simulator page show; the names of the lessons in the game's course.json
-      hidden: T('Dold fara', 'Hidden danger'), bus: T('Bussen vid hållplatsen', 'The bus at the stop'),
+      round: T('Rondellen', 'The roundabout'), dark: T('Köra i mörker', 'Driving in the dark'),
       fog: T('Köra i dimma', 'Driving in fog'), rain: T('Storgatan i regn', 'Storgatan in the rain')
     },
     dashboard: {
