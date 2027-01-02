@@ -7513,5 +7513,10 @@
   "sv": "Kör mjukt och med framförhållning: jämn fart, inga onödiga stopp och rätt hastighet.",
   "en": "Drive smoothly and look ahead: steady speed, no needless stops and the right speed.",
   "text": "Jedź płynnie i patrz przed siebie: stała prędkość, brak zbędnych postojów i odpowiednia prędkość."
- }
+ },
+  {
+    "sv": "Senast öppnad",
+    "en": "Opened last",
+    "text": "Ostatnio otwarte"
+  }
 ]

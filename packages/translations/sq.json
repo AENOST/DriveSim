@@ -7513,5 +7513,10 @@
   "sv": "Kör mjukt och med framförhållning: jämn fart, inga onödiga stopp och rätt hastighet.",
   "en": "Drive smoothly and look ahead: steady speed, no needless stops and the right speed.",
   "text": "Drejtoni pa probleme dhe shikoni përpara: shpejtësi të qëndrueshme, pa ndalesa të panevojshme dhe shpejtësia e duhur."
- }
+ },
+  {
+    "sv": "Senast öppnad",
+    "en": "Opened last",
+    "text": "Hapur së fundi"
+  }
 ]

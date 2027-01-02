@@ -296,10 +296,11 @@ with sync_playwright() as p:
             cards.set_viewport_size({'width': w, 'height': 850}); cards.reload(); cards.wait_for_selector('.modes .rb')
             bad += [f'{theme} {w} {x}' for x in cards.eval_on_selector_all('.modes .rb', '''els => { const box = (m, s) => m.querySelector(s)?.getBoundingClientRect();
                 const hit = (a, b) => a && b && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
-                return els.filter(m => { const i = box(m, '.dash-icon'), t = box(m, '.rb-label'), g = box(m, '.rb-badge');
-                  return hit(i, t) || hit(i, g) || hit(t, g) || t.right > innerWidth || g?.right > innerWidth || els.some(o => o !== m && (hit(t, box(o, '.rb-label')) || hit(g, box(o, '.rb-disc')))); }).map(m => m.dataset.mode); }''')]
+                return els.filter(m => { const i = box(m, '.rb-pic svg'), t = box(m, '.rb-label'), g = box(m, '.rb-note'), own = m.getBoundingClientRect();
+                  const out = c => c && (c.left < own.left || c.right > own.right + 1 || c.top < own.top || c.bottom > own.bottom + 1);
+                  return hit(i, t) || hit(i, g) || hit(t, g) || [i, t, g].some(out) || own.right > innerWidth || els.some(o => o !== m && hit(own, o.getBoundingClientRect())); }).map(m => m.dataset.mode); }''')]
     check('study buttons with saved results: icon, word and figure never overlap ' + ', '.join(bad), not bad)
-    check('the buttons in that check do have figures', cards.locator('.rb-badge').count() >= 5)
+    check('the buttons in that check do have figures', cards.locator('.rb-note').count() == 6)
     cards.close()
     b.close()
 

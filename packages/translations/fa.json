@@ -7513,5 +7513,10 @@
   "sv": "Kör mjukt och med framförhållning: jämn fart, inga onödiga stopp och rätt hastighet.",
   "en": "Drive smoothly and look ahead: steady speed, no needless stops and the right speed.",
   "text": "نرم رانندگی کنید و به جلو نگاه کنید: سرعت ثابت، بدون توقف بی مورد و سرعت مناسب."
- }
+ },
+  {
+    "sv": "Senast öppnad",
+    "en": "Opened last",
+    "text": "آخرین بازشده"
+  }
 ]
