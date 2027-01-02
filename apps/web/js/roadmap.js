@@ -85,7 +85,7 @@
       (r.best !== null ? `, ${R('bestSoFar')} ${r.best}%` : '') + (cur ? `, ${R('youAreHere')}` : '');
     return `<li class="rm-step" data-rmstep data-rmstatus="${r.status}" data-rmkind="${l.kind}"${cur ? ' data-rmcurrent' : ''}>
       <button type="button" class="rm-node" data-rmlevel="${l.id}" ${locked ? 'disabled' : ''}${cur ? ' aria-current="step"' : ''} aria-label="${aria}">
-        <span class="rm-label" aria-hidden="true">${l.kind === 'exam' ? '🏁' : levelLabel(l)}</span>
+        <span class="rm-label" aria-hidden="true">${l.kind === 'exam' ? root.DSStart.icon('flag') : levelLabel(l)}</span>${locked ? `<span class="rm-lock" aria-hidden="true">${root.DSStart.icon('lock')}</span>` : ''}
       </button>${best}
     </li>`;
   }
@@ -99,7 +99,7 @@
     const look = state === 'planned' ? 'locked' : state;
     return `<li class="rm-step rm-drive" data-rmdrive="${state}" data-rmdrive-id="${sc.id}" data-rmkind="drive" data-rmstatus="${look}">
       <button type="button" class="rm-node" data-rmdriveopen="${sc.id}" title="${tx(sc.title)}" aria-label="${tx(sc.title)}. ${R('drive_' + state)}">
-        <span class="rm-label" aria-hidden="true">🚗</span>
+        <span class="rm-label" aria-hidden="true">${root.DSStart.icon('car')}</span>${look === 'locked' ? `<span class="rm-lock" aria-hidden="true">${root.DSStart.icon('lock')}</span>` : ''}
       </button>
     </li>`;
   }
@@ -110,7 +110,7 @@
     const sc = driveById(id), state = Core.scenarios.status(sc, learner.levels, null);
     ctx.app.innerHTML = `<section class="rmintro prmode" data-rmdriveintro="${id}" data-rmdrive="${state}">
       <button class="ghost" data-rm="map"><span class="arrow" aria-hidden="true">←</span> ${R('toMap')}</button>
-      <h2>🚗 ${tx(sc.title)}</h2>
+      <h2 class="iconhead">${root.DSStart.icon('car')} ${tx(sc.title)}</h2>
       <p>${tx(sc.goal)}</p>
       <ul class="rules">
         <li>${R('driveAfter')}: <b>${levelTitle(levelById.get(Core.scenarios.opensAfter(sc)))}</b></li>
@@ -183,6 +183,19 @@
         ${current ? `<button class="primary" data-rmgo="${current.id}">${R('continue')}</button>` : ''}
         <button class="ghost" data-mode="roadmap">${R('showMap')}</button>
       </div>
+    </section>`;
+  }
+
+  /** Theory page: the one thing to do next, as a large card. Nothing when every level is done. */
+  function continueCard(l) {
+    ensureRoadmap();
+    const current = RM.nextUp(roadmap, (l && l.levels) || {});
+    if (!current) return '';
+    const started = l && l.levels && Object.keys(l.levels).length;
+    return `<section class="nextcard" data-rmcontinue>
+      <p>${R(started ? 'nextUp' : 'homeTitle')}</p>
+      <h3>${levelTitle(current)}</h3>
+      <button type="button" class="primary" data-rmgo="${current.id}">${R(started ? 'continue' : 'start')} · ${current.itemIds.length} ${R('questionsShort')}</button>
     </section>`;
   }
 
@@ -288,19 +301,40 @@
     if (sess === current && !ctx.isSettings()) result();
   }
 
+  /* A few coloured slips behind the ring when a level is passed. Fixed places, so it is the same every time; it only
+   * moves when the learner has not asked for less motion (dashboard.css). */
+  const CONFETTI = `<svg class="confetti" viewBox="0 0 350 210" aria-hidden="true" focusable="false">${Array.from({ length: 40 }, (_, i) => {
+    const x = (i * 83) % 345, y = (i * 57) % 200;
+    return `<rect x="${x}" y="${y}" width="${5 + i % 4}" height="${9 + i % 5}" rx="1.5" transform="rotate(${i * 37} ${x} ${y})" class="c${i % 4}"/>`;
+  }).join('')}</svg>`;
+
+  /** The level just played and its neighbours on the path: at most five stops. */
+  function around(all, id) {
+    const at = all.findIndex(r => r.level.id === id), from = Math.max(0, Math.min(at - 1, all.length - 5));
+    return all.slice(from, from + 5);
+  }
+
   function result() {
     sess.view = 'result';
     learner = load(); // pick up the just-recorded level before deciding what is unlocked next
     const level = levelById.get(sess.levelId);
     const n = sess.itemIds.length, ok = correctCount(), pct = RM.percent(ok, n), pass = RM.isPass(pct);
     const wrong = sess.itemIds.filter(id => !isRight(id)).map(id => byId.get(id));
+    const all = rows();
     const nextId = pass ? nextLevelAfter(sess.levelId) : null;
     ctx.app.innerHTML = `<section class="result exresult rmresult">
-      <h2 class="${pass ? 'pass' : 'fail'}">${pass ? '✅ ' + R('levelPassed') : R('levelMissed')}</h2>
-      <p class="bigscore"><b>${ok}</b> ${R('scoreOf')} ${n} · ${pct}%</p>
-      <p class="muted">${R('passLevel')} ${RM.PASS_PERCENT}%</p>
-      ${pass ? drivesAfter(sess.levelId).map(sc => `<p class="note" data-rmdriveoffer="${sc.id}">🚗 ${R('driveNext')}: <button type="button" class="ghost" data-rmdriveopen="${sc.id}">${tx(sc.title)}</button></p>`).join('') : ''}
-      <section class="review"><h3>${R('review')}</h3>
+      ${pass ? CONFETTI : ''}
+      ${root.DSStart.scoreRing(ok, n, pct + '%', pass)}
+      <h2 class="${pass ? 'pass' : 'fail'}">${pass ? R('levelPassed') : R('levelMissed')}</h2>
+      <p class="bigscore sr"><b>${ok}</b> ${R('scoreOf')} ${n} · ${pct}%</p>
+      <p class="muted">${levelTitle(level)} · ${R('passLevel')} ${RM.PASS_PERCENT}%</p>
+      <div class="kpis two">
+        <div><b>+${n * Core.xp.XP_PER_ANSWER}</b><small>${R('xpAnswers')}</small></div>
+        <div><b>${all.filter(r => r.status === 'completed').length}/${all.length}</b><small>${R('levelsShort')}</small></div>
+      </div>
+      ${nextId ? `<ol class="rm-after" aria-hidden="true">${around(all, sess.levelId).map(r => `<li class="${r.status}${r.level.id === nextId ? ' here' : ''}">${r.level.kind === 'exam' ? root.DSStart.icon('flag') : levelLabel(r.level)}</li>`).join('')}</ol>` : ''}
+      ${pass ? drivesAfter(sess.levelId).map(sc => `<p class="note" data-rmdriveoffer="${sc.id}">${root.DSStart.icon('car')} ${R('driveNext')}: <button type="button" class="ghost" data-rmdriveopen="${sc.id}">${tx(sc.title)}</button></p>`).join('') : ''}
+      <section class="review">${wrong.length ? `<h3>${R('review')}</h3>` : ''}
         ${wrong.length ? wrong.map(it => {
           const mine = sess.answers[it.id];
           const srcs = it.fact_ids.map(f => Bank.facts[f]).filter(Boolean);
@@ -310,10 +344,10 @@
             <p>${tx(it.explanation)}</p>
             <p class="src">${R('source')}: ${srcs.map(s => `<a href="${s.url}" target="_blank" rel="noopener noreferrer">${s.source}</a>`).join(' · ')}</p>
             ${window.DSSituation ? window.DSSituation.offer(it) : ''}</article>`;
-        }).join('') : `<p>${R('allRight')}</p>`}
+        }).join('') : `<p class="allright">${R('allRight')}</p>`}
       </section>
       <p class="muted">${R('practiceOnly')}</p>
-      <div class="exfoot">
+      <div class="exfoot rm-next">
         <button class="ghost" data-rm="retry">${R('tryAgain')}</button>
         ${nextId ? `<button class="ghost" data-rm="map">${R('toMap')}</button><button class="primary" data-rm="continue">${R('nextLevel')}</button>` : `<button class="primary" data-rm="map">${R('toMap')}</button>`}
       </div>
@@ -386,5 +420,5 @@
   /** Leave to the home menu. A level in progress is discarded; the learner model keeps every answer already given. */
   function leave() { introLevel = null; sess = null; driveId = null; }
 
-  root.DSRoadmap = { init, open, openAt, render, leave, homeStrip, snapshot, restore };
+  root.DSRoadmap = { continueCard, init, open, openAt, render, leave, homeStrip, snapshot, restore };
 })(typeof window !== 'undefined' ? window : globalThis);

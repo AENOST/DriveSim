@@ -62,11 +62,51 @@
     return `M${sx},${sy} L${cx - dx0 * r},${cy - dy0 * r} Q${cx},${cy} ${cx + dx1 * r},${cy + dy1 * r} L${ex},${ey}`;
   }
 
+  /* ---------- the town around the road ----------
+   * Only a backdrop: pavements, roofs and trees in the four corners, kept clear of the road, the signs and the lights
+   * (SIGPOS, LIGHTPOS). Nothing in it carries a rule. Which roof stands where follows the scenario's id, so a junction
+   * always looks the same. */
+  const ROOFS = ['#a8503a', '#8a4736', '#9c5340', '#5b6370', '#6d5a4c'];
+  function drawTown(g, s, arms) {
+    const t = el('g', { 'data-scenery': '' }, g);
+    const box = (x, y, w, h, fill, extra) => el('rect', Object.assign({ x, y, width: w, height: h, fill }, extra), t);
+    const PAVE = '#a5a29b';
+    if (s.type === 'round') el('circle', { cx: 180, cy: 180, r: 106, fill: PAVE }, t);
+    for (const a of arms) {
+      if (a === 'N') box(126, 0, 108, 140, PAVE); else if (a === 'S') box(126, 220, 108, 140, PAVE);
+      else if (a === 'W') box(0, 126, 140, 108, PAVE); else box(220, 126, 140, 108, PAVE);
+    }
+    if (s.type !== 'round') box(126, 126, 108, 108, PAVE);
+    let n = 0;
+    for (const c of String(s.id || '')) n = (n * 31 + c.charCodeAt(0)) >>> 0;
+    const roof = (x, y, w, h, fill) => {
+      box(x + 4, y + 5, w, h, '#000', { opacity: 0.25, rx: 2 });
+      box(x, y, w, h, fill, { rx: 2 });
+      if (w > h) { box(x, y, w, h / 2, '#fff', { opacity: 0.12 }); el('path', { d: `M${x} ${y + h / 2}h${w}`, stroke: '#000', opacity: 0.3, 'stroke-width': 1.5 }, t); }
+      else { box(x, y, w / 2, h, '#fff', { opacity: 0.12 }); el('path', { d: `M${x + w / 2} ${y}v${h}`, stroke: '#000', opacity: 0.3, 'stroke-width': 1.5 }, t); }
+      box(x + w * 0.2, y + h * 0.18, 6, 6, '#5d3428');
+    };
+    const tree = (x, y, r) => {
+      el('circle', { cx: x + 3, cy: y + 4, r, fill: '#000', opacity: 0.22 }, t);
+      el('circle', { cx: x, cy: y, r, fill: '#35692f' }, t);
+      el('circle', { cx: x - r * 0.3, cy: y - r * 0.3, r: r * 0.6, fill: '#4c8541' }, t);
+    };
+    // One corner drawn for the top left and mirrored into the others: [right?, bottom?].
+    [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([r, b], i) => {
+      if (s.cyclePath !== undefined && !b) return;     // the cycle path runs through the upper corners
+      const X = (x, w) => (r ? 360 - x - w : x), Y = (y, h) => (b ? 360 - y - h : y);
+      const turned = (n >> i) & 1, pick = k => ROOFS[(n + i * 2 + k) % ROOFS.length];
+      if (turned) { roof(X(14, 36), Y(12, 74), 36, 74, pick(0)); roof(X(62, 32), Y(18, 28), 32, 28, pick(1)); tree(X(72, 0), Y(70, 0), 11); tree(X(20, 0), Y(104, 0), 8); }
+      else { roof(X(12, 76), Y(14, 34), 76, 34, pick(0)); roof(X(12, 32), Y(64, 30), 32, 30, pick(1)); tree(X(66, 0), Y(76, 0), 11); tree(X(84, 0), Y(66, 0), 8); }
+    });
+  }
+
   /* ---------- road ---------- */
   function drawRoad(svg, s) {
     const g = el('g', {}, svg);
     const arms = s.arms || 'NESW';
-    el('rect', { x: 0, y: 0, width: 360, height: 360, fill: '#2d5a3d' }, g);
+    el('rect', { x: 0, y: 0, width: 360, height: 360, fill: '#4d7a45' }, g);
+    drawTown(g, s, arms);
     const rects = { N: [140, 0, 80, 150], S: [140, 210, 80, 150], W: [0, 140, 150, 80], E: [210, 140, 150, 80] };
     if (s.type === 'round') el('circle', { cx: 180, cy: 180, r: 92, fill: ASPHALT }, g);
     for (const a of arms) el('rect', { x: rects[a][0], y: rects[a][1], width: rects[a][2], height: rects[a][3], fill: ASPHALT }, g);

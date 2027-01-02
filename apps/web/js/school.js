@@ -205,7 +205,7 @@
         <button data-school="pick" data-learner="${esc(x.learner_id)}">
           <span class="rname">${esc(x.display_name || '—')}</span>
           <span class="rtag ${stKey}">${tc(stKey)}</span>
-          <span class="rmeta">${p === null ? tc('tooLittle') : p + '%'} · 🔥${x.streak || 0} · ${x.last_active ? day(x.last_active) : '–'}</span>
+          <span class="rmeta">${p === null ? tc('tooLittle') : p + '%'} · <span class="streakicon">${window.DSStart.icon('flame')}</span>${x.streak || 0} · ${x.last_active ? day(x.last_active) : '–'}</span>
           <span class="prog"><i style="width:${p === null ? 0 : p}%"></i></span>
         </button></li>`;
     }).join('')}</ul>`;

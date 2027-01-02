@@ -944,7 +944,7 @@ kbd {
   animation: pop .22s ease;
 }
 .fb.ok { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 11%, var(--card)); }
-.fb.bad { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, var(--card)); }
+.fb.bad { border-color: var(--line-strong); border-inline-start-color: var(--bad); background: var(--card2); }   /* the explanation is to be read calmly: only the verdict is red */
 .fb h3 { margin: 0 0 .35rem; font-size: 1.08rem; font-weight: 800; }
 .fb.ok h3 { color: var(--okink); }
 .fb.bad h3 { color: var(--badink); }
@@ -1889,8 +1889,7 @@ html[data-theme="light"] .rm-home {
   box-shadow: 0 4px 0 var(--rm-locked-lip);
   cursor: not-allowed;
 }
-.rmmap[data-rmmap] .rm-step[data-rmstatus="locked"] .rm-node::after {
-  content: "🔒";
+.rmmap[data-rmmap] .rm-step[data-rmstatus="locked"] .rm-lock {
   position: absolute;
   inset-inline-end: -.26rem;
   bottom: -.26rem;
@@ -1904,6 +1903,7 @@ html[data-theme="light"] .rm-home {
   font-size: .64rem;
   line-height: 1;
 }
+.rmmap[data-rmmap] .rm-lock .dash-icon { width: .72rem; height: .72rem; }
 
 /* Best-score pill anchored cleanly beneath its node without disturbing curve spacing */
 .rmmap[data-rmmap] .rm-best {

@@ -479,13 +479,13 @@
     best: T('Bäst', 'Best'),
     play: T('Spela', 'Play'),
     modes: {
-      exam: { name: T('Provläge', 'Practice test'), desc: T('65 frågor · 50 minuter · godkänt 52. Som det riktiga teoriprovet.', '65 questions · 50 minutes · pass mark 52. Like the real theory test.'), icon: '🎓' },
-      weak: { name: T('Svagpunktsträning', 'Weak-spot training'), desc: T('Frågor som anpassas efter vad du behöver träna. Missade fakta kommer tillbaka.', 'Questions adapted to what you need to practise. Missed facts come back.'), icon: '🎯' },
-      blitz: { name: T('Blixtprov', 'Lightning test'), desc: T('10 frågor på 8 minuter. Snabbt, blandat, direkt svar.', '10 questions in 8 minutes. Fast, mixed, instant answer.'), icon: '⚡' },
-      roadmap: { name: T('Din väg genom provet', 'Your path through the test'), desc: T('Steg för steg genom alla kunskapsområden, från de enklaste frågorna till ett provtest per område.', 'Step by step through every knowledge area, from the easiest questions to a chapter test per area.'), icon: '🗺️' },
-      cross: { name: T('Korsningsutmaningen', 'Intersection Challenge'), desc: T('Titta på korsningen. Vem får köra först?', 'Look at the junction. Who goes first?'), icon: '🚦' },
-      quiz: { name: T('Regelquiz', 'Rule Quiz'), desc: T('Fart, parkering, alkohol, däck, mobil…', 'Speed, parking, alcohol, tyres, phone…'), icon: '❓' },
-      signs: { name: T('Vägmärken', 'Road Signs'), desc: T('Vad betyder skylten?', 'What does the sign mean?'), icon: '🛑' }
+      exam: { name: T('Provläge', 'Practice test'), desc: T('65 frågor · 50 minuter · godkänt 52. Som det riktiga teoriprovet.', '65 questions · 50 minutes · pass mark 52. Like the real theory test.'), icon: 'exam' },
+      weak: { name: T('Svagpunktsträning', 'Weak-spot training'), desc: T('Frågor som anpassas efter vad du behöver träna. Missade fakta kommer tillbaka.', 'Questions adapted to what you need to practise. Missed facts come back.'), icon: 'weak' },
+      blitz: { name: T('Blixtprov', 'Lightning test'), desc: T('10 frågor på 8 minuter. Snabbt, blandat, direkt svar.', '10 questions in 8 minutes. Fast, mixed, instant answer.'), icon: 'blitz' },
+      roadmap: { name: T('Din väg genom provet', 'Your path through the test'), desc: T('Steg för steg genom alla kunskapsområden, från de enklaste frågorna till ett provtest per område.', 'Step by step through every knowledge area, from the easiest questions to a chapter test per area.'), icon: 'roadmap' },
+      cross: { name: T('Korsningsutmaningen', 'Intersection Challenge'), desc: T('Titta på korsningen. Vem får köra först?', 'Look at the junction. Who goes first?'), icon: 'cross' },
+      quiz: { name: T('Regelquiz', 'Rule Quiz'), desc: T('Fart, parkering, alkohol, däck, mobil…', 'Speed, parking, alcohol, tyres, phone…'), icon: 'quiz' },
+      signs: { name: T('Vägmärken', 'Road Signs'), desc: T('Vad betyder skylten?', 'What does the sign mean?'), icon: 'signs' }
     },
     weak: T('Träna mer på', 'Practise more'),
     menu: T('Meny', 'Menu'), pts: T('poäng', 'pts'),
@@ -675,7 +675,8 @@
       allRight: T('Inga fel – snyggt!', 'No mistakes – well done!'),
       yourAnswer: T('Ditt svar', 'Your answer'), noAnswer: T('Obesvarad', 'Not answered'), correctAnswer: T('Rätt svar', 'Correct answer'),
       tryAgain: T('Gör om nivån', 'Replay the level'),
-      nextLevel: T('Din nivå', 'Your level'),
+      nextLevel: T('Nästa nivå', 'Next level'),
+      xpAnswers: T('XP för svaren', 'XP for your answers'), levelsShort: T('nivåer klara', 'levels done'), correctShort: T('rätt', 'correct'),
       levelsDone: T('{n} av {t} nivåer klara', '{n} of {t} levels done'),
       continue: T('Fortsätt', 'Continue'),
       nextUp: T('Nästa', 'Next up'),
@@ -703,6 +704,10 @@
       hint: T('Välj ljust eller mörkt. "Följ systemet" byter när din telefon eller dator byter.', 'Choose light or dark. "Follow the system" switches when your phone or computer does.'),
       system: T('Följ systemet', 'Follow the system'), light: T('Ljust', 'Light'), dark: T('Mörkt', 'Dark')
     },
+    simLessons: {   // what the pictures on the simulator page show; the names of the lessons in the game's course.json
+      hidden: T('Dold fara', 'Hidden danger'), bus: T('Bussen vid hållplatsen', 'The bus at the stop'),
+      fog: T('Köra i dimma', 'Driving in fog'), rain: T('Storgatan i regn', 'Storgatan in the rain')
+    },
     dashboard: {
       home: T('Hem', 'Home'), theory: T('Teori', 'Theory'), simulator: T('Simulator', 'Simulator'),
       stats: T('Statistik', 'Statistics'), profile: T('Profil', 'Profile'), nav: T('Huvudmeny', 'Main navigation'),
@@ -717,6 +722,7 @@
       nextLevel: T('Din nivå', 'Your level'), noStreak: T('Börja idag', 'Start today'),
       simComing: T('3D-körsimulatorn är under utveckling.', 'The 3D driving simulator is in development.'),
       simAvailable: T('Redan nu kan du träna på korsningar och se trafikreglerna i praktiken.', 'You can already practise junctions and see the road rules in action.'),
+      simLessons: T('Lektioner i 3D-spelet', 'Lessons in the 3D game'), simPictures: T('Bilder från spelet.', 'Pictures from the game.'),
       support: T('Support', 'Support'), about: T('Om oss', 'About')
     },
     start: {
@@ -748,7 +754,7 @@
       note: T('Grov uppskattning från dina svar i appen. Den säger inget om det riktiga provet.', 'A rough estimate from your answers in this app. It says nothing about the real test.'),
       areasTitle: T('Provets fem områden', 'The five areas of the test'),
       areaLocked: T('för lite data', 'not enough data'),
-      answers: T('svar', 'answers'),
+      answers: T('svar', 'answers'), inBank: T('frågor finns', 'questions in all'),
       nextUp: T('Svagast just nu', 'Weakest right now'),
       weakest: T('Svagast', 'Weakest'),
       stages: {

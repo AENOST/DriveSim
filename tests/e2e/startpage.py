@@ -102,7 +102,7 @@ with sync_playwright() as p:
     check('the first-round card is gone once there is progress', pg.locator('.firstrun').count() == 0)
     check('one status block sits below the study modes on mobile', pg.locator('.statusbar').count() == 1
           and pg.locator('.statusbar').bounding_box()['y'] > pg.locator('.modes').bounding_box()['y'])
-    check('it shows the streak started today', '🔥 1' in pg.inner_text('.statusbar'))
+    check('it shows the streak started today', '1 dag i rad' in pg.inner_text('.statusbar'))
     sb = pg.inner_text('.statusbar')
     check('and progress toward the daily goal', '/10' in sb and ('Dagens mål' in sb or 'Klart för idag' in sb))
     check('30 answers in one day meets the goal', 'Klart för idag' in sb)

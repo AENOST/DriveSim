@@ -654,6 +654,7 @@
       ${ST.sectionHead('theory')}
       <div class="dash-study-layout">
       <div class="dash-study-modes">
+      ${RM.continueCard(learner)}
       <section class="modes" aria-label="${t(D.UI.dashboard.theory)}">
         ${Object.keys(D.UI.modes).map(k => {
           const m = D.UI.modes[k], best = prog.best[k], due = k === 'weak' ? PR.dueNow() : 0;
@@ -661,9 +662,9 @@
           const weak = k === 'weak' ? ST.weakestArea(learner) : null;
           const sub = weak ? `${t(D.UI.start.weakest)}: ${weak.label} ${weak.pct}%` : t(m.desc);
           return `<button class="mode" data-mode="${k}">
-            <span class="icon" aria-hidden="true">${m.icon}</span>
+            <span class="icon" aria-hidden="true">${ST.icon(m.icon)}</span>
             <span class="mtxt"><strong>${t(m.name)}</strong><small>${sub}</small></span>
-            <span class="mbest">${due > 0 ? due + ' ' + t(D.UI.pr.dueBadge) : best !== undefined ? ui('best') + ' ' + best : ui('play') + ' <span class="arrow-fwd" aria-hidden="true">→</span>'}</span>
+            <span class="mbest${due > 0 || best !== undefined ? '' : ' mbest-plain'}">${due > 0 ? due + ' ' + t(D.UI.pr.dueBadge) : best !== undefined ? ui('best') + ' ' + best : ui('play') + ' <span class="arrow-fwd" aria-hidden="true">→</span>'}</span>
           </button>`;
         }).join('')}
       </section>
@@ -701,7 +702,7 @@
       <div class="runbar">
         <button class="ghost" data-act="home">${arrow()} ${ui('menu')}</button>
         <div class="prog" role="progressbar" aria-labelledby="roundQuestion" aria-valuemin="0" aria-valuemax="${run.items.length}" aria-valuenow="${run.i}"><i style="width:${pct}%"></i></div>
-        <div class="stats"><b>${run.score}</b> ${ui('pts')} · 🔥${run.streak}</div>
+        <div class="stats"><b>${run.score}</b> ${ui('pts')} · <span class="streakicon">${ST.icon('flame')}</span>${run.streak}</div>
       </div>${inner}</section>`;
   }
 
@@ -865,7 +866,7 @@
     saveCredit({ roundId: run.roundId, i: run.i, item: run.items[run.i].id, option: run.chosen, topic, ok, at: Date.now() });
     keepRound();
     const st = app.querySelector('.stats');
-    if (st) st.innerHTML = `<b>${run.score}</b> ${ui('pts')} · 🔥${run.streak}`;
+    if (st) st.innerHTML = `<b>${run.score}</b> ${ui('pts')} · <span class="streakicon">${ST.icon('flame')}</span>${run.streak}`;
   }
   function feedback(ok, item, canReplay) {
     const last = run.i === run.items.length - 1;
