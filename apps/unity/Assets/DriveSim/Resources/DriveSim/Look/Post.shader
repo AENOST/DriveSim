@@ -17,7 +17,7 @@ Shader "Hidden/DriveSim/Post"
     float _Fine;                     // 1 = there is volumetric fog
     float4 _Grade;                   // x exposure, y bloom, z bloom threshold, w occlusion
     float4x4 _Before, _ToCar;        // where a place in the world was on the picture a moment ago; and where it is in the learner's car
-    float4 _Film;                    // the look of a film: x how much of it, y how strongly the glow of lamps is drawn out sideways, z how dark the corners get
+    float4 _Film;                    // the look of a film: x how much of it, y how strongly the glow of lamps is drawn out sideways
     float4 _CarMid, _CarHalf, _Blur; // the car as a box; blur: x how much, 0 = none, y the longest smear, share of the picture
 
     struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; float2 up : TEXCOORD1; };
@@ -179,15 +179,14 @@ Shader "Hidden/DriveSim/Post"
         c = (c * (c + 0.0245786) - 0.000090537) / (c * (0.983729 * c + 0.4329510) + 0.238081);
         return saturate(float3(dot(c, float3(1.60475, -0.53108, -0.07367)), dot(c, float3(-0.10208, 1.10813, -0.00605)), dot(c, float3(-0.00327, -0.07276, 1.07602))));
     }
-    // Graded as a film is: cool shadows and warm light, a little more contrast, corners that fall off. Red, yellow and green keep their
+    // Graded as a film is: cool shadows and warm light, a little more contrast. The sides are as bright as the middle. Red, yellow and green keep their
     // colour, as a learner has to tell signs and traffic lights apart, and the darkest parts are not pressed down to black.
-    float3 Film(float3 c, float2 up)
+    float3 Film(float3 c)
     {
         float y = dot(c, float3(0.299, 0.587, 0.114)), strong = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
         float3 g = lerp(c, c * c * (3.0 - 2.0 * c), 0.50 * smoothstep(0.04, 0.35, y));
         float3 tone = lerp(float3(-0.034, 0.006, 0.044), float3(0.062, 0.018, -0.052), smoothstep(0.12, 0.72, y)) * (1.0 - smoothstep(0.25, 0.60, strong));
         g += tone * smoothstep(0.0, 0.10, y);
-        float2 d = (up - 0.5) * float2(1.0, 0.85); g *= 1.0 - _Film.z * smoothstep(0.16, 0.62, dot(d, d) * 1.35);
         return lerp(c, saturate(g), _Film.x);
     }
     float4 fragFinal (v2f i) : SV_Target
@@ -199,7 +198,7 @@ Shader "Hidden/DriveSim/Post"
             float3 line_ = 0; float shift = frac(52.9829189 * frac(dot(i.pos.xy, float2(0.06711056, 0.00583715)))) - 0.5; [unroll] for (int k = 1; k <= 14; k++) { float o = (k + shift) * 0.0075, w = 1.0 - k / 15.0; line_ += (tex2Dlod(_Bloom, float4(i.up + float2(o, 0), 0, 0)).rgb + tex2Dlod(_Bloom, float4(i.up - float2(o, 0), 0, 0)).rgb) * w * w; }
             c += max(line_ / 9.0 - 0.10, 0.0) * float3(0.75, 0.90, 1.15) * _Film.y;
         }
-        c = Film(pow(Aces(c * _Grade.x), 1.0 / 2.2), i.up);
+        c = Film(pow(Aces(c * _Grade.x), 1.0 / 2.2));
         return float4(c + (Dither(i.pos.xy) - 0.5) / 255.0, 1);   // half a step of noise, or slow gradients show as bands
     }
     ENDCG
