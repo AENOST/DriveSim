@@ -146,4 +146,43 @@ namespace DriveSim.Sim
             return Pressure;
         }
     }
+
+    /// <summary>
+    /// The gas pedal for a finger on glass or a key (2027-01-02). It was 0 or 1, and 1 is 3 m/s²: nobody could hold 50, only
+    /// tap. On the screen the height of the finger is how far the pedal is down, and as in a real car each height settles at a
+    /// speed of its own: gentle at the bottom, 50 near the middle, everything at the top. It never brakes. A key is pressed in
+    /// over RiseS, so a short tap is a small push. Pure input shaping: the sim and recorded runs are untouched.
+    /// </summary>
+    public sealed class GasPedal
+    {
+        public const double RiseS = 0.7, ReleaseS = 0.15;
+        /// <summary>From this height up the pedal is on the floor.</summary>
+        public const double Floor = 0.92;
+        const double SlowKmh = 10, TownShare = 0.75, TownKmh = 75, TopKmh = 140, Pull = 0.5;
+        static readonly VehicleParams car = new VehicleParams();
+
+        /// <summary>How far the pedal is down now, 0..1.</summary>
+        public double Down { get; private set; }
+
+        /// <summary>The speed in km/h a pedal this far down settles at on a level road.</summary>
+        public static double SettlesKmh(double down)
+        {
+            if (double.IsNaN(down) || down <= 0) return 0; if (down >= 1) return TopKmh;
+            return down < TownShare ? SlowKmh + (TownKmh - SlowKmh) * down / TownShare : TownKmh + (TopKmh - TownKmh) * (down - TownShare) / (1 - TownShare);
+        }
+
+        /// <summary>height: where the finger is on the pedal, 0 (bottom) to 1 (top); below 0 = no finger. key: a key or stick, 0..1,
+        /// passed on as it is once the pedal is in. Returns the throttle.</summary>
+        public double Step(double height, double key, double speedMps, bool reverse, double dt)
+        {
+            bool finger = height >= 0; double to = finger ? Math.Min(1, height) : Math.Max(0, Math.Min(1, key));
+            if (double.IsNaN(to)) { to = 0; finger = false; }
+            if (finger) to = Math.Max(0.02, to);   // the lowest edge is still a foot on the pedal
+            if (dt > 0) Down = to > Down ? Math.Min(to, Down + dt / RiseS) : Math.Max(to, Down - dt / ReleaseS);
+            if (to <= 0) return 0;                 // foot off: no gas at once, the rest is only how the pedal looks
+            if (!finger || reverse || Down >= Floor) return Down >= Floor && finger ? 1 : Down;
+            double v = Math.Abs(speedMps), hold = (car.RollingDecel + car.DragCoeff * v * v) / car.MaxAccel;
+            return Math.Max(0, Math.Min(0.3 + 0.7 * Down, hold + Pull * (SettlesKmh(Down) / 3.6 - v) / car.MaxAccel));
+        }
+    }
 }
