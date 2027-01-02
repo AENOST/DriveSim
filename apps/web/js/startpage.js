@@ -159,15 +159,16 @@
     </section>`;
   }
 
+  /** The five stages on the way, with the learner's own marked. */
+  function stagePath(est, stage) {
+    return `<ol class="stagepath">${PG.STAGES.map((st, i) => `<li class="${est && i <= stage.index ? 'on' : ''}${i === stage.index && est ? ' here' : ''}"${i === stage.index && est ? ' aria-current="step"' : ''}>
+        <span class="pip" aria-hidden="true"></span><span>${ctx.t(D.UI.start.stages[st.id])}</span></li>`).join('')}</ol>`;
+  }
+
   /** The road to the licence: the stage path, the estimate, and the five exam areas. */
   function licence(learner) {
     const est = readiness(learner);
     const stage = PG.stageFor(est ? est.probability : 0);
-    const stages = PG.STAGES.map((st, i) => {
-      const on = est && i <= stage.index;
-      return `<li class="${on ? 'on' : ''}${i === stage.index && est ? ' here' : ''}">
-        <span class="pip" aria-hidden="true"></span><span>${ctx.t(D.UI.start.stages[st.id])}</span></li>`;
-    }).join('');
 
     const left = Math.max(0, L.MIN_ANSWERS_FOR_READINESS - L.readinessCount(learner, Bank.items));
     const head = est
@@ -192,7 +193,7 @@
     return `<section class="licence" aria-labelledby="lichead">
       <h2 id="lichead">${S('journey')}</h2>
       ${head}
-      <ol class="stagepath">${stages}</ol>
+      ${stagePath(est, stage)}
       ${est ? `<p class="hint">${S('note')}</p>` : ''}
       <h3>${S('areasTitle')}</h3>
       <ul class="arealist">${areas}</ul>
@@ -321,9 +322,89 @@
     return learner.answered ? licence(learner) : `<p class="hint">${S('firstAfter')}</p>`;
   }
 
+  /* ---------- the Statistics page: one question per tab, the most important one first ---------- */
+  const TABS = ['now', 'areas', 'practice'];
+  let statsTab = 'now';   // stays chosen while the app is open
+
+  /** Tab 1: how far along am I, and what should I do next. */
+  function statsNow(learner) {
+    const est = readiness(learner), weak = weakestArea(learner), total = Core.PROVLAGE.total, pass = Core.PROVLAGE.pass;
+    const left = Math.max(0, L.MIN_ANSWERS_FOR_READINESS - L.readinessCount(learner, Bank.items));
+    const right = est ? Math.round(est.expectedScore) : 0, gap = pass - right;
+    return `<section class="st-card st-ready" aria-labelledby="st-ready">
+        <h3 id="st-ready">${S('ifToday')}</h3>
+        ${est ? `<p class="st-score">${S('about')} <b>${right}</b> ${S('ofRight').replace('{t}', total)}</p>
+        <div class="st-scale" aria-hidden="true"><i style="width:${right / total * 100}%"></i><span style="inset-inline-start:${pass / total * 100}%"><em>${S('passAt')} ${pass}</em></span></div>
+        <p class="st-gap">${gap > 0 ? S('gapLeft').replace('{n}', gap) : S('gapNone')}</p>
+        <p class="hint">${S('chance')}: <b>${chance(est.probability)}</b>. ${S('note')}</p>` : `<p>${S('locked')} <b>${left} ${S('lockedLeft')}</b></p>`}
+      </section>
+      <section class="st-card st-next" aria-labelledby="st-next">
+        <h3 id="st-next">${S('trainNext')}</h3>
+        ${weak ? `<p class="st-weak"><span>${esc(weak.label)}</span> <b>${weak.pct}%</b></p>${meter(weak.pct)}<p class="hint">${S('trainWhy')}</p>` : `<p>${S('trainAny')}</p>`}
+        <button type="button" class="primary" data-mode="weak">${S('trainStart')}</button>
+      </section>
+      ${savedLine()}`;
+  }
+  /** Where the progress is kept, in one line. */
+  function savedLine() {
+    const signedIn = ctx.sync.configured() && ctx.sync.signedIn();
+    return `<p class="st-saved">${signedIn ? `<span class="dot-ok" aria-hidden="true">●</span> <span data-sync-label>${syncLabel()}</span> ${messagesButton()}`
+      : `${S('guest')}${ctx.sync.configured() ? ` <button class="linkbtn" data-start="account">${S('guestCta')}</button>` : ''}`}</p>`;
+  }
+  const meter = n => `<div class="prog" aria-hidden="true"><i style="width:${n}%"></i></div>`;
+
+  /** Tab 2: the five exam areas, weakest first; those without enough answers last, and they say so. */
+  function statsAreas(learner) {
+    const seen = new Set(learner.seen || []), rows = PG.areaBreakdown(learner, Bank.items);
+    const order = rows.filter(a => a.enough).sort((a, b) => a.p - b.p).concat(rows.filter(a => !a.enough));
+    return `<section class="st-card" aria-labelledby="st-areas">
+      <h3 id="st-areas">${S('areasTitle')}</h3>
+      <p class="hint">${S('areasHow')}</p>
+      <ol class="st-areas">${order.map(a => {
+        const tried = Bank.items.filter(i => i.area === a.area && seen.has(i.id)).length;
+        return `<li data-area="${a.area}"><div class="arow"><span>${esc(ctx.t(Bank.areas[a.area]) || a.area)}</span><b>${a.enough ? pct(a.p) + '%' : `<span class="muted">${S('areaLocked')}</span>`}</b></div>
+          ${a.enough ? `<div class="st-scale" aria-hidden="true"><i style="width:${pct(a.p)}%"></i><span style="inset-inline-start:${Core.PROVLAGE.pass / Core.PROVLAGE.total * 100}%"></span></div>` : ''}<small class="muted">${S('triedOf').replace('{n}', tried).replace('{m}', a.items)}</small></li>`;
+      }).join('')}</ol>
+    </section>`;
+  }
+
+  /** Tab 3: how much have I practised. */
+  function statsPractice(learner) {
+    const d = PG.dailyProgress(learner, Date.now()), lv = Core.xp.levelOf(xpTotal(learner));
+    return `<section class="st-facts">
+        <div><span>${S('factStreak')}</span><b>${d.streak}</b><small>${d.streak === 1 ? S('dayOne') : S('dayMany')}</small></div>
+        <div><span>${S('goal')}</span><b>${Math.min(d.today, d.goal)}/${d.goal}</b><small>${d.goalMet ? S('goalDone') : S('answers')}</small></div>
+        <div><span>${U('level')}</span><b>${lv.level}</b><small>${lv.total} ${U('xp')}</small></div>
+      </section>
+      ${calendar(learner)}`;
+  }
+
+  function statsPage(learner) {
+    if (!learner.answered) return `${sectionHead('stats')}<div class="dash-stats-layout">${top(learner)}${calendar(learner)}${bottom(learner)}</div>`;
+    const body = { now: statsNow, areas: statsAreas, practice: statsPractice };
+    return `${sectionHead('stats')}<div class="st-tabs" role="tablist" aria-label="${A('statsCard')}">${TABS.map(k =>
+        `<button type="button" role="tab" id="st-tab-${k}" data-stab="${k}" aria-controls="st-panel-${k}" aria-selected="${k === statsTab}" tabindex="${k === statsTab ? 0 : -1}">${S('tab_' + k)}</button>`).join('')}</div>
+      ${TABS.map(k => `<div class="st-panel st-panel--${k}" role="tabpanel" id="st-panel-${k}" aria-labelledby="st-tab-${k}"${k === statsTab ? '' : ' hidden'}>${body[k](learner)}</div>`).join('')}`;
+  }
+  function showTab(k, focus) {
+    statsTab = k;
+    ctx.app.querySelectorAll('[data-stab]').forEach(b => { const on = b.dataset.stab === k; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); });
+    TABS.forEach(t => { document.getElementById('st-panel-' + t).hidden = t !== k; });
+    root.scrollTo(0, 0);
+  }
+
   function init(c) {
     ctx = c;
+    ctx.app.addEventListener('keydown', e => {
+      const tab = e.target.closest('[data-stab]'), step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (!tab || !step) return;
+      e.preventDefault();
+      const way = document.documentElement.dir === 'rtl' ? -step : step;
+      showTab(TABS[(TABS.indexOf(tab.dataset.stab) + way + TABS.length) % TABS.length], true);
+    });
     ctx.app.addEventListener('click', e => {
+      const tab = e.target.closest('[data-stab]');
+      if (tab) { showTab(tab.dataset.stab); return; }
       const b = e.target.closest('[data-start]');
       if (b && b.dataset.start === 'account') { e.preventDefault(); ctx.openSettings('account'); }
       if (b && b.dataset.start === 'chat') { e.preventDefault(); ctx.openSettings('chat'); }
@@ -336,5 +417,5 @@
     return w ? { label: ctx.t(Bank.areas[w.area]) || w.area, pct: pct(w.p) } : null;
   }
 
-  root.DSStart = { init, syncLabel, chance, top, calendar, bottom, weakestArea, aboutHtml: about, landing, navigation, simulator, sectionHead, settingsIcon, xpTotal, icon, scoreRing };
+  root.DSStart = { init, syncLabel, chance, top, statsPage, calendar, bottom, weakestArea, aboutHtml: about, landing, navigation, simulator, sectionHead, settingsIcon, xpTotal, icon, scoreRing };
 })(typeof window !== 'undefined' ? window : globalThis);
