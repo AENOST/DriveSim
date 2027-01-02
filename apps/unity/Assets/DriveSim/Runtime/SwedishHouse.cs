@@ -17,10 +17,10 @@ using UnityEngine;
 
 namespace DriveSim.Game
 {
-    public enum HouseKind { Stone, Governor, Folkhem, TownWood, Cottage, Villa, Barn, Shed }
+    public enum HouseKind { Stone, Governor, Folkhem, TownWood, Cottage, Villa, Barn, Shed, Office, Lamell, Tower, Church, CarPark, Plaza }
 
     /// <summary>What a triangle is made of. One material each, whatever the colour (that is in the vertices).</summary>
-    public enum Surf { Panel, Plaster, Brick, Tile, Metal, Stone, Window, Shop, Hedge, Bark, Leaf, Street, Glow }
+    public enum Surf { Panel, Plaster, Brick, Tile, Metal, Stone, Window, Shop, Hedge, Bark, Leaf, Street, Glow, Paint }
 
     /// <summary>Triangles by surface, ready to become one mesh per surface.</summary>
     public sealed class HouseMesh
@@ -58,7 +58,7 @@ namespace DriveSim.Game
         // ---- END LOOK
 
         // Metres one repeat of each surface's picture covers.
-        static readonly float[] TileM = { 2.0f, 3.0f, 1.4f, 3.0f, 2.4f, 1.9f, 1f, 1f, 1.6f, 1f, 1f, 1f, 1f };
+        static readonly float[] TileM = { 2.0f, 3.0f, 1.4f, 3.0f, 2.4f, 1.9f, 1f, 1f, 1.6f, 1f, 1f, 1f, 1f, 1f };
 
         readonly HouseMesh mesh; readonly bool detail;
         readonly Vector3 origin, ax, az;
@@ -90,9 +90,15 @@ namespace DriveSim.Game
                 case HouseKind.Cottage: h.Cottage(w, d); break;
                 case HouseKind.Villa: h.VillaHouse(w, d); break;
                 case HouseKind.Barn: h.BarnHouse(w, d); break;
+                case HouseKind.Office: h.Office(w, d, freeEnds); break;
+                case HouseKind.Lamell: h.Lamell(w, d); break;
+                case HouseKind.Tower: h.PointBlock(w, d); break;
+                case HouseKind.Church: h.ChurchHouse(w, d); break;
+                case HouseKind.CarPark: h.CarParkGround(w, d); break;
+                case HouseKind.Plaza: h.PlazaGround(w, d, seed); break;
                 default: h.ShedHouse(w, d); break;
             }
-            if (kind < HouseKind.Cottage) for (int e = 0; e < 2; e++) if ((freeEnds & (1 << e)) == 0) h.Seal((e == 0 ? -1f : 1f) * w * 0.5f);
+            if (kind < HouseKind.Cottage || kind == HouseKind.Office) for (int e = 0; e < 2; e++) if ((freeEnds & (1 << e)) == 0) h.Seal((e == 0 ? -1f : 1f) * w * 0.5f);
             return h.Height;
         }
 

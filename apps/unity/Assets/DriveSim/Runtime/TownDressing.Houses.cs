@@ -9,8 +9,7 @@
 // What must stay visible: no house, fence or hedge stands nearer a junction than the old layout's houses did
 // (JunctionClear), and fences and hedges are at most 1 m high, below the driver's eyes.
 //
-// Drawing. Every lot is drawn twice by the same code: plainly for the whole town at the start, and in detail for the
-// squares near the camera, a few houses a frame so driving never stutters. One mesh per surface per square.
+// Drawing: TownDressing.Instances.cs. Widths come in steps (Snap) so that houses can share their drawings.
 using System.Collections.Generic;
 using DriveSim.Sim;
 using UnityEngine;
@@ -22,16 +21,15 @@ namespace DriveSim.Game
         struct Lot
         {
             public HouseKind Kind; public Vector2 P, Front, Along; public float W, D; public int Seed, Free; public bool Behind;
-            public Vector2 A, B; public int Extra;   // Extra 1 fence, 2 hedge (A to B), 3 yard gate, 4 something green (W its height), 5 street furniture; 0 a house
+            public Vector2 A, B; public int Extra;   // Extra 1 fence, 2 hedge (A to B), 3 yard gate, 4 something green (W its height), 5 street furniture, 6 a parked car; 0 a house
             public Green Green; public Thing Thing;
         }
         readonly List<Lot> lots = new List<Lot>();                                         // houses only: what others must keep clear of
         readonly Dictionary<long, List<int>> lotGrid = new Dictionary<long, List<int>>();
         readonly List<Vector3> junctions = new List<Vector3>();                             // x, y and how far houses keep from it
         const float LotCell = 32f, CornerSetback = 2.0f;
-        const int HousesPerFrame = 2;
-        // Houses further off than this are not in memory. On a computer that is where the haze is solid (SceneLook:
-        // 1250 m), so nothing is missing; a phone gives up the last hazy stretch for half the memory.
+        // Houses further off than this are not drawn. On a computer that is where the haze is solid (SceneLook: 1250 m),
+        // so nothing is missing; a phone gives up the last hazy stretch for half the work.
         const float HousesM = 1300f, HousesPhoneM = 700f;
         static readonly Color Gravel = new Color(0.60f, 0.57f, 0.52f);
 
@@ -43,11 +41,13 @@ namespace DriveSim.Game
                 if (j.Kind == "roundabout" || !track.Zones.ContainsKey(j.AtZone)) continue;   // a ring's own road keeps houses away
                 junctions.Add(JunctionClear(P(track.Zones[j.AtZone].Mid)));
             }
+            if (roads.Count > 20) Church(roads);   // a town, not a junction to practise on
             for (int q = 0; q < roads.Count; q++)
             {
                 if (roadRural[q] || roads[q].Key.IsRing) continue;
-                for (int side = -1; side <= 1; side += 2) { Row(roads[q].Key, roads[q].Value, side, false); Row(roads[q].Key, roads[q].Value, side, true); yield return 0.9f * q / roads.Count; }
+                for (int side = -1; side <= 1; side += 2) { Row(roads[q].Key, roads[q].Value, side, false); Row(roads[q].Key, roads[q].Value, side, true); yield return 0.7f * q / roads.Count; }
             }
+            foreach (float f in Blocks(roads)) yield return 0.7f + 0.2f * f;
             for (int i = 0; i < lots.Count; i++)   // an end nobody built against gets windows
             {
                 var l = lots[i]; l.Free = 0;
@@ -77,14 +77,18 @@ namespace DriveSim.Game
                 HouseKind kind = KindAt(at, r); bool villa = kind == HouseKind.Cottage || kind == HouseKind.Villa;
                 if (behind && villa) { s += 12; continue; }
                 float w, d, setback, gap = 0f;
+                if (!behind && !villa && R() < (r < 0.3f ? 0.05f : 0.055f)) { float open = Gap(lane, hw, side, s, r); if (open > 0f) { s += open + 0.1; continue; } }
                 switch (kind)
                 {
                     case HouseKind.Stone: w = 13f + R() * 8f; d = 11.5f; setback = 0.3f; break;
+                    case HouseKind.Office: w = 18f + R() * 8f; d = 13f; setback = 0.3f; break;
+                    case HouseKind.Lamell: w = 24f + R() * 7f; d = 11f; setback = 4.5f; gap = 7f + R() * 5f; break;
                     case HouseKind.Governor: w = 13f + R() * 6f; d = 10.5f; setback = 0.4f; break;
                     case HouseKind.Folkhem: w = 17f + R() * 7f; d = 10f; setback = 2.6f; gap = 3.5f + R() * 2f; break;
                     case HouseKind.TownWood: w = 9f + R() * 5.5f; d = 8.5f; setback = 0.7f; break;
-                    default: w = 8.8f + R() * 2.4f; d = 7.4f + R(); setback = 4.2f; gap = 3f + R() * 2f; break;
+                    default: w = 8.8f + R() * 2.4f; d = R() < 0.5f ? 7.6f : 8.3f; setback = 4.2f; gap = 3f + R() * 2f; break;
                 }
+                w = Snap(w);
                 // Near a junction the wall steps back to where the old layout had it, or a driver coming up to a give-way
                 // line would see less of the crossing street than before.
                 if (JunctionWithin(at, 45f)) setback = Mathf.Max(setback, CornerSetback);
@@ -92,7 +96,7 @@ namespace DriveSim.Game
                 bool built = false, gate = false;
                 for (int shrink = 0; shrink < (villa ? 1 : 2) && !built; shrink++)   // a narrower house often still fits
                 {
-                    if (shrink == 1) w = Mathf.Max(8.5f, w * 0.68f);
+                    if (shrink == 1) w = Snap(Mathf.Max(8.5f, w * 0.68f));
                     double mid = s + w * 0.5; if (mid + w * 0.5 > lane.Length - 1) break;
                     Vector2 a = P(lane.PointAt(mid)), d0 = (P(lane.PointAt(System.Math.Min(mid + w * 0.4, lane.Length))) - P(lane.PointAt(mid - w * 0.4))).normalized;   // the chord: follows a bend
                     Vector2 out_ = new Vector2(-d0.y, d0.x) * side; float off = hw + PavementWidth + setback + d * 0.5f;
@@ -120,10 +124,10 @@ namespace DriveSim.Game
         HouseKind KindAt(Vector2 p, float r)
         {
             int cell = Mathf.Abs(Hash(Mathf.FloorToInt(p.x / 130f) + ":" + Mathf.FloorToInt(p.y / 130f))) % 10;
-            if (r < 0.3f) return R() < 0.82f ? HouseKind.Stone : HouseKind.Governor;
+            if (r < 0.3f) { float k = R(); return k < 0.24f ? HouseKind.Office : k < 0.86f ? HouseKind.Stone : HouseKind.Governor; }
             if (r > 0.65f) return R() < 0.55f ? HouseKind.Cottage : HouseKind.Villa;
             if (r < 0.42f && cell < 5) return HouseKind.Governor;
-            return cell < 2 ? HouseKind.Governor : cell < 5 ? HouseKind.Folkhem : HouseKind.TownWood;
+            return cell < 2 ? HouseKind.Governor : cell < 4 ? HouseKind.Folkhem : cell < 7 ? HouseKind.TownWood : HouseKind.Lamell;
         }
 
         /// <summary>Street trees where there is room for a crown: few where houses stand right at the pavement.</summary>
@@ -147,8 +151,11 @@ namespace DriveSim.Game
             long key = CellKey(Mathf.FloorToInt(p.x / LotCell), Mathf.FloorToInt(p.y / LotCell)); List<int> l;
             if (!lotGrid.TryGetValue(key, out l)) lotGrid[key] = l = new List<int>();
             l.Add(lots.Count);
-            lots.Add(new Lot { Kind = kind, P = p, Front = front, Along = along, W = w, D = d, Seed = rng.Next(), Behind = behind });
-            Solids.Add(Obstacle.Box(new Vec2(p.x, p.y), new Vec2(along.x, along.y), hw, hd));
+            int seed = rng.Next() & 0xffffff, n = Drawings(kind);   // never the same house as the last two that went up
+            for (int k = 0; k < 2 && n > 2; k++) for (int b = lots.Count - 1; b >= 0 && b >= lots.Count - 2; b--) if (lots[b].Kind == kind && lots[b].Seed % n == seed % n) seed++;
+            lots.Add(new Lot { Kind = kind, P = p, Front = front, Along = along, W = w, D = d, Seed = seed, Behind = behind });
+            if (OpenGround(kind)) OpenSolids(lots[lots.Count - 1]);
+            else Solids.Add(Obstacle.Box(new Vec2(p.x, p.y), new Vec2(along.x, along.y), hw, hd));
             return true;
         }
 
@@ -230,6 +237,7 @@ namespace DriveSim.Game
             Vector2 sh = p + along * (drive * (w * 0.5f + gap * 0.5f)) + out_ * (d * 0.5f + 1.5f);
             Ground(Gravel, sh - out_ * 2.4f, along, out_, 1.25f, d + setback, 0.028f);
             if (R() < 0.6f) AddLot(HouseKind.Shed, sh, -out_, 3.0f, 4.6f, 5f);
+            if (R() < 0.6f) CarInDrive(sh - out_ * (d * 0.5f + 1.5f + 1.2f), out_);
             for (int g = 0; g < 6; g++)
             {
                 float x = (R() - 0.5f) * (w - 0.5f); if (Mathf.Abs(x) < 1.7f) continue;
@@ -261,79 +269,13 @@ namespace DriveSim.Game
             if (l.Extra == 1 || l.Extra == 2) SwedishHouse.FrontGarden(into, detail, V(l.A, 0f), V(l.B, 0f), l.Extra == 2, l.Extra == 2 ? 1.0f : 0.95f);
             else if (l.Extra == 4) SwedishTree.Draw(into, detail, l.Green, V(l.P, 0f), l.W, l.Seed);
             else if (l.Extra == 5) SwedishHouse.Street(into, detail, l.Thing, V(l.P, l.W), front, l.Seed);
+            else if (l.Extra == 6) DrawParked(into, detail, l, front);
             else if (l.Extra == 3) SwedishHouse.YardGate(into, detail, V(l.P, 0f), front, l.W, l.Seed);
             else SwedishHouse.Draw(into, detail && !l.Behind, l.Kind, V(l.P, 0f), front, l.W, l.D, l.Seed, l.Free);
         }
 
-        void FarHouses(Square q)
-        {
-            if (q.Lots.Count + q.Extras.Count == 0) return;
-            var m = new HouseMesh();
-            foreach (var l in q.Lots) DrawLot(m, l, false);
-            foreach (var l in q.Extras) DrawLot(m, l, false);
-            q.HousesFar = ShowHouses(m, "houses far");
-        }
-
-        /// <summary>Carry on with the detailed houses of a square near the camera, at most n houses now. True when done.</summary>
-        bool BuildHouses(Square q, int n)
-        {
-            if (q.HousesNear != null) return true;
-            int all = q.Lots.Count + q.Extras.Count; if (all == 0) return true;
-            bool atOnce = n == int.MaxValue;
-            if (q.Work == null) { q.Work = new HouseMesh(); q.Next = 0; }
-            for (; n > 0 && q.Next < all; n--, q.Next++) DrawLot(q.Work, q.Next < q.Lots.Count ? q.Lots[q.Next] : q.Extras[q.Next - q.Lots.Count], true);
-            if (q.Next < all) return false;
-            // The meshes, one surface a call: sending all of a square to the graphics card at once is a visible hitch.
-            if (q.Coming == null) { q.Coming = Child("houses near", transform); q.Coming.SetActive(false); q.Surface = 0; }
-            do { ShowPart(q.Work, q.Surface++, q.Coming.transform); } while (atOnce && q.Surface < q.Work.Parts.Length);
-            if (q.Surface < q.Work.Parts.Length) return false;
-            q.HousesNear = q.Coming; q.Coming = null; q.Work = null;
-            q.HousesNear.SetActive(true);
-            if (q.HousesFar != null) q.HousesFar.SetActive(false);
-            return true;
-        }
-
-        /// <summary>The plain houses of squares come into memory and leave it with distance (Play only; the editor's Scene
-        /// view shows the whole town). One square a frame.</summary>
-        void KeepFar(Square q, float d, ref int budget)
-        {
-            float reach = Application.isMobilePlatform ? HousesPhoneM : HousesM;
-            if (q.HousesFar == null) { if (d < reach && budget > 0 && q.Lots.Count + q.Extras.Count > 0) { budget--; FarHouses(q); if (q.HousesNear != null) q.HousesFar.SetActive(false); } }
-            else if (d > reach + 60f) { DropMeshes(q.HousesFar); Remove(q.HousesFar); q.HousesFar = null; }
-        }
-
-        void DropHouses(Square q)
-        {
-            q.Work = null;
-            if (q.Coming != null) { DropMeshes(q.Coming); Remove(q.Coming); q.Coming = null; }
-            if (q.HousesNear != null) { DropMeshes(q.HousesNear); Remove(q.HousesNear); q.HousesNear = null; }
-            if (q.HousesFar != null) q.HousesFar.SetActive(true);
-        }
-
-        GameObject ShowHouses(HouseMesh h, string name)
-        {
-            var root = Child(name, transform);
-            for (int s = 0; s < h.Parts.Length; s++) ShowPart(h, s, root.transform);
-            return root;
-        }
-
-        void ShowPart(HouseMesh h, int s, Transform root)
-        {
-            var p = h.Parts[s]; if (p == null || p.I.Count == 0) return;
-            var m = new Mesh { name = root.name + " " + (Surf)s, indexFormat = p.V.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
-            m.SetVertices(p.V); m.SetNormals(p.N); m.SetTangents(p.T); m.SetUVs(0, p.UV); m.SetColors(p.C); m.SetTriangles(p.I, 0);
-            m.RecalculateBounds(); m.UploadMeshData(true);
-            var go = Child(m.name, root);
-            go.AddComponent<MeshFilter>().sharedMesh = m;
-            var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = HouseMat((Surf)s);
-            // The detailed walls have real holes: without the glass in the shadow the sun shines through the house, in at one
-            // window and out at another. The plain houses' windows are pictures on a whole wall, so theirs would add nothing.
-            bool glass = s == (int)Surf.Window || s == (int)Surf.Shop;
-            if (s == (int)Surf.Glow || glass && root.name == "houses far") mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        }
-
         // ---- LOOK: the Visual lane may change the gloss and bump numbers. Rules: docs/agents/figures.md
-        static readonly float[] Gloss = { 0.16f, 0.08f, 0.10f, 0.22f, 0.42f, 0.12f, 0.80f, 0.74f, 0.05f, 0.06f, 0.10f, 0.15f, 0.3f }, Bumpy = { 1f, 0.7f, 1f, 1f, 0.8f, 1f, 0f, 0f, 1f, 1f, 0f, 0f, 0f }, Grainy = { 0.7f, 1f, 1f, 0.7f, 0.25f, 1f, 0f, 0f, 0f, 1f, 0f, 0f, 0f };
+        static readonly float[] Gloss = { 0.16f, 0.08f, 0.10f, 0.22f, 0.42f, 0.12f, 0.80f, 0.74f, 0.05f, 0.06f, 0.10f, 0.15f, 0.3f, 0.72f }, Bumpy = { 1f, 0.7f, 1f, 1f, 0.8f, 1f, 0f, 0f, 1f, 1f, 0f, 0f, 0f, 0f }, Grainy = { 0.7f, 1f, 1f, 0.7f, 0.25f, 1f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 0f };
         // ---- END LOOK
         static readonly Material[] houseMats = new Material[HouseMesh.Surfaces];
 
@@ -352,7 +294,8 @@ namespace DriveSim.Game
             if (!own) { Debug.LogWarning("TownDressing: the TownHouse shader is missing or unsupported here; houses are drawn without their colours."); sh = Shader.Find("Standard"); }
             m = new Material(sh) { name = "House " + s, hideFlags = HideFlags.DontSave, mainTexture = HouseTexture(s, "") };
             VisualLook.Matte(m, Gloss[(int)s]);
-            if (own && !CutOut(s)) { m.SetTexture("_BumpMap", HouseTexture(s, "_n")); m.SetFloat("_BumpScale", Bumpy[(int)s]); m.SetFloat("_Grain", Grainy[(int)s]); m.SetFloat("_Lit", s == Surf.Window || s == Surf.Shop ? 1f : 0f); m.SetFloat("_Panes", s == Surf.Window ? 1f : 0f); var rough = HouseTexture(s, "_r"); if (rough != null) m.SetTexture("_RoughMap", rough); }
+            if (own && !CutOut(s)) { var relief = HouseTexture(s, "_n"); if (relief != null) m.SetTexture("_BumpMap", relief); m.SetFloat("_BumpScale", Bumpy[(int)s]); m.SetFloat("_Grain", Grainy[(int)s]); m.SetFloat("_Lit", s == Surf.Window || s == Surf.Shop ? 1f : 0f); m.SetFloat("_Panes", s == Surf.Window ? 1f : 0f); var rough = HouseTexture(s, "_r"); if (rough != null) m.SetTexture("_RoughMap", rough); }
+            m.enableInstancing = true;
             return houseMats[(int)s] = m;
         }
 

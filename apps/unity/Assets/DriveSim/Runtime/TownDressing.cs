@@ -87,7 +87,7 @@ namespace DriveSim.Game
         System.Random rng;
 
         // In Play the runner builds it, a little each frame (TrackRunner.LoadSteps).
-        void OnEnable() { townsAlive++; if (!Application.isPlaying || FindAnyObjectByType<TrackRunner>() == null) Rebuild(); }
+        void OnEnable() { townsAlive++; Camera.onPreCull -= DrawFor; Camera.onPreCull += DrawFor; if (!Application.isPlaying || FindAnyObjectByType<TrackRunner>() == null) Rebuild(); }
 
         [ContextMenu("Rebuild")]
         public void Rebuild()
@@ -137,7 +137,8 @@ namespace DriveSim.Game
             yield return 0.72f;
             GravelBoxes(roads); yield return 0.73f;
             foreach (float f in Flush()) yield return 0.73f + 0.07f * f;
-            foreach (float f in FlushSquares()) yield return 0.8f + 0.2f * f;
+            foreach (float f in FlushSquares()) yield return 0.8f + 0.02f * f;
+            foreach (float f in Instances()) yield return 0.82f + 0.18f * f;
             Debug.Log("TownDressing: " + modelTrees + " model trees, " + lots.Count + " houses, " + modelBits + " garden plants in " + squares.Count + " squares", this);
             BuiltFor = track.Id;
         }

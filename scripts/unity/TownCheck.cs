@@ -54,7 +54,7 @@ namespace DriveSim.EditorTools
                     {
                         var a = (Rect)Get(q, "Area"); Vector3 p = shot.Item2; float dx = Mathf.Max(0f, Mathf.Max(a.xMin - p.x, p.x - a.xMax)), dy = Mathf.Max(0f, Mathf.Max(a.yMin - p.z, p.z - a.yMax));
                         bool near = Mathf.Sqrt(dx * dx + dy * dy) < town.DetailM;
-                        if (near && Get(q, "NearGo") == null) { Call(town, "ShowNear", q); Call(town, "BuildHouses", q, int.MaxValue); } else if (!near) Call(town, "DropNear", q);
+                        if (near && Get(q, "NearGo") == null) Call(town, "ShowNear", q); else if (!near) Call(town, "DropNear", q);
                     }
                     cam.transform.position = shot.Item2; cam.transform.LookAt(shot.Item3); cam.targetTexture = rt; director.Apply(shot.Item4, shot.Item5, shot.Item6); director.Follow(); cam.Render(); director.Follow(); cam.Render(); RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0); tex.Apply();
                     int pink = 0; foreach (var c in tex.GetPixels32()) if (c.r > 240 && c.g < 20 && c.b > 240) pink++; if (pink > 200) bad = true;
