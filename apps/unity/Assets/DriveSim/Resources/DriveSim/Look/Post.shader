@@ -1,6 +1,6 @@
 // The finished picture (LookCamera.cs), after everything is drawn:
 //   0 ambient occlusion from the depth, 1 its blur; 2 volumetric fog, marched from the eye, 3 its blur;
-//   4 what is brighter than white, 5 and 6 the bloom going down and up; 7 everything together, ACES filmic tone mapping.
+//   4 what is brighter than white, 5 and 6 the bloom going down and up; 7 everything together, motion blur at speed, ACES filmic tone mapping.
 // The game is drawn in gamma colours. Light adds up right only in linear ones, so passes 4-7 work in linear.
 Shader "Hidden/DriveSim/Post"
 {
@@ -16,6 +16,9 @@ Shader "Hidden/DriveSim/Post"
     float4 _FogColour, _FogSun, _FogSunDir, _FogShape;   // shape: x thickness per metre, y height it thins out over, z how patchy, w furthest metres
     float _Fine;                     // 1 = there is volumetric fog
     float4 _Grade;                   // x exposure, y bloom, z bloom threshold, w occlusion
+    float4x4 _Before, _ToCar;        // where a place in the world was on the picture a moment ago; and where it is in the learner's car
+    float4 _Film;                    // the look of a film: x how much of it, y how strongly the glow of lamps is drawn out sideways
+    float4 _CarMid, _CarHalf, _Blur; // the car as a box; blur: x how much, 0 = none, y the longest smear, share of the picture
 
     struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; float2 up : TEXCOORD1; };
     v2f vert (appdata_img v)
@@ -116,11 +119,35 @@ Shader "Hidden/DriveSim/Post"
     }
 
     // ---- 4: the picture so reach, in linear light, and of that what is brighter than white
+    // At speed: the picture smeared the way each place has moved across it while the shutter was open. Worked out from the depth and
+    // where the camera was. The learner's own car rides along, so what lies inside its box, cabin and all, stays sharp.
+    bool InCar(float2 up, float z)
+    {
+        float2 s = up * 2.0 - 1.0; float3 wp = _WorldSpaceCameraPos + (_RayZ.xyz + _RayX.xyz * s.x + _RayY.xyz * s.y) * z;
+        float3 d = abs(mul(_ToCar, float4(wp, 1)).xyz - _CarMid.xyz) - _CarHalf.xyz; return max(d.x, max(d.y, d.z)) < 0.0;
+    }
+    float3 Moving(float2 uv, float2 up)
+    {
+        float3 c = max(tex2Dlod(_MainTex, float4(uv, 0, 0)).rgb, 0.0); float z = Depth(up); if (InCar(up, z)) return c;
+        float2 s = up * 2.0 - 1.0; float3 wp = _WorldSpaceCameraPos + (_RayZ.xyz + _RayX.xyz * s.x + _RayY.xyz * s.y) * z;
+        float4 was = mul(_Before, float4(wp, 1)); if (was.w < 0.05) return c;
+        float2 go = (up - (was.xy / was.w * 0.5 + 0.5)) * _Blur.x; float far = length(go); if (far < 0.0007) return c;
+        go *= min(1.0, _Blur.y / far); float flip = _MainTex_TexelSize.y < 0 ? -1.0 : 1.0, w = 1.0, j = Dither(up / _Tan.zw) - 0.5;
+        const int N = 8;
+        [unroll] for (int k = 0; k < N; k++)
+        {
+            float2 o = go * ((k + 0.5 + j) / N - 0.5), at = up + o; float there = Depth(at);
+            float g = any(abs(at - 0.5) > 0.5) || there < z * 0.6 && InCar(at, there) ? 0.0 : 1.0;   // the car must not bleed into the road
+            c += min(max(tex2Dlod(_MainTex, float4(uv + o * float2(1.0, flip), 0, 0)).rgb, 0.0), 6.0) * g; w += g;
+        }
+        return c / w;
+    }
+
     float3 Compose(float2 uv, float2 up, float fine)
     {
-        float3 c = max(tex2Dlod(_MainTex, float4(uv, 0, 0)).rgb, 0.0);
+        float3 c = fine > 0 && _Blur.x > 0 ? Moving(uv, up) : max(tex2Dlod(_MainTex, float4(uv, 0, 0)).rgb, 0.0);
         c *= lerp(1.0, tex2Dlod(_AO, float4(up, 0, 0)).r, _Grade.w);
-        float4 f = fine > 0 ? FogFine(up) : tex2Dlod(_Fog, float4(up, 0, 0));
+        float4 f = fine > 1 ? FogFine(up) : tex2Dlod(_Fog, float4(up, 0, 0));
         return pow(min(c * f.a + f.rgb, 12.0), 2.2);
     }
     float4 fragBright (v2f i) : SV_Target
@@ -152,10 +179,26 @@ Shader "Hidden/DriveSim/Post"
         c = (c * (c + 0.0245786) - 0.000090537) / (c * (0.983729 * c + 0.4329510) + 0.238081);
         return saturate(float3(dot(c, float3(1.60475, -0.53108, -0.07367)), dot(c, float3(-0.10208, 1.10813, -0.00605)), dot(c, float3(-0.00327, -0.07276, 1.07602))));
     }
+    // Graded as a film is: cool shadows and warm light, a little more contrast. The sides are as bright as the middle. Red, yellow and green keep their
+    // colour, as a learner has to tell signs and traffic lights apart, and the darkest parts are not pressed down to black.
+    float3 Film(float3 c)
+    {
+        float y = dot(c, float3(0.299, 0.587, 0.114)), strong = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
+        float3 g = lerp(c, c * c * (3.0 - 2.0 * c), 0.50 * smoothstep(0.04, 0.35, y));
+        float3 tone = lerp(float3(-0.034, 0.006, 0.044), float3(0.062, 0.018, -0.052), smoothstep(0.12, 0.72, y)) * (1.0 - smoothstep(0.25, 0.60, strong));
+        g += tone * smoothstep(0.0, 0.10, y);
+        return lerp(c, saturate(g), _Film.x);
+    }
     float4 fragFinal (v2f i) : SV_Target
     {
-        float3 c = Compose(i.uv, i.up, _Fine) + tex2D(_Bloom, i.up).rgb * _Grade.y;
-        c = pow(Aces(c * _Grade.x), 1.0 / 2.2);
+        float3 glow = tex2D(_Bloom, i.up).rgb, c = Compose(i.uv, i.up, 1.0 + _Fine) + glow * _Grade.y;
+        if (_Film.y > 0)
+        {
+            // A wide film lens draws bright lamps out into thin lines.
+            float3 line_ = 0; float shift = frac(52.9829189 * frac(dot(i.pos.xy, float2(0.06711056, 0.00583715)))) - 0.5; [unroll] for (int k = 1; k <= 14; k++) { float o = (k + shift) * 0.0075, w = 1.0 - k / 15.0; line_ += (tex2Dlod(_Bloom, float4(i.up + float2(o, 0), 0, 0)).rgb + tex2Dlod(_Bloom, float4(i.up - float2(o, 0), 0, 0)).rgb) * w * w; }
+            c += max(line_ / 9.0 - 0.10, 0.0) * float3(0.75, 0.90, 1.15) * _Film.y;
+        }
+        c = Film(pow(Aces(c * _Grade.x), 1.0 / 2.2));
         return float4(c + (Dither(i.pos.xy) - 0.5) / 255.0, 1);   // half a step of noise, or slow gradients show as bands
     }
     ENDCG

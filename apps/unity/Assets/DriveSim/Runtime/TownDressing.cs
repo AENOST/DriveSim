@@ -112,7 +112,7 @@ namespace DriveSim.Game
             if (track.Carriageways.Count > 0) foreach (var cw in track.Carriageways) { roads.Add(new KeyValuePair<Lane, float>(cw.Line, (float)cw.Width * 0.5f)); roadRural.Add(cw.Rural); }
             else foreach (var kv in track.Lanes) { roads.Add(new KeyValuePair<Lane, float>(kv.Value, LaneWidth * 0.5f)); roadRural.Add(false); }
             yield return 0f;
-            foreach (var r in roads) CollectRoad(r.Key, r.Value);
+            for (int q = 0; q < roads.Count; q++) { CollectRoad(roads[q].Key, roads[q].Value); GrassRoad(roads[q].Key, roads[q].Value, roadRural[q]); }
             segRound.Clear();
             yield return 0f;
             // The middle of town: the average of the junctions, or of the streets if there is no network.
@@ -148,7 +148,7 @@ namespace DriveSim.Game
             var doomed = new List<GameObject>();
             foreach (Transform c in transform) doomed.Add(c.gameObject);
             foreach (GameObject g in doomed) { DropMeshes(g); Remove(g); }
-            settling = false; batches.Clear(); segA.Clear(); segB.Clear(); segHw.Clear(); placed.Clear(); Solids.Clear(); LampHeads.Clear(); BuiltFor = null; segGrid.Clear(); segRound.Clear(); roadRural.Clear(); lots.Clear(); lotGrid.Clear();
+            GrassReset(); settling = false; batches.Clear(); segA.Clear(); segB.Clear(); segHw.Clear(); placed.Clear(); Solids.Clear(); LampHeads.Clear(); BuiltFor = null; segGrid.Clear(); segRound.Clear(); roadRural.Clear(); lots.Clear(); lotGrid.Clear();
         }
 
         // ---- where the roads are
@@ -865,7 +865,7 @@ namespace DriveSim.Game
             m = new Material(s) { name = "TownDressing", hideFlags = HideFlags.DontSave, color = c };
             // Matte: houses and trees, not polished plastic.
             VisualLook.Matte(m);
-            if (c == Pavement || c == Setts) { m.mainTexture = VisualLook.Paving; VisualLook.Matte(m, 0.12f); LookMat.Detail(m, 1f, 0.8f, 900f, 0f, true, true); }
+            if (c == Pavement || c == Setts) { m.mainTexture = c == Setts ? VisualLook.Setts : VisualLook.Paving; VisualLook.Scale(m, c == Setts ? 0.7f : 2.4f); VisualLook.Matte(m, 0.12f); LookMat.Detail(m, 1f, 0.8f, 900f, 0f, true, true); }
             else LookMat.Detail(m, 0f, 0f, 300f, 0f, true, false);
             if (c == LampGlow) { var glass = LookMat.Lamp(c, 2.2f, 0.6f, true); if (glass != null) m = glass; }
             mats[c] = m;

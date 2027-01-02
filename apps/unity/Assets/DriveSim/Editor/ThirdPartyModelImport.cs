@@ -24,7 +24,16 @@ namespace DriveSim.EditorTools
         /// smooth filtering, or tiled walls shimmer from a moving car.</summary>
         void OnPreprocessTexture()
         {
-            if (!assetPath.Contains("/Resources/DriveSim/") || !assetPath.Contains("/Houses/")) return;
+            if (!assetPath.Contains("/Resources/DriveSim/")) return;
+            if (assetPath.Contains("/Ground/"))   // roads, paving, grass (ground_textures.py). In a relief the alpha is a number, not see-through
+            {
+                var g = (TextureImporter)assetImporter; bool relief = assetPath.EndsWith("_relief.png");
+                g.mipmapEnabled = true; g.filterMode = FilterMode.Trilinear; g.anisoLevel = 8; g.maxTextureSize = 1024; g.alphaIsTransparency = false;
+                g.sRGBTexture = !relief; g.alphaSource = relief ? TextureImporterAlphaSource.FromInput : TextureImporterAlphaSource.None;
+                g.textureCompression = relief ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Compressed;
+                return;
+            }
+            if (!assetPath.Contains("/Houses/")) return;
             var importer = (TextureImporter)assetImporter;
             importer.textureShape = TextureImporterShape.Texture2D;
             if (assetPath.EndsWith("_n.jpg")) importer.textureType = TextureImporterType.NormalMap;

@@ -17,6 +17,7 @@ Shader "DriveSim/Surface"
         _Grain ("Grain strength", Float) = 0
         _GrainPerTile ("Grains per picture", Float) = 300
         _Stones ("Stones", Float) = 0
+        _Plain ("No picture: what paint, steel and wood have anyway", Float) = 0
         _Meadow ("Grass: big patches and flowers", Float) = 0
         _Wettable ("Out in the rain", Float) = 0
         _Puddles ("Puddles", Float) = 0
@@ -30,7 +31,7 @@ Shader "DriveSim/Surface"
         #pragma target 3.0
         #include "DriveSimLook.cginc"
         sampler2D _MainTex, _Relief;
-        half4 _Color; half _ReliefScale, _Glossiness, _Metallic, _Grain, _GrainPerTile, _Stones, _Meadow, _Wettable, _Puddles;
+        half4 _Color; half _ReliefScale, _Glossiness, _Metallic, _Grain, _GrainPerTile, _Stones, _Plain, _Meadow, _Wettable, _Puddles;
         struct Input { float2 uv_MainTex; float3 worldPos; float4 screenPos; float3 worldNormal; INTERNAL_DATA };
 
         // These meshes carry no tangents. Their pictures lie along x and z on the ground and along the wall elsewhere.
@@ -51,17 +52,23 @@ Shader "DriveSim/Surface"
             // Procedural noise: grain finer than the picture, and stones in the asphalt.
             float2 gp = uv * _GrainPerTile; float seen = DSSeen(gp) * _Grain;
             float3 g = DSNoise(gp); c *= 1.0 + (g.x - 0.5) * 0.5 * seen; slope += g.yz * 0.22 * seen; rough += (g.x - 0.5) * 0.5 * seen;
+            if (_Plain > 0)
+            {
+                // One colour and no picture: posts, benches, kerbs, signs' backs. Brushed unevenly, a little worn, darker near the ground.
+                float2 q = float2(wp.x + wp.z, wp.y); float3 a = DSNoise(q * 9.0), b = DSNoise(q * 71.0); float fine = DSSeen(q * 71.0), mid = DSSeen(q * 9.0);
+                c *= 1.0 + ((a.x - 0.5) * 0.10 * mid + (b.x - 0.5) * 0.10 * fine) * _Plain; rough += ((a.x - 0.5) * 0.5 * mid + (b.x - 0.5) * 0.4 * fine) * _Plain;
+                slope += b.yz * 0.07 * fine * _Plain; c *= lerp(1.0, 0.86 + 0.14 * saturate(wp.y * 3.0), _Plain);
+            }
             if (_Meadow > 0)
             {
-                // No lawn goes on for a kilometre: fields of their own colour, dry and lush patches, tufts, and flowers close by.
-                float field = DSNoise(wp.xz * 0.013 + 4.0).x, patch = DSNoise(wp.xz * 0.06).x * 0.6 + DSNoise(wp.xz * 0.19 + 9.0).x * 0.4, tuft = DSNoise(wp.xz * 1.3).x * 0.6 + DSNoise(wp.xz * 3.7).x * 0.4;
-                float straw = smoothstep(0.42, 0.72, field * 0.65 + patch * 0.35);
-                float3 m = c * lerp(float3(0.74, 0.70, 0.78), float3(1.10, 0.92, 1.05), saturate(patch * 1.6 - 0.3));
-                m = lerp(m, dot(m, float3(0.35, 0.5, 0.15)) * float3(1.42, 1.24, 0.66), straw * 0.75);
+                // Fields, tufts, and flowers close by.
+                float tuft = DSNoise(wp.xz * 1.3).x * 0.6 + DSNoise(wp.xz * 3.7).x * 0.4;
+                float3 m = DSMeadow(c, wp.xz);
                 m *= 1.0 + (tuft - 0.5) * 0.9 * saturate(DSSeen(wp.xz * 1.3) * 1.3);
                 float2 fp = wp.xz * 5.0, cell = floor(fp); float h = DSHash(cell), near = DSSeen(fp * 1.5);
                 float2 at = 0.3 + 0.4 * float2(DSHash(cell + 3.0), DSHash(cell + 8.0));
-                float bloom = step(0.93, h) * smoothstep(0.45, 0.62, DSNoise(wp.xz * 0.11 + 20.0).x) * smoothstep(0.17, 0.11, length(fp - cell - at)) * near;
+                float bloom = step(0.93, h) * smoothstep(0.45, 0.62, DSNoise(wp.xz * 0.11 + 20.0).x) * smoothstep(0.17, 0.11, length(fp - cell - at)) * near * (1.0 - _DSGrass.x);   // painted ones only where no real ones stand
+                m *= 1.0 - 0.20 * _DSGrass.x * (1.0 - smoothstep(_DSGrass.y * 0.6, _DSGrass.y + 1.0, distance(wp.xz, _WorldSpaceCameraPos.xz)));   // shade between the blades
                 m = lerp(m, h > 0.972 ? float3(0.86, 0.72, 0.16) : float3(0.84, 0.85, 0.82), bloom);
                 c = lerp(c, m, _Meadow);
             }

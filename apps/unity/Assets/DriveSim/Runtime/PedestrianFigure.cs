@@ -131,8 +131,8 @@ namespace DriveSim.Game
             if (!Clothes.TryGetValue(texture.name, out m) || m == null)
             {
                 bool urp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline != null;
-                var shader = Shader.Find(urp ? "Universal Render Pipeline/Lit" : "Standard");
-                m = new Material(shader) { name = texture.name, hideFlags = HideFlags.DontSave, mainTexture = texture, color = Color.white };
+                m = LookMat.Body(texture.name, Color.white, texture, 0.14f, 0f, 0.006f, b.InCar ? 0f : 1f, 0f, 0f, !b.InCar);
+                if (m == null) m = new Material(Shader.Find(urp ? "Universal Render Pipeline/Lit" : "Standard")) { name = texture.name, hideFlags = HideFlags.DontSave, mainTexture = texture, color = Color.white };
                 VisualLook.Matte(m, 0.14f);
                 Clothes[texture.name] = m;
             }

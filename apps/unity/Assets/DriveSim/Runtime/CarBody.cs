@@ -84,6 +84,7 @@ namespace DriveSim.Game
             var pivot = new Vector3(0f, 0f, (RearAxleZ + FrontAxleZ) * 0.5f);
             transform.localRotation = tilt;
             transform.localPosition = pivot - tilt * pivot;
+            if (ground != null) { ground.localRotation = Quaternion.Inverse(tilt); ground.localPosition = pivot - ground.localRotation * pivot; }   // the shadow stays on the road
             for (int i = 0; i < hubY.Length; i++)
             {
                 float lifted = (tilt * (hubAt[i] - pivot)).y - hubAt[i].y;
@@ -91,6 +92,41 @@ namespace DriveSim.Game
                 at.y = hubY[i] - lifted / hub.parent.localScale.y;
                 hub.localPosition = at;
             }
+        }
+
+        Transform ground; static Material groundMat;
+
+        /// <summary>The dark under the car (CarShadow.shader), one flat piece just over the road paint.</summary>
+        void GroundShadow()
+        {
+            ground = null; if (GroundShadowMaterial == null) return;
+            float w = (importedSignals && importedWidth > 0.5f ? importedWidth * 0.90f : Width) * 0.5f, l = Length * 0.5f, track = w - 0.16f;   // importedWidth goes out to the door mirrors
+            if (hubAt != null && rolling != null) track = Mathf.Clamp(Mathf.Abs(hubAt[0].x), 0.5f, w);
+            Mesh mesh = GroundShadowMesh(w, l, CentreZ, track, FrontAxleZ, RearAxleZ, kind.Length > 0 ? 0.28f : 0.21f);
+            var go = new GameObject("ground shadow"); if (!Application.isPlaying) go.hideFlags = HideFlags.DontSave; ground = go.transform; ground.SetParent(transform, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh; go.AddComponent<OwnMesh>().Mesh = mesh;
+            var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = groundMat; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
+        }
+
+        /// <summary>For cars drawn without a CarBody too, instanced or not. Null where the shader cannot run.</summary>
+        public static Material GroundShadowMaterial
+        {
+            get
+            {
+                if (groundMat == null) { Shader s = LookMat.Find("CarShadow"); if (s != null) groundMat = new Material(s) { name = "car shadow", hideFlags = HideFlags.DontSave, enableInstancing = true }; }
+                return groundMat;
+            }
+        }
+
+        /// <summary>The flat piece under a car, in metres, lying on the road with the car's nose along +z: half its width and length, its middle
+        /// along z, half the distance between the wheels of an axle, where the axles are along z, and how wide a tyre is. Never scale it.</summary>
+        public static Mesh GroundShadowMesh(float w, float l, float middleZ, float track, float frontZ, float rearZ, float tyre)
+        {
+            const float y = 0.036f, over = 0.35f; float x = w + over, z = l + over; var mid = new Vector3(0f, 0f, middleZ);
+            var mesh = new Mesh { name = "car shadow", hideFlags = HideFlags.DontSave };
+            var at = new[] { new Vector2(-x, -z), new Vector2(-x, z), new Vector2(x, z), new Vector2(x, -z) }; System.Func<float, float, Vector2[]> all = (a, b) => { var v = new Vector2(a, b); return new[] { v, v, v, v }; };
+            mesh.vertices = System.Array.ConvertAll(at, p => new Vector3(p.x, y, p.y) + mid); mesh.uv = at; mesh.uv2 = all(w, l); mesh.uv3 = all(track, frontZ - middleZ); mesh.uv4 = all(rearZ - middleZ, tyre);
+            mesh.triangles = new[] { 0, 1, 2, 0, 2, 3 }; mesh.RecalculateBounds(); return mesh;
         }
 
         /// <summary>The four wheels of the model just placed, if it has them as parts of their own ("wheel frontLeft" ...).</summary>
@@ -140,6 +176,7 @@ namespace DriveSim.Game
                 BuildBody(h);
                 BuildSignals(h);
             }
+            GroundShadow();
             shown = (Indicator)(-1);
         }
 
@@ -754,7 +791,8 @@ namespace DriveSim.Game
                 m = lamp ? LookMat.Lamp(c, c == HeadDay ? 1f : c == TailEvening ? 1.25f : 2.4f, 0.5f, false) : LookMat.Paint("CarBody Unlit");
                 if (m != null) { m.color = c; cache[c] = m; return m; }
             }
-            m = new Material(s) { name = "CarBody " + kind, hideFlags = HideFlags.DontSave, color = c };
+            m = kind == "Lit" && c != Glass ? LookMat.Body("CarBody Lit", c, null, 0f, 0f, 0f, 0f, c == Trim || c == Satin ? 0f : 1f, 1f, true) : null;
+            if (m == null) m = new Material(s) { name = "CarBody " + kind, hideFlags = HideFlags.DontSave, color = c };
             if (kind == "Lit")
             {
                 VisualLook.Matte(m, c == Glass ? 0.72f : c == Trim ? 0.22f : 0.46f);
@@ -764,6 +802,7 @@ namespace DriveSim.Game
             return m;
         }
     }
+    /// <summary>A mesh made for one object, thrown away with it.</summary>
     // User-supplied meshes live in the local, ignored Prefabs/Resources directory.
     static class LocalDriveSimModel
     {
@@ -927,15 +966,16 @@ namespace DriveSim.Game
                 if (shader == null || look?.surfaces == null) return;
                 foreach (Surface s in look.surfaces)
                 {
-                    bool recolour = s.paint && paint.HasValue;
-                    var m = new Material(shader) {
-                        name = s.id, hideFlags = HideFlags.DontSave,
-                        color = recolour ? paint.Value : new Color(s.r, s.g, s.b, s.a),
-                    };
+                    bool recolour = s.paint && paint.HasValue, inside = s.id.EndsWith("inside", System.StringComparison.Ordinal) || s.id.EndsWith("seat", System.StringComparison.Ordinal), glossy = s.smoothness >= 0.5f;
+                    Color colour = recolour ? paint.Value : new Color(s.r, s.g, s.b, s.a);
+                    // Glass stays with Standard, and so does a mirror. The rest is paint, rubber and plastic that stands out in the street.
+                    Material m = s.transparent || s.metallic > 0.6f ? null : LookMat.Body(s.id, colour, null, 0f, 0f, 0.002f, 0f, glossy && !inside ? 1f : 0f, inside ? 0f : 1f, !inside);
+                    if (m == null) m = new Material(shader) { name = s.id, hideFlags = HideFlags.DontSave, color = colour };
                     m.SetFloat("_Metallic", s.metallic);
                     m.SetFloat(urp ? "_Smoothness" : "_Glossiness", s.smoothness);
                     if (!recolour && s.texture.Length > 0) 
                         m.mainTexture = Resources.Load<Texture2D>(path + "/" + (s.texture == first ? wears : s.texture));
+                    if (m.HasProperty("_Bump")) m.SetFloat("_Bump", m.mainTexture != null ? 0.002f : 0f);
                     if (s.transparent)
                     {
                         m.SetOverrideTag("RenderType", "Transparent");

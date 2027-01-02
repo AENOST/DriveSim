@@ -1,7 +1,7 @@
 // The last step of the picture (Post.shader): ambient occlusion, volumetric fog, bloom and ACES filmic tone mapping. Sits on
 // the game's camera; LookDirector.cs adds it and tells it what to do. The mirrors' cameras do without: their pictures
 // are part of this one and are tone mapped with it.
-//   Full     everything
+//   Full     everything, and from 50 km/h motion blur: what the road and the houses do while the shutter is open
 //   Medium   bloom and tone mapping: one small chain of pictures and no depth picture, for a phone
 //   Simple   nothing: the picture as it is drawn
 using UnityEngine;
@@ -15,6 +15,26 @@ namespace DriveSim.Game
         [System.NonSerialized] public GraphicsLevel Level = GraphicsLevel.Simple;
         /// <summary>The town mirrored in the road, when there is one to show.</summary>
         [System.NonSerialized] public RenderTexture Mirror;
+        /// <summary>The learner's car. Its own inside and outside are never blurred.</summary>
+        [System.NonSerialized] public Transform Car;
+
+        // Motion blur: none at town speed, all of it at 90 km/h. A learner must be able to read a sign, so the shutter is short and the smear has a limit.
+        const float BlurFrom = 50f, BlurFull = 90f, Shutter = 1f / 190f, LongestSmear = 0.009f;
+        static readonly Vector3 CarMid = new Vector3(0f, 0.86f, 1.35f), CarHalf = new Vector3(1.15f, 0.82f, 2.55f);
+        Matrix4x4 before; Vector3 beforeAt; int beforeFrame = -9;
+
+        /// <summary>How much the picture smears now: 0 standing still, in town, with a menu up, and in the first picture after a jump.</summary>
+        float Smear()
+        {
+            Matrix4x4 now = cam.projectionMatrix * cam.worldToCameraMatrix; Vector3 at = cam.transform.position; float dt = Time.deltaTime, amount = 0f;
+            bool next = beforeFrame == Time.frameCount - 1; float moved = (at - beforeAt).magnitude;
+            if (Level == GraphicsLevel.Full && Car != null && next && dt > 1e-4f && moved < 4f)
+            {
+                amount = Mathf.InverseLerp(BlurFrom, BlurFull, moved / dt * 3.6f) * Mathf.Min(Shutter / dt, 1.5f);
+                post.SetMatrix("_Before", before); post.SetMatrix("_ToCar", Car.worldToLocalMatrix);
+            }
+            before = now; beforeAt = at; beforeFrame = Time.frameCount; return amount;
+        }
 
         Camera cam; Material post; Texture2D noFog;
         const int Sizes = 6; readonly RenderTexture[] chain = new RenderTexture[Sizes];
@@ -64,6 +84,10 @@ namespace DriveSim.Game
             post.SetVector("_Tan", new Vector4(tanX, tanY, 1f / w, 1f / h));
             post.SetVector("_RayX", t.right * tanX); post.SetVector("_RayY", t.up * tanY); post.SetVector("_RayZ", t.forward);
             post.SetVector("_Grade", new Vector4(Preset.Exposure, Preset.Bloom, 1.0f, 0.85f));
+
+            post.SetVector("_CarMid", CarMid); post.SetVector("_CarHalf", CarHalf); post.SetVector("_Blur", new Vector4(Smear(), LongestSmear, 0f, 0f));
+
+            post.SetVector("_Film", new Vector4(1f, full && LookDirector.IsEvening ? 0.13f : 0f, 0f, 0f));   // phones get the colours, not the lines
 
             RenderTexture ao = null, fogged = null;
             if (full)

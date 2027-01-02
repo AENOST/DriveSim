@@ -36,7 +36,7 @@ namespace DriveSim.Game
             if (roadMat == null)
             {
                 roadMat = Lit("TrackView road", Color.Lerp(RoadColour, new Color(RoadColour.grayscale, RoadColour.grayscale, RoadColour.grayscale), 0.55f));   // the filmic tone curve deepens colours: less blue in, the same out
-                roadMat.mainTexture = VisualLook.Asphalt;
+                roadMat.mainTexture = VisualLook.Asphalt; VisualLook.Scale(roadMat, 6f);
                 VisualLook.Matte(roadMat, 0.14f);
                 LookMat.Detail(roadMat, 1f, 0f, 512f, 1f, true, true);
             }
