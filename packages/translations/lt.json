@@ -1008,5 +1008,1005 @@
   "sv": "Både säljaren och köparen.",
   "en": "Both seller and buyer.",
   "text": "Ir pardavėjas, ir pirkėjas."
+ },
+ {
+  "sv": "Webbläsaren kan inte spara dina framsteg. Om du laddar om eller stänger sidan kan du förlora dem.",
+  "en": "Your browser cannot save progress. Reloading or closing this page may lose your changes.",
+  "text": "Naršyklė negali išsaugoti jūsų pažangos. Atnaujinę ar užvėrę puslapį galite ją prarasti."
+ },
+ {
+  "sv": "DriveSim – Svenska trafikregler",
+  "en": "DriveSim – Swedish traffic rules",
+  "text": "DriveSim – Švedijos kelių eismo taisyklės"
+ },
+ {
+  "sv": "Lär dig svenska trafikregler – genom att spela.",
+  "en": "Learn Swedish traffic rules – by playing.",
+  "text": "Mokykitės Švedijos kelių eismo taisyklių žaisdami."
+ },
+ {
+  "sv": "Korta rundor. Direkt feedback. Ett steg i taget.",
+  "en": "Short rounds. Instant feedback. One step at a time.",
+  "text": "Trumpi etapai. Atsakymų įvertinimas iškart. Žingsnis po žingsnio."
+ },
+ {
+  "sv": "Nivå",
+  "en": "Level",
+  "text": "Lygis"
+ },
+ {
+  "sv": "XP",
+  "en": "XP",
+  "text": "XP"
+ },
+ {
+  "sv": "Bäst",
+  "en": "Best",
+  "text": "Geriausias rezultatas"
+ },
+ {
+  "sv": "Spela",
+  "en": "Play",
+  "text": "Žaisti"
+ },
+ {
+  "sv": "Provläge",
+  "en": "Practice test",
+  "text": "Bandomasis egzaminas"
+ },
+ {
+  "sv": "65 frågor · 50 minuter · godkänt 52. Som det riktiga teoriprovet.",
+  "en": "65 questions · 50 minutes · pass mark 52. Like the real theory test.",
+  "text": "65 klausimai · 50 minučių · išlaikysite teisingai atsakę į 52. Kaip per tikrą teorijos egzaminą."
+ },
+ {
+  "sv": "Svagpunktsträning",
+  "en": "Weak-spot training",
+  "text": "Silpnų vietų lavinimas"
+ },
+ {
+  "sv": "Frågor som anpassas efter vad du behöver träna. Missade fakta kommer tillbaka.",
+  "en": "Questions adapted to what you need to practise. Missed facts come back.",
+  "text": "Klausimai parenkami pagal tai, ką reikia pasimokyti. Tai, ko nežinojote, netrukus pakartosite."
+ },
+ {
+  "sv": "Blixtprov",
+  "en": "Lightning test",
+  "text": "Greitasis testas"
+ },
+ {
+  "sv": "10 frågor på 8 minuter. Snabbt, blandat, direkt svar.",
+  "en": "10 questions in 8 minutes. Fast, mixed, instant answer.",
+  "text": "10 klausimų per 8 minutes. Įvairios temos, įvertinimas iškart."
+ },
+ {
+  "sv": "Din väg genom provet",
+  "en": "Your path through the test",
+  "text": "Kelias į egzaminą"
+ },
+ {
+  "sv": "Steg för steg genom alla kunskapsområden, från de enklaste frågorna till ett provtest per område.",
+  "en": "Step by step through every knowledge area, from the easiest questions to a chapter test per area.",
+  "text": "Žingsnis po žingsnio išnagrinėkite visas temas – nuo paprasčiausių klausimų iki kiekvienos temos bandomojo testo."
+ },
+ {
+  "sv": "Korsningsutmaningen",
+  "en": "Intersection Challenge",
+  "text": "Sankryžų iššūkis"
+ },
+ {
+  "sv": "Titta på korsningen. Vem får köra först?",
+  "en": "Look at the junction. Who goes first?",
+  "text": "Pažvelkite į sankryžą. Kas gali važiuoti pirmas?"
+ },
+ {
+  "sv": "Regelquiz",
+  "en": "Rule Quiz",
+  "text": "Taisyklių testas"
+ },
+ {
+  "sv": "Fart, parkering, alkohol, däck, mobil…",
+  "en": "Speed, parking, alcohol, tyres, phone…",
+  "text": "Greitis, stovėjimas, alkoholis, padangos, telefonas…"
+ },
+ {
+  "sv": "Vägmärken",
+  "en": "Road Signs",
+  "text": "Kelio ženklai"
+ },
+ {
+  "sv": "Vad betyder skylten?",
+  "en": "What does the sign mean?",
+  "text": "Ką reiškia ženklas?"
+ },
+ {
+  "sv": "Träna mer på",
+  "en": "Practise more",
+  "text": "Dar pasimokykite"
+ },
+ {
+  "sv": "Meny",
+  "en": "Menu",
+  "text": "Meniu"
+ },
+ {
+  "sv": "poäng",
+  "en": "pts",
+  "text": "tšk."
+ },
+ {
+  "sv": "Nästa",
+  "en": "Next",
+  "text": "Toliau"
+ },
+ {
+  "sv": "Se resultat",
+  "en": "See result",
+  "text": "Žiūrėti rezultatus"
+ },
+ {
+  "sv": "Korsning",
+  "en": "Junction",
+  "text": "Sankryža"
+ },
+ {
+  "sv": "Fråga",
+  "en": "Question",
+  "text": "Klausimas"
+ },
+ {
+  "sv": "Skylt",
+  "en": "Sign",
+  "text": "Ženklas"
+ },
+ {
+  "sv": "Vem får passera först?",
+  "en": "Who may go first?",
+  "text": "Kas turi pirmumo teisę?"
+ },
+ {
+  "sv": "Vad betyder den här skylten?",
+  "en": "What does this sign mean?",
+  "text": "Ką reiškia šis ženklas?"
+ },
+ {
+  "sv": "Du",
+  "en": "You",
+  "text": "Jūs"
+ },
+ {
+  "sv": "Bil",
+  "en": "Car",
+  "text": "Automobilis"
+ },
+ {
+  "sv": "Fotgängaren",
+  "en": "The pedestrian",
+  "text": "Pėsčiasis"
+ },
+ {
+  "sv": "Cyklisten",
+  "en": "The cyclist",
+  "text": "Dviratininkas"
+ },
+ {
+  "sv": "Bussen",
+  "en": "The bus",
+  "text": "Autobusas"
+ },
+ {
+  "sv": "Ambulansen",
+  "en": "The ambulance",
+  "text": "Greitosios pagalbos automobilis"
+ },
+ {
+  "sv": "Källa",
+  "en": "Source",
+  "text": "Šaltinis"
+ },
+ {
+  "sv": "Rätt!",
+  "en": "Correct!",
+  "text": "Teisingai!"
+ },
+ {
+  "sv": "Bra jobbat!",
+  "en": "Nice one!",
+  "text": "Puikiai!"
+ },
+ {
+  "sv": "Exakt!",
+  "en": "Exactly!",
+  "text": "Būtent!"
+ },
+ {
+  "sv": "Inte riktigt.",
+  "en": "Not quite.",
+  "text": "Ne visai."
+ },
+ {
+  "sv": "Nära – läs regeln.",
+  "en": "Close – read the rule.",
+  "text": "Beveik – perskaitykite taisyklę."
+ },
+ {
+  "sv": "Klurig! Här är regeln.",
+  "en": "Tricky! Here is the rule.",
+  "text": "Suktas klausimas! Štai taisyklė."
+ },
+ {
+  "sv": "↻ Spela upp igen",
+  "en": "↻ Replay",
+  "text": "↻ Rodyti dar kartą"
+ },
+ {
+  "sv": "Resultat",
+  "en": "Result",
+  "text": "Rezultatai"
+ },
+ {
+  "sv": "rätt",
+  "en": "correct",
+  "text": "teisingai"
+ },
+ {
+  "sv": "Bästa svit",
+  "en": "Best streak",
+  "text": "Ilgiausia teisingų atsakymų serija"
+ },
+ {
+  "sv": "Poäng",
+  "en": "Points",
+  "text": "Taškai"
+ },
+ {
+  "sv": "Spela igen",
+  "en": "Play again",
+  "text": "Žaisti dar kartą"
+ },
+ {
+  "sv": "Till menyn",
+  "en": "Back to menu",
+  "text": "Į meniu"
+ },
+ {
+  "sv": "Du missade",
+  "en": "You missed",
+  "text": "Suklydote"
+ },
+ {
+  "sv": "Tips: tryck 1–4 för att svara, Enter för nästa.",
+  "en": "Tip: press 1–4 to answer, Enter for next.",
+  "text": "Atsakymą rinkitės klavišais 1–4, toliau eikite paspaudę „Enter“."
+ },
+ {
+  "sv": "Triangel = väjningsplikt",
+  "en": "Triangle = give way",
+  "text": "Trikampis – duokite kelią"
+ },
+ {
+  "sv": "STOP = stopplikt",
+  "en": "STOP = stop sign",
+  "text": "STOP – privalote sustoti"
+ },
+ {
+  "sv": "Gul romb = huvudled",
+  "en": "Yellow diamond = main road",
+  "text": "Geltonas rombas – pagrindinis kelias"
+ },
+ {
+  "sv": "Trafikljus vid varje infart",
+  "en": "Traffic lights at each approach",
+  "text": "Prie kiekvieno įvažiavimo yra šviesoforas"
+ },
+ {
+  "sv": "Inga skyltar – högerregeln gäller",
+  "en": "No signs – the right-hand rule applies",
+  "text": "Ženklų nėra – galioja dešinės rankos taisyklė"
+ },
+ {
+  "sv": "Övningsspel – inte en officiell källa. Kontrollera alltid aktuella regler hos Transportstyrelsen.",
+  "en": "A practice game – not an official source. Always check current rules with Transportstyrelsen.",
+  "text": "Šis mokomasis žaidimas nėra oficialus šaltinis. Galiojančias taisykles visada tikrinkite Transportstyrelsen svetainėje."
+ },
+ {
+  "sv": "Korsning sedd uppifrån. Du är den blå bilen längst ner.",
+  "en": "Junction seen from above. You are the blue car at the bottom.",
+  "text": "Sankryža iš viršaus. Jūsų automobilis mėlynas, pačioje apačioje."
+ },
+ {
+  "sv": "Vägmärke",
+  "en": "Road sign",
+  "text": "Kelio ženklas"
+ },
+ {
+  "sv": "Trafiksituationen i frågan, sedd uppifrån",
+  "en": "The situation in the question, seen from above",
+  "text": "Klausime aprašyta eismo situacija iš viršaus"
+ },
+ {
+  "sv": "Prova samma regel i en korsning",
+  "en": "Try the same rule at a junction",
+  "text": "Taikykite tą pačią taisyklę sankryžoje"
+ },
+ {
+  "sv": "Samma regel i en korsning",
+  "en": "The same rule at a junction",
+  "text": "Ta pati taisyklė sankryžoje"
+ },
+ {
+  "sv": "Rätt – så fungerar regeln här.",
+  "en": "Right – this is the rule at work.",
+  "text": "Teisingai – taip čia taikoma taisyklė."
+ },
+ {
+  "sv": "Inte riktigt – se i vilken ordning bilarna kör.",
+  "en": "Not quite – watch the order the cars go in.",
+  "text": "Ne visai – pažiūrėkite, kokia tvarka važiuoja automobiliai."
+ },
+ {
+  "sv": "En till situation",
+  "en": "Another situation",
+  "text": "Kita situacija"
+ },
+ {
+  "sv": "Stäng",
+  "en": "Close",
+  "text": "Užverti"
+ },
+ {
+  "sv": "DU",
+  "en": "YOU",
+  "text": "JŪS"
+ },
+ {
+  "sv": "Inställningar",
+  "en": "Settings",
+  "text": "Nustatymai"
+ },
+ {
+  "sv": "Språk",
+  "en": "Language",
+  "text": "Kalba"
+ },
+ {
+  "sv": "Hela appen byter språk: menyer, frågor, svar och förklaringar.",
+  "en": "The whole app changes language: menus, questions, answers and explanations.",
+  "text": "Kalba pasikeis visoje programėlėje – meniu, klausimuose, atsakymuose ir paaiškinimuose."
+ },
+ {
+  "sv": "Kommer snart",
+  "en": "Coming soon",
+  "text": "Netrukus"
+ },
+ {
+  "sv": "Maskinöversatt",
+  "en": "Machine-translated",
+  "text": "Mašininis vertimas"
+ },
+ {
+  "sv": "Alla språk utom svenska och engelska är maskinöversatta och inte granskade, så fel kan finnas. Många frågor visas på engelska.",
+  "en": "Every language except Swedish and English is machine-translated and not reviewed, so there may be mistakes. Many questions are shown in English.",
+  "text": "Visos versijos, išskyrus švedų ir anglų kalbomis, išverstos automatiškai ir nepatikrintos, todėl gali būti klaidų. Daug klausimų pateikiama anglų kalba."
+ },
+ {
+  "sv": "Språket kunde inte laddas. Försök igen när du har internet.",
+  "en": "The language could not be loaded. Try again when you are online.",
+  "text": "Nepavyko įkelti kalbos. Bandykite dar kartą prisijungę prie interneto."
+ },
+ {
+  "sv": "Om du laddar om sidan kan du inte fortsätta rundan.",
+  "en": "You can’t continue this round if you reload the page.",
+  "text": "Jei atnaujinsite puslapį, šio etapo tęsti negalėsite."
+ },
+ {
+  "sv": "Vald",
+  "en": "Selected",
+  "text": "Pasirinkta"
+ },
+ {
+  "sv": "Tillbaka",
+  "en": "Back",
+  "text": "Atgal"
+ },
+ {
+  "sv": "Provläge – övningsprov",
+  "en": "Practice test",
+  "text": "Egzamino režimas – bandomasis egzaminas"
+ },
+ {
+  "sv": "65 frågor – du behöver 52 rätt för att klara provet.",
+  "en": "65 questions – you need 52 correct to pass.",
+  "text": "Iš 65 klausimų turite teisingai atsakyti į 52."
+ },
+ {
+  "sv": "50 minuter. Tiden går även om du lämnar sidan.",
+  "en": "50 minutes. The clock keeps running if you leave the page.",
+  "text": "50 minučių. Laikas skaičiuojamas net išėjus iš puslapio."
+ },
+ {
+  "sv": "Ingen rättning förrän du är klar. Du kan bläddra, flagga och ändra svar.",
+  "en": "No marking until you finish. You can browse, flag and change answers.",
+  "text": "Atsakymai bus tikrinami tik baigus egzaminą. Galite peržiūrėti ir pažymėti klausimus bei keisti atsakymus."
+ },
+ {
+  "sv": "Obesvarade frågor räknas som fel.",
+  "en": "Unanswered questions count as wrong.",
+  "text": "Neatsakyti klausimai laikomi klaidomis."
+ },
+ {
+  "sv": "Provet rättas av servern: du behöver vara inloggad och ha internet.",
+  "en": "The test is marked by the server: you need to be signed in and online.",
+  "text": "Egzaminą tikrina serveris. Reikia prisijungti prie paskyros ir turėti interneto ryšį."
+ },
+ {
+  "sv": "Ett övningsprov som liknar Trafikverkets teoriprov – det är inte identiskt och inte en officiell källa.",
+  "en": "A practice test similar to the Swedish Transport Administration theory test – not identical and not an official source.",
+  "text": "Šis bandomasis egzaminas panašus į Trafikverket teorijos egzaminą, bet nėra jam tapatus ar oficialus informacijos šaltinis."
+ },
+ {
+  "sv": "Just nu finns det bara ett begränsat antal frågor, så du får ofta samma frågor i ny ordning.",
+  "en": "There is currently a limited number of questions, so you will often see the same questions in a new order.",
+  "text": "Kol kas klausimų skaičius ribotas, todėl dažnai matysite tuos pačius klausimus kita tvarka."
+ },
+ {
+  "sv": "Starta provet",
+  "en": "Start the test",
+  "text": "Pradėti egzaminą"
+ },
+ {
+  "sv": "Fortsätt pågående prov",
+  "en": "Resume test in progress",
+  "text": "Tęsti pradėtą egzaminą"
+ },
+ {
+  "sv": "Tiden är slut. Lämna in provet för att se resultatet.",
+  "en": "Time is up. Hand in the test to see your result.",
+  "text": "Laikas baigėsi. Pateikite atsakymus, kad pamatytumėte rezultatą."
+ },
+ {
+  "sv": "Du har ett prov som pågår.",
+  "en": "You have a test in progress.",
+  "text": "Turite nebaigtą egzaminą."
+ },
+ {
+  "sv": "Börja ett nytt prov",
+  "en": "Start a new test",
+  "text": "Pradėti naują egzaminą"
+ },
+ {
+  "sv": "Dina senaste prov",
+  "en": "Your recent tests",
+  "text": "Paskutiniai jūsų egzaminai"
+ },
+ {
+  "sv": "Godkänd",
+  "en": "Passed",
+  "text": "Išlaikyta"
+ },
+ {
+  "sv": "Underkänd",
+  "en": "Failed",
+  "text": "Neišlaikyta"
+ },
+ {
+  "sv": "av",
+  "en": "of",
+  "text": "iš"
+ },
+ {
+  "sv": "Föregående",
+  "en": "Previous",
+  "text": "Ankstesnis"
+ },
+ {
+  "sv": "Flagga",
+  "en": "Flag",
+  "text": "Pažymėti"
+ },
+ {
+  "sv": "Ta bort flagga",
+  "en": "Remove flag",
+  "text": "Atžymėti"
+ },
+ {
+  "sv": "Översikt",
+  "en": "Overview",
+  "text": "Apžvalga"
+ },
+ {
+  "sv": "Tillbaka till frågan",
+  "en": "Back to question",
+  "text": "Grįžti prie klausimo"
+ },
+ {
+  "sv": "Avsluta provet",
+  "en": "Finish the test",
+  "text": "Baigti egzaminą"
+ },
+ {
+  "sv": "Tid kvar",
+  "en": "Time left",
+  "text": "Liko laiko"
+ },
+ {
+  "sv": "minuter kvar",
+  "en": "minutes left",
+  "text": "min. liko"
+ },
+ {
+  "sv": "besvarade",
+  "en": "answered",
+  "text": "atsakyta"
+ },
+ {
+  "sv": "obesvarade",
+  "en": "unanswered",
+  "text": "neatsakyta"
+ },
+ {
+  "sv": "flaggade",
+  "en": "flagged",
+  "text": "pažymėta"
+ },
+ {
+  "sv": "Avsluta provet?",
+  "en": "Finish the test?",
+  "text": "Baigti egzaminą?"
+ },
+ {
+  "sv": "Du kan inte ändra något efter att du har avslutat.",
+  "en": "You cannot change anything after finishing.",
+  "text": "Baigę nieko pakeisti nebegalėsite."
+ },
+ {
+  "sv": "Ja, avsluta och rätta",
+  "en": "Yes, finish and mark",
+  "text": "Taip, baigti ir patikrinti"
+ },
+ {
+  "sv": "Nej, fortsätt",
+  "en": "No, keep going",
+  "text": "Ne, tęsti"
+ },
+ {
+  "sv": "Tiden är slut – provet har rättats.",
+  "en": "Time is up – the test has been marked.",
+  "text": "Laikas baigėsi – egzaminas patikrintas."
+ },
+ {
+  "sv": "Godkänd!",
+  "en": "Passed!",
+  "text": "Išlaikėte!"
+ },
+ {
+  "sv": "Inte godkänd den här gången",
+  "en": "Not passed this time",
+  "text": "Šį kartą neišlaikėte"
+ },
+ {
+  "sv": "rätt av",
+  "en": "correct out of",
+  "text": "teisingai iš"
+ },
+ {
+  "sv": "Godkänt kräver",
+  "en": "Pass mark",
+  "text": "Kad išlaikytumėte, reikia"
+ },
+ {
+  "sv": "Tid",
+  "en": "Time",
+  "text": "Laikas"
+ },
+ {
+  "sv": "Resultat per område",
+  "en": "Result by area",
+  "text": "Rezultatai pagal temas"
+ },
+ {
+  "sv": "Granska dina fel",
+  "en": "Review your mistakes",
+  "text": "Peržiūrėti klaidas"
+ },
+ {
+  "sv": "Inga fel – snyggt!",
+  "en": "No mistakes – well done!",
+  "text": "Nė vienos klaidos – puiku!"
+ },
+ {
+  "sv": "Ditt svar",
+  "en": "Your answer",
+  "text": "Jūsų atsakymas"
+ },
+ {
+  "sv": "Obesvarad",
+  "en": "Not answered",
+  "text": "Neatsakyta"
+ },
+ {
+  "sv": "Rätt svar",
+  "en": "Correct answer",
+  "text": "Teisingas atsakymas"
+ },
+ {
+  "sv": "Nytt prov",
+  "en": "New test",
+  "text": "Naujas egzaminas"
+ },
+ {
+  "sv": "Provläge rättas av servern, så du behöver vara inloggad och ha internet. Övningsläget, blixtprovet och vägen genom provet fungerar utan konto.",
+  "en": "Provläge is marked by the server, so you need to be signed in and online. Practice, the lightning test and the roadmap work without an account.",
+  "text": "Bandomąjį egzaminą tikrina serveris, todėl reikia prisijungti prie paskyros ir turėti interneto ryšį. Mokytis, atlikti greitąjį testą ir naudotis skiltimi „Kelias į egzaminą“ galite be paskyros."
+ },
+ {
+  "sv": "Logga in",
+  "en": "Sign in",
+  "text": "Prisijungti"
+ },
+ {
+  "sv": "Provläge rättas av servern, och den här versionen av appen är inte kopplad till någon. Övningsläget fungerar som vanligt.",
+  "en": "Provläge is marked by the server, and this copy of the app is not connected to one. Practice works as usual.",
+  "text": "Bandomąjį egzaminą tikrina serveris, o ši programėlės versija su serveriu nesusieta. Mokymosi režimas veikia įprastai."
+ },
+ {
+  "sv": "Du verkar sakna internet. Provläge behöver en anslutning för att starta och för att spara dina svar.",
+  "en": "You seem to be offline. Provläge needs a connection to start and to save your answers.",
+  "text": "Panašu, kad nėra interneto ryšio. Jo reikia norint pradėti bandomąjį egzaminą ir išsaugoti atsakymus."
+ },
+ {
+  "sv": "Startar provet …",
+  "en": "Starting the test …",
+  "text": "Pradedamas egzaminas…"
+ },
+ {
+  "sv": "Lämnar in och rättar …",
+  "en": "Handing in and marking …",
+  "text": "Atsakymai pateikiami ir tikrinami…"
+ },
+ {
+  "sv": "Du är inte inloggad längre. Logga in igen och försök på nytt.",
+  "en": "You are no longer signed in. Sign in again and try once more.",
+  "text": "Jūsų prisijungimo sesija baigėsi. Prisijunkite ir bandykite dar kartą."
+ },
+ {
+  "sv": "Ingen kontakt med servern. Kontrollera internet och försök igen.",
+  "en": "No contact with the server. Check your connection and try again.",
+  "text": "Nėra ryšio su serveriu. Patikrinkite interneto ryšį ir bandykite dar kartą."
+ },
+ {
+  "sv": "Du har startat många prov den senaste timmen. Vänta en stund och försök igen.",
+  "en": "You have started many tests in the last hour. Wait a while and try again.",
+  "text": "Per pastarąją valandą pradėjote daug egzaminų. Šiek tiek palaukite ir bandykite dar kartą."
+ },
+ {
+  "sv": "Provet är redan avslutat eller tiden är slut.",
+  "en": "The test is already finished or the time is up.",
+  "text": "Egzaminas jau baigtas arba laikas baigėsi."
+ },
+ {
+  "sv": "Något gick fel på servern. Försök igen om en stund.",
+  "en": "Something went wrong on the server. Try again in a moment.",
+  "text": "Serverio klaida. Bandykite dar kartą kiek vėliau."
+ },
+ {
+  "sv": "Appen behöver uppdateras för att visa det här provet. Ladda om sidan och försök igen.",
+  "en": "The app needs updating to show this test. Reload the page and try again.",
+  "text": "Kad matytumėte šį egzaminą, reikia atnaujinti programėlę. Atnaujinkite puslapį ir bandykite dar kartą."
+ },
+ {
+  "sv": "Alla svar har inte sparats på servern än, så provet lämnades inte in. Kontrollera internet och försök igen.",
+  "en": "Not every answer has reached the server yet, so the test was not handed in. Check your connection and try again.",
+  "text": "Serveryje dar išsaugoti ne visi atsakymai, todėl egzaminas nepateiktas tikrinti. Patikrinkite interneto ryšį ir bandykite dar kartą."
+ },
+ {
+  "sv": "Vissa sparade val eller markeringar kunde inte läsas. Kontrollera dina svar.",
+  "en": "Some saved choices or flags could not be recovered. Check your answers.",
+  "text": "Nepavyko perskaityti kai kurių išsaugotų pasirinkimų ar žymų. Patikrinkite atsakymus."
+ },
+ {
+  "sv": "Du har valt att lämna in provet. Försök igen för att få resultatet.",
+  "en": "Hand-in requested. Retry to get the result.",
+  "text": "Pasirinkote pateikti egzaminą tikrinti. Bandykite dar kartą, kad gautumėte rezultatą."
+ },
+ {
+  "sv": "Alla svar sparade",
+  "en": "All answers saved",
+  "text": "Visi atsakymai išsaugoti"
+ },
+ {
+  "sv": "Sparar svar …",
+  "en": "Saving answers …",
+  "text": "Atsakymai saugomi…"
+ },
+ {
+  "sv": "Svaret kunde inte sparas – tiden är slut",
+  "en": "The answer could not be saved – time is up",
+  "text": "Atsakymo išsaugoti nepavyko – laikas baigėsi"
+ },
+ {
+  "sv": "Antal frågor utan sparat svar när tiden tog slut: {n}. De räknades som obesvarade.",
+  "en": "Answers that could not be saved in time: {n}. These questions counted as unanswered.",
+  "text": "Klausimų, kurių atsakymai nebuvo išsaugoti pasibaigus laikui: {n}. Jie laikomi neatsakytais."
+ },
+ {
+  "sv": "Antal svar där den senaste ändringen inte sparades: {n}. Det tidigare sparade svaret räknades.",
+  "en": "Changes that could not be saved in time: {n}. The earlier saved choice counted instead.",
+  "text": "Atsakymų, kurių paskutinis pakeitimas neišsaugotas: {n}. Įskaityti anksčiau išsaugoti atsakymai."
+ },
+ {
+  "sv": "Rättat av servern.",
+  "en": "Marked by the server.",
+  "text": "Patikrinta serveryje."
+ },
+ {
+  "sv": "Resultatet är en övning och ingen garanti för det riktiga provet.",
+  "en": "This result is practice only and no guarantee for the real test.",
+  "text": "Tai mokymosi rezultatas. Jis negarantuoja, kad išlaikysite tikrąjį egzaminą."
+ },
+ {
+  "sv": "Fordon",
+  "en": "Vehicle",
+  "text": "Transporto priemonės"
+ },
+ {
+  "sv": "Miljö",
+  "en": "Environment",
+  "text": "Aplinka"
+ },
+ {
+  "sv": "Trafiksäkerhet",
+  "en": "Traffic safety",
+  "text": "Eismo saugumas"
+ },
+ {
+  "sv": "Trafikregler",
+  "en": "Traffic rules",
+  "text": "Kelių eismo taisyklės"
+ },
+ {
+  "sv": "Personligt",
+  "en": "Personal",
+  "text": "Žmogiškieji veiksniai"
+ },
+ {
+  "sv": "Tio frågor åt gången, valda efter vad du behöver träna mest.",
+  "en": "Ten questions at a time, picked for what you most need to practise.",
+  "text": "Kaskart gausite dešimt klausimų iš temų, kurias labiausiai reikia pasikartoti."
+ },
+ {
+  "sv": "Du får rätt svar och förklaring direkt efter varje fråga.",
+  "en": "You get the right answer and an explanation right after each question.",
+  "text": "Po kiekvieno klausimo iškart matysite teisingą atsakymą ir paaiškinimą."
+ },
+ {
+  "sv": "Fakta du missar kommer tillbaka snart. Fakta du kan kommer tillbaka med längre mellanrum.",
+  "en": "Facts you miss come back soon. Facts you know come back at longer intervals.",
+  "text": "Tai, ko nežinojote, netrukus pakartosite. Tai, ką jau mokate, kartosite rečiau."
+ },
+ {
+  "sv": "Dina framsteg sparas bara i den här webbläsaren.",
+  "en": "Your progress is saved only in this browser.",
+  "text": "Pažanga saugoma tik šioje naršyklėje."
+ },
+ {
+  "sv": "10 frågor på 8 minuter, blandat från alla områden.",
+  "en": "10 questions in 8 minutes, mixed from all areas.",
+  "text": "10 klausimų iš įvairių temų per 8 minutes."
+ },
+ {
+  "sv": "Du ser direkt om du svarade rätt och går vidare automatiskt.",
+  "en": "You see at once whether you were right and move on automatically.",
+  "text": "Iškart matysite, ar atsakėte teisingai. Kitas klausimas bus rodomas automatiškai."
+ },
+ {
+  "sv": "Frågor som är obesvarade när tiden är slut räknas som fel.",
+  "en": "Questions still unanswered when time runs out count as wrong.",
+  "text": "Klausimai, į kuriuos nespėsite atsakyti, bus laikomi klaidomis."
+ },
+ {
+  "sv": "8 rätt av 10 motsvarar godkänt-nivån i Provläge (52 av 65). Rättningen med förklaringar kommer efteråt.",
+  "en": "8 of 10 matches the pass level of the practice test (52 of 65). Explanations come at the end.",
+  "text": "8 teisingi atsakymai iš 10 atitinka bandomojo egzamino išlaikymo ribą (52 iš 65). Įvertinimą ir paaiškinimus gausite pabaigoje."
+ },
+ {
+  "sv": "Starta",
+  "en": "Start",
+  "text": "Pradėti"
+ },
+ {
+  "sv": "frågor",
+  "en": "questions",
+  "text": "klaus."
+ },
+ {
+  "sv": "fakta att repetera nu",
+  "en": "facts to review now",
+  "text": "faktų kartoti dabar"
+ },
+ {
+  "sv": "att repetera",
+  "en": "to review",
+  "text": "pakartoti"
+ },
+ {
+  "sv": "Dina svagaste områden just nu",
+  "en": "Your weakest areas right now",
+  "text": "Šiuo metu sunkiausios temos"
+ },
+ {
+  "sv": "Svara på några frågor så börjar appen hitta dina svaga punkter.",
+  "en": "Answer a few questions and the app will start finding your weak spots.",
+  "text": "Atsakykite į kelis klausimus, kad programėlė galėtų nustatyti, kas jums sunkiausia."
+ },
+ {
+  "sv": "Uppskattad chans att klara Provläge",
+  "en": "Estimated chance of passing the practice test",
+  "text": "Numatoma tikimybė išlaikyti bandomąjį egzaminą"
+ },
+ {
+  "sv": "En grov uppskattning från dina svar i appen. Den är inte en prognos för det riktiga provet.",
+  "en": "A rough estimate from your answers in this app. It is not a forecast for the real test.",
+  "text": "Apytikslis vertinimas pagal jūsų atsakymus programėlėje. Jis neprognozuoja tikrojo egzamino rezultato."
+ },
+ {
+  "sv": "Visas när du har besvarat tillräckligt många frågor",
+  "en": "Shown once you have answered enough questions",
+  "text": "Bus rodoma atsakius į pakankamai klausimų"
+ },
+ {
+  "sv": "Tiden är slut. Obesvarade frågor räknas som fel.",
+  "en": "Time is up. Unanswered questions count as wrong.",
+  "text": "Laikas baigėsi. Neatsakyti klausimai laikomi klaidomis."
+ },
+ {
+  "sv": "Passet är klart",
+  "en": "Session complete",
+  "text": "Treniruotė baigta"
+ },
+ {
+  "sv": "Du nådde godkänt-nivån!",
+  "en": "You reached the pass level!",
+  "text": "Pasiekėte išlaikymo ribą!"
+ },
+ {
+  "sv": "Inte på godkänt-nivå den här gången",
+  "en": "Not at pass level this time",
+  "text": "Šįkart išlaikymo ribos nepasiekėte"
+ },
+ {
+  "sv": "Godkänt-nivå",
+  "en": "Pass level",
+  "text": "Išlaikymo riba"
+ },
+ {
+  "sv": "Frågor att repetera",
+  "en": "Questions to review",
+  "text": "Klausimai pakartoti"
+ },
+ {
+  "sv": "Träna igen",
+  "en": "Train again",
+  "text": "Treniruotis dar kartą"
+ },
+ {
+  "sv": "Nytt blixtprov",
+  "en": "New lightning test",
+  "text": "Naujas greitasis testas"
+ },
+ {
+  "sv": "Övning och ingen garanti för det riktiga provet.",
+  "en": "Practice only, no guarantee for the real test.",
+  "text": "Tai treniruotė. Ji negarantuoja, kad išlaikysite tikrąjį egzaminą."
+ },
+ {
+  "sv": "Din körkortsresa",
+  "en": "Your driving journey",
+  "text": "Jūsų kelias į vairuotojo pažymėjimą"
+ },
+ {
+  "sv": "Ingen körövning för det här området",
+  "en": "No driving exercise for this area",
+  "text": "Šiai temai vairavimo pratimo nėra"
+ },
+ {
+  "sv": "Körövning – kommer snart",
+  "en": "Driving exercise – coming soon",
+  "text": "Vairavimo pratimas – netrukus"
+ },
+ {
+  "sv": "Körövning – låses upp längre fram i kapitlet",
+  "en": "Driving exercise – unlocks later in the chapter",
+  "text": "Vairavimo pratimas atsivers vėliau šiame skyriuje"
+ },
+ {
+  "sv": "Körövning upplåst – spelas i 3D-appen",
+  "en": "Driving exercise unlocked – played in the 3D app",
+  "text": "Vairavimo pratimas atrakintas – atlikite jį 3D programėlėje"
+ },
+ {
+  "sv": "Körövning klar",
+  "en": "Driving exercise done",
+  "text": "Vairavimo pratimas atliktas"
+ },
+ {
+  "sv": "Hör till det du har lärt dig fram till",
+  "en": "Belongs to what you have learned up to",
+  "text": "Pratimas apima medžiagą iki šio lygio imtinai"
+ },
+ {
+  "sv": "Körövning till det du just läste",
+  "en": "Driving exercise for what you just read",
+  "text": "Vairavimo pratimas ką tik perskaitytai temai įtvirtinti"
+ },
+ {
+  "sv": "Körövningarna går inte att starta än. De spelas i 3D-appen, som kommer senare.",
+  "en": "The driving exercises can't be started yet. They are played in the 3D app, which comes later.",
+  "text": "Vairavimo pratimų kol kas pradėti negalima. Juos galėsite atlikti vėliau pasirodysiančioje 3D programėlėje."
+ },
+ {
+  "sv": "Varje kunskapsområde är uppdelat i korta nivåer. Klara en nivå till minst {p}% för att låsa upp nästa.",
+  "en": "Each knowledge area is split into short levels. Clear a level at {p}% or better to unlock the next one.",
+  "text": "Kiekviena tema suskirstyta į trumpus lygius. Kad atrakintumėte kitą lygį, surinkite bent {p} %."
+ },
+ {
+  "sv": "Till kartan",
+  "en": "Back to the map",
+  "text": "Į žemėlapį"
+ },
+ {
+  "sv": "Prov",
+  "en": "Test",
+  "text": "Testas"
+ },
+ {
+  "sv": "Kapitelprov",
+  "en": "Chapter test",
+  "text": "Skyriaus testas"
+ },
+ {
+  "sv": "Låst",
+  "en": "Locked",
+  "text": "Užrakinta"
+ },
+ {
+  "sv": "Tillgänglig",
+  "en": "Available",
+  "text": "Prieinama"
+ },
+ {
+  "sv": "Klarad",
+  "en": "Completed",
+  "text": "Įveikta"
+ },
+ {
+  "sv": "Du behöver minst {p}% rätt för att klara nivån.",
+  "en": "You need at least {p}% correct to pass the level.",
+  "text": "Kad įveiktumėte lygį, turite teisingai atsakyti bent į {p} % klausimų."
+ },
+ {
+  "sv": "Kapitelprovet blandar frågor från hela området, som ett litet övningsprov.",
+  "en": "The chapter test mixes questions from across the whole area, like a small practice exam.",
+  "text": "Skyriaus teste pateikiami klausimai iš visos temos. Tai tarsi trumpas bandomasis egzaminas."
+ },
+ {
+  "sv": "Ditt bästa hittills",
+  "en": "Your best so far",
+  "text": "Geriausias jūsų rezultatas"
+ },
+ {
+  "sv": "Gör om",
+  "en": "Try again",
+  "text": "Kartoti"
+ },
+ {
+  "sv": "Nivån klarad!",
+  "en": "Level passed!",
+  "text": "Lygis įveiktas!"
+ },
+ {
+  "sv": "Inte klarad den här gången",
+  "en": "Not passed this time",
+  "text": "Šį kartą nepavyko įveikti"
  }
 ]
