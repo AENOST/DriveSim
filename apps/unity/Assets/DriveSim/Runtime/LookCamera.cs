@@ -87,6 +87,8 @@ namespace DriveSim.Game
 
             post.SetVector("_CarMid", CarMid); post.SetVector("_CarHalf", CarHalf); post.SetVector("_Blur", new Vector4(Smear(), LongestSmear, 0f, 0f));
 
+            post.SetVector("_Film", new Vector4(1f, full && LookDirector.IsEvening ? 0.13f : 0f, LookDirector.IsEvening ? 0.35f : 0.6f, 0f));   // phones get the colours, not the lines; darker corners less in the evening, people stand there
+
             RenderTexture ao = null, fogged = null;
             if (full)
             {
