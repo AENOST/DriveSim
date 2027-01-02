@@ -551,7 +551,7 @@ body[data-dashboard-view="simulator"] main {
   .dash-study-modes .mode { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 9px; padding: 13px; min-height: 0; }
   .dash-study-modes .mode .icon { width: 2.4rem; height: 2.4rem; }
   .dash-study-modes .mode .mtxt strong { font-size: .95rem; hyphens: auto; }
-  .dash-study-modes .mode .mbest { justify-self: start; white-space: normal; }
+  .dash-study-modes .mode .mbest { grid-column: 1; justify-self: start; white-space: normal; }
   .dash-study-modes .mode .mbest-plain { display: none; }
   .dash-study-modes .mode[data-mode="exam"] { grid-column: 1 / -1; grid-template-columns: auto minmax(0, 1fr); align-items: center; }
   .dash-study-modes .mode[data-mode="exam"] .mbest { grid-column: 2; }

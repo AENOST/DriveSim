@@ -277,6 +277,26 @@ with sync_playwright() as p:
     check('and the nudge is gone', 'Vad vill du bli kallad?' not in pg.inner_text('.acctstrip'))
     ctx.close()
 
+    # ---------- every study card with saved results, at every width: nothing on top of anything else (Kirill's phone, 2027-01-02)
+    cards = b.new_page(locale='sv-SE')
+    cards.goto(url)
+    cards.evaluate('''() => { const now = Date.now(), L = DSCore.learner; let l = L.emptyLearner();
+        DSBank.items.slice(0, 60).forEach((it, i) => { l = L.record(l, it, i % 3 === 0, now - 9 * 864e5); });
+        localStorage.setItem('drivesim.learner.v1', JSON.stringify(l));
+        const best = {}; Object.keys(DS.UI.modes).forEach(k => { best[k] = 170; });
+        localStorage.setItem('drivesim.v1', JSON.stringify({ best })); }''')
+    bad = []
+    for theme in ('dark', 'light'):
+        cards.evaluate("t => localStorage.setItem('drivesim.theme.v1', t)", theme)
+        for w in (320, 360, 393, 520, 600, 700, 900, 1280):
+            cards.set_viewport_size({'width': w, 'height': 850}); cards.reload(); cards.wait_for_selector('.modes .mode')
+            bad += [f'{theme} {w} {x}' for x in cards.eval_on_selector_all('.modes .mode', '''els => els.flatMap(m => {
+                const r = s => m.querySelector(s).getBoundingClientRect(), i = r('.icon'), t = r('.mtxt'), g = r('.mbest'), c = m.getBoundingClientRect();
+                const hit = (a, b) => a.width && b.width && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+                return (hit(i, t) || hit(i, g) || hit(t, g) || [i, t, g].some(x => x.right > c.right + 1 || x.bottom > c.bottom + 1)) ? [m.dataset.mode] : []; })''')]
+    check('study cards with saved results: icon, text and badge never overlap ' + ', '.join(bad), not bad)
+    check('the cards in that check do have badges', cards.locator('.mbest:not(.mbest-plain)').count() >= 5)
+    cards.close()
     b.close()
 
 # the mocked database refuses one name on purpose, which the browser logs as a failed 400 request
