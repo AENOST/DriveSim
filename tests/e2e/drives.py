@@ -22,9 +22,8 @@ def learner(levels):
 
 
 def drives(pg):
-    pg.wait_for_selector('[data-rmhome] [data-rmdrive]', state='attached')  # read out to screen readers; the map draws them
-    return dict(pg.eval_on_selector_all('[data-rmhome] [data-rmchapter]',
-        'els => els.map(e => { const d = e.querySelector("[data-rmdrive]"); return [e.dataset.rmchapter, d ? d.dataset.rmdrive : null]; })'))
+    pg.click('[data-mode=roadmap]'); pg.wait_for_selector('[data-rmmap]')   # the map is the one place that shows them
+    return dict(pg.eval_on_selector_all('[data-rmmap] li[data-rmdrive]', 'els => els.map(e => [e.dataset.rmdriveId, e.dataset.rmdrive])'))
 
 
 def seed(pg, levels):
@@ -41,42 +40,32 @@ with sync_playwright() as p:
     pg.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
     pg.goto(url)
 
+    CROSS, ECO = 'sc.trafikregler.korsningar', 'sc.miljo.sparsam-korning'
     d = drives(pg)
-    check('every chapter on Home has a driving-exercise state', len(d) == 5 and all(v is not None for v in d.values()))
-    check('fordon has no driving exercise', d['fordon'] == 'none')
-    check('miljo is planned, trafiksakerhet and personliga locked', d['miljo'] == 'planned' and d['trafiksakerhet'] == d['personliga'] == 'locked')
-    check('a new learner has trafikregler locked', d['trafikregler'] == 'locked')
+    check('a new learner has the junction drive locked and the eco drive planned', d[CROSS] == 'locked' and d[ECO] == 'planned')
 
     d = seed(pg, {'rm.trafikregler.exam': {'best': 60, 'passed': False, 'attempts': 1}})
-    check('a failed chapter test keeps it locked', d['trafikregler'] == 'locked')
+    check('a failed chapter test keeps it locked', d[CROSS] == 'locked')
 
     d = seed(pg, {'rm.trafikregler.l01': {'best': 100, 'passed': True, 'attempts': 1}})
-    check('passing an ordinary level does not unlock it', d['trafikregler'] == 'locked')
+    check('passing an ordinary level does not unlock it', d[CROSS] == 'locked')
 
     d = seed(pg, {'rm.trafikregler.exam': {'best': 87, 'passed': True, 'attempts': 2}})
-    check('a passed chapter test unlocks it', d['trafikregler'] == 'available')
-    tr = pg.locator('[data-rmhome] [data-rmchapter=trafikregler] [data-rmdrive]')
-    check('the unlocked exercise names its scenario', tr.get_attribute('data-rmdrive-id') == 'sc.trafikregler.korsningar')
-    check('the label says it is played in the 3D app', '3D-appen' in (tr.get_attribute('aria-label') or ''))
-    check('nothing offers to start it in the browser', tr.locator('button, a').count() == 0 and pg.locator('[data-rmhome] [data-rmdrive] button, [data-rmhome] [data-rmdrive] a').count() == 0)
-    check('no exercise reads as completed without driving data', pg.locator('[data-rmhome] [data-rmdrive=completed]').count() == 0)
+    check('a passed chapter test unlocks it', d[CROSS] == 'available')
+    check('the label says it is played in the 3D app', '3D-appen' in pg.get_attribute(f'[data-rmdriveopen="{CROSS}"]', 'aria-label'))
+    check('no exercise reads as completed without driving data', pg.locator('[data-rmdrive=completed]').count() == 0)
 
     d = seed(pg, {'rm.miljo.exam': {'best': 90, 'passed': True, 'attempts': 1}})
-    check('a planned exercise stays planned when its chapter test is passed', d['miljo'] == 'planned' and d['trafikregler'] == 'locked')
+    check('a planned exercise stays planned when its chapter test is passed', d[ECO] == 'planned' and d[CROSS] == 'locked')
 
     en = browser.new_page(viewport={'width': 390, 'height': 844}, locale='en-GB', is_mobile=True, has_touch=True)
     en.on('pageerror', lambda e: errors.append(str(e)))
     en.goto(url)
-    drives(en)
-    en.evaluate("doc => localStorage.setItem('drivesim.learner.v1', JSON.stringify(doc))", learner({'rm.trafikregler.exam': {'best': 87, 'passed': True, 'attempts': 1}}))
-    en.reload(); drives(en)
-    lab = en.locator('[data-rmhome] [data-rmchapter=trafikregler] [data-rmdrive]').get_attribute('aria-label') or ''
-    check('the English label is English, on a phone too', lab.startswith('Driving exercise unlocked'))
+    seed(en, {'rm.trafikregler.exam': {'best': 87, 'passed': True, 'attempts': 1}})
+    check('the English label is English, on a phone too', 'Driving exercise unlocked' in en.get_attribute(f'[data-rmdriveopen="{CROSS}"]', 'aria-label'))
 
     # ---- the map: every drive is a stop right after the level it belongs to, readable but never startable
     def stops():
-        pg.click('[data-mode=roadmap]')
-        pg.wait_for_selector('[data-rmmap]')
         return pg.eval_on_selector_all('[data-rmmap] li[data-rmdrive]',
             'els => els.map(e => { let p = e.previousElementSibling; return [e.dataset.rmdriveId, p.querySelector("[data-rmlevel]").dataset.rmlevel, e.dataset.rmdrive]; })')
 

@@ -40,5 +40,5 @@
     return `<svg class="fuel-gauge" viewBox="0 0 220 136" aria-hidden="true" focusable="false">${marks}<path class="needle" d="M110 112L${at(Math.PI * (1 - Math.max(n, .12) / SIZE), 70)}"/><circle cx="110" cy="112" r="10"/><text x="22" y="134">E</text><text x="198" y="134">F</text></svg>`;
   }
 
-  root.DSFuel = { SIZE, left, burn, paint, gauge };
+  root.DSFuel = { SIZE, left, level, burn, paint, gauge };
 })(typeof window !== 'undefined' ? window : globalThis);

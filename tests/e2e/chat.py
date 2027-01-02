@@ -124,14 +124,15 @@ with sync_playwright() as p:
 
     sign_in(pg); pg.wait_for_timeout(300)
 
-    # ---------- the home page also shows a messages button with the unread count (not just the Settings row)
+    # ---------- the unread count is on the way in to Profile from every page, and on the messages button there
     pg.click('[data-act=back-menu]') if pg.locator('[data-act=back-menu]').count() else None
     pg.click('[data-act=back-settings]'); pg.wait_for_timeout(300)
     home_text = pg.inner_text('#app')
-    check('the home page has a messages button once signed in', pg.locator('.acctstrip [data-start=chat]').count() == 1)
-    check('and it shows the unread count', '(1)' in pg.inner_text('.acctstrip [data-start=chat]'))
-    pg.click('.acctstrip [data-start=chat]'); pg.wait_for_timeout(300)
-    check('clicking it opens the thread directly, not the settings menu',
+    check('the way in to Profile carries the unread count', pg.get_attribute('#settingsBtn', 'data-unread') == '1' and '1 olästa' in pg.get_attribute('#settingsBtn', 'aria-label'))
+    pg.click('#settingsBtn'); pg.wait_for_timeout(150)
+    check('and so does the messages button there', pg.inner_text('[data-setpage=chat] .rb-badge') == '1')
+    pg.click('[data-setpage=chat]'); pg.wait_for_timeout(300)
+    check('clicking it opens the thread',
           pg.locator('[data-setpage]').count() == 0 and 'Hej! Har du några frågor?' in pg.inner_text('#app'))
     pg.click('[data-act=back-menu]'); pg.wait_for_timeout(150)
 

@@ -47,9 +47,9 @@ with sync_playwright() as p:
     total = pg.evaluate('window.DSCore.roadmap.flatten(window.DSCore.roadmap.build(window.DSBank.items)).length')
     areas = pg.evaluate('window.DSCore.roadmap.build(window.DSBank.items).chapters.map(c => c.area)')
 
-    # ---------- 1) a new learner: the mode card, no strip, nothing invented
-    check('the roadmap mode card is on the start page', pg.locator('.modes [data-mode=roadmap]').count() == 1)
-    check('no roadmap strip on the start page before any level is played', pg.locator('[data-rmhome]').count() == 0)
+    # ---------- 1) a new learner: the map button, nothing invented
+    check('the map button is on the Theory page', pg.locator('.modes [data-mode=roadmap]').count() == 1)
+    check('and the red button is level 1', pg.inner_text('.modes [data-rmgo]').endswith('Nivå 1'))
 
     pg.click('.modes [data-mode=roadmap]'); pg.wait_for_selector('[data-rmmap]')
     st = statuses(pg)
@@ -98,15 +98,10 @@ with sync_playwright() as p:
     check('a better retry raised the best score rather than averaging it', '100%' in pg.inner_text('[data-rmstep]:first-child'))
     check('the map\'s continue button points at the current level', pg.get_attribute('[data-rmmap] [data-rmgo]', 'data-rmgo') == st[1][0])
 
-    # ---------- 4) the start-page strip
+    # ---------- 4) the red button on the Theory page
     pg.click('[data-rm=menu]'); pg.wait_for_timeout(150)
-    check('after playing, the start page shows the roadmap strip', pg.locator('[data-rmhome]').count() == 1)
-    check('the strip has one stop per chapter, the first one current',
-          pg.eval_on_selector_all('[data-rmhome] [data-rmchapter]', 'els => els.map(e => [e.dataset.rmchapter, e.hasAttribute("data-rmcurrent")])')
-          == [[a, i == 0] for i, a in enumerate(areas)])
-    check('the strip counts the same real progress as the map', pg.inner_text('[data-rmhome] [data-rmsummary]').startswith('1 av %d' % total))
-    check('"Fortsätt" on the start page points at level 2', pg.get_attribute('[data-rmhome] [data-rmgo]', 'data-rmgo') == st[1][0])
-    pg.click('[data-rmhome] [data-rmgo]'); pg.wait_for_timeout(120)
+    check('the red button on the Theory page now points at level 2', pg.get_attribute('.modes [data-rmgo]', 'data-rmgo') == st[1][0])
+    pg.click('.modes [data-rmgo]'); pg.wait_for_timeout(120)
     check('and opens level 2\'s intro directly', pg.locator('.rmintro [data-rm=start]').count() == 1 and 'Nivå 2' in pg.inner_text('.rmintro'))
     check('playing the roadmap counted toward the shared model (answers recorded)',
           pg.evaluate("JSON.parse(localStorage.getItem('drivesim.learner.v1')).answered") >= 2 * len(pg.evaluate(
@@ -121,8 +116,8 @@ with sync_playwright() as p:
 
     # ---------- 6) progress survives a reload
     pg.goto(url); pg.wait_for_timeout(300)
-    check('after a reload the strip still shows 1 level done', pg.inner_text('[data-rmhome] [data-rmsummary]').startswith('1 av %d' % total))
     pg.click('.modes [data-mode=roadmap]'); pg.wait_for_selector('[data-rmmap]')
+    check('after a reload the map still says 1 level done', pg.inner_text('[data-rmsummary]').startswith('1 av %d' % total))
     check('and the map still has level 1 completed and level 2 open', [s[1] for s in statuses(pg)[:3]] == ['completed', 'available', 'locked'])
 
     # ---------- 7) English
@@ -131,10 +126,9 @@ with sync_playwright() as p:
     pg2 = ctx2.new_page()
     pg2.on('pageerror', lambda e: errs.append(str(e)))
     pg2.goto(url); pg2.evaluate("s => localStorage.setItem('drivesim.learner.v1', s)", state); pg2.goto(url); pg2.wait_for_timeout(300)
-    check('English: the strip reads "1 of N levels done" and offers Continue',
-          pg2.inner_text('[data-rmhome] [data-rmsummary]').startswith('1 of %d levels done' % total) and
-          pg2.inner_text('[data-rmhome] [data-rmgo]').strip() == 'Continue')
+    check('English: the red button reads Level 2', pg2.inner_text('.modes [data-rmgo]').endswith('Level 2'))
     pg2.click('.modes [data-mode=roadmap]'); pg2.wait_for_selector('[data-rmmap]')
+    check('English: the map reads "1 of N levels done"', pg2.inner_text('[data-rmsummary]').startswith('1 of %d levels done' % total))
     check('English: the map is titled and its current level is labelled for screen readers',
           'Your path through the test' in pg2.inner_text('[data-rmmap]') and
           'you are here' in pg2.get_attribute('[data-rmcurrent] [data-rmlevel]', 'aria-label'))

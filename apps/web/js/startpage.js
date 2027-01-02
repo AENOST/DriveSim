@@ -28,83 +28,33 @@
     return S('greetDay');
   }
 
-  /** Signed in: a compact way to the chat thread, with the unread count if there is one. Kept to plain
-   * text in parentheses, same as the Settings row, rather than a new badge style - one less thing to style. */
-  function messagesButton() {
-    const unread = CH.unreadCount();
-    return `<button class="ghost small" data-start="chat">${S('messages')}${unread ? ` (${unread})` : ''}</button>`;
-  }
-
   function syncLabel() {
     const last = ctx.sync.lastSync();
     return last ? S('syncedAt') + ' ' + new Date(last).toLocaleDateString(ctx.lang()) : S('notSynced');
   }
 
-  /** Top strip: the greeting, and whether progress is only in this browser. */
+  /** Top of Profile: the greeting, and whether progress is only in this browser. */
   function accountStrip() {
-    const name = ctx.displayName();
-    const sync = ctx.sync;
+    const name = ctx.displayName(), sync = ctx.sync, signedIn = sync.configured() && sync.signedIn();
     const hello = greetWord(new Date().getHours());
-    const greet = name ? `${hello}, ${esc(name)}!` : `${hello}!`;
-    const signedIn = sync.configured() && sync.signedIn();
-    let state;
-    if (signedIn) {
-      state = `<span class="dot-ok" aria-hidden="true">●</span> ${esc(sync.session().user.email || '')} · <span data-sync-label>${syncLabel()}</span>`;
-    } else {
-      state = `${S('guest')}${sync.configured() ? ` <button class="linkbtn" data-start="account">${S('guestCta')}</button>` : ''}`;
-    }
     // Signed in but nameless: the account can carry a name to every device, so it is worth one nudge.
     const nudge = signedIn && !name ? `<p class="hint"><button class="linkbtn" data-start="account">${S('nameNudge')}</button></p>` : '';
-    const follows = signedIn && name ? `<p class="hint tiny">${S('nameFromAccount')}</p>` : '';
     return `<section class="acctstrip">
-      <div><p class="greet">${greet}</p><p class="hint">${state}</p>${nudge}${follows}</div>
-      <div class="acctbtns">
-        ${signedIn ? messagesButton() : ''}
-        <button class="ghost small" data-start="account">${S('account')}</button>
-      </div>
+      <p class="greet">${name ? `${hello}, ${esc(name)}!` : `${hello}!`}</p>${savedLine()}${nudge}
     </section>`;
+  }
+  /** Where the progress is kept, in one line. */
+  function savedLine() {
+    const sync = ctx.sync;
+    return `<p class="st-saved">${sync.configured() && sync.signedIn()
+      ? `<span class="dot-ok" aria-hidden="true">●</span> ${esc(sync.session().user.email || '')} · <span data-sync-label>${syncLabel()}</span>`
+      : `${S('guest')}${sync.configured() ? ` <button class="linkbtn" data-start="account">${S('guestCta')}</button>` : ''}`}</p>`;
   }
 
   /** Total XP: derived live from the synced learner document (every theory answer, every cleared map level) plus
    * the old local XP from the junction/quiz/sign games (packages/core/src/xp.js). The one place the start page,
    * the dashboard and the result screen get XP from. Never stored, so it cannot drift from what was done. */
   function xpTotal(learner) { return Core.xp.xpOf(learner, ctx.xp()).total; }
-
-  /** The level line and its bar, as rows inside the status card rather than a card of their own. */
-  function levelRows(learner) {
-    const lv = Core.xp.levelOf(xpTotal(learner));
-    return `<div class="sb-level levelrow">
-        <span class="lvl">${U('level')} ${lv.level}</span><span class="xp">${lv.total} ${U('xp')}</span>
-      </div>
-      <div class="bar" role="img" aria-label="${U('level')} ${lv.level}"><i style="width:${(lv.into / lv.need) * 100}%"></i></div>`;
-  }
-
-  /**
-   * One compact block above the games: the streak, today's goal, how far off the test you are, and
-   * the level. Kept to a single card on purpose - the games have to stay reachable without scrolling.
-   */
-  function statusBar(learner) {
-    if (!learner.answered) return '';
-    const est = readiness(learner);
-    const stage = PG.stageFor(est ? est.probability : 0);
-    const d = PG.dailyProgress(learner, Date.now());
-    const pctGoal = Math.min(100, Math.round((d.today / d.goal) * 100));
-    const streakText = d.streak === 0
-      ? `<span class="muted">${S('streakNone')}</span>`
-      : `<b class="flame">${icon('flame')} ${d.streak}</b> <span class="muted">${d.streak === 1 ? S('streakOne') : S('streakMany')}</span>`;
-    const right = est
-      ? `<span class="sb-ready">${ctx.t(D.UI.start.stages[stage.id])} <b>${chance(est.probability)}</b></span>`
-      : '';   // how many answers are missing is said once, in licence()
-    return `<section class="statusbar">
-      <div class="sb-top"><span>${streakText}</span>${right}</div>
-      <div class="sb-goal">
-        <span>${d.goalMet ? '✓ ' + S('goalDone') : S('goal')}</span>
-        <span class="muted">${Math.min(d.today, d.goal)}/${d.goal}</span>
-      </div>
-      <div class="prog${d.goalMet ? ' done' : ''}" role="img" aria-label="${S('goal')} ${d.today}/${d.goal}"><i style="width:${pctGoal}%"></i></div>
-      ${levelRows(learner)}
-    </section>`;
-  }
 
   /** The last five weeks, one square a day, from the saved answers per day and nothing else. Days before the
    *  first saved one are drawn as unknown, not as "no practice": older answers were saved without a date. */
@@ -138,15 +88,6 @@
     </section>`;
   }
 
-  /** Nobody has answered anything yet: one clear way in, and no empty bars. */
-  function firstRun() {
-    return `<section class="firstrun">
-      <h2>${S('firstTitle')}</h2>
-      <p>${S('firstBody')}</p>
-      <button class="primary" data-mode="weak">${S('firstCta')}</button>
-    </section>`;
-  }
-
   /** Where the questions come from, how old the check is, and what is still missing.
    * Lives in its own Settings sub-page; the page chrome supplies the heading, so no h3 here. */
   function about() {
@@ -159,48 +100,7 @@
     </section>`;
   }
 
-  /** The five stages on the way, with the learner's own marked. */
-  function stagePath(est, stage) {
-    return `<ol class="stagepath">${PG.STAGES.map((st, i) => `<li class="${est && i <= stage.index ? 'on' : ''}${i === stage.index && est ? ' here' : ''}"${i === stage.index && est ? ' aria-current="step"' : ''}>
-        <span class="pip" aria-hidden="true"></span><span>${ctx.t(D.UI.start.stages[st.id])}</span></li>`).join('')}</ol>`;
-  }
-
-  /** The road to the licence: the stage path, the estimate, and the five exam areas. */
-  function licence(learner) {
-    const est = readiness(learner);
-    const stage = PG.stageFor(est ? est.probability : 0);
-
-    const left = Math.max(0, L.MIN_ANSWERS_FOR_READINESS - L.readinessCount(learner, Bank.items));
-    const head = est
-      ? `<p class="bigscore"><b>${chance(est.probability)}</b></p><p class="hint">${S('chance')}</p>`
-      : `<p class="hint">${S('areaLocked')} · ${S('locked')} <b>${left} ${S('lockedLeft')}</b></p>`;
-
-    const bd = PG.areaBreakdown(learner, Bank.items);
-    const weakest = PG.weakestAreas(bd, 1)[0];
-    const seen = new Set(learner.seen || []);
-    const areas = bd.map(a => {
-      const tried = Bank.items.filter(i => i.area === a.area && seen.has(i.id)).length;
-      const label = esc(ctx.t(Bank.areas[a.area]) || a.area);
-      const flag = weakest && a.area === weakest.area;
-      return `<li${flag ? ' class="flag"' : ''}>
-        <div class="arow"><span>${label}${flag ? ` <small>${S('nextUp')}</small>` : ''}</span>
-          <b>${a.enough ? pct(a.p) + '%' : `<span class="muted">${S('areaLocked')}</span>`}</b></div>
-        <div class="prog"><i style="width:${a.enough ? pct(a.p) : 0}%"></i></div>
-        <small class="muted">${S('triedOf').replace('{n}', tried).replace('{m}', a.items)}</small>
-      </li>`;
-    }).join('');
-
-    return `<section class="licence" aria-labelledby="lichead">
-      <h2 id="lichead">${S('journey')}</h2>
-      ${head}
-      ${stagePath(est, stage)}
-      ${est ? `<p class="hint">${S('note')}</p>` : ''}
-      <h3>${S('areasTitle')}</h3>
-      <ul class="arealist">${areas}</ul>
-    </section>`;
-  }
-
-  // Landing, nav and compact progress share the same data model as the detailed dashboard.
+  /* ---------- the five main pages: a picture, one red button and round glass buttons. Explanations open in a sheet. ---------- */
   const A = k => ctx.t(D.UI.dashboard[k]);
   const ICONS = {
     message: '<path d="M3 4h18v13H9l-5 4v-4H3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 9h10m-10 4h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
@@ -208,7 +108,7 @@
     info: '<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 10v7m0-10h.01" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>',
     home: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/>',
     theory: '<path d="M12 5c-3-3-6-3-10-2v16c4-1 7-1 10 2 3-3 6-3 10-2V3c-4-1-7-1-10 2v16M5 5v11m14-11v11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
-    simulator: '<path d="M7.5 5h9a4 4 0 0 1 3.8 3l2 8c.7 3-2.4 4.7-4.4 2.8L15 16H9l-2.9 2.8c-2 1.9-5.1.2-4.4-2.8l2-8a4 4 0 0 1 3.8-3Z"/><path d="M7.5 8v6m-3-3h6m6-2h.1m3 3h.1" stroke="#151b37" stroke-width="2" stroke-linecap="round"/>',
+    simulator: '<path d="M7.5 5h9a4 4 0 0 1 3.8 3l2 8c.7 3-2.4 4.7-4.4 2.8L15 16H9l-2.9 2.8c-2 1.9-5.1.2-4.4-2.8l2-8a4 4 0 0 1 3.8-3Z"/><path d="M7.5 8v6m-3-3h6m6-2h.1m3 3h.1" class="cut" stroke-width="2" stroke-linecap="round"/>',
     stats: '<rect x="2" y="13" width="5" height="9" rx="1"/><rect x="9.5" y="7" width="5" height="15" rx="1"/><rect x="17" y="2" width="5" height="20" rx="1"/>',
     profile: '<circle cx="12" cy="7" r="4.3"/><path d="M4.5 21v-2.4a7.5 7.5 0 0 1 15 0V21Z"/>',
     // One line style for the whole app; emoji looked different on every phone.
@@ -235,91 +135,81 @@
         ${mobile ? icon(k) : ''}<span>${A(k)}</span>
       </button>`).join('');
   }
-  function sectionHead(k) {
-    return `<header class="dash-page-head">
-      <span class="dash-page-icon">${icon(k)}</span>
-      <div><h2>${A(k === 'stats' ? 'statsCard' : k)}</h2><p>${A(k === 'stats' ? 'statsDesc' : 'theoryDesc')}</p></div>
-    </header>`;
+  /** A round glass button: an icon, one or two words, and a figure when there is one. `say` is read out, not shown. */
+  function round(attrs, glyph, label, badge, say) {
+    return `<button type="button" class="rb" ${attrs}><span class="rb-disc">${icon(glyph)}${badge ? `<b class="rb-badge" aria-hidden="true">${esc(badge)}</b>` : ''}</span>
+      <span class="rb-label">${label}</span>${say ? `<small class="visually-hidden">${say}</small>` : ''}</button>`;
   }
-  function settingsIcon(page) {
-    const glyphs = {
-      account: 'profile', school: 'theory', teacher: 'stats', chat: 'message', app: 'gear', about: 'info'
-    };
-    return icon(glyphs[page] || 'info');
-  }
+  /** One of the five pages. The picture comes from the stylesheet; the content sits low, where the thumb is. */
+  const page = (k, title, body, corner = '') => `<div class="ck-page ck-page--${k}"><header class="ck-head"><h2>${title}</h2>${corner}</header><div class="ck-air" aria-hidden="true"></div>${body}</div>`;
+
+  const GLYPHS = { account: 'profile', school: 'theory', teacher: 'stats', chat: 'message', app: 'gear', about: 'info' };
+  const settingsGlyph = k => GLYPHS[k] || 'info';
   /** The score as a ring, for the result screens. The ring is the share of right answers, nothing else. */
   function scoreRing(ok, n, label, pass) {
     return `<div class="ring${pass ? ' pass' : ''}" style="--p:${n ? (ok / n) * 100 : 0}"><span>${ok}/${n}</span><small>${label}</small></div>`;
   }
-  function summary(learner) {
-    // Theory practice and cleared map levels count too - not only the original three mini-games (#95).
-    const lv = Core.xp.levelOf(xpTotal(learner));
-    const level = lv.level, into = lv.into, need = lv.need;
-    const daily = PG.dailyProgress(learner, Date.now());
-    const streak = daily.streak ? `${daily.streak} ${daily.streak === 1 ? A('day') : A('days')}` : A('noStreak');
-    return `<section class="dash-progress" aria-label="${A('stats')}">
-      <button type="button" class="dash-streak" data-dashboard="stats">
-        ${icon('flame')}<span><small>${A('streak')}</small><strong>${streak}</strong></span>
-      </button>
-      <button type="button" class="dash-level" data-dashboard="stats">
-        <span class="dash-level-name"><small>${A('nextLevel')}</small><strong>${U('level')} ${level}</strong></span>
-        <span class="dash-xp-bar" aria-hidden="true"><i style="width:${(into / need) * 100}%"></i></span>
-        <small class="dash-xp-text" data-xp="${lv.total}">${into} / ${need} XP</small>
-      </button>
-    </section>`;
+  /** One small dial of the cockpit: a ring filled to `share`, and the figure it stands for. It opens its sheet. */
+  function dial(share, figure, label, say, state, sheet) {
+    const C = 2 * Math.PI * 30, ring = part => `<circle cx="38" cy="38" r="30" stroke-dasharray="${(C * .75 * part).toFixed(1)} ${C.toFixed(1)}"/>`;
+    return `<button type="button" class="ck-dial" data-level="${state}" data-sheet="${sheet}" aria-label="${esc(say)}"><svg viewBox="0 0 76 68" aria-hidden="true" focusable="false">
+      <g transform="rotate(135 38 38)">${ring(1)}${share > 0 ? ring(Math.min(1, share)) : ''}</g><text x="38" y="45">${figure}</text></svg><span aria-hidden="true">${label}</span></button>`;
   }
-  function tile(k, title, description) {
-    return `<button type="button" class="dash-tile dash-tile--${k}" data-dashboard="${k}">
-      ${icon(k)}<span class="dash-tile-copy"><strong>${A(title)}</strong><small>${A(description)}</small></span>
-      <span class="dash-tile-arrow">${icon('go')}</span>
-    </button>`;
-  }
+  /** Home: what is left in the tank, the next level and today's goal, with the learner's piece of the map under it. */
   function landing(learner) {
-    return `<div class="dash-home-grid">
-      <section class="dash-hero" aria-labelledby="dash-headline">
-        <h2 id="dash-headline">${A('headline')}<span>${A('headlineAccent')}</span></h2>
-        <p>${A('intro')}</p>
-        <div class="dash-hero-actions">
-          <button type="button" class="dash-primary" data-mode="weak">${icon('play')} ${A('begin')}</button>
-          <button type="button" class="dash-secondary" data-dashboard="simulator">${A('playSim')}</button>
-        </div>
-      </section>
-      ${root.DSRoadmap.homeStrip(learner, true)}
-      <section class="dash-tiles" aria-label="${A('nav')}">
-        ${tile('theory', 'theoryCard', 'theoryDesc')}
-        ${tile('simulator', 'simulator', 'simDesc')}
-        ${tile('stats', 'statsCard', 'statsDesc')}
-      </section>
-      ${summary(learner)}
-    </div>`;
-  }
-  function simulator() {
-    // Real pictures from the 3D game, and nothing here that looks playable but is not: the cards are not buttons.
-    return `<section class="dash-sim-page">
-      <div class="dash-sim-hero">
-        <h2>${A('simulator')}</h2>
-        <p>${A('simComing')} ${A('simAvailable')}</p>
-        <button type="button" class="primary" data-mode="cross">${ctx.t(D.UI.modes.cross.name)} <span aria-hidden="true">→</span></button>
+    const Fuel = root.DSFuel, left = Fuel.left(), d = PG.dailyProgress(learner, Date.now()), n = Math.min(d.today, d.goal);
+    return page('home', `<span id="dash-headline">${A('headline')} <span>${A('headlineAccent')}</span></span>`, `<div class="ck-panel" data-cockpit>
+        ${dial(left / Fuel.SIZE, left + ' l', A('fuel'), root.DSRoadmap.fuelText(), Fuel.level(left), 'fuel')}
+        ${root.DSRoadmap.startButton(learner)}
+        ${dial(n / d.goal, `${n}/${d.goal}`, S('goal'), `${S('goal')} ${n}/${d.goal}`, d.goalMet ? 'high' : 'goal', 'practice')}
       </div>
-      <h3>${A('simLessons')}</h3>
-      <p class="muted">${A('simPictures')}</p>
-      <ul class="dash-sim-lessons">
-        ${['round', 'rain', 'fog', 'dark'].map(k => `<li><img src="assets/dashboard/game-${k}.webp" alt="" loading="lazy" decoding="async"><span>${ctx.t(D.UI.simLessons[k])}</span></li>`).join('')}
-      </ul>
-    </section>`;
+      ${root.DSRoadmap.homeMap(learner)}`).replace('ck-page--home', `ck-page--home${learner.answered ? '' : ' ck-new'}`);
   }
 
-  /** Above the games: who you are, and one line on how far you are. */
-  function top(learner) {
-    if (learner.answered) return accountStrip() + statusBar(learner);
-    // No answers in the learner model, so no status card - but XP earned before that model existed is
-    // still real, and dropping someone's level without being asked to would be its own small lie.
-    return accountStrip() + firstRun() + (xpTotal(learner) > 0 ? `<section class="statusbar">${levelRows(learner)}</section>` : '');
+  const SHORT = { weak: 'weak', cross: 'junctions', quiz: 'rules', signs: 'signs' };   // the others are short already
+  /** Theory: the next level, the map, and one round button per way to practise. `best` are the saved best results. */
+  function theory(learner, best) {
+    const due = root.DSPractice.dueNow(), weak = weakestArea(learner);
+    const mode = k => {
+      const m = D.UI.modes[k], n = k === 'weak' ? due : best[k];
+      const figure = k === 'weak' ? (due ? `${due} ${ctx.t(D.UI.pr.dueBadge)}. ` : '') : n !== undefined ? `${U('best')} ${n}. ` : '';
+      return round(`data-mode="${k}"`, m.icon, SHORT[k] ? A(SHORT[k]) : ctx.t(m.name), n === undefined || n === 0 && k === 'weak' ? '' : String(n),
+        figure + (k === 'weak' && weak ? `${S('weakest')}: ${weak.label} ${weak.pct}%` : ctx.t(m.desc)));
+    };
+    return page('theory', A('theory'), `<section class="modes" aria-label="${A('theory')}">
+        <div class="ck-go">${root.DSRoadmap.startButton(learner, true)}
+          <button type="button" class="ck-round" data-mode="roadmap" aria-label="${ctx.t(D.UI.modes.roadmap.name)}">${icon('roadmap')}</button></div>
+        <div class="rb-row">${['exam', 'weak', 'blitz', 'cross', 'quiz', 'signs'].map(mode).join('')}</div>
+      </section>
+      <p class="hint keyshint">${U('keys')}</p>`);
   }
-  /** Below the games: the road to the licence, or a promise of it once there is data. The sourcing
-   * block used to live here too; it now has its own Settings sub-page (see aboutHtml below). */
-  function bottom(learner) {
-    return learner.answered ? licence(learner) : `<p class="hint">${S('firstAfter')}</p>`;
+
+  /** The big dial on Statistics: expected score of the mock test, with the pass mark where the green part begins. */
+  function scoreDial(right, total, pass) {
+    const at = (v, r) => { const a = Math.PI * (1.08 - 1.16 * v / total); return `${(160 + r * Math.cos(a)).toFixed(1)} ${(158 - r * Math.sin(a)).toFixed(1)}`; };
+    const label = (v, cls) => { const [x, y] = at(v, 104).split(' '); return `<text class="n${cls}" x="${x}" y="${+y + 5}">${v}</text>`; };
+    let marks = '';
+    for (let v = 0; v <= total; v += 2.5) {
+      const ten = v % 10 === 0;
+      marks += `<path class="tick${ten ? ' ten' : ''}${v >= pass ? ' ok' : ''}" d="M${at(v, 138)}L${at(v, ten ? 122 : 130)}"/>${ten && Math.abs(v - pass) > 4 ? label(v, v >= pass ? ' ok' : '') : ''}`;
+    }
+    return `<svg class="st-dial" viewBox="0 0 320 206" aria-hidden="true" focusable="false">
+      <path class="zone" d="M${at(pass, 138)}A138 138 0 0 1 ${at(total, 138)}"/>${marks}${label(pass, ' ok')}
+      <path class="needle" d="M${at(right, 118)}L${at(right, 66)}"/></svg>`;
+  }
+  const LESSONS = ['round', 'rain', 'fog', 'dark'];
+  /** Real pictures from the 3D game. The page and every sheet say that the game itself is not here yet. */
+  function simulator() {
+    return page('simulator', A('simulator'), `<p class="ck-say">${A('simComing')}</p>
+      <div class="sim-row">${LESSONS.map(k => `<button type="button" class="sim-pic" data-sheet="sim-${k}"><img src="assets/dashboard/game-${k}.webp" alt="" decoding="async"><span>${ctx.t(D.UI.simLessons[k])}</span></button>`).join('')}</div>
+      <button type="button" class="ck-start ck-wide" data-mode="cross">${icon('play')}<span>${A('junctions')}</span></button>`);
+  }
+
+  /** Profile: who you are, and a round button per page of settings (`rows` from app.js). */
+  function profile(rows, back) {
+    return `<section class="settings">${page('profile', A('profile'), `${accountStrip()}
+      <nav class="setmenu rb-row" aria-labelledby="sethead">${rows.map(r => round(r.page ? `data-setpage="${r.page}"` : `data-act="${r.act}"`, settingsGlyph(r.page || r.act), r.title, r.badge || '', r.desc)).join('')}</nav>`, back)
+      .replace('<h2>', '<h2 tabindex="-1" id="sethead">')}</section>`;
   }
 
   /* ---------- the Statistics page: one question per tab, the most important one first ---------- */
@@ -333,42 +223,51 @@
     const right = est ? Math.round(est.expectedScore) : 0, gap = pass - right;
     return `<section class="st-card st-ready" aria-labelledby="st-ready">
         <h3 id="st-ready">${S('ifToday')}</h3>
-        ${est ? `<p class="st-score">${S('about')} <b>${right}</b> ${S('ofRight').replace('{t}', total)}</p>
-        <div class="st-scale" aria-hidden="true"><i style="width:${right / total * 100}%"></i><span style="inset-inline-start:${pass / total * 100}%"><em>${S('passAt')} ${pass}</em></span></div>
+        ${est ? `<div class="st-gauge">${scoreDial(right, total, pass)}<p class="st-score"><span>${S('about')}</span> <b>${right}</b> <span>${S('ofRight').replace('{t}', total)}</span></p></div>
+        <p class="st-pass">${S('passAt')} ${pass}</p>
         <p class="st-gap">${gap > 0 ? S('gapLeft').replace('{n}', gap) : S('gapNone')}</p>
-        <p class="hint">${S('chance')}: <b>${chance(est.probability)}</b>. ${S('note')}</p>` : `<p>${S('locked')} <b>${left} ${S('lockedLeft')}</b></p>`}
+        <p class="st-note">${S('chance')}: <b>${chance(est.probability)}</b>. ${S('note')}</p>` : `<p class="st-locked">${S('locked')} <b>${left} ${S('lockedLeft')}</b></p>`}
       </section>
       <section class="st-card st-next" aria-labelledby="st-next">
         <h3 id="st-next">${S('trainNext')}</h3>
-        ${weak ? `<p class="st-weak"><span>${esc(weak.label)}</span> <b>${weak.pct}%</b></p>${meter(weak.pct)}<p class="hint">${S('trainWhy')}</p>` : `<p>${S('trainAny')}</p>`}
-        <button type="button" class="primary" data-mode="weak">${S('trainStart')}</button>
-      </section>
-      ${savedLine()}`;
+        ${weak ? `<p class="st-weak"><span>${esc(weak.label)}</span> <b>${weak.pct}%</b></p>` : `<p>${S('trainAny')}</p>`}
+        <button type="button" class="ck-start ck-wide" data-mode="weak">${icon('play')}<span>${S('trainStart')}</span></button>
+      </section>`;
   }
-  /** Where the progress is kept, in one line. */
-  function savedLine() {
-    const signedIn = ctx.sync.configured() && ctx.sync.signedIn();
-    return `<p class="st-saved">${signedIn ? `<span class="dot-ok" aria-hidden="true">●</span> <span data-sync-label>${syncLabel()}</span> ${messagesButton()}`
-      : `${S('guest')}${ctx.sync.configured() ? ` <button class="linkbtn" data-start="account">${S('guestCta')}</button>` : ''}`}</p>`;
+  function statsPage(learner) {
+    if (!learner.answered) return page('stats', A('statsCard'), `<div class="st-panel">${statsNow(learner)}</div>`);
+    const body = { now: statsNow, areas: l => `<section class="st-card" aria-labelledby="st-areas"><h3 id="st-areas">${S('areasTitle')}</h3>${statsAreas(l)}</section>`, practice: statsPractice };
+    return page('stats', A('statsCard'), `<div class="st-tabs" role="tablist" aria-label="${A('statsCard')}">${TABS.map(k =>
+        `<button type="button" role="tab" id="st-tab-${k}" data-stab="${k}" aria-controls="st-panel-${k}" aria-selected="${k === statsTab}" tabindex="${k === statsTab ? 0 : -1}">${S('tab_' + k)}</button>`).join('')}</div>
+      ${TABS.map(k => `<div class="st-panel st-panel--${k}" role="tabpanel" id="st-panel-${k}" aria-labelledby="st-tab-${k}"${k === statsTab ? '' : ' hidden'}>${body[k](learner)}</div>`).join('')}`);
   }
-  const meter = n => `<div class="prog" aria-hidden="true"><i style="width:${n}%"></i></div>`;
+  function showTab(k, focus) {
+    statsTab = k;
+    ctx.app.querySelectorAll('[data-stab]').forEach(b => { const on = b.dataset.stab === k; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); });
+    TABS.forEach(t => { document.getElementById('st-panel-' + t).hidden = t !== k; });
+    root.DSNav.move(ctx.app.querySelector('.st-tabs'));
+    root.scrollTo(0, 0);
+  }
 
-  /** Tab 2: the five exam areas, weakest first; those without enough answers last, and they say so. */
+  /** The five exam areas, weakest first; those without enough answers last, and they say so. */
   function statsAreas(learner) {
     const seen = new Set(learner.seen || []), rows = PG.areaBreakdown(learner, Bank.items);
     const order = rows.filter(a => a.enough).sort((a, b) => a.p - b.p).concat(rows.filter(a => !a.enough));
-    return `<section class="st-card" aria-labelledby="st-areas">
-      <h3 id="st-areas">${S('areasTitle')}</h3>
-      <p class="hint">${S('areasHow')}</p>
+    return `<p class="hint">${S('areasHow')}</p>
       <ol class="st-areas">${order.map(a => {
         const tried = Bank.items.filter(i => i.area === a.area && seen.has(i.id)).length;
         return `<li data-area="${a.area}"><div class="arow"><span>${esc(ctx.t(Bank.areas[a.area]) || a.area)}</span><b>${a.enough ? pct(a.p) + '%' : `<span class="muted">${S('areaLocked')}</span>`}</b></div>
           ${a.enough ? `<div class="st-scale" aria-hidden="true"><i style="width:${pct(a.p)}%"></i><span style="inset-inline-start:${Core.PROVLAGE.pass / Core.PROVLAGE.total * 100}%"></span></div>` : ''}<small class="muted">${S('triedOf').replace('{n}', tried).replace('{m}', a.items)}</small></li>`;
-      }).join('')}</ol>
-    </section>`;
+      }).join('')}</ol>${weakTopics()}`;
+  }
+  /** Topics of the junction, rule and sign games with under 80% right after at least three tries, weakest first. */
+  function weakTopics() {
+    const list = Object.entries(ctx.topics()).filter(([k, v]) => D.TOPICS[k] && v.t >= 3).map(([k, v]) => [k, v.c / v.t])
+      .filter(([, p]) => p < 0.8).sort((a, b) => a[1] - b[1]).slice(0, 3);
+    return list.length ? `<section class="weak"><h3>${U('weak')}</h3><ul>${list.map(([k, p]) => `<li><span>${ctx.t(D.TOPICS[k])}</span><b>${pct(p)}%</b></li>`).join('')}</ul></section>` : '';
   }
 
-  /** Tab 3: how much have I practised. */
+  /** How much have I practised. */
   function statsPractice(learner) {
     const d = PG.dailyProgress(learner, Date.now()), lv = Core.xp.levelOf(xpTotal(learner));
     return `<section class="st-facts">
@@ -379,18 +278,21 @@
       ${calendar(learner)}`;
   }
 
-  function statsPage(learner) {
-    if (!learner.answered) return `${sectionHead('stats')}<div class="dash-stats-layout">${top(learner)}${calendar(learner)}${bottom(learner)}</div>`;
-    const body = { now: statsNow, areas: statsAreas, practice: statsPractice };
-    return `${sectionHead('stats')}<div class="st-tabs" role="tablist" aria-label="${A('statsCard')}">${TABS.map(k =>
-        `<button type="button" role="tab" id="st-tab-${k}" data-stab="${k}" aria-controls="st-panel-${k}" aria-selected="${k === statsTab}" tabindex="${k === statsTab ? 0 : -1}">${S('tab_' + k)}</button>`).join('')}</div>
-      ${TABS.map(k => `<div class="st-panel st-panel--${k}" role="tabpanel" id="st-panel-${k}" aria-labelledby="st-tab-${k}"${k === statsTab ? '' : ' hidden'}>${body[k](learner)}</div>`).join('')}`;
-  }
-  function showTab(k, focus) {
-    statsTab = k;
-    ctx.app.querySelectorAll('[data-stab]').forEach(b => { const on = b.dataset.stab === k; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); });
-    TABS.forEach(t => { document.getElementById('st-panel-' + t).hidden = t !== k; });
-    root.scrollTo(0, 0);
+  /* ---------- sheets: one thing explained, over the page it was opened from ---------- */
+  const SHEETS = {
+    fuel: () => [A('fuel'), `<p>${root.DSRoadmap.fuelText('fuelRule')}</p><p>${ctx.t(D.UI.rm.fuelFree)}</p>`],
+    practice: l => [S('tab_practice'), statsPractice(l)]
+  };
+  LESSONS.forEach(k => { SHEETS['sim-' + k] = () => [ctx.t(D.UI.simLessons[k]), `<img src="assets/dashboard/game-${k}.webp" alt=""><p>${A('simSheet')}</p>
+    <button type="button" class="ck-start ck-wide" data-mode="cross">${icon('play')}<span>${A('junctions')}</span></button>`]; });
+  function openSheet(k) {
+    const [title, body] = SHEETS[k](ctx.learner()), el = document.createElement('dialog');
+    el.className = 'ck-sheet'; el.dataset.sheetOpen = k; el.setAttribute('aria-labelledby', 'sheethead');
+    el.innerHTML = `<div class="ck-sheet-in"><header><h2 id="sheethead" tabindex="-1" autofocus>${title}</h2><button type="button" class="ck-round" data-sheetclose aria-label="${ctx.t(D.UI.situation.close)}">✕</button></header>${body}</div>`;
+    el.addEventListener('close', () => el.remove());
+    el.addEventListener('click', e => { if (e.target === el || e.target.closest('[data-sheetclose]')) el.close(); });
+    ctx.app.append(el);
+    el.showModal();
   }
 
   function init(c) {
@@ -405,9 +307,10 @@
     ctx.app.addEventListener('click', e => {
       const tab = e.target.closest('[data-stab]');
       if (tab) { showTab(tab.dataset.stab); return; }
+      const sh = e.target.closest('[data-sheet]');
+      if (sh) { openSheet(sh.dataset.sheet); return; }
       const b = e.target.closest('[data-start]');
       if (b && b.dataset.start === 'account') { e.preventDefault(); ctx.openSettings('account'); }
-      if (b && b.dataset.start === 'chat') { e.preventDefault(); ctx.openSettings('chat'); }
     });
   }
 
@@ -417,5 +320,5 @@
     return w ? { label: ctx.t(Bank.areas[w.area]) || w.area, pct: pct(w.p) } : null;
   }
 
-  root.DSStart = { init, syncLabel, chance, top, statsPage, calendar, bottom, weakestArea, aboutHtml: about, landing, navigation, simulator, sectionHead, settingsIcon, xpTotal, icon, scoreRing };
+  root.DSStart = { init, syncLabel, chance, statsPage, calendar, aboutHtml: about, landing, theory, navigation, simulator, profile, xpTotal, icon, scoreRing };
 })(typeof window !== 'undefined' ? window : globalThis);

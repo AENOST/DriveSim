@@ -1,7 +1,7 @@
 /* DriveSim – game flow, scoring, progress (localStorage), settings + language picker. */
 (function () {
   'use strict';
-  const D = window.DS, B = window.Board, I = window.I18N, X = window.DSExam, PR = window.DSPractice, RM = window.DSRoadmap, AC = window.DSAccount, ST = window.DSStart, SC = window.DSSchool, CH = window.DSChat;
+  const D = window.DS, DSNav = window.DSNav, B = window.Board, I = window.I18N, X = window.DSExam, PR = window.DSPractice, RM = window.DSRoadmap, AC = window.DSAccount, ST = window.DSStart, SC = window.DSSchool, CH = window.DSChat;
   const app = document.getElementById('app');
   // Keep the shell's bilingual retry if a required script could not load.
   if (!D || !B || !I || !X || !PR || !RM || !AC || !ST || !SC || !CH ||
@@ -247,27 +247,43 @@
   const desktopNav = document.getElementById('desktopNav');
   const mobileNav = document.getElementById('mobileNav');
 
-  function setDashboardScreen(visible) {
-    document.body.dataset.dashboardView = visible ? dashboardView : 'inner';
+  /** The frame around a page. `view` is one of the five main pages; anything else is an inner page without a menu.
+   *  The menu is built once and then only moved, so its marker can glide from one page to the next. */
+  function setDashboardScreen(view, menu = true) {
+    document.body.dataset.dashboardView = view || 'inner';
+    const unread = CH.unreadCount();
     for (const [nav, mobile] of [[desktopNav, false], [mobileNav, true]]) {
-      nav.hidden = !visible;
-      if (visible) {
+      nav.hidden = !(view && menu);
+      if (nav.hidden) continue;
+      if (nav.dataset.built !== lang) {
+        nav.dataset.built = lang;
         nav.setAttribute('aria-label', t(D.UI.dashboard.nav));
-        nav.innerHTML = ST.navigation(dashboardView, mobile);
+        nav.innerHTML = ST.navigation(view, mobile);
+        if (mobile) DSNav.attach(nav);
       }
+      nav.querySelectorAll('[data-dashboard]').forEach(b => { if (b.dataset.dashboard === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+      if (mobile) DSNav.move(nav);
+    }
+    // Unread messages from the driving school: a figure on Profile, the way in to them.
+    for (const el of [document.getElementById('settingsBtn'), mobileNav.querySelector('[data-dashboard="profile"]')]) {
+      if (!el) continue;
+      if (unread) el.dataset.unread = unread; else delete el.dataset.unread;
+      el.setAttribute('aria-label', (el === mobileNav.querySelector('[data-dashboard="profile"]') ? t(D.UI.dashboard.profile) : ui('settings')) + (unread ? ` (${unread} ${t(D.UI.dashboard.unread)})` : ''));
     }
     const name = AC.displayName();
     document.querySelector('.dashboard-avatar').textContent = (Array.from(String(name || '').trim())[0] || 'D').toUpperCase();
   }
 
   function goDashboard(view) {
-    if (view === 'profile') { pushPage(null); settings(null); return; }
+    const from = document.body.dataset.dashboardView;
+    if (view === 'profile') { if (inSettings && setPage === null) return; pushPage(null); settings(null); DSNav.soften(app, from); window.scrollTo(0, 0); return; }
     if (!dashboardViews.includes(view)) return;
     dashboardView = view;
     const url = new URL(location.href);
     url.searchParams.set('view', view);
-    try { history.replaceState(history.state, '', url); } catch (e) { /* file:// may refuse */ }
+    try { history.replaceState(inSettings ? null : history.state, '', url); } catch (e) { /* file:// may refuse */ }
     home();
+    DSNav.soften(app, from);
     window.scrollTo(0, 0);
     // Focus the newly rendered view for keyboard and screen-reader navigation.
     const heading = app.querySelector('h2') || app;
@@ -321,27 +337,14 @@
       { page: 'account', title: su('account'), desc: su('descAccount') },
       // The school card and the teacher view both need an account: without one there is nothing to share.
       signedIn ? { page: 'school', title: t(D.UI.school.title), desc: su('descSchool') } : null,
-      signedIn ? { page: 'chat', title: t(D.UI.chat.title) + (unread ? ` (${unread})` : ''), desc: su('descChat') } : null,
+      signedIn ? { page: 'chat', title: t(D.UI.chat.title), badge: unread, desc: su('descChat') + (unread ? ` (${unread})` : '') } : null,
       signedIn ? { act: 'teacher', title: t(D.UI.teacher.title), desc: su('descTeacher') } : null,
-      { page: 'app', title: su('appSec'), desc: su('descApp') },
-      { page: 'about', title: t(D.UI.start.aboutTitle), desc: su('descAbout') }
+      { page: 'app', title: t(D.UI.dashboard.look), desc: su('descApp') },
+      { page: 'about', title: t(D.UI.dashboard.questions), desc: su('descAbout') }
     ].filter(Boolean);
   }
 
-  function setMenuHtml() {
-    const rows = setMenuRows().map(r => `<button class="setrow" ${r.page ? `data-setpage="${r.page}"` : `data-act="${r.act}"`}>
-        <span class="setrow-icon" aria-hidden="true">${ST.settingsIcon(r.page || r.act)}</span>
-        <span class="srtxt"><b>${r.title}</b><small>${r.desc}</small></span>
-        <span class="srgo" aria-hidden="true">→</span>
-      </button>`).join('');
-    return `<section class="settings">
-      <div class="setbar">
-        <button class="ghost" data-act="back-settings">${arrow()} ${ui('back_settings')}</button>
-        <h2 tabindex="-1" id="sethead">${ui('settings')}</h2>
-      </div>
-      <nav class="setmenu" aria-labelledby="sethead">${rows}</nav>
-    </section>`;
-  }
+  const setMenuHtml = () => ST.profile(setMenuRows(), `<button type="button" class="ck-round" data-act="back-settings" aria-label="${ui('back_settings')}">${arrow()}</button>`);
 
   /** The body of one sub-page. The cards themselves are unchanged; only where they live has moved. */
   function setPageHtml(page) {
@@ -395,7 +398,7 @@
   /** @param page null for the menu, or a sub-page name. @param focusCode a language button to land on. */
   function settings(page, focusCode) {
     inSettings = true; inTeacher = false; setPage = page || null;
-    setDashboardScreen(false);
+    setDashboardScreen(setPage ? null : 'profile', !area && !run);   // no menu in the middle of a round: "back" resumes it
     if (board) { board.destroy(); board = null; }          // a round in progress is kept; "back" resumes it
     app.innerHTML = setPage ? setPageHtml(setPage) : setMenuHtml();
     // Keep the keyboard where the user was: on the language just chosen, otherwise nowhere that Enter would fire.
@@ -431,7 +434,7 @@
   /** The teacher view. Nothing here is a permission check: the database decides every call. */
   function teacherView() {
     inSettings = false; inTeacher = true; setPage = null;
-    setDashboardScreen(false);
+    setDashboardScreen(null);
     if (board) { board.destroy(); board = null; }
     app.innerHTML = SC.teacherHtml();
     const h = document.getElementById('sethead');
@@ -615,7 +618,7 @@
       } else if (!['weak', 'blitz'].includes(kept.area) || kept.area !== s.kind || !PR.restore(s)) return false;
       area = kept.area;
     }
-    setDashboardScreen(false);
+    setDashboardScreen(null);
     rerender();
     return true;
   }
@@ -640,44 +643,16 @@
   function paintDashboard() {
     prog = load();
     const learner = PR.getLearner();
-    setDashboardScreen(true);
+    setDashboardScreen(dashboardView);
     if (dashboardView === 'home') { app.innerHTML = ST.landing(learner); return; }
     if (dashboardView === 'simulator') { app.innerHTML = ST.simulator(); return; }
     if (dashboardView === 'stats') {
       app.innerHTML = ST.statsPage(learner);
+      const tabs = app.querySelector('.st-tabs');
+      if (tabs) { DSNav.attach(tabs); DSNav.move(tabs); }
       return;
     }
-    // The full study dashboard is kept intact under Theory, not deleted or crowded onto Home.
-    const weak = Object.entries(prog.topics).filter(([k, v]) => D.TOPICS[k] && v.t >= 3)
-      .map(([k, v]) => [k, v.c / v.t]).filter(([, p]) => p < 0.8).sort((a, b) => a[1] - b[1]).slice(0, 3);
-    app.innerHTML = `
-      ${ST.sectionHead('theory')}
-      <div class="dash-study-layout">
-      <div class="dash-study-modes">
-      ${RM.continueCard(learner)}
-      <section class="modes" aria-label="${t(D.UI.dashboard.theory)}">
-        ${Object.keys(D.UI.modes).map(k => {
-          const m = D.UI.modes[k], best = prog.best[k], due = k === 'weak' ? PR.dueNow() : 0;
-          // Once there is data, the weak-spot card says which area is weakest - more use than a fixed blurb.
-          const weak = k === 'weak' ? ST.weakestArea(learner) : null;
-          const sub = weak ? `${t(D.UI.start.weakest)}: ${weak.label} ${weak.pct}%` : t(m.desc);
-          return `<button class="mode" data-mode="${k}">
-            <span class="icon" aria-hidden="true">${ST.icon(m.icon)}</span>
-            <span class="mtxt"><strong>${t(m.name)}</strong><small>${sub}</small></span>
-            <span class="mbest${due > 0 || best !== undefined ? '' : ' mbest-plain'}">${due > 0 ? due + ' ' + t(D.UI.pr.dueBadge) : best !== undefined ? ui('best') + ' ' + best : ui('play') + ' <span class="arrow-fwd" aria-hidden="true">→</span>'}</span>
-          </button>`;
-        }).join('')}
-      </section>
-      <p class="tag">${ui('tag')}</p>
-      ${weak.length ? `<section class="weak"><h3>${ui('weak')}</h3><ul>${weak.map(([k, p]) => `<li><span>${t(D.TOPICS[k])}</span><b>${Math.round(p * 100)}%</b></li>`).join('')}</ul></section>` : ''}
-      <p class="hint keyshint">${ui('keys')}</p>
-      </div>
-      <aside class="dash-study-summary">
-        ${ST.top(learner)}
-        ${RM.homeStrip(learner)}
-        ${ST.bottom(learner)}
-      </aside>
-      </div>`;
+    app.innerHTML = ST.theory(learner, prog.best);
   }
 
   /* ---------- run flow ---------- */
@@ -687,7 +662,7 @@
 
   function start(mode) {
     inSettings = false;
-    setDashboardScreen(false);
+    setDashboardScreen(null);
     leaveArea();
     const m = MODES[mode];
     const items = shuffle(m.pool()).slice(0, m.n).map(item => ({ ...item }));
@@ -987,19 +962,19 @@
     // "Continue" on the start page or the map: straight into the next open level of the roadmap.
     const go = e.target.closest('[data-rmgo]');
     if (go) {
-      setDashboardScreen(false);
+      setDashboardScreen(null);
       if (area !== 'roadmap') { inSettings = false; run = null; leaveArea(); if (board) { board.destroy(); board = null; } area = 'roadmap'; }
       RM.openAt(go.dataset.rmgo);
       return;
     }
     // A stop on Home's piece of the map: make the roadmap the open page, and its own click handler opens the stop.
     if (area !== 'roadmap' && e.target.closest('[data-rmhome] :is([data-rmlevel]:not(:disabled), [data-rmdriveopen], [data-rmrewardopen]:not(:disabled))')) {
-      setDashboardScreen(false); inSettings = false; run = null; leaveArea(); if (board) { board.destroy(); board = null; } area = 'roadmap';
+      setDashboardScreen(null); inSettings = false; run = null; leaveArea(); if (board) { board.destroy(); board = null; } area = 'roadmap';
       return;
     }
     const m = e.target.closest('[data-mode]');
     if (m && ['exam', 'weak', 'blitz', 'roadmap'].includes(m.dataset.mode)) {
-      setDashboardScreen(false);
+      setDashboardScreen(null);
       inSettings = false; run = null; leaveArea(); if (board) { board.destroy(); board = null; }
       area = m.dataset.mode;
       if (area === 'exam') X.open(); else if (area === 'roadmap') RM.open(); else PR.open(area);
@@ -1047,7 +1022,7 @@
   // Unlike school.js's redraw, chat's unread count is also shown on the home page now (the messages
   // button in ST.accountStrip), so a background refresh there needs to redraw home too, not just settings.
   CH.init({ app, t, sync: SY, lang: () => lang, redraw: () => { if (inTeacher) teacherView(); else if (inSettings) settings(setPage); else if (!area && !run) home(); } });
-  ST.init({ app, t, sync: SY, lang: () => lang, displayName: () => AC.displayName(), xp: () => prog.xp,
+  ST.init({ app, t, sync: SY, lang: () => lang, displayName: () => AC.displayName(), xp: () => prog.xp, topics: () => prog.topics, learner: () => PR.getLearner(),
             openSettings: page => settings(page || 'account') });
   // Returning from an e-mail sign-in link: the session sits in the URL fragment. Remove it from the address bar first.
   const returnHash = location.hash;

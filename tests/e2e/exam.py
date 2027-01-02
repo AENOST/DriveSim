@@ -160,7 +160,7 @@ with sync_playwright() as p:
     check('an old browser-scored best is not shown on the home card', '60' not in pg.inner_text('.modes [data-mode=exam]'))
 
     # ---- signed out: the intro explains, and there is no way to start
-    check('Provläge card is first on the home screen', 'Provläge' in pg.locator('.mode').first.inner_text())
+    check('Provläge is the first round button on Theory', 'Provläge' in pg.locator('.modes .rb').first.inner_text())
     pg.locator('.modes [data-mode=exam]').click(); pg.wait_for_timeout(100)
     t = pg.inner_text('#app')
     check('intro states 65 questions, 52 to pass, 50 minutes', '65 frågor' in t and '52' in t and '50 minuter' in t)

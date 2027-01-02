@@ -22,7 +22,7 @@ with sync_playwright() as p:
         pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.goto(url); pg.wait_for_selector('.modes [data-mode=cross]')
         return pg
-    def reload(pg): pg.reload(); pg.wait_for_selector('.choice, .dash-study-summary')
+    def reload(pg): pg.reload(); pg.wait_for_selector('.choice, .ck-page')
 
     for mode, k, total in (('cross', 'act', 10), ('quiz', 'act', 10), ('signs', 'act', 8), ('weak', 'pr', 10), ('roadmap', 'rm', 0)):
         pg = fresh(); pg.click(f'.modes [data-mode={mode}]')

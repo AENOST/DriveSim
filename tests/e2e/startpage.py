@@ -1,6 +1,6 @@
 # Start page, display name and theme, in a real browser.
 #   python3 -m http.server 8123 --directory apps/web &   then:   python3 tests/e2e/startpage.py
-import json, sys
+import re, json, sys
 from playwright.sync_api import sync_playwright
 
 url = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8123/'
@@ -80,40 +80,40 @@ with sync_playwright() as p:
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(url); pg.wait_for_timeout(300)
-    t = pg.inner_text('#app')
     greetings = ('Hej!', 'God morgon!', 'God kväll!')
+    # a brand new visitor gets one way in, not a page of empty bars
+    check('a new visitor is offered level 1', pg.inner_text('.modes .ck-start').endswith('Nivå 1'))
+    check('and no figure on any button before the first answer', pg.locator('.rb-badge').count() == 0 and '%' not in pg.inner_text('#app'))
+    pg.click('#mobileNav [data-dashboard=stats]')
+    check('Statistics promises a score instead of inventing one', '20 frågor kvar' in pg.inner_text('.st-ready') and pg.locator('.st-score').count() == 0)
+    pg.click('#mobileNav [data-dashboard=profile]'); pg.wait_for_timeout(150)
+    t = pg.inner_text('#app')
     check('a visitor is greeted without a name', any(g in t for g in greetings))
     check('and told progress stays in this browser', 'bara i den här webbläsaren' in t)
-    # a brand new visitor gets one way in, not a page of empty bars
-    check('a new visitor is offered a first round', pg.locator('.firstrun [data-mode=weak]').count() == 1)
-    check('and told what a round gives them', 'förklaringen' in pg.inner_text('.firstrun'))
-    check('no empty progress bars before any answer',
-          pg.locator('.licence').count() == 0 and pg.locator('.arealist').count() == 0 and pg.locator('.statusbar').count() == 0)
-    check('but the map is promised', 'visas här när du har svarat' in t)
-    check('the sourcing block is not on the home page (it moved to Settings)', pg.locator('.about').count() == 0)
-    setpage(pg, 'about')
+    check('the sourcing block is not on the page itself', pg.locator('.about').count() == 0)
+    pg.click('[data-setpage=about]'); pg.wait_for_timeout(150)
     check('where the questions come from is in its own Settings page',
           'faktaposter' in pg.inner_text('#app') and 'granskad av en människa' in pg.inner_text('#app'))
     leaveset(pg); pg.wait_for_timeout(150)
+    check('leaving Profile goes back to the page it was opened over', pg.locator('.ck-page--stats').count() == 1)
+    pg.click('#mobileNav [data-dashboard=profile]'); pg.click('#mobileNav [data-dashboard=theory]')
+    pg.click('#mobileNav [data-dashboard=profile]'); pg.wait_for_timeout(100); pg.click('[data-act=back-settings]'); pg.wait_for_timeout(200)
+    check('also after moving on with the menu: back never lands on Profile again', pg.locator('.modes').count() == 1)
 
     # ---------- 2) answering unlocks the estimate
     answer(pg, 3)   # 30 answers, past the 20 the estimate needs
-    t = pg.inner_text('#app')
-    check('the first-round card is gone once there is progress', pg.locator('.firstrun').count() == 0)
-    check('one status block sits below the study modes on mobile', pg.locator('.statusbar').count() == 1
-          and pg.locator('.statusbar').bounding_box()['y'] > pg.locator('.modes').bounding_box()['y'])
-    check('it shows the streak started today', '1 dag i rad' in pg.inner_text('.statusbar'))
-    sb = pg.inner_text('.statusbar')
-    check('and progress toward the daily goal', '/10' in sb and ('Dagens mål' in sb or 'Klart för idag' in sb))
-    check('30 answers in one day meets the goal', 'Klart för idag' in sb)
-    check('the weak-spot card names the weakest area once there is data',
-          'Svagast:' in pg.inner_text('.modes [data-mode=weak]'))
-    check('and the road to the licence remains accessible below the games', pg.locator('.licence').bounding_box()['y'] > pg.locator('.modes').bounding_box()['y'])
-    check('all five exam areas are listed', pg.locator('.arealist li').count() == 5)
-    check('after enough answers the chance is a percentage', '%' in pg.inner_text('.bigscore'))
-    check('and a stage on the path is marked as current', pg.locator('.stagepath li.here').count() == 1)
-    check('the area that was practised now shows a figure', pg.inner_text('.arealist').count('för lite data') < 5)
-    check('the weakest area is flagged for practice', pg.locator('.arealist li.flag').count() <= 1)
+    check('the weak-spot button names the weakest area once there is data',
+          'Svagast:' in pg.text_content('.modes [data-mode=weak]'))
+    pg.click('#mobileNav [data-dashboard=stats]'); pg.click('[data-stab=practice]')
+    sb = pg.inner_text('.st-facts')
+    check('Statistics shows the streak started today', re.search(r'I rad\s+1\s+dag', sb) is not None)
+    check('and 30 answers in one day meet the daily goal', '10/10' in sb and 'Klart för idag' in sb)
+    pg.click('[data-stab=now]')
+    check('after enough answers the chance is a percentage', '%' in pg.inner_text('.st-ready'))
+    pg.click('[data-stab=areas]')
+    check('all five exam areas are listed', pg.locator('.st-areas li').count() == 5)
+    check('the area that was practised now shows a figure', pg.inner_text('.st-areas').count('för lite data') < 5)
+    pg.click('#mobileNav [data-dashboard=theory]')
 
     # The practice calendar is drawn from the saved days and nothing else.
     shape = pg.evaluate("""() => {
@@ -139,13 +139,14 @@ with sync_playwright() as p:
     pg.fill('#acctName', '  Kirill   K  '); pg.click('[data-acct-form=name] button[type=submit]'); pg.wait_for_timeout(150)
     check('a valid name is accepted and tidied up', json.loads(pg.evaluate("localStorage.getItem('drivesim.profile.v1')"))['name'] == 'Kirill K')
     leaveset(pg); pg.wait_for_timeout(150)
-    check('the start page greets you by name', any(g[:-1] + ', Kirill K!' in pg.inner_text('#app') for g in greetings))
-    pg.reload(); pg.wait_for_timeout(350)
+    pg.click('#settingsBtn'); pg.wait_for_timeout(150)
+    check('Profile greets you by name', any(g[:-1] + ', Kirill K!' in pg.inner_text('#app') for g in greetings))
+    pg.reload(); pg.wait_for_timeout(350); pg.click('#settingsBtn'); pg.wait_for_timeout(150)
     check('and still does after a reload', any(g[:-1] + ', Kirill K!' in pg.inner_text('#app') for g in greetings))
 
     # a name that arrives from storage or a server is escaped, never executed
     pg.evaluate("localStorage.setItem('drivesim.profile.v1', JSON.stringify({name: '<img src=x onerror=\"window.__xss=1\">'}))")
-    pg.reload(); pg.wait_for_timeout(350)
+    pg.reload(); pg.wait_for_timeout(350); pg.click('#settingsBtn'); pg.wait_for_timeout(150)
     check('a hostile stored name is printed, not executed', pg.evaluate('window.__xss === undefined') and pg.locator('#app img').count() == 0)
     check('and shows up as plain text', '<img' in pg.inner_text('.greet'))
     pg.evaluate("localStorage.setItem('drivesim.profile.v1', JSON.stringify({name: 'Kirill K'}))")
@@ -154,15 +155,17 @@ with sync_playwright() as p:
     pg.click('[data-acct=name-clear]'); pg.wait_for_timeout(150)
     check('the name can be removed', pg.evaluate("localStorage.getItem('drivesim.profile.v1')") is None)
     leaveset(pg); pg.wait_for_timeout(150)
+    pg.click('#settingsBtn'); pg.wait_for_timeout(150)
     check('and the greeting goes back to no name', any(g in pg.inner_text('#app') for g in greetings))
+    leaveset(pg)
 
     # ---------- 3b) the settings menu: one page per section, and the back gesture walks up
     pg.click('#settingsBtn'); pg.wait_for_timeout(150)
     check('settings opens as a menu, not a long scroll',
-          pg.locator('.setmenu .setrow').count() >= 2 and pg.locator('#acctName').count() == 0)
+          pg.locator('.setmenu .rb').count() >= 2 and pg.locator('#acctName').count() == 0)
     check('every row says what is behind it', all(
-        len(pg.locator('.setmenu .srtxt small').nth(i).inner_text().strip()) > 0
-        for i in range(pg.locator('.setmenu .srtxt small').count())))
+        len(pg.locator('.setmenu .rb small').nth(i).text_content().strip()) > 0
+        for i in range(pg.locator('.setmenu .rb small').count())))
 
     pg.click('[data-setpage=account]'); pg.wait_for_timeout(150)
     check('the account page shows the account and nothing else',
@@ -171,12 +174,12 @@ with sync_playwright() as p:
 
     pg.go_back(); pg.wait_for_timeout(200)
     check('the browser back gesture goes up to the menu, not out of settings',
-          pg.locator('.setmenu .setrow').count() >= 2)
+          pg.locator('.setmenu .rb').count() >= 2)
     pg.click('[data-setpage=app]'); pg.wait_for_timeout(150)
     check('the app page holds theme and language together',
           pg.locator('[data-theme-set]').count() == 3 and pg.locator('.langopt').count() == 4)
     pg.click('[data-act=back-menu]'); pg.wait_for_timeout(150)
-    check('and its own back button does the same', pg.locator('.setmenu .setrow').count() >= 2)
+    check('and its own back button does the same', pg.locator('.setmenu .rb').count() >= 2)
     pg.go_back(); pg.wait_for_timeout(250)
     check('one more step back leaves settings for the app', pg.locator('.modes').count() == 1)
 
@@ -201,8 +204,8 @@ with sync_playwright() as p:
     pph = cph.new_page(); pph.goto(url); pph.wait_for_timeout(300)
     check('the keyboard tip is hidden on a touch device', pph.locator('.keyshint').count() == 1
           and pph.evaluate("getComputedStyle(document.querySelector('.keyshint')).display") == 'none')
-    check('and every game card is big enough to tap', all(
-        box['height'] >= 44 for box in [pph.locator('.modes .mode').nth(i).bounding_box() for i in range(pph.locator('.modes .mode').count())]))
+    check('and every button is big enough to tap', pph.locator('.modes button').count() == 8 and all(
+        min(box['height'], box['width']) >= 48 for box in [pph.locator('.modes button').nth(i).bounding_box() for i in range(8)]))
     cph.close()
     cde = b.new_context(viewport={'width': 1100, 'height': 900}, locale='sv-SE')
     pde = cde.new_page(); pde.goto(url); pde.wait_for_timeout(300)
@@ -235,10 +238,11 @@ with sync_playwright() as p:
     pg.click('details summary'); pg.fill('#acctCode', '123456'); pg.click('[data-acct-form=verify] button[type=submit]'); pg.wait_for_timeout(500)
     check('signing in takes the name from the account', json.loads(pg.evaluate("localStorage.getItem('drivesim.profile.v1')"))['name'] == 'Kirill from the account')
 
-    leaveset(pg); pg.wait_for_timeout(200)
-    check('the account name reaches the start page greeting',
+    pg.click('[data-act=back-menu]'); pg.wait_for_timeout(200)
+    check('the account name reaches the greeting on Profile',
           any(g[:-1] + ', Kirill from the account!' in pg.inner_text('#app') for g in greetings))
-    check('and the page says the name follows the e-mail', 'följer med din e-post' in pg.inner_text('#app'))
+    check('and the page says which account it is saved to', 'kirill@example.test' in pg.inner_text('.acctstrip'))
+    leaveset(pg)
     setpage(pg, 'account')
 
     server['reject'] = True
@@ -267,13 +271,13 @@ with sync_playwright() as p:
     setpage(pg, 'account')
     pg.fill('#acctEmail', 'nameless@example.test'); pg.click('[data-acct-form=start] button[type=submit]'); pg.wait_for_timeout(200)
     pg.click('details summary'); pg.fill('#acctCode', '123456'); pg.click('[data-acct-form=verify] button[type=submit]'); pg.wait_for_timeout(500)
-    leaveset(pg); pg.wait_for_timeout(200)
-    check('an account with no name is asked for one on the start page', 'Vad vill du bli kallad?' in pg.inner_text('.acctstrip'))
+    pg.click('[data-act=back-menu]'); pg.wait_for_timeout(200)
+    check('an account with no name is asked for one on Profile', 'Vad vill du bli kallad?' in pg.inner_text('.acctstrip'))
     pg.click('.acctstrip [data-start=account]'); pg.wait_for_timeout(150)
-    check('and that nudge opens settings', pg.locator('#acctName').count() == 1)
+    check('and that nudge opens the account page', pg.locator('#acctName').count() == 1)
     pg.fill('#acctName', 'Nina'); pg.click('[data-acct-form=name] button[type=submit]'); pg.wait_for_timeout(300)
     check('the new name is stored on the account, not only locally', server['name'] == 'Nina')
-    leaveset(pg); pg.wait_for_timeout(200)
+    pg.click('[data-act=back-menu]'); pg.wait_for_timeout(200)
     check('and the nudge is gone', 'Vad vill du bli kallad?' not in pg.inner_text('.acctstrip'))
     ctx.close()
 
@@ -289,13 +293,13 @@ with sync_playwright() as p:
     for theme in ('dark', 'light'):
         cards.evaluate("t => localStorage.setItem('drivesim.theme.v1', t)", theme)
         for w in (320, 360, 393, 520, 600, 700, 900, 1280):
-            cards.set_viewport_size({'width': w, 'height': 850}); cards.reload(); cards.wait_for_selector('.modes .mode')
-            bad += [f'{theme} {w} {x}' for x in cards.eval_on_selector_all('.modes .mode', '''els => els.flatMap(m => {
-                const r = s => m.querySelector(s).getBoundingClientRect(), i = r('.icon'), t = r('.mtxt'), g = r('.mbest'), c = m.getBoundingClientRect();
-                const hit = (a, b) => a.width && b.width && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
-                return (hit(i, t) || hit(i, g) || hit(t, g) || [i, t, g].some(x => x.right > c.right + 1 || x.bottom > c.bottom + 1)) ? [m.dataset.mode] : []; })''')]
-    check('study cards with saved results: icon, text and badge never overlap ' + ', '.join(bad), not bad)
-    check('the cards in that check do have badges', cards.locator('.mbest:not(.mbest-plain)').count() >= 5)
+            cards.set_viewport_size({'width': w, 'height': 850}); cards.reload(); cards.wait_for_selector('.modes .rb')
+            bad += [f'{theme} {w} {x}' for x in cards.eval_on_selector_all('.modes .rb', '''els => { const box = (m, s) => m.querySelector(s)?.getBoundingClientRect();
+                const hit = (a, b) => a && b && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+                return els.filter(m => { const i = box(m, '.dash-icon'), t = box(m, '.rb-label'), g = box(m, '.rb-badge');
+                  return hit(i, t) || hit(i, g) || hit(t, g) || t.right > innerWidth || g?.right > innerWidth || els.some(o => o !== m && (hit(t, box(o, '.rb-label')) || hit(g, box(o, '.rb-disc')))); }).map(m => m.dataset.mode); }''')]
+    check('study buttons with saved results: icon, word and figure never overlap ' + ', '.join(bad), not bad)
+    check('the buttons in that check do have figures', cards.locator('.rb-badge').count() >= 5)
     cards.close()
     b.close()
 
