@@ -23,12 +23,27 @@ namespace DriveSim.Game
         /// (Transportstyrelsen, "Fordonsbelysning").</summary>
         public static bool NeedsLights { get { return IsEvening || dull; } }
         static bool dull;
-        static Vector2 mirrorHaze;   // where Unity's own fog starts and ends in a picture without the volumetric fog; 0 = as it is
+        static UnityFog mirrorFog; static bool closer;   // closer: there is volumetric fog, so a picture without it needs mirrorFog
+
+        /// <summary>Unity's own fog as it is set now, to put back after a picture that needed another.
+        /// Rain haze and clear days run in a straight line from start to end. Real fog takes the same share of what is left for
+        /// every metre, as the volumetric fog does: in a straight line near things stayed clear, and the fog lesson was easier
+        /// on the lower graphics levels than on Full (seen on Kirill's PC, 2027-01-02).</summary>
+        public struct UnityFog
+        {
+            public FogMode Mode; public float Start, End, Density;
+            public static UnityFog Now() { return new UnityFog { Mode = RenderSettings.fogMode, Start = RenderSettings.fogStartDistance, End = RenderSettings.fogEndDistance, Density = RenderSettings.fogDensity }; }
+            public static UnityFog Without(LookPreset p, Weather weather)
+            {
+                return new UnityFog { Mode = weather == Weather.Fog ? FogMode.Exponential : FogMode.Linear, Start = p.NearHazeStart, End = p.NearHazeEnd, Density = p.FogPerMetre * 1.15f };   // the volumetric fog also glows, so it hides a little more than its thickness says
+            }
+            public void Put() { RenderSettings.fogMode = Mode; RenderSettings.fogStartDistance = Start; RenderSettings.fogEndDistance = End; RenderSettings.fogDensity = Density; }
+        }
 
         /// <summary>For a camera without the volumetric fog, just before it draws: Unity's own fog, closer. The caller puts it back.</summary>
         public static void HazeForMirrors()
         {
-            if (mirrorHaze.y > 0f) { RenderSettings.fogStartDistance = mirrorHaze.x; RenderSettings.fogEndDistance = mirrorHaze.y; }
+            if (closer) mirrorFog.Put();
         }
 
         [System.NonSerialized] public LookPreset ClearDay;
@@ -61,7 +76,7 @@ namespace DriveSim.Game
         void OnEnable() { GameSettings.Changed += OnSettings; }
         void OnDisable()
         {
-            GameSettings.Changed -= OnSettings; IsEvening = dull = false; mirrorHaze = Vector2.zero;
+            GameSettings.Changed -= OnSettings; IsEvening = dull = closer = false;
             foreach (var g in new[] { "_DSWeather", "_DSLampColour", "_DSHeadPos", "_DSMirrorOn" }) Shader.SetGlobalVector(g, Vector4.zero);
             DropMirror();
             if (rain != null) Kill(rain); if (rainMesh != null) Kill(rainMesh); if (rainMat != null) Kill(rainMat);
@@ -80,15 +95,16 @@ namespace DriveSim.Game
                 Sun.transform.rotation = Quaternion.Euler(now.SunAngles); Sun.color = now.Sun; Sun.intensity = now.SunPower; Sun.shadowStrength = now.Shadow;
             }
             RenderSettings.ambientSkyColor = now.AmbientSky; RenderSettings.ambientEquatorColor = now.AmbientHorizon; RenderSettings.ambientGroundColor = now.AmbientGround;
-            mirrorHaze = full && now.FogPerMetre > 0f ? new Vector2(now.NearHazeStart, now.NearHazeEnd) : Vector2.zero;
+            closer = full && now.FogPerMetre > 0f; mirrorFog = UnityFog.Without(now, weather);
             bool near = !full && now.FogPerMetre > 0f;   // no volumetric fog here: Unity's own, closer
-            RenderSettings.fogColor = now.Haze; RenderSettings.fogStartDistance = near ? now.NearHazeStart : now.HazeStart; RenderSettings.fogEndDistance = near ? now.NearHazeEnd : now.HazeEnd;
+            RenderSettings.fogColor = now.Haze;
+            if (near) mirrorFog.Put(); else new UnityFog { Mode = FogMode.Linear, Start = now.HazeStart, End = now.HazeEnd, Density = 0f }.Put();
             if (Sky != null)
             {
                 bool hidden = near && weather == Weather.Fog;   // then the sky is fog too
-                Sky.SetColor("_Top", hidden ? Color.Lerp(now.Haze, now.SkyTop, 0.35f) : now.SkyTop); Sky.SetColor("_Middle", hidden ? now.Haze : now.SkyMiddle); Sky.SetColor("_Horizon", now.Haze);
+                Sky.SetColor("_Top", hidden ? Color.Lerp(now.Haze, now.SkyTop, 0.2f) : now.SkyTop); Sky.SetColor("_Middle", hidden ? now.Haze : now.SkyMiddle); Sky.SetColor("_Horizon", now.Haze);
                 Sky.SetColor("_SunColour", weather == Weather.Rain || evening ? Color.black : weather == Weather.Fog ? now.Sun * 0.35f : now.Sun);   // in the evening it has set: only the glow at the horizon is left
-                Sky.SetVector("_SunDir", -(Quaternion.Euler(now.SunAngles) * Vector3.forward)); Sky.SetColor("_Dusk", now.Dusk); Sky.SetFloat("_Cloud", now.Cloud);
+                Sky.SetVector("_SunDir", -(Quaternion.Euler(now.SunAngles) * Vector3.forward)); Sky.SetColor("_Dusk", now.Dusk); Sky.SetFloat("_Cloud", hidden ? now.Cloud * 0.25f : now.Cloud);
                 Sky.SetFloat("_Fair", evening ? now.Fair * 0.7f : now.Fair); Sky.SetFloat("_Woods", now.Fair);
             }
 
@@ -284,17 +300,18 @@ namespace DriveSim.Game
             Matrix4x4 view = mirrorCam.worldToCameraMatrix; Vector3 n = view.MultiplyVector(Vector3.up).normalized, on = view.MultiplyPoint(new Vector3(0f, RoadY + 0.01f, 0f));
             mirrorCam.projectionMatrix = cam.CalculateObliqueMatrix(new Vector4(n.x, n.y, n.z, -Vector3.Dot(on, n)));
             // The volumetric fog is not in this picture, so Unity's own comes closer; what it hides need not be drawn.
-            float hazeStart = RenderSettings.fogStartDistance, hazeEnd = RenderSettings.fogEndDistance; bool foggy = now.FogPerMetre > 0f;
+            var haze = UnityFog.Now(); bool foggy = now.FogPerMetre > 0f;
             if (foggy)
             {
                 HazeForMirrors();
-                for (int i = 0; i < mirrorCull.Length; i++) mirrorCull[i] = now.NearHazeEnd;
+                float lost = mirrorFog.Mode == FogMode.Linear ? now.NearHazeEnd : 4f / mirrorFog.Density;   // 2 % of it is left there
+                for (int i = 0; i < mirrorCull.Length; i++) mirrorCull[i] = lost;
                 mirrorCam.layerCullDistances = mirrorCull; mirrorCam.layerCullSpherical = true;   // measured from the eye: the slanted far plane would drop near houses
             }
             float shadows = QualitySettings.shadowDistance; bool back = GL.invertCulling;
             QualitySettings.shadowDistance = 0f; GL.invertCulling = !back;
             Shader.SetGlobalVector("_DSMirrorOn", Vector4.zero);
-            try { mirrorCam.Render(); } finally { GL.invertCulling = back; QualitySettings.shadowDistance = shadows; RenderSettings.fogStartDistance = hazeStart; RenderSettings.fogEndDistance = hazeEnd; }
+            try { mirrorCam.Render(); } finally { GL.invertCulling = back; QualitySettings.shadowDistance = shadows; haze.Put(); }
             post.Mirror = mirror;
         }
 

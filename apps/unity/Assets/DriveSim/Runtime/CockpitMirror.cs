@@ -48,9 +48,9 @@ namespace DriveSim.Game
         public void Draw()
         {
             float shadows = QualitySettings.shadowDistance;
-            float hazeStart = RenderSettings.fogStartDistance, hazeEnd = RenderSettings.fogEndDistance;
+            var haze = LookDirector.UnityFog.Now();
             QualitySettings.shadowDistance = 0f; LookDirector.HazeForMirrors();   // the volumetric fog is not in this picture
-            try { cam.Render(); } finally { QualitySettings.shadowDistance = shadows; RenderSettings.fogStartDistance = hazeStart; RenderSettings.fogEndDistance = hazeEnd; }
+            try { cam.Render(); } finally { QualitySettings.shadowDistance = shadows; haze.Put(); }
         }
 
         public void Release()

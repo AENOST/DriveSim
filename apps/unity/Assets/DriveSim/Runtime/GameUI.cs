@@ -299,11 +299,11 @@ namespace DriveSim.Game
             {
                 t = New(1, steps);
                 var px = new Color[steps];
-                for (int y = 0; y < steps; y++) px[y] = Alpha(Bg, 0.9f * (1f - (y + 0.5f) / steps));   // y up
+                for (int y = 0; y < steps; y++) px[y] = Alpha(Bg, 1f - (y + 0.5f) / steps);   // y up
                 t.SetPixels(px); t.Apply(); textures[key] = t;
             }
             GUI.DrawTexture(new Rect(r.x, r.y, r.width, fade), t);
-            GUI.DrawTexture(new Rect(r.x, r.y + fade, r.width, r.height - fade), Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, Alpha(Bg, 0.9f), new Vector4(0f, 0f, 0f, 0f), new Vector4(0f, 0f, round, round));
+            GUI.DrawTexture(new Rect(r.x, r.y + fade - 1f, r.width, r.height - fade + 1f), Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, Bg, new Vector4(0f, 0f, 0f, 0f), new Vector4(0f, 0f, round, round));
         }
 
         /// <summary>A ring filled clockwise from the top: how much of 100 points.</summary>
