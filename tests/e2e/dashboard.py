@@ -5,6 +5,11 @@ import sys
 from playwright.sync_api import sync_playwright
 
 url = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8123/'
+def start_practice(page, width):
+    """Home's own button, or on a phone (where the map takes its place) the Theory page's."""
+    if width > 560: page.locator('.dash-primary').click(); return
+    page.locator('#mobileNav [data-dashboard=theory]').click(); page.locator('.modes [data-mode=weak]').click()
+
 with sync_playwright() as p:
     browser = p.chromium.launch()
     for width, height in [(1440, 900), (390, 844), (320, 700)]:
@@ -18,7 +23,8 @@ with sync_playwright() as p:
         page.wait_for_selector('.dash-hero')
         assert page.locator('html').get_attribute('data-theme') == 'dark'
         assert 'Öva på teorin.' in page.locator('#dash-headline').inner_text()
-        assert page.locator('.dash-primary').is_visible()
+        # On a phone the map takes the place of the hero's own button.
+        assert page.locator('[data-rmhome] [data-rmgo]' if width <= 560 else '.dash-primary').is_visible()
         assert page.locator('.dash-tile--theory').is_visible()
         assert page.locator('.dash-tile--simulator').is_visible()
         assert page.locator('#mobileNav').is_visible() == mobile
@@ -26,7 +32,7 @@ with sync_playwright() as p:
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         assert 'Börja idag' in page.locator('.dash-streak').inner_text()
         assert '0 / 150 XP' in page.locator('.dash-level').inner_text()
-        page.locator('.dash-primary').click()
+        start_practice(page, width)
         page.wait_for_selector('[data-pr=start]')
         if width == 1440:
             # Theory practice now earns XP too (10 per answer), derived from the synced learner document.
@@ -39,10 +45,11 @@ with sync_playwright() as p:
             assert '10 / 150 XP' in page.locator('.dash-level').inner_text()
             page.evaluate("localStorage.clear()"); page.reload(); page.wait_for_selector('.dash-hero')
             assert '0 / 150 XP' in page.locator('.dash-level').inner_text()
-            page.locator('.dash-primary').click()
+            start_practice(page, width)
             page.wait_for_selector('[data-pr=start]')
         assert page.locator('#mobileNav').is_hidden()
         page.locator('[data-pr=menu]').click()
+        if width <= 560: page.locator('#mobileNav [data-dashboard=home]').click()  # back to where practice was opened: Theory
         page.wait_for_selector('.dash-hero')
         page.locator('.dash-tile--theory').click()
         page.wait_for_selector('.modes [data-mode=exam]')

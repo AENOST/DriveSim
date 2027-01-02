@@ -35,6 +35,9 @@ thickness, and the four state colours (`--rm-done`, `--rm-open`, `--rm-current`,
 | `data-rmbest` | `<small>` | the learner's best score on that level |
 | `data-rmsummary` | `<p>` | "N av M nivåer klara" |
 | `data-rmhome` | strip `<section>` | the start-page strip |
+| `data-rmhome` on Home | `.rm-home--dashboard` | one bend of the map (the same `data-rmmap` markup, at most 8 stops) and a bar with all five chapters |
+| `data-rmreward` | map stop `<li>`, last in its chapter | `locked`, or `open` once the chapter test is passed; `data-rmrewardopen="<area>"` opens its page (`data-rmrewardpage`) |
+| `#fuel[data-fuel]` | header | litres left today (`fuel.js`); `data-rmfuelempty` is the page an empty tank leads to |
 | `data-rmgo="<id>"` | `<button>` | "Fortsätt": straight into that level (app.js routes it) |
 | `data-rm="…"` | buttons | `menu`, `map`, `start`, `retry`, `next`, `continue` |
 | `data-mode="roadmap"` | buttons | opens the map (the mode card, "Visa kartan") |

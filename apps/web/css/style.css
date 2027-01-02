@@ -2032,13 +2032,6 @@ html[data-theme="light"] #mobileNav .dash-nav-btn[aria-current="page"] {
 .chatlist .reportform select { min-height: 44px; font: inherit; }
 
 @media (max-width: 520px) {
-  .dash-home-grid .rm-home--dashboard .rm-home-micro-node {
-    font-size: .75rem;
-    flex-basis: 18px;
-    min-width: min-content;
-    height: 18px;
-  }
-
   .chatlist .msgrow { gap: 0; }
   .chatlist:has(.msgrow) { padding-block: 0; gap: .55rem; }
 
@@ -2071,17 +2064,14 @@ html[data-theme="dark"] .primary:hover:not(:disabled, .danger) { filter: none; }
 @media (min-width: 521px) {
   /* Bound the text, leaving cards, controls and progress bars at their existing widths. */
   .settings .hint, .licence .hint, .note, .rules li, .fb p, .rv p, .rv h4,
-  .readiness .muted, .rm-home-scenario-note, .rmintro > p { max-width: 62ch; }
+  .readiness .muted, .rmintro > p { max-width: 62ch; }
   .rm-home:not(.rm-home--dashboard) .rm-home-chapter,
   .rm-home:not(.rm-home--dashboard) .rm-home-chapter small,
   .licence .stagepath li, .dash-study-summary .licence .stagepath li { font-size: .75rem; }
-  .dash-home-grid .rm-home--dashboard .rm-home-micro-node { font-size: .75rem; min-width: min-content; }
 }
 
 @media (max-width: 820px) {
   html:has(#mobileNav:not([hidden])) { scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); }
-  .dash-home-grid .rm-home--dashboard .rm-home-count,
-  .dash-home-grid .rm-home--dashboard .rm-home-scenario-note { font-size: .75rem; }
 }
 
 /* Use the vertical path only in phone Statistics and the Theory sidebar. */
