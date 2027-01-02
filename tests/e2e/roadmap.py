@@ -138,6 +138,15 @@ with sync_playwright() as p:
           'Your path through the test' in pg2.inner_text('[data-rmmap]') and
           'you are here' in pg2.get_attribute('[data-rmcurrent] [data-rmlevel]', 'aria-label'))
 
+    # Opening the map brings the learner to their own level, wherever on the road it is.
+    pg2.evaluate('''() => { const L = DSCore.learner.emptyLearner();
+        DSCore.roadmap.build(DSBank.items).chapters.flatMap(c => c.levels).slice(0, 20).forEach(l => { L.levels[l.id] = {best: 90, passed: true, attempts: 1}; });
+        L.answered = 120; localStorage.setItem('drivesim.learner.v1', JSON.stringify(L)); }''')
+    pg2.reload(); pg2.click('.modes [data-mode=roadmap]'); pg2.wait_for_selector('[data-rmmap]')
+    check('the map opens at the current level, not at the top', pg2.evaluate('''() => {
+        const r = document.querySelector('[data-rmcurrent]').getBoundingClientRect();
+        return scrollY > 500 && r.top > 80 && r.bottom < innerHeight - 80; }'''))
+
     check('no console errors', not errs)
     if errs: print(errs[:5])
     b.close()
