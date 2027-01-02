@@ -80,6 +80,14 @@ with sync_playwright() as p:
     # runner and some phones have - a check that only passes in this sandbox's font is no check (2026-12-15).
     # On a short phone (360x700) everything cannot fit legibly; there the explanation card must still end up
     # wholly in view after answering, with the picture at its floor rather than cut off.
+    # The rounds below are drawn at random, so the junction with the longest explanation is checked on its own, every time.
+    lg = b.new_page(viewport={'width': 390, 'height': 844}, locale='sv-SE'); lg.goto(url); lg.wait_for_timeout(200)
+    lg.add_style_tag(content='body, button { font-family: "DejaVu Sans" !important; }')
+    lg.evaluate("() => { const S = DS.SCENARIOS; S.sort((a, b) => b.exp.sv.length - a.exp.sv.length); S.length = 1; }")
+    lg.click('.modes [data-mode=cross]'); lg.click('#choices .choice >> nth=0'); lg.wait_for_timeout(1500)
+    check('the junction with the longest explanation fits one screen, with a wide font too',
+          lg.evaluate("document.querySelector('.fb').getBoundingClientRect().bottom <= innerHeight + 1 && scrollY === 0"))
+    lg.close()
     for (w, h, font) in [(390, 844, None), (412, 915, None), (390, 844, 'DejaVu Sans'), (360, 700, None)]:
         short = h < 800
         ph = b.new_page(viewport={'width': w, 'height': h}, locale='sv-SE')
