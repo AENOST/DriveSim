@@ -23,10 +23,10 @@ body[data-dashboard-view]:not([data-dashboard-view="inner"]) .dashboard-logo { d
 body[data-dashboard-view]:not([data-dashboard-view="inner"]) .brand h1 { font-size: 1.65rem; letter-spacing: -.025em; }
 body[data-dashboard-view]:not([data-dashboard-view="inner"]) .brand-accent { color: var(--dash-blue); }
 body[data-dashboard-view]:not([data-dashboard-view="inner"]) .brand #sub { display: none; }
-body[data-dashboard-view]:not([data-dashboard-view="inner"]) .dashboard-avatar { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #14284c; color: white; font-size: 1.05rem; line-height: 1; }
-body[data-dashboard-view]:not([data-dashboard-view="inner"]) .settings-gear { display: none; }
-body[data-dashboard-view]:not([data-dashboard-view="inner"]) #settingsBtn { padding: 3px; border-radius: 999px; border: 1px solid var(--line); }
-body[data-dashboard-view]:not([data-dashboard-view="inner"]) #settingsLabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+body[data-dashboard-view] .dashboard-avatar { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #14284c; color: white; font-size: 1.05rem; line-height: 1; }
+body[data-dashboard-view] .settings-gear { display: none; }
+body[data-dashboard-view] #settingsBtn { padding: 3px; border-radius: 999px; border: 1px solid var(--line); }
+body[data-dashboard-view] #settingsLabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 body[data-dashboard-view="home"] {
   position: relative; isolation: isolate;
@@ -204,8 +204,8 @@ body[data-dashboard-view] .brand h1 { font-size: 1.55rem; font-weight: 850; lett
 body[data-dashboard-view] .brand-accent { color: var(--accentink); }
 body[data-dashboard-view] .brand #sub { display: none; }
 body[data-dashboard-view="home"] .brand-accent { color: var(--dash-blue); }
-body[data-dashboard-view="inner"] .top-inner { max-width: 1040px; }
-body[data-dashboard-view="inner"] #settingsBtn { min-width: 44px; min-height: 44px; }
+body[data-dashboard-view="inner"] .top-inner { max-width: 1280px; }
+body[data-dashboard-view="inner"] #settingsBtn { padding: 2px; min-width: 44px; min-height: 44px; }
 html[data-theme="light"] .dashboard-logo path:last-child { fill: var(--ink); }
 html[data-theme="light"] body[data-dashboard-view="home"] .dashboard-logo path:last-child { fill: var(--white); }
 
@@ -353,7 +353,7 @@ body[data-dashboard-view="simulator"] main {
 .dash-sim-page .primary { background: linear-gradient(105deg, var(--action-from), var(--action-to)); border-color: var(--action-border); color: var(--action-ink); }
 
 @media (max-width: 820px) {
-  body[data-dashboard-view="inner"] .top-inner { padding: .45rem clamp(12px,4vw,20px); }
+  body[data-dashboard-view="inner"] .top-inner { padding: .45rem 20px; }
   body[data-dashboard-view] .dashboard-logo { width: 42px; height: 31px; }
   body[data-dashboard-view] .brand h1 { font-size: 1.28rem; }
   body[data-dashboard-view="home"] .dashboard-logo { width: 51px; height: 34px; }
@@ -685,3 +685,36 @@ html[data-theme="light"] .rm-after li.completed { color: #fff; }
 @media (min-width: 820px) {
   .practicecal { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); align-items: center; }
 }
+
+/* the map: every chapter has its own colour and its own scenery in the bends of the road (assets/dashboard/map-*.svg).
+ * Each picture is one bend tall, so it repeats in step with the road;
+ * --rm-art (roadmap.js) ends the scenery after the last picture that fits whole. Status is still told by ticks, locks and text. */
+.rm-chapter { --ch: #1660d0; }
+.rm-chapter[data-rmchapter="miljo"] { --ch: #0f766e; }
+.rm-chapter[data-rmchapter="trafiksakerhet"] { --ch: #b4500f; }
+.rm-chapter[data-rmchapter="trafikregler"] { --ch: #5b46c9; }
+.rm-chapter[data-rmchapter="personliga"] { --ch: #9a3275; }
+.rmmap[data-rmmap] .rm-route { gap: 16px; }
+.rmmap[data-rmmap] .rm-chapter, .rmmap[data-rmmap] .rm-chapter:last-child {
+  padding: 0; overflow: hidden; border: 1px solid color-mix(in srgb, var(--ch) 45%, var(--line)); border-radius: var(--radius);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ch) 24%, var(--card)), color-mix(in srgb, var(--ch) 9%, var(--card)));
+}
+.rmmap[data-rmmap] .rm-chapter .rm-chapter-head,
+.rmmap[data-rmmap] .rm-chapter[data-rmchapter-state="done"] .rm-chapter-head {
+  border: 0; border-radius: 0; background: var(--ch); color: #fff; box-shadow: none;
+}
+.rmmap[data-rmmap] .rm-chapter .rm-chapter-head small,
+.rmmap[data-rmmap] .rm-chapter[data-rmchapter-state="done"] .rm-chapter-head small { background: #00000045; border-color: #ffffff40; color: #fff; }
+.rmmap[data-rmmap] .rm-chapter[data-rmchapter-state="done"] .rm-chapter-head small::before { content: "✓ "; }
+.rmmap[data-rmmap] .rm-chapter[data-rmchapter-state="locked"] .rm-chapter-head { border: 0; background: color-mix(in srgb, var(--ch) 48%, var(--card)); color: var(--ink); }
+.rmmap[data-rmmap] .rm-steps::after {
+  content: ""; position: absolute; z-index: 0; inset: 1rem 0 auto; height: calc(var(--rm-cycle) * var(--rm-art, 0)); pointer-events: none;
+  background-repeat: repeat-y; background-size: auto var(--rm-cycle);
+  background-position: right clamp(6px, 7cqi, 70px) top 0, left clamp(6px, 7cqi, 70px) top calc(var(--rm-cycle) * .41);
+}
+.rmmap[data-rmmap] .rm-chapter[data-rmchapter-state="locked"] .rm-steps::after { opacity: .5; }
+[data-rmchapter="fordon"] .rm-steps::after { background-image: url("../assets/dashboard/map-fordon-a.svg"), url("../assets/dashboard/map-fordon-b.svg"); }
+[data-rmchapter="miljo"] .rm-steps::after { background-image: url("../assets/dashboard/map-miljo-a.svg"), url("../assets/dashboard/map-miljo-b.svg"); }
+[data-rmchapter="trafiksakerhet"] .rm-steps::after { background-image: url("../assets/dashboard/map-trafiksakerhet-a.svg"), url("../assets/dashboard/map-trafiksakerhet-b.svg"); }
+[data-rmchapter="trafikregler"] .rm-steps::after { background-image: url("../assets/dashboard/map-trafikregler-a.svg"), url("../assets/dashboard/map-trafikregler-b.svg"); }
+[data-rmchapter="personliga"] .rm-steps::after { background-image: url("../assets/dashboard/map-personliga-a.svg"), url("../assets/dashboard/map-personliga-b.svg"); }

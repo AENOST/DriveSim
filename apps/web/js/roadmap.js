@@ -138,13 +138,23 @@
       ${roadmap.chapters.map(c => {
         const ls = c.levels.map(l => byLevel.get(l.id));
         const completed = ls.filter(r => r.status === 'completed').length;
+        const stops = ls.reduce((n, r) => n + 1 + drivesAfter(r.level.id).length, 0);
         return `<li class="rm-chapter" data-rmchapter="${c.area}" data-rmchapter-state="${chapterState(ls)}">
           <h3 class="rm-chapter-head">${areaName(c.area)} <small>${completed}/${ls.length}</small></h3>
-          <ol class="rm-steps">${ls.map(r => step(r, current && current.id) + drivesAfter(r.level.id).map(driveStop).join('')).join('')}</ol>
+          <ol class="rm-steps" style="--rm-art:${artCycles(stops)}">${ls.map(r => step(r, current && current.id) + drivesAfter(r.level.id).map(driveStop).join('')).join('')}</ol>
         </li>`;
       }).join('')}
       </ol>
     </section>`;
+    // A learner who has begun lands where they are; a new one reads the page from the top.
+    const here = done ? ctx.app.querySelector('[data-rmcurrent]') : null;
+    if (here) here.scrollIntoView({ block: 'center' }); else root.scrollTo && root.scrollTo(0, 0);
+  }
+
+  /** How many bends of the road (8 stops each) have whole scenery beside them: one picture by stops 1-3, one by 4-6. */
+  function artCycles(stops) {
+    const right = Math.floor((stops + 5) / 8), left = Math.floor((stops + 2) / 8);
+    return right > left ? left + .3 : left ? left - .3 : 0;
   }
 
   /** The start-page strip: the same route in one line per chapter, and a way straight back in. Shown only
