@@ -34,6 +34,42 @@
       <button class="ghost" data-situation-open>${esc(S('offer'))} <span class="arrow-fwd" aria-hidden="true">→</span></button></div>`;
   }
 
+  /* A picture above a question, from drawings and game pictures the app already has. Chosen by hand, question by
+   * question, because a picture must never give the answer away. Left out for that reason, for example:
+   * q.trafikregler.007 (which way round? the sign's arrows say it), .075 (the board shows your give-way sign) and
+   * .079 (up to which limit? the board shows the 50 sign). Look at the options before adding one. */
+  const PICTURES = {
+    'q.trafikregler.001': { board: 'h1' }, 'q.trafikregler.005': { board: 'emg1' }, 'q.trafikregler.011': { board: 'ped1' },
+    'q.trafikregler.036': { board: 'pol1' }, 'q.trafikregler.078': { board: 'bus1' }, 'q.trafikregler.081': { board: 'bike1' },
+    'q.trafikregler.117': { board: 'ped2' }, 'q.trafikregler.119': { board: 'bike2' },
+    'q.trafikregler.003': { sign: 'yield' }, 'q.trafikregler.009': { sign: 'yield' }, 'q.trafikregler.004': { sign: 'stop' },
+    'q.trafikregler.006': { sign: 'roundabout' }, 'q.trafikregler.008': { sign: 'roundabout' },
+    'q.trafikregler.026': { sign: 'crossing' }, 'q.trafikregler.074': { sign: 'crossing' }, 'q.trafikregler.118': { sign: 'crossing' },
+    'q.trafiksakerhet.022': { sign: 'crossing' }, 'q.trafiksakerhet.062': { sign: 'crossing' },
+    'q.trafikregler.016': { photo: 'fog' }, 'q.trafikregler.129': { photo: 'fog' }, 'q.trafiksakerhet.021': { photo: 'fog' },
+    'q.trafiksakerhet.054': { photo: 'dark' }, 'q.trafiksakerhet.057': { photo: 'dark' }, 'q.trafiksakerhet.058': { photo: 'dark' },
+    'q.trafiksakerhet.063': { photo: 'dark' }
+  };
+
+  /** HTML for a question's picture, or '' when it has none. A still picture: nothing in it can be pressed. */
+  function picture(item) {
+    const p = item && PICTURES[item.id];
+    if (!p) return '';
+    const wrap = (kind, inner) => `<div class="qpic qpic--${kind}" data-qpic="${kind}">${inner}</div>`;
+    if (p.photo) return wrap('photo', `<img src="assets/dashboard/game-${p.photo}.webp" alt="" decoding="async">`);
+    const box = document.createElement('div');
+    if (p.sign) {
+      const sign = D.SIGNS.find(x => x.id === p.sign);
+      B.drawSign(box, p.sign);
+      box.firstChild.setAttribute('aria-label', S('signAlt') + ': ' + t(sign.meaning));
+      return wrap('sign', box.innerHTML);
+    }
+    const board = B.render(box, byId.get(p.board), { youLabel: t(D.UI.youShort), alt: S('pictureAlt') });
+    board.svg.setAttribute('role', 'img');
+    box.querySelectorAll('.actor').forEach(g => { g.classList.add('locked'); ['tabindex', 'role', 'aria-label'].forEach(a => g.removeAttribute(a)); });
+    return wrap('board', box.innerHTML);
+  }
+
   function label(id, kind) { return id === 'YOU' ? t(D.UI.you) : D.UI.actorKind[kind] ? t(D.UI.actorKind[kind]) : t(D.UI.car) + ' ' + id; }
 
   function open(box, k) {
@@ -93,5 +129,5 @@
     else if (e.target.closest('[data-situation-close]')) close(box);
   });
 
-  root.DSSituation = { forItem, offer };
+  root.DSSituation = { forItem, offer, picture, PICTURES };
 })(window);

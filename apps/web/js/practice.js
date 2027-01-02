@@ -138,6 +138,7 @@
       </div>
       <div class="prog" role="progressbar" aria-labelledby="questionNumber" aria-valuemin="0" aria-valuemax="${sess.itemIds.length}" aria-valuenow="${sess.i}"><i style="width:${(sess.i / sess.itemIds.length) * 100}%"></i></div>
       <h2 class="exstem" id="questionStem">${tx(item.stem)}</h2>
+      ${window.DSSituation ? window.DSSituation.picture(item) : ''}
       <div class="choices" role="group" aria-labelledby="questionStem">
         ${orderOf(item.id).map((id, n) => {
           const cls = !answered ? '' : id === item.correct ? ' ok' : id === chosen ? ' bad' : '';

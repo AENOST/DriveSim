@@ -655,3 +655,12 @@ html[data-theme="light"] .rm-after li.completed { color: #fff; }
 
 /* number keys are for keyboards */
 @media (hover: none) and (pointer: coarse) { .choice kbd, .keyshint { display: none; } }
+
+/* a question's picture (situation.js): under the question, above the answers, which stay on the same screen */
+.qpic { margin: 0 0 1rem; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card2); }
+.qpic--sign { padding: 12px; }
+.qpic--sign svg { display: block; width: 112px; height: 112px; margin: 0 auto; }
+.qpic--board { width: fit-content; margin-inline: auto; }
+.qpic--board svg { display: block; width: clamp(190px, 29svh, 270px); height: auto; border-radius: 0; cursor: default; }
+.qpic--board .actor { pointer-events: none; }
+.qpic--photo img { display: block; width: 100%; height: clamp(150px, 24svh, 240px); object-fit: cover; object-position: 50% 70%; }

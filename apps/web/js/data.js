@@ -515,7 +515,8 @@
     disclaimer: T('Övningsspel – inte en officiell källa. Kontrollera alltid aktuella regler hos Transportstyrelsen.',
                   'A practice game – not an official source. Always check current rules with Transportstyrelsen.'),
     boardAlt: T('Korsning sedd uppifrån. Du är den blå bilen längst ner.', 'Junction seen from above. You are the blue car at the bottom.'),
-    situation: {   // after a wrong theory answer: the same rule at a junction (js/situation.js)
+    situation: {
+      signAlt: T('Vägmärke', 'Road sign'), pictureAlt: T('Trafiksituationen i frågan, sedd uppifrån', 'The situation in the question, seen from above'),   // after a wrong theory answer: the same rule at a junction (js/situation.js)
       offer: T('Prova samma regel i en korsning', 'Try the same rule at a junction'),
       title: T('Samma regel i en korsning', 'The same rule at a junction'),
       right: T('Rätt – så fungerar regeln här.', 'Right – this is the rule at work.'),
