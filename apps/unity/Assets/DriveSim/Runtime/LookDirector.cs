@@ -35,7 +35,7 @@ namespace DriveSim.Game
             public static UnityFog Now() { return new UnityFog { Mode = RenderSettings.fogMode, Start = RenderSettings.fogStartDistance, End = RenderSettings.fogEndDistance, Density = RenderSettings.fogDensity }; }
             public static UnityFog Without(LookPreset p, Weather weather)
             {
-                return new UnityFog { Mode = weather == Weather.Fog ? FogMode.Exponential : FogMode.Linear, Start = p.NearHazeStart, End = p.NearHazeEnd, Density = p.FogPerMetre * 0.95f };   // it thins a little with height
+                return new UnityFog { Mode = weather == Weather.Fog ? FogMode.Exponential : FogMode.Linear, Start = p.NearHazeStart, End = p.NearHazeEnd, Density = p.FogPerMetre * 1.15f };   // the volumetric fog also glows, so it hides a little more than its thickness says
             }
             public void Put() { RenderSettings.fogMode = Mode; RenderSettings.fogStartDistance = Start; RenderSettings.fogEndDistance = End; RenderSettings.fogDensity = Density; }
         }
